@@ -137,7 +137,7 @@ class ScientificIntegrityAuditTest {
         ) { _, _, _ -> emptyList<Any>() } as ExoplanetArchiveApi
         val service = PlanetarySpectralAnomalyService(registry, noopApi)
 
-        // Use exact WASP-39 b benchmark points under an unknown target name -> 0 sigma residual
+        // Copying local benchmark points under another name does not establish observational provenance.
         val ref = registry.findBenchmarkById("wasp39b_jwst_ers")!!
         val unknownZeroDiff = RetrievedPlanetarySpectrum(
             id = "test_zero_diff",
@@ -152,12 +152,9 @@ class ScientificIntegrityAuditTest {
             retrievedSpectrum = unknownZeroDiff,
             requestedBenchmarkId = "wasp39b_jwst_ers"
         )
-        assertEquals(
-            "Zero spectral deviation must yield 0.0 novelty even for an unregistered target",
-            0.0,
-            report.noveltyIndexPercent,
-            1e-6
-        )
+        assertFalse("Unverified reference and input provenance must block quantitative comparison", report.comparisonPerformed)
+        assertTrue(report.noveltyIndexPercent.isNaN())
+        assertTrue(report.identifiedAnomalies.isEmpty())
     }
 
     @Test
