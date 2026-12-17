@@ -119,7 +119,7 @@ class RealVettingEngine @Inject constructor(
         // SYN-049, SYN-161, SYN-162: Contamination inside approximate 2-pixel (42") circular aperture upper bound.
         // Only compute contamination & dilution-corrected depth when Gaia target G is actually matched & verified!
         val nonTargetIn42 = resolvedNeighbors.filter { !it.isTargetStar && it.separationArcsec <= 42.0 }
-        val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && rawNeighbors.size < 30 && targetG != null &&
+        val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && targetG != null &&
             nonTargetIn42.all { it.fluxRatio.isFinite() && it.fluxRatio >= 0.0 }
         val contaminationRatio = if (canComputeContamination) {
             nonTargetIn42.mapNotNull { it.fluxRatio.takeIf { f -> f.isFinite() && f >= 0.0 } }.sum()
@@ -202,6 +202,7 @@ class RealVettingEngine @Inject constructor(
 
         val (overallStatus, overallDisposition) = when {
             failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
+            statuses.any { it == VettingCheckStatus.UNAVAILABLE } -> VettingCheckStatus.UNAVAILABLE to "DATE INCOMPLETE — verifică acoperirea și sursele disponibile"
             warnCount > 0 -> VettingCheckStatus.WARN to "CANDIDAT CU AVERTIZĂRI ($warnCount puncte de verificat)"
             passCount == statuses.size -> VettingCheckStatus.PASS to "VETTING REAL TRECUT ($passCount/4 verificări curate)"
             else -> VettingCheckStatus.UNAVAILABLE to "DATE INCOMPLETE — verifică acoperirea și sursele disponibile"
@@ -241,11 +242,31 @@ class RealVettingEngine @Inject constructor(
         return try {
             val radiusDeg = 60.0 / 3600.0 // 60 arcsec (~2.86 TESS pixels)
             val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
-            val adql = "SELECT TOP 30 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
-                "FROM $schema.gaia_source " +
-                "WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
-            val resp = gaiaApi.queryGaiaTap(query = adql)
-            val dataArr = resp.requireTapRows()
+            val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
+            suspend fun countSources(): Long {
+                val rows = gaiaApi.queryGaiaTap(query = "SELECT COUNT(*) $region").requireTapRows()
+                require(rows.size() == 1 && rows[0].asJsonArray.size() == 1)
+                return rows[0].asJsonArray[0].asString.toLong().also { require(it >= 0L) }
+            }
+            val expected = countSources()
+            // Explicit mobile safety budget; never treat a truncated field as complete.
+            require(expected <= 100_000L)
+            val dataArr = com.google.gson.JsonArray()
+            var lastId = 0L
+            while (dataArr.size().toLong() < expected) {
+                val page = gaiaApi.queryGaiaTap(query =
+                    "SELECT TOP 500 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
+                    "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
+                require(page.size() in 1..500)
+                for (element in page) {
+                    val id = element.asJsonArray[0].asString.toLong()
+                    require(id > lastId)
+                    lastId = id
+                    dataArr.add(element)
+                }
+                require(dataArr.size().toLong() <= expected)
+            }
+            require(countSources() == expected)
             val seenIds = mutableSetOf<String>()
             val cosDec = cos(Math.toRadians(decDeg))
             val list = mutableListOf<GaiaNeighborStar>()
