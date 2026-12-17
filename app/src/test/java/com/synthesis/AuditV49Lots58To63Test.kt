@@ -425,8 +425,10 @@ class AuditV49Lots58To63Test {
         prefs.edit().clear().commit()
 
         val manager = TessSurveyWorkManager()
-        // Simulate first install initialization -> enabled with defaults
+        // First install must remain disabled until explicit opt-in
         manager.initializePeriodicSurveyIfEnabled(context, repeatHours = 6)
+        assertFalse(prefs.getBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false))
+        manager.schedulePeriodicSurvey(context, repeatHours = 6)
         assertTrue(prefs.getBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false))
 
         // User saves custom criteria and then disables periodic scout
