@@ -71,7 +71,7 @@ class FitsImageAndBillingTest {
         assertTrue("Uncalibrated SNR must be NaN rather than fabricated", photResult.signalToNoiseRatio.isNaN())
 
         // Calibrated FITS with explicit GAIN and RDNOISE headers must yield calibrated high SNR
-        val calibratedMeta = meta.copy(headerGainElectronsPerAdu = 1.5, headerReadNoiseElectrons = 5.0)
+        val calibratedMeta = meta.copy(brightnessUnit = "ADU", headerGainElectronsPerAdu = 1.5, headerReadNoiseElectrons = 5.0)
         val calibratedPhot = fitsParser.computeAperturePhotometry(
             imageData = FitsImageData(metadata = calibratedMeta, pixels = pixels),
             targetX = 10f,
