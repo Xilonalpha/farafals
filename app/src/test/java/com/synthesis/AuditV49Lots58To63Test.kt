@@ -617,7 +617,7 @@ class AuditV49Lots58To63Test {
             ArTargetCategory.VISIBLE_NOW.labelRo,
             TidalOceanRegime.SUSTAINED_SUB_SURFACE_OCEAN.title,
             TidalOceanRegime.SUSTAINED_SUB_SURFACE_OCEAN.description,
-            ShieldingVerdict.MAG_SHIELDED_HABITABLE.title,
+            ShieldingVerdict.MODELED_LOW_EROSION_RISK.title,
             SpectralAnomalyType.TEMPORAL_ATMOSPHERIC_VARIABILITY.displayName,
             SlewRate.CENTER_8X.label,
             SlewRate.MAX_SLEW.label
