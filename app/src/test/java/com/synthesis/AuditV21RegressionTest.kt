@@ -388,9 +388,12 @@ class AuditV21RegressionTest {
                 rawData = "$v", normalizedData = "", uncertainty = 0.05f, observationType = ObservationType.ATMOSPHERIC
             )
         }
-        val anomalies = detector.detectAnomalies(series)
-        assertTrue("Outlier 2.0 against baseline 0.0 must be flagged", anomalies.isNotEmpty())
-        val a = anomalies.first()
+        assertTrue("Zero baseline dispersion cannot establish a finite Z-score", detector.detectAnomalies(series).isEmpty())
+        val dispersedSeries = series.mapIndexed { i, obs ->
+            if (i == 7) obs else obs.copy(measurement = obs.measurement.copy(value = (i - 3) * 0.01))
+        }
+        val anomalies = detector.detectAnomalies(dispersedSeries)
+        val a = anomalies.first { it.observationId == "an_7" }
         assertEquals(2.0, a.deviation, 1e-6)
         assertTrue(
             "Percent deviation relative to expected=0.0 is mathematically undefined (must be NaN)",
