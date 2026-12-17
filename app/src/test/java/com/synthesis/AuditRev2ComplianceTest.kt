@@ -504,6 +504,7 @@ class AuditRev2ComplianceTest {
             candidateName = "HD 209458, b",
             aavsoObserverCode = "OBS1",
             isRealImportedData = true,
+            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             filterBand = "Sloan r'",
             dataPoints = listOf(
                 PhotometricDataPoint(0.0, 2460218.30, 1.000, 0.001),
