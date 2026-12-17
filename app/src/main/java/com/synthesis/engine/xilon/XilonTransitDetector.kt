@@ -552,7 +552,7 @@ class XilonTransitDetector @Inject constructor(
             },
             archivalCrossMatch = archivalMatch,
             lightCurveSample = emptyList(),
-            analysisLog = logs,
+            analysisLog = logs + "Secondary eclipse check: NOT TESTED (photometric significance unavailable).",
             astrometry = astrometryDossier,
             secondaryEclipseTested = false,
             radiusProvenance = if (archivalMatch.literatureRadiusEarth != null) "CATALOG_ARCHIVE" else "UNAVAILABLE",
