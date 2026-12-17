@@ -252,7 +252,6 @@ class RealVettingEngine @Inject constructor(
             // Page by exact 64-bit source ID; no arbitrary source-count cutoff.
             var lastId = 0L
             var received = 0L
-            val seenIds = mutableSetOf<String>()
             val cosDec = cos(Math.toRadians(decDeg))
             val list = mutableListOf<GaiaNeighborStar>()
 
@@ -262,49 +261,50 @@ class RealVettingEngine @Inject constructor(
                     "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
                 require(page.size() in 1..500)
                 for (elem in page) {
-                require(elem.isJsonArray)
-                val row = elem.asJsonArray
-                require(row.size() == 6)
-                val sourceId = row[0].takeIf { !it.isJsonNull }?.asString ?: error("Missing Gaia source ID")
-                val nRa = row[1].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
-                val nDec = row[2].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
-                val gMag = row[3].takeIf { !it.isJsonNull }?.asDouble ?: Double.NaN
-                val ruwe = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble else null
-                val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
-                val teff: Double? = null
+                    require(elem.isJsonArray)
+                    val row = elem.asJsonArray
+                    require(row.size() == 6)
+                    val sourceId = row[0].takeIf { !it.isJsonNull }?.asString ?: error("Missing Gaia source ID")
+                    require(sourceId.matches(Regex("[0-9]+")))
+                    val nRa = row[1].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                    val nDec = row[2].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                    val gMag = row[3].takeIf { !it.isJsonNull }?.asDouble ?: Double.NaN
+                    val ruwe = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble else null
+                    val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
+                    val teff: Double? = null
 
-                val numericId = sourceId.toLong()
-                require(numericId > lastId && seenIds.add(sourceId))
-                lastId = numericId
-                received++
-                require(received <= expected)
-                require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
-                var dRaDeg = nRa - raDeg
-                if (dRaDeg > 180.0) dRaDeg -= 360.0
-                if (dRaDeg < -180.0) dRaDeg += 360.0
-                val dRaArcsec = dRaDeg * cosDec * 3600.0
-                val dDecArcsec = (nDec - decDeg) * 3600.0
-                val sepArcsec = gaiaAngularSeparationArcsec(raDeg, decDeg, nRa, nDec)
-                require(sepArcsec <= 60.001)
+                    val numericId = sourceId.toLong()
+                    require(numericId > lastId)
+                    lastId = numericId
+                    received++
+                    require(received <= expected)
+                    require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
+                    var dRaDeg = nRa - raDeg
+                    if (dRaDeg > 180.0) dRaDeg -= 360.0
+                    if (dRaDeg < -180.0) dRaDeg += 360.0
+                    val dRaArcsec = dRaDeg * cosDec * 3600.0
+                    val dDecArcsec = (nDec - decDeg) * 3600.0
+                    val sepArcsec = gaiaAngularSeparationArcsec(raDeg, decDeg, nRa, nDec)
+                    require(sepArcsec <= 60.001)
 
-                list.add(
-                    GaiaNeighborStar(
-                        sourceId = sourceId,
-                        raDeg = nRa,
-                        decDeg = nDec,
-                        deltaRaArcsec = dRaArcsec,
-                        deltaDecArcsec = dDecArcsec,
-                        separationArcsec = sepArcsec,
-                        gMag = gMag,
-                        deltaGMag = 0.0,
-                        fluxRatio = 0.0,
-                        ruwe = ruwe,
-                        parallaxMas = plx,
-                        teffK = teff,
-                        isTargetStar = false,
-                        gaiaRelease = release
+                    list.add(
+                        GaiaNeighborStar(
+                            sourceId = sourceId,
+                            raDeg = nRa,
+                            decDeg = nDec,
+                            deltaRaArcsec = dRaArcsec,
+                            deltaDecArcsec = dDecArcsec,
+                            separationArcsec = sepArcsec,
+                            gMag = gMag,
+                            deltaGMag = 0.0,
+                            fluxRatio = 0.0,
+                            ruwe = ruwe,
+                            parallaxMas = plx,
+                            teffK = teff,
+                            isTargetStar = false,
+                            gaiaRelease = release
+                        )
                     )
-                )
             }
                 }
             require(received == expected && countSources() == expected)
