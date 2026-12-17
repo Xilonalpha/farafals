@@ -181,9 +181,22 @@ class AuditV21RegressionTest {
             transitDepthPpm = 1500.0,
             planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
-            numTransitsObserved = 3
+            numTransitsObserved = 3,
+            ingressFractionMeasured = 0.15,
+            consecutiveEpochsVerified = true
         )
-        assertTrue("Multi-epoch transits must flag isPeriodIdentifiable=true", multi.isPeriodIdentifiable)
+        assertTrue("Verified consecutive epochs with measured ingress must identify period uncertainty", multi.isPeriodIdentifiable)
+        val unverified = bayes.estimatePosteriorUncertainty(
+            snrSigma = 15.0,
+            dataPointsCount = 5000,
+            inTransitPointsCount = 60,
+            transitDepthPpm = 1500.0,
+            transitDurationHours = 3.0,
+            numTransitsObserved = 3,
+            ingressFractionMeasured = 0.15
+        )
+        assertFalse("Unverified epoch spacing must not identify period uncertainty", unverified.isPeriodIdentifiable)
+        assertTrue(unverified.periodErrorDays.isNaN())
     }
 
     @Test
