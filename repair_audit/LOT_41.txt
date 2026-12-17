@@ -1,0 +1,6 @@
+LOT 41: app/src/main/java/com/synthesis/data/repository/exoplanet/UnvettedHuntRepository.kt
+app/src/main/java/com/synthesis/data/repository/xilon/PureTicCatalogRepository.kt
+app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt
+app/src/main/java/com/synthesis/service/worker/TessMastPollingWorker.kt
+app/src/main/java/com/synthesis/viewmodel/SynthesizedResearchViewModel.kt
+TOI cursor double text (legacy cursor reset), partial errors and batch status; no fabricated TCE; persistence errors and cancellation; invalid research scores rejected. Static review only, no Android build.

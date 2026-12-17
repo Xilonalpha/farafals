@@ -1,0 +1,497 @@
+SINTESYS — AUDIT CUMULATIV ȘI MANDAT DE REMEDIERE
+Arhivă: remix-sintesys (6).zip | 234 fișiere Kotlin (212 principale, 22 teste)
+Audit static țintit; nu reprezintă certificare integrală. Nu s-au rulat Gradle, teste Android sau interogări live. Nu modifica designul și nu elimina modelele legitime. Aplică remedierile în loturi mari, verifică fiecare apelant, model de date, UI, export și test. Nu inventa date sau rezultate de test.
+
+REGISTRU CUMULATIV — probleme, limitări și teste cerute
+C = critic pentru integritatea observațională; E = eroare/deficiență algoritmică; M = limitare de model/proveniență, nu dovadă de falsificare.
+001 E AtmosphericTsmEngine.kt:89 — rankPercentile = tsm / prag * 100. Nu este percentilă. Redenumește indice sau calculează distribuție empirică documentată; testează rangurile pe catalog fix.
+002 C TessHeasarcValidationEngine.kt:203-204 — RA/DEC lipsă devin 0.0. Returnează UNAVAILABLE; (0,0) măsurat este valid.
+003 M TessHeasarcValidationEngine — geometrie aproximativă și sectoare prestabilite nu sunt confirmare MAST; impune produs/antet verificat pentru VALIDATED_HIGH_CONFIDENCE; passCount/checks este scor, nu probabilitate.
+004 M XilonTransitDetector — compoziția bazată pe rază este ipoteză, nu măsurătoare; cere masă/densitate și incertitudine.
+005 M TerraFrontierEngine — presiunea hidrostatică cu densitate aproximată este model legitim; indică domeniu, eroare și referință, nu exactitate.
+006 C TerraFrontierEngine:98-148 — procente necartografiate 82,88,85,89,75,91 fără proveniență verificată. Elimină sau atașează dataset, versiune, metodă și regiune.
+007 E BiosignatureTechnosignatureEngine — O3*1000 plafonat la 0.21 nu este O2 măsurat. Nu calcula energie de reacție observațională din proxy fără model explicit.
+008 M BiosignatureTechnosignatureEngine — ponderile de biosemnături sunt euristice; artificialMegastructureProbability = anomalyScore (linia 240) nu este probabilitate. Redenumește și separă dovezile de ipoteze.
+009 M TerraFrontierEngine — riscuri geomagnetice euristice; păstrează isProjectionModel, validează praguri și afișează ipoteze.
+010 E AtmosphericTsmEngine:25-27 și alte motoare — coerceAtLeast pentru intrări fizice invalide. Respinge NaN, Inf, valori nepermise; nu confunda protecția numerică cu imputarea datelor.
+011 M MissingExoplanetEngines — vârstă stelară din relația ZAMS aproximativă; nu vârstă măsurată.
+012 E BiosignatureTechnosignatureEngine — ΔG° la 298 K aplicat la 50–3000 K; folosește date termodinamice dependente de T, presiune/activități și stări de fază. Energia disponibilă nu este echilibru chimic complet.
+013 E BigBangCosmologyEngine:70-72 — egalitate materie–Lambda z≈0.30 diferă de debut accelerare z≈0.63 (modelul respectiv). Corectează descrierea.
+014 E BigBangCosmologyEngine:122 — zInput limitat silențios la 1100. Raportează domeniu sau respinge.
+015 E EnergyBalanceClimateEngine:80 — sin(latitudine gheață) este fracție geometrică fără gheață, nu ocean. Cere fracție apă sau redenumește.
+016 M EnergyBalanceClimateEngine — SUPER_HABITABLE nu rezultă numai din temperatură și gheață; clasificare climatică, nu locuibilitate confirmată.
+017 E EnergyBalanceClimateEngine:44 — cinci iterații fără criteriu de convergență. Raportează reziduu și nonconvergență.
+018 E EnergyBalanceClimateEngine:65-99 — snowball și runaway pot fi simultan adevărate, ramuri cu priorități diferite. Testează conflictul și folosește stare unică.
+019 E TtvInversionEngine:50 — incertitudini temporale sub 0.1 min sunt modificate. Validează, nu substitui; justifică orice noise floor.
+020 M TtvInversionEngine — companion 2:1 presupus; nu confirma existența sau masa fără degenerescențe și incertitudini.
+021 C MultiSectorHarmonicStitcherEngine:36-45 — ferestre TESS sintetice din 1325.29+(sector-1)*27.4. Nu sunt uptime autentic. Folosește cadences FITS și QUALITY.
+022 C MultiSectorHarmonicStitcherEngine:60-95 — elimină armonici pe ferestre aproximative sau euristica k>8/P<15. Fără date și sensibilitate suficientă, statut UNKNOWN. Test: fără acoperire verificată nicio excludere observațională.
+023 E MultiSectorHarmonicStitcherEngine:113-115 — 100/N și alegerea celui mai lung P nu demonstrează unicitate. Raportează lista și limita k<=25; testează epoci egale, NaN, soluții multiple.
+024 E BayesianUncertaintyEngine:64-65,104 — posterior multiplicat cu factor de consistență și mediat cu scor brut; nu mai este posterior Bayesian. Separă scorurile sau definește likelihood/prior coerente.
+025 E BayesianUncertaintyEngine:96-99 — sigma_P = sigma_t/sqrt(N) fără epoci; pentru un tranzit P neidentificabil. Pentru mai multe, regresie ponderată t_i=t0+n_i P cu covarianță.
+026 E BayesianUncertaintyEngine:70-74 — numărul punctelor nu este numărul trialurilor independente BLS. Calibrează FAP prin injecții/noise bootstrap și grilă reală; nu numi formula exactă Bonferroni.
+027 E MonoTransitHunterEngine:67 — minimumPeriodDays = 0.70*P_circ nu este limită fizică demonstrată. Elimină termenul minimum sau derivă limite sub ipoteze explicite.
+028 C TransitDipScannerUtility:174-190 — isPeriodicMatch = nominalPeriodDays>0 && snr>=7.1 nu verifică periodicitate; confidence=100*(1-exp(-SNR/8)) este scor. Test: un singur dip cu SNR mare nu confirmă periodicitatea.
+029 E TransitSkyRadarEngine:36-42 — ceil selectează următorul centru după centru curent chiar în timpul tranzitului. Separă IN_PROGRESS de următorul tranzit; respinge P<=0.
+030 C TransitSkyRadarEngine:78-108 — coordonate neparsabile produc JD_TT etichetat BTJD. Returnează timp cu scală explicită sau indisponibil; unifică implementarea cu AstrometryEngine.
+031 E AstrometryEngine:60-64 — acceptă RA=999/DEC=999, respinge (0,0). Validează intervale, finitudine și proveniență separat. PureTicCatalogRepository:335-336 respinge separat RA=0 sau DEC=0 valide.
+032 M AstrometryEngine:66-96 — tabel coordonate TIC hardcoded: nu sunt automat false; verifică fiecare ID în TIC/Gaia, versiune, epocă, sursă. Nu le eticheta live.
+033 E AstrometryEngine:287-318 — argumente implicite RA=DEC=0 și corecție heliocentrică aproximativă etichetată BJD_TDB. Cere coordonate; verifică față de Astropy/JPL, include observator și leap seconds unde necesar.
+034 E JwstTransmissionSpectroscopyEngine:35-43 — magnitudini J=9.5/K=9.0 implicite și intrări limitate; dacă lipsesc, metricile sunt scenariu, nu valori observate. Păstrează eticheta model teoretic deja existentă; detectedAbsorptionFeatures redenumit modeledFeatures.
+035 E MissingExoplanetEngines:134-175 — mase/raze limitate silențios, erori fixe 2% și 1.5% fără măsurători. Propagă erori reale sau etichetează scenariu; PLATO_VALIDATED_HOST nu implică validare misiune.
+036 E MissingExoplanetEngines:248-281 — aceeași excentricitate în stabilitatea Hill și încălzirea mareică. Separă e_planetă și e_lună, include termenii adecvați și limitele modelului; testează planetă circulară/lună excentrică și invers.
+037 M MissingExoplanetEngines:308-320 — ocean subglaciar dedus din flux și strat de apă presupus 8% rază. Nu confirma apă; etichetează scenariu, calculează volum sferic exact dacă este necesar.
+038 M SpaceWeatherMagnetosphereEngine:100-130 — atmosferă inițială scalată după Pământ, eficiență 0.12 și factor magnetic fix. Nu confirma atmosferă evaporată/locuibilitate; separă scenarii termice și nontermice.
+039 E CorrelationEngine:145-180 — exclude măsurători zero valide; filtrează după validitate, nu valoare. Test: serii [0,1,2] corelate perfect.
+040 E CorrelationEngine:230-250 — perechi coincidente împărțite la suma dimensiunilor, saturare la 1; nu este coeficient statistic. Normalizează după număr de perechi și testează rata de coincidență de fond.
+041 M CorrelationEngine — p-value Pearson presupune independență; autocorelație, multiple comparații și unități/variabile amestecate necesită control. Descrierea procentului temporal trebuie să spună perechi, nu observații.
+042 M HypothesisEngine:27-81 — numărul observațiilor și corelațiilor nu dovedește ipoteză cunoscută; logaritmul observațiilor normale nu este probabilitate. Redenumește scor și cere dovezi verificabile.
+043 E TelescopeVisionPhotometryEngine:432-438 — adâncime diferență absolută, trebuie (Fout-Fin)/Fout dacă baseline nu este 1. Test Fout=0.8, Fin=0.792 => 10000 ppm, nu 8000.
+044 E TelescopeVisionPhotometryEngine:443-452 — erori lipsă imputate cu media; fără erori chi2=0 sugerează potrivire perfectă. Returnează indisponibil sau marchează estimarea; grade libertate după parametri ajustați.
+045 C AavsoEtdReportGenerator:187-188 — eroare flux invalidă devine 0, apoi MERR=0.0001. Nu exporta precizie inventată. Blochează export observațional fără incertitudine validă; păstrează avertismentul sintetic existent.
+046 C AavsoEtdReportGenerator — permite RELATIVE_MINUTES în coloana DATE; exportul oficial necesită scală acceptată și timp absolut. Separă export diagnostic de raport de trimis; verifică specificația AAVSO.
+047 C ExoplanetCandidateFinder:475+,750+ — cataloage PHL și CHEOPS/Gaia statice cu valori și lastUpdated hardcoded. Nu declara valori false fără confruntare; verifică fiecare intrare, marchează snapshot, separă raze estimate (RV) de măsurate, recalculează ESI.
+048 E RealVettingEngine:94-103 — amestecă Gaia G cu TESS Tmag sau dG=0 când lipsește magnitudinea; contaminarea devine incorectă. Folosește bandă comună, apertură reală, match TIC/Gaia sigur; altfel UNAVAILABLE.
+049 C RealVettingEngine:107-119 — dilutionCorrectedDepth calculată și când Gaia nu a returnat vecini (raport=0). Nu prezenta adâncime drept corectată fără verificare; păstrează valoarea originală și statutul.
+050 M BlackHoleRelativityEngine:136 — 4.8% masă radiată este scenariu tipic declarat în comentariu, nu observație universală. Afișează ipoteza, raportul maselor și spinurile sau elimină predicția individuală.
+051 E AstrophysicsConstants:103-118 — HZ extrapolată prin clamp la 2600–7200 K și luminozitate minimă; raportează OUT_OF_DOMAIN, nu rezultat aparent valid.
+052 M ExoplanetCandidateFinder:384-394 — ESI pe două variabile cu temperatură de echilibru comparată cu temperatura de suprafață 288 K; indice modificat, nu ESI complet standard. Folosește temperaturi comparabile și documentează formula.
+
+
+LOT 4 — verificare directă arhivă remix-sintesys (6).zip
+053 C SynthesisRepository:305,341,416,560,678,718,762,794,938,1013,1049,1086,1124 — timestamp now-idx*1000 artificial. Separă fetchedAt de eventTime/publicationTime; date necunoscute excluse din corelații.
+054 C CorrelationEngine:99-111 — timestampurile de import produc coincidențe artificiale. Test două cataloage cu evenimente la ani distanță importate simultan: nu trebuie să genereze coincidență temporală.
+055 E SynthesisRepository:270,595 — NASA POWER și World Bank ignoră dayKey/year la timestamp. Păstrează granularitatea temporală reală, nu inventa ore.
+056 C SynthesisRepository:612-650 — Horizons ignoră startTime/endTime, acceptă text fără SOE/EOE, folosește index drept măsurătoare și timp artificial. Parsează efemeride cu epocă, unități și coloane; respinge răspunsurile de eroare.
+057 C SynthesisRepository:433-465 — Copernicus nu transmite coordonatele cerute la searchProducts, apoi atribuie fiecărui produs coordonatele cerute. Folosește geometria și timpul produsului, filtrează intersecția reală.
+058 C SynthesisRepository:358-392 + DataNormalizer.calculateDistance — RA/DEC stocate drept lat/lon geografice, paralaxa mas drept altitude. Separă ICRS de WGS84; distanțe unghiulare, nu km terestri.
+059 C SynthesisRepository:1103-1134 — DONKI valoare idx+1 și unitate clasa flare; nu reprezintă flux fizic. Parsează clasa validă sau păstrează categoric, folosește peakTime.
+060 C SynthesisRepository:779-804 — TIC invalid devine 150428135; indexul TCE devine valoare numerică. Respinge ID invalid, păstrează identificatorul TCE separat de măsurători.
+061 E SynthesisRepository:930-948 — EONET magnitudine lipsă devine 1.0; unitatea poate rămâne fizică dacă există magnitudeUnit. Separă indicatorul de existență de magnitudine; parsează data și geometria reală.
+062 C SynthesisRepository:128,175,209,232,280,315,351,392,426,465,503,537,570,605,650,688,728,772,804,840,871,903,948,984,1023,1059,1096,1134 — incertitudini constante fără derivare din răspuns. Dacă sunt scoruri interne, redenumește și separă; incertitudine fizică necunoscută = null.
+063 E SynthesisRepository:118-128 — NASA NeoWs amestecă distanță și magnitudine în value și stochează distanța de apropiere ca altitude. Separă tipurile de măsurători; PHA lipsă nu înseamnă false.
+064 E PureTicCatalogRepository:334-359 — respinge coordonate valide aproape de zero și impută 0,0 când lipsesc. Păstrează nullable și verifică intervale, nu abs>1e-4. Suprapunere parțială cu SYN-002/031, alt traseu de cod.
+065 E AnomalyDetector:42-46 — procent relativ la referință zero nedefinit; abs(deviation)*100 nu este procent. Test expected=0, observed=2: deviație absolută 2, procent indisponibil.
+066 M AnomalyDetector:13-38,74-87 — comentariul promite MAD, implementarea folosește numai medie și deviație standard de eșantion. Nu declara robust MAD; implementează sau corectează descrierea. Grupează după variabilă, obiect, instrument și regim comparabil, nu doar sursă/unitate.
+067 E DataNormalizer.standardizeUnit — magnitude generic devine Mw fără identificarea scalei seismice. Păstrează ML, mb, Ms, Mw și magnitudinile astronomice distincte.
+068 E SynthesisRepository:1041,1078 — număr citări lipsă devine zero. Păstrează necunoscut separat de zero real.
+069 M SynthesisRepository:497-498 — GBIF count lipsă devine 1 occurrence, etichetat distinct corect; nu este număr de indivizi fals. Exclude amestecarea occurrence/individuals din statistici și folosește eventDate.
+
+CONTRACT DE ACCEPTARE
+1. Proveniență pentru fiecare câmp: OBSERVED, CATALOG, DERIVED, MODEL, HEURISTIC, UNAVAILABLE; sursă, epocă, unitate, incertitudine și ipoteze. Nu transforma date lipsă în zero.
+2. Teste unitare pentru NaN/Inf, valori zero valide, limite fizice, API offline, FITS fără date, lipsă magnitudini, coordonate și epoci invalide.
+3. Teste numerice independente: conversii ppm/procent, BJD/BTJD, Kepler, TSM/ESM, presiune, tranzite, χ², regresie epoci, simulare climatică. Compară cu referințe primare (Kempton 2018, Kopparapu 2013/2014, Carter 2008, Domingos 2006, MAST/TESS, Gaia DR3, AAVSO, Astropy/JPL). Referințele sunt ținte de verificare, nu validări efectuate în acest audit.
+4. Teste end-to-end UI/export: nicio simulare nu devine observație, niciun scor nu devine probabilitate calibrată, nicio validare fără date reale.
+5. Rulează Gradle testDebugUnitTest, lintDebug, assembleDebug și teste instrumentate dacă mediul permite. Furnizează loguri, commit/diff și registru ID -> fișiere -> test -> rezultat real. Nu declara PASS fără execuție.
+6. Continuă auditul tuturor fișierelor rămase; inventariază fiecare fișier și stadiul verificării. Acest raport este cumulativ și țintit, nu audit complet al tuturor celor 234 fișiere. Nicio modificare aplicată arhivei originale.
+
+
+LOTURI 5–8 — audit static suplimentar al arhivei remix-sintesys (6).zip
+070 TessFitsLightCurveEngine:213–282 — verifică TICID din antet după căutare pozițională; respinge altă țintă.
+071 idem:384–405 — propagă FLUX_ERR și ponderile; dacă lipsesc, declară BLS neponderat.
+072 idem:404–405 — validează TIMESYS, TIMEUNIT, BJDREFI/BJDREFF, TIMEZERO; convertește explicit.
+073 idem:374–381 — validează offseturile și lățimile coloanelor față de NAXIS1.
+074 idem:406 — nu elimina fluxuri finite nepozitive fără justificare; testează biasul de selecție.
+075 idem:552–559 — grilă adaptivă de frecvență/durată; teste injection-recovery.
+076 idem:566–647 — curbă constantă produce perioadă maximă și durată 0.02P, adâncime 0; returnează NO_SIGNIFICANT_TRANSIT; verifică consumatorii UI.
+077 idem:599–604 — numără tranzite distincte și acoperirea efectivă, nu doar puncte.
+078 idem:693–706 — tratează zgomotul corelat și normalizează adâncimea la fluxul de referință.
+079 FitsImageParser:92–93 — gain/read noise necunoscute nu sunt măsurători; nullable și SNR condiționat.
+080 idem:130–131 — respinge calibrare invalidă, nu clamp silențios.
+081 idem:229–277 — tratează BLANK înainte de scalare și NaN prin mască.
+082 idem:243–246 — păstrează Double pentru BITPIX32; test 16777217.
+083 idem:283–319 — marchează preview filtrat și interzice utilizarea cantitativă.
+084 idem:431–455 — validează geometria aperturii și acoperirea la margini.
+085 idem:459–465 — fundal lipsă nu este zero; cere eșantion suficient.
+086 idem:468–472 — punct zero 25 este convenție instrumentală, nu magnitudine calibrată; 99 este sentinelă, folosește status nondetection.
+087 idem:484–486 — nu raporta SNR complet fără fundal/calibrare; propagă incertitudinea medianei.
+088 TessFitsLightCurveEngine:441–447 — X are ceil(repeat/8) octeți; P/Q descriptor sau respingere explicită; test offset.
+089 idem:459–465 — tip QUALITY necunoscut nu devine zero.
+090 idem:462 — păstrează Long pentru QUALITY; test 1L shl 32.
+091 idem:480–493 — binning temporal fără traversarea golurilor.
+092 idem:503–523 — mediană 18h poate suprima tranzit 12h; mascare tranzite și injection-recovery.
+093 idem:507–519 — sortează și deduplică timpii înainte de detrending.
+094 idem:524–525 — clipping 25% poate elimina eclipse reale; păstrează mască și justificare.
+095 PlanetarySpectralAnomalyService:454–455 — primul punct în toleranță nu este cel mai apropiat; compară benzi și rezoluții compatibile.
+096 idem:468–470 — propagarea erorii interpolării este greșită; pentru erori independente sqrt((1-r)^2*s1^2+r^2*s2^2), altfel include covarianță.
+097 idem:237–238 — grade de libertate n-1 indiferent de parametrii ajustați; folosește n-p doar când justificat, fără comparații returnează indisponibil.
+098 idem:70–79 — offset median calculat pe spectre întregi, inclusiv regiuni necomune; ajustează pe interval comun și propagă incertitudinea.
+099 idem:98–101 — incertitudini negative devin pozitive prin pătrare, zero primește prag 1 ppm; validează datele și marchează modelul de zgomot.
+100 idem:116–120 — sigma locală maximă nu este semnificație globală; corectează testarea multiplă și covarianța.
+101 idem:218–233 — absența din registrul local nu este anomalie spectrală; expected/residual zero sunt placeholder, nu măsurători.
+102 idem:483–519 — noveltyIndexPercent este scor euristic, nu probabilitate de descoperire; etichetează și separă de verdict științific.
+103 idem:38–42,88–106 — benchmark ales manual poate fi alt obiect; validează observabila, instrumentul, rezoluția, unitatea și comparabilitatea fizică înainte de reziduuri.
+104 idem:44–59 — lipsa benchmarkului este declarată în verdict, dar valorile statistice zero trebuie să fie indisponibile și excluse din agregări.
+
+Stadiu: 104 constatări cumulative, cu suprapuneri și limitări de model; nu 104 falsificări. Verificare statică țintită, fără execuție Gradle sau validare bibliografică suplimentară. Nu modifica UI sau modelele legitime decât pentru corectitudinea semantică. Nu declara audit integral finalizat.
+
+LOT 9–11 — verificare statică directă a arhivei remix-sintesys (6).zip
+105 AstrophysicsAiService:363–364 — promptul transmite doar numele primelor 5 observații și severitatea primelor 3 anomalii. Transmite valori, unități, proveniență și limitele selecției; test cu observații contradictorii.
+106 idem:369,723 — confidence AI necalibrată; separă opinia AI de probabilitatea statistică.
+107 idem:730 — evidenceCount=1 fără asociere cu dovadă; pornește de la zero și numără doar legături verificate.
+108 idem:731 — zero contradicții nu înseamnă că au fost căutate; status neevaluat distinct.
+109 idem:733 — teste discriminatorii absente; cere teste falsificabile și verifică structura.
+110 idem:644–654 — scor diagnostic euristic; etichetează explicit, nu probabilitate.
+111 idem:693–698 — SNR 7.1 și Tmag nu sunt criterii suficiente de fezabilitate JWST; folosește instrument, bandă, mod, saturație, ETC și incertitudini.
+112 idem:723 — regex fără semn interpretează -20 ca +20; parser strict numeric, respinge valori invalide.
+113 ExoplanetCatalogRepository:263–268 — distinctBy păstrează prima intrare; datele locale/statice pot masca actualizarea live pentru aceeași cheie. Rezolvă conflicte prin proveniență și dată, păstrează istoricul.
+114 idem:271–281,354 — refresh eșuat sau gol păstrează lista anterioară cu eticheta LIVE. Adaugă fetchedAt, status stale/error și test de refresh eșuat.
+115 idem:320 — insolație lipsă devine false pentru HZ; separă UNKNOWN de OUTSIDE și utilizează limite dependente de stea (vezi SYN-051).
+116 idem:176–182 — HIP 65426 b: temperatura unui obiect autoluminos este pusă în equilibriumTempK. Separă temperatura efectivă de echilibrul radiativ; verifică sursa și ipotezele.
+117 NasaExoFopExporter:211 — TIC invalid devine 0; respinge exportul sau marchează identitate necunoscută.
+118 idem:223–224 — magnitudinea numerică a epocii nu dovedește BJD_TDB; păstrează scala temporală și proveniența; nu redenumi JD_UTC ca BJD_TDB.
+119 idem:239–245 — contains(CONFIRMED) poate accepta UNCONFIRMED; folosește enum exact și teste pentru status negativ/necunoscut.
+120 idem:243 — SNR >=7.1 singur promovează la PC; impune validare și verdict explicit, nu promovare automată.
+121 idem:31–34 — serializeSpecialFloatingPointValues permite NaN/Infinity în JSON neconform; respinge sau serializează null cu motiv.
+122 idem:140–162,173–195 — exportul direct setează epochBjd=null; păstrează epoca verificată dacă există, altfel marchează indisponibilă. Nu inventa epocă.
+123 EntityMappers:24 — tip necunoscut de descoperire devine EXOPLANET_CANDIDATE; introdu UNKNOWN sau eroare de migrare.
+124 EntityMappers:10 — status necunoscut de investigație devine ACTIVE; păstrează UNKNOWN și semnalează date invalide.
+125 AppModule:33; SynthesisDatabase:21–22 — migrare distructivă poate șterge istoricul științific; migrații explicite, export schemă, test de upgrade cu date existente.
+
+Stadiu: 125 constatări cumulative, nu 125 falsificări; unele sunt limitări sau riscuri și se suprapun. Lotul actual verificat static, fără build Android, acces API live sau validare bibliografică. Păstrează UI și funcționalitățile legitime. Audit integral încă nefinalizat.
+
+LOT 12–14 — verificare statică directă, arhiva remix-sintesys (6).zip
+126 AgencyReportProtocolService:32–33 — clamp adâncime invalidă; respinge valori în afara domeniului.
+127 idem:39–41 — chi2 absent devine consistență 1; marchează necunoscut.
+128 idem:49 — deltaChiSquared=SNR² fără justificare a echivalenței modelelor; calculează din ajustări comparabile.
+129 idem:55–72 — periodErrorDays utilizat ca eroare epocă; separă incertitudinile.
+130 idem:79–80 — minimul fluxului nu este estimator robust al centrului; ajustează modelul sau marchează necunoscut.
+131 idem:109 — expectedDurationMinutes prezentat între parametri ajustați; etichetează durata a priori.
+132 idem:116–120 — PC automat; separă verdictul intern de dispoziția oficială.
+133 idem:123–135 — număr puncte înainte de filtrare; raportează numărul efectiv exportat.
+134 idem:208–210 — coerceIn(1.0, halfDuration) aruncă excepție pentru 0<durationMin<2; test 1 minut.
+135 idem:244–248,296 — probabilitate VOEvent euristică; elimină probabilitatea necalibrată.
+136 idem:241,281–283 — data generării raportului utilizată ca timp al observației; păstrează timpul observațional separat.
+137 idem:226–259 — VOEvent role=observation fără parametru de proveniență; impune proveniență și rol adecvat. Nu s-a identificat apelant în codul principal prin căutare textuală.
+138 ArSkyTrackerService:248–257,436–448 — fix GPS cache fără limită de vechime etichetat GPS_LIVE; păstrează vârsta și precizia.
+139 idem:252,282,307 — coordonata geografică (0,0) validă respinsă; folosește validitate și proveniență.
+140 idem:438–439,459–460 — coordonate invalide clamp; respinge latitudine 100 în loc de 90.
+141 idem:440–448,461–477,481–492 — eșec declinație magnetică devine 0 și calibrare true; status necunoscut, test excepție.
+142 idem:622–672 — planetă nesuportată returnează (0,0,0); rezultat indisponibil, test Saturn.
+143 TelescopeMotorControlService:844–871 — minute/secunde invalide devin zero, intervale nevalidate; parser strict, test 12:abc:30 și 12:75:00.
+144 idem:702–721 — oprire Alpaca doar log, dar starea devine oprită; așteaptă confirmare hardware, nu afirma oprire neverificată.
+145 idem:724–764 — parcarea reală NexStar/SynScan doar dezactivează tracking; nu declara parcat fără confirmare poziție; Alpaca doar log.
+146 idem:740–752 — polul ceresc +90 etichetat Polaris; simulare explicită, redenumește pol ceresc/home.
+147 idem:767–785 — tracking Alpaca nu trimite comandă, dar schimbă starea; conectează serviciul și confirmă răspunsul.
+148 MissionFlightBenchmarkEngine:42 — magnitudini TESS <=0 excluse deși magnitudini negative sunt fizic valide; validează finitudinea.
+149 idem:48–57 — J estimat din Tmag și Teff cu ipoteză secvență principală; preferă J măsurat și propagă incertitudinea; nu este dată falsă dacă etichetat.
+150 idem:71–74 — clamp timp JWST la 500h ascunde cerințe mai mari; interval invers dacă durata >250h; raportează estimarea și limitele.
+151 idem:76–82 — a/d este scară unghiulară, nu separație proiectată observată; scor Roman euristic, nu fezabilitate instrumentală.
+152 idem:84–85 — discoveryFacility Hubble nu dovedește căutare în arhiva HST; redenumește sau interoghează arhiva.
+153 idem:87–92 — FRL dedus din SNR și odd/even; nu calificare de zbor, etichetează scor intern.
+154 idem:94–105 — optimalObservationWindowUtc nu conține fereastră, doar perioadă și data curentă; calculează din epocă, perioadă, incertitudini și vizibilitate.
+155 idem:213; FlightReadinessDossierExporter:47 — prag real <8% versus raport <=1.2%; folosește aceeași constantă și test la 5%.
+156 MissionFlightBenchmarkEngine:221–227 — perioadă și adâncime copiate din referință, erori zero; marchează INPUT_NOT_TESTED, nu benchmark independent.
+157 idem:215–234 — toleranță convențională 5% folosită ca sigma, exp(-chi2Nu/2) denumit încredere Bayesiană; redenumește scor de abatere, nu posterior.
+
+Stadiu: 157 constatări cumulative, 32 noi, inclusiv riscuri și limitări. Verificare statică; fără build, hardware, API live sau validare bibliografică în acest lot. Păstrează simulările explicite, avertismentele și UI. Nu modifica arhiva originală. Audit încă nefinalizat.
+
+LOT 15–19 — verificare statică directă
+158 RealVettingEngine:93–94 — proximitatea 6 arcsec nu garantează identitatea Gaia; verifică identificatorul și epoca.
+159 idem:94–101 — Tmag substituie Gmag; separă benzile sau modelează conversia cu incertitudine.
+160 idem:98–101 — G țintă absent => dG=0, fluxRatio=1; marchează contaminarea indisponibilă.
+161 idem:104–118 — apertură circulară 42 arcsec și contribuție integrală; etichetează aproximarea, folosește mască și PRF reală.
+162 idem:108 — adâncime corectată poate depăși 1e6 ppm; respinge modelul incompatibil, verifică dacă fluxul era deja corectat.
+163 RealTransitPlannerEngine:205–238 — nu importă erorile perioadei/epocii; propagă incertitudinea și covarianța pentru fiecare tranzit.
+164 idem:205–213 — top 80 și filtre restrictive; declară selecția, nu catalog exhaustiv.
+165 idem:127–130 — inversare BJD printr-o singură evaluare, nu exactă; documentează aproximația și testează round-trip.
+166 idem:152 — clamp flux la 0.01 plafonează adâncimea în magnitudini la 5000 mmag; respinge adâncimi invalide, calculează corect cele valide.
+167 SynthesisSparkEngine:90–99 — clipping inferior poate elimina tranzite reale; teste injection-recovery cu zgomot mic.
+168 idem:99 — fallback chunk reintroduce toate punctele respinse; marchează eșecul filtrării.
+169 idem:133–175 — unitatea fazei dedusă din abs>1; impune metadate explicite HOURS/CYCLES.
+170 idem:203–218,299 — grila caută durată și fază, nu perioadă; bestPeriodDays este perioada furnizată; redenumește și separă căutarea reală.
+171 idem:205–206 — grilă fază 0.02, durată 0.005; poate rata tranzite înguste; grilă adaptivă.
+172 idem:239,278 — diferență flux neîmpărțită la referință; test flux 0.8/0.792 => 10000 ppm, dacă intrarea nu este garantat normalizată.
+173 idem:279–281 — sumă durate wall-clock worker / wall-clock total nu este speedup măsurat; benchmark serial identic sau redenumește factor concurență.
+174 idem:287 — durată agregare fixă 1 ms; măsoară sau marchează necunoscut.
+175 idem:218,262,302–305 — fără detecție, durata poate rămâne pozitivă; separă succesul execuției de detecție.
+176 SpaceWeatherMagnetosphereEngine:97–105 — factor magnetic aplicat pierderii termice XUV contrazice comentariul; separă pierderile termice și nontermice.
+177 idem:107 — masa atmosferei presupusă proporțională cu masa planetei; cere masă atmosferică sau etichetează scenariul terestru.
+178 idem:110 — durata plafonată la 0.001–100 Gyr; păstrează valoarea brută și limitele modelului.
+179 idem:112–119 — verdict atmosferă evaporată/locuibilă nu rezultă din rata instantanee; redenumește risc modelat.
+180 ImpactIpEngine:122–126 — normalizare ambiguă 1 versus 1.01; impune unitate/scală explicită.
+181 idem:145–150 — cuvântul unclassified adaugă 0.3 noutate; nu reprezintă verificare literatură.
+182 idem:159–164 — media incertitudinilor fără verificarea comparabilității; normalizează per mărime și unitate.
+183 idem:183–189 — existența timestampului/coordonatelor nu demonstrează reproductibilitate; cere proveniență și reproducere efectivă.
+184 idem:198–205 — trei surse devin inovație metodologică; nu estima brevetabilitatea fără prior art și analiză revendicări.
+185 idem:238–247 — potențial citări euristic, nu predicție validată; etichetează scor intern.
+186 idem:257–261 — contradicțiile și cuvântul unclassified cresc scorul de schimbare paradigmă; nu prezenta ca dovadă de descoperire.
+Stadiu: 186 identificatori cumulativi, 29 noi; posibile suprapuneri cu loturi precedente. Verificare statică, fără build, API live sau validare bibliografică suplimentară. Nu modifica UI sau simulările declarate. Audit nefinalizat.
+
+LOT 20–22 — audit static suplimentar, sursa remix-sintesys (6).zip
+187 DiscoveryEngine:26,54 — gruparea sursă/unitate nu garantează același obiect sau observabil; separă seriile prin identificator și tip fizic.
+188 idem:29–35,57–69 — incertitudinile individuale ignorate; folosește model de zgomot adecvat.
+189 idem:64–69 — prag descriptiv 2.5 sigma fără calibrare distribuție/testare multiplă; nu îl numi semnificație inferențială.
+190 idem:77 — scor 1-exp(-Z/3) necalibrat; etichetează euristic.
+191 idem:78 — număr surse nu demonstrează noutate; verifică literatura.
+192 idem:79 — proporția anomaliilor nu măsoară impactul științific.
+193 idem:83 — anomalie atmosferică nu este automat biomarker; clasifică generic.
+194 idem:84 — anomalie satelitară nu este automat exoplanetă; cere fotometrie și vetting.
+195 HypothesisEngine:37,75,118,152; HypothesisEntity:8; HypothesisDao:11 — ID fixe și REPLACE pot suprascrie ipotezele altor investigații; cheie compusă sau UUID. Test două investigații distincte.
+196 HypothesisEngine:25,35–141 — intrare goală produce ipoteze active cu ID investigație gol; returnează insuficiență date.
+197 idem:107–109 — normalizare ambiguă 1 versus 1.01; scală explicită.
+198 idem:110 — lipsa anomaliilor este considerată dovadă de artefact; cere dovezi instrumentale.
+199 idem:111 — orice corelație este considerată contradicție a artefactului; artefactele comune pot fi corelate.
+200 idem:144–158 — corelații slabe nu demonstrează desincronizare; verifică metadate temporale.
+201 idem:83–100 — toleranțe și acoperire 100% a cataloagelor sunt criterii propuse, nu rezultate; contextualizează și marchează neexecutat.
+202 PeriodicTransitAnalysisEngine:83–95; FramePhotometrySample.fluxError — erori disponibile ignorate; ponderare și propagare.
+203 idem:95 — prag MAD 1e-6 presupune zgomot minim fără calibrare; marchează estimarea și testează cuantizarea.
+204 idem:102–107 — limita minimă modificată la 0.25 zile, fără verificare explicită finite; respinge intrări invalide și documentează domeniul.
+205 idem:125–126,159–160 — grilă fixă 121 perioade și 60 binuri, durate 1.67–10% din perioadă; grilă adaptivă și teste injection-recovery.
+206 idem:174,247,292,344 — adâncimea raportată nu este împărțită la meanOut; test baseline diferit de mediană.
+207 idem:199–213 — două epoci cu câte un singur punct scăzut pot satisface verificarea; cere acoperire și suport per epocă, teste outlieri.
+208 idem:243,340 — valoare >2400000 nu demonstrează BJD_TDB; metadate explicite.
+209 idem:250,254 — isTransitConfirmed=true coexistă cu PERIODIC_CANDIDATE; separă detecția de confirmare astrofizică, verifică consumatorii.
+210 idem:283–314 — fereastra pe indici poate traversa goluri observaționale; segmentează după cadență și acoperire.
+211 idem:359,378–384 — model plat folosește N-4 grade de libertate fără justificare; definește parametrii ajustați.
+212 idem:405–420 — chiSquaredNu=0 când date insuficiente; returnează null și motiv.
+Teste prioritare: două investigații cu ipoteze independente; anomalie satelitară non-astronomică; serie cu două outliere la epoci distincte; flux cu erori heteroscedastice; gol observațional; intrări NaN; timp JD fără scală confirmată; date insuficiente. Păstrează UI și modelele legitime. Nu declara teste executate dacă nu au fost rulate.
+Stadiu: 212 identificatori cumulativi (+26), nu 212 defecte independente. Unele suprapuneri cu loturile anterioare (în special 042, 043, 044). Audit static nefinalizat; fără build, API live sau validare bibliografică nouă. Arhiva originală nemodificată.
+
+LOTURI 23–25 — audit static suplimentar, arhiva remix-sintesys (6).zip
+213 PatternDetector.kt:56–70 — numărul perechilor împărțit la sqrt(N*M) se saturează la 1; folosește un model nul și separă scorul de probabilitate. Suprapunere cu 040.
+214 idem:96–115 — legătura cu orice membru permite lanțuri cu diametru peste 100 km; definește raza/diametrul sau descrie single-linkage.
+215 idem:96–105 — prima grupă compatibilă câștigă, fără unirea grupelor; test permutări și punct-punte.
+216 idem:116 — size/10 este euristic, nu semnificație statistică.
+217 idem:128–147 — grupare doar după tip și medii de valori cu unități/entități potențial diferite; separă seriile omogene.
+218 idem:135–136 — zero valid eliminat; folosește indicator de lipsă. Suprapunere 039.
+219 idem:183–189 — numele distincte nu dovedesc independența; nici minimum două surse nu este impus.
+220 idem:203–218 — regresie grupată doar după sourceId; separă obiect, mărime, unitate.
+221 idem:311–314,223–225 — timpi identici înlocuiți cu indici, apoi panta etichetată pe zi; returnează timp insuficient.
+222 idem:271–280 — prag absolut generic thresholdPct*100 fără unitate; praguri specifice și incertitudini.
+223 idem:258–260 — CAUSAL_CHAIN pentru succesiune; textul avertizează corect că nu este cauzalitate; redenumește tipul, păstrează avertismentul.
+224 DataNormalizer.kt:28–41 — incertitudine copiată după conversie; dacă este absolută în unitatea inițială, aplică factorul 5/9 sau 1/10; dacă este relativă, definește contractul explicit.
+225 JwstTransmissionSpectroscopyEngine.kt:35–36,76–83 — magnitudini J/K implicite influențează TSM/ESM; marchează ipotezele sau returnează indisponibil. Suprapunere 034.
+226 idem:51–55 — masa moleculară presupusă din rază; expune ca parametru de scenariu, nu compoziție măsurată.
+227 idem:62–67,161 — raport geometric nevalidat poate produce adâncime peste 1e6 ppm; respinge geometria nevalidă.
+228 idem:111,162–169 — eroarea instrumentală este model euristic, nu ETC; etichetează explicit inclusiv în UI (JwstTransmissionSpectroscopyView.kt:866).
+229 idem:99,189–191 — câmpurile detectedAbsorptionFeatures/photochemistryDetected reprezintă ipoteze modelate; UI marchează SO2 ca model (linia 813), păstrează această protecție și redenumește contractul.
+230 TessArchiveSurveyRepository.kt:39–49 — criteriile dwarfStarsOnly și unvettedNonToiPreferred nu sunt utilizate; implementează sau dezactivează explicit filtrele. TOI-only nu poate descoperi obiecte non-TOI.
+231 idem:71–73 — minimum un tranzit și durată minimă 0.2h impuse în SNR estimat; separă scenariul condiționat de acoperirea reală.
+232 idem:77–78 — plafonarea adâncimii schimbă conversia în magnitudini; respinge intrările fizic invalide.
+233 idem:63,87 — raza din catalog și raza derivată au același câmp; păstrează proveniența.
+234 idem:40–49; TessSurveyScannerWorker.kt:76–84 — interogare top N ordonată după magnitudine, fără cursor; scanările repetate pot număra aceleași obiecte drept noi descoperiri. Deduplicare TOI/TIC+planetă, separă evaluări și obiecte unice.
+235 TessSurveyScannerWorker.kt:115–127 — notificarea prezintă SNR estimat drept semnificație statistică și catalogul TOI drept descoperire; etichetează selecție catalog și SNR modelat. Repository:93 explică deja estimarea, păstrează textul.
+Teste de acceptare propuse (neexecutate): timpi identici; permutări și punct-punte spațial; serii cu unități incompatibile; zero valid; conversii 68±1.8°F și 1000±10hPa; geometrie Rp>Rstar; magnitudini lipsă; două scanări TOI identice; filtre dwarf/unvetted; perioadă peste durata sectorului.
+Stadiu: 235 identificatori cumulativi (+23), inclusiv suprapuneri. Nu reprezintă 235 defecte independente. Audit static, fără build, API live sau validare bibliografică suplimentară. Arhiva nemodificată. Inventar verificat: 212 Kotlin main, 22 Kotlin test. Urmează auditul interfețelor și ViewModel, repository/DTO/API și servicii rămase, revizuirea testelor și reconcilierea registrului. Nu există încă un registru exhaustiv de acoperire per fișier; procentul de finalizare nu este măsurabil riguros.
+
+LOT 26 — ViewModel, arhivă și interfețe; verificare statică directă
+236 AdvancedDiscoveryViewModel.kt:602,616 — SNR/10 plafonat devine confidenceScore; separă SNR de probabilitate.
+237 idem:606 — TSM/150 devine confidenceScore; TSM este metrică de prioritizare, nu încredere.
+238 idem:613,641; SynthesizedResearchScreen.kt:482–485,660 — progresul batch devine procent de încredere afișat și exportat; separă câmpurile.
+239 AdvancedDiscoveryViewModel.kt:622 — lista radar nevidă devine isVerified; cere criterii explicite.
+240 idem:623 — număr ținte interogate >0 devine isVerified pentru astrobiologie; nu validează biosemnături.
+241 idem:624 — prezența în catalog NASA devine isVerified pentru spectroscopie; verifică produsul spectral și identitatea țintei.
+242 idem:626–627 — sarcini finalizate/cadre procesate >0 devin isVerified; separă procesarea de validare.
+243 idem:642 — sourceCount=1 indiferent de proveniență; numără identificatori sursă reali sau necunoscut.
+244 idem:632–633 — JSON construit prin interpolare și înlocuirea ghilimelelor, fără escapare completă; folosește serializer.
+245 InvestigationViewModel.kt:400 — încrederea investigației preluată din prima ipoteză; nu este agregare validată.
+246 idem:415,438,454; EvidenceNodeEntity.kt:8; EvidenceNodeDao.kt:12,15 — ID fixe pe index și REPLACE pot suprascrie nodurile altor investigații; cheie compusă/UUID, migrare nedistructivă.
+247 InvestigationViewModel.kt:427 — toate observațiile primesc CONFIRMED fără verificare individuală; păstrează proveniența și starea verificării.
+248 idem:443 — corelație >0.7 devine CONFIRMED; separă intensitate de validare.
+249 idem:459–462 — ipoteza >70 devine relație CONFIRMED; scorul nu este dovadă.
+250 AdvancedDiscoveryViewModel.kt:910; TelescopeCameraVisionView.kt:524–542 — timpul relativ FITS calculat din index * expunerea cadrului curent, nu din diferența epoch; graficul poate distorsiona intervalele. Folosește DATE-OBS validat sau index explicit.
+251 AdvancedDiscoveryViewModel.kt:915 — flux nepozitiv devine flux normalizat 1; păstrează nedetecția/invaliditatea.
+252 idem:916 — SNR indisponibil devine fluxError=0; folosește null și unitate explicită.
+253 idem:919–921 — drift zero și seeing anterior atribuite cadrului importat; marchează nemăsurat, nu zero.
+254 idem:1219–1239 — secvențe consecutive pe index fără verificarea golurilor temporale; segmentează după cadență.
+255 idem:1253–1254,1274–1275 — adâncime fără împărțire la fluxul exterior, afectează raza; suprapunere 043/172/206; verifică normalizarea la intrare.
+256 idem:1278–1288 — chi2 indisponibil devine zero, grade de libertate fixe; suprapunere 044/212.
+257 ExtraterrestrialLifeView.kt:156 — afirmație absolută 100% verificate/zero fictive fără verificare per înregistrare; afișează proveniență și statut individual, păstrează sursele autentice.
+258 TerraFrontierViewModel.kt:240–243 — adâncime USGS lipsă devine zero și nu intră în numărătoarea seismelor adânci; raportează separat înregistrările fără adâncime.
+Teste propuse (neexecutate): batch complet fără detecții; TSM 150 fără spectru; catalog NASA fără produs spectral; două investigații cu noduri distincte; FITS cu expuneri diferite și goluri; flux negativ; SNR absent; JSON cu newline/backslash; date USGS fără adâncime.
+Protecții existente: LivePhotometryView.kt:88–90 separă modelul sintetic de date importate și sesiune goală; AdvancedDiscoveryViewModel.kt:1353,1366,1379,1392 verifică isRealImportedData înainte de export. Păstrează protecțiile, întărește proveniența datelor importate.
+Stadiu: 258 identificatori cumulativi (+23), inclusiv suprapuneri. Lotul UI/ViewModel este parțial, nu exhaustiv. Fără build, teste Android, API live sau validare bibliografică nouă. Arhiva originală nemodificată. Urmează restul UI, repository/DTO/servicii, testele și reconcilierea finală.
+
+LOT 27 — importuri astronomice și șabloane stelare (audit static direct)
+259 PureTicCatalogRepository.kt:531 — CTOI absent devine rawTic.01; păstrează identificatorul absent.
+260 idem:555,696 — dispoziție absentă devine PC; folosește UNKNOWN. Interogările TOI filtrate reduc riscul pe acea ramură.
+261 idem:536,702,788 — magnitudine absentă devine 0, valoare fizic validă; folosește null.
+262 idem:603–604,718–719,804–805 — SNR și simetrie nemăsurate devin zero; separă nemăsurat de zero.
+263 idem:759–760 — conversie adâncime bazată pe amplitudine, discontinuitate 50->50000, 51->51; verifică metadatele unității VizieR înainte de remediere.
+264 idem:786–800 — afirmă lipsa TOI fără interogare de corespondență TOI; verifică statutul actual, nu deduce din catalogul istoric.
+265 idem:676–679 — deduplicare pe TIC elimină candidați multipli ai aceleiași stele; cheie pe identificator candidat și sursă.
+266 idem:753,824,844 — filter isDigit concatenează cifre din identificatori malformați; validează formatul integral.
+267 StellarTemplateLibraryService.kt:46–49,135–138 — durationHours neutilizat; testează durata sau declară șabloane cu durată fixă.
+268 idem:68–70 — baseline invalid devine 1 și MAD mic devine 0.001; validează fluxul și documentează modelul de zgomot.
+269 idem:97–117 — any bjdTime>1000 selectează scala pentru toate punctele; validează scala și fiecare timestamp.
+270 idem:103,110,117 — incertitudini pozitive plafonate la [1e-5,0.2]; păstrează erorile valide, tratează separat erorile invalide.
+271 idem:125–138,173–200 — softmax al likelihood-urilor plug-in nu este evidență Bayesiană marginalizată; folosește scor relativ sau model probabilistic justificat.
+272 idem:204–206 — prag posterior >0.15 nu garantează depășirea modelului plat; compară explicit probabilitatea nulă.
+273 idem:164–165 — chi2 redus plafonat la 999; păstrează valoarea reală și justifică gradele de libertate.
+274 idem:261–269 — prag 3% nu este limită universală planetară, iar adâncimea mică nu demonstrează lipsa eclipsei secundare; testează geometria și acoperirea fazei.
+275 idem:280–295 — potrivire slabă cu șablonul nu exclude binare de contact/grazing; raportează incompatibilitate cu șablonul, nu excludere fizică.
+276 idem:76–89,299–309 — filtrul global cere dip negativ înaintea clasificării flare; poate respinge flare pur pozitiv; ramură separată pentru semnale pozitive.
+277 RealSkyCutoutService.kt:37–51,65–71 — lipsa validării RA/DEC/FOV și dimensiunii; metadatele sunt coordonatele cerute, nu WCS verificat; validează intrări și etichetează JPEG drept imagine vizuală, nu produs fotometric calibrat.
+Teste propuse, neexecutate: două TOI pe același TIC; CTOI absent; dispoziție absentă; magnitudine zero versus null; unitate VizieR explicită; identificator malformat; durate diferite; amestec de scale temporale; model plat cu p=0.6 și cel mai bun șablon p=0.2; tranzit 4% pe stea mică; flare exclusiv pozitiv; coordonate invalide pentru cutout.
+Protecții: RealSkyCutoutService.kt:53–79 returnează eșec la HTTP/decodare, fără imagine sintetică de rezervă; UnvettedHuntRepository.kt:326–364 cere magnitudini J/K reale prin TIC VizieR, fără aproximare din Tmag; StellarTemplateLibraryService.kt:76–89 respinge curbele fără dip suficient și include modelul plat în normalizare. Păstrează aceste mecanisme, corectează limitele descrise.
+Stadiu: 277 identificatori cumulativi (+19), nu defecte independente. Audit static direct, fără build, API live sau validare bibliografică nouă. Arhiva originală nemodificată. Urmează restul serviciilor/DTO/UI, auditul testelor și reconcilierea finală.
+
+
+LOT 30 — AUDITUL TESTELOR (inventar 22 fișiere, analiză punctuală; fără execuție)
+278 RomanAndArEnginesTest.kt:11–27 — formula Paczynski este implementată local în test, nu apelată din motorul de producție. Testați motorul real cu referințe analitice independente.
+279 RomanAndArEnginesTest.kt:31–43 — verifică doar intervalele alt/az, nu exactitatea; adăugați valori de referință independente, inclusiv trecerea prin 0/360.
+280 RomanAndArEnginesTest.kt:46–74 — orientarea de intrare este obținută din aceeași funcție de coordonate; test valid de consistență a proiecției, nu de exactitate astrometrică.
+281 AstronomicalSyncWorkerTest.kt:33–42 — GMST recalculat local și verificat doar ca interval; nu exercită workerul; comparați implementarea reală cu etalon independent.
+282 AstrometryAndLiteratureTest.kt:40–51 — BJD_TDB comparat cu JD UTC cu toleranță 0.01 zile (864 s); nu validează corecția baricentrică; folosiți etaloane cu poziție și epocă explicite.
+283 FitsImageAndBillingTest.kt:73–97 — impune două ferestre și pauză fixă 1.25 zile, plus încredere pozitivă; test de model, nu acoperire observată. Adăugați ferestre FITS reale și caz fără acoperire.
+284 MastBatchProcessingEngineTest.kt:31–58 — curba construită manual, testul verifică ordonarea și intervalul scorului, nu identitatea clasei corecte. Redenumiți fixture-ul și testați clasele și modelul nul.
+285 MultiDomainInvestigationTest.kt:122–138 — verifică existența corelațiilor/ipotezelor/descoperirilor, nu perechile corecte sau rata alarmelor false. Adăugați controale negative și unități incompatibile.
+286 TerraFrontierEngineTest.kt:44–51 — impune procent necartografiat >=70 fără etalon independent; înlocuiți cu validarea provenienței și a domeniului 0..100.
+287 TerraFrontierEngineTest.kt:34–40 — verifică parametri și tendințe ale simulării; nu validează predicția geomagnetică. Etichetați testul de regresie al modelului.
+288 Year2026AstroEnginesTest.kt:132–156 — verifică numai pozitivitatea rezultatelor magnetosferice; adăugați etaloane numerice și teste de sensibilitate fizică.
+289 TessSurveyWorkManagerTest.kt:71–91 — construiește DTO cu SNR și adâncime prestabilite și verifică aceleași valori; test de model de date, nu detecție autonomă. Adăugați test worker cu răspunsuri controlate și deduplicare.
+290 AavsoEtdReportGeneratorTest.kt:18–46,50–74 — puncte construite manual cu isRealImportedData=true; testează etichetarea, nu proveniența. Adăugați verificare negativă pentru date sintetice marcate eronat și fixture observațional cu proveniență.
+291 ScientificIntegrityAuditTest.kt:110–123 — all/none trec și pentru listă goală; dacă API promite șabloane, verificați cardinalitatea, altfel documentați lista goală drept rezultat valid.
+292 TessHeasarcValidationEngineTest.kt:38–53 — verificarea geometrică locală este descrisă ca sector confirmat observat; adăugați verificarea produsului și antetului arhivei, separat de geometrie.
+Protecții existente: AuditRev2ComplianceTest.kt:668–695 verifică explicit curba plată prin PeriodicTransitAnalysisEngine (nu prin TessFitsLightCurveEngine); ScientificIntegrityAuditTest.kt:127–155 verifică noutate zero la reziduuri zero. Păstrați aceste teste. Nu confundați fixture-urile sintetice legitime cu date false de producție.
+Stadiu: 292 identificatori cumulativi, dintre care 15 constatări privind acoperirea și semnificația testelor, nu defecte de producție confirmate. Inventar 22 fișiere de test; examinare selectivă a aserțiunilor, nu audit exhaustiv al fiecărei linii. Fără execuție Gradle, fără API live, fără modificarea arhivei. Mai rămân reconcilierea, acoperirea completă și validarea dinamică.
+
+LOT 31 — POLLING ȘI TELEMETRIE HARDWARE
+293 TessMastPollingWorker.kt:50–55 — sectorul local nu filtrează interogarea NASA; separați cursorul de catalog de sectorul observat.
+294 idem:55–59 — top 12 repetat fără paginare poate bloca ținte mai vechi; cursor stabil și deduplicare per candidat.
+295 idem:81–89 — valori lipsă devin zero și dispoziție PC; utilizați null/UNKNOWN, păstrați unitățile și proveniența. Suprapunere cu 260–262.
+296 idem:67–73 — primul TCE atribuie eticheta sectorului fără asociere cu perioada/epoca candidatului; validați identitatea evenimentului.
+297 idem:119–150 — eroarea TAP este absorbită; dacă fallback returnează null, status UP_TO_DATE nu distinge indisponibilitatea de lipsa rezultatelor. Rezultat tipizat per sursă și retry pentru erori tranzitorii.
+298 idem:138–147 — cursorul sectorului avansează numai la rezultate; separați progresul scanării de numărul candidaților.
+299 CelestronNexStarDriverService.kt:481–496 — null sau răspuns care nu începe cu 1 este tratat drept finalizare GoTo. Acceptați numai răspuns valid explicit; altfel UNKNOWN/FAILED.
+300 idem:481–491,682–704 — coordonatele vechi pot produce rezidual prezentat drept măsurat; cereți telemetrie proaspătă și validă.
+301 idem:479–500 — după 90 încercări fără finalizare nu există tranziție timeout explicită; implementați stare și recuperare.
+302 idem:540–547 — trackingMode actualizat fără confirmare; separați requested/applied/unknown.
+303 idem:566–573,711–733 — oprirea este declarată local înainte de confirmarea hardware; semnalizați starea necunoscută și verificați oprirea. Suprapunere conceptuală cu 144.
+304 idem:682–704 — parserul plafonează DEC și ascunde excepțiile; validați formatul, lungimea, domeniul și prospețimea.
+305 idem:717–733 — bulkTransfer USB ignoră numărul octeților și eșecul; verificați scrierea completă și propagați rezultatul.
+306 idem:737–764 — citire unică fără framing complet; serializați tranzacțiile și validați terminatorul/răspunsul conform protocolului.
+Teste propuse (neexecutate): TAP indisponibil + fallback null; 12 ținte deja cunoscute; două TCE per TIC; ciclu fără rezultate; răspuns NexStar null, invalid, fragmentat, coordonate expirate, timeout, transfer USB parțial și oprire neconfirmată. Utilizați transport mock înainte de test hardware supravegheat.
+Protecții: simularea GoTo este explicit separată la 442–475; setTrackRate 553–560 declară profil local, nu schimbare hardware. Păstrați aceste distincții.
+Stadiu: 306 identificatori cumulativi (+14), inclusiv suprapuneri. Audit static punctual, fără execuție, API live sau montură conectată. Arhiva originală nemodificată. Acoperirea exhaustivă nu este demonstrată.
+
+LOT 32 — Proveniență, servicii auxiliare și inventar rezidual
+307 XilonRepository.kt:734–738 — prima dintre maximum trei surse Gaia din raza 18 arcsec este aleasă fără ordonare sau verificare ID; cross-match cu epocă, separare și ambiguitate.
+308 idem:748 — inversarea paralaxei fără incertitudine sau corecție; utilizați distanță catalogată ori estimați cu model și incertitudine.
+309 idem:756 — Gaia RP/G substituie Tmag; păstrați banda sau conversie calibrată.
+310 idem:754–773 — fuziune parametri fără proveniență per câmp în obiectul rezultat; păstrați catalog, ID, epocă și erori.
+311 idem:889–904 — metadate absente/necunoscute devin ORBITAL_PHASE; cereți unitate explicită sau contract documentat.
+312 SourceOrchestrator.kt:120 — dataQuality=0.95 pentru ONLINE; separați conectivitatea de calitatea științifică.
+313 idem:179,199–215 — răspuns fără alerte poate deveni DEGRADED; validați schema și succesul transportului independent de numărul evenimentelor.
+314 idem:221 — lastUpdate este momentul verificării; separați checkedAt și observationTime.
+315 idem:222–223 — acoperire și licență uniforme; metadate specifice sursei și produsului.
+316 GpsTransitNotifier.kt:51–55,59–84; AdvancedDiscoveryViewModel.kt:523 — coordonatele GPS nu sunt utilizate în notificator, apelul nu le transmite; nu afirmați vizibilitate locală fără altitudine, orizont și locație validă.
+317 GpsTransitNotifier.kt:63–77 — countdown relativ reutilizat la momentul notificării; utilizați epoca absolută și recalculați diferența.
+318 idem:80–84 — orice hours<=0.05 inclusiv tranzit trecut devine IN CURS; verificați intervalul ingress-egress și etichetați predicția, nu observația.
+319 Tic141913165Report.kt:95–115 — JSON invalid revine silențios la dosarul implicit; returnați eroare și separați snapshotul local.
+320 idem:55–67,77–86 — parametrii temporali și planetari necunoscuți sunt zero; folosiți null/status indisponibil, inclusiv în export.
+321 idem:18–21,95–105 — absența TCE/TOI și estimarea zgomotului sunt afirmații statice fără dată de verificare în dosar; marcați snapshot, verificați arhiva înainte de verdict actual. Nu se afirmă că valorile catalogate sunt false.
+Teste propuse, neexecutate: două surse Gaia în rază cu ordine inversată; G fără Tmag; paralaxă cu SNR mic; unitate PHASE absentă; API valid fără alerte; timestamp observație vechi; notificare întârziată și tranzit expirat; JSON invalid și câmpuri absente.
+Protecție: Tic141913165Report.kt:142–151 și Tic167418703Report.kt:58–63 returnează liste fotometrice goale, nu generează curbe fictive. Păstrați această protecție.
+Inventar: 212 fișiere Kotlin main. Compararea numelor cu textul v12 a identificat 137 fișiere fără mențiune nominală; absența mențiunii nu demonstrează lipsa auditului și prezența nu demonstrează acoperire integrală. Audit exhaustiv nedemonstrat. 321 identificatori cumulativi, +15. Fără execuție Gradle, API live sau validare bibliografică. Arhiva originală nemodificată.
+
+LOT 33 — Reconciliere și integritate reziduală
+322 HomeViewModel.kt:108–129 — health checks înregistrate drept sincronizare; separați checkedAt de dataSyncAt.
+323 HomeViewModel.kt:71–84 — status online din preferințe fără expirare; marcați snapshot și verificați actualitatea.
+324 HomeViewModel.kt:136–145 — GMST folosește UTC în loc de UT1; documentați aproximația sau utilizați DUT1 pentru precizie.
+325 HomeScreen.kt:827 — GMST zero valid devine Live; afișați 0h, separați indisponibilitatea.
+326 InvestigationMapper.kt:171–173 — domeniu Astrophysics fix și liste goale; păstrați metadatele reale. Risc latent: nu s-au identificat importuri active ale mapperului.
+327 InvestigationMapper.kt:188–193 — dovezi, domenii, surse și riscuri serializate ca liste goale; round-trip fără pierderi. Risc latent, nu pierdere demonstrată.
+328 CloudSyncManager.kt:65–72 — export local etichetat SYNCED înaintea serializării finale; separați export generat, scris și sincronizat. Nu există backend configurat, fapt declarat explicit în 75–85.
+329 CloudSyncManager.kt:54–63 — snapshot include investigații, descoperiri XILON și sesiune opțională, nu toate observațiile, anomaliile, ipotezele și dovezile; nu îl prezentați ca backup integral. Exportul parțial documentat este legitim.
+330 SynthesizedResearchScreen.kt:327–338; SynthesizedResearchViewModel.kt:107–123 — toast succes înaintea confirmării salvării asincrone; afișați rezultatul real și eroarea.
+Teste propuse: health check fără import; snapshot expirat; GMST zero; mapper round-trip; export cu eroare de serializare; restaurare cu toate relațiile; eroare DAO fără toast succes.
+Protecții: SynthesizedResearchViewModel.kt:46–64 elimină patru ID-uri legacy fără inserare de date sintetice; 119 marchează cercetarea manuală neverificată. CloudSyncManager.kt:75–85 returnează false pentru sincronizare fără backend.
+
+RECONCILIERE — 330 identificatori, nu 330 defecte independente
+Prioritatea P0: proveniență și date lipsă (002,006,007,53–69,113–122,259–266,293–298,307–321); confirmări hardware (143–147,299–306); persistența dovezilor (195,246–249). P1: corectitudine fotometrică, temporală, statistică și unități (70–112,126–137,158–179,202–224,250–256,267–276). P2: etichetarea simulărilor și scorurilor, UI și exporturi; P3: consolidarea testelor (278–292). Intervalele sunt orientative și includ constatări cu gravități diferite; nu sunt o partiție exclusivă.
+Criterii de acceptare: lipsa datelor nu produce valori observaționale fictive; proveniență per măsurătoare; separare măsurat/derivat/simulat/necunoscut; teste numerice independente și injection-recovery; confirmare hardware explicită; compilare și teste reale cu loguri; verificare API și bibliografie înaintea certificării. Nu modificați designul sau eliminați simulările legitime.
+Inventar: 212 Kotlin main, 22 teste. Căutarea textuală a numelor fără extensie în v13 găsește 80 din 212 fișiere main; 132 nu sunt menționate nominal astfel. Aceasta nu este măsură a acoperirii. Audit static exhaustiv nedemonstrat. Nu s-au executat Gradle, API live, teste hardware sau validare bibliografică suplimentară. Arhiva nemodificată. SHA256 arhivă: 0f6db0d6525ad9109a57664137830f8327501a134ecd72637d93ca95e11cee5e.
+
+LOT 34 — Registru spectral și motor XILON
+331 PublicSpectralDatasetRegistry.kt:10–90 — 30 puncte statice declarate digitizate; cereți tabel original, versiune, metodă reproductibilă și referință per punct. Autenticitatea numerică nu a fost verificată extern.
+332 idem:19–26,40–47,61–67,81–87 — incertitudini statice fără metodă documentată de extragere; verificați definiția și propagarea lor. Suprapunere cu 331.
+333 idem:111–114 — contains permite potriviri parțiale; utilizați ID canonic și aliasuri explicite; test WASP-39 b versus WASP-39 bb.
+334 ExoplanetCandidateFinder.kt:61–64 — adâncime >2500 ppm etichetată SNR ridicat fără zgomot; calculați SNR numai din fotometrie și incertitudini.
+335 idem:66–69 — magnitudine singură declară țintă spectroscopică excelentă; etichetați criteriu preliminar, evaluați instrumentul și semnalul.
+336 idem:73–80,92–95,110–111 — normalizarea ponderilor disponibile permite scor 1 cu o singură rază 1.5 R⊕; separați completitudinea și scorul de interes.
+337 idem:159–165,250–256 — contains CONFIRM acceptă UNCONFIRMED; folosiți valori exacte ale schemei și UNKNOWN pentru necunoscute. Risc condiționat de intrare, nu răspuns API observat.
+338 idem:227,307,357 — Kp, magnitudine optică și V stocate ca stellarTessMagnitude; păstrați banda explicită.
+339 idem:453–460,191–193 — praguri fixe optimiste și temperatură de echilibru substitut pentru HZ, dar mesajul Kepler declară zona conservatoare; utilizați limite dependente de Teff și etichetați screeningul.
+340 idem:421–435 — perioade negative nu sunt respinse; validați finitudinea și pozitivitatea.
+341 idem:427–428 — R>7 și P<4 devine Hot Jupiter fără masă sau temperatură; utilizați clasificare preliminară și incertitudine.
+342 XilonTransitDetector.kt:159–177 — lipsa acoperirii fazei secundare produce zero și mesaj de nedetecție; distingeți NOT_TESTED de NON_DETECTION.
+343 idem:180–183,289–292 — prag fix 80000 ppm produce verdict fals pozitiv indiferent de raza stelei; utilizați geometria și incertitudinile.
+344 idem:190–220 — raza de catalog poate fi descrisă drept derivată; separați proveniența.
+345 idem:281–304 — perioadă absentă/nepozitivă sau referință absentă permite periodMatchesArchive=true; cereți perioade valide și compatibilitate înainte de afirmația de recuperare la perioadă concordantă.
+346 idem:226–229,256–258 — masa din catalog este declarată dinamică RV/TTV fără verificarea tipului de masă; păstrați proveniența, inclusiv estimare sau M sin i.
+Teste propuse, neexecutate: potrivire alias exact; comparație tabel publicat; adâncime mare cu zgomot mare; candidat cu un singur parametru; UNCONFIRMED; benzi distincte; perioadă negativă; lipsă fază secundară; stea mică cu tranzit adânc; recuperare fără perioadă; masă catalogată estimată.
+Stadiu: 346 identificatori cumulativi (+16), inclusiv suprapuneri. SHA256 arhivă verificat identic cu v14. Audit static punctual; fără Gradle, API live, verificare bibliografică sau acoperire exhaustivă demonstrată.
+LOT 35 — Proveniență DeepHunt și contracte de date
+347 DeepHuntViewModel.kt:104–159 — cereri concurente fără anulare sau verificarea selecției la răspuns; un răspuns întârziat poate suprascrie catalogul selectat. Test cu două răspunsuri în ordine inversă.
+348 idem:162–207 — salvarea scorului nu include proveniența explicită a simulării; conservați tipul intrării și ipotezele. Test simulare salvată și reîncărcată.
+349 idem:200 — TSM/150 devine confidenceScore; suprapunere cu 237. Separați scorul de prioritate de încrederea statistică.
+350 idem:199,281 — JSON prin interpolare; utilizați serializer și validați valori finite. Test ghilimele, backslash, NaN.
+351 idem:201,284 — sourceCount=1 indiferent de proveniență; derivați din surse identificabile. Suprapunere cu 243.
+352 idem:240–290 — candidat manual introdus în lista mono-tranzitelor; funcția de salvare atribuie recuperare din backlog și detecție TESS fără verificare de proveniență. Risc condiționat de utilizarea funcției cu candidat manual. Păstrați isVerified=false; test salvare manuală fără afirmație de detecție.
+353 ExoplanetViewModel.kt:22,159 — filtrul numit Catalog PHL selectează HZ și ESI>0.7, nu apartenența la catalog. Redenumiți filtrul sau verificați apartenența reală. Test obiect neînregistrat PHL cu HZ=true și ESI=0.8.
+354 PhysicalUncertaintyQuantification.kt:5–8,9–55 — comentariul afirmă conformitate TRL 8/9 NASA/ESA/IAU, dar clasa doar stochează și formatează valori; nu există apeluri constructor în main identificate prin căutare textuală. Nu este dovadă de calificare. Eliminați afirmația nejustificată; validați contractul de incertitudine dacă se activează clasa.
+355 PhysicalUncertaintyQuantification.kt:9–21 — lipsesc constrângeri pentru sigma negativă, NaN și grade de libertate nepozitive; risc latent, nu eroare observată în execuție. Test intrări invalide înainte de formatare.
+Stadiu: 355 identificatori cumulativi (+9), inclusiv suprapuneri. Audit static punctual; nu s-au executat testele, API live sau validare bibliografică. Arhiva originală nemodificată. Nu este certificată acoperirea exhaustivă.
+
+LOT 36 — XilonViewModel și inventar nominal
+356 XilonViewModel.kt:137 — sortarea Tmag exclude magnitudinile negative și zero, fizic valide; folosiți valori finite cu proveniență și null pentru necunoscut. Test -1, 0, 5, null.
+357 idem:465–467 — SNR/15 plafonat 0.05–0.99 devine confidenceScore; separați SNR de probabilitatea calibrată. Suprapunere cu 236, 349. Test SNR zero și 15.
+358 idem:482 — sourceCount=2 sau 1 pe baza numărului punctelor; derivați din identificatorii surselor. Suprapunere cu 243,351.
+359 idem:480 — JSON interpolat direct; serializer și validare finitudine. Suprapunere cu 244,350.
+360 idem:509–538 — interval sectoare fix 1–111; utilizați inventarul disponibil și validați cererea explicită, fără plafonare silențioasă. Test sector nou disponibil peste 111.
+361 idem:524,550 — contorul crește la fiecare candidat returnat, fără deduplicare în ViewModel; risc condiționat de repetarea răspunsului repository. Test același candidat de două ori. Suprapunere cu 234.
+362 idem:620–622,330–338 — argumentul result este ignorat; se salvează rezultatul UI curent sau nimic. Nu s-au găsit apelanți în main prin căutare textuală; risc latent. Test argument A, UI B.
+Stadiu: 362 identificatori, nu defecte independente. Audit static punctual, fără Gradle/API live. Inventarul nominal exact nu demonstrează acoperirea: raportul folosește și nume fără extensie și referințe idem.
+
+LOT 37 — Exporturi vetting și programare MAST
+363 RealVettingPdfExporter.kt:43 — filtrarea caracterelor nenumerice poate transforma un TIC invalid în alt ID; validați formatul integral. Test TIC 12x34 respins.
+364 idem:45–53 — nume cu precizie de minut; exporturi repetate ale aceleiași ținte pot suprascrie fișierele. Test două exporturi în același minut, ID unic.
+365 idem:116–132 — parametrii catalog și BLS sunt grupați sub MEASURED OBSERVABLES; marcați proveniența și metoda fiecărui parametru.
+366 idem:123–126 — adâncimea poate proveni din FITS BLS, raza din detection; verificați identitatea analizei și recalculați sau etichetați separat. Test adâncimi 1000/4000 ppm cu aceeași stea.
+367 idem:169–190 — PDF limitează vecinii la 16 și poate opri la limita paginii fără mențiune; indicați totalul și numărul afișat sau paginați. CSV păstrează lista integrală.
+368 idem:230–260 — graficul nu afișează valori numerice pe axa fluxului; adăugați unități, scară, legendă model/observație. Test flux constant și amplitudini diferite.
+369 idem:271–295 — CSV combină tabel cu 4 coloane și tabel cu 7 coloane; separați fișierele sau utilizați schemă explicită. Test parser CSV rectangular.
+370 TessMastPollingWorkManager.kt:44–49 — KEEP păstrează programarea existentă chiar dacă intervalul solicitat diferă; logul anunță intervalul nou fără confirmare. Test schimbare 4h la 8h.
+371 idem:52–71 — status în curs scris înainte de execuție, inclusiv fără rețea; derivați din WorkInfo și separați ENQUEUED/RUNNING. Test offline.
+372 idem:84–98 — isPeriodicEnabled derivat din text, nu din WorkManager; implicit true chiar fără sarcină. Test instalare nouă fără programare.
+373 idem:89 — sector implicit 58 în lipsa istoricului; reprezentați necunoscut explicit, separat de sectorul inițial configurat.
+374 idem:75–82,67–71 — anularea periodică nu anulează sarcina imediată, dar statusul comun devine oprit; separați stările și confirmați anularea. Test poll imediat concomitent.
+Reverificare TessHeasarcValidationEngine.kt:248–303 — SYN-003 rămâne deschis: readyForExoFopSubmission nu cere antet verificat. Nu se adaugă ID duplicat. Protecția păstrării sectorului original este prezentă.
+Stadiu: 374 identificatori cumulativi (+12), audit static punctual; fără Gradle, API live, export PDF executat. Arhiva nemodificată. Acoperirea exhaustivă nu este certificată.
+
+LOT 38 — Reprezentări grafice și agregare
+375 XilonDiscoveryComponents.kt:1967–1975 — intervale închise low..high pot dubla punctele de frontieră; intervale semiînchise, ultimul inclusiv. Test faze 0,0.5,1 în două intervale, fiecare punct exact o dată.
+376 idem:1972–1975 — agregarea pierde numărul punctelor per bin; păstrați count și proveniența, nu reutilizați mediile neponderate drept observații independente. Risc condiționat de utilizarea ulterioară; agregarea vizuală este legitimă.
+377 RechartsLightCurveView.kt:84,196–208 — modelFlux null devine 1 și este desenat drept model; păstrați null și întrerupeți linia la lipsa modelului. Test toate modelele null.
+378 idem:146–153 — maximul modelului nu intră în calculul limitei superioare; includeți toate valorile finite afișate. Test model 1.1, flux 1.
+379 idem:87 — faza rotunjită la 4 zecimale și fluxul la 6; risc de pierdere vizuală pentru semnale fine, nu alterare demonstrată a datelor sursă. Serializare numerică fără rotunjire prematură.
+380 RechartsLightCurveSampleView.kt:77–91 — un singur cadru produce RMS=0; separați dispersia descriptivă de estimarea zgomotului, afișați insuficient pentru cea din urmă.
+381 idem:116–132 — traseul unește cadrele în ordinea listei și peste goluri; ordonați după timp, întrerupeți la goluri sau afișați scatter. Test ordine 0,10,5 și gol mare.
+382 TtvOrbitD3HtmlBuilder.kt:23–29 — perioadă companion și semiaxă plafonate inferior, perioada primară nevalidată; respingeți valori nefinite/nepozitive și păstrați valori valide sub prag. Test P=0 și P=0.05 zile.
+383 idem:31–41 — inel HZ dedus din Teq cu albedo presupus și praguri fixe, plafonat; etichetați scenariul aproximativ, utilizați luminozitate și Teff când disponibile. Suprapunere cu limitările HZ anterioare.
+384 idem:311–326 — factorul declarat zile/secundă este multiplicat suplimentar cu 10; clarificați scara animației sau eliminați factorul. Test dt=1 s, factor=5 => 5 zile dacă unitatea declarată este zile/secundă.
+385 idem:312–331 — fazele inițiale sunt ambele zero și orbitele circulare uniforme; etichetați vizualizarea schematică, nu efemeridă sau integrare dinamică TTV. Test lipsa epocilor orbitale.
+Stadiu: 385 identificatori cumulativi (+11), inclusiv riscuri și suprapuneri. Audit static punctual, fără rulare Android, WebView, Gradle sau API live. Arhiva originală nemodificată. Acoperirea exhaustivă nu este certificată.
+
+LOT 39 — Persistență și programare autonomă
+386 ObservationEntity.kt:8–9; ObservationDao.kt:13–17; InvestigationViewModel.kt:115–338; SynthesisRepository.kt:160,1141–1146 — ID sursă reutilizat între investigații, REPLACE reasociază observația; cheie compusă sau tabel de legătură. Test două investigații cu același eveniment USGS, ambele păstrează observația. Suprapunere conceptuală cu 195 și 246, dar tabel distinct.
+387 TessSurveyWorkManager.kt:46–51 — KEEP ignoră noul interval dacă există deja programare; actualizați programarea și confirmați rezultatul. Test 6h→12h. Aceeași cauză ca 370, alt worker.
+388 idem:20–25,91–100 — preferințele declară programarea activă înainte de confirmarea WorkManager; derivați starea din WorkInfo. Test enqueue eșuat. Similar 372.
+389 idem:58–76 — scanarea imediată este declarată activă înainte de execuție, inclusiv fără rețea; separați ENQUEUED/BLOCKED/RUNNING. Similar 371.
+390 idem:81–88 — anularea periodică nu anulează sarcina imediată; eticheta STANDBY poate fi inexactă. Test ambele sarcini active. Similar 374.
+391 SynthesisRepository.kt:154 — timestamp USGS absent devine ora importului; păstrați timpul necunoscut separat de fetchedAt. Test eveniment fără time, exclus din corelații temporale. Extensie 53.
+392 SynthesisRepository.kt:188–210; OpenMeteoDto.kt:22–29 — timpul de valabilitate current.time este disponibil dar ignorat; timestamp devine ora importului. Păstrați timpul sursei și offsetul, diferențiați datele modelate de observațiile instrumentale. Test import repetat al aceleiași valori cu același current.time.
+Stadiu: 392 identificatori cumulativi (+7), cu suprapuneri explicite. Verificare statică; teste propuse, neexecutate. Arhiva nemodificată; acoperirea integrală nu este certificată.
+
+LOT 40 — Integritatea dosarelor de validare
+393 MissionFlightBenchmarkEngine.kt:298–304; FlightReadinessDossierExporter.kt:48 — SHA-256 trunchiat la 48 biți, etichetat SHA-256 fără precizare. Exportați 64 caractere hex și verificați digestul.
+394 MissionFlightBenchmarkEngine.kt:255–260 — digestul acoperă doar nume, rază, semiaxă, temperatură rotunjite și timestamp, nu dosarul complet. Hash pe serializare canonică, fără câmpul hash. Test modificare perioadă/status.
+395 idem:302–304 — eroare hash produce constantă zero; returnați eroare explicită, nu certificat.
+396 idem:245; FlightReadinessDossierExporter.kt:55 — media erorilor maxime este etichetată varianță; redenumiți. Test erori maxime 2%,4%: media 3%, nu varianță.
+397 FlightReadinessDossierExporter.kt:60,73 — coloana True P conține derivedPeriodDays; separați referința de rezultat. Test perioade distincte.
+398 idem:26–35 — permite NaN/Infinity în JSON; validați finitudinea sau null cu motiv. Aceeași cauză ca 121, alt exportator.
+399 FlightBenchmarkModels.kt:92–98; MissionFlightBenchmarkEngine.kt:283 — cinci indicatori de conformitate implicit true, fără validare de schemă la generare. Separați implementat de validat; teste de schemă independente.
+400 MissionFlightBenchmarkEngine.kt:287–289 — referința aproape zero produce eroare relativă zero indiferent de rezultat; utilizați eroare absolută sau indisponibil. Test truth=0, derived=10. Risc latent dacă apar asemenea referințe.
+Stadiu: 400 identificatori cumulativi (+8), nu defecte independente. Audit static, fără execuție Gradle sau validare externă.

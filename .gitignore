@@ -1,0 +1,13 @@
+.env
+local.properties
+*.iml
+.gradle/
+build/
+app/build/
+.idea/
+.DS_Store
+
+# Private Android signing material
+*.keystore
+*.jks
+keystore.properties

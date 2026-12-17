@@ -1,0 +1,7 @@
+observations PASS
+anomalies PASS
+hypotheses PASS
+evidence_nodes PASS
+discoveries PASS
+empty PASS
+missing PASS

@@ -1,0 +1,7 @@
+Lot 31: SYN-362 and related DeepHunt save notifications: callbacks after Room insert, failures reported, cancellation propagated. Four UI call sites. Flight defaults no longer assert untested fault tolerance, autonomy or schema implementation. Empty benchmark cannot certify, including digest flag. Existing Google corrections preserved. Isolated FlightBenchmarkModels compile and 4 assertions PASS; Android and engine not compiled. Changed files:
+app/src/main/java/com/synthesis/domain/model/flight/FlightBenchmarkModels.kt
+app/src/main/java/com/synthesis/engine/flight/MissionFlightBenchmarkEngine.kt
+app/src/main/java/com/synthesis/ui/screens/DeepHuntScreen.kt
+app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt
+app/src/main/java/com/synthesis/viewmodel/exoplanet/DeepHuntViewModel.kt
+app/src/main/java/com/synthesis/viewmodel/xilon/XilonViewModel.kt

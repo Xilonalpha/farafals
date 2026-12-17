@@ -1,0 +1,10 @@
+LOT 90: SYN-065 persistence and display regression. Nullable SQL percentage, domain NaN only, migration 9->10 registered in app and tests. SQLite actual migration SQL: historical zero reference -> NULL, finite preserved, infinity -> NULL, new NULL insertion, FK check and cascade PASS. Android/Room not executed. Existing orphan loss in 8->9 not fixed. No APK/GitHub.
+Reference https://www.sqlite.org/datatype3.html
+app/src/main/java/com/synthesis/data/local/SynthesisDatabase.kt
+app/src/main/java/com/synthesis/data/local/entity/AnomalyEntity.kt
+app/src/main/java/com/synthesis/data/local/mapper/InvestigationMapper.kt
+app/src/main/java/com/synthesis/di/AppModule.kt
+app/src/main/java/com/synthesis/ui/screens/AnomaliesScreen.kt
+app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt
+app/src/test/java/com/synthesis/AuditV36Lots54To55AndRoomV9Test.kt
+app/src/test/java/com/synthesis/RoomMigrationAndHardwareTransportTest.kt

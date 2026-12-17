@@ -1,0 +1,2211 @@
+package com.synthesis.viewmodel.exoplanet
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.gson.Gson
+import com.synthesis.data.billing.SubscriptionManager
+import com.synthesis.data.local.entity.SynthesizedResearchEntity
+import com.synthesis.data.remote.api.ExoplanetArchiveApi
+import com.synthesis.data.remote.api.NoaaSwpcApi
+import com.synthesis.data.repository.SynthesizedResearchRepository
+import com.synthesis.data.repository.exoplanet.AdvancedDiscoveryRepository
+import com.synthesis.domain.model.exoplanet.*
+import com.synthesis.domain.model.xilon.*
+import com.synthesis.engine.cosmology.BigBangCosmologyEngine
+import com.synthesis.engine.cosmology.BlackHoleRelativityEngine
+import com.synthesis.engine.exoplanet.ExoplanetCandidateFinder
+import com.synthesis.engine.physics.AstrophysicsConstants
+import com.synthesis.engine.exoplanet.PeriodicTransitAnalysisEngine
+import com.synthesis.service.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import javax.inject.Inject
+import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+data class LiveNoaaSpaceWeatherState(
+    val kpIndex: Double? = null,
+    val solarWindSpeedKms: Double? = null,
+    val goesXrayFluxWm2: String? = null,
+    val activeAlertsCount: Int = 0,
+    val statusLabel: String = "Neinterogat (NOAA SWPC)"
+)
+
+enum class AdvancedTab(
+    val title: String,
+    val isYear2026: Boolean = true,
+    val isFreeTier: Boolean = false
+) {
+    PLATO_SEISMOLOGY("Asteroseismologie Kepler/TESS"),
+    PLATO_ASTEROSEISMOLOGY("Asteroseismologie Kepler/TESS"),
+    JWST_SPECTRA("JWST Transmission Spectra"),
+    JWST_SPECTROSCOPY("JWST Spectroscopy"),
+    EXOMOON_OCEANS("Exomoon Tidal Oceans"),
+    SPACE_WEATHER("Magnetosphere Shielding", isFreeTier = true),
+    BIOSIGNATURES("Biosignatures"),
+    TECHNOSIGNATURES("Technosignatures"),
+    DILUTION_RESCUE("Gaia Dilution Rescue"),
+    FALSE_POSITIVE_RESCUE("False Positive Rescue"),
+    HARMONIC_STITCH("Harmonic Stitcher"),
+    HARMONIC_STITCHER("Harmonic Stitcher"),
+    CLIMATE_SIMULATOR("1D Climate Model"),
+    LIVE_SKY_RADAR("Live Sky Radar"),
+    SKY_RADAR("Sky Radar"),
+    EXTRATERRESTRIAL_LIFE("Extraterrestrial Life"),
+    MAST_BATCH("MAST Batch"),
+    MAST_SYNC("MAST Sync"),
+    SMART_SCOPE("Smart Scope"),
+    FITS_SUMMARY("FITS Summary"),
+    TELESCOPE_VISION("Telescope Vision"),
+    TELESCOPE_CONTROL("Telescope Control"),
+    LIVE_PHOTOMETRY("Live Photometry"),
+    AR_SKY_CAMERA("AR Sky Camera"),
+    BIG_BANG_COSMOLOGY("Big Bang Cosmology", isFreeTier = true),
+    BLACK_HOLES("Black Holes", isFreeTier = true),
+    ROMAN_MICROLENSING("Microlentile OGLE / MOA")
+}
+
+data class PublicSpectralBenchmark(
+    val benchmarkId: String,
+    val targetName: String
+)
+
+data class SpectralComparisonResult(
+    val candidateName: String = ""
+)
+
+class SmartTelescopeSyncService(
+    private val onSlewDispatch: (String, Double, Double) -> Unit = { _, _, _ -> }
+) {
+    fun slewToCoordinates(targetName: String, raHours: Double, decDeg: Double) {
+        onSlewDispatch(targetName, raHours, decDeg)
+    }
+}
+
+@HiltViewModel
+class AdvancedDiscoveryViewModel @Inject constructor(
+    private val repository: AdvancedDiscoveryRepository,
+    val bigBangCosmologyEngine: BigBangCosmologyEngine,
+    val blackHoleRelativityEngine: BlackHoleRelativityEngine,
+    val arSkyTrackerService: ArSkyTrackerService,
+    val telescopeMotorControlService: TelescopeMotorControlService,
+    val celestronNexStarDriverService: CelestronNexStarDriverService,
+    private val alpacaTelescopeService: AlpacaTelescopeService,
+    private val planetarySpectralAnomalyService: PlanetarySpectralAnomalyService,
+    private val fitsImageParser: FitsImageParser,
+    private val periodicTransitAnalysisEngine: PeriodicTransitAnalysisEngine,
+    private val aavsoEtdReportGenerator: AavsoEtdReportGenerator,
+    private val agencyReportProtocolService: AgencyReportProtocolService,
+    private val noaaSwpcApi: NoaaSwpcApi,
+    private val exoplanetArchiveApi: ExoplanetArchiveApi,
+    private val exoplanetCandidateFinder: ExoplanetCandidateFinder,
+    private val gpsTransitNotifier: GpsTransitNotifier,
+    private val synthesizedResearchRepository: SynthesizedResearchRepository,
+    val subscriptionManager: SubscriptionManager,
+    private val stellarTemplateLibraryService: StellarTemplateLibraryService
+) : ViewModel() {
+
+    private val fitsIngestMutex = Mutex()
+    private val fitsPhotometryDetector = TelescopeVisionPhotometryEngine(periodicTransitAnalysisEngine)
+
+    val smartTelescopeSyncService = SmartTelescopeSyncService { name, raHours, decDeg ->
+        viewModelScope.launch(Dispatchers.IO) {
+            val scope = _smartScopeTelemetry.value
+            if (scope.isConnected && scope.model == SmartScopeModel.ASCOM_ALPACA) {
+                alpacaTelescopeService.slewToCoordinates(
+                    host = scope.ipAddress,
+                    port = scope.port,
+                    raHours = raHours,
+                    decDegrees = decDeg
+                )
+            }
+            _smartScopeTelemetry.update {
+                it.copy(
+                    targetName = name,
+                    targetRa = String.format(Locale.US, "%.4fh", raHours),
+                    targetDec = String.format(Locale.US, "%+.3f°", decDeg),
+                    liveLog = (it.liveLog + "GoTo $name (RA=${String.format(Locale.US, "%.3f", raHours)}h, Dec=${String.format(Locale.US, "%+.2f", decDeg)}°)").takeLast(25)
+                )
+            }
+        }
+    }
+
+    private val _selectedTab = MutableStateFlow(AdvancedTab.PLATO_ASTEROSEISMOLOGY)
+    val selectedTab: StateFlow<AdvancedTab> = _selectedTab.asStateFlow()
+
+    private val _biosignatures = MutableStateFlow<List<BiosignatureAssessment>>(emptyList())
+    val biosignatures: StateFlow<List<BiosignatureAssessment>> = _biosignatures.asStateFlow()
+
+    private val _technosignatures = MutableStateFlow<List<TechnosignatureCandidate>>(emptyList())
+    val technosignatures: StateFlow<List<TechnosignatureCandidate>> = _technosignatures.asStateFlow()
+
+    private val _dilutionRescues = MutableStateFlow<List<DilutionRescueCandidate>>(emptyList())
+    val dilutionRescues: StateFlow<List<DilutionRescueCandidate>> = _dilutionRescues.asStateFlow()
+
+    private val _harmonicStitches = MutableStateFlow<List<HarmonicStitchCandidate>>(emptyList())
+    val harmonicStitches: StateFlow<List<HarmonicStitchCandidate>> = _harmonicStitches.asStateFlow()
+
+    private val _platoTargets = MutableStateFlow<List<PlatoAsteroseismicResult>>(emptyList())
+    val platoTargets: StateFlow<List<PlatoAsteroseismicResult>> = _platoTargets.asStateFlow()
+
+    private val _jwstSpectra = MutableStateFlow<List<JwstTransmissionSpectrumResult>>(emptyList())
+    val jwstSpectra: StateFlow<List<JwstTransmissionSpectrumResult>> = _jwstSpectra.asStateFlow()
+
+    private val _exomoons = MutableStateFlow<List<ExomoonTidalOceanResult>>(emptyList())
+    val exomoons: StateFlow<List<ExomoonTidalOceanResult>> = _exomoons.asStateFlow()
+
+    private val _spaceWeatherAssessments = MutableStateFlow<List<MagnetosphereShieldingResult>>(emptyList())
+    val spaceWeatherAssessments: StateFlow<List<MagnetosphereShieldingResult>> = _spaceWeatherAssessments.asStateFlow()
+
+    private val _liveSpaceWeather = MutableStateFlow(LiveNoaaSpaceWeatherState())
+    val liveSpaceWeather: StateFlow<LiveNoaaSpaceWeatherState> = _liveSpaceWeather.asStateFlow()
+
+    private val _liveTransits = MutableStateFlow<List<LiveTransitTarget>>(emptyList())
+    val liveTransits: StateFlow<List<LiveTransitTarget>> = _liveTransits.asStateFlow()
+
+    private val _climateResult = MutableStateFlow<ClimateSimulationResult?>(null)
+    val climateResult: StateFlow<ClimateSimulationResult?> = _climateResult.asStateFlow()
+
+    val isPro: StateFlow<Boolean> = subscriptionManager.isPro
+    val hasProAccess: StateFlow<Boolean> = subscriptionManager.hasProAccess
+    val remainingTrialSeconds: StateFlow<Long> = subscriptionManager.remainingTrialSeconds
+
+    private val _exportModalContent = MutableStateFlow<String?>(null)
+    val exportModalContent: StateFlow<String?> = _exportModalContent.asStateFlow()
+
+    private val _alertSuccessMessage = MutableStateFlow<String?>(null)
+    val alertSuccessMessage: StateFlow<String?> = _alertSuccessMessage.asStateFlow()
+
+    // Directly wired to real hardware/driver telemetry
+    val mountTelemetry: StateFlow<MountTelemetry> = telescopeMotorControlService.telemetry
+
+    private val _liveSession = MutableStateFlow(LiveObservationSession())
+    val liveSession: StateFlow<LiveObservationSession> = _liveSession.asStateFlow()
+
+    private val _smartScopeTelemetry = MutableStateFlow(SmartTelescopeTelemetry())
+    val smartScopeTelemetry: StateFlow<SmartTelescopeTelemetry> = _smartScopeTelemetry.asStateFlow()
+
+    private val _telescopeVisionState = MutableStateFlow(TelescopeVisionState())
+    val telescopeVisionState: StateFlow<TelescopeVisionState> = _telescopeVisionState.asStateFlow()
+
+    private val _telescopeViewfinderBitmap = MutableStateFlow<android.graphics.Bitmap?>(null)
+    val telescopeViewfinderBitmap: StateFlow<android.graphics.Bitmap?> = _telescopeViewfinderBitmap.asStateFlow()
+
+    private val _periodicTransitResult = MutableStateFlow<PeriodicTransitDetectionResult?>(null)
+    val periodicTransitResult: StateFlow<PeriodicTransitDetectionResult?> = _periodicTransitResult.asStateFlow()
+
+    private val _exportedPdfFile = MutableStateFlow<String?>(null)
+    val exportedPdfFile: StateFlow<String?> = _exportedPdfFile.asStateFlow()
+
+    private val _templates = MutableStateFlow(stellarTemplateLibraryService.getAllTemplates())
+    val templates: StateFlow<List<StellarLightCurveTemplate>> = _templates.asStateFlow()
+
+    private val _selectedTemplate = MutableStateFlow(stellarTemplateLibraryService.getAllTemplates().firstOrNull())
+    val selectedTemplate: StateFlow<StellarLightCurveTemplate?> = _selectedTemplate.asStateFlow()
+
+    private val _templateMatchScores = MutableStateFlow<List<TemplateMatchScore>>(emptyList())
+    val templateMatchScores: StateFlow<List<TemplateMatchScore>> = _templateMatchScores.asStateFlow()
+
+    private val _isTemplateOverlayActive = MutableStateFlow(false)
+    val isTemplateOverlayActive: StateFlow<Boolean> = _isTemplateOverlayActive.asStateFlow()
+
+    private val _mastSyncState = MutableStateFlow("IDLE")
+    val mastSyncState: StateFlow<String> = _mastSyncState.asStateFlow()
+
+    private val _lastMastResult = MutableStateFlow<String?>(null)
+    val lastMastResult: StateFlow<String?> = _lastMastResult.asStateFlow()
+
+    val curatedMastTargets = listOf("TOI-700", "WASP-39 b", "K2-18 b")
+
+    private val _batchJobs = MutableStateFlow<List<MastBatchJob>>(emptyList())
+    val batchJobs: StateFlow<List<MastBatchJob>> = _batchJobs.asStateFlow()
+
+    private val _batchSummary = MutableStateFlow(MastBatchQueueSummary())
+    val batchSummary: StateFlow<MastBatchQueueSummary> = _batchSummary.asStateFlow()
+
+    private val _isBatchRunning = MutableStateFlow(false)
+    val isBatchRunning: StateFlow<Boolean> = _isBatchRunning.asStateFlow()
+
+    val batchCampaigns = listOf(
+        BatchPresetCampaign("c1", "Campania TESS Habitable Zone", "Interogare NASA Exoplanet Archive TAP", listOf("TOI-700", "TOI-1231", "K2-18"))
+    )
+
+    private val _extraterrestrialTargets = MutableStateFlow<List<ExtraterrestrialTarget>>(emptyList())
+    val extraterrestrialTargets: StateFlow<List<ExtraterrestrialTarget>> = _extraterrestrialTargets.asStateFlow()
+
+    private val _activeTelescopeFeeds = MutableStateFlow<List<ActiveTelescopeTelemetry>>(emptyList())
+    val activeTelescopeFeeds: StateFlow<List<ActiveTelescopeTelemetry>> = _activeTelescopeFeeds.asStateFlow()
+
+    private val _liveAstrobiologySyncResult = MutableStateFlow(LiveAstrobiologySyncResult())
+    val liveAstrobiologySyncResult: StateFlow<LiveAstrobiologySyncResult> = _liveAstrobiologySyncResult.asStateFlow()
+
+    private val _isSyncingAstrobiology = MutableStateFlow(false)
+    val isSyncingAstrobiology: StateFlow<Boolean> = _isSyncingAstrobiology.asStateFlow()
+
+    val curatedRetrievedSpectra: StateFlow<List<JwstTransmissionSpectrumResult>> = _jwstSpectra.asStateFlow()
+
+    private val _selectedRetrievedSpectrum = MutableStateFlow<JwstTransmissionSpectrumResult?>(null)
+    val selectedRetrievedSpectrum: StateFlow<JwstTransmissionSpectrumResult?> = _selectedRetrievedSpectrum.asStateFlow()
+
+    private val _publicRegistryBenchmarks = MutableStateFlow<List<PublicSpectralBenchmark>>(emptyList())
+    val publicRegistryBenchmarks: StateFlow<List<PublicSpectralBenchmark>> = _publicRegistryBenchmarks.asStateFlow()
+
+    private val _selectedBenchmarkId = MutableStateFlow<String?>(null)
+    val selectedBenchmarkId: StateFlow<String?> = _selectedBenchmarkId.asStateFlow()
+
+    private val _spectralComparisonResult = MutableStateFlow<PublicRegistryComparisonResult?>(null)
+    val spectralComparisonResult: StateFlow<PublicRegistryComparisonResult?> = _spectralComparisonResult.asStateFlow()
+
+    private val _isComparingSpectra = MutableStateFlow(false)
+    val isComparingSpectra: StateFlow<Boolean> = _isComparingSpectra.asStateFlow()
+
+    private val _nasaArchiveDisposition = MutableStateFlow<Map<String, Any>>(
+        mapOf("isPresentInNasaArchive" to false, "archiveNotes" to "Neinterogat")
+    )
+    val nasaArchiveDisposition: StateFlow<Map<String, Any>> = _nasaArchiveDisposition.asStateFlow()
+
+    private val _isQueryingNasaArchive = MutableStateFlow(false)
+    val isQueryingNasaArchive: StateFlow<Boolean> = _isQueryingNasaArchive.asStateFlow()
+
+    val exportTargetFormat = MutableStateFlow("PDF").asStateFlow()
+    val isYear2026 = MutableStateFlow(true).asStateFlow()
+
+    val romanMicrolensingEngine: Any? = null
+
+    init {
+        refreshAllEngineData()
+    }
+
+    private fun refreshAllEngineData() {
+        _biosignatures.value = repository.getCuratedBiosignatures()
+        _technosignatures.value = repository.getCuratedTechnosignatures()
+        _dilutionRescues.value = repository.getCuratedDilutionRescues()
+        _harmonicStitches.value = repository.getCuratedHarmonicStitches()
+        _platoTargets.value = repository.getCuratedPlatoAsteroseismicTargets()
+        val spectra = repository.getCuratedJwstSpectra()
+        _jwstSpectra.value = spectra
+        if (_selectedRetrievedSpectrum.value == null) {
+            _selectedRetrievedSpectrum.value = spectra.firstOrNull()
+        }
+        val benchmarks = planetarySpectralAnomalyService.registry.getAllBenchmarks().map {
+            PublicSpectralBenchmark(it.benchmarkId, it.targetName + if (it.primaryTableVerified) "" else " (referință numerică nevalidată)")
+        }
+        _publicRegistryBenchmarks.value = benchmarks
+        if (_selectedBenchmarkId.value == null) {
+            _selectedBenchmarkId.value = benchmarks.firstOrNull()?.benchmarkId
+        }
+        _exomoons.value = repository.getCuratedExomoons()
+        _spaceWeatherAssessments.value = repository.getCuratedSpaceWeatherAssessments()
+        _liveTransits.value = repository.getCuratedLiveTransits()
+        _climateResult.value = repository.simulateClimate("TRAPPIST-1 e", 0.66, 0.0004, 1.0)
+        populateRealAstrobiologyTargetsAndArchives()
+        fetchLiveSpaceWeather()
+    }
+
+    private fun fetchLiveSpaceWeather() {
+        viewModelScope.launch {
+            val state = withContext(Dispatchers.IO) {
+                runCatching {
+                    val kpArr = noaaSwpcApi.getPlanetaryKpIndex()
+                    val kp = if (kpArr.size() > 1) {
+                        kpArr.get(kpArr.size() - 1).asJsonArray.takeIf { it.size() >= 2 }?.get(1)?.asString?.toDoubleOrNull()
+                    } else null
+
+                    val plasmaArr = runCatching { noaaSwpcApi.getSolarWindPlasma() }.getOrNull()
+                    var windSpeed: Double? = null
+                    if (plasmaArr != null && plasmaArr.size() > 1) {
+                        for (i in plasmaArr.size() - 1 downTo 1) {
+                            val row = plasmaArr.get(i).asJsonArray
+                            val spd = row.takeIf { it.size() >= 3 }?.get(2)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()
+                            if (spd != null && spd > 0.0) {
+                                windSpeed = spd
+                                break
+                            }
+                        }
+                    }
+
+                    val xrayArr = runCatching { noaaSwpcApi.getGoesXrayFlux() }.getOrNull()
+                    val xrayFlux = if (xrayArr != null && xrayArr.size() > 0) {
+                        val lastObj = xrayArr.get(xrayArr.size() - 1).asJsonObject
+                        lastObj.get("flux")?.takeIf { !it.isJsonNull }?.asDouble?.let {
+                            String.format(Locale.US, "%.2e W/m²", it)
+                        }
+                    } else null
+
+                    val alertsCount = runCatching { noaaSwpcApi.getSpaceWeatherAlerts().size() }.getOrDefault(0)
+                    LiveNoaaSpaceWeatherState(
+                        kpIndex = kp,
+                        solarWindSpeedKms = windSpeed,
+                        goesXrayFluxWm2 = xrayFlux,
+                        activeAlertsCount = alertsCount,
+                        statusLabel = "NOAA SWPC Live (DSCOVR + GOES)"
+                    )
+                }.getOrElse {
+                    LiveNoaaSpaceWeatherState(statusLabel = "NOAA SWPC indisponibil offline")
+                }
+            }
+            _liveSpaceWeather.value = state
+        }
+    }
+
+    private fun populateRealAstrobiologyTargetsAndArchives() {
+        _activeTelescopeFeeds.value = listOf(
+            ActiveTelescopeTelemetry(
+                telescopeName = "JWST (NIRSpec / NIRISS)",
+                primaryAstrobiologyInstrument = "Spectroscopie Transmisie 0.6–5.3 μm",
+                currentTarget = "K2-18 b & WASP-39 b",
+                status = "Arhivă Publică STScI MAST (Referință)",
+                isLiveConnected = false
+            ),
+            ActiveTelescopeTelemetry(
+                telescopeName = "TESS (NASA GSFC / MIT)",
+                primaryAstrobiologyInstrument = "Fotometrie Tranzit Bandă Largă",
+                currentTarget = "TOI-700 e & TOI-4633 c",
+                status = "Catalog Public TESS (Interogare TAP)",
+                isLiveConnected = false
+            ),
+            ActiveTelescopeTelemetry(
+                telescopeName = "Mars 2020 Perseverance",
+                primaryAstrobiologyInstrument = "SHERLOC / PIXL / SuperCam",
+                currentTarget = "Crater Jezero (Cheyava Falls)",
+                status = "Arhivă Științifică NASA PDS",
+                isLiveConnected = false
+            ),
+            ActiveTelescopeTelemetry(
+                telescopeName = "NASA Exoplanet Archive",
+                primaryAstrobiologyInstrument = "Serviciu ADQL TAP Caltech IPAC",
+                currentTarget = "pscomppars • Zona Habitabilă",
+                status = "Nesincronizat (Apasă Sincronizează)",
+                isLiveConnected = false
+            ),
+            ActiveTelescopeTelemetry(
+                telescopeName = "ESA Gaia DR3",
+                primaryAstrobiologyInstrument = "Astrometrie & De-blending G-band",
+                currentTarget = "Binaritate & Diluție Fotometrică",
+                status = "Catalog Astrometric Public",
+                isLiveConnected = false
+            )
+        )
+
+        _extraterrestrialTargets.value = listOf(
+            ExtraterrestrialTarget(
+                id = "k2_18_b_jwst",
+                targetName = "K2-18 b (Sub-Neptun Hycean Candidat)",
+                domain = LifeDetectionDomain.EXTRASOLAR_HABITABLE,
+                missionFacility = "JWST NIRISS SOSS + NIRSpec G395H",
+                locationOrCoordinates = "Leo • 38.1 pc (124 al) • Teq ≈ 255 K",
+                currentColdLevel = ColdLevel.LEVEL_2,
+                primaryCandidateSignal = "CH4 (~1%, 5σ) și CO2 (~1%, 3σ) fără NH3 detectabil (Madhusudhan et al. 2023)",
+                detectedMolecules = listOf(
+                    AtmosphericMolecule("CH4", "Metan", 10000.0, 5.0, isBiosignatureCandidate = false, isTechnosignatureCandidate = false),
+                    AtmosphericMolecule("CO2", "Dioxid de Carbon", 10000.0, 3.0, isBiosignatureCandidate = false, isTechnosignatureCandidate = false)
+                ),
+                scientificExplanation = "Spectrul JWST arată o atmosferă bogată în H2 cu metan și CO2 abundente și lipsa amoniacului, compatibilă cu un potențial ocean sub o atmosferă de hidrogen, dar și cu modele mini-Neptun fierbinți.",
+                whyConfirmationsNeeded = "Posibila urmă de DMS/DMDS raportată în datele JWST MIRI rămâne puternic disputată și neconfirmată; reduceri independente (incl. analize NASA) arată zgomot instrumental și explicații abiotice alternative.",
+                nextConfirmationStep = "Observații JWST mai profunde cu SNR ridicat și consens între pipeline-uri independente de reducere a datelor MAST.",
+                spectralAxisUnit = "μm",
+                spectralIntensityUnit = "ppm (Rp/R*)²",
+                spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
+                spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
+                spectralProfile = listOf(
+                    RealTelemetryPoint(1.15, 2910.0, intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(1.40, 2980.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(2.25, 3040.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(3.30, 3110.0, isBiomarkerPeak = true, moleculeName = "CH4 3.3μm", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(4.30, 3160.0, isBiomarkerPeak = true, moleculeName = "CO2 4.3μm", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(4.80, 2940.0, intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
+                ),
+                coldSteps = listOf(
+                    ColdLevelStep(1, "Mediu Fizic", true, "Insolație ~1.0 S⊕", "Masă 8.6 M⊕, rază 2.61 R⊕ în zona temperată."),
+                    ColdLevelStep(2, "Habitabilitate / Compuși", true, "CH4 + CO2 5σ/3σ", "Publicat în ApJL 956, L13 (2023)."),
+                    ColdLevelStep(3, "Excludere Abiotică", false, "Nedemonstrat", "Reacțiile fotochimice abiotice și modelele mini-Neptun explică parțial semnalul.")
+                ),
+                officialNasaSourceDoi = "https://doi.org/10.3847/2041-8213/acf577"
+            ),
+            ExtraterrestrialTarget(
+                id = "mars_cheyava_falls",
+                targetName = "Marte • Râpa Cheyava Falls (Crater Jezero)",
+                domain = LifeDetectionDomain.SOLAR_SYSTEM_OCEAN,
+                missionFacility = "NASA Perseverance (SHERLOC, PIXL, WATSON)",
+                locationOrCoordinates = "Neretva Vallis • Sol 1215 (18.4°N, 77.5°E)",
+                currentColdLevel = ColdLevel.LEVEL_2,
+                primaryCandidateSignal = "Compuși organici de carbon + 'pete de leopard' cu vivianit (fosfat de Fe) și sulfat de calciu",
+                detectedMolecules = listOf(
+                    AtmosphericMolecule("C-org", "Carbon Organic (G-band)", Double.NaN, Double.NaN, isBiosignatureCandidate = true, isTechnosignatureCandidate = false),
+                    AtmosphericMolecule("Fe3(PO4)2", "Vivianit / Redox Fe", Double.NaN, Double.NaN, isBiosignatureCandidate = false, isTechnosignatureCandidate = false)
+                ),
+                scientificExplanation = "SHERLOC a detectat fluorescență organică în interiorul unei roci cu vinișoare de hematit și halo-uri decolorate bogate în fier și fosfat reduse chimic.",
+                whyConfirmationsNeeded = "Reacțiile hidrotermale abiotice sau reducerea chimică non-biologică la temperaturi ridicate pot produce vivianit și minerale similare fără microbi.",
+                nextConfirmationStep = "Analiză izotopică și microstructurală pe Pământ a carotei 'Sapphire Canyon' via Mars Sample Return.",
+                spectralAxisUnit = "Raman cm⁻¹",
+                spectralIntensityUnit = "Raman intensity (a.u.)",
+                spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
+                spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
+                spectralProfile = listOf(
+                    RealTelemetryPoint(1000.0, 120.0, intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(1350.0, 260.0, isBiomarkerPeak = true, moleculeName = "D-band Carbon", intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(1600.0, 340.0, isBiomarkerPeak = true, moleculeName = "G-band Organic", intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(2900.0, 180.0, intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
+                ),
+                coldSteps = listOf(
+                    ColdLevelStep(1, "Potențial De Mediu", true, "Apă lichidă veche", "Sedimente lacustre din Neretva Vallis confirmate."),
+                    ColdLevelStep(2, "Biosignatură Potențială", true, "SHERLOC & PIXL (Nature 2025)", "Carota #25 'Sapphire Canyon' colectată pe 21 iulie 2024 și publicată în Nature pe 10 septembrie 2025 (Hurowitz et al., Nature 2025)."),
+                    ColdLevelStep(3, "Confirmare Biologică", false, "Necesită izotopi", "Neconfirmat până la analiza laboratorului terestru (Mars Sample Return).")
+                ),
+                officialNasaSourceDoi = "https://science.nasa.gov/mission/mars-2020-perseverance/"
+            ),
+            ExtraterrestrialTarget(
+                id = "enceladus_plumes",
+                targetName = "Enceladus (Satelit Saturn • Jeturi Criovulcanice)",
+                domain = LifeDetectionDomain.SOLAR_SYSTEM_OCEAN,
+                missionFacility = "NASA/ESA Cassini INMS & CDA (Zbor E21)",
+                locationOrCoordinates = "Polul Sud (Tiger Stripes) • Saturn",
+                currentColdLevel = ColdLevel.LEVEL_2,
+                primaryCandidateSignal = "H2 molecular (0.4–1.4%) + CH4 + CO2 + NH3 + fosfor + compuși organici macromoleculari >200 u",
+                detectedMolecules = listOf(
+                    AtmosphericMolecule("H2", "Hidrogen Hidrotermal", Double.NaN, Double.NaN, isBiosignatureCandidate = true, isTechnosignatureCandidate = false),
+                    AtmosphericMolecule("CH4", "Metan", Double.NaN, Double.NaN, isBiosignatureCandidate = false, isTechnosignatureCandidate = false),
+                    AtmosphericMolecule("PO4", "Fosfați dizolvați", Double.NaN, Double.NaN, isBiosignatureCandidate = false, isTechnosignatureCandidate = false)
+                ),
+                scientificExplanation = "Dezechilibrul chimic H2/CO2 în jeturile oceanului subglaciar indică reacții hidrotermale active pe fundul stâncos, oferind o sursă reală de energie pentru metanogeneză.",
+                whyConfirmationsNeeded = "Cassini nu avea spectrometru de masă cu rezoluție izotopică/chiralitate suficientă pentru a separa aminoacizii biologici de sinteza hidrotermală abiotică.",
+                nextConfirmationStep = "Misiune viitoare de traversare a jeturilor la viteză redusă (Spectrometrie de masă HR + polarimetrie).",
+                spectralAxisUnit = "u (m/z)",
+                spectralIntensityUnit = "INMS relative counts (a.u.)",
+                spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
+                spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
+                spectralProfile = listOf(
+                    RealTelemetryPoint(2.0, 920.0, isBiomarkerPeak = true, moleculeName = "H2", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(16.0, 410.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(18.0, 1200.0, intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(44.0, 540.0, isBiomarkerPeak = true, moleculeName = "CO2", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(200.0, 290.0, isBiomarkerPeak = true, moleculeName = "Organice HMOC", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
+                ),
+                coldSteps = listOf(
+                    ColdLevelStep(1, "Ocean Subglaciar", true, "Confirmare gravimetrică", "Ocean global lichid sub 20–30 km de gheață."),
+                    ColdLevelStep(2, "Elemente CHNOPS + H2", true, "Cassini INMS & CDA", "Waite et al. 2017 & Postberg et al. 2023 (Nature)."),
+                    ColdLevelStep(3, "Izotopi & Chiralitate", false, "În așteptare", "Necesită misiune nouă cu instrumentație astrobiologică dedicată.")
+                ),
+                officialNasaSourceDoi = "https://doi.org/10.1038/s41586-023-06143-z"
+            ),
+            ExtraterrestrialTarget(
+                id = "kic_8462852_boyajian",
+                targetName = "KIC 8462852 (Steaua lui Boyajian • Anomalie Fotometrică)",
+                domain = LifeDetectionDomain.TECHNOSIGNATURE_SETI,
+                missionFacility = "NASA Kepler + Las Cumbres + Breakthrough Listen",
+                locationOrCoordinates = "Cygnus • 451 pc • F3V",
+                currentColdLevel = ColdLevel.LEVEL_1,
+                primaryCandidateSignal = "Scăderi fotometrice aperiodice și asimetrice până la 22% (Boyajian et al. 2016)",
+                detectedMolecules = emptyList(),
+                scientificExplanation = "Observațiile multi-bandă arată o extincție dependentă de lungimea de undă (mai puternică în albastru decât în infraroșu), compatibilă cu nori de praf optic sub-micrometric.",
+                whyConfirmationsNeeded = "Lipsesc complet emisiile în infraroșu termic (WISE) și semnalele radio (Green Bank / Allen Telescope Array) așteptate pentru structuri opace artificiale.",
+                nextConfirmationStep = "Monitorizare spectro-polarimetrică continuă în timpul viitoarelor episoade de întunecare.",
+                spectralAxisUnit = "Zile Kepler",
+                spectralIntensityUnit = "Normalized flux (%)",
+                spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
+                spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
+                spectralProfile = listOf(
+                    RealTelemetryPoint(788.0, 100.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(792.2, 85.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(792.7, 78.0, isBiomarkerPeak = true, moleculeName = "Dip Asimetric -22%", intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(793.5, 99.8, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
+                    RealTelemetryPoint(1519.0, 81.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
+                ),
+                coldSteps = listOf(
+                    ColdLevelStep(1, "Anomalie Confirmată", true, "Date Kepler Q8/Q16", "Publicat în MNRAS 457 (2016)."),
+                    ColdLevelStep(2, "Test Tehnosemnătură", false, "Respins preliminar", "Absorbția cromatică favorizează praful natural circumstellar.")
+                ),
+                officialNasaSourceDoi = "https://doi.org/10.1093/mnras/stw218"
+            )
+        )
+    }
+
+    fun selectTab(tab: AdvancedTab) {
+        _selectedTab.value = tab
+    }
+
+    fun triggerGpsTransitNotification(targetName: String = "", alertLeadTimeHours: Double = 2.0) {
+        val target = _liveTransits.value.firstOrNull {
+            it.candidateName.equals(targetName.trim(), ignoreCase = true)
+        }
+        // SYN-316: Pass validated observer GPS coordinates to GpsTransitNotifier for real local altitude check
+        val orientation = arSkyTrackerService.deviceOrientation.value
+        val obsLat = if (orientation.hasObserverLocation) orientation.observerLatitude else null
+        val obsLon = if (orientation.hasObserverLocation) orientation.observerLongitude else null
+        val (sent, message) = gpsTransitNotifier.sendGpsTransitAlert(
+            target = target,
+            userLatitude = obsLat,
+            userLongitude = obsLon
+        )
+        _alertSuccessMessage.value = when {
+            target == null -> message
+            sent -> message
+            else -> "Notificare netrimisă: $message"
+        }
+    }
+
+    fun exportTargetFormat(target: Any?, format: String) {
+        val transit = target as? LiveTransitTarget ?: return
+        _exportModalContent.value = buildString {
+            appendLine("# Synthesis Transit Ephemeris Export ($format)")
+            appendLine("Target: ${transit.candidateName} (TIC ${transit.ticId})")
+            appendLine("RA: ${transit.rightAscension} | Dec: ${transit.declination} (${transit.constellation})")
+            appendLine("Period: ${String.format(Locale.US, "%.6f", transit.periodDays)} d | Duration: ${String.format(Locale.US, "%.2f", transit.transitDurationHours)} h")
+            appendLine("Depth: ${String.format(Locale.US, "%.1f", transit.transitDepthPpm)} ppm | Vmag: ${transit.apparentVisualMag}")
+            if (transit.timeScale == "BTJD") {
+                appendLine("Predicted Mid-Transit (BTJD, approximate): ${String.format(Locale.US, "%.5f", transit.nextTransitEpochBtjd)}")
+            } else {
+                appendLine("Predicted Mid-Transit: unavailable (unverified time scale ${transit.timeScale})")
+            }
+            appendLine(transit.ephemerisUncertaintyNote)
+            appendLine("Hours Until Ingress: ${String.format(Locale.US, "%.2f", transit.hoursUntilIngress)} h")
+        }
+    }
+
+    fun updateClimate(planetName: String, insolation: Double, co2: Double, pressure: Double) {
+        _climateResult.value = repository.simulateClimate(planetName, insolation, co2, pressure)
+    }
+
+    fun refreshActiveModuleData() {
+        refreshAllEngineData()
+    }
+
+    fun saveCurrentModuleToResearchArchive(moduleName: String = "ALL") {
+        viewModelScope.launch {
+            val activeTab = _selectedTab.value
+            val now = System.currentTimeMillis()
+            val summaryText = when (activeTab) {
+                AdvancedTab.LIVE_PHOTOMETRY -> {
+                    val s = _liveSession.value
+                    "Sesiune fotometrică '${s.candidateName.ifBlank { "Nespecificat" }}': ${s.dataPoints.size} puncte, adâncime ${if (s.measuredDepthPpm > 0.0) "${String.format(Locale.US, "%.1f", s.measuredDepthPpm)} ppm" else "N/A"}, SNR ${if (s.signalToNoiseRatio > 0.0) "${String.format(Locale.US, "%.2f", s.signalToNoiseRatio)}σ" else "N/A"}."
+                }
+                AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
+                    "Ținte tranzit monitorizate: ${_liveTransits.value.size} (următoarea: ${_liveTransits.value.firstOrNull()?.candidateName ?: "N/A"})."
+                AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
+                    "Candidați analizați prin de-blendare Gaia DR3: ${_dilutionRescues.value.size}."
+                AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH ->
+                    "Candidați multi-sector analizați: ${_harmonicStitches.value.size}."
+                AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA ->
+                    "Spectre de transmisie JWST analizate: ${_jwstSpectra.value.size}."
+                AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> {
+                    val primary = _platoTargets.value.firstOrNull()
+                    if (primary != null) {
+                        "Asteroseismologie (${_platoTargets.value.size} ținte Kepler/TESS): ${primary.starName} (M=${String.format(Locale.US, "%.2f", primary.stellarMassSun)} M☉, R=${String.format(Locale.US, "%.2f", primary.stellarRadiusSun)} R☉, vârstă ~${String.format(Locale.US, "%.1f", primary.stellarAgeGyr)} Gyr)."
+                    } else {
+                        "Ținte asteroseismice Kepler/TESS (benchmark PLATO): 0."
+                    }
+                }
+                AdvancedTab.EXTRATERRESTRIAL_LIFE, AdvancedTab.BIOSIGNATURES ->
+                    "Ținte astrobiologie evaluate: ${_extraterrestrialTargets.value.size}; ținte NASA HZ live: ${_liveAstrobiologySyncResult.value.totalLiveTargetsQueried}."
+                AdvancedTab.TECHNOSIGNATURES ->
+                    "Candidați tehnosemnături evaluați: ${_technosignatures.value.size}."
+                AdvancedTab.CLIMATE_SIMULATOR -> {
+                    val c = _climateResult.value
+                    if (c != null) {
+                        "Model climatic 1D (${c.planetName}): regim ${c.climateRegime.title}, T_medie=${String.format(Locale.US, "%.1f", c.meanSurfaceTempC)} °C, S=${String.format(Locale.US, "%.2f", c.stellarInsolationSolar)} S⊕, CO₂=${String.format(Locale.US, "%.4f", c.co2LevelBar)} bar."
+                    } else {
+                        "Simulator climatic 1D pregătit fără rulare activă."
+                    }
+                }
+                AdvancedTab.BIG_BANG_COSMOLOGY -> {
+                    "Cosmologie FLRW ΛCDM (Planck 2018): H₀=${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc, vârstă curentă ${String.format(Locale.US, "%.2f", bigBangCosmologyEngine.currentUniverseAgeGyr)} Gyr, ${bigBangCosmologyEngine.epochs.size} epoci de referință."
+                }
+                AdvancedTab.BLACK_HOLES -> {
+                    val bhBenchmarks = blackHoleRelativityEngine.getBenchmarkBlackHoles()
+                    val bhCount = bhBenchmarks.size
+                    val primaryBh = bhBenchmarks.firstOrNull()?.name ?: "Sgr A* / M87*"
+                    "Relativitate generală găuri negre ($bhCount sisteme de referință, ex. $primaryBh)."
+                }
+                AdvancedTab.SPACE_WEATHER -> {
+                    val swCount = _spaceWeatherAssessments.value.size
+                    val noaa = _liveSpaceWeather.value
+                    "Protecție magnetosferică: $swCount scenarii evaluate; telemetrie NOAA SWPC: Kp=${noaa.kpIndex ?: "N/A"}, vânt solar=${noaa.solarWindSpeedKms?.toInt() ?: "N/A"} km/s (${noaa.statusLabel})."
+                }
+                AdvancedTab.ROMAN_MICROLENSING ->
+                    "Microlentilă gravitațională OGLE / MOA / KMTNet (simulări morfologice & evaluare sensibilă fără date FITS brute)."
+                AdvancedTab.EXOMOON_OCEANS -> {
+                    val primaryMoon = _exomoons.value.firstOrNull()
+                    if (primaryMoon != null) {
+                        "Exoluni & încălzire mareică (${_exomoons.value.size} scenarii): ${primaryMoon.moonName} — regim ${primaryMoon.oceanRegime.title}, flux ${String.format(Locale.US, "%.3f", primaryMoon.tidalHeatFluxWattsM2)} W/m²."
+                    } else {
+                        "Analiză mareică exoluni: 0 scenarii active."
+                    }
+                }
+                AdvancedTab.TELESCOPE_CONTROL -> {
+                    val mt = mountTelemetry.value
+                    "Control montură telescop (${mt.protocol.displayName}): ${if (mt.isConnected) "Conectat" else "Deconectat"}, țintă ${mt.targetName ?: "nespecificată"}."
+                }
+                AdvancedTab.SMART_SCOPE -> {
+                    val sc = _smartScopeTelemetry.value
+                    "Telescop Smart (${sc.model.label} @ ${sc.ipAddress}:${sc.port}): ${if (sc.isConnected) "Conectat" else "Offline"}, cadre stivuite ${sc.stackedFramesCount}, țintă ${sc.targetName ?: "nespecificată"}."
+                }
+                AdvancedTab.AR_SKY_CAMERA ->
+                    "Cameră Cer AR & aliniere orientare (${arSkyTrackerService.deviceOrientation.value.compassAzimuthDeg.toInt()}° azimut)."
+                AdvancedTab.MAST_SYNC ->
+                    "Sincronizare NASA/MAST (${_mastSyncState.value}): ${_lastMastResult.value ?: "Niciun rezultat interogat"}."
+                AdvancedTab.MAST_BATCH ->
+                    "Procesare MAST Batch: ${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs} finalizate, ${_batchSummary.value.candidatesDiscoveredCount} candidați noi."
+                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION ->
+                    "FITS Vision: ${_telescopeVisionState.value.totalFramesProcessed} cadre analizate, țintă ${_telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { "N/A" } ?: "N/A"}."
+            }
+
+            val resolvedTargetName = when (activeTab) {
+                AdvancedTab.LIVE_PHOTOMETRY -> _liveSession.value.candidateName.ifBlank { moduleName }
+                AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR -> _liveTransits.value.firstOrNull()?.candidateName ?: moduleName
+                AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE -> _dilutionRescues.value.firstOrNull()?.candidateName ?: moduleName
+                AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH -> _harmonicStitches.value.firstOrNull()?.candidateName ?: moduleName
+                AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA -> _selectedRetrievedSpectrum.value?.planetName ?: _jwstSpectra.value.firstOrNull()?.planetName ?: moduleName
+                AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> _platoTargets.value.firstOrNull()?.starName ?: moduleName
+                AdvancedTab.CLIMATE_SIMULATOR -> _climateResult.value?.planetName ?: moduleName
+                AdvancedTab.BIG_BANG_COSMOLOGY -> "FLRW ΛCDM (Planck 2018)"
+                AdvancedTab.BLACK_HOLES -> blackHoleRelativityEngine.getBenchmarkBlackHoles().firstOrNull()?.name ?: moduleName
+                AdvancedTab.SPACE_WEATHER -> _spaceWeatherAssessments.value.firstOrNull()?.planetName ?: "NOAA SWPC / Magnetosphere"
+                AdvancedTab.ROMAN_MICROLENSING -> "OGLE / MOA Microlensing Catalog"
+                AdvancedTab.EXOMOON_OCEANS -> _exomoons.value.firstOrNull()?.moonName ?: moduleName
+                AdvancedTab.TELESCOPE_CONTROL -> mountTelemetry.value.targetName?.takeIf { it.isNotBlank() } ?: mountTelemetry.value.protocol.displayName
+                AdvancedTab.SMART_SCOPE -> _smartScopeTelemetry.value.targetName?.takeIf { it.isNotBlank() } ?: _smartScopeTelemetry.value.model.label
+                AdvancedTab.AR_SKY_CAMERA -> "AR Sky Alignment"
+                AdvancedTab.EXTRATERRESTRIAL_LIFE ->
+                    _liveAstrobiologySyncResult.value.liveQueriedExoplanets.firstOrNull()?.toiId
+                        ?: _extraterrestrialTargets.value.firstOrNull()?.targetName
+                        ?: moduleName
+                AdvancedTab.BIOSIGNATURES -> _biosignatures.value.firstOrNull()?.planetName ?: moduleName
+                AdvancedTab.TECHNOSIGNATURES -> _technosignatures.value.firstOrNull()?.candidateName ?: moduleName
+                AdvancedTab.MAST_SYNC -> _lastMastResult.value?.substringBefore(":")?.takeIf { it.isNotBlank() } ?: moduleName
+                AdvancedTab.MAST_BATCH -> "MAST Batch (${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs})"
+                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION -> _telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { moduleName } ?: moduleName
+            }
+
+            // SYN-236..238: Never conflate SNR, TSM priority metric, or batch completion progress with calibrated confidence
+            val resolvedConfidence = 0.0f
+
+            // SYN-239..242: Only mark isVerified=true when an authoritative external archive verification succeeded
+            val resolvedVerified = when (activeTab) {
+                AdvancedTab.MAST_SYNC -> _mastSyncState.value == "VERIFIED"
+                else -> false
+            }
+
+            // SYN-243: Derive sourceCount from identifiable contributing datasets rather than hardcoding 1
+            val resolvedSources: List<String> = when (activeTab) {
+                AdvancedTab.LIVE_PHOTOMETRY ->
+                    if (_liveSession.value.dataPoints.isNotEmpty() && _liveSession.value.isRealImportedData) listOf("USER_IMPORTED_PHOTOMETRY") else emptyList()
+                AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
+                    if (_liveTransits.value.isNotEmpty()) listOf("TRANSIT_EPHEMERIS_CATALOG") else emptyList()
+                AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
+                    if (_dilutionRescues.value.isNotEmpty()) listOf("GAIA_DR3_DEBLENDING") else emptyList()
+                AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH ->
+                    if (_harmonicStitches.value.isNotEmpty()) listOf("TESS_MULTI_SECTOR") else emptyList()
+                AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA -> buildList {
+                    if (_jwstSpectra.value.isNotEmpty() || _selectedRetrievedSpectrum.value != null) add("JWST_SPECTRAL_MODEL")
+                    if (_nasaArchiveDisposition.value?.get("isPresentInNasaArchive") == true) add("NASA_EXOPLANET_ARCHIVE")
+                }
+                AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY ->
+                    if (_platoTargets.value.isNotEmpty()) listOf("KEPLER_TESS_ASTEROSEISMOLOGY_SCALING") else emptyList()
+                AdvancedTab.CLIMATE_SIMULATOR ->
+                    if (_climateResult.value != null) listOf("1D_EBM_BUDYKO_SELLERS_MODEL") else emptyList()
+                AdvancedTab.BIG_BANG_COSMOLOGY ->
+                    listOf("PLANCK_2018_PR4_FLRW_MODEL")
+                AdvancedTab.BLACK_HOLES ->
+                    if (blackHoleRelativityEngine.getBenchmarkBlackHoles().isNotEmpty()) listOf("EHT_KERR_SCHWARZSCHILD_SOLVER") else emptyList()
+                AdvancedTab.SPACE_WEATHER -> buildList {
+                    if (_spaceWeatherAssessments.value.isNotEmpty()) add("MAGNETOSPHERE_SHIELDING_MODEL")
+                    if (_liveSpaceWeather.value.kpIndex != null || _liveSpaceWeather.value.solarWindSpeedKms != null) add("NOAA_SWPC_LIVE")
+                }
+                AdvancedTab.ROMAN_MICROLENSING ->
+                    listOf("OGLE_MOA_MICROLENSING_MODEL")
+                AdvancedTab.EXOMOON_OCEANS ->
+                    if (_exomoons.value.isNotEmpty()) listOf("TIDAL_HEATING_EXOMOON_MODEL") else emptyList()
+                AdvancedTab.TELESCOPE_CONTROL ->
+                    if (mountTelemetry.value.isConnected) listOf("MOUNT_HARDWARE_TELEMETRY") else listOf("MOUNT_CONTROLLER_IDLE")
+                AdvancedTab.SMART_SCOPE ->
+                    if (_smartScopeTelemetry.value.isConnected) listOf("SMART_SCOPE_NETWORK_API") else emptyList()
+                AdvancedTab.AR_SKY_CAMERA ->
+                    if (arSkyTrackerService.deviceOrientation.value.hasObserverLocation) listOf("DEVICE_SENSORS_GPS") else listOf("DEVICE_ORIENTATION_SENSORS")
+                AdvancedTab.EXTRATERRESTRIAL_LIFE, AdvancedTab.BIOSIGNATURES -> buildList {
+                    if (_liveAstrobiologySyncResult.value.totalLiveTargetsQueried > 0) add("NASA_EXOPLANET_ARCHIVE_TAP")
+                    if (_extraterrestrialTargets.value.isNotEmpty()) add("LITERATURE_REFERENCE_CATALOG")
+                }
+                AdvancedTab.TECHNOSIGNATURES ->
+                    if (_technosignatures.value.isNotEmpty()) listOf("PHOTOMETRIC_ASYMMETRY_MODEL") else emptyList()
+                AdvancedTab.MAST_SYNC ->
+                    if (_mastSyncState.value == "VERIFIED") listOf("NASA_MAST_ARCHIVE") else emptyList()
+                AdvancedTab.MAST_BATCH ->
+                    if (_batchSummary.value.completedCount > 0) listOf("NASA_ARCHIVE_BATCH_TAP") else emptyList()
+                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION ->
+                    if (_telescopeVisionState.value.totalFramesProcessed > 0) listOf("LOCAL_FITS_FRAMES") else emptyList()
+            }
+
+            val safeId = "adv_${activeTab.name.lowercase()}_$now"
+            // SYN-244: Serialize structured JSON safely via Gson (full escaping + finite metric fields)
+            val payloadMap = linkedMapOf<String, Any?>(
+                "module" to moduleName,
+                "tab" to activeTab.name,
+                "summary" to summaryText,
+                "saved_at_ms" to now,
+                "sources" to resolvedSources,
+                "is_verified" to resolvedVerified
+            )
+            when (activeTab) {
+                AdvancedTab.LIVE_PHOTOMETRY -> {
+                    val s = _liveSession.value
+                    payloadMap["is_real_imported"] = s.isRealImportedData
+                    payloadMap["points_count"] = s.dataPoints.size
+                    payloadMap["measured_depth_ppm"] = s.measuredDepthPpm.takeIf { s.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }
+                    payloadMap["snr_sigma"] = s.signalToNoiseRatio.takeIf { s.isTransitDetected && it.isFinite() && it >= 0.0 }
+                }
+                AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA -> {
+                    payloadMap["tsm_priority_metric"] = _jwstSpectra.value.firstOrNull()?.transmissionSpectroscopyMetric?.takeIf { it.isFinite() }
+                }
+                AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> {
+                    val p = _platoTargets.value.firstOrNull()
+                    payloadMap["plato_targets_count"] = _platoTargets.value.size
+                    payloadMap["primary_star"] = p?.starName
+                    payloadMap["stellar_mass_sun"] = p?.stellarMassSun?.takeIf { it.isFinite() }
+                    payloadMap["stellar_age_gyr"] = p?.stellarAgeGyr?.takeIf { it.isFinite() }
+                }
+                AdvancedTab.CLIMATE_SIMULATOR -> {
+                    val c = _climateResult.value
+                    payloadMap["planet"] = c?.planetName
+                    payloadMap["regime"] = c?.climateRegime?.name
+                    payloadMap["mean_surface_temp_c"] = c?.meanSurfaceTempC?.takeIf { it.isFinite() }
+                    payloadMap["insolation_solar"] = c?.stellarInsolationSolar?.takeIf { it.isFinite() }
+                }
+                AdvancedTab.BIG_BANG_COSMOLOGY -> {
+                    payloadMap["h0_km_s_mpc"] = BigBangCosmologyEngine.H0_KM_S_MPC
+                    payloadMap["age_gyr"] = bigBangCosmologyEngine.currentUniverseAgeGyr.takeIf { it.isFinite() }
+                    payloadMap["epochs_count"] = bigBangCosmologyEngine.epochs.size
+                }
+                AdvancedTab.BLACK_HOLES -> {
+                    val bhBenchmarks = blackHoleRelativityEngine.getBenchmarkBlackHoles()
+                    payloadMap["black_hole_presets_count"] = bhBenchmarks.size
+                    payloadMap["primary_system"] = bhBenchmarks.firstOrNull()?.name
+                }
+                AdvancedTab.SPACE_WEATHER -> {
+                    payloadMap["scenarios_count"] = _spaceWeatherAssessments.value.size
+                    payloadMap["noaa_kp"] = _liveSpaceWeather.value.kpIndex?.takeIf { it.isFinite() }
+                    payloadMap["noaa_solar_wind_kms"] = _liveSpaceWeather.value.solarWindSpeedKms?.takeIf { it.isFinite() }
+                }
+                AdvancedTab.EXOMOON_OCEANS -> {
+                    val m = _exomoons.value.firstOrNull()
+                    payloadMap["exomoons_count"] = _exomoons.value.size
+                    payloadMap["primary_moon"] = m?.moonName
+                    payloadMap["tidal_heat_flux_w_m2"] = m?.tidalHeatFluxWattsM2?.takeIf { it.isFinite() }
+                }
+                AdvancedTab.TELESCOPE_CONTROL -> {
+                    val mt = mountTelemetry.value
+                    payloadMap["protocol"] = mt.protocol.name
+                    payloadMap["is_connected"] = mt.isConnected
+                    payloadMap["target"] = mt.targetName
+                }
+                AdvancedTab.SMART_SCOPE -> {
+                    val sc = _smartScopeTelemetry.value
+                    payloadMap["model"] = sc.model.name
+                    payloadMap["is_connected"] = sc.isConnected
+                    payloadMap["stacked_frames"] = sc.stackedFramesCount
+                }
+                AdvancedTab.ROMAN_MICROLENSING -> {
+                    payloadMap["mode"] = "SYNTHETIC_MICROLENSING_MODEL"
+                }
+                AdvancedTab.MAST_BATCH -> {
+                    val b = _batchSummary.value
+                    payloadMap["batch_completed"] = b.completedCount
+                    payloadMap["batch_total"] = b.totalJobs
+                    payloadMap["batch_progress_fraction"] = if (b.totalJobs > 0) b.completedCount.toDouble() / b.totalJobs.toDouble() else null
+                }
+                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION -> {
+                    val tv = _telescopeVisionState.value
+                    payloadMap["frames_processed"] = tv.totalFramesProcessed
+                    payloadMap["transit_snr_sigma"] = tv.transitSnr.takeIf { it.isFinite() }
+                }
+                else -> Unit
+            }
+            val payloadJson = Gson().toJson(payloadMap)
+            val entity = SynthesizedResearchEntity(
+                id = safeId,
+                title = "Raport Laborator: $moduleName",
+                targetName = resolvedTargetName,
+                researchCategory = activeTab.name,
+                summary = summaryText,
+                synthesizedDataJson = payloadJson,
+                confidenceScore = resolvedConfidence,
+                sourceCount = resolvedSources.size,
+                observerNotes = "Salvat direct din modulul $moduleName",
+                timestamp = now,
+                isVerified = resolvedVerified
+            )
+            synthesizedResearchRepository.saveResearch(entity)
+            _alertSuccessMessage.value = "Sinteza modulului '$moduleName' a fost salvată real în Baza de Date Room!"
+        }
+    }
+
+    fun saveCurrentModuleToResearchArchive(tab: AdvancedTab) {
+        saveCurrentModuleToResearchArchive(tab.title)
+    }
+
+    fun triggerLiveNasaAstrobiologySync() {
+        viewModelScope.launch {
+            _isSyncingAstrobiology.value = true
+            try {
+                val queryTargets = listOf("K2-18 b", "TRAPPIST-1 e", "WASP-39 b")
+                var confirmedHits = 0
+                for (t in queryTargets) {
+                    val info = planetarySpectralAnomalyService.queryNasaArchiveForTarget(t)
+                    if (info.isPresentInNasaArchive) confirmedHits += info.confirmedPlanetsCount
+                }
+
+                val adql = "select top 15 pl_name,hostname,discoverymethod,disc_year,disc_facility,pl_orbper,pl_rade,pl_bmasse,pl_insol,pl_eqt,st_teff,st_rad,sy_vmag,sy_dist,tic_id from pscomppars where pl_insol between 0.25 and 1.8 and pl_rade <= 2.5 and pl_eqt > 0 order by pl_eqt asc"
+                val rawHzPlanets = withContext(Dispatchers.IO) {
+                    exoplanetArchiveApi.queryConfirmedTable(adql)
+                }
+                val candidates = exoplanetCandidateFinder.transformConfirmedPlanets(rawHzPlanets)
+                _liveAstrobiologySyncResult.value = LiveAstrobiologySyncResult(
+                    totalLiveTargetsQueried = candidates.size,
+                    statusMessage = "NASA TAP Live (${confirmedHits} confirmări spectrale • ${candidates.size} planete HZ din pscomppars)",
+                    liveQueriedExoplanets = candidates
+                )
+                _activeTelescopeFeeds.update { feeds ->
+                    feeds.map { feed ->
+                        if (feed.telescopeName == "NASA Exoplanet Archive") {
+                            feed.copy(
+                                isLiveConnected = true,
+                                status = "TAP Conectat Live (${candidates.size} ținte HZ)"
+                            )
+                        } else feed
+                    }
+                }
+                _alertSuccessMessage.value = "Sincronizare NASA TAP finalizată: ${candidates.size} exoplanete în zona habitabilă preluate live."
+            } catch (e: Exception) {
+                _liveAstrobiologySyncResult.update {
+                    it.copy(statusMessage = "Eroare sincronizare NASA TAP: ${e.message ?: "rețea indisponibilă"}")
+                }
+                _alertSuccessMessage.value = "Eroare sincronizare NASA TAP: ${e.message ?: "rețea indisponibilă"}"
+            } finally {
+                _isSyncingAstrobiology.value = false
+            }
+        }
+    }
+
+    private var batchProcessingJob: Job? = null
+
+    fun startBatchProcessing(options: Any? = null) {
+        if (_batchJobs.value.isEmpty()) return
+        batchProcessingJob?.cancel()
+        batchProcessingJob = viewModelScope.launch {
+            _isBatchRunning.value = true
+            try {
+                val jobIdsToProcess = _batchJobs.value
+                    .filter { it.status != MastBatchJobStatus.COMPLETED }
+                    .map { it.id }
+                for (jobId in jobIdsToProcess) {
+                    if (!_isBatchRunning.value) break
+                    val currentJob = _batchJobs.value.firstOrNull { it.id == jobId } ?: continue
+                    if (currentJob.status == MastBatchJobStatus.COMPLETED) continue
+                    _batchJobs.update { list ->
+                        list.map {
+                            if (it.id == jobId) {
+                                it.copy(
+                                    status = MastBatchJobStatus.CATALOG_LOOKUP,
+                                    progressFraction = 0f,
+                                    statusMessage = "Interogare catalog NASA TAP pentru ${it.targetName}..."
+                                )
+                            } else it
+                        }
+                    }
+                    updateBatchSummary()
+                    val disposition = runCatching {
+                        planetarySpectralAnomalyService.queryNasaArchiveForTarget(currentJob.targetName)
+                    }.getOrNull()
+                    if (!_isBatchRunning.value) break
+                    _batchJobs.update { list ->
+                        list.map {
+                            if (it.id == jobId) {
+                                if (disposition != null) {
+                                    it.copy(
+                                        status = MastBatchJobStatus.COMPLETED,
+                                        progressFraction = 1.0f,
+                                        statusMessage = "Catalog NASA TAP: ${disposition.archiveNotes} (fără descărcare curbă FITS/BLS)",
+                                        // A NASA TAP archive lookup only verifies catalog presence; it never performs transit photometry discovery
+                                        isCandidateDiscovered = false,
+                                        hasLightCurveProduct = false
+                                    )
+                                } else {
+                                    it.copy(
+                                        status = MastBatchJobStatus.FAILED,
+                                        progressFraction = 0f,
+                                        statusMessage = "Eroare la interogarea catalogului NASA TAP pentru ${it.targetName}.",
+                                        isCandidateDiscovered = false,
+                                        hasLightCurveProduct = false
+                                    )
+                                }
+                            } else it
+                        }
+                    }
+                    updateBatchSummary()
+                }
+            } finally {
+                _isBatchRunning.value = false
+            }
+        }
+    }
+
+    fun pauseBatchProcessing() {
+        _isBatchRunning.value = false
+        batchProcessingJob?.cancel()
+        batchProcessingJob = null
+    }
+
+    fun enqueueBatchCampaign(campaign: BatchPresetCampaign) {
+        val added = campaign.targets.mapIndexed { idx, target ->
+            MastBatchJob(
+                id = "job_${target}_${System.currentTimeMillis()}_$idx",
+                targetName = target,
+                status = MastBatchJobStatus.QUEUED
+            )
+        }
+        _batchJobs.update { it + added }
+        updateBatchSummary()
+    }
+
+    fun enqueueBulkByText(text: String, label: String) {
+        val targets = text.split(',', '\n', ';').map { it.trim() }.filter { it.isNotEmpty() }
+        val added = targets.mapIndexed { idx, target ->
+            MastBatchJob(
+                id = "job_${target}_${System.currentTimeMillis()}_$idx",
+                targetName = target,
+                mission = label.ifBlank { "TESS" },
+                status = MastBatchJobStatus.QUEUED
+            )
+        }
+        _batchJobs.update { it + added }
+        updateBatchSummary()
+    }
+
+    fun cancelBatchJob(id: String) {
+        _batchJobs.update { list -> list.filterNot { it.id == id } }
+        updateBatchSummary()
+    }
+
+    fun clearBatchQueue() {
+        _isBatchRunning.value = false
+        batchProcessingJob?.cancel()
+        batchProcessingJob = null
+        _batchJobs.value = emptyList()
+        updateBatchSummary()
+    }
+
+    fun retryFailedBatchJobs() {
+        _batchJobs.update { list ->
+            list.map { if (it.status == MastBatchJobStatus.FAILED) it.copy(status = MastBatchJobStatus.QUEUED) else it }
+        }
+        updateBatchSummary()
+    }
+
+    fun inspectBatchJobInLightCurve(job: MastBatchJob) {
+        if (!job.hasLightCurveProduct || job.result == null) {
+            val msg = "Nu există produs FITS / curbă de lumină încărcată pentru ${job.targetName} — rularea batch a efectuat doar verificare în catalogul NASA TAP."
+            _lastMastResult.value = msg
+            _alertSuccessMessage.value = msg
+            return
+        }
+        _lastMastResult.value = "${job.targetName}: ${job.statusMessage}"
+    }
+
+    private fun updateBatchSummary() {
+        val jobs = _batchJobs.value
+        _batchSummary.value = MastBatchQueueSummary(
+            totalJobs = jobs.size,
+            queuedCount = jobs.count { it.status == MastBatchJobStatus.QUEUED },
+            inProgressCount = jobs.count {
+                it.status == MastBatchJobStatus.CATALOG_LOOKUP ||
+                    it.status == MastBatchJobStatus.DOWNLOADING ||
+                    it.status == MastBatchJobStatus.ANALYZING
+            },
+            completedCount = jobs.count { it.status == MastBatchJobStatus.COMPLETED },
+            failedCount = jobs.count { it.status == MastBatchJobStatus.FAILED },
+            candidatesDiscoveredCount = jobs.count { it.isCandidateDiscovered }
+        )
+    }
+
+    fun selectStellarTemplate(template: StellarLightCurveTemplate) {
+        _selectedTemplate.value = template
+    }
+
+    fun toggleTemplateOverlay() {
+        _isTemplateOverlayActive.update { !it }
+    }
+
+    fun runStellarTemplateFit() {
+        val points = _liveSession.value.dataPoints
+        if (points.size < 10) {
+            _alertSuccessMessage.value = "Încarcă cel puțin 10 puncte fotometrice reale pentru analiza de potrivire."
+            return
+        }
+        viewModelScope.launch(Dispatchers.Default) {
+            val bls = _periodicTransitResult.value
+            val scores = stellarTemplateLibraryService.matchObservedLightCurve(
+                points = points,
+                periodDays = bls?.detectedPeriodDays?.takeIf { it > 0.0 },
+                durationHours = bls?.transitDurationHours?.takeIf { it > 0.0 }
+            )
+            _templateMatchScores.value = scores
+            scores.firstOrNull { it.isBestMatch }?.let { best ->
+                best.template?.let { _selectedTemplate.value = it }
+                _isTemplateOverlayActive.value = true
+                val label = best.template?.name ?: best.templateName
+                _alertSuccessMessage.value = "Potrivire șablon: $label (${String.format(Locale.US, "%.1f", best.confidencePercent)}%, χ²_red=${String.format(Locale.US, "%.2f", best.reducedChiSquared)})."
+            }
+        }
+    }
+
+    fun syncMastData(target: String, sector: String, cadence: String) {
+        viewModelScope.launch {
+            _mastSyncState.value = "SYNCING"
+            val info = runCatching {
+                planetarySpectralAnomalyService.queryNasaArchiveForTarget(target)
+            }.getOrNull()
+            if (info == null) {
+                _lastMastResult.value = "Eroare la interogarea catalogului NASA TAP pentru $target (sector=$sector, cadență=$cadence neverificate)."
+                _mastSyncState.value = "ERROR"
+                return@launch
+            }
+            _lastMastResult.value = "${info.archiveNotes} • Notă: interogarea verifică catalogul NASA TAP; disponibilitatea FITS pentru sector=$sector / cadență=$cadence nu a fost verificată pe MAST."
+            _mastSyncState.value = when {
+                !info.archiveQuerySucceeded -> "ERROR"
+                info.isPresentInNasaArchive -> "CATALOG_MATCH_NO_FITS"
+                else -> "NOT_FOUND"
+            }
+        }
+    }
+
+    fun startTelescopeVision(source: TelescopeCameraSource = TelescopeCameraSource.PHONE_EYEPIECE_CAMERA) {
+        // SYN-457: Arm pipeline honestly without claiming live capture until a real frame source confirms frames.
+        _telescopeVisionState.update {
+            it.copy(
+                isRunning = false,
+                isArmedAwaitingFrames = true,
+                hasActiveFrameSource = false,
+                fps = 0f,
+                source = source,
+                statusMessage = "Pipeline armat (${source.label}) — în așteptarea primului cadru confirmat de la cameră/stream sau import FITS."
+            )
+        }
+    }
+
+    fun stopTelescopeVision() {
+        _telescopeVisionState.update {
+            it.copy(
+                isRunning = false,
+                isArmedAwaitingFrames = false,
+                hasActiveFrameSource = false,
+                fps = 0f,
+                statusMessage = "Achiziție cadre oprită."
+            )
+        }
+    }
+
+    fun resetTelescopeVisionPhotometry() {
+        _telescopeVisionState.value = TelescopeVisionState()
+    }
+
+    fun selectTelescopeVisionStar(x: Float, y: Float, isTarget: Boolean = true) {
+        // SYN-459: Select ONLY the single closest star within 20 px; when assigning target, deselect any prior target.
+        _telescopeVisionState.update { state ->
+            val nearestStar = state.detectedStars
+                .map { star -> star to sqrt((star.x - x).pow(2) + (star.y - y).pow(2)) }
+                .filter { (_, dist) -> dist <= 20f }
+                .minByOrNull { (_, dist) -> dist }
+                ?.first ?: return@update state
+
+            val updated = state.detectedStars.map { star ->
+                when {
+                    star.id == nearestStar.id && isTarget -> star.copy(isTarget = true, isComparison = false)
+                    star.id == nearestStar.id && !isTarget -> star.copy(isTarget = false, isComparison = true)
+                    isTarget && star.isTarget -> star.copy(isTarget = false)
+                    else -> star
+                }
+            }
+            state.copy(
+                detectedStars = updated,
+                targetStar = updated.firstOrNull { it.isTarget },
+                photometrySamples = if (isTarget && state.targetStar?.id != nearestStar.id) emptyList() else state.photometrySamples,
+                comparisonStars = updated.filter { it.isComparison }
+            )
+        }
+    }
+
+    fun ingestTelescopeFitsBytes(bytes: ByteArray) {
+        viewModelScope.launch(Dispatchers.Default) {
+            ingestTelescopeFitsBytesSuspending(bytes)
+        }
+    }
+
+    /**
+     * SYN-458, SYN-460, SYN-461, SYN-463: Serialized FITS ingest with star centroid targeting,
+     * OBJECT identity isolation, full-series baseline renormalization, and chronological BJD ordering.
+     */
+    internal suspend fun ingestTelescopeFitsBytesSuspending(bytes: ByteArray) {
+        fitsIngestMutex.withLock {
+            try {
+                val image = fitsImageParser.parseFitsImage(bytes, applySnrFilter = false)
+                val meta = image.metadata
+                val state = _telescopeVisionState.value
+
+                // SYN-461: Reject/isolate frames belonging to a different FITS OBJECT target
+                val incomingObject = meta.targetObject.trim()
+                val activeObject = state.activeTargetObjectName?.trim()?.takeIf { it.isNotEmpty() }
+                if (activeObject != null && incomingObject.isNotEmpty() && !activeObject.equals(incomingObject, ignoreCase = true)) {
+                    _telescopeVisionState.update {
+                        it.copy(
+                            statusMessage = "Cadru FITS respins: OBJECT='$incomingObject' diferă de ținta sesiunii active '$activeObject'. Resetați curba pentru o sesiune nouă."
+                        )
+                    }
+                    return@withLock
+                }
+
+                // SYN-458: Use validated targetStar selection or detected star centroid instead of blindly measuring frame center
+                val detected = fitsPhotometryDetector.detectStars(
+                    pixels = image.pixels,
+                    width = meta.width,
+                    height = meta.height,
+                    sigmaThreshold = state.snrFilterThreshold
+                )
+                val existingTarget = state.targetStar?.takeIf {
+                    it.x.isFinite() && it.y.isFinite() &&
+                        it.x >= 0f && it.x < meta.width &&
+                        it.y >= 0f && it.y < meta.height
+                }
+                val trackedTarget = existingTarget?.let { prev ->
+                    fitsPhotometryDetector.trackStarCentroid(
+                        previousStar = prev,
+                        pixels = image.pixels,
+                        width = meta.width,
+                        height = meta.height,
+                        searchRadiusPix = 15f
+                    )
+                }
+                val chosenStar = trackedTarget
+                if (chosenStar == null) {
+                    _telescopeVisionState.update { it.copy(detectedStars = detected, statusMessage = "Selectați explicit steaua țintă; dacă urmărirea a eșuat, selectați din nou ținta.") }
+                    return@withLock
+                }
+                val cx = chosenStar.x
+                val cy = chosenStar.y
+                val usedCenterFallback = false
+
+                val updatedDetectedStars = if (detected.isNotEmpty()) {
+                    val targetId = chosenStar.id
+                    detected.map { s ->
+                        if (s.id == targetId) s.copy(isTarget = true, isComparison = false) else s
+                    }
+                } else {
+                    state.detectedStars
+                }
+                val resolvedTargetStar = chosenStar.copy(isTarget = true, isComparison = false)
+
+                val ap = fitsImageParser.computeAperturePhotometry(
+                    imageData = image,
+                    targetX = cx,
+                    targetY = cy,
+                    apRadius = state.apertureRadiusPix,
+                    skyInRadius = state.skyInnerRadiusPix,
+                    skyOutRadius = state.skyOuterRadiusPix
+                )
+                // Compute real MAD sky noise across frame pixels
+                val samplePix = if (image.pixels.size > 4096) {
+                    val step = image.pixels.size / 4096
+                    (0 until image.pixels.size step step).map { image.pixels[it].toDouble() }.sorted()
+                } else {
+                    image.pixels.map { it.toDouble() }.sorted()
+                }
+                val med = if (samplePix.isNotEmpty()) samplePix[samplePix.size / 2] else 0.0
+                val mad = if (samplePix.isNotEmpty()) {
+                    val devs = samplePix.map { abs(it - med) }.sorted()
+                    1.4826 * devs[devs.size / 2]
+                } else 0.0
+
+                val nowMs = System.currentTimeMillis()
+                val parsedFitsJdTt = parseIsoDateObsToJdTt(meta.dateObs, meta.expTimeSeconds)
+                val bjdNow = parsedFitsJdTt ?: Double.NaN
+                val computedFluxErrNullable = if (ap.isSnrCalibrated && ap.signalToNoiseRatio.isFinite() && ap.signalToNoiseRatio > 0.0) {
+                    ap.netSourceFlux / ap.signalToNoiseRatio
+                } else {
+                    null
+                }
+
+                val provisionalSample = FramePhotometrySample(
+                    frameIndex = state.totalFramesProcessed + 1,
+                    timestampMs = nowMs,
+                    timeMinutes = state.totalFramesProcessed.toDouble(),
+                    bjd = bjdNow,
+                    targetFlux = ap.netSourceFlux,
+                    comparisonFlux = 0.0,
+                    relativeFlux = ap.netSourceFlux,
+                    normalizedFlux = Double.NaN,
+                    fluxError = computedFluxErrNullable ?: Double.NaN,
+                    targetX = cx,
+                    targetY = cy,
+                    driftXPix = Float.NaN,
+                    driftYPix = Float.NaN,
+                    seeingFwhmPix = resolvedTargetStar?.fwhmPix ?: Float.NaN,
+                    skyBackgroundAdu = ap.skyBackgroundPerPix,
+                    fluxErrorNullable = computedFluxErrNullable,
+                    driftMeasured = false,
+                    seeingMeasured = resolvedTargetStar?.fwhmPix?.let { it.isFinite() && it > 0f } == true,
+                    hasAbsoluteEpoch = parsedFitsJdTt != null,
+                    isNormalizedFluxValid = false
+                )
+
+                // SYN-463: Sort chronologically by valid BJD when all frames have absolute epochs
+                if (parsedFitsJdTt != null && state.photometrySamples.any { it.hasAbsoluteEpoch && it.bjd == parsedFitsJdTt }) {
+                    _telescopeVisionState.update { it.copy(statusMessage = "Epocă FITS duplicată; cadrul nu a fost adăugat.") }
+                    return@withLock
+                }
+                val combinedRaw = state.photometrySamples + provisionalSample
+                val allHaveAbsoluteEpoch = combinedRaw.all { it.hasAbsoluteEpoch && it.bjd > 2_400_000.0 }
+                val ordered = if (allHaveAbsoluteEpoch) {
+                    val sorted = combinedRaw.sortedBy { it.bjd }
+                    val t0 = sorted.first().bjd
+                    sorted.mapIndexed { idx, s ->
+                        s.copy(
+                            frameIndex = (idx + 1).toLong(),
+                            timeMinutes = (s.bjd - t0) * 1440.0
+                        )
+                    }
+                } else {
+                    combinedRaw.mapIndexed { idx, s ->
+                        s.copy(
+                            frameIndex = (idx + 1).toLong(),
+                            timeMinutes = idx.toDouble()
+                        )
+                    }
+                }
+
+                // SYN-460: Renormalize the ENTIRE series against one unified median baseline
+                val renormalized = renormalizePhotometrySamples(ordered)
+                val uncalibratedCount = renormalized.count { !it.hasAbsoluteEpoch }
+
+                val snrStatus = if (ap.isSnrCalibrated && ap.signalToNoiseRatio.isFinite()) {
+                    "SNR=${String.format(Locale.US, "%.1f", ap.signalToNoiseRatio)}"
+                } else {
+                    "SNR=N/A (lipsă GAIN/RDNOISE)"
+                }
+                val centroidNote = if (usedCenterFallback) {
+                    "centroid=centru (nicio stea detectată)"
+                } else {
+                    "centroid=(${String.format(Locale.US, "%.1f", cx)}, ${String.format(Locale.US, "%.1f", cy)})"
+                }
+
+                _telescopeVisionState.update {
+                    it.copy(
+                        frameWidth = meta.width,
+                        frameHeight = meta.height,
+                        exposureTimeMs = meta.expTimeSeconds * 1000.0,
+                        detectedStars = updatedDetectedStars,
+                        targetStar = resolvedTargetStar,
+                        totalFramesProcessed = renormalized.size.toLong(),
+                        photometrySamples = renormalized,
+                        lastLoadedFitsHeader = meta,
+                        activeTargetObjectName = activeObject ?: incomingObject.ifEmpty { null },
+                        uncalibratedEpochFrameCount = uncalibratedCount,
+                        atmosphericNoiseSigmaMad = mad.toFloat(),
+                        statusMessage = "FITS ${meta.width}x${meta.height} (BITPIX=${meta.bitPix}) analizat: $centroidNote, $snrStatus, MAD=${String.format(Locale.US, "%.1f", mad)} ADU"
+                    )
+                }
+            } catch (e: Exception) {
+                _telescopeVisionState.update {
+                    it.copy(statusMessage = "Eroare parsare FITS: ${e.message ?: "format invalid"}")
+                }
+            }
+        }
+    }
+
+    fun updateTelescopeApertureRadii(r1: Float, r2: Float, r3: Float) {
+        _telescopeVisionState.update {
+            it.copy(
+                apertureRadiusPix = r1.coerceAtLeast(1.5f),
+                skyInnerRadiusPix = r2.coerceAtLeast(r1 + 2f),
+                skyOuterRadiusPix = r3.coerceAtLeast(r2 + 2f)
+            )
+        }
+    }
+
+    fun transferVisionDataToOfficialSession() {
+        val state = _telescopeVisionState.value
+        val samples = state.photometrySamples
+            .filter { it.relativeFlux.isFinite() && it.relativeFlux > 0.0 }
+        if (samples.isEmpty()) {
+            _alertSuccessMessage.value = "Nu există cadre fotometrice valide (flux > 0) de transferat."
+            return
+        }
+        val baseFlux = samples.map { it.relativeFlux }.sorted().let { it[it.size / 2] }
+        // SYN-462: Require ALL frames to have valid absolute epochs before claiming JD_TT_APPROX;
+        // never assign JD_TT_APPROX to a mixed series containing bjd == 0.0 frames.
+        val allHaveAbsoluteEpoch = samples.all { it.hasAbsoluteEpoch && it.bjd > 2_400_000.0 }
+        val anyHasAbsoluteEpoch = samples.any { it.hasAbsoluteEpoch && it.bjd > 2_400_000.0 }
+        if (!allHaveAbsoluteEpoch || samples.map { it.isDifferentialMode }.distinct().size != 1) {
+            _alertSuccessMessage.value = "Transferul necesită epoci observaționale valide și un singur mod fotometric. Cadrele originale sunt păstrate."
+            return
+        }
+
+        val pts = samples.mapIndexed { idx, it ->
+            PhotometricDataPoint(
+                minuteOffset = (it.bjd - samples.minOf { sample -> sample.bjd }) * 1440.0,
+                bjdTime = if (it.hasAbsoluteEpoch && it.bjd > 2_400_000.0) it.bjd else 0.0,
+                relativeFlux = it.relativeFlux / baseFlux,
+                fluxError = it.fluxErrorNullable?.let { error -> error / baseFlux } ?: Double.NaN
+            )
+        }
+        val header = state.lastLoadedFitsHeader
+        val resolvedTarget = state.activeTargetObjectName?.takeIf { it.isNotBlank() }
+            ?: header?.targetObject?.takeIf { it.isNotBlank() }
+            ?: "FITS Target"
+        val hasFitsDateObs = header?.dateObs?.let { parseIsoDateObsToJdTt(it, header.expTimeSeconds) != null } == true
+        val missingEpochCount = samples.count { !it.hasAbsoluteEpoch || it.bjd <= 2_400_000.0 }
+        updateSessionWithPhotometry(
+            points = pts,
+            targetName = resolvedTarget,
+            hostStar = resolvedTarget,
+            isRealData = true,
+            timeScale = if (allHaveAbsoluteEpoch) PhotometricTimeScale.JD_TT_APPROX else PhotometricTimeScale.RELATIVE_MINUTES,
+            timeOriginNote = when {
+                allHaveAbsoluteEpoch && hasFitsDateObs ->
+                    "Derived from FITS DATE-OBS + EXPTIME/2 for all ${samples.size} frames (JD_TT mid-exposure, no target Roemer BJD correction)"
+                allHaveAbsoluteEpoch ->
+                    "Derived from live frame capture UTC timestamps for all ${samples.size} frames converted to JD_TT (no target Roemer BJD correction)"
+                anyHasAbsoluteEpoch ->
+                    "Mixed epochs: $missingEpochCount of ${samples.size} frames lack valid DATE-OBS; exported on RELATIVE_MINUTES scale so missing-epoch points are never assigned fabricated BJD"
+                else ->
+                    "FITS DATE-OBS missing/unparseable; sequential frame indices only (no absolute JD/BJD fabricated)"
+            }
+        )
+    }
+
+    /**
+     * SYN-460: Renormalizes all samples in the session against a single consistent median baseline
+     * across all valid finite positive fluxes (e.g. [100, 200, 200] -> [0.5, 1.0, 1.0]).
+     */
+    internal fun renormalizePhotometrySamples(samples: List<FramePhotometrySample>): List<FramePhotometrySample> {
+        val validFluxes = samples
+            .map { it.targetFlux }
+            .filter { it.isFinite() && it > 0.0 }
+            .sorted()
+        val baseline = if (validFluxes.isNotEmpty()) validFluxes[validFluxes.size / 2] / 2.0 + validFluxes[(validFluxes.size - 1) / 2] / 2.0 else Double.NaN
+        return samples.map { sample ->
+            val norm = if (sample.targetFlux.isFinite() && sample.targetFlux > 0.0 && baseline.isFinite() && baseline > 0.0) {
+                sample.targetFlux / baseline
+            } else {
+                Double.NaN
+            }
+            sample.copy(
+                normalizedFlux = norm,
+                isNormalizedFluxValid = norm.isFinite() && norm > 0.0
+            )
+        }
+    }
+
+    fun runPeriodicBlsScanOnVision(pMin: Double = 0.5, pMax: Double = 30.0, rStar: Double? = null, mStar: Double? = null) {
+        viewModelScope.launch(Dispatchers.Default) {
+            val res = periodicTransitAnalysisEngine.analyzeSamples(
+                samples = _telescopeVisionState.value.photometrySamples,
+                minPeriodDays = pMin,
+                maxPeriodDays = pMax,
+                hostStarRadiusSolar = rStar,
+                hostStarMassSolar = mStar
+            )
+            _periodicTransitResult.value = res
+            _telescopeVisionState.update {
+                it.copy(
+                    periodicDetectionResult = res,
+                    measuredTransitDepthPpm = res.transitDepthPpm,
+                    transitSnr = res.signalToNoiseRatio,
+                    chiSquared = res.chiSquaredNu,
+                    isTransitDetected = res.isPeriodicCandidate || res.isSingleEventDetected
+                )
+            }
+        }
+    }
+
+    fun updateSnrFilterThreshold(snr: Double) {
+        _telescopeVisionState.update { it.copy(snrFilterThreshold = snr.toFloat().coerceIn(0.5f, 20f)) }
+    }
+
+    fun exportFitsSummaryPdf(header: Any? = null) {
+        val meta = _telescopeVisionState.value.lastLoadedFitsHeader
+        _exportModalContent.value = if (meta != null) {
+            buildString {
+                appendLine("# FITS Header & Photometry Summary")
+                appendLine("OBJECT: ${meta.targetObject.ifBlank { "N/A" }}")
+                appendLine("DATE-OBS: ${meta.dateObs.ifBlank { "N/A" }}")
+                appendLine("NAXIS1 x NAXIS2: ${meta.width} x ${meta.height} (BITPIX=${meta.bitPix})")
+                appendLine("BZERO=${meta.bZero} | BSCALE=${meta.bScale} | GAIN=${meta.gainElectronsPerAdu} e-/ADU | RDNOISE=${meta.readNoiseElectrons} e-")
+                appendLine("EXPTIME: ${meta.expTimeSeconds} s | FILTER: ${meta.filter.ifBlank { "N/A" }}")
+                appendLine("TELESCOP: ${meta.telescope.ifBlank { "N/A" }}")
+            }
+        } else {
+            "Niciun fișier FITS încărcat pentru export."
+        }
+    }
+
+    fun shareFitsSummaryPdf(header: Any? = null) = exportFitsSummaryPdf(header)
+    fun openFitsSummaryPdf(header: Any? = null) = exportFitsSummaryPdf(header)
+
+    // ==================== TELESCOPE MOUNT CONTROLS (WIRED TO REAL DRIVERS) ====================
+
+    fun connectMountUsb() {
+        telescopeMotorControlService.connectUsbOtg()
+    }
+
+    fun connectMountWifi(ip: String, port: Int) {
+        telescopeMotorControlService.connectWifi(ip, port)
+    }
+
+    fun connectMountSim() {
+        telescopeMotorControlService.connectSimulation()
+    }
+
+    fun disconnectMount() {
+        telescopeMotorControlService.disconnect()
+        celestronNexStarDriverService.disconnect()
+    }
+
+    fun setMountProtocol(protocol: String) {
+        val parsed = runCatching { MountProtocol.valueOf(protocol) }.getOrNull() ?: return
+        telescopeMotorControlService.setMountProtocol(parsed)
+    }
+
+    fun slewMountToTarget(ra: String, dec: String? = null) {
+        val liveMatch = _liveTransits.value.firstOrNull {
+            it.candidateName.equals(ra, ignoreCase = true)
+        }
+        if (liveMatch != null) {
+            telescopeMotorControlService.slewToTarget(
+                targetName = liveMatch.candidateName,
+                raHoursStr = liveMatch.rightAscension,
+                decDegStr = liveMatch.declination
+            )
+        } else if (dec != null) {
+            telescopeMotorControlService.slewToTarget(
+                targetName = ra,
+                raHoursStr = ra,
+                decDegStr = dec
+            )
+        } else {
+            _alertSuccessMessage.value = "Ținta '$ra' nu are coordonate RA/Dec validate pentru orientare GoTo."
+        }
+    }
+
+    fun jogMount(direction: String, speed: Float) {
+        val dir = runCatching { SlewDirection.valueOf(direction) }.getOrDefault(SlewDirection.NORTH)
+        val rate = when {
+            speed >= 400f -> SlewRate.MAX_SLEW
+            speed >= 32f -> SlewRate.FIND_64X
+            speed >= 4f -> SlewRate.CENTER_8X
+            else -> SlewRate.GUIDE_1X
+        }
+        telescopeMotorControlService.pulseManualJog(dir, rate)
+    }
+
+    fun emergencyStopMount() {
+        telescopeMotorControlService.emergencyStop()
+        celestronNexStarDriverService.emergencyStop()
+        viewModelScope.launch(Dispatchers.IO) {
+            val scope = _smartScopeTelemetry.value
+            if (scope.isConnected) {
+                alpacaTelescopeService.abortSlew(scope.ipAddress, scope.port)
+            }
+        }
+    }
+
+    fun parkMount() {
+        telescopeMotorControlService.parkMount()
+    }
+
+    fun toggleMountTracking() {
+        telescopeMotorControlService.toggleTracking()
+    }
+
+    // ==================== PHOTOMETRY & OFFICIAL SCIENTIFIC REPORTS ====================
+
+    fun importRealPhotometricFile(
+        path: String = "",
+        target: String = "",
+        host: String = "",
+        timeUnit: ImportTimeUnit = ImportTimeUnit.BJD_TDB
+    ) {
+        val rawText = path.trim()
+        if (rawText.isEmpty()) {
+            _alertSuccessMessage.value = "Date fotometrice goale. Lipește coloane BJD/BTJD/Minute și Flux Relativ (CSV/TSV)."
+            return
+        }
+        val parsed = parsePhotometricImportLines(rawText, timeUnit)
+        if (parsed.points.size < 5) {
+            _alertSuccessMessage.value = "Nu s-au putut extrage cel puțin 5 puncte valide pentru scara ${timeUnit.label} (format: timp, flux [, eroare])."
+            return
+        }
+        updateSessionWithPhotometry(
+            points = parsed.points,
+            targetName = target.ifBlank { "Imported Target" },
+            hostStar = host.ifBlank { target.ifBlank { "User Photometry" } },
+            isRealData = true,
+            stellarRadiusSun = null,
+            timeScale = parsed.timeScale,
+            timeOriginNote = parsed.timeOriginNote
+        )
+    }
+
+    /**
+     * Loads a deterministic synthetic trapezoidal transit model parametrized from
+     * Hebb et al. (2009) / Maciejewski et al. (2016) for WASP-12 b
+     * (depth = 13,800 ppm, duration = 180 min).
+     * Explicitly marked as non-observational (isRealImportedData = false) and blocked from scientific exports.
+     */
+    fun loadEmpiricalWasp12bDataset() {
+        val midBjd = 2457000.5
+        val durationMin = 180.0
+        val halfDur = durationMin / 2.0
+        val ingressMin = 24.0
+        val depthFrac = 0.0138 // 13,800 ppm (Rp/R* = 0.1175)
+        val points = (-150..150 step 5).map { min ->
+            val m = min.toDouble()
+            val absM = abs(m)
+            val flux = when {
+                absM >= halfDur -> 1.0
+                absM <= halfDur - ingressMin -> 1.0 - depthFrac
+                else -> {
+                    val frac = (halfDur - absM) / ingressMin
+                    1.0 - depthFrac * frac
+                }
+            }
+            PhotometricDataPoint(
+                minuteOffset = m,
+                bjdTime = midBjd + m / 1440.0,
+                relativeFlux = flux,
+                fluxError = 0.0008
+            )
+        }
+        updateSessionWithPhotometry(
+            points = points,
+            targetName = "WASP-12 b (Model Sintetic / Benchmark Hebb 2009)",
+            hostStar = "WASP-12 (G0V, R*=1.657 R☉)",
+            isRealData = false,
+            stellarRadiusSun = 1.657,
+            timeScale = PhotometricTimeScale.SYNTHETIC_BENCHMARK,
+            timeOriginNote = "Model sintetic trapezoidal (parametri Hebb et al. 2009 — NU este observație reală)"
+        )
+    }
+
+    private fun updateSessionWithPhotometry(
+        points: List<PhotometricDataPoint>,
+        targetName: String,
+        hostStar: String,
+        isRealData: Boolean,
+        stellarRadiusSun: Double? = null,
+        timeScale: PhotometricTimeScale = PhotometricTimeScale.BJD_TDB,
+        timeOriginNote: String = ""
+    ) {
+        val validPoints = points.filter { it.relativeFlux.isFinite() && it.relativeFlux > 0.0 && it.minuteOffset.isFinite() &&
+            (timeScale == PhotometricTimeScale.RELATIVE_MINUTES || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK || (it.bjdTime.isFinite() && it.bjdTime > 2_400_000.0)) }
+        val ordered = if (timeScale == PhotometricTimeScale.RELATIVE_MINUTES || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK) {
+            validPoints.groupBy { it.minuteOffset }.values.filter { it.size == 1 }.map { it.single() }.sortedBy { it.minuteOffset }
+        } else {
+            validPoints.groupBy { it.bjdTime }.values.filter { it.size == 1 }.map { it.single() }.sortedBy { it.bjdTime }
+        }
+        val sortedFlux = ordered.map { it.relativeFlux }.sorted()
+        val positiveErrors = ordered.map { it.fluxError }.filter { it.isFinite() && it > 0.0 }.sorted()
+        val medianErr = if (positiveErrors.isNotEmpty()) positiveErrors[positiveErrors.size / 2] else 0.0
+
+        var depthFrac = 0.0
+        var depthPpm = 0.0
+        // Do NOT default midBjd to the mean timestamp of the entire series when no transit dip is detected.
+        var midBjd = 0.0
+        var midMin = 0.0
+        var durationMin = 0.0
+        var snr = 0.0
+        var ootMean = if (sortedFlux.isNotEmpty()) sortedFlux[sortedFlux.size / 2] else 1.0
+        var effectiveSigma = medianErr
+
+        if (ordered.size >= 5) {
+            val medianFlux = sortedFlux[sortedFlux.size / 2]
+            val absDevs = sortedFlux.map { abs(it - medianFlux) }.sorted()
+            val empiricalMadSigma = 1.4826 * absDevs[absDevs.size / 2]
+            val noiseScale = maxOf(empiricalMadSigma, medianErr)
+
+            // Require a genuine contiguous dip below baseline - 2.0*noiseScale (>= 3 cadences, or >= 2 cadences below -3.0*noiseScale)
+            // to prevent fabricating false transit SNR from isolated Gaussian noise tails.
+            val softThreshold = medianFlux - 2.0 * noiseScale
+            val deepThreshold = medianFlux - 3.0 * noiseScale
+            var bestRange: IntRange? = null
+            var bestIntegratedDepth = 0.0
+            var runStart = -1
+
+            fun evaluateRun(start: Int, endInclusive: Int) {
+                val len = endInclusive - start + 1
+                val qualifies = len >= 3 || (len >= 2 && (start..endInclusive).all { ordered[it].relativeFlux < deepThreshold })
+                if (!qualifies) return
+                val integrated = (start..endInclusive).sumOf { (medianFlux - ordered[it].relativeFlux).coerceAtLeast(0.0) }
+                if (integrated > bestIntegratedDepth) {
+                    bestIntegratedDepth = integrated
+                    bestRange = start..endInclusive
+                }
+            }
+
+            // SYN-254: Compute median positive cadence and segment contiguous dip runs across temporal gaps
+            val positiveDts = (1 until ordered.size)
+                .map { ordered[it].minuteOffset - ordered[it - 1].minuteOffset }
+                .filter { it.isFinite() && it > 0.0 }
+                .sorted()
+            val gapThresholdMin = if (positiveDts.isNotEmpty()) positiveDts[positiveDts.size / 2] * 3.5 else Double.POSITIVE_INFINITY
+
+            for (i in ordered.indices) {
+                val hasTemporalGap = i > 0 && (ordered[i].minuteOffset - ordered[i - 1].minuteOffset) > gapThresholdMin
+                if (hasTemporalGap && runStart >= 0) {
+                    evaluateRun(runStart, i - 1)
+                    runStart = -1
+                }
+                if (noiseScale.isFinite() && noiseScale > 0.0 && ordered[i].relativeFlux < softThreshold) {
+                    if (runStart < 0) runStart = i
+                } else if (runStart >= 0) {
+                    evaluateRun(runStart, i - 1)
+                    runStart = -1
+                }
+            }
+            if (runStart >= 0) {
+                evaluateRun(runStart, ordered.lastIndex)
+            }
+
+            val dipRange = bestRange
+            if (dipRange != null) {
+                val inTransit = dipRange.map { ordered[it] }
+                val outOfTransit = ordered.indices.filter { it !in dipRange }.map { ordered[it] }
+                if (inTransit.size >= 2 && outOfTransit.size >= 3) {
+                    ootMean = outOfTransit.map { it.relativeFlux }.average()
+                    val ootVar = outOfTransit.sumOf { (it.relativeFlux - ootMean) * (it.relativeFlux - ootMean) } / (outOfTransit.size - 1).toDouble()
+                    val ootStd = sqrt(ootVar)
+                    effectiveSigma = maxOf(medianErr, ootStd)
+
+                    val inTransitMean = inTransit.map { it.relativeFlux }.average()
+                    val absDrop = (ootMean - inTransitMean).coerceAtLeast(0.0)
+                    // SYN-255: Relative fractional transit depth = (F_out - F_in) / F_out
+                    depthFrac = if (ootMean.isFinite() && ootMean > 0.0) absDrop / ootMean else 0.0
+                    depthPpm = depthFrac * 1e6
+                    midMin = inTransit.map { it.minuteOffset }.average()
+                    midBjd = if (timeScale != PhotometricTimeScale.RELATIVE_MINUTES) {
+                        inTransit.map { it.bjdTime }.average()
+                    } else {
+                        0.0
+                    }
+                    durationMin = (inTransit.maxOf { it.minuteOffset } - inTransit.minOf { it.minuteOffset }).coerceAtLeast(0.0)
+
+                    val se = effectiveSigma * sqrt(1.0 / inTransit.size.toDouble() + 1.0 / outOfTransit.size.toDouble())
+                    snr = if (se > 0.0) absDrop / se else 0.0
+                }
+            } else {
+                val allMean = ordered.map { it.relativeFlux }.average()
+                val allVar = ordered.sumOf { (it.relativeFlux - allMean) * (it.relativeFlux - allMean) } / (ordered.size - 1).toDouble()
+                ootMean = allMean
+                effectiveSigma = maxOf(medianErr, sqrt(allVar))
+            }
+        }
+
+        val rpEarth = if (depthFrac > 0.0 && stellarRadiusSun != null && stellarRadiusSun > 0.0) {
+            sqrt(depthFrac) * stellarRadiusSun * AstrophysicsConstants.SOLAR_TO_EARTH_RADIUS
+        } else null
+
+        // SYN-256: Compute reduced chi-squared with actual fitted parameter count (4 for transit box, 1 for flat baseline)
+        // and leave nullable/NaN when uncertainty or DOF is unavailable (never report 0.0 as a perfect fit).
+        val fittedParams = if (depthFrac > 0.0 && durationMin > 0.0) 4 else 1
+        val dof = ordered.size - fittedParams
+        val chi2PerDofNullable = if (dof > 0 && effectiveSigma.isFinite() && effectiveSigma > 0.0) {
+            val halfDur = (durationMin / 2.0).coerceAtLeast(0.0)
+            val absDepth = depthFrac * ootMean
+            var sumChi2 = 0.0
+            for (pt in ordered) {
+                val model = if (depthFrac > 0.0 && halfDur > 0.0 && abs(pt.minuteOffset - midMin) <= halfDur) ootMean - absDepth else ootMean
+                val sigma = maxOf(pt.fluxError.takeIf { it.isFinite() && it > 0.0 } ?: 0.0, effectiveSigma)
+                val r = (pt.relativeFlux - model) / sigma
+                sumChi2 += r * r
+            }
+            (sumChi2 / dof.toDouble()).takeIf { it.isFinite() }
+        } else {
+            null
+        }
+
+        _liveSession.update {
+            it.copy(
+                candidateName = targetName,
+                hostStar = hostStar,
+                isRealImportedData = isRealData,
+                timeScale = timeScale,
+                timeOriginNote = timeOriginNote,
+                stellarRadiusSun = stellarRadiusSun,
+                dataPoints = ordered,
+                isTransitDetected = false,
+                isInstrumentalFluxRatioCalibrated = false,
+                measuredDepthPpm = depthPpm,
+                measuredRadiusEarth = rpEarth,
+                signalToNoiseRatio = snr,
+                calculatedMidTransitBjd = midBjd,
+                expectedDurationMinutes = durationMin,
+                chiSquaredPerDof = chi2PerDofNullable ?: Double.NaN,
+                chiSquaredPerDofNullable = chi2PerDofNullable,
+                chiSquaredDegreesOfFreedom = dof.coerceAtLeast(0),
+                currentPhase = if (isRealData) {
+                    "Date reale importate (${ordered.size} puncte, ${timeScale.label})"
+                } else {
+                    "Model sintetic neobservațional (${ordered.size} puncte — nu se exportă)"
+                }
+            )
+        }
+    }
+
+    fun updateObserverSettings(
+        name: String = "",
+        code: String = "",
+        loc: String = "",
+        telescope: String = "",
+        camera: String = "",
+        filter: String = "",
+        cStar: String = "",
+        cMag: Double? = null,
+        kStar: String = "",
+        kMag: Double? = null
+    ) {
+        _liveSession.update {
+            it.copy(
+                observerName = name.ifBlank { it.observerName },
+                aavsoObserverCode = code.ifBlank { it.aavsoObserverCode },
+                observatoryLocation = loc.ifBlank { it.observatoryLocation },
+                telescopeSpecs = telescope.ifBlank { it.telescopeSpecs },
+                cameraModel = camera.ifBlank { it.cameraModel },
+                filterBand = filter.ifBlank { it.filterBand },
+                comparisonStarName = cStar.ifBlank { it.comparisonStarName },
+                comparisonStarMag = cMag ?: it.comparisonStarMag,
+                checkStarName = kStar.ifBlank { it.checkStarName },
+                checkStarMag = kMag ?: it.checkStarMag
+            )
+        }
+    }
+
+    fun resetPhotometrySession() {
+        _liveSession.value = LiveObservationSession()
+        _periodicTransitResult.value = null
+    }
+
+    fun generateOfficialEtdReport() {
+        val session = _liveSession.value
+        if (session.dataPoints.isEmpty()) {
+            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul ETD."
+            return
+        }
+        if (!session.isRealImportedData) {
+            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional ETD."
+            return
+        }
+        _exportModalContent.value = aavsoEtdReportGenerator.generateEtdReport(session)
+    }
+
+    fun generateAavsoExoplanetReport(metadata: com.synthesis.service.AavsoExoplanetMetadata) {
+        _exportModalContent.value = null
+        try {
+            _exportModalContent.value = aavsoEtdReportGenerator.generateExoplanetReport(_liveSession.value, metadata)
+        } catch (e: IllegalArgumentException) {
+            _alertSuccessMessage.value = "Export AAVSO invalid: ${e.message ?: "verificați metadatele și observațiile"}"
+        }
+    }
+
+    fun generateOfficialAavsoReport() {
+        val session = _liveSession.value
+        if (session.dataPoints.isEmpty()) {
+            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul AAVSO."
+            return
+        }
+        if (!session.isRealImportedData) {
+            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional AAVSO."
+            return
+        }
+        _exportModalContent.value = aavsoEtdReportGenerator.generateAavsoDiagnosticReport(session)
+        _alertSuccessMessage.value = "Raport diagnostic AAVSO: epoca JD UTC și calibrarea observațională nu sunt certificate pentru WebObs."
+    }
+
+    fun generateOfficialNasaTfopReport() {
+        val session = _liveSession.value
+        if (session.dataPoints.isEmpty()) {
+            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul NASA TFOP."
+            return
+        }
+        if (!session.isRealImportedData) {
+            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional NASA TFOP."
+            return
+        }
+        _exportModalContent.value = agencyReportProtocolService.generateNasaTfopReport(session)
+    }
+
+    fun generateOfficialVoTableXml() {
+        val session = _liveSession.value
+        if (session.dataPoints.isEmpty()) {
+            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera VOTable XML."
+            return
+        }
+        if (!session.isRealImportedData) {
+            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca fișier VOTable observațional."
+            return
+        }
+        _exportModalContent.value = agencyReportProtocolService.generateVoTableXml(session)
+    }
+
+    fun runBlsAnalysisOnCurrentData(pMin: Double = 0.5, pMax: Double = 30.0, rStar: Double? = null, mStar: Double? = null) {
+        viewModelScope.launch(Dispatchers.Default) {
+            val session = _liveSession.value
+            val pts = session.dataPoints
+            if (pts.isEmpty()) {
+                _periodicTransitResult.value = PeriodicTransitDetectionResult()
+                return@launch
+            }
+            val isRelativeMinutes = session.timeScale == PhotometricTimeScale.RELATIVE_MINUTES
+            val samples = pts.mapIndexed { idx, p ->
+                FramePhotometrySample(
+                    frameIndex = idx.toLong(),
+                    timestampMs = 0L,
+                    timeMinutes = p.minuteOffset,
+                    bjd = if (isRelativeMinutes) p.minuteOffset / 1440.0 else p.bjdTime,
+                    targetFlux = p.relativeFlux,
+                    comparisonFlux = 0.0,
+                    relativeFlux = p.relativeFlux,
+                    normalizedFlux = p.relativeFlux,
+                    fluxError = p.fluxError,
+                    targetX = 0f,
+                    targetY = 0f,
+                    driftXPix = 0f,
+                    driftYPix = 0f,
+                    seeingFwhmPix = 0f,
+                    skyBackgroundAdu = 0.0
+                )
+            }
+            val result = periodicTransitAnalysisEngine.analyzeSamples(
+                samples = samples,
+                minPeriodDays = pMin,
+                maxPeriodDays = pMax,
+                hostStarRadiusSolar = rStar,
+                hostStarMassSolar = mStar
+            )
+            _periodicTransitResult.value = result
+        }
+    }
+
+    // ==================== SMART SCOPE (ASCOM ALPACA) ====================
+
+    fun connectSmartScope(model: String, ip: String, port: Int) {
+        val parsedModel = runCatching { SmartScopeModel.valueOf(model) }.getOrDefault(SmartScopeModel.ASCOM_ALPACA)
+        viewModelScope.launch(Dispatchers.IO) {
+            val connected = runCatching { alpacaTelescopeService.setConnected(ip, port, 0, true) }.getOrDefault(false)
+            val status = if (connected) alpacaTelescopeService.getStatus(ip, port, 0) else null
+            _smartScopeTelemetry.update {
+                it.copy(
+                    model = parsedModel,
+                    ipAddress = ip,
+                    port = port,
+                    isConnected = status?.isConnected ?: connected,
+                    isTracking = status?.isTracking ?: false,
+                    isSlewing = status?.isSlewing ?: false,
+                    currentRaHours = status?.rightAscensionHours,
+                    currentDecDegrees = status?.declinationDegrees,
+                    liveLog = (it.liveLog + if (connected) "Conectat la $ip:$port (${parsedModel.label})" else "Conexiune eșuată la $ip:$port").takeLast(25)
+                )
+            }
+        }
+    }
+
+    fun disconnectSmartScope() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val scope = _smartScopeTelemetry.value
+            runCatching { alpacaTelescopeService.setConnected(scope.ipAddress, scope.port, 0, false) }
+            _smartScopeTelemetry.update {
+                it.copy(isConnected = false, isSlewing = false, isStacking = false, isTracking = false)
+            }
+        }
+    }
+
+    fun selectSmartScopeModel(model: String) {
+        val parsed = runCatching { SmartScopeModel.valueOf(model) }.getOrNull() ?: return
+        _smartScopeTelemetry.update {
+            it.copy(model = parsed, ipAddress = parsed.defaultIp, port = parsed.defaultPort)
+        }
+    }
+
+    fun slewSmartScopeToTarget(target: String) {
+        val famous = arSkyTrackerService.getFamousTargets().firstOrNull {
+            it.name.contains(target, ignoreCase = true)
+        }
+        if (famous != null) {
+            smartTelescopeSyncService.slewToCoordinates(famous.name, famous.raDeg / 15.0, famous.decDeg)
+        } else {
+            _smartScopeTelemetry.update {
+                it.copy(targetName = target, liveLog = (it.liveLog + "Țintă selectată: $target").takeLast(25))
+            }
+        }
+    }
+
+    fun startSmartScopeSequence(expSec: Double, count: Int, filter: String) {
+        val connected = _smartScopeTelemetry.value.isConnected
+        _smartScopeTelemetry.update {
+            it.copy(
+                isStacking = connected,
+                exposureTimeSec = expSec,
+                liveLog = (it.liveLog + if (connected) "Secvență configurată: ${count}x ${expSec}s ($filter)" else "Conectează telescopul înainte de achiziție.").takeLast(25)
+            )
+        }
+    }
+
+    fun stopSmartScopeSequence() {
+        _smartScopeTelemetry.update { it.copy(isStacking = false) }
+    }
+
+    // ==================== SPECTRAL COMPARATOR & NASA ARCHIVE ====================
+
+    fun selectRetrievedSpectrum(spectrum: JwstTransmissionSpectrumResult) {
+        _selectedRetrievedSpectrum.value = spectrum
+        _spectralComparisonResult.value = null
+    }
+
+    fun selectBenchmarkId(id: String) {
+        _selectedBenchmarkId.value = id.ifBlank { null }
+    }
+
+    fun runSpectralAnomalyComparison() {
+        val selected = _selectedRetrievedSpectrum.value ?: return
+        viewModelScope.launch(Dispatchers.Default) {
+            _isComparingSpectra.value = true
+            try {
+                val retrieved = RetrievedPlanetarySpectrum(
+                    id = selected.id,
+                    targetName = selected.planetName,
+                    hostStar = selected.hostStar,
+                    instrumentFacility = selected.instrumentFacility,
+                    equilibriumTempK = selected.equilibriumTempK,
+                    planetRadiusEarth = selected.planetRadiusEarth.takeIf { it > 0.0 } ?: 0.0,
+                    planetMassEarth = 0.0,
+                    stellarRadiusSun = 0.0,
+                    scaleHeightKm = selected.scaleHeightKm,
+                    spectralPoints = selected.spectrumPoints.map {
+                        SpectralDataPoint(
+                            wavelengthMicrons = it.wavelengthMicrons,
+                            fluxOrDepthPpm = it.transitDepthPpm,
+                            uncertaintyPpm = it.instrumentalErrorPpm,
+                            resolutionR = null,
+                            candidateMolecule = it.absorbingMolecule
+                        )
+                    },
+                    dataOrigin = if (selected.isScenarioModel) {
+                        SpectralDataOrigin.SYNTHETIC_MODEL
+                    } else {
+                        SpectralDataOrigin.UNSPECIFIED
+                    },
+                    observableType = SpectralObservableType.TRANSMISSION_DEPTH_PPM,
+                    observableUnit = "ppm (Rp/R*)²",
+                    provenanceSource = selected.instrumentFacility
+                )
+                val result = planetarySpectralAnomalyService.compareAgainstPublicRegistry(
+                    retrievedSpectrum = retrieved,
+                    requestedBenchmarkId = _selectedBenchmarkId.value
+                )
+                _spectralComparisonResult.value = result
+            } finally {
+                _isComparingSpectra.value = false
+            }
+        }
+    }
+
+    fun queryNasaArchiveForCurrentTarget() {
+        val target = _selectedRetrievedSpectrum.value?.planetName?.substringBefore(" (")?.trim() ?: return
+        viewModelScope.launch {
+            _isQueryingNasaArchive.value = true
+            try {
+                val info = planetarySpectralAnomalyService.queryNasaArchiveForTarget(target)
+                _nasaArchiveDisposition.value = mapOf(
+                    "isPresentInNasaArchive" to info.isPresentInNasaArchive,
+                    "confirmedPlanetsCount" to info.confirmedPlanetsCount,
+                    "archiveQuerySucceeded" to info.archiveQuerySucceeded,
+                    "discoveryFacility" to (info.discoveryFacility ?: "N/A"),
+                    "archiveNotes" to info.archiveNotes
+                )
+            } finally {
+                _isQueryingNasaArchive.value = false
+            }
+        }
+    }
+
+    fun rescueCustomCandidate(
+        name: String = "",
+        ticId: String = "",
+        status: String = "",
+        depthPpm: Double = 0.0,
+        targetMag: Double = 0.0,
+        neighborMag: Double = 0.0,
+        sepArcsec: Double = 0.0,
+        radSun: Double = 0.0
+    ) {
+        viewModelScope.launch {
+            if (depthPpm <= 0.0 || radSun <= 0.0) {
+                _alertSuccessMessage.value = "Parametri fizici invalizi: introdu adâncimea tranzitului (>0 ppm) și raza stelei gazdă (>0 R☉)."
+                return@launch
+            }
+            val result = repository.runCustomDilutionDeblend(
+                candidateName = name.ifBlank { "Custom TIC $ticId" },
+                ticId = ticId,
+                status = status.ifBlank { "Blended Candidate" },
+                depthPpm = depthPpm,
+                targetMag = targetMag,
+                neighborMag = neighborMag,
+                sepArcsec = sepArcsec,
+                radSun = radSun
+            )
+            _dilutionRescues.update { listOf(result) + it }
+            _alertSuccessMessage.value = "De-blending Gaia finalizat pentru ${result.candidateName}: R_true = ${String.format(Locale.US, "%.2f", result.trueCorrectedRadiusEarth)} R⊕."
+        }
+    }
+
+    fun dismissExportModal() {
+        _exportModalContent.value = null
+    }
+
+    fun clearAlertMessage() {
+        _alertSuccessMessage.value = null
+    }
+
+    data class ParsedPhotometricImport(
+        val points: List<PhotometricDataPoint>,
+        val timeScale: PhotometricTimeScale,
+        val timeOriginNote: String
+    )
+
+    companion object {
+        private val ISO_DATE_OBS_REGEX = Regex(
+            """^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?(?:Z|\+00:?00)?$"""
+        )
+
+        /**
+         * Parses a FITS DATE-OBS ISO-8601 UTC timestamp and adds EXPTIME/2 + 69.184 s (TT-UTC)
+         * to compute exact mid-exposure JD_TT without relying on wall-clock processing time.
+         */
+        fun parseIsoDateObsToJdTt(dateObs: String, expTimeSeconds: Double = 0.0): Double? {
+            val cleaned = dateObs.trim().trim('\'', '"')
+            val match = ISO_DATE_OBS_REGEX.matchEntire(cleaned) ?: return null
+            val year = match.groupValues[1].toIntOrNull() ?: return null
+            val month = match.groupValues[2].toIntOrNull() ?: return null
+            val day = match.groupValues[3].toIntOrNull() ?: return null
+            if (month !in 1..12 || day !in 1..31) return null
+            val hour = match.groupValues[4].toIntOrNull() ?: 0
+            val minute = match.groupValues[5].toIntOrNull() ?: 0
+            val second = match.groupValues[6].toIntOrNull() ?: 0
+            if (hour !in 0..23 || minute !in 0..59 || second !in 0..60) return null
+            val fracStr = match.groupValues[7]
+            val fracSec = if (fracStr.isNotEmpty()) ("0.$fracStr").toDoubleOrNull() ?: 0.0 else 0.0
+
+            // Meeus Gregorian Calendar -> Julian Day at 0h UT
+            var y = year
+            var m = month
+            if (m <= 2) {
+                y -= 1
+                m += 12
+            }
+            val a = y / 100
+            val b = 2 - a + (a / 4)
+            val jd0 = kotlin.math.floor(365.25 * (y + 4716)) +
+                kotlin.math.floor(30.6001 * (m + 1)) +
+                day + b - 1524.5
+            val dayFraction = (hour * 3600.0 + minute * 60.0 + second + fracSec) / 86_400.0
+            val halfExpDays = (expTimeSeconds.takeIf { it.isFinite() && it > 0.0 } ?: 0.0) / (2.0 * 86_400.0)
+            val ttMinusUtcDays = 69.184 / 86_400.0
+            return jd0 + dayFraction + halfExpDays + ttMinusUtcDays
+        }
+
+        /**
+         * Parses user-supplied CSV/TSV photometry strictly according to the declared [ImportTimeUnit].
+         * Eliminates numeric range heuristics (such as mistaking 1200..1201 minutes for BTJD days)
+         * and never fabricates absolute BJD timestamps from System.currentTimeMillis().
+         */
+        fun parsePhotometricImportLines(
+            rawText: String,
+            timeUnit: ImportTimeUnit
+        ): ParsedPhotometricImport {
+            val rawPoints = mutableListOf<PhotometricDataPoint>()
+            var firstTime: Double? = null
+            for (line in rawText.lines()) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.first().isLetter()) continue
+                val cols = trimmed.split(Regex("[,;\\t\\s]+")).mapNotNull { it.toDoubleOrNull() }
+                if (cols.size < 2) continue
+                val tVal = cols[0]
+                val fluxVal = cols[1]
+                val errVal = cols.getOrNull(2)?.takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
+                if (!tVal.isFinite() || !fluxVal.isFinite() || fluxVal <= 0.0) continue
+
+                when (timeUnit) {
+                    ImportTimeUnit.BJD_TDB -> if (tVal <= 2_400_000.0) continue
+                    ImportTimeUnit.BTJD -> if (tVal !in 0.0..100_000.0) continue
+                    ImportTimeUnit.RELATIVE_MINUTES -> Unit
+                }
+
+                if (firstTime == null) firstTime = tVal
+                val t0 = firstTime ?: tVal
+                val (bjd, minutes) = when (timeUnit) {
+                    ImportTimeUnit.BJD_TDB -> Pair(tVal, (tVal - t0) * 1440.0)
+                    ImportTimeUnit.BTJD -> Pair(2457000.0 + tVal, (tVal - t0) * 1440.0)
+                    ImportTimeUnit.RELATIVE_MINUTES -> Pair(0.0, tVal - t0)
+                }
+                rawPoints.add(PhotometricDataPoint(minutes, bjd, fluxVal, errVal))
+            }
+
+            if (rawPoints.isEmpty()) {
+                return ParsedPhotometricImport(
+                    points = emptyList(),
+                    timeScale = when (timeUnit) {
+                        ImportTimeUnit.BJD_TDB -> PhotometricTimeScale.BJD_TDB
+                        ImportTimeUnit.BTJD -> PhotometricTimeScale.BTJD_APPROX
+                        ImportTimeUnit.RELATIVE_MINUTES -> PhotometricTimeScale.RELATIVE_MINUTES
+                    },
+                    timeOriginNote = ""
+                )
+            }
+
+            val sortedFlux = rawPoints.map { it.relativeFlux }.sorted()
+            val baseline = sortedFlux[(sortedFlux.size * 0.75).toInt().coerceIn(0, sortedFlux.lastIndex)]
+            val normFluxValues = rawPoints.map { it.relativeFlux / baseline }
+            val sortedNorm = normFluxValues.sorted()
+            val medianNorm = sortedNorm[sortedNorm.size / 2]
+            val absDevs = normFluxValues.map { abs(it - medianNorm) }.sorted()
+            val empiricalScatter = (1.4826 * absDevs[absDevs.size / 2]).takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+            val normalized = rawPoints.mapIndexed { idx, pt ->
+                val normErr = if (pt.fluxError.isFinite() && pt.fluxError > 0.0) pt.fluxError / baseline else empiricalScatter.takeIf { it > 0.0 } ?: Double.NaN
+                pt.copy(relativeFlux = normFluxValues[idx], fluxError = normErr)
+            }
+
+            val (timeScale, originNote) = when (timeUnit) {
+                ImportTimeUnit.BJD_TDB -> Pair(
+                    PhotometricTimeScale.BJD_TDB,
+                    "User-supplied BJD_TDB timestamps"
+                )
+                ImportTimeUnit.BTJD -> Pair(
+                    PhotometricTimeScale.BTJD_APPROX,
+                    "User-supplied TESS BTJD (BJD - 2457000.0)"
+                )
+                ImportTimeUnit.RELATIVE_MINUTES -> Pair(
+                    PhotometricTimeScale.RELATIVE_MINUTES,
+                    "Relative elapsed minutes (no absolute BJD_TDB epoch supplied)"
+                )
+            }
+            return ParsedPhotometricImport(normalized, timeScale, originNote)
+        }
+    }
+}

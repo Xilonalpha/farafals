@@ -1,0 +1,16 @@
+{
+  "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/150428135/tces/",
+  "status": "200",
+  "bytes": 789,
+  "sha256": "b16f39241011a3ca1bcc06dde7726ee58f023da5ddb4069626c8f335563dcaf9",
+  "error": "",
+  "sample": {
+    "TCE": [
+      "s0001-s0003:TCE_1",
+      "s0001-s0006:TCE_1",
+      "s0001-s0009:TCE_1",
+      "s0001-s0013:TCE_1",
+      "s0001-s0036:TCE_1"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+PASS no fabricated confidence
+PASS mixed investigations
+PASS deduplication
+PASS orphan anomaly
+PASS valid aperture
+PASS clipped aperture
+PASS masked aperture
+PASS overlapping aperture

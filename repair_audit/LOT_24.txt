@@ -1,0 +1,3 @@
+LOT 24 — static changes; no Android build or Kotlin tests.
+{'app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt': 7, 'app/src/main/java/com/synthesis/ui/screens/xilon/RealTransitPlannerPanel.kt': 5, 'app/src/main/java/com/synthesis/ui/screens/ExoplanetScreen.kt': 7}
+SYN102: remove registry coverage bonus; heuristic high priority threshold 60 (not calibrated), significance label requires global threshold. SYN417/416: compare coordinates, disable selection during loading, reject unknown or >10 km GPS accuracy (policy). SYN579: positive numeric TIC; reject invalid displayed physical values. No full closure claimed. Existing paywall live-price gating and hemisphere formatting preserved.

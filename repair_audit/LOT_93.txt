@@ -1,0 +1,3 @@
+Pure TIC — Room 10 -> 11, sourceKey for live rows, multi-candidate CTOI queue, VizieR identity and numeric checks, no local fallback for live PHT, full Double period in PHT keys. Empty Room emission resets the list to bundled defaults.
+Legacy keys are not recoverable in general. Old rows retained with empty sourceKey may coexist with reimported candidates. PHT mono events without distinct identifiers can still collide. Static catalog and estimated sectors not verified.
+SQLite migration test and lot91 regression passed. Added Room round-trip assertions, not run. Gradle 8.7 download blocked (Network is unreachable). No APK. Original keystore retained; private distribution only.

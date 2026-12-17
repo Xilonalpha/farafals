@@ -1,0 +1,7 @@
+Lot 42: invalid heuristic scores displayed as N/A, not clipped or converted to zero; invalid template score hides progress bar; invalid chi-square displayed N/A.
+DiscoveriesScreen.kt
+HypothesesScreen.kt
+InvestigationDetailScreen.kt
+AnomaliesScreen.kt
+StellarTemplateBaselineCard.kt
+Static changes only; Android build not run.

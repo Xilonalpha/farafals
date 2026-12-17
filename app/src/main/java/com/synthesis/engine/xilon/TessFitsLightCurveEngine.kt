@@ -1,0 +1,1196 @@
+package com.synthesis.engine.xilon
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.synthesis.data.remote.api.MastPortalApi
+import com.synthesis.domain.model.xilon.MastPhotometryPoint
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.ByteArrayOutputStream
+import java.net.URLEncoder
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
+
+data class RawFitsCadence(
+    val btjd: Double,
+    val rawFlux: Double,
+    val detrendedFlux: Double,
+    val fluxError: Double? = null
+)
+
+data class BlsPeriodogramPoint(
+    val periodDays: Double,
+    val signalResidue: Double
+)
+
+data class RealFitsBlsResult(
+    val ticId: String,
+    val dataUri: String,
+    val provenance: String,
+    val sectorLabel: String,
+    val fluxColumnUsed: String,
+    val totalRawRows: Int,
+    val validCadences: Int,
+    val baselineDays: Double,
+    val bestPeriodDays: Double,
+    val bestEpochBtjd: Double,
+    val transitDepthPpm: Double,
+    val transitDurationHours: Double,
+    val blsSde: Double,
+    val oddDepthPpm: Double?,
+    val evenDepthPpm: Double?,
+    val oddEvenSigmaDiff: Double?,
+    val secondaryDepthPpm: Double?,
+    val secondarySnr: Double?,
+    val phaseFoldedPoints: List<MastPhotometryPoint>,
+    val periodogramTop: List<BlsPeriodogramPoint>,
+    val cadences: List<RawFitsCadence>,
+    val fileSizeKb: Int,
+    val qualityFlagStatus: String = "UNKNOWN",
+    val detectionStatus: String = "UNVERIFIED",
+    val distinctTransitEpochsCount: Int = 0,
+    val weightingMode: String = "UNWEIGHTED_NO_FLUX_ERR",
+    val timeScaleHeader: String = "BTJD",
+    val headerTicIdVerified: Boolean = false
+)
+
+/**
+ * Downloads genuine public TESS light-curve FITS files (SPOC / TESS-SPOC / QLP) from STScI MAST,
+ * parses the binary FITS BINTABLE (TIME, PDCSAP_FLUX/KSPSAP_FLUX/SAP_FLUX, FLUX_ERR, QUALITY == 0),
+ * verifies TICID and time-system headers, performs gap-aware sliding-window median detrending,
+ * and runs a Kovács et al. (2002) Box Least Squares (BLS) period search plus Odd/Even & Secondary checks.
+ */
+@Singleton
+class TessFitsLightCurveEngine @Inject constructor(
+    private val mastPortalApi: MastPortalApi,
+    private val okHttpClient: OkHttpClient
+) {
+    private data class FitsColumnDef(
+        val name: String,
+        val typeCode: Char,
+        val repeatCount: Int,
+        val byteOffset: Int,
+        val byteWidth: Int
+    )
+
+    private data class MastProductRef(
+        val dataUri: String,
+        val provenance: String,
+        val sectorLabel: String,
+        val usedPositionalFallback: Boolean = false
+    )
+
+    suspend fun downloadAndRunBls(
+        ticId: String,
+        raDeg: Double? = null,
+        decDeg: Double? = null,
+        minPeriodDays: Double = 0.5,
+        maxPeriodDays: Double = 30.0
+    ): Result<RealFitsBlsResult> = withContext(Dispatchers.IO) {
+        try {
+            val cleanTic = vettingTic(ticId)?.trimStart('0')
+                ?: return@withContext Result.failure(IllegalArgumentException("TIC ID invalid: '$ticId'"))
+
+            // 1. Discover genuine TESS timeseries FITS product in STScI MAST CAOM
+            val product = discoverTessLightCurveProduct(cleanTic, raDeg, decDeg)
+                ?: return@withContext Result.failure(
+                    IllegalStateException("Nu a fost găsit niciun fișier public TESS *_lc.fits în MAST pentru TIC $cleanTic.")
+                )
+
+            // 2. Download binary FITS file from STScI MAST
+            val encodedUri = URLEncoder.encode(product.dataUri, "UTF-8")
+            val downloadUrl = "https://mast.stsci.edu/api/v0.1/Download/file?uri=$encodedUri"
+            val fitsBytes = downloadBoundedBytes(downloadUrl, maxBytes = 18 * 1024 * 1024)
+                ?: return@withContext Result.failure(
+                    IllegalStateException("Descărcarea fișierului FITS de pe MAST a eșuat sau a depășit limita de 18 MB.")
+                )
+
+            // 3. Parse standard FITS BINTABLE (HDU 1 LIGHTCURVE)
+            val parsed = parseTessFitsLightCurve(fitsBytes)
+                ?: return@withContext Result.failure(
+                    IllegalStateException("Fișierul FITS nu conține o tabelă BINTABLE validă cu TIME și FLUX.")
+                )
+
+            // SYN-070: Verify TICID from FITS header (mandatory for every download)
+            val headerTic = parsed.headerTicId?.trim()?.removePrefix("TIC")?.trim()?.trimStart('0')
+            val cleanTicNoZero = cleanTic.trimStart('0')
+            val headerMatches = headerTic != null && headerTic == cleanTicNoZero
+            if (headerTic != null && !headerMatches) {
+                return@withContext Result.failure(
+                    IllegalStateException("FITS TICID mismatch: solicitat TIC $cleanTic, antetul FITS aparține TIC $headerTic.")
+                )
+            }
+            if (!headerMatches) {
+                return@withContext Result.failure(
+                    IllegalStateException("MAST a returnat un fișier FITS fără antet TICID verificabil pentru TIC $cleanTic.")
+                )
+            }
+
+            // Lot 113: missing QUALITY is not evidence of clean instrumental cadences.
+            if (parsed.qualityFlagStatus != "FILTERED_QUALITY_ZERO") {
+                return@withContext Result.failure(
+                    IllegalStateException("FITS QUALITY indisponibil sau neverificat; căutarea tranzitelor este blocată.")
+                )
+            }
+
+            if (parsed.times.size < 40) {
+                return@withContext Result.failure(
+                    IllegalStateException("Prea puține cadențe valide după filtrare: doar ${parsed.times.size} puncte.")
+                )
+            }
+
+            // 4. Sort/deduplicate & gap-aware sliding-window median detrending
+            val cadences = detrendLightCurve(parsed.times, parsed.fluxes, parsed.fluxErrors)
+            if (cadences.size < 20) {
+                return@withContext Result.failure(
+                    IllegalStateException("Prea puține cadențe după detrending: ${cadences.size}.")
+                )
+            }
+            val baselineDays = (cadences.last().btjd - cadences.first().btjd).coerceAtLeast(0.1)
+            val effectiveMaxP = min(maxPeriodDays, baselineDays * 0.9)
+
+            // 5. Run Box Least Squares (BLS) periodogram on detrended cadences
+            val bls = runBoxLeastSquares(
+                cadences = cadences,
+                minPeriodDays = minPeriodDays.coerceAtLeast(0.35),
+                maxPeriodDays = effectiveMaxP
+            )
+
+            // 6. Compute real Odd vs. Even transit depth and Secondary Eclipse (phase ~0.5) on raw timestamps
+            val vettingStats = if (bls.isSignificant) {
+                computeOddEvenAndSecondary(
+                    cadences = cadences,
+                    periodDays = bls.bestPeriodDays,
+                    epochBtjd = bls.bestEpochBtjd,
+                    durationHours = bls.transitDurationHours
+                )
+            } else {
+                OddEvenSecondaryStats(null, null, null, null, null)
+            }
+
+            // 7. Build binned phase-folded curve [-0.5 .. +0.5] centered on transit (phase = 0)
+            val folded = if (bls.isSignificant && bls.bestPeriodDays > 0.0) {
+                buildPhaseFoldedCurve(
+                    cadences = cadences,
+                    periodDays = bls.bestPeriodDays,
+                    epochBtjd = bls.bestEpochBtjd,
+                    durationHours = bls.transitDurationHours,
+                    depthFrac = bls.transitDepthPpm / 1_000_000.0
+                )
+            } else {
+                emptyList()
+            }
+
+            Result.success(
+                RealFitsBlsResult(
+                    ticId = cleanTic,
+                    dataUri = product.dataUri,
+                    provenance = product.provenance,
+                    sectorLabel = product.sectorLabel,
+                    fluxColumnUsed = parsed.fluxColumnName,
+                    totalRawRows = parsed.totalRows,
+                    validCadences = cadences.size,
+                    baselineDays = baselineDays,
+                    bestPeriodDays = if (bls.isSignificant) bls.bestPeriodDays else 0.0,
+                    bestEpochBtjd = if (bls.isSignificant) bls.bestEpochBtjd else 0.0,
+                    transitDepthPpm = if (bls.isSignificant) bls.transitDepthPpm else 0.0,
+                    transitDurationHours = if (bls.isSignificant) bls.transitDurationHours else 0.0,
+                    blsSde = if (bls.isSignificant) bls.sde else 0.0,
+                    oddDepthPpm = vettingStats.oddDepthPpm,
+                    evenDepthPpm = vettingStats.evenDepthPpm,
+                    oddEvenSigmaDiff = vettingStats.oddEvenSigmaDiff,
+                    secondaryDepthPpm = vettingStats.secondaryDepthPpm,
+                    secondarySnr = vettingStats.secondarySnr,
+                    phaseFoldedPoints = folded,
+                    periodogramTop = bls.periodogram,
+                    cadences = cadences,
+                    fileSizeKb = (fitsBytes.size / 1024).coerceAtLeast(1),
+                    qualityFlagStatus = parsed.qualityFlagStatus,
+                    detectionStatus = bls.detectionStatus,
+                    distinctTransitEpochsCount = bls.distinctTransitEpochsCount,
+                    weightingMode = bls.weightingMode,
+                    timeScaleHeader = parsed.timeScaleHeader,
+                    headerTicIdVerified = headerMatches
+                )
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun discoverTessLightCurveProduct(
+        cleanTic: String,
+        raDeg: Double?,
+        decDeg: Double?
+    ): MastProductRef? {
+        val paddedTic = cleanTic.padStart(16, '0')
+        val filterReq = JsonObject().apply {
+            addProperty("service", "Mast.Caom.Filtered")
+            addProperty("format", "json")
+            addProperty("pagesize", 25)
+            addProperty("page", 1)
+            add("params", JsonObject().apply {
+                addProperty("columns", "obsid,obs_id,target_name,provenance_name,sequence_number")
+                add("filters", JsonArray().apply {
+                    add(mastFilter("obs_collection", listOf("TESS", "HLSP")))
+                    add(mastFilter("dataproduct_type", listOf("timeseries")))
+                    add(mastFilter("target_name", listOf(cleanTic, paddedTic, "TIC $cleanTic")))
+                })
+            })
+        }
+
+        var usedPositionalFallback = false
+        var obsRows = runCatching {
+            mastPortalApi.invokePortalQuery(filterReq.toString()).getAsJsonArray("data")
+        }.getOrElse { if (it is CancellationException) throw it else null }
+
+        val hasValidCoords = raDeg != null && decDeg != null &&
+            raDeg.isFinite() && decDeg.isFinite() && raDeg in 0.0..360.0 && decDeg in -90.0..90.0
+        if ((obsRows == null || obsRows.size() == 0) && hasValidCoords) {
+            usedPositionalFallback = true
+            val posReq = JsonObject().apply {
+                addProperty("service", "Mast.Caom.Filtered.Position")
+                addProperty("format", "json")
+                addProperty("pagesize", 25)
+                addProperty("page", 1)
+                add("params", JsonObject().apply {
+                    addProperty("columns", "obsid,obs_id,target_name,provenance_name,sequence_number")
+                    addProperty("position", "$raDeg, $decDeg, 0.005")
+                    add("filters", JsonArray().apply {
+                        add(mastFilter("obs_collection", listOf("TESS", "HLSP")))
+                        add(mastFilter("dataproduct_type", listOf("timeseries")))
+                    })
+                })
+            }
+            obsRows = runCatching {
+                mastPortalApi.invokePortalQuery(posReq.toString()).getAsJsonArray("data")
+            }.getOrElse { if (it is CancellationException) throw it else null }
+        }
+
+        if (obsRows == null || obsRows.size() == 0) return null
+
+        data class CandidateObs(val obsId: String, val provenance: String, val sector: String, val priority: Int)
+        val candidates = mutableListOf<CandidateObs>()
+        for (elem in obsRows) {
+            if (!elem.isJsonObject) continue
+            val obj = elem.asJsonObject
+            val obsId = obj.get("obsid")?.takeIf { !it.isJsonNull }?.asString ?: continue
+            val prov = obj.get("provenance_name")?.takeIf { !it.isJsonNull }?.asString ?: "TESS"
+            val seq = obj.get("sequence_number")?.takeIf { !it.isJsonNull }?.asString
+            val sectorStr = if (!seq.isNullOrBlank()) "Sector $seq" else "TESS"
+            val prio = when {
+                prov.equals("SPOC", ignoreCase = true) -> 0
+                prov.equals("TESS-SPOC", ignoreCase = true) -> 1
+                prov.equals("QLP", ignoreCase = true) -> 2
+                else -> 3
+            }
+            candidates.add(CandidateObs(obsId, prov, sectorStr, prio))
+        }
+
+        for (obs in candidates.sortedBy { it.priority }.take(5)) {
+            val prodReq = JsonObject().apply {
+                addProperty("service", "Mast.Caom.Products")
+                addProperty("format", "json")
+                addProperty("pagesize", 40)
+                addProperty("page", 1)
+                add("params", JsonObject().apply {
+                    addProperty("obsid", obs.obsId)
+                })
+            }
+            val prodRows = runCatching {
+                mastPortalApi.invokePortalQuery(prodReq.toString()).getAsJsonArray("data")
+            }.getOrElse { if (it is CancellationException) throw it else null } ?: continue
+
+            for (pElem in prodRows) {
+                if (!pElem.isJsonObject) continue
+                val pObj = pElem.asJsonObject
+                val uri = pObj.get("dataURI")?.takeIf { !it.isJsonNull }?.asString ?: continue
+                val lower = uri.lowercase()
+                if (lower.endsWith("_lc.fits") || lower.endsWith("_llc.fits") || (lower.contains("lc") && lower.endsWith(".fits"))) {
+                    return MastProductRef(
+                        dataUri = uri,
+                        provenance = obs.provenance,
+                        sectorLabel = obs.sector,
+                        usedPositionalFallback = usedPositionalFallback
+                    )
+                }
+            }
+        }
+        return null
+    }
+
+    private fun mastFilter(name: String, values: List<String>): JsonObject = JsonObject().apply {
+        addProperty("paramName", name)
+        add("values", JsonArray().apply { values.forEach { add(it) } })
+    }
+
+    private fun downloadBoundedBytes(url: String, maxBytes: Int): ByteArray? {
+        val req = Request.Builder().url(url).get().build()
+        return okHttpClient.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val body = resp.body ?: return null
+            val out = ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            var total = 0
+            body.byteStream().use { input ->
+                while (true) {
+                    val read = input.read(buf)
+                    if (read <= 0) break
+                    total += read
+                    if (total > maxBytes) return null
+                    out.write(buf, 0, read)
+                }
+            }
+            out.toByteArray()
+        }
+    }
+
+    internal data class ParsedFitsTable(
+        val times: DoubleArray,
+        val fluxes: DoubleArray,
+        val fluxErrors: DoubleArray?,
+        val totalRows: Int,
+        val fluxColumnName: String,
+        val qualityFlagStatus: String,
+        val headerTicId: String? = null,
+        val timeScaleHeader: String = "BTJD",
+        val nonPositiveFluxCount: Int = 0
+    )
+
+    internal fun parseTessFitsLightCurve(bytes: ByteArray): ParsedFitsTable? {
+        var offset = 0L
+        val totalLen = bytes.size.toLong()
+        var primaryTicId: String? = null
+
+        while (offset + 2880L <= totalLen) {
+            val headerMap = LinkedHashMap<String, String>()
+            var headerEnded = false
+            var blockStart = offset
+
+            while (blockStart + 2880L <= totalLen && !headerEnded) {
+                for (cardIdx in 0 until 36) {
+                    val cardStart = (blockStart + cardIdx * 80L).toInt()
+                    val card = String(bytes, cardStart, 80, Charsets.US_ASCII)
+                    val key = card.substring(0, 8).trim()
+                    if (key == "END") {
+                        headerEnded = true
+                        break
+                    }
+                    if (card.length >= 10 && card[8] == '=' && card[9] == ' ') {
+                        val rawVal = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
+                        if (key.isNotEmpty()) {
+                            if (key in headerMap && key !in setOf("HISTORY", "COMMENT") &&
+                                headerMap[key] != rawVal) return null
+                            headerMap[key] = rawVal
+                        }
+                    }
+                }
+                blockStart += 2880L
+            }
+
+            if (!headerEnded) break
+            val dataStart = blockStart
+
+            if (offset == 0L) {
+                primaryTicId = headerMap["TICID"]?.takeIf { it.isNotBlank() }
+            }
+
+            val xtension = headerMap["XTENSION"] ?: ""
+            val bitpix = headerMap["BITPIX"]?.toIntOrNull() ?: return null
+            val naxis = headerMap["NAXIS"]?.toIntOrNull() ?: return null
+            val pcount = headerMap["PCOUNT"]?.toLongOrNull() ?: if (offset == 0L && !headerMap.containsKey("PCOUNT")) 0L else return null
+            val gcount = headerMap["GCOUNT"]?.toLongOrNull() ?: if (offset == 0L && !headerMap.containsKey("GCOUNT")) 1L else return null
+            if (offset == 0L && headerMap["SIMPLE"] != "T") return null
+            if (headerMap["GROUPS"] == "T" || gcount != 1L) return null
+            val dataBytes = checkedFitsDataSize(bitpix, naxis, pcount, headerMap, totalLen - dataStart) ?: return null
+            val paddedDataBlocks = ((dataBytes + 2879L) / 2880L) * 2880L
+            if (paddedDataBlocks > totalLen - dataStart) return null
+
+            if ("CHECKSUM" in headerMap && !validFitsChecksum(bytes, offset.toInt(),
+                    (dataStart + paddedDataBlocks).toInt())) return null
+            if (headerMap["SIMDATA"]?.uppercase() in setOf("T", "TRUE", "1")) return null
+
+            if (xtension.equals("BINTABLE", ignoreCase = true)) {
+                if (bitpix != 8 || naxis != 2) return null
+                val rowWidth = headerMap["NAXIS1"]?.toIntOrNull() ?: 0
+                val rowCount = headerMap["NAXIS2"]?.toIntOrNull() ?: 0
+                val tfields = headerMap["TFIELDS"]?.toIntOrNull() ?: 0
+                val requiredBytes = rowWidth.toLong() * rowCount.toLong()
+                if (rowWidth > 0 && rowCount > 0 && tfields in 1..999 && dataStart + requiredBytes <= totalLen) {
+                    val cols = mutableListOf<FitsColumnDef>()
+                    var colOffset = 0
+                    var layoutValid = true
+                    for (c in 1..tfields) {
+                        val ttype = headerMap["TTYPE$c"]?.uppercase() ?: "COL$c"
+                        val tform = headerMap["TFORM$c"]?.uppercase()
+                        if (tform == null) {
+                            layoutValid = false
+                            break
+                        }
+                        val (repeat, code) = parseTForm(tform)
+                        val width = computeFitsColumnByteWidth(repeat, code)
+                        if (width < 0 || width > rowWidth - colOffset) {
+                            layoutValid = false
+                            break
+                        }
+                        cols.add(FitsColumnDef(ttype, code, repeat, colOffset, width))
+                        colOffset += width
+                    }
+                    // SYN-073: Validate total parsed column byte width matches NAXIS1 exactly
+                    if (!layoutValid || colOffset != rowWidth) {
+                        offset = dataStart + paddedDataBlocks
+                        continue
+                    }
+
+                    val timeCol = cols.firstOrNull { it.name == "TIME" }
+                    val fluxCol = cols.firstOrNull { it.name == "PDCSAP_FLUX" }
+                        ?: cols.firstOrNull { it.name == "KSPSAP_FLUX" }
+                        ?: cols.firstOrNull { it.name == "SAP_FLUX" }
+                        ?: cols.firstOrNull { it.name == "FLUX" }
+                    // SYN-071: Parse matching FLUX_ERR column when available
+                    val fluxErrCol = when (fluxCol?.name) {
+                        "PDCSAP_FLUX" -> cols.firstOrNull { it.name == "PDCSAP_FLUX_ERR" }
+                        "KSPSAP_FLUX" -> cols.firstOrNull { it.name == "KSPSAP_FLUX_ERR" }
+                        "SAP_FLUX" -> cols.firstOrNull { it.name == "SAP_FLUX_ERR" }
+                        else -> cols.firstOrNull { it.name == "FLUX_ERR" }
+                    }
+                    val qualCol = cols.firstOrNull { it.name == "QUALITY" }
+
+                    // SYN-072: Read TIMESYS, TIMEUNIT, BJDREFI, BJDREFF, TIMEZERO and convert explicitly to BTJD (BJD - 2457000)
+                    val timeSys = headerMap["TIMESYS"]?.uppercase() ?: "UNSPECIFIED"
+                    val timeUnit = (headerMap["TUNIT${cols.indexOf(timeCol) + 1}"] ?: headerMap["TIMEUNIT"])?.lowercase() ?: ""
+                    val clock = tessClock(headerMap, timeUnit) ?: return null
+                    val timeScaleHeader = "TDB_BJDREF_${clock.reference}_CONVERTED_TO_BTJD"
+
+                    val selectedColumns = listOfNotNull(timeCol, fluxCol, fluxErrCol, qualCol)
+                    val calibration = selectedColumns.associateWith { col ->
+                        fitsCalibration(headerMap, cols.indexOf(col) + 1, col.typeCode) ?: return null
+                    }
+                    if (qualCol != null && !fitsIdentityColumn(headerMap, cols.indexOf(qualCol) + 1)) return null
+                    if (selectedColumns.any { col -> cols.count { it.name == col.name } != 1 }) return null
+                    if (primaryTicId != null && headerMap["TICID"] != null && primaryTicId != headerMap["TICID"]) return null
+                    if (timeCol != null && fluxCol != null &&
+                        timeCol.repeatCount == 1 && fluxCol.repeatCount == 1 &&
+                        timeCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B') &&
+                        fluxCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B') &&
+                        (qualCol == null || qualCol.repeatCount == 1) &&
+                        timeSys == "TDB"
+                    ) {
+                        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+                        val timesList = ArrayList<Double>(min(rowCount, 30000))
+                        val fluxList = ArrayList<Double>(min(rowCount, 30000))
+                        val errList = if (fluxErrCol != null && fluxErrCol.repeatCount == 1 && fluxErrCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B')) {
+                            ArrayList<Double>(min(rowCount, 30000))
+                        } else null
+                        var nonPositiveCount = 0
+                        var unknownQualityType = false
+
+                        for (r in 0 until rowCount) {
+                            val rowBaseLong = dataStart + r.toLong() * rowWidth.toLong()
+                            if (rowBaseLong + rowWidth.toLong() > totalLen || rowBaseLong > Int.MAX_VALUE.toLong()) break
+                            val rowBase = rowBaseLong.toInt()
+                            // SYN-089 & SYN-090: Preserve 64-bit Long QUALITY flags (1L shl 32) and NEVER default unknown type to 0
+                            if (qualCol != null) {
+                                val q = readFitsLong(buf, rowBase + qualCol.byteOffset, qualCol.typeCode)
+                                if (q == null) {
+                                    unknownQualityType = true
+                                    break
+                                }
+                                if (q == calibration.getValue(qualCol).missing || q != 0L) continue
+                            }
+                            val rawT = readCalibratedFitsNumber(buf, rowBase + timeCol.byteOffset, timeCol.typeCode, calibration.getValue(timeCol))
+                            val f = readCalibratedFitsNumber(buf, rowBase + fluxCol.byteOffset, fluxCol.typeCode, calibration.getValue(fluxCol))
+                            if (!rawT.isFinite() || !f.isFinite()) continue
+                            if (f <= 0.0) {
+                                nonPositiveCount++
+                                // Preserve finite non-positive fluxes so deep eclipses/selection bias are tracked (detrender checks median > 0)
+                            }
+                            val btjd = clock.btjd(rawT)
+                            if (!btjd.isFinite()) continue
+                            timesList.add(btjd)
+                            fluxList.add(f)
+                            if (errList != null && fluxErrCol != null) {
+                                val fe = readCalibratedFitsNumber(buf, rowBase + fluxErrCol.byteOffset, fluxErrCol.typeCode, calibration.getValue(fluxErrCol))
+                                errList.add(if (fe.isFinite() && fe > 0.0) fe else Double.NaN)
+                            }
+                        }
+
+                        if (!unknownQualityType && timesList.isNotEmpty()) {
+                            val qStatus = if (qualCol != null) "FILTERED_QUALITY_ZERO" else "UNKNOWN_NO_QUALITY_COLUMN"
+                            val hasValidErrors = errList != null && errList.any { it.isFinite() && it > 0.0 }
+                            return ParsedFitsTable(
+                                times = timesList.toDoubleArray(),
+                                fluxes = fluxList.toDoubleArray(),
+                                fluxErrors = if (hasValidErrors) errList!!.toDoubleArray() else null,
+                                totalRows = rowCount,
+                                fluxColumnName = fluxCol.name,
+                                qualityFlagStatus = qStatus,
+                                headerTicId = headerMap["TICID"]?.takeIf { it.isNotBlank() } ?: primaryTicId,
+                                timeScaleHeader = timeScaleHeader,
+                                nonPositiveFluxCount = nonPositiveCount
+                            )
+                        }
+                    }
+                }
+            }
+
+            offset = dataStart + paddedDataBlocks
+        }
+        return null
+    }
+
+    internal fun fitsIdentityColumn(header: Map<String, String>, n: Int): Boolean {
+        fun identity(key: String, expected: Double): Boolean =
+            !header.containsKey(key) || header[key]?.replace('D', 'E')?.toDoubleOrNull() == expected
+        return identity("TSCAL$n", 1.0) && identity("TZERO$n", 0.0) && !header.containsKey("TNULL$n")
+    }
+
+    internal fun checkedFitsDataSize(bitpix: Int, naxis: Int, pcount: Long, header: Map<String, String>, remaining: Long): Long? {
+        if (bitpix !in setOf(8, 16, 32, 64, -32, -64) || naxis !in 0..999 || pcount < 0 || remaining < 0) return null
+        val axes = (1..naxis).map { header["NAXIS$it"]?.toLongOrNull()?.takeIf { n -> n >= 0 } ?: return null }
+        var product = if (naxis == 0 || axes.any { it == 0L }) 0L else 1L
+        if (product != 0L) for (axis in axes) {
+            if (product > Long.MAX_VALUE / axis) return null
+            product *= axis
+        }
+        val width = kotlin.math.abs(bitpix) / 8L
+        if (pcount > Long.MAX_VALUE - product || product + pcount > remaining / width) return null
+        return (product + pcount) * width
+    }
+
+    internal fun parseTForm(tform: String): Pair<Int, Char> {
+        val clean = tform.trim()
+        val numPart = clean.takeWhile { it.isDigit() }
+        val repeat = if (numPart.isEmpty()) 1 else numPart.toIntOrNull() ?: -1
+        val rest = clean.drop(numPart.length)
+        // SYN-088: Handle variable-length array descriptors (P -> 8 bytes, Q -> 16 bytes)
+        val code = rest.firstOrNull() ?: '?'
+        return Pair(repeat, code)
+    }
+
+    /**
+     * SYN-088: FITS Standard 4.0 Section 7.3.1 BINTABLE column byte widths:
+     * - 'X' bit array: ceil(repeat / 8) bytes
+     * - 'P' 32-bit array descriptor: 8 bytes (2x 32-bit int, repeat is 0 or 1)
+     * - 'Q' 64-bit array descriptor: 16 bytes (2x 64-bit int, repeat is 0 or 1)
+     */
+    internal fun computeFitsColumnByteWidth(repeat: Int, code: Char): Int {
+        if (repeat < 0) return -1
+        val n = repeat.toLong()
+        val width = when (code) {
+            'X' -> (n + 7) / 8
+            'P' -> if (n <= 1) n * 8 else -1L
+            'Q' -> if (n <= 1) n * 16 else -1L
+            'L', 'B', 'A' -> n
+            'I' -> n * 2
+            'J', 'E' -> n * 4
+            'K', 'D', 'C' -> n * 8
+            'M' -> n * 16
+            else -> -1L
+        }
+        return if (width in 0..Int.MAX_VALUE.toLong()) width.toInt() else -1
+    }
+
+    internal data class FitsCalibration(val scale: Double, val zero: Double, val missing: Long?)
+
+    internal fun fitsCalibration(header: Map<String, String>, n: Int, code: Char): FitsCalibration? {
+        fun number(key: String, default: Double): Double? = if (key !in header) default
+            else header[key]?.replace('D', 'E')?.replace('d', 'e')?.toDoubleOrNull()?.takeIf { it.isFinite() }
+        val scale = number("TSCAL$n", 1.0) ?: return null
+        val zero = number("TZERO$n", 0.0) ?: return null
+        val missing = if ("TNULL$n" in header) header["TNULL$n"]?.toLongOrNull() ?: return null else null
+        if (missing != null && !when (code) {
+            'B' -> missing in 0L..255L
+            'I' -> missing in Short.MIN_VALUE.toLong()..Short.MAX_VALUE.toLong()
+            'J' -> missing in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()
+            'K' -> true
+            else -> false
+        }) return null
+        return FitsCalibration(scale, zero, missing)
+    }
+
+    internal fun readCalibratedFitsNumber(buf: ByteBuffer, pos: Int, code: Char, cal: FitsCalibration): Double {
+        val integer = when (code) {
+            'B' -> (buf.get(pos).toInt() and 255).toLong()
+            'I' -> buf.getShort(pos).toLong()
+            'J' -> buf.getInt(pos).toLong()
+            'K' -> buf.getLong(pos)
+            else -> null
+        }
+        if (integer != null && integer == cal.missing) return Double.NaN
+        val raw = integer?.toDouble() ?: when (code) {
+            'D' -> buf.getDouble(pos)
+            'E' -> buf.getFloat(pos).toDouble()
+            else -> Double.NaN
+        }
+        if (!raw.isFinite()) return Double.NaN
+        // Decimal arithmetic preserves integer precision before offset cancellation.
+        val physical = if (integer != null && code == 'K') {
+            java.math.BigDecimal.valueOf(integer).multiply(java.math.BigDecimal.valueOf(cal.scale))
+                .add(java.math.BigDecimal.valueOf(cal.zero)).toDouble()
+        } else raw * cal.scale + cal.zero
+        return physical.takeIf { it.isFinite() } ?: Double.NaN
+    }
+
+    // SYN-089 & SYN-090: Full 64-bit Long QUALITY read; returns null on unknown type (never silently 0)
+    internal fun readFitsLong(buf: ByteBuffer, pos: Int, code: Char): Long? = when (code) {
+        'J' -> buf.getInt(pos).toLong() and 0xFFFFFFFFL
+        'I' -> buf.getShort(pos).toLong() and 0xFFFFL
+        'K' -> buf.getLong(pos)
+        'B' -> (buf.get(pos).toInt() and 0xFF).toLong()
+        else -> null
+    }
+
+    internal fun detrendLightCurve(
+        times: DoubleArray,
+        fluxes: DoubleArray,
+        fluxErrors: DoubleArray? = null
+    ): List<RawFitsCadence> {
+        if (times.isEmpty() || times.size != fluxes.size || (fluxErrors != null && fluxErrors.size != times.size)) return emptyList()
+        // SYN-093: Sort chronologically and deduplicate identical timestamps BEFORE binning or detrending
+        val order = times.indices.sortedBy { times[it] }
+        val sortedTimes = ArrayList<Double>(order.size)
+        val sortedFluxes = ArrayList<Double>(order.size)
+        val sortedErrors = if (fluxErrors != null) ArrayList<Double>(order.size) else null
+        var prevT = Double.NaN
+        for (idx in order) {
+            val t = times[idx]
+            if (!t.isFinite() || !fluxes[idx].isFinite()) continue
+            if (prevT.isFinite() && abs(t - prevT) < 1e-9) continue
+            sortedTimes.add(t)
+            sortedFluxes.add(fluxes[idx])
+            sortedErrors?.add(fluxErrors!![idx])
+            prevT = t
+        }
+        val n = sortedTimes.size
+        if (n == 0) return emptyList()
+
+        // SYN-091: Time-aware binning that NEVER bridges observational gaps (> 0.25 days)
+        val targetMax = 3600
+        val binnedTimes: DoubleArray
+        val binnedFluxes: DoubleArray
+        val binnedErrors: DoubleArray?
+        if (n > targetMax) {
+            val stride = ceil(n.toDouble() / targetMax).toInt().coerceAtLeast(2)
+            val gapThresholdDays = 0.25
+            val tOut = ArrayList<Double>(targetMax)
+            val fOut = ArrayList<Double>(targetMax)
+            val eOut = if (sortedErrors != null) ArrayList<Double>(targetMax) else null
+            var i = 0
+            while (i < n) {
+                var sumT = sortedTimes[i]
+                var sumF = sortedFluxes[i]
+                var sumVar = 0.0
+                var validErrCnt = 0
+                if (sortedErrors != null && sortedErrors[i].isFinite() && sortedErrors[i] > 0.0) {
+                    sumVar += sortedErrors[i] * sortedErrors[i]
+                    validErrCnt++
+                }
+                var cnt = 1
+                var j = i + 1
+                while (j < n && cnt < stride && (sortedTimes[j] - sortedTimes[j - 1]) <= gapThresholdDays) {
+                    sumT += sortedTimes[j]
+                    sumF += sortedFluxes[j]
+                    if (sortedErrors != null && sortedErrors[j].isFinite() && sortedErrors[j] > 0.0) {
+                        sumVar += sortedErrors[j] * sortedErrors[j]
+                        validErrCnt++
+                    }
+                    cnt++
+                    j++
+                }
+                tOut.add(sumT / cnt)
+                fOut.add(sumF / cnt)
+                if (eOut != null) {
+                    eOut.add(if (validErrCnt == cnt && sumVar.isFinite() && sumVar > 0.0) sqrt(sumVar) / cnt else Double.NaN)
+                }
+                i = j
+            }
+            binnedTimes = tOut.toDoubleArray()
+            binnedFluxes = fOut.toDoubleArray()
+            binnedErrors = eOut?.toDoubleArray()
+        } else {
+            binnedTimes = sortedTimes.toDoubleArray()
+            binnedFluxes = sortedFluxes.toDoubleArray()
+            binnedErrors = sortedErrors?.toDoubleArray()
+        }
+
+        // SYN-092: Use 24-hour (1.0 d) sliding upper-quartile/median window (wider than 18h so 12h transits aren't absorbed)
+        val m = binnedTimes.size
+        val windowDays = 1.0
+        val scratch = DoubleArray(min(m, 512))
+        val out = ArrayList<RawFitsCadence>(m)
+
+        var left = 0
+        var right = 0
+        for (i in 0 until m) {
+            val ti = binnedTimes[i]
+            while (left < m && binnedTimes[left] < ti - windowDays * 0.5) left++
+            while (right < m && binnedTimes[right] <= ti + windowDays * 0.5) right++
+            val winSize = (right - left).coerceAtLeast(1)
+            val step = max(1, winSize / scratch.size)
+            var k = 0
+            var j = left
+            while (j < right && k < scratch.size) {
+                scratch[k++] = binnedFluxes[j]
+                j += step
+            }
+            scratch.sort(0, k)
+            val med = when {
+                k == 0 -> binnedFluxes[i]
+                k % 2 == 1 -> scratch[k / 2]
+                else -> scratch[k / 2 - 1] / 2.0 + scratch[k / 2] / 2.0
+            }
+            if (!med.isFinite() || med <= 0.0) continue
+            val norm = (binnedFluxes[i] / med) - 1.0
+            val relErr = binnedErrors?.get(i)?.takeIf { it.isFinite() && it > 0.0 }?.div(med)
+            // SYN-094: Only clip extreme positive cosmic-ray spikes (> +25%) and non-physical < -100%, preserving deep eclipses!
+            if (norm <= 0.25 && norm >= -1.0) {
+                out.add(RawFitsCadence(btjd = ti, rawFlux = binnedFluxes[i], detrendedFlux = norm, fluxError = relErr))
+            }
+        }
+        return out
+    }
+
+    internal data class BlsOutput(
+        val bestPeriodDays: Double,
+        val bestEpochBtjd: Double,
+        val transitDepthPpm: Double,
+        val transitDurationHours: Double,
+        val sde: Double,
+        val periodogram: List<BlsPeriodogramPoint>,
+        val isSignificant: Boolean,
+        val detectionStatus: String,
+        val distinctTransitEpochsCount: Int,
+        val weightingMode: String
+    )
+
+    internal fun runBoxLeastSquares(
+        cadences: List<RawFitsCadence>,
+        minPeriodDays: Double,
+        maxPeriodDays: Double
+    ): BlsOutput {
+        val n = cadences.size
+        if (n < 10 || !minPeriodDays.isFinite() || !maxPeriodDays.isFinite() || minPeriodDays <= 0.0 || maxPeriodDays <= minPeriodDays) {
+            return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "NO_SIGNIFICANT_TRANSIT", 0, "UNWEIGHTED_NO_FLUX_ERR")
+        }
+        if (cadences.any { !it.btjd.isFinite() || !it.detrendedFlux.isFinite() } ||
+            (1 until n).any { cadences[it].btjd - cadences[it - 1].btjd < 1e-9 } ||
+            !(cadences.last().btjd - cadences.first().btjd).isFinite() ||
+            !(1.0 / minPeriodDays).isFinite()) {
+            return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "INVALID_CADENCES", 0, "INVALID")
+        }
+        val t0Ref = cadences.first().btjd
+        val times = DoubleArray(n) { cadences[it].btjd - t0Ref }
+        val baseline = (times.last() - times.first()).coerceAtLeast(0.1)
+        val fluxes = DoubleArray(n) { cadences[it].detrendedFlux }
+        val hasWeights = cadences.count { it.fluxError != null && it.fluxError.isFinite() && it.fluxError > 0.0 } == n
+        val weights = DoubleArray(n) { i ->
+            val e = cadences[i].fluxError
+            if (hasWeights && e != null && e.isFinite() && e > 0.0) 1.0 / (e * e) else 1.0
+        }
+        val totalWeight = weights.sum()
+        if (!totalWeight.isFinite() || totalWeight <= 0.0 || weights.any { !it.isFinite() || it <= 0.0 }) {
+            return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "INVALID_NOISE_WEIGHTS", 0, "INVALID")
+        }
+        val meanFlux = (0 until n).sumOf { weights[it] * fluxes[it] } / totalWeight
+        if (!meanFlux.isFinite() || !((cadences.last().btjd - t0Ref) / minPeriodDays).isFinite()) {
+            return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "INVALID_NUMERIC_RANGE", 0, "INVALID")
+        }
+        val centered = DoubleArray(n) { fluxes[it] - meanFlux }
+        if (centered.any { !it.isFinite() }) {
+            return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "INVALID_NUMERIC_RANGE", 0, "INVALID")
+        }
+
+        // SYN-076: Flat light curve guard — never fabricate a period/duration on constant flux
+        val fluxSpread = (fluxes.maxOrNull() ?: 0.0) - (fluxes.minOrNull() ?: 0.0)
+        if (fluxSpread <= 1e-9) {
+            return BlsOutput(
+                bestPeriodDays = 0.0,
+                bestEpochBtjd = 0.0,
+                transitDepthPpm = 0.0,
+                transitDurationHours = 0.0,
+                sde = 0.0,
+                periodogram = emptyList(),
+                isSignificant = false,
+                detectionStatus = "NO_SIGNIFICANT_TRANSIT",
+                distinctTransitEpochsCount = 0,
+                weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"
+            )
+        }
+
+        // SYN-075: logarithmic spacing limits accumulated timing drift across a sector.
+        // The mobile cap can reduce resolution on long or unusually broad searches.
+        val nBins = 256
+        val minWidthBins = 1
+        val maxWidthBins = 25
+        val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)
+        val nPeriods = (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
+        val logStep = logSpan / (nPeriods - 1)
+
+        val binWeightSum = DoubleArray(nBins)
+        val binWeightedFluxSum = DoubleArray(nBins)
+        val binCount = IntArray(nBins)
+        val srValues = DoubleArray(nPeriods)
+        val periodValues = DoubleArray(nPeriods)
+
+        var bestSr = 0.0
+        var bestPeriod = 0.0
+        var bestStartBin = 0
+        var bestWidthBins = 1
+        var bestDepthFrac = 0.0
+
+        for (pIdx in 0 until nPeriods) {
+            val period = when (pIdx) {
+                0 -> maxPeriodDays
+                nPeriods - 1 -> minPeriodDays
+                else -> maxPeriodDays * kotlin.math.exp(-pIdx * logStep)
+            }
+            val freq = 1.0 / period
+            periodValues[pIdx] = period
+
+            binWeightSum.fill(0.0)
+            binWeightedFluxSum.fill(0.0)
+            binCount.fill(0)
+
+            for (i in 0 until n) {
+                val ph = (times[i] * freq) % 1.0
+                val b = ((if (ph < 0.0) ph + 1.0 else ph) * nBins).toInt().coerceIn(0, nBins - 1)
+                val w = weights[i]
+                binWeightSum[b] += w
+                binWeightedFluxSum[b] += w * centered[i]
+                binCount[b]++
+            }
+
+            var periodBestSr = 0.0
+            var periodBestStart = 0
+            var periodBestWidth = 1
+            var periodBestDepth = 0.0
+
+            for (start in 0 until nBins) {
+                var sSum = 0.0
+                var rWeight = 0.0
+                var rCnt = 0
+                for (w in 1..maxWidthBins) {
+                    val b = (start + w - 1) % nBins
+                    sSum += binWeightedFluxSum[b]
+                    rWeight += binWeightSum[b]
+                    rCnt += binCount[b]
+                    if (w < minWidthBins || rCnt < 4 || rCnt >= n - 4) continue
+                    if (sSum >= 0.0) continue
+                    val rFrac = rWeight / totalWeight
+                    if (rFrac <= 1e-6 || rFrac >= 1.0 - 1e-6) continue
+                    val sNorm = sSum / totalWeight
+                    val sr = sqrt((sNorm * sNorm) / (rFrac * (1.0 - rFrac)))
+                    if (sr.isFinite() && sr > periodBestSr) {
+                        val inMean = sSum / rWeight
+                        val outMean = -sSum / (totalWeight - rWeight)
+                        val refFlux = 1.0 + meanFlux + outMean
+                        val depth = (outMean - inMean) / refFlux
+                        if (refFlux <= 0.0 || !depth.isFinite() || depth <= 0.0 || depth >= 1.0) continue
+                        periodBestSr = sr
+                        periodBestStart = start
+                        periodBestWidth = w
+                        periodBestDepth = depth
+                    }
+                }
+            }
+
+            srValues[pIdx] = periodBestSr
+            if (periodBestSr > bestSr) {
+                bestSr = periodBestSr
+                bestPeriod = period
+                bestStartBin = periodBestStart
+                bestWidthBins = periodBestWidth
+                bestDepthFrac = periodBestDepth
+            }
+        }
+
+        val srMean = srValues.average()
+        val srVar = srValues.map { (it - srMean) * (it - srMean) }.average()
+        val srStd = sqrt(srVar)
+        val sde = if (srStd > 1e-12 && bestSr > srMean) ((bestSr - srMean) / srStd) else 0.0
+
+        val midBinPhase = ((bestStartBin + bestWidthBins * 0.5) / nBins.toDouble()) % 1.0
+        val bestEpochBtjd = if (bestPeriod > 0.0) t0Ref + midBinPhase * bestPeriod else 0.0
+        val durationHours = if (bestPeriod > 0.0) (bestWidthBins.toDouble() / nBins.toDouble()) * bestPeriod * 24.0 else 0.0
+
+        // SYN-077 / SYN-207: verify the winning box against its own out-of-event baseline.
+        val distinctEpochs = supportedEpochs(cadences, bestEpochBtjd, bestPeriod, durationHours, bestDepthFrac)
+
+        val isSignificant = bestEpochBtjd.isFinite() && durationHours.isFinite() && sde.isFinite() && bestSr > 0.0 && bestDepthFrac > 1e-6 && sde >= 3.0 && distinctEpochs >= 2
+        val status = when {
+            !isSignificant && distinctEpochs == 1 && bestDepthFrac > 1e-6 && sde >= 3.0 -> "SINGLE_EVENT_ONLY"
+            isSignificant -> "SIGNIFICANT_TRANSIT"
+            else -> "NO_SIGNIFICANT_TRANSIT"
+        }
+
+        val periodogram = (0 until nPeriods).map { idx ->
+            BlsPeriodogramPoint(periodDays = periodValues[idx], signalResidue = srValues[idx])
+        }.sortedByDescending { it.signalResidue }.take(12)
+
+        return BlsOutput(
+            bestPeriodDays = if (isSignificant) bestPeriod else 0.0,
+            bestEpochBtjd = if (isSignificant) bestEpochBtjd else 0.0,
+            transitDepthPpm = if (isSignificant) bestDepthFrac * 1_000_000.0 else 0.0,
+            transitDurationHours = if (isSignificant) durationHours else 0.0,
+            sde = if (isSignificant) sde else 0.0,
+            periodogram = periodogram,
+            isSignificant = isSignificant,
+            detectionStatus = status,
+            distinctTransitEpochsCount = distinctEpochs,
+            weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"
+        )
+    }
+
+    internal data class OddEvenSecondaryStats(
+        val oddDepthPpm: Double?,
+        val evenDepthPpm: Double?,
+        val oddEvenSigmaDiff: Double?,
+        val secondaryDepthPpm: Double?,
+        val secondarySnr: Double?
+    )
+
+    internal fun computeOddEvenAndSecondary(
+        cadences: List<RawFitsCadence>,
+        periodDays: Double,
+        epochBtjd: Double,
+        durationHours: Double
+    ): OddEvenSecondaryStats {
+        if (periodDays <= 0.0 || cadences.size < 20) {
+            return OddEvenSecondaryStats(null, null, null, null, null)
+        }
+        val half = durationHours / (48.0 * periodDays)
+        val missing = OddEvenSecondaryStats(null, null, null, null, null)
+        if (!half.isFinite() || half <= 0.0 || half >= 0.25 || !epochBtjd.isFinite()) return missing
+        val primary = mutableMapOf<Long, MutableList<RawFitsCadence>>()
+        val secondary = mutableMapOf<Long, MutableList<RawFitsCadence>>()
+        val outside = mutableListOf<RawFitsCadence>()
+        val ordered = cadences.filter { it.btjd.isFinite() && it.detrendedFlux.isFinite() }
+            .distinctBy { it.btjd }.sortedBy { it.btjd }
+        for (row in ordered) {
+            val cycle = (row.btjd - epochBtjd) / periodDays
+            if (!cycle.isFinite() || abs(cycle) >= 4503599627370496.0) return missing
+            val k = floor(cycle + 0.5).toLong()
+            val j = floor(cycle).toLong()
+            val phase = cycle - k
+            val secondaryPhase = cycle - j - 0.5
+            when {
+                phase >= -half && phase < half -> primary.getOrPut(k) { mutableListOf() }.add(row)
+                secondaryPhase >= -half && secondaryPhase < half -> secondary.getOrPut(j) { mutableListOf() }.add(row)
+                else -> outside.add(row)
+            }
+        }
+        if (outside.size < 10) return missing
+        val baseline = outside.map { it.detrendedFlux }.average()
+        val ref = 1.0 + baseline
+        if (!ref.isFinite() || ref <= 0.0) return missing
+        val variance = outside.sumOf { (it.detrendedFlux - baseline) * (it.detrendedFlux - baseline) } / (outside.size - 1)
+        if (!variance.isFinite()) return missing
+        // SYN-078: avoid estimating correlation across gaps or excluded events.
+        val gaps = ordered.zipWithNext { x, y -> y.btjd - x.btjd }.sorted()
+        val cadence = gaps[gaps.size / 2]
+        var cross = 0.0
+        var power = 0.0
+        for (i in 1 until outside.size) {
+            if (outside[i].btjd - outside[i-1].btjd > 1.5 * cadence) continue
+            val x = outside[i-1].detrendedFlux - baseline
+            val y = outside[i].detrendedFlux - baseline
+            cross += 2.0 * x * y
+            power += x*x + y*y
+        }
+        val rho = if (power > 0.0) (cross / power).coerceIn(0.0, 0.9) else 0.0
+        val inflation = (1.0 + rho) / (1.0 - rho)
+        fun meanVariance(rows: List<RawFitsCadence>): Double = rows.sumOf {
+            val e = it.fluxError?.takeIf { v -> v.isFinite() && v > 0.0 } ?: 0.0
+            max(variance, e * e)
+        } * inflation / rows.size / rows.size
+        data class Estimate(val drop: Double, val error2: Double)
+        fun estimate(groups: Collection<List<RawFitsCadence>>): Estimate? {
+            val events = groups.filter { it.size >= 2 }
+            if (events.size < 2) return null
+            val means = events.map { rows -> rows.map { it.detrendedFlux }.average() }
+            val avg = means.average()
+            val scatter = means.sumOf { (it - avg) * (it - avg) } / (events.size - 1) / events.size
+            val propagated = events.sumOf { meanVariance(it) } / events.size / events.size
+            val error2 = max(scatter, propagated)
+            return if (avg.isFinite() && error2.isFinite() && error2 > 0.0) Estimate(baseline - avg, error2) else null
+        }
+        val odd = estimate(primary.filterKeys { it % 2L != 0L }.values)
+        val even = estimate(primary.filterKeys { it % 2L == 0L }.values)
+        val sec = estimate(secondary.values)
+        fun ppm(e: Estimate?) = e?.let { it.drop.coerceAtLeast(0.0) / ref * 1e6 }
+            ?.takeIf { it.isFinite() && it < 1e6 }
+        val oddDepth = ppm(odd)
+        val evenDepth = ppm(even)
+        val oddEvenSigma = if (odd != null && even != null && oddDepth != null && evenDepth != null)
+            abs(odd.drop - even.drop) / sqrt(odd.error2 + even.error2) else null
+        val secDepth = ppm(sec)
+        val secSnr = if (sec != null && secDepth != null)
+            sec.drop.coerceAtLeast(0.0) / sqrt(sec.error2 + meanVariance(outside)) else null
+
+        return OddEvenSecondaryStats(
+            oddDepthPpm = oddDepth,
+            evenDepthPpm = evenDepth,
+            oddEvenSigmaDiff = oddEvenSigma,
+            secondaryDepthPpm = secDepth,
+            secondarySnr = secSnr
+        )
+    }
+
+    private fun buildPhaseFoldedCurve(
+        cadences: List<RawFitsCadence>,
+        periodDays: Double,
+        epochBtjd: Double,
+        durationHours: Double,
+        depthFrac: Double
+    ): List<MastPhotometryPoint> {
+        val bins = 120
+        val sums = DoubleArray(bins)
+        val counts = IntArray(bins)
+        val halfDurPhase = ((durationHours / 24.0) / periodDays * 0.5).coerceIn(0.005, 0.1)
+
+        for (c in cadences) {
+            val cycleFloat = (c.btjd - epochBtjd) / periodDays
+            var phase = cycleFloat - floor(cycleFloat + 0.5) // [-0.5 .. +0.5]
+            phase = phase.coerceIn(-0.4999, 0.4999)
+            val idx = ((phase + 0.5) * bins).toInt().coerceIn(0, bins - 1)
+            sums[idx] += c.detrendedFlux
+            counts[idx]++
+        }
+
+        val points = mutableListOf<MastPhotometryPoint>()
+        for (b in 0 until bins) {
+            if (counts[b] == 0) continue
+            val ph = ((b + 0.5) / bins.toDouble()) - 0.5
+            val flux = sums[b] / counts[b].toDouble()
+            val model = if (abs(ph) <= halfDurPhase) -depthFrac else 0.0
+            points.add(MastPhotometryPoint(phase = ph, detrendedFlux = flux, modelFlux = model))
+        }
+        return points
+    }
+}
+
+internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: Double,
+                             hours: Double, depth: Double): Int {
+    if (!period.isFinite() || period <= 0.0 || !epoch.isFinite() ||
+        !hours.isFinite() || hours <= 0.0 || hours >= 24.0 * period ||
+        !depth.isFinite() || depth <= 0.0 || depth >= 1.0) return 0
+    val outside = mutableListOf<Double>()
+    val inside = mutableListOf<Pair<Long, RawFitsCadence>>()
+    val seen = hashSetOf<Double>()
+    for (row in rows) {
+        if (!row.btjd.isFinite() || !row.detrendedFlux.isFinite() || !seen.add(row.btjd)) continue
+        val cycles = (row.btjd - epoch) / period
+        if (!cycles.isFinite() || abs(cycles) >= 4503599627370496.0) continue
+        val k = floor(cycles + 0.5).toLong()
+        val offset = cycles - k
+        val half = hours / (48.0 * period)
+        if (offset >= -half && offset < half) inside.add(k to row) else outside.add(row.detrendedFlux)
+    }
+    if (outside.size < 5 || inside.size < 4) return 0
+    val base = outside.sorted()[outside.size / 2]
+    val noise = 1.4826 * outside.map { abs(it - base) }.sorted()[outside.size / 2]
+    val amplitude = depth * (1.0 + base)
+    if (!amplitude.isFinite() || amplitude <= 0.0) return 0
+    // Estimate lag-one correlation outside the winning box. Ignore gaps and
+    // clip outliers. This is a screening heuristic, not a false-alarm probability.
+    val inTimes = inside.mapTo(hashSetOf<Double>()) { it.second.btjd }
+    val ordered = rows.filter { it.btjd in seen && it.detrendedFlux.isFinite() }
+        .distinctBy { it.btjd }.sortedBy { it.btjd }
+    val steps = ordered.zipWithNext { a, b -> b.btjd - a.btjd }.sorted()
+    val mid = steps.size / 2
+    val gap = steps[mid] + steps[(steps.size - 1) / 2]
+    var cross = 0.0
+    var power = 0.0
+    var pairs = 0
+    for (i in 1 until ordered.size) {
+        val a = ordered[i - 1]
+        val b = ordered[i]
+        if (a.btjd in inTimes || b.btjd in inTimes || b.btjd - a.btjd > gap) continue
+        val x = (a.detrendedFlux - base).coerceIn(-4 * noise, 4 * noise)
+        val y = (b.detrendedFlux - base).coerceIn(-4 * noise, 4 * noise)
+        cross += 2 * x * y
+        power += x * x + y * y
+        pairs++
+    }
+    val rho = if (pairs >= 20 && power > 0) (cross / power).coerceIn(0.0, 1.0) else 0.0
+    return inside.groupBy({ it.first }, { it.second }).values.count { event ->
+        var hits = 0
+        var deficit = 0.0
+        var variance = 0.0
+        for (row in event) {
+            val sigma = row.fluxError?.takeIf { it.isFinite() && it > 0.0 } ?: noise
+            val drop = base - row.detrendedFlux
+            if (drop >= maxOf(2.0 * sigma, 0.25 * amplitude)) hits++
+            deficit += drop
+            val error = maxOf(sigma, noise)
+            variance += error * error
+        }
+        // AR(1) approximation for the variance of a sum of consecutive samples.
+        var inflation = 1.0
+        var correlation = rho
+        for (lag in 1 until event.size) {
+            inflation += 2.0 * (1.0 - lag.toDouble() / event.size) * correlation
+            correlation *= rho
+        }
+        hits >= 2 && deficit.isFinite() && deficit > 0.0 &&
+            deficit >= 3.0 * sqrt(variance * inflation)
+    }
+}
+
+
+// FITS 32-bit one's-complement checksum over the complete padded HDU.
+internal fun validFitsChecksum(bytes: ByteArray, start: Int, end: Int): Boolean {
+    if (start < 0 || end > bytes.size || end <= start || (end - start) % 2880 != 0) return false
+    val data = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+    var sum = 0L
+    for (i in start until end step 4) {
+        sum += (data.getInt(i).toLong() and 0xffffffffL)
+        sum = (sum and 0xffffffffL) + (sum ushr 32)
+    }
+    return sum == 0xffffffffL
+}
+
+internal data class TessClock(val reference: Double, val scale: Double, val offset: Double) {
+    fun btjd(raw: Double) = raw * scale + offset
+}
+
+internal fun tessClock(h: Map<String, String>, unit: String): TessClock? {
+    fun number(k: String, default: Double? = null): Double? {
+        val raw = h[k] ?: return default
+        return raw.replace('D','E').replace('d','e').toDoubleOrNull()?.takeIf { it.isFinite() }
+    }
+    fun scaleOf(u: String) = when (u.trim().lowercase()) {
+        "d", "day", "days" -> 1.0
+        "s", "sec", "second", "seconds" -> 1.0 / 86400.0
+        "h", "hour", "hours" -> 1.0 / 24.0
+        else -> null
+    }
+    if (h["TIMESYS"]?.uppercase() != "TDB") return null
+    if (h["TIMEREF"]?.uppercase()?.let { it !in setOf("SOLARSYSTEM", "BARYCENTER") } == true) return null
+    val ref = number("BJDREFI") ?: return null
+    val fraction = number("BJDREFF", 0.0) ?: return null
+    val zero = number("TIMEZERO", 0.0) ?: return null
+    if (number("TIMEOFFS", 0.0) != 0.0) return null
+    val namedBtjd = unit.lowercase().filterNot { it.isWhitespace() } in
+        setOf("bjd-2457000,days", "bjd-2457000,day", "btjd")
+    if (namedBtjd && (ref != 2457000.0 || fraction != 0.0)) return null
+    val scale = if (namedBtjd) 1.0 else scaleOf(unit) ?: return null
+    if ("TIMEUNIT" in h && scaleOf(h.getValue("TIMEUNIT")) != scale) return null
+    val offset = (ref - 2457000.0) + fraction + zero * scale
+    return if (offset.isFinite()) TessClock(ref, scale, offset) else null
+}

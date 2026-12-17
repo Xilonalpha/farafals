@@ -1,0 +1,662 @@
+package com.synthesis.ui.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.automirrored.filled.*
+import androidx.compose.material3.*
+import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.tr
+import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import java.net.URLEncoder
+import java.util.Locale
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.synthesis.domain.model.ExoplanetCandidate
+import com.synthesis.domain.model.ExoplanetCatalogSource
+import com.synthesis.domain.model.TfopwgDisposition
+import com.synthesis.ui.theme.*
+import com.synthesis.viewmodel.exoplanet.ExoplanetFilter
+import com.synthesis.viewmodel.exoplanet.ExoplanetSyncBadgeState
+import com.synthesis.viewmodel.exoplanet.ExoplanetUiState
+import com.synthesis.viewmodel.exoplanet.ExoplanetViewModel
+import com.synthesis.viewmodel.exoplanet.resolveExoplanetSyncBadge
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExoplanetScreen(
+    onNavigateBack: () -> Unit,
+    onViewDashboard: () -> Unit = {},
+    onViewXilonDiscovery: (String?) -> Unit = {},
+    onViewDeepHunt: () -> Unit = {},
+    onViewAdvancedLab: () -> Unit = {},
+    onViewTerraFrontier: () -> Unit = {},
+    viewModel: ExoplanetViewModel = hiltViewModel()
+) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val selectedFilter by viewModel.selectedFilter.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
+    val syncInfo by viewModel.syncInfo.collectAsState()
+    val syncClock by produceState(System.currentTimeMillis(), syncInfo) {
+        value = System.currentTimeMillis()
+        while (true) {
+            kotlinx.coroutines.delay(30_000L)
+            value = System.currentTimeMillis()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.loadSyncInfo(context)
+    }
+
+    val pullToRefreshState = rememberPullToRefreshState()
+    if (pullToRefreshState.isRefreshing) {
+        LaunchedEffect(true) {
+            viewModel.refreshCandidates()
+        }
+    }
+    LaunchedEffect(isRefreshing) {
+        if (!isRefreshing) {
+            pullToRefreshState.endRefresh()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text("EXOPLANET ARCHIVE", color = AccentCyan, style = MaterialTheme.typography.titleMedium)
+                        Text("NASA Multi-Catalog Explorer", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"), tint = TextPrimary)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onViewDashboard) {
+                        Icon(Icons.Default.Timeline, contentDescription = tr("Population Dashboard"), tint = AccentCyan)
+                    }
+                    IconButton(
+                        onClick = { viewModel.refreshCandidates() },
+                        modifier = Modifier.testTag("refresh_archive_button")
+                    ) {
+                        Icon(Icons.Default.Refresh, contentDescription = tr("Refresh Archive"), tint = TextPrimary)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+            )
+        }
+    ) { padding ->
+        Column(modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding)) {
+
+            // Compact Quick-Navigation Row (Scrollable, 5 primary research hubs)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AssistChip(
+                    onClick = onViewTerraFrontier,
+                    label = { Text("🌍 Terra Lab", color = Color(0xFF00E5FF), fontWeight = FontWeight.Bold) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF0F2B48))
+                )
+                AssistChip(
+                    onClick = onViewAdvancedLab,
+                    label = { Text("🔬 Lab 2026", color = AccentGreen) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                )
+                AssistChip(
+                    onClick = onViewDeepHunt,
+                    label = { Text("⚡ Deep Hunt", color = AccentAmber) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                )
+                AssistChip(
+                    onClick = { onViewXilonDiscovery(null) },
+                    label = { Text("★ Xilon", color = AccentCyan) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                )
+                AssistChip(
+                    onClick = onViewDashboard,
+                    label = { Text("📊 Recharts", color = AccentCyan) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                )
+            }
+
+            // PROMINENT CELESTIAL EPHEMERIS SYNC BANNER
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.6f)),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("🛰️", fontSize = 18.sp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
+                            val badgeColor = when (badgeState) {
+                                ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
+                                ExoplanetSyncBadgeState.EROARE_SYNC -> AccentRed
+                                ExoplanetSyncBadgeState.EXPIRAT,
+                                ExoplanetSyncBadgeState.LOCAL -> AccentAmber
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    "CELESTIAL EPHEMERIS SYNC",
+                                    color = AccentCyan,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    color = badgeColor.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(4.dp)
+                                ) {
+                                    Text(
+                                        badgeState.label,
+                                        color = badgeColor,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                "Last Sync: $syncDetail • JPL Horizons & TAP",
+                                color = TextSecondary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
+                    FilledTonalButton(
+                        onClick = { viewModel.triggerEphemerisSync() },
+                        shape = RoundedCornerShape(6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = AccentCyan.copy(alpha = 0.25f),
+                            contentColor = AccentCyan
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
+                    ) {
+                        Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // Search Bar
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { viewModel.setSearchQuery(it) },
+                placeholder = { Text("Search by name, TIC/KIC, or method...", color = TextSecondary) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AccentCyan) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                            Icon(Icons.Default.Clear, contentDescription = tr("Clear"), tint = TextSecondary)
+                        }
+                    }
+                },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = AccentCyan,
+                    unfocusedBorderColor = TextSecondary.copy(alpha = 0.3f),
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
+                    cursorColor = AccentCyan
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+
+            // Catalog Filter Chips
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ExoplanetFilter.values().forEach { filter ->
+                    val isSelected = selectedFilter == filter
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { viewModel.setFilter(filter) },
+                        label = {
+                            Text(
+                                filter.title,
+                                color = if (isSelected) DarkBackground else TextPrimary,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = when (filter) {
+                                ExoplanetFilter.PHL_HABITABLE -> AccentGreen
+                                ExoplanetFilter.HABITABLE_ZONE -> AccentCyan
+                                ExoplanetFilter.UNVETTED_NEW_WORLDS -> Color(0xFFE040FB)
+                                ExoplanetFilter.CHEOPS_GAIA -> Color(0xFF00B0FF)
+                                ExoplanetFilter.KEPLER -> Color(0xFFFF9100)
+                                else -> AccentAmber
+                            },
+                            containerColor = DarkSurface
+                        ),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                }
+            }
+
+            // Scientific Transparency Banner
+            Surface(
+                color = when (selectedFilter) {
+                    ExoplanetFilter.UNVETTED_NEW_WORLDS -> AccentGreen.copy(alpha = 0.12f)
+                    ExoplanetFilter.HABITABLE_ZONE -> AccentCyan.copy(alpha = 0.12f)
+                    else -> AccentAmber.copy(alpha = 0.10f)
+                },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                val bannerText = when (selectedFilter) {
+                    ExoplanetFilter.UNVETTED_NEW_WORLDS ->
+                        "Unvetted Candidates: Transit candidates flagged in archival pipelines (PC/APC status) without confirmed planetary disposition in this snapshot. Individual follow-up history (ExoFOP/TRES/JWST) requires live catalog verification."
+                    ExoplanetFilter.HABITABLE_ZONE ->
+                        "Circumstellar Habitable Zone Screening: Incident stellar flux and stellar effective temperature satisfy the optimistic reference HZ screening model. Equilibrium temperature alone does NOT establish surface liquid water, which depends on atmospheric pressure, composition, albedo, and greenhouse forcing."
+                    ExoplanetFilter.CONFIRMED ->
+                        "Benchmark Catalog: Confirmed exoplanetary systems verified by international telescope consensus (Keck, VLT, JWST, HARPS)."
+                    else ->
+                        "Federated query to NASA Exoplanet Archive (TESS, Kepler KOI, K2, Confirmed). Triage ranking combines transit depth, stellar brightness, and physical radius plausibility."
+                }
+                Text(
+                    bannerText,
+                    color = TextSecondary,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(10.dp)
+                )
+            }
+
+            // Content Area with Pull-To-Refresh
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .nestedScroll(pullToRefreshState.nestedScrollConnection)
+                    .testTag("pull_to_refresh_box")
+            ) {
+                when (val state = uiState) {
+                    ExoplanetUiState.Loading -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                CircularProgressIndicator(color = AccentCyan)
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text("Querying multi-catalog NASA TAP database...", color = TextSecondary)
+                                Text("Connecting TESS, Kepler KOI, K2 & Confirmed archives", color = TextSecondary.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                    }
+                    is ExoplanetUiState.Error -> {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                                Text("Could not reach archive endpoints", color = AccentRed, style = MaterialTheme.typography.titleMedium)
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(state.message, color = TextSecondary, style = MaterialTheme.typography.labelMedium)
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Button(
+                                    onClick = { viewModel.loadCandidates() },
+                                    colors = ButtonDefaults.buttonColors(containerColor = AccentCyan)
+                                ) {
+                                    Text("Retry Connection", color = DarkBackground)
+                                }
+                            }
+                        }
+                    }
+                    is ExoplanetUiState.Success -> {
+                        val displayed = state.displayedCandidates
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            item {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "${displayed.size} candidates shown (${state.allCount} loaded)",
+                                        color = TextSecondary,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                    if (state.unvettedCount > 0) {
+                                        Text(
+                                            "${state.unvettedCount} unvetted signals",
+                                            color = AccentGreen,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+                            }
+
+                            items(displayed, key = { "${it.catalogSource.name}_${it.toiId}" }) { candidate ->
+                                ExoplanetCandidateCard(
+                                    candidate = candidate,
+                                    onScanXilon = { tic -> onViewXilonDiscovery(tic) }
+                                )
+                            }
+
+                            if (displayed.isEmpty()) {
+                                item {
+                                    Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
+                                        Text("No exoplanets match your current search or filter.", color = TextSecondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                PullToRefreshContainer(
+                    state = pullToRefreshState,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .testTag("pull_to_refresh_indicator"),
+                    containerColor = Color(0xFF0F172A),
+                    contentColor = AccentCyan
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ExoplanetCandidateCard(
+    candidate: ExoplanetCandidate,
+    onScanXilon: (String) -> Unit = {}
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+
+            // Top Row: Name, Catalog Badge, Disposition
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(candidate.toiId, color = TextPrimary, style = MaterialTheme.typography.titleMedium)
+                    Text(candidate.ticId, color = TextSecondary, style = MaterialTheme.typography.labelMedium)
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // Catalog source badge
+                    Surface(
+                        color = Color(candidate.catalogSource.badgeColorHex).copy(alpha = 0.2f),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text(
+                            candidate.catalogSource.displayName,
+                            color = Color(candidate.catalogSource.badgeColorHex),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+
+                    DispositionBadge(candidate.disposition)
+                }
+            }
+
+            // Badges row: Habitable Zone & ESI
+            if (candidate.isInHabitableZone || (candidate.earthSimilarityIndex ?: 0f) >= 0.70f || candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                        Surface(color = Color(0xFFFF1744).copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text("TIC v8.2 • fără TOI în ultima verificare", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                        }
+                    }
+                    if (candidate.isInHabitableZone) {
+                        Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text("HABITABLE ZONE", color = AccentCyan, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                        }
+                    }
+                    candidate.earthSimilarityIndex?.let { esi ->
+                        if (esi >= 0.70f) {
+                            Surface(color = AccentGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                                Text("ESI modificat ${String.format(Locale.US, "%.2f", esi)}", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
+                        }
+                    }
+                    if (candidate.isUnvettedCandidate && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                        Surface(color = AccentAmber.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text("UNVETTED SIGNAL", color = AccentAmber, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Metrics Grid
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                candidate.planetRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }?.let {
+                    MetricColumn("RADIUS", "${String.format(Locale.US, "%.2f", it)} R⊕", AccentCyan, Modifier.weight(1f))
+                } ?: run {
+                    val estimatedR = candidate.transitDepthPpm?.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 }?.let { depth ->
+                        candidate.stellarRadiusSun?.takeIf { it.isFinite() && it > 0.0 }?.let { rStar ->
+                            val est = rStar * 109.076 * kotlin.math.sqrt(depth / 1_000_000.0)
+                            if (est in 0.2..35.0) String.format(Locale.US, "~%.2f R⊕*", est) else null
+                        }
+                    }
+                    MetricColumn("RADIUS", estimatedR ?: "N/A", if (estimatedR != null) AccentAmber else TextSecondary, Modifier.weight(1f))
+                }
+
+                candidate.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 }?.let {
+                    MetricColumn("PERIOD", "${String.format(Locale.US, "%.1f", it)} d", AccentAmber, Modifier.weight(1f))
+                } ?: MetricColumn("PERIOD", "N/A", TextSecondary, Modifier.weight(1f))
+
+                candidate.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }?.let {
+                    MetricColumn("TEMP", "${it.toInt()} K", if (candidate.isInHabitableZone) AccentCyan else TextPrimary, Modifier.weight(1f))
+                } ?: MetricColumn("TEMP", "N/A", TextSecondary, Modifier.weight(1f))
+
+                MetricColumn(
+                    "PRIORITY",
+                    if (candidate.worthInvestigatingScore > 0f) "${(candidate.worthInvestigatingScore * 100).toInt()}%" else "N/A",
+                    if (candidate.worthInvestigatingScore > 0f) AccentGreen else TextSecondary,
+                    Modifier.weight(1f)
+                )
+            }
+
+            // Expand / Collapse Action & Direct Scan Button
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    contentPadding = PaddingValues(0.dp)
+                ) {
+                    Text(if (expanded) "Hide Analysis" else "View Astrophysical Analysis", color = AccentCyan, style = MaterialTheme.typography.labelMedium)
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    candidate.stellarTessMagnitude?.takeIf { it.isFinite() }?.let {
+                        Text("${if (candidate.photometricBand in setOf("UNKNOWN", "Catalog_Mag")) "Mag (band unknown)" else candidate.photometricBand}: ${String.format(Locale.US, "%.1f", it)}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                    }
+
+                    val rawTic = candidate.ticId.replace("TIC", "", ignoreCase = true).trim()
+                    if (rawTic.matches(Regex("[0-9]+")) && (rawTic.toLongOrNull() ?: 0L) > 0L) {
+                        FilledTonalButton(
+                            onClick = { onScanXilon(rawTic) },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF1744).copy(alpha = 0.25f) else AccentCyan.copy(alpha = 0.2f),
+                                contentColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF5252) else AccentCyan
+                            ),
+                            shape = RoundedCornerShape(6.dp),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.minimumInteractiveComponentSize()
+                        ) {
+                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(12.dp))
+                            Spacer(modifier = Modifier.width(3.dp))
+                            Text("SCAN XILON", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Expanded Astrophysical Details
+            if (expanded) {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = TextSecondary.copy(alpha = 0.15f))
+
+                if (candidate.planetRadiusEarth == null) {
+                    Surface(
+                        color = Color(0xFF1E293B),
+                        shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    ) {
+                        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("ℹ️", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                "Raza planetei nu este raportată în catalog. Calculul R_p = R_* · √δ necesită raza măsurată a stelei gazdă R_*; dacă R_* lipsește, afișăm N/A fără presupuneri solare.",
+                                color = TextSecondary,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+
+                Text("Astrophysical Reasoning & Vetting:", color = TextPrimary, style = MaterialTheme.typography.labelMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                candidate.scoreReasoning.forEach { reason ->
+                    Text("• $reason", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+                candidate.stellarDistancePc?.let {
+                    Text("Distance from Earth: ${String.format(Locale.US, "%.1f", it)} parsecs (~${(it * 3.26156).toInt()} light-years)", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+                candidate.stellarEffTempK?.let {
+                    Text("Host Star Teff: ${it.toInt()} K (${spectralTypeEstimate(it)})", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+                candidate.transitDepthPpm?.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 }?.let {
+                    Text("Transit Depth: ${it.toInt()} ppm (dimming fraction: ${String.format(Locale.US, "%.4f", it / 10000.0)}%)", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+                candidate.discoveryMethod?.let {
+                    Text("Method: $it", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+                val uriHandler = LocalUriHandler.current
+                val cleanTicForLink = candidate.ticId.replace("TIC", "", ignoreCase = true).trim()
+                val encodedName = remember(candidate.toiId) {
+                    runCatching { URLEncoder.encode(candidate.toiId, "UTF-8") }.getOrDefault(candidate.toiId)
+                }
+                val encodedIdent = remember(cleanTicForLink, candidate.toiId) {
+                    val q = if (cleanTicForLink.isNotBlank() && cleanTicForLink.all { it.isDigit() }) "TIC $cleanTicForLink" else candidate.toiId
+                    runCatching { URLEncoder.encode(q, "UTF-8") }.getOrDefault(q)
+                }
+                val archiveLinks = buildList {
+                    if (cleanTicForLink.isNotBlank() && cleanTicForLink.all { it.isDigit() }) {
+                        add("ExoFOP-TESS" to "https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTicForLink")
+                    }
+                    add("NASA Archive" to "https://exoplanetarchive.ipac.caltech.edu/overview/$encodedName")
+                    add("MAST Portal" to "https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html?searchQuery=$encodedIdent")
+                    add("SIMBAD" to "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=$encodedIdent")
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    archiveLinks.forEach { (label, url) ->
+                        AssistChip(
+                            onClick = { runCatching { uriHandler.openUri(url) } },
+                            label = { Text(label, color = AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.OpenInNew,
+                                    contentDescription = tr(label),
+                                    tint = AccentCyan,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            },
+                            border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.45f))
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DispositionBadge(disposition: TfopwgDisposition) {
+    val (color, label) = when (disposition) {
+        TfopwgDisposition.PC, TfopwgDisposition.CANDIDATE -> AccentCyan to "CANDIDATE"
+        TfopwgDisposition.APC -> AccentAmber to "AMBIGUOUS"
+        TfopwgDisposition.CONFIRMED, TfopwgDisposition.CP, TfopwgDisposition.KP -> AccentGreen to "CONFIRMED"
+        TfopwgDisposition.FP, TfopwgDisposition.FA -> AccentRed to "FALSE POSITIVE"
+        else -> TextSecondary to disposition.name
+    }
+    Surface(color = color.copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
+        Text(
+            label,
+            color = color,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall
+        )
+    }
+}
+
+private fun spectralTypeEstimate(teff: Double): String = when {
+    teff > 7500 -> "A-type star"
+    teff > 6000 -> "F-type star"
+    teff > 5200 -> "G-type star (Sun-like)"
+    teff > 3700 -> "K-type dwarf"
+    else -> "M-type red dwarf"
+}

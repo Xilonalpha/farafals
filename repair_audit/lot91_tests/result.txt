@@ -1,0 +1,1 @@
+5 assertions PASS: active, orphan full row, FK, cascade, quarantine survival

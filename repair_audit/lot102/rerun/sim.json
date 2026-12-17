@@ -1,0 +1,8 @@
+{
+  "url": "https://simbad.u-strasbg.fr/simbad/sim-tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+1+main_id%2Cotype+FROM+basic",
+  "status": "404",
+  "bytes": 4245,
+  "sha256": "10b6025426e910d150fa54bee993054e3198ce86a769bc77f7b692d68ce002a1",
+  "error": "",
+  "prefix": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow\">\n  <meta name=\"theme-color\" content=\"#f8fafc\">\n  <title>Page unavailable \u2014 CDS</title>\n  <style>\n    :root {\n      color-scheme: light;\n      font-family: -apple-"
+}

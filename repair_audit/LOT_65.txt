@@ -1,0 +1,3 @@
+DiscoveryEngine: NIST modified Z descriptive screening, threshold >3.5, scaled arithmetic, zero MAD undefined, finite sample counts. No inferred statistical confidence (legacy zero field). ImpactIpEngine: no fabricated patent, citation or paradigm scores; legacy zero fields explicitly documented as unassessed. Existing UI consumers not verified. Isolated robustScores regression 6/6; Android build not run. No claim of new scientific method.
+Reference: https://itl.nist.gov/div898/handbook/eda/section3/eda35h.htm
+Reference: https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=957454 (2024)

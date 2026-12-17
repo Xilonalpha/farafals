@@ -1,0 +1,3 @@
+LOT 82 — provenance safety, static review
+NASA reference: https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html
+Historical cache lacks band and mass provenance; raw DB unchanged, mass withheld from domain, band UNKNOWN, Tmag aliases cleared, snapshot marked. Static catalogs retain magnitude as unspecified band and withhold unverified mass. Live Kepler/K2/V magnitude aliases cleared; UI shows band. No APK, no GitHub, no Kotlin tests. Static catalog values not independently authenticated; historical score and anomaly text still need review. Audit 339, 406, 510–512 partial, not closed.

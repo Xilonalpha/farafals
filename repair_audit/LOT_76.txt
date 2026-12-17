@@ -1,0 +1,2 @@
+NASA column semantics: https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html ; https://exoplanetarchive.ipac.caltech.edu/docs/API_mission_stars.html
+Convert NASA log10 luminosity to solar units; only explicit Mass provenance accepted for physical mass fields; request provenance in crossmatch; unknown HZ if flux or valid stellar temperature missing; reject invalid TOI identifiers and selected physical parameters. DTO tests 7/7 with annotation stub; Android integration not compiled. No certification of all 610 findings.

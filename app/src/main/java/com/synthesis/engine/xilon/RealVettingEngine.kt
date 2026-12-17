@@ -1,0 +1,332 @@
+package com.synthesis.engine.xilon
+
+import com.synthesis.data.remote.api.GaiaApi
+import com.synthesis.data.remote.api.requireTapRows
+import com.synthesis.domain.model.xilon.XilonDetectionResult
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sqrt
+
+data class GaiaNeighborStar(
+    val sourceId: String,
+    val raDeg: Double,
+    val decDeg: Double,
+    val deltaRaArcsec: Double,   // Eastward offset = (ra - ra0) * cos(dec0) * 3600
+    val deltaDecArcsec: Double,  // Northward offset = (dec - dec0) * 3600
+    val separationArcsec: Double,
+    val gMag: Double,
+    val deltaGMag: Double,       // G_neighbor - G_target (negative means neighbor is brighter!)
+    val fluxRatio: Double,       // F_neighbor / F_target = 10^(-0.4 * deltaG)
+    val ruwe: Double?,
+    val parallaxMas: Double?,
+    val teffK: Double?,
+    val isTargetStar: Boolean,
+    val gaiaRelease: String = "DR3"
+)
+
+enum class VettingCheckStatus {
+    PASS, WARN, FAIL, UNAVAILABLE
+}
+
+data class RealVettingAuditReport(
+    val ticId: String,
+    val targetRaDeg: Double?,
+    val targetDecDeg: Double?,
+    val targetGaiaSourceId: String?,
+    val targetGaiaGMag: Double?,
+    val targetRuwe: Double?,
+    val ruweStatus: VettingCheckStatus,
+    val ruweNote: String,
+    val oddDepthPpm: Double?,
+    val evenDepthPpm: Double?,
+    val oddEvenSigmaDiff: Double?,
+    val oddEvenStatus: VettingCheckStatus,
+    val oddEvenNote: String,
+    val secondaryDepthPpm: Double?,
+    val secondarySnr: Double?,
+    val secondaryStatus: VettingCheckStatus,
+    val secondaryNote: String,
+    val neighborsWithin60Arcsec: List<GaiaNeighborStar>,
+    val aperture42ContaminationRatio: Double, // sum(F_neighbor / F_target) within 2 TESS pixels (42")
+    val dilutionCorrectedDepthPpm: Double?,
+    val crowdingStatus: VettingCheckStatus,
+    val crowdingNote: String,
+    val overallDisposition: String,
+    val overallStatus: VettingCheckStatus,
+    val exoFopUrl: String,
+    val usedRawFitsData: Boolean
+)
+
+/**
+ * Performs quantitative anti-False-Positive astrophysical vetting strictly on real measurements:
+ * 1. ESA Gaia DR4/DR3 60" neighborhood & 42" (2 TESS pixels) flux dilution audit
+ * 2. Gaia DR4/DR3 RUWE astrometric binarity check (RUWE > 1.4 flags probable unresolved binary)
+ * 3. Odd vs. Even transit depth comparison (from raw FITS timestamps or phase curve)
+ * 4. Secondary eclipse check at orbital phase 0.5
+ */
+@Singleton
+class RealVettingEngine @Inject constructor(
+    private val gaiaApi: GaiaApi
+) {
+    suspend fun runFullVettingAudit(
+        detection: XilonDetectionResult,
+        rawFitsBls: RealFitsBlsResult? = null
+    ): RealVettingAuditReport = withContext(Dispatchers.IO) {
+        val cleanTic = requireNotNull(vettingTic(detection.star.ticId))
+        require(rawFitsBls == null || vettingTic(rawFitsBls.ticId) == cleanTic) { "FITS target mismatch" }
+        val ra = detection.star.ra ?: detection.astrometry?.raDeg
+        val dec = detection.star.dec ?: detection.astrometry?.decDeg
+        val exoFopUrl = "https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic"
+
+        // 1. Live ESA Gaia DR4/DR3 60" (0.0167 deg) neighborhood & RUWE query
+        // Accept valid ICRS (0.0, 0.0) by checking coordinate domain & finiteness rather than abs > 1e-4
+        val hasValidCoords = ra != null && dec != null &&
+            ra.isFinite() && dec.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0
+        val rawNeighbors = if (hasValidCoords) {
+            queryGaiaNeighborhood(ra!!, dec!!, "DR4").ifEmpty { queryGaiaNeighborhood(ra!!, dec!!, "DR3") }
+        } else {
+            emptyList()
+        }
+
+        // SYN-048, SYN-158..160: Match target strictly in Gaia G band; NEVER mix TESS Tmag with Gaia G
+        // and NEVER default deltaG=0 when target Gaia G is absent!
+        val closeCandidates = rawNeighbors.filter { it.separationArcsec <= 6.0 }.sortedBy { it.separationArcsec }
+        val targetEntry = closeCandidates.singleOrNull()
+        val release = rawNeighbors.firstOrNull()?.gaiaRelease ?: "DR4/DR3"
+        val isAmbiguousTargetMatch = closeCandidates.size > 1
+        val targetG = targetEntry?.gMag?.takeIf { it.isFinite() }
+        val targetRuwe = targetEntry?.ruwe?.takeIf { it.isFinite() && it > 0.0 }
+
+        val resolvedNeighbors = rawNeighbors.map { n ->
+            val isTarget = targetEntry != null && n.sourceId == targetEntry.sourceId
+            val dG = if (targetG != null) n.gMag - targetG else Double.NaN
+            val fluxRatio = when {
+                isTarget -> 1.0
+                targetG != null && dG.isFinite() -> 10.0.pow(-0.4 * dG)
+                else -> Double.NaN
+            }
+            n.copy(deltaGMag = dG, fluxRatio = fluxRatio, isTargetStar = isTarget)
+        }.sortedBy { it.separationArcsec }
+
+        // SYN-049, SYN-161, SYN-162: Contamination inside approximate 2-pixel (42") circular aperture upper bound.
+        // Only compute contamination & dilution-corrected depth when Gaia target G is actually matched & verified!
+        val nonTargetIn42 = resolvedNeighbors.filter { !it.isTargetStar && it.separationArcsec <= 42.0 }
+        val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && rawNeighbors.size < 30 && targetG != null &&
+            nonTargetIn42.all { it.fluxRatio.isFinite() && it.fluxRatio >= 0.0 }
+        val contaminationRatio = if (canComputeContamination) {
+            nonTargetIn42.mapNotNull { it.fluxRatio.takeIf { f -> f.isFinite() && f >= 0.0 } }.sum()
+        } else {
+            Double.NaN
+        }
+        val measuredDepth = rawFitsBls?.transitDepthPpm ?: detection.transitDepthPpm
+        val rawCorrectedDepth = if (canComputeContamination) {
+            estimateSapDilutionDepth(measuredDepth, contaminationRatio,
+                rawFitsBls?.fluxColumnUsed, rawFitsBls?.headerTicIdVerified == true)
+        } else null
+        // SYN-162: Reject physically impossible dilution-corrected depth >= 1e6 ppm (>100% flux drop)
+        val isDilutionModelIncompatible = rawCorrectedDepth != null && rawCorrectedDepth >= 1_000_000.0
+        val dilutionCorrectedDepth = if (isDilutionModelIncompatible) null else rawCorrectedDepth?.takeIf { it.isFinite() }
+        val ambigSuffix = if (isAmbiguousTargetMatch) " [Atenție: potrivire pozițională <6\" ambiguă între ${closeCandidates.size} surse Gaia fără ID/epocă confirmată]" else ""
+        val approxNote = " [Gaia $release; potrivire pozițională, fără propagare de epocă; catalogul poate fi incomplet. Aproximare apertură circulară 42\" fără PRF/mască pixeli TESS; banda Gaia G. Corecția adâncimii este doar o estimare pentru SAP cu TIC verificat; nu se reaplică fluxului PDCSAP/KSPSAP.]"
+
+        val (crowdingStatus, crowdingNote) = when {
+            !hasValidCoords -> VettingCheckStatus.UNAVAILABLE to "Lipsă coordonate ICRS valide (RA/Dec) pentru interogarea Gaia $release."
+            resolvedNeighbors.isEmpty() -> VettingCheckStatus.UNAVAILABLE to "Gaia $release TAP nu a returnat surse pe raza de 60\" — adâncimea originală rămâne necorectată."
+            isAmbiguousTargetMatch -> VettingCheckStatus.UNAVAILABLE to "Identitate Gaia ambiguă; contaminarea nu poate fi estimată."
+            targetG == null -> VettingCheckStatus.UNAVAILABLE to "Ținta nu a fost identificată în Gaia $release (<6\") în banda G (nu se amestecă Tmag cu G) — contaminarea este indisponibilă."
+            !canComputeContamination || !contaminationRatio.isFinite() -> VettingCheckStatus.UNAVAILABLE to "Catalog Gaia incomplet sau magnitudini indisponibile; contaminarea nu poate fi estimată."
+            isDilutionModelIncompatible -> VettingCheckStatus.FAIL to
+                "Model de diluție incompatibil: adâncimea corectată ar depăși 100% (${String.format(Locale.US, "%.0f", rawCorrectedDepth)} ppm) — posibil NEB sau model de apertură incompatibil.$approxNote$ambigSuffix"
+            contaminationRatio > 0.50 -> VettingCheckStatus.FAIL to
+                "Contaminare severă (limită superioară 42\"): ${nonTargetIn42.size} vecini adaugă ${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux parazit (risc mare NEB).$approxNote$ambigSuffix"
+            contaminationRatio > 0.10 -> VettingCheckStatus.WARN to
+                "Contaminare moderată (${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux din ${nonTargetIn42.size} vecini < 42\"); factor ×${String.format(Locale.US, "%.2f", 1.0 + contaminationRatio)}.$approxNote$ambigSuffix"
+            else -> VettingCheckStatus.WARN to
+                "Câmp aparent curat (aproximare 42\"): ${nonTargetIn42.size} vecini slabi, contaminare estimată ${String.format(Locale.US, "%.2f", contaminationRatio * 100.0)}%.$approxNote$ambigSuffix"
+        }
+
+        // 2. Gaia DR4/DR3 RUWE astrometric binarity check
+        val (ruweStatus, ruweNote) = when {
+            targetRuwe == null -> VettingCheckStatus.UNAVAILABLE to "RUWE indisponibil în Gaia $release pentru această țintă."
+            targetRuwe > 2.0 -> VettingCheckStatus.FAIL to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (> 2.0): exces astrometric major — indică o ajustare astrometrică problematică; binaritatea nu este demonstrată."
+            targetRuwe > 1.4 -> VettingCheckStatus.WARN to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (1.4–2.0): posibil companion stelar apropiat; necesită imagistică speckle."
+            else -> VettingCheckStatus.PASS to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (≤ 1.4): nu depășește pragul euristic; nu exclude un companion."
+        }
+
+        // 3. Odd vs. Even transit depth check (strictly requires real multi-orbit FITS timestamps;
+        //    never conflates phase-folded ingress/egress symmetry with true Odd vs. Even depth comparison)
+        val oddDepth = rawFitsBls?.oddDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+        val evenDepth = rawFitsBls?.evenDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+        val oddEvenSigma = rawFitsBls?.oddEvenSigmaDiff?.takeIf { it.isFinite() && it >= 0.0 }
+
+        val (oddEvenStatus, oddEvenNote) = when {
+            oddEvenSigma == null || oddDepth == null || evenDepth == null -> VettingCheckStatus.UNAVAILABLE to
+                "Date insuficiente. Comparația cere minimum două evenimente pare și două impare, fiecare cu minimum două momente distincte și incertitudine estimabilă."
+            oddEvenSigma >= 3.0 -> VettingCheckStatus.FAIL to
+                "Diferență Odd/Even = ${String.format(Locale.US, "%.2f", oddEvenSigma)}σ (≥ 3σ). Verifică o posibilă binară cu eclipse."
+            oddEvenSigma > 2.0 -> VettingCheckStatus.WARN to
+                "Diferență Odd/Even = ${String.format(Locale.US, "%.2f", oddEvenSigma)}σ (2–3σ): asimetrie moderată, necesită verificare suplimentară."
+            else -> VettingCheckStatus.PASS to
+                "Consistent Odd/Even (Δ = ${String.format(Locale.US, "%.2f", oddEvenSigma)}σ ≤ 2σ): testul singur nu confirmă o planetă."
+        }
+
+        // 4. Secondary eclipse check at phase 0.5
+        val secDepth = rawFitsBls?.secondaryDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+            ?: detection.secondaryEclipseDepthPpm.takeIf { rawFitsBls == null && detection.secondaryEclipseTested && it.isFinite() && it >= 0.0 }
+        val secSnr = rawFitsBls?.secondarySnr?.takeIf { it.isFinite() && it >= 0.0 }
+
+        val (secStatus, secNote) = when {
+            secSnr == null || secDepth == null -> VettingCheckStatus.UNAVAILABLE to
+                "Nu există acoperire fotometrică suficientă în jurul fazei 0.5 (descarcă FITS brut pentru verificare)."
+            secSnr > 3.5 -> VettingCheckStatus.WARN to
+                "Eclipsă secundară semnificativă la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ, ${secDepth?.toInt()?.toString() ?: "N/A"} ppm): originea semnalului necesită verificare."
+            secSnr > 2.2 -> VettingCheckStatus.WARN to
+                "Ușoară scădere la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ): posibilă lumină reflectată (Hot Jupiter) sau companion slab."
+            else -> VettingCheckStatus.PASS to
+                "Fără eclipsă secundară semnificativă la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ)."
+        }
+
+        // Overall disposition strictly derived from real checks
+        val statuses = listOf(crowdingStatus, ruweStatus, oddEvenStatus, secStatus)
+        val failCount = statuses.count { it == VettingCheckStatus.FAIL }
+        val warnCount = statuses.count { it == VettingCheckStatus.WARN }
+        val passCount = statuses.count { it == VettingCheckStatus.PASS }
+
+        val (overallStatus, overallDisposition) = when {
+            failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
+            warnCount > 0 -> VettingCheckStatus.WARN to "CANDIDAT CU AVERTIZĂRI ($warnCount puncte de verificat)"
+            passCount == statuses.size -> VettingCheckStatus.PASS to "VETTING REAL TRECUT ($passCount/4 verificări curate)"
+            else -> VettingCheckStatus.UNAVAILABLE to "DATE INCOMPLETE — verifică acoperirea și sursele disponibile"
+        }
+
+        RealVettingAuditReport(
+            ticId = cleanTic,
+            targetRaDeg = ra,
+            targetDecDeg = dec,
+            targetGaiaSourceId = targetEntry?.sourceId,
+            targetGaiaGMag = targetG,
+            targetRuwe = targetRuwe,
+            ruweStatus = ruweStatus,
+            ruweNote = ruweNote,
+            oddDepthPpm = oddDepth,
+            evenDepthPpm = evenDepth,
+            oddEvenSigmaDiff = oddEvenSigma,
+            oddEvenStatus = oddEvenStatus,
+            oddEvenNote = oddEvenNote,
+            secondaryDepthPpm = secDepth,
+            secondarySnr = secSnr,
+            secondaryStatus = secStatus,
+            secondaryNote = secNote,
+            neighborsWithin60Arcsec = resolvedNeighbors,
+            aperture42ContaminationRatio = contaminationRatio,
+            dilutionCorrectedDepthPpm = dilutionCorrectedDepth,
+            crowdingStatus = crowdingStatus,
+            crowdingNote = crowdingNote,
+            overallDisposition = overallDisposition,
+            overallStatus = overallStatus,
+            exoFopUrl = exoFopUrl,
+            usedRawFitsData = rawFitsBls != null
+        )
+    }
+
+    private suspend fun queryGaiaNeighborhood(raDeg: Double, decDeg: Double, release: String): List<GaiaNeighborStar> {
+        return try {
+            val radiusDeg = 60.0 / 3600.0 // 60 arcsec (~2.86 TESS pixels)
+            val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
+            val adql = "SELECT TOP 30 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
+                "FROM $schema.gaia_source " +
+                "WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
+            val resp = gaiaApi.queryGaiaTap(query = adql)
+            val dataArr = resp.requireTapRows()
+            val seenIds = mutableSetOf<String>()
+            val cosDec = cos(Math.toRadians(decDeg))
+            val list = mutableListOf<GaiaNeighborStar>()
+
+            for (elem in dataArr) {
+                require(elem.isJsonArray)
+                val row = elem.asJsonArray
+                require(row.size() == 6)
+                val sourceId = row[0].takeIf { !it.isJsonNull }?.asString ?: error("Missing Gaia source ID")
+                val nRa = row[1].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                val nDec = row[2].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                val gMag = row[3].takeIf { !it.isJsonNull }?.asDouble ?: Double.NaN
+                val ruwe = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble else null
+                val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
+                val teff: Double? = null
+
+                require(sourceId.matches(Regex("[0-9]+")) && seenIds.add(sourceId))
+                require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
+                var dRaDeg = nRa - raDeg
+                if (dRaDeg > 180.0) dRaDeg -= 360.0
+                if (dRaDeg < -180.0) dRaDeg += 360.0
+                val dRaArcsec = dRaDeg * cosDec * 3600.0
+                val dDecArcsec = (nDec - decDeg) * 3600.0
+                val sepArcsec = gaiaAngularSeparationArcsec(raDeg, decDeg, nRa, nDec)
+                require(sepArcsec <= 60.001)
+
+                list.add(
+                    GaiaNeighborStar(
+                        sourceId = sourceId,
+                        raDeg = nRa,
+                        decDeg = nDec,
+                        deltaRaArcsec = dRaArcsec,
+                        deltaDecArcsec = dDecArcsec,
+                        separationArcsec = sepArcsec,
+                        gMag = gMag,
+                        deltaGMag = 0.0,
+                        fluxRatio = 0.0,
+                        ruwe = ruwe,
+                        parallaxMas = plx,
+                        teffK = teff,
+                        isTargetStar = false,
+                        gaiaRelease = release
+                    )
+                )
+            }
+            list
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun computeSecondarySnrFromPhaseCurve(detection: XilonDetectionResult): Double? {
+        val pts = detection.lightCurveSample
+        if (pts.size < 20) return null
+        val maxAbsPhase = pts.maxOfOrNull { abs(it.phase) } ?: return null
+        if (maxAbsPhase < 0.45 || maxAbsPhase > 1.2) return null // only valid when phase is dimensionless [-0.5..0.5]
+
+        val secPts = pts.filter { abs(abs(it.phase) - 0.5) <= 0.04 }.map { it.detrendedFlux }
+        val basePts = pts.filter { abs(it.phase) in 0.12..0.38 }.map { it.detrendedFlux }
+        if (secPts.size < 3 || basePts.size < 8) return null
+
+        val baseMean = basePts.average()
+        val baseStd = sqrt(basePts.sumOf { (it - baseMean) * (it - baseMean) } / (basePts.size - 1).toDouble())
+        if (!baseStd.isFinite() || baseStd <= 0.0 || secPts.any { !it.isFinite() }) return null
+        val dip = (baseMean - secPts.average()).coerceAtLeast(0.0)
+        val se = baseStd * sqrt(1.0 / secPts.size.toDouble() + 1.0 / basePts.size.toDouble())
+        return if (se.isFinite() && se > 0.0) (dip / se).takeIf { it.isFinite() } else null
+    }
+}
+
+internal fun vettingTic(raw: String): String? =
+    Regex("(?i)^(?:TIC\\s*)?([0-9]{1,12})$").matchEntire(raw.trim())
+        ?.groupValues?.get(1)?.takeIf { it.toLong() > 0L }
+
+/** Stable spherical distance, including wraparound and polar fields. */
+internal fun gaiaAngularSeparationArcsec(ra1: Double, dec1: Double, ra2: Double, dec2: Double): Double {
+    val a = Math.toRadians(dec1)
+    val b = Math.toRadians(dec2)
+    val d = Math.toRadians(ra2 - ra1)
+    val h = kotlin.math.sin((b-a)/2).pow(2) + cos(a)*cos(b)*kotlin.math.sin(d/2).pow(2)
+    return Math.toDegrees(2 * kotlin.math.asin(sqrt(h.coerceIn(0.0, 1.0)))) * 3600
+}

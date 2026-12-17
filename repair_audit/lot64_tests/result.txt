@@ -1,0 +1,5 @@
+PASS centered regression
+PASS missing chi2
+PASS missing trials
+PASS missing ingress
+PASS missing data

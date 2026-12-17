@@ -1,0 +1,127 @@
+package com.synthesis.ui.screens
+
+import android.annotation.SuppressLint
+import android.view.View
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.*
+import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.tr
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.synthesis.ui.i18n.AppLanguageManager
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.theme.AccentCyan
+import com.synthesis.ui.theme.DarkBackground
+import com.synthesis.ui.theme.TextSecondary
+import com.synthesis.viewmodel.exoplanet.ExoplanetUiState
+import com.synthesis.viewmodel.exoplanet.ExoplanetViewModel
+
+@SuppressLint("SetJavaScriptEnabled")
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ExoplanetDashboardScreen(
+    onNavigateBack: () -> Unit,
+    viewModel: ExoplanetViewModel = hiltViewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val isRefreshing by viewModel.isRefreshing.collectAsState()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Tablou de Bord Exoplanetar", color = AccentCyan) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Înapoi"), tint = Color.White)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { viewModel.refreshCandidates() }, enabled = !isRefreshing) {
+                        Icon(Icons.Default.Refresh, contentDescription = tr("Reîmprospătează"), tint = Color.White)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
+            )
+        }
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(DarkBackground)
+                .padding(innerPadding)
+        ) {
+            when (val state = uiState) {
+                is ExoplanetUiState.Loading -> {
+                    CircularProgressIndicator(
+                        color = AccentCyan,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+                is ExoplanetUiState.Error -> {
+                    Text(
+                        text = state.message,
+                        color = TextSecondary,
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(16.dp)
+                    )
+                }
+                is ExoplanetUiState.Success -> {
+                    if (state.displayedCandidates.isEmpty()) {
+                        Text(
+                            text = "Nu există candidați cu date fizice complete pentru grafic.",
+                            color = TextSecondary,
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(16.dp)
+                        )
+                    } else {
+                        val effectiveLang = AppLanguageManager.resolveEffective(LocalAppLanguage.current)
+                        val html = remember(state.displayedCandidates, effectiveLang) {
+                            RechartsDashboardHtmlBuilder.buildHtml(state.displayedCandidates, effectiveLang)
+                        }
+                        AndroidView(
+                            factory = { ctx ->
+                                WebView(ctx).apply {
+                                    setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                                    settings.apply {
+                                        javaScriptEnabled = true
+                                        domStorageEnabled = true
+                                        loadWithOverviewMode = true
+                                        useWideViewPort = true
+                                        cacheMode = WebSettings.LOAD_NO_CACHE
+                                    }
+                                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                                    webViewClient = object : WebViewClient() {
+                                        override fun onRenderProcessGone(
+                                            view: WebView?,
+                                            detail: RenderProcessGoneDetail?
+                                        ): Boolean = true
+                                    }
+                                    loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                                }
+                            },
+                            update = { webView ->
+                                webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

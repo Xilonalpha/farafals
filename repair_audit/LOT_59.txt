@@ -1,0 +1,1 @@
+LOT 59: UI wiring for AAVSO exoplanet export; explicit metadata, no defaults; diagnostic retained; clear stale export on failure. Android UI not compiled. Reference: https://archive.aavso.org/aavso-exoplanet-report-file-format/

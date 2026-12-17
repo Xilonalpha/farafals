@@ -1,0 +1,19 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+TOP+1+ra%2Cdec%2Csy_tmag%2Cst_teff%2Cst_rad%2Cst_mass%2Cst_lum%2Csy_dist+FROM+stellarhosts+WHERE+tic_id%3D%27TIC+150428135%27+OR+tic_id%3D%27150428135%27&format=json",
+  "status": "200",
+  "bytes": 163,
+  "sha256": "16f96341a90336a050a60b4ba01f49f1f8ce4dab3f6174268172abc8c29b936c",
+  "error": "",
+  "sample": [
+    {
+      "ra": 97.0957165,
+      "dec": -65.5786149,
+      "sy_tmag": 10.9102,
+      "st_teff": 3482.0,
+      "st_rad": 0.419457,
+      "st_mass": null,
+      "st_lum": null,
+      "sy_dist": 31.1265
+    }
+  ]
+}

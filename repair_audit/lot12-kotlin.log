@@ -1,0 +1,7 @@
+app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt:98:19: error: unresolved reference: StellarLightCurveTemplate
+    val template: StellarLightCurveTemplate? = null,
+                  ^
+app/src/main/java/com/synthesis/engine/exoplanet/BayesianUncertaintyEngine.kt:102:9: warning: parameter 'rawConfidenceScore' is never used
+        rawConfidenceScore: Double = 0.0,
+        ^
+8/8 PASS

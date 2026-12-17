@@ -1,0 +1,1 @@
+LOT 45: three engines compiled with javax.inject annotation stubs. Test.kt executed successfully: 5 Kerr spins, Schwarzschild v=0.5c, nominal and invalid JWST, nominal and overflow magnetosphere. Reject out-of-domain results rather than clipping. Android not tested.

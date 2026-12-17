@@ -1,0 +1,162 @@
+package com.synthesis.engine.exoplanet
+
+import com.synthesis.domain.model.exoplanet.HarmonicPeriodHypothesis
+import com.synthesis.domain.model.exoplanet.HarmonicStitchCandidate
+import com.synthesis.engine.physics.AstrophysicsConstants
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.abs
+
+/**
+ * Multi-Sector Harmonic Stitcher Engine.
+ *
+ * Computes discrete period aliases P_k = |T2 - T1| / k for k = 1..maxHarmonicK.
+ * Coverage windows alone cannot exclude harmonics; a sensitivity-qualified nondetection is required.
+ */
+@Singleton
+class MultiSectorHarmonicStitcherEngine @Inject constructor() {
+
+    companion object {
+        // Nominal TESS Sector 1 start schedule approximation (NOT verified FITS cadence uptime)
+        const val TESS_S1_START_BTJD = 1325.29
+        const val SECTOR_DURATION_DAYS = 27.4
+        const val ORBIT_PERIOD_DAYS = 13.7
+        const val PERIGEE_DOWNLINK_GAP_DAYS = 1.25
+        const val DEFAULT_MAX_HARMONIC_K = 25
+    }
+
+    /**
+     * Approximate nominal TESS sector schedule model (two 13.7-day orbits separated by a ~1.25-day perigee gap).
+     * NOTE: This is an approximate schedule model, NOT verified FITS QUALITY==0 cadence uptime.
+     */
+    fun getSectorCoverageWindows(sectorStr: String): List<Pair<Double, Double>> {
+        val secNum = sectorStr.trim().removePrefix("s").toIntOrNull() ?: return emptyList()
+        if (secNum <= 0) return emptyList()
+        val secStart = TESS_S1_START_BTJD + (secNum - 1) * SECTOR_DURATION_DAYS
+        val orb1Start = secStart
+        val orb1End = secStart + (ORBIT_PERIOD_DAYS - PERIGEE_DOWNLINK_GAP_DAYS / 2.0)
+        val orb2Start = secStart + (ORBIT_PERIOD_DAYS + PERIGEE_DOWNLINK_GAP_DAYS / 2.0)
+        val orb2End = secStart + SECTOR_DURATION_DAYS
+        return listOf(Pair(orb1Start, orb1End), Pair(orb2Start, orb2End))
+    }
+
+    fun stitchHarmonics(
+        candidateName: String,
+        ticId: String,
+        epoch1Btjd: Double,
+        sector1: String,
+        epoch2Btjd: Double,
+        sector2: String,
+        stellarMassSun: Double,
+        stellarRadiusSun: Double,
+        stellarTeffK: Double,
+        monitoredGaps: List<Pair<Double, Double>> = emptyList(), // Verified FITS QUALITY==0 active camera windows
+        maxHarmonicK: Int = DEFAULT_MAX_HARMONIC_K
+    ): HarmonicStitchCandidate {
+        if (!epoch1Btjd.isFinite() || !epoch2Btjd.isFinite() ||
+            !stellarMassSun.isFinite() || stellarMassSun <= 0.0 ||
+            !stellarRadiusSun.isFinite() || stellarRadiusSun <= 0.0 ||
+            !stellarTeffK.isFinite() || stellarTeffK <= 0.0
+        ) {
+            return HarmonicStitchCandidate(
+                candidateName = candidateName,
+                ticId = ticId,
+                epoch1Btjd = epoch1Btjd,
+                sector1 = sector1,
+                epoch2Btjd = epoch2Btjd,
+                sector2 = sector2,
+                deltaDays = Double.NaN,
+                candidateHarmonics = emptyList(),
+                bestUniquePeriodDays = Double.NaN,
+                bestSemiMajorAxisAu = Double.NaN,
+                stellarTeffK = stellarTeffK,
+                isHabitableZone = false,
+                solutionConfidence = 0.0,
+                coverageStatus = "INVALID_INPUT",
+                maxHarmonicKChecked = maxHarmonicK
+            )
+        }
+
+        val deltaDays = abs(epoch2Btjd - epoch1Btjd)
+        if (!deltaDays.isFinite() || deltaDays <= 0.0) {
+            return HarmonicStitchCandidate(
+                candidateName = candidateName,
+                ticId = ticId,
+                epoch1Btjd = epoch1Btjd,
+                sector1 = sector1,
+                epoch2Btjd = epoch2Btjd,
+                sector2 = sector2,
+                deltaDays = 0.0,
+                candidateHarmonics = emptyList(),
+                bestUniquePeriodDays = Double.NaN,
+                bestSemiMajorAxisAu = Double.NaN,
+                stellarTeffK = stellarTeffK,
+                isHabitableZone = false,
+                solutionConfidence = 0.0,
+                coverageStatus = "IDENTICAL_EPOCHS_NO_BASELINE",
+                maxHarmonicKChecked = maxHarmonicK
+            )
+        }
+
+        val verifiedWindows = monitoredGaps.filter { (s, e) -> s.isFinite() && e.isFinite() && e > s }
+        val hasVerifiedCoverage = verifiedWindows.isNotEmpty()
+        val kLimit = maxHarmonicK.coerceIn(1, 200)
+        val hypotheses = mutableListOf<HarmonicPeriodHypothesis>()
+
+        for (k in 1..kLimit) {
+            val periodDays = deltaDays / k.toDouble()
+            val semiMajorAxisAu = AstrophysicsConstants.semiMajorAxisAu(stellarMassSun, periodDays)
+            val isHz = AstrophysicsConstants.isInHabitableZone(stellarTeffK, stellarRadiusSun, semiMajorAxisAu, optimistic = true)
+
+            // Coverage alone does not establish a nondetection at sufficient sensitivity.
+            val isRuledOut = false
+            val ruleOutReason: String? = null
+
+            hypotheses.add(
+                HarmonicPeriodHypothesis(
+                    harmonicIndexK = k,
+                    periodDays = periodDays,
+                    semiMajorAxisAu = semiMajorAxisAu,
+                    isHabitableZone = isHz,
+                    isRuledOutBySurveyCoverage = isRuledOut,
+                    ruleOutReason = ruleOutReason
+                )
+            )
+        }
+
+        val surviving = hypotheses.filter { !it.isRuledOutBySurveyCoverage }
+        // Longest surviving period (smallest k) is reported as reference alias, NOT proven unique unless surviving.size == 1 with verified coverage
+        val referenceHypothesis = surviving.minByOrNull { it.harmonicIndexK } ?: hypotheses.first()
+        // Multiplicity index 100 / N_surviving (degeneracy indicator over k <= kLimit, NOT calibrated Bayesian uniqueness)
+        val degeneracyIndex = if (surviving.isNotEmpty()) {
+            (100.0 / surviving.size.toDouble()).coerceIn(0.0, 100.0)
+        } else {
+            0.0
+        }
+
+        val coverageStatus = when {
+            !hasVerifiedCoverage -> "UNKNOWN_NO_VERIFIED_FITS_COVERAGE"
+            surviving.size == 1 -> "SINGLE_TESTED_ALIAS_NOT_CONFIRMED"
+            surviving.isEmpty() -> "ALL_TESTED_HARMONICS_EXCLUDED"
+            else -> "COVERAGE_ONLY_NO_DETECTION_TEST_MULTIPLE_ALIASES (${surviving.size} / $kLimit)"
+        }
+
+        return HarmonicStitchCandidate(
+            candidateName = candidateName,
+            ticId = ticId,
+            epoch1Btjd = epoch1Btjd,
+            sector1 = sector1,
+            epoch2Btjd = epoch2Btjd,
+            sector2 = sector2,
+            deltaDays = deltaDays,
+            candidateHarmonics = hypotheses,
+            bestUniquePeriodDays = referenceHypothesis.periodDays,
+            bestSemiMajorAxisAu = referenceHypothesis.semiMajorAxisAu,
+            stellarTeffK = stellarTeffK,
+            isHabitableZone = referenceHypothesis.isHabitableZone,
+            solutionConfidence = degeneracyIndex,
+            coverageStatus = coverageStatus,
+            maxHarmonicKChecked = kLimit
+        )
+    }
+}

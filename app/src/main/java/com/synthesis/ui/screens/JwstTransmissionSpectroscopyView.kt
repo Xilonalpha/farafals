@@ -1,0 +1,948 @@
+package com.synthesis.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.tr
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.synthesis.R
+import com.synthesis.domain.model.exoplanet.*
+import com.synthesis.ui.theme.*
+import com.synthesis.viewmodel.exoplanet.AdvancedDiscoveryViewModel
+
+@Composable
+fun JwstTransmissionSpectroscopyView(
+    spectra: List<JwstTransmissionSpectrumResult>,
+    viewModel: AdvancedDiscoveryViewModel? = null
+) {
+    var activeSubTab by remember { mutableStateOf(0) } // 0 = Spectral Anomaly Comparator, 1 = JWST Models
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        // Top Segmented Mode Selector
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp)
+                .background(Color(0xFF0F131C), RoundedCornerShape(12.dp))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { activeSubTab = 0 },
+                shape = RoundedCornerShape(10.dp),
+                color = if (activeSubTab == 0) AccentCyan.copy(alpha = 0.25f) else Color.Transparent,
+                border = if (activeSubTab == 0) BorderStroke(1.dp, AccentCyan) else null
+            ) {
+                Row(
+                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        Icons.Default.CompareArrows,
+                        contentDescription = null,
+                        tint = if (activeSubTab == 0) AccentCyan else TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        "Comparator Registru & Anomalii",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (activeSubTab == 0) FontWeight.Bold else FontWeight.Normal,
+                        color = if (activeSubTab == 0) Color.White else TextSecondary
+                    )
+                }
+            }
+
+            Surface(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { activeSubTab = 1 },
+                shape = RoundedCornerShape(10.dp),
+                color = if (activeSubTab == 1) AccentAmber.copy(alpha = 0.25f) else Color.Transparent,
+                border = if (activeSubTab == 1) BorderStroke(1.dp, AccentAmber) else null
+            ) {
+                Row(
+                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        Icons.Default.BlurOn,
+                        contentDescription = null,
+                        tint = if (activeSubTab == 1) AccentAmber else TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        "Modele Transmisie JWST",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (activeSubTab == 1) FontWeight.Bold else FontWeight.Normal,
+                        color = if (activeSubTab == 1) Color.White else TextSecondary
+                    )
+                }
+            }
+        }
+
+        if (activeSubTab == 0 && viewModel != null) {
+            PlanetarySpectralAnomalyComparatorSection(viewModel = viewModel)
+        } else {
+            JwstTransmissionModelsSection(spectra = spectra)
+        }
+    }
+}
+
+@Composable
+fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewModel) {
+    val curatedSpectra by viewModel.curatedRetrievedSpectra.collectAsState()
+    val selectedSpectrum by viewModel.selectedRetrievedSpectrum.collectAsState()
+    val benchmarks by viewModel.publicRegistryBenchmarks.collectAsState()
+    val selectedBenchmarkId by viewModel.selectedBenchmarkId.collectAsState()
+    val comparisonResult by viewModel.spectralComparisonResult.collectAsState()
+    val isComparing by viewModel.isComparingSpectra.collectAsState()
+    val nasaDisposition by viewModel.nasaArchiveDisposition.collectAsState()
+    val isQueryingArchive by viewModel.isQueryingNasaArchive.collectAsState()
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        // 1. Mission / Service Header Card
+        item {
+            val uriHandler = LocalUriHandler.current
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                border = BorderStroke(1.dp, AccentCyan)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Analytics, contentDescription = null, tint = AccentCyan)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            "Serviciu de Comparare Spectrală cu Registrul Public",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "Compară datele spectrale planetare (JWST, HST, sol) cu arhivele publice oficiale (NASA Exoplanet Archive, MAST STScI, modele Exo-Transmit). Detectează automat deviațiile statistice semnificative (χ², σ) față de modelele teoretice și spectrele publicate.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val links = listOf(
+                            "NASA Exoplanet Archive" to "https://exoplanetarchive.ipac.caltech.edu/",
+                            "STScI MAST JWST" to "https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html",
+                            "WASP-39b Nature (2023)" to "https://doi.org/10.1038/s41586-022-05591-3"
+                        )
+                        links.forEach { (label, url) ->
+                            AssistChip(
+                                onClick = { runCatching { uriHandler.openUri(url) } },
+                                label = { Text(label, color = AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.OpenInNew, contentDescription = tr(label), tint = AccentCyan, modifier = Modifier.size(13.dp))
+                                },
+                                border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.45f))
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Select Retrieved Spectrum Target
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                border = BorderStroke(1.dp, Color(0xFF2A2E3D))
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        "1. Alege Spectru Planetar Extras / Publicat pentru Analiză:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = AccentCyan
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        curatedSpectra.forEach { spec ->
+                            val isSelected = spec.id == selectedSpectrum?.id
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.selectRetrievedSpectrum(spec) },
+                                label = {
+                                    Text(
+                                        spec.targetName.take(28),
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                },
+                                leadingIcon = {
+                                    val isPublishedChip = spec.instrumentFacility.contains("JWST", ignoreCase = true)
+                                    Icon(
+                                        if (isPublishedChip) Icons.Default.CheckCircle else Icons.Default.Explore,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = if (isSelected) AccentCyan else TextSecondary
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AccentCyan.copy(alpha = 0.2f),
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Selected Target Parameters
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = Color(0xFF0F131C),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    selectedSpectrum?.targetName ?: "",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                                val isPublishedJwst = selectedSpectrum?.instrumentFacility?.contains("JWST", ignoreCase = true) == true
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = if (isPublishedJwst) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
+                                ) {
+                                    Text(
+                                        if (isPublishedJwst) "JWST PUBLICAT" else "CANDIDAT / IMPORTAT",
+                                        color = if (isPublishedJwst) AccentGreen else AccentAmber,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                "Instrument: ${selectedSpectrum?.instrumentFacility ?: ""} | Gazdă: ${selectedSpectrum?.hostStar ?: ""}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                val teqStr = selectedSpectrum?.equilibriumTempK?.takeIf { it > 0.0 }?.let { "${it.toInt()} K" } ?: "N/A"
+                                val radStr = selectedSpectrum?.planetRadiusEarth?.takeIf { it > 0.0 }?.let { "$it R_⊕" } ?: "N/A"
+                                val hStr = selectedSpectrum?.scaleHeightKm?.takeIf { it > 0.0 }?.let { "${it.toInt()} km" } ?: "N/A"
+                                Text("T_eq: $teqStr", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                                Text("Raza: $radStr", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                                Text("Scară H: $hStr", style = MaterialTheme.typography.labelSmall, color = AccentCyan)
+                                Text("Canale: ${selectedSpectrum?.spectralPoints?.size ?: 0} puncte", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Select Public Dataset Registry Baseline
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                border = BorderStroke(1.dp, Color(0xFF2A2E3D))
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        "2. Registru Public de Referință (Catalog Comparativ):",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = AccentAmber
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        // Auto match option
+                        FilterChip(
+                            selected = selectedBenchmarkId.isNullOrEmpty(),
+                            onClick = { viewModel.selectBenchmarkId("") },
+                            label = { Text("Auto-Match (Optim Teoretic/Public)", fontSize = 11.sp) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = AccentAmber.copy(alpha = 0.25f),
+                                selectedLabelColor = Color.White
+                            )
+                        )
+
+                        benchmarks.forEach { bench ->
+                            val isSelected = selectedBenchmarkId == bench.benchmarkId
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.selectBenchmarkId(bench.benchmarkId) },
+                                label = { Text(bench.targetName.take(24), fontSize = 11.sp) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = AccentAmber.copy(alpha = 0.25f),
+                                    selectedLabelColor = Color.White
+                                )
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Action Buttons Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Button(
+                            onClick = { viewModel.runSpectralAnomalyComparison() },
+                            modifier = Modifier.weight(1f),
+                            enabled = !isComparing,
+                            colors = ButtonDefaults.buttonColors(containerColor = AccentCyan)
+                        ) {
+                            if (isComparing) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.Black, strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Default.Refresh, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Rulează Comparare", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { viewModel.queryNasaArchiveForCurrentTarget() },
+                            modifier = Modifier.weight(1f),
+                            enabled = !isQueryingArchive,
+                            border = BorderStroke(1.dp, AccentAmber)
+                        ) {
+                            if (isQueryingArchive) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), color = AccentAmber, strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Default.CloudSync, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Verifică TAP NASA", color = AccentAmber, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // NASA TAP Disposition Result Card (if queried)
+        if (nasaDisposition != null) {
+            val isPresent = nasaDisposition["isPresentInNasaArchive"] == true
+            val querySucceeded = nasaDisposition["archiveQuerySucceeded"] == true
+            val notes = nasaDisposition["archiveNotes"]?.toString() ?: "No notes"
+            val facility = nasaDisposition["discoveryFacility"]?.toString()
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF131926)),
+                    border = BorderStroke(1.dp, if (isPresent) AccentCyan else AccentGreen)
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                if (isPresent) Icons.Default.LibraryBooks else Icons.Default.FiberNew,
+                                contentDescription = null,
+                                tint = if (isPresent) AccentCyan else AccentGreen,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                when {
+                                    !querySucceeded -> "Verificare catalog NASA indisponibilă"
+                                    isPresent -> "Verificare catalog NASA: obiect indexat"
+                                    else -> "Nicio potrivire exactă în catalogul planetelor confirmate"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            notes,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        if (facility != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                "Facilitate înregistrată: $facility",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = AccentCyan
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Comparison Results & Novelty Index Card
+        if (comparisonResult != null) {
+            val res = comparisonResult!!
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    border = BorderStroke(
+                        1.5.dp,
+                        when {
+                            res.noveltyIndexPercent >= 80.0 -> AccentGreen
+                            res.noveltyIndexPercent >= 50.0 -> AccentAmber
+                            else -> AccentCyan
+                        }
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "3. Rezultat Comparativ & Indice de Noutate",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = when {
+                                    res.noveltyIndexPercent >= 80.0 -> AccentGreen.copy(alpha = 0.25f)
+                                    res.noveltyIndexPercent >= 50.0 -> AccentAmber.copy(alpha = 0.25f)
+                                    else -> AccentCyan.copy(alpha = 0.2f)
+                                }
+                            ) {
+                                Text(
+                                    "Noutate: ${String.format(java.util.Locale.US, "%.1f", res.noveltyIndexPercent)}%",
+                                    color = when {
+                                        res.noveltyIndexPercent >= 80.0 -> AccentGreen
+                                        res.noveltyIndexPercent >= 50.0 -> AccentAmber
+                                        else -> AccentCyan
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Novelty Progress Bar
+                        LinearProgressIndicator(
+                            progress = { (res.noveltyIndexPercent / 100.0).toFloat().coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(8.dp),
+                            color = when {
+                                res.noveltyIndexPercent >= 80.0 -> AccentGreen
+                                res.noveltyIndexPercent >= 50.0 -> AccentAmber
+                                else -> AccentCyan
+                            },
+                            trackColor = Color(0xFF1B2030)
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Text(
+                            res.scientificVerdict,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Metrics Grid
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFF0F131C), RoundedCornerShape(8.dp))
+                                .padding(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Deviație Maximă", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text("${String.format(java.util.Locale.US, "%.1f", res.maxDeviationSigma)}σ", color = AccentAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("χ² redus", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text(String.format(java.util.Locale.US, "%.2f", res.reducedChiSquared), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Puncte Testate", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text("${res.totalDataPointsAnalyzed}", color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("Anomalii Găsite", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text("${res.anomaliesCount}", color = if (res.anomaliesCount > 0) AccentGreen else TextSecondary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(res.publicArchiveStatus, color = TextSecondary, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            // 5. List of Identified Unique Anomalies
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Default.WarningAmber, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        "Anomalii Spectrale Identificate (${res.identifiedAnomalies.size}):",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                }
+            }
+
+            if (res.identifiedAnomalies.isEmpty()) {
+                item {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            "Nu s-au identificat abateri anormale față de registrul public. Spectrul este în deplin acord cu modelul de referință.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(16.dp)
+                        )
+                    }
+                }
+            } else {
+                items(res.identifiedAnomalies) { anomaly ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                        border = BorderStroke(
+                            1.dp,
+                            when (anomaly.noveltyLevel) {
+                                AnomalyNoveltyLevel.BREAKTHROUGH_CANDIDATE -> AccentGreen
+                                AnomalyNoveltyLevel.HIGH_SIGNIFICANCE -> AccentAmber
+                                else -> Color(0xFF2A2E3D)
+                            }
+                        )
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        anomaly.anomalyType.displayName,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                    Text(
+                                        "Lungime de undă: ${anomaly.wavelengthMicrons} μm | Semnificație: ${String.format(java.util.Locale.US, "%.1f", anomaly.statisticalSignificanceSigma)}σ",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = AccentCyan
+                                    )
+                                }
+
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = when (anomaly.noveltyLevel) {
+                                        AnomalyNoveltyLevel.BREAKTHROUGH_CANDIDATE -> AccentGreen.copy(alpha = 0.25f)
+                                        AnomalyNoveltyLevel.HIGH_SIGNIFICANCE -> AccentAmber.copy(alpha = 0.25f)
+                                        else -> Color.Gray.copy(alpha = 0.2f)
+                                    }
+                                ) {
+                                    Text(
+                                        anomaly.noveltyLevel.badgeLabel,
+                                        color = when (anomaly.noveltyLevel) {
+                                            AnomalyNoveltyLevel.BREAKTHROUGH_CANDIDATE -> AccentGreen
+                                            AnomalyNoveltyLevel.HIGH_SIGNIFICANCE -> AccentAmber
+                                            else -> Color.LightGray
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            // Numerical Residual Box
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(Color(0xFF0F131C), RoundedCornerShape(6.dp))
+                                    .padding(8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("Observat: ${anomaly.observedValuePpm.toInt()} ppm", color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text("Așteptat: ${anomaly.registryExpectedValuePpm.toInt()} ppm", color = TextSecondary, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text("Reziduu: ${if (anomaly.residualDeviationPpm > 0) "+" else ""}${anomaly.residualDeviationPpm.toInt()} ppm", color = AccentAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                anomaly.description,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+
+                            if (anomaly.candidateMoleculesOrMechanism.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    anomaly.candidateMoleculesOrMechanism.forEach { mol ->
+                                        Surface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            color = AccentCyan.copy(alpha = 0.2f)
+                                        ) {
+                                            Text(
+                                                mol,
+                                                color = Color.White,
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 6. Scientific Follow-Up Recommendations
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF101622)),
+                    border = BorderStroke(1.dp, Color(0xFF253046))
+                ) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.FactCheck, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                "Protocol Științific de Validare & Raportare:",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        res.followUpRecommendations.forEach { rec ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                Text("• ", color = AccentCyan, fontWeight = FontWeight.Bold)
+                                Text(rec, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun JwstTransmissionModelsSection(spectra: List<JwstTransmissionSpectrumResult>) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            val uriHandler = LocalUriHandler.current
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                border = BorderStroke(1.dp, AccentAmber)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.BlurOn, contentDescription = null, tint = AccentAmber)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.theory_jwst_wasp39_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.theory_jwst_wasp39_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AssistChip(
+                            onClick = { runCatching { uriHandler.openUri("https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html") } },
+                            label = { Text("STScI MAST Archive", color = AccentAmber, fontSize = 11.sp) },
+                            leadingIcon = { Icon(Icons.Default.OpenInNew, contentDescription = tr("MAST"), tint = AccentAmber, modifier = Modifier.size(13.dp)) }
+                        )
+                        AssistChip(
+                            onClick = { runCatching { uriHandler.openUri("https://exoplanetarchive.ipac.caltech.edu/cgi-bin/TblView/nph-tblView?app=ExoTbls&config=atmospheres") } },
+                            label = { Text("NASA Atmospheres", color = AccentCyan, fontSize = 11.sp) },
+                            leadingIcon = { Icon(Icons.Default.OpenInNew, contentDescription = tr("NASA Atmospheres"), tint = AccentCyan, modifier = Modifier.size(13.dp)) }
+                        )
+                    }
+                }
+            }
+        }
+
+        items(spectra) { result ->
+            Card(
+                colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                border = BorderStroke(1.dp, Color(0xFF2A2E3D))
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(result.planetName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                            Text("Stea: ${result.hostStar} | T_eq: ${result.equilibriumTempK.toInt()} K | g: ${String.format(java.util.Locale.US, "%.1f", result.surfaceGravityMs2)} m/s²", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (result.transmissionSpectroscopyMetric.isFinite() && result.transmissionSpectroscopyMetric >= 50.0) AccentAmber.copy(alpha = 0.2f) else AccentCyan.copy(alpha = 0.2f)
+                        ) {
+                            val tsmLabel = if (result.transmissionSpectroscopyMetric.isFinite()) {
+                                "TSM: ${String.format(java.util.Locale.US, "%.1f", result.transmissionSpectroscopyMetric)}"
+                            } else {
+                                "TSM: N/A"
+                            }
+                            Text(
+                                tsmLabel,
+                                color = if (result.transmissionSpectroscopyMetric.isFinite() && result.transmissionSpectroscopyMetric >= 50.0) AccentAmber else AccentCyan,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (result.isScenarioModel) {
+                            Surface(
+                                color = AccentAmber.copy(alpha = 0.16f),
+                                shape = RoundedCornerShape(4.dp),
+                                border = BorderStroke(1.dp, AccentAmber.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    "MODEL TEORETIC",
+                                    color = AccentAmber,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            "μ scenariu = ${String.format(java.util.Locale.US, "%.1f", result.assumedMeanMolecularWeightAmu)} amu",
+                            color = TextSecondary,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(result.jwstFollowUpPriority, color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall)
+
+                    if (!result.hasMeasuredMagnitudes) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Magnitudini J/K nemăsurate — zgomot estimat pe scenariu de referință J=9.5 (nu ETC).",
+                            color = AccentAmber,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+
+                    if (!result.isThinAtmosphereApproxValid && !result.thinAtmosphereWarning.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Surface(
+                            color = AccentRed.copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(6.dp),
+                            border = BorderStroke(1.dp, AccentRed.copy(alpha = 0.5f)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                result.thinAtmosphereWarning,
+                                color = AccentRed,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(8.dp)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Physical metrics row
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                            .padding(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Înălțime Scară H", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                            Text("${String.format(java.util.Locale.US, "%.1f", result.scaleHeightKm)} km", color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Metrică ESM", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                            val esmLabel = if (result.emissionSpectroscopyMetric.isFinite()) {
+                                String.format(java.util.Locale.US, "%.1f", result.emissionSpectroscopyMetric)
+                            } else "N/A"
+                            Text(esmLabel, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Fotochimie UV", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                            Text(if (result.photochemistryModeled) "SO2 (Model Fotochimic)" else "Fără SO2", color = if (result.photochemistryModeled) AccentAmber else TextSecondary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Text("Benzi Moleculare Modelate (Teoretic):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        result.modeledAbsorptionFeatures.forEach { mol ->
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = when {
+                                    mol.contains("SO2") -> AccentAmber.copy(alpha = 0.25f)
+                                    mol.contains("CO2") -> AccentCyan.copy(alpha = 0.25f)
+                                    mol.contains("H2O") -> AccentCyan.copy(alpha = 0.4f)
+                                    else -> AccentGreen.copy(alpha = 0.25f)
+                                }
+                            ) {
+                                Text(
+                                    mol,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // Spectral Table Sample
+                    Text("Spectrogramă de Transmisie Modelată (± eroare euristică, nu JWST ETC):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFF0F131C), RoundedCornerShape(8.dp))
+                            .padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        result.spectrumPoints.filter { it.absorbingMolecule != null }.take(5).forEach { pt ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text("${pt.wavelengthMicrons} µm", color = AccentCyan, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text("${pt.transitDepthPpm.toInt()} ppm (±${pt.instrumentalErrorPpm.toInt()} euristic)", color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text(pt.absorbingMolecule ?: "", color = AccentAmber, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(result.instrumentalNoiseModelNote, color = AccentAmber, style = MaterialTheme.typography.labelSmall)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(result.atmosphericSummary, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}

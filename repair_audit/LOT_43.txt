@@ -1,0 +1,6 @@
+Lot 43: scanner MAD unavailable, duplicate epochs, gaps, recurrence gate, duration/magnitude; morphology labels; mono transit chord and conditional bound; AR/planner atan2 azimuth. Static inspection only. Zenith azimuth remains undefined physically; UTC approximation remains. No Android or Kotlin build executed.
+app/src/main/java/com/synthesis/domain/model/exoplanet/TransitDipModels.kt
+app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt
+app/src/main/java/com/synthesis/engine/exoplanet/RealTransitPlannerEngine.kt
+app/src/main/java/com/synthesis/engine/exoplanet/TransitDipScannerUtility.kt
+app/src/main/java/com/synthesis/service/ArSkyTrackerService.kt

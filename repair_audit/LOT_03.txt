@@ -1,0 +1,5 @@
+Lot 03 — targeted source fixes, cumulative lot 02.
+SYN-158/160/161: Gaia multiple matches no longer selected arbitrarily; retain missing G rows; suppress contamination when G missing or TOP 30 cap reached. Unique positional match remains provisional; aperture approximation remains. Overall PASS requires all four checks.
+SYN-229: legacy detection fields no longer populated from simulation; modeled fields and existing UI preserved.
+SYN-179: rename internal verdict to MODELED_LOW_EROSION_RISK, all three source references updated; existing user-facing scenario wording preserved. External serialized enum compatibility not tested.
+Static verification only; Android build and live Gaia not executed.

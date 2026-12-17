@@ -1,0 +1,3 @@
+Lot 64: centered weighted ephemeris regression; missing delta chi2, independent trials, ingress and verified consecutive epochs no longer invented. Model defaults NaN; agency report no SNR² proxy and N/A formatting. BIC still conditional on four extra parameters and equal priors; Gaussian FAP not calibrated BLS. Timing approximation conditional; covariance between observations not modeled. Five isolated Kotlin tests passed with annotation stubs and extracted metrics model; no Android build or agency service compilation.
+References: https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty
+https://www.bipm.org/documents/20126/2071204/JCGM_GUM_6_2020.pdf

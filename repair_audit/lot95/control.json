@@ -1,0 +1,12 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+top+1+pl_name+from+ps&format=json",
+  "status": "200",
+  "bytes": 31,
+  "sha256": "6527cf6fad8cb1a827d0c0b74c5abc7ffce38ede4a6c698282b2556d1874065c",
+  "error": "",
+  "sample": [
+    {
+      "pl_name": "Kepler-14 b"
+    }
+  ]
+}

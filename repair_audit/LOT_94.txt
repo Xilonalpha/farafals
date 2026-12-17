@@ -1,0 +1,7 @@
+SINTESYS 94 — candidat pentru verificare Android
+
+Pure TIC: cheie Compose per candidat, selecție transmisă la analiză și la căutarea locală, anulare la schimbarea scanării, deduplicare TOI între worker și cererea manuală. Filtru de perioadă necunoscută, magnitudini negative/zero și semnal lipsă. Estimările geometrice și importurile sunt etichetate. Anul referinței nu mai devine automat anul descoperirii în conversia Pure TIC.
+MAST: pentru perioadă cunoscută se cere o singură potrivire în toleranța relativă existentă de 5%. Semnalele multiple cu perioade incomplete sau ambigue opresc analiza. Fără perioadă se acceptă un singur eveniment. Este un criteriu de asociere, nu o confirmare științifică. Mai multe sectoare ale aceleiași planete pot necesita verificare manuală.
+Teste SQLite 91, 93 și 94 incluse în CI. Testul 94 folosește definițiile de tabele din v8 fără indici ca aproximație a v7. Nu înlocuiește validarea Room pe Android. JUnit MastPeriodSelectionTest adăugat, neexecutat aici.
+Gradle 8.7 indisponibil local, acces la distribuție eșuat. Fără APK, teste JUnit, lint sau probă pe dispozitiv. De verificat inclusiv răspunsurile MAST reale, vechile rânduri fără sourceKey, duplicatele istorice și catalogul static.
+Cheia de semnare este exclusă din ZIP. Originalul rămâne în lotul 93. Semnarea release folosește RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD. Nicio publicare.

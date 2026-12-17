@@ -1,0 +1,3 @@
+Fereastra de tranzit respectă TDUR. Dispar pragurile artificiale pentru duratele estimate. Comparație observație/model pe aceleași eșantioane în jurnal. Test JUnit inclus, neexecutat.
+TIC 150428135 TCE_1 s0001-s0003. Folosim datele lotului 95. În fază orbitală excludem zona eclipsei secundare din bază, spre deosebire de testul anterior. Media centrală și adâncimea maximă nu sunt interschimbabile. Potrivirea liniară offline ajustează amplitudinea și nivelul de bază al modelului arhivat, fără ajustarea parametrilor orbitali. Nu reprezintă o confirmare independentă a planetei.
+SIMBAD 404, VizieR 503 la reluare. Rezultate HTTP în lot95/rerun. Test offline cu python3 repair_audit/lot96/check.py.

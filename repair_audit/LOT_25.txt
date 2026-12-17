@@ -1,0 +1,20 @@
+LOT 25 — 15 substitutii verificate unic; audit static, fara compilare Android/Kotlin. SYN-363,364,480–486 partial. Nu se certifica actualitatea NOAA; EONET eroare distincta in sumar, lista golita. Marine este model de suprafata, nu masuratoare hadala. Unitatile Marine raman de verificat.
+RealVettingPdfExporter.kt: detection.star.ticId.trim().replace("TIC", "", ignoreCase = true).filter { it.isDigit() } -> Regex("(?i)^(?:TIC\\s*)?([0-9]+)$").matchEntire(detection.star.ticId.trim())?.groupValues?.get(1).orEmpty()
+RealVettingPdfExporter.kt: require(cleanTic.isNotEmpty()) -> require(cleanTic.toLongOrNull()?.let { it > 0 } == true)
+RealVettingPdfExporter.kt: java.util.UUID.randomUUID().toString().substring(0, 6) -> java.util.UUID.randomUUID().toString()
+TerraFrontierViewModel.kt: ?: return@runCatching Pair(0, 0) -> ?: error("USGS payload missing features")
+TerraFrontierViewModel.kt: latestKp = lastRow.get(1)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull() -> latestKp = lastRow.get(1)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..9.0 }
+TerraFrontierViewModel.kt: spd != null && spd > 0.0 -> spd != null && spd.isFinite() && spd > 0.0
+TerraFrontierViewModel.kt: statusLabel = "NOAA SWPC Live (DSCOVR & Kp)" -> statusLabel = if (latestKp != null || latestSpeed != null || alertsCount != null) "NOAA SWPC: răspuns API (verificați epocile)" else "NOAA SWPC: fără 
+TerraFrontierViewModel.kt: if (swpc != null) {
+                        _liveSwpcSummary.value = swpc
+                    } -> _liveSwpcSummary.value = swpc ?: TerraLiveSpaceWeather(statusLabel = "NOAA SWPC indisponibil")
+TerraFrontierViewModel.kt: if (eonet != null) {
+                        _liveEonetEvents.value = eonet
+                    } -> _liveEonetEvents.value = eonet.orEmpty()
+TerraFrontierViewModel.kt: isConnected = swpc != null, -> isConnected = swpc != null && (swpc.kpIndex != null || swpc.solarWindKms != null || swpc.alertsCount != null),
+TerraFrontierViewModel.kt: "Open-Meteo Marine Live (${String.format(Locale.US, "%.2f, %.2f", lat, lon)})" -> "Open-Meteo Marine: model de suprafață (${String.format(Locale.US, "%.2f, %.2f", lat, lon)})"
+TerraFrontierViewModel.kt: val hasAnyValidMetric = listOf(waveH, waveP, sst, vel).any { it != null } -> val hasAnyValidMetric = listOf(waveH?.takeIf { it >= 0 }, waveP?.takeIf { it > 0 }, sst, vel?.takeIf { it >= 0 }).any { it != null }
+TerraFrontierViewModel.kt: waveHeightM = waveH, -> waveHeightM = waveH?.takeIf { it >= 0 },
+TerraFrontierViewModel.kt: wavePeriodS = waveP, -> wavePeriodS = waveP?.takeIf { it > 0 },
+TerraFrontierViewModel.kt: currentVelocityMs = vel, -> currentVelocityMs = vel?.takeIf { it >= 0 },

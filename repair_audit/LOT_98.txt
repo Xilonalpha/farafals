@@ -1,0 +1,7 @@
+Verificare statică Xilon
+SYN-342: verificarea secundară FITS nu preia adâncimea DV când lipsesc valori. Semnalul secundar singur generează avertisment.
+SYN-357–359: SNR separat de probabilitate, numărătoare conservatoare fără TIC introdus sau astrometrie derivată. Proveniența completă rămâne deschisă.
+SYN-362: salvarea explicită a altui rezultat pentru aceeași stea nu înlocuiește selecția curentă.
+SYN-363–366: identificatori și surse controlate la export. Raza estimată folosește adâncimea afișată. TIC comun nu garantează identitatea planetei sau a perioadei. Verificarea fizică rămâne deschisă.
+SYN-369: CSV cu 7 coloane, valori lipsă și separatori CR. Rămâne testarea PDF și CSV generate efectiv.
+Anulare sarcini la schimbarea țintei. Teste statice și regresii Python. Fără execuție Kotlin/Android. Registrul 610 rămâne inventar istoric.

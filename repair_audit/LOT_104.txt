@@ -1,0 +1,14 @@
+SINTESYS • Lot 104 • 17 decembrie 2026
+Comparația FITS par/impar cere două ferestre din fiecare paritate, cu minimum două
+momente distincte pe fereastră. Verificarea la faza 0,5 cere două ferestre proprii.
+Acoperirea se măsoară independent de amplitudine. Fiecare eveniment are aceeași
+pondere. Se folosește maximul dintre varianța propagată și dispersia între evenimente
+pentru eroarea pătratică a mediei. Factorul de autocorelație este aproximativ.
+Ferestrele respectă durata BLS. Datele insuficiente produc UNAVAILABLE.
+Statutul este inclus în CSV și apare în interfața și PDF-ul existente.
+Un rezultat compatibil nu exclude o binară. Pragurile sunt euristice.
+Din rădăcină, python3 repair_audit/lot104/coverage.py (NumPy) reproduce verificarea
+simplificată pe 512 exemple și numără ferestrele pe patru curbe din sectorul 3.
+Coloanele din coverage.txt sunt ferestre pare, impare, secundare. Prezența unei
+ferestre nu demonstrează existența unei eclipse. Nicio binară reală etichetată
+nu a fost folosită. Testele Kotlin din Tess101Test nu au fost executate.

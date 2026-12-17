@@ -1,0 +1,2 @@
+HypothesisEngine: metadata flags are not evidence counts or confidence; no ranking by uncalibrated confidence; proposed tests no invented deadlines; next actions derived from unexecuted tests. Pending zero shown N/A in both hypothesis screens. Legacy zero retained for storage compatibility; genuine pending zero cannot be distinguished. Isolated engine compiled with annotation stubs and actual domain models; five checks passed. Compose/full Android not compiled.
+Reference: https://www.nature.com/articles/s41467-026-69878-z (2026).

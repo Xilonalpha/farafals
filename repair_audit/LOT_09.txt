@@ -1,0 +1,11 @@
+LOT 09 — static repairs, based on LOT 08.
+val ra = ((longitude % 360.0) + 360.0) % 360.0
+val gaiaEpochMs = Instant.parse("2016-01-01T00:00:00Z").toEpochMilli()
+epoch=J2016.0",
+val rad = dto.plRadE?.takeIf { it.isFinite() } ?: dto.plOrbPer?.takeIf { it.isFinite() } ?: return@mapIndexedNotNull null
+unit = if (dto.plRadE != null) "R_earth" else "days",
+val target = query.trim().ifBlank { "TOI-700" }.replace("'", "")
+else "Star"
+fetchMastTceData(ticId: String = "150428135")
+val tceJson = mastExoApi.getTces(cleanTic)
+Gaia selection requires explicit ICRS frame. Gaia reference epoch is not an event time. No default SIMBAD target or MAST TIC. Radius/period fallback unit follows actual quantity. Existing scoped observation IDs and DAO corrections retained. No Android compilation or live API validation.

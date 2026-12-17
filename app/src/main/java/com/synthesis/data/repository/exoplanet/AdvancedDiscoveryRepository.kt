@@ -1,0 +1,318 @@
+package com.synthesis.data.repository.exoplanet
+
+import com.synthesis.domain.model.exoplanet.*
+import com.synthesis.engine.exoplanet.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class AdvancedDiscoveryRepository @Inject constructor(
+    private val biosignatureEngine: BiosignatureTechnosignatureEngine,
+    private val dilutionEngine: DilutionDeBlenderEngine,
+    private val harmonicStitcherEngine: MultiSectorHarmonicStitcherEngine,
+    private val climateEngine: EnergyBalanceClimateEngine,
+    private val skyRadarEngine: TransitSkyRadarEngine,
+    private val platoEngine: PlatoAsteroseismologyEngine,
+    private val jwstEngine: JwstTransmissionSpectroscopyEngine,
+    private val exomoonEngine: ExomoonTidalOceanEngine,
+    private val spaceWeatherEngine: SpaceWeatherMagnetosphereEngine
+) {
+
+    fun getCuratedPlatoAsteroseismicTargets(): List<PlatoAsteroseismicResult> {
+        return listOf(
+            platoEngine.solveStellarAndPlanetaryProperties(
+                starName = "HD 219134 (K3V KPF Asteroseismology • Li et al. 2025 • TIC 283722336)",
+                ticId = "283722336",
+                nuMaxMicroHz = 4450.0,
+                deltaNuMicroHz = 178.5,
+                teffK = 4699.0,
+                metallicityFeH = 0.11,
+                observedTransitDepthPpm = 355.0
+            ).copy(
+                literatureProvenance = "Benchmark istoric din literatură: Li et al. (2025, KPF asteroseismology) & Motalebi et al. (2015); ν_max/Δν și adâncimea de tranzit sunt parametri publicați, nu flux live.",
+                isHistoricalBenchmark = true
+            ),
+            platoEngine.solveStellarAndPlanetaryProperties(
+                starName = "TOI-197 / TIC 441462736 (TESS Oscillating Subgiant • Huber et al. 2019)",
+                ticId = "441462736",
+                nuMaxMicroHz = 430.0,
+                deltaNuMicroHz = 28.9,
+                teffK = 5080.0,
+                metallicityFeH = -0.08,
+                observedTransitDepthPpm = 900.0
+            ).copy(
+                literatureProvenance = "Benchmark istoric din literatură: Huber et al. (2019, AJ 157:245, TESS Sector 2); valori de referință publicate, nu interogare live.",
+                isHistoricalBenchmark = true
+            )
+        )
+    }
+
+    fun getCuratedJwstSpectra(): List<JwstTransmissionSpectrumResult> {
+        return listOf(
+            jwstEngine.synthesizeJwstSpectrum(
+                planetName = "WASP-39 b (Model Transmisie JWST • Ref. Alderson et al. 2023)",
+                hostStar = "WASP-39 (G8V)",
+                planetRadiusEarth = 14.3,
+                planetMassEarth = 89.0,
+                stellarRadiusSun = 0.93,
+                equilibriumTempK = 1166.0,
+                stellarTeffK = 5485.0,
+                jMagnitude = 10.66,
+                kMagnitude = 10.20,
+                hasPhotochemicalSo2 = true
+            ),
+            jwstEngine.synthesizeJwstSpectrum(
+                planetName = "TRAPPIST-1 e (JWST Theoretical Sensitivity Model)",
+                hostStar = "TRAPPIST-1 (M8V)",
+                planetRadiusEarth = 0.92,
+                planetMassEarth = 0.69,
+                stellarRadiusSun = 0.119,
+                equilibriumTempK = 251.0,
+                stellarTeffK = 2566.0,
+                jMagnitude = 11.35,
+                kMagnitude = 10.30,
+                hasPhotochemicalSo2 = false
+            )
+        )
+    }
+
+    fun getCuratedExomoons(): List<ExomoonTidalOceanResult> {
+        return listOf(
+            exomoonEngine.analyzeExomoonAndTidalOcean(
+                moonName = "Kepler-1625 b-I (Model Mareic • Candidat Neconfirmat • Teachey & Kipping 2018)",
+                hostPlanet = "Kepler-1625 b (Jovian Gas Giant)",
+                hostStar = "Kepler-1625 (G0V)",
+                planetMassJupiter = 3.0,
+                stellarMassSun = 1.08,
+                planetSemiMajorAxisAu = 0.87,
+                moonMassEarth = 10.2,
+                moonRadiusEarth = 3.8,
+                semiMajorAxisMoonKm = 3_000_000.0,
+                orbitalEccentricity = 0.05,
+                surfaceTemperatureK = 240.0
+            ),
+            exomoonEngine.analyzeExomoonAndTidalOcean(
+                moonName = "Kepler-1708 b-I (Model Mareic • Candidat Neconfirmat • Kipping et al. 2022)",
+                hostPlanet = "Kepler-1708 b (Cool Gas Giant)",
+                hostStar = "Kepler-1708 (F8V)",
+                planetMassJupiter = 2.0,
+                stellarMassSun = 1.15,
+                planetSemiMajorAxisAu = 1.64,
+                moonMassEarth = 1.0,
+                moonRadiusEarth = 2.6,
+                semiMajorAxisMoonKm = 1_450_000.0,
+                orbitalEccentricity = 0.012,
+                surfaceTemperatureK = 190.0
+            )
+        )
+    }
+
+    fun getCuratedSpaceWeatherAssessments(): List<MagnetosphereShieldingResult> {
+        return listOf(
+            spaceWeatherEngine.evaluateMagnetosphereAndShielding(
+                planetName = "TRAPPIST-1 e (M-Dwarf High-XUV Space Weather — Scenariu)",
+                hostStar = "TRAPPIST-1 (M8V)",
+                semiMajorAxisAu = 0.029,
+                planetMassEarth = 0.69,
+                planetRadiusEarth = 0.92,
+                rotationPeriodHours = 146.4,
+                coreMassFraction = 0.33,
+                stellarWindVelocityKms = 600.0,
+                stellarWindDensityProtonsCm3 = 2500.0,
+                stellarXuvFluxEarthUnits = 120.0
+            ).copy(
+                assumedScenarioInputsNote = "Parametri măsurați (Agol et al. 2021): M=0.692 M⊕, R=0.920 R⊕, a=0.029 AU, P_rot≈P_orb=6.10 d (blocare mareică asumată). Parametri asumați de scenariu (nemăsurați direct): fracție nucleu 0.33, v_vânt=600 km/s, n_p=2500 cm⁻³, F_XUV=120×Terra."
+            ),
+            spaceWeatherEngine.evaluateMagnetosphereAndShielding(
+                planetName = "Proxima Centauri b (Habitable Zone M-Dwarf Flare Test — Scenariu)",
+                hostStar = "Proxima Centauri (M5.5V)",
+                semiMajorAxisAu = 0.0485,
+                planetMassEarth = 1.07,
+                planetRadiusEarth = 1.03,
+                rotationPeriodHours = 268.5,
+                coreMassFraction = 0.33,
+                stellarWindVelocityKms = 550.0,
+                stellarWindDensityProtonsCm3 = 1800.0,
+                stellarXuvFluxEarthUnits = 85.0
+            ).copy(
+                assumedScenarioInputsNote = "Parametri observaționali (Anglada-Escudé 2016 / Faria 2022): M sin i ≈ 1.07 M⊕, a=0.0485 AU, P_orb=11.19 d. Parametri asumați de scenariu (nemăsurați direct): R=1.03 R⊕, fracție nucleu 0.33, v_vânt=550 km/s, n_p=1800 cm⁻³, F_XUV=85×Terra."
+            )
+        )
+    }
+
+    /**
+     * Strictly reflects peer-reviewed JWST detections only:
+     * - K2-18 b: CH4 and CO2 detected (Madhusudhan et al. 2023, ApJ 956, L13). DMS remains disputed/unconfirmed; H2O not detected.
+     * - TRAPPIST-1 e: No confirmed atmospheric molecular detections to date (JWST observations ongoing).
+     */
+    fun getCuratedBiosignatures(): List<BiosignatureAssessment> {
+        val k2_18bMolecules = listOf(
+            AtmosphericMolecule("CH4", "Methane (Madhusudhan et al. 2023; ~1% VMR ± ~0.7 dex)", 10000.0, 5.0, isBiosignatureCandidate = false, isTechnosignatureCandidate = false),
+            AtmosphericMolecule("CO2", "Carbon Dioxide (Madhusudhan et al. 2023; ~1% VMR ± ~0.7 dex)", 10000.0, 3.0, isBiosignatureCandidate = false, isTechnosignatureCandidate = false)
+        )
+
+        return listOf(
+            biosignatureEngine.evaluateBiosignatures(
+                planetName = "K2-18 b (JWST NIRISS/NIRSpec • Madhusudhan et al. 2023)",
+                hostStar = "K2-18 (M2.5V)",
+                equilibriumTempK = 255.0,
+                molecules = k2_18bMolecules
+            ).copy(
+                retrievalAssumptionsNote = "Retrieval spectral dependent de model (Madhusudhan et al. 2023, ApJL 956:L13): log10(X_CH4) ≈ -2.04 ± 0.65, log10(X_CO2) ≈ -1.75 ± 0.70 într-o atmosferă bogată în H2; abundențele de 10.000 ppm (~1%) sunt aproximări ilustrative cu incertitudini de ~0.7 dex (interpretarea Hycean vs. mini-Neptun rămâne dezbătută; DMS neconfirmat)."
+            ),
+            biosignatureEngine.evaluateBiosignatures(
+                planetName = "TRAPPIST-1 e",
+                hostStar = "TRAPPIST-1 (M8V)",
+                equilibriumTempK = 251.0,
+                molecules = emptyList()
+            ).copy(
+                retrievalAssumptionsNote = "Acest set local nu include măsurători moleculare pentru TRAPPIST-1 e."
+            )
+        )
+    }
+
+    /**
+     * Real published photometric anomaly benchmarks only (no fabricated CFC/ET detections).
+     */
+    fun getCuratedTechnosignatures(): List<TechnosignatureCandidate> {
+        return listOf(
+            biosignatureEngine.evaluateTechnosignatures(
+                candidateName = "KIC 8462852 / Boyajian's Star (Asymmetric Dust Dipping • Boyajian et al. 2016)",
+                hostStar = "KIC 8462852 (F3V)",
+                ingressDurationHours = 18.4,
+                egressDurationHours = 6.2,
+                depthVariancePpm = 220000.0,
+                cfcPollutionSigma = null
+            ).copy(
+                eventSegmentAndVarianceDefinition = "Segment de referință: complexul de scăderi Kepler Q16 (D1519–D1540, Boyajian et al. 2016, MNRAS 457:3988); valoarea 220.000 ppm (22%) reprezintă amplitudinea maximă vârf-la-bază a evenimentului D1519 (nu dispersia RMS globală a curbei de lumină)."
+            )
+        )
+    }
+
+    fun getCuratedDilutionRescues(): List<DilutionRescueCandidate> {
+        return listOf(
+            dilutionEngine.deblendCandidate(
+                candidateName = "TOI-4633 c (Illustrative dilution scenario)",
+                ticId = "307958020",
+                originalNasaStatus = "Scenario inputs, not an archive disposition",
+                observedTransitDepthPpm = 780.0,
+                targetStarMagGaia = 9.40,
+                blendingStarMagGaia = 9.95,
+                angularSeparationArcsec = 0.05,
+                stellarRadiusSun = 1.05
+            )
+        )
+    }
+
+    fun getCuratedHarmonicStitches(): List<HarmonicStitchCandidate> {
+        return listOf(
+            harmonicStitcherEngine.stitchHarmonics(
+                candidateName = "TOI-4633 c (Multi-Sector Period Bridge • TIC 307958020)",
+                ticId = "307958020",
+                epoch1Btjd = 1683.15,
+                sector1 = "s0014",
+                epoch2Btjd = 2498.97,
+                sector2 = "s0044",
+                stellarMassSun = 1.04,
+                stellarRadiusSun = 1.05,
+                stellarTeffK = 5800.0,
+                // Preconfigured example Northern CVZ TESS sector windows (not a live MAST FITS duty-cycle query)
+                monitoredGaps = emptyList() // Illustrative windows must not exclude physical aliases.
+            ).copy(
+                coverageStatus = "PRECONFIGURED_EXAMPLE_WINDOWS_NOT_LIVE_MAST_COVERAGE",
+                preconfiguredWindowsNote = "Ferestrele TESS Sector 22 (1899.3–1926.5 BTJD) și Sector 40 (2390.6–2418.8 BTJD) sunt ferestre ilustrative preconfigurate; excluderea definitivă a armonicelor necesită verificarea completă a cadrelor FITS MAST (duty cycle și lacune de downlink)."
+            )
+        )
+    }
+
+    fun simulateClimate(
+        planetName: String,
+        insolation: Double,
+        co2Bar: Double,
+        pressureBar: Double
+    ): ClimateSimulationResult {
+        return climateEngine.simulateClimate(
+            planetName = planetName,
+            stellarInsolationSolar = insolation,
+            co2LevelBar = co2Bar,
+            surfacePressureBar = pressureBar
+        )
+    }
+
+    fun getCuratedLiveTransits(): List<LiveTransitTarget> {
+        return listOf(
+            skyRadarEngine.computeNextTransit(
+                candidateName = "TOI-700 e (Habitable Zone Terrestrial)",
+                ticId = "150428135",
+                constellation = "Dorado",
+                rightAscension = "06h 28m 23s",
+                declination = "-65° 34′ 46″",
+                apparentVisualMag = 13.1,
+                periodDays = 27.8098,
+                transitDurationHours = 2.65,
+                epochBtjd = 1331.35,
+                transitDepthPpm = 433.0
+            ).copy(
+                ephemerisReferenceDate = "Gilbert et al. (2023, ApJL 944:L35) • referință statică",
+                ephemerisUncertaintyNote = "P = 27.80978 ± 0.00046 d; incertitudine propagată neliniar pe epoci îndepărtate — verificați efemeridele live ExoFOP/ETD.",
+                isLiveEphemeris = false
+            ),
+            skyRadarEngine.computeNextTransit(
+                candidateName = "TOI-1231 b (Temperate Sub-Neptune)",
+                ticId = "447061717",
+                constellation = "Vela",
+                rightAscension = "10h 26m 59s",
+                declination = "-52° 28′ 04″",
+                apparentVisualMag = 12.3,
+                periodDays = 24.2456,
+                transitDurationHours = 3.21,
+                epochBtjd = 1551.84,
+                transitDepthPpm = 4900.0
+            ).copy(
+                ephemerisReferenceDate = "Burt et al. (2021, AJ 162:87) • referință statică",
+                ephemerisUncertaintyNote = "P = 24.245586 ± 0.000066 d; referință statică din 2021 (nu interogare live NASA TAP).",
+                isLiveEphemeris = false
+            ),
+            skyRadarEngine.computeNextTransit(
+                candidateName = "TOI-1895.01 (Long-Period TESS Candidate)",
+                ticId = "384159646",
+                constellation = "Octans",
+                rightAscension = "16h 14m 51s",
+                declination = "-81° 40′ 50″",
+                apparentVisualMag = 10.20,
+                periodDays = 748.07,
+                transitDurationHours = 11.8,
+                epochBtjd = 1662.41,
+                transitDepthPpm = 4065.0
+            ).copy(
+                ephemerisReferenceDate = "ExoFOP-TESS snapshot static (neconfirmat / candidat perioadă lungă)",
+                ephemerisUncertaintyNote = "Candidat cu perioadă lungă și incertitudine semnificativă pe efemeridă; necesita verificare live pe NASA ExoFOP înainte de programare telescop.",
+                isLiveEphemeris = false
+            )
+        )
+    }
+
+    suspend fun runCustomDilutionDeblend(
+        candidateName: String,
+        ticId: String,
+        status: String,
+        depthPpm: Double,
+        targetMag: Double,
+        neighborMag: Double,
+        sepArcsec: Double,
+        radSun: Double
+    ): DilutionRescueCandidate = withContext(Dispatchers.Default) {
+        dilutionEngine.deblendCandidate(
+            candidateName = candidateName,
+            ticId = ticId,
+            originalNasaStatus = status,
+            observedTransitDepthPpm = depthPpm,
+            targetStarMagGaia = targetMag,
+            blendingStarMagGaia = neighborMag,
+            angularSeparationArcsec = sepArcsec,
+            stellarRadiusSun = radSun
+        )
+    }
+}

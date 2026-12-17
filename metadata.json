@@ -1,0 +1,6 @@
+{
+  "name": "Synthesis",
+  "description": "Exoplanet discovery, deep hunt transit inversion, and atmospheric spectroscopy analysis",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

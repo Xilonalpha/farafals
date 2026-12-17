@@ -1,0 +1,8 @@
+Lot 87: 7 fisiere modificate. Potrivire catalog exacta, ambiguitate perioade respinsa, eroare relativa fara prag arbitrar, stare TAP distincta de absenta, fara pretentie de absenta spectrelor. Referinte: https://exoplanetarchive.ipac.caltech.edu/docs/faq.html ; https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html . Verificare statica, fara APK, fara teste Kotlin. Registru 610 pastrat deschis; nu este reconciliere semantica completa.
+app/src/main/java/com/synthesis/engine/flight/MissionFlightBenchmarkEngine.kt
+app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt
+app/src/main/java/com/synthesis/domain/model/exoplanet/PlanetarySpectralAnomalyModels.kt
+app/src/main/java/com/synthesis/service/PlanetarySpectralAnomalyService.kt
+app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedDiscoveryViewModel.kt
+app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt
+app/src/main/java/com/synthesis/data/repository/SynthesisRepository.kt

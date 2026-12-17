@@ -1,0 +1,4 @@
+from probe import *
+u.clear()
+u.update(gaia_star=tap('gea.esac.esa.int/tap-server/tap',"SELECT TOP 5 ra, dec, distance_gspphot, parallax, parallax_over_error, phot_rp_mean_mag, phot_g_mean_mag, teff_gspphot, radius_gspphot, DISTANCE(POINT('ICRS', ra, dec), POINT('ICRS', 97.0957165, -65.5786149)) AS sep_deg FROM gaiadr3.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 97.0957165, -65.5786149, 0.005)) ORDER BY sep_deg ASC"),other=nasa("select distinct hostname,tic_id,ra,dec from pscomppars where tic_id in ("+','.join("'TIC "+i+"'" for i in '25155310 388104525 141913165 100100827 410214986 167418703 150428135 384159646 283722336 159159904'.split())+")"),viz3=tap('tapvizier.cds.unistra.fr/TAPVizieR/tap','SELECT TOP 1 * FROM "IV/39/tic82" WHERE TIC=150428135'),sim4=tap('simbad.cds.unistra.fr/simbad/sim-tap','SELECT TOP 1 main_id FROM basic'))
+with concurrent.futures.ThreadPoolExecutor(4) as pool:list(pool.map(get,u))

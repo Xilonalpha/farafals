@@ -1,0 +1,48 @@
+{
+  "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+1+source_id%2Cra%2Cdec+FROM+gaiadr3.gaia_source",
+  "status": "200",
+  "bytes": 696,
+  "sha256": "81d1b6956d0781754025af9a6d716ae5f9968bbcea602080a1a696404c19fedf",
+  "error": "",
+  "sample": {
+    "metadata": [
+      {
+        "name": "source_id",
+        "datatype": "long",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Unique source identifier (unique within a particular Data Release)",
+        "unit": null,
+        "ucd": "meta.id",
+        "utype": null
+      },
+      {
+        "name": "ra",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Right ascension",
+        "unit": "deg",
+        "ucd": "pos.eq.ra;meta.main",
+        "utype": "stc:AstroCoords.Position3D.Value3.C1"
+      },
+      {
+        "name": "dec",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Declination",
+        "unit": "deg",
+        "ucd": "pos.eq.dec;meta.main",
+        "utype": "stc:AstroCoords.Position3D.Value3.C2"
+      }
+    ],
+    "data": [
+      [
+        137349377635308288,
+        44.88081062012283,
+        35.390063716998846
+      ]
+    ]
+  }
+}

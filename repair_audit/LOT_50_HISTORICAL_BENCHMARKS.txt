@@ -1,0 +1,95 @@
+        // 3. Check known confirmed/TOI overrides when offline (TIC 260128333 = TOI-1338 b, TIC 410214986 = DS Tuc A b, TIC 100100827 = WASP-18 b, TIC 27491137 = TOI-2076, TIC 307958020 = TOI-4633)
+        when (cleanTic) {
+            "260128333" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "TOI-1338 b / BEBOP-1 b (TIC 260128333)",
+                officialDisposition = "CONFIRMED PLANET (Planet Hunters TESS / Kostov et al. 2020)",
+                discoveryYear = 2020,
+                discoveryFacility = "TESS / Planet Hunters",
+                literaturePeriodDays = 95.174,
+                literatureDurationHours = 12.4,
+                literatureDepthPpm = 2400.0,
+                literatureRadiusEarth = 6.85,
+                literatureMassEarth = null, // Standing et al. 2023 RV upper limit < 21.8 M_Earth (no dynamical mass measured)
+                isBenchmarkTarget = true
+            )
+            "410214986" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "DS Tuc A b / TOI-200 b (TIC 410214986)",
+                officialDisposition = "CONFIRMED PLANET (Newton et al. 2019, ApJL 880, L17)",
+                discoveryYear = 2019,
+                discoveryFacility = "TESS",
+                literaturePeriodDays = 8.138268,
+                literatureDurationHours = 3.18,
+                literatureDepthPpm = 3260.0,
+                literatureRadiusEarth = 5.70,
+                literatureMassEarth = null, // Young 45 Myr star; RV upper limit only
+                isBenchmarkTarget = true
+            )
+            "100100827" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "WASP-18 b / HD 10069 / TOI-185 (TIC 100100827)",
+                officialDisposition = "CONFIRMED PLANET (SuperWASP / TESS)",
+                discoveryYear = 2009,
+                discoveryFacility = "SuperWASP / TESS",
+                literaturePeriodDays = 0.94145,
+                literatureDurationHours = 2.15,
+                literatureDepthPpm = 9800.0,
+                literatureRadiusEarth = 13.0,
+                literatureMassEarth = 3314.0,
+                isBenchmarkTarget = true
+            )
+            "27491137" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "TOI-2076 b/c/d • BD+40 2790 (TIC 27491137)",
+                officialDisposition = "CONFIRMED MULTI-PLANET SYSTEM (Osborn et al. 2022)",
+                discoveryYear = 2021,
+                discoveryFacility = "TESS",
+                literaturePeriodDays = 21.015,
+                literatureDurationHours = 4.32,
+                literatureDepthPpm = 1180.0,
+                literatureRadiusEarth = 2.85,
+                literatureMassEarth = null, // No dynamical RV mass measurement published
+                isBenchmarkTarget = true
+            )
+            "307958020" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "TOI-4633 c / Percival • HU 918 (TIC 307958020)",
+                officialDisposition = "VALIDATED PLANET (Eisner et al. 2024)",
+                discoveryYear = 2024,
+                discoveryFacility = "TESS / Planet Hunters",
+                literaturePeriodDays = 271.94,
+                literatureDurationHours = 16.2,
+                literatureDepthPpm = 780.0,
+                literatureRadiusEarth = 3.2,
+                literatureMassEarth = null, // Eisner et al. 2024 RV upper limit only (no dynamical mass measured)
+                isBenchmarkTarget = true
+            )
+            "25155310" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "WASP-126 b (TIC 25155310)",
+                officialDisposition = "CONFIRMED PLANET",
+                discoveryYear = 2016,
+                discoveryFacility = "SuperWASP-South",
+                literaturePeriodDays = 3.2888,
+                literatureDurationHours = 3.44,
+                literatureDepthPpm = 6100.0,
+                literatureRadiusEarth = 10.76,
+                literatureMassEarth = 89.0,
+                isBenchmarkTarget = true
+            )
+            "388104525" -> return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
+                canonicalName = "WASP-119 b (TIC 388104525)",
+                officialDisposition = "CONFIRMED PLANET",
+                discoveryYear = 2016,
+                discoveryFacility = "SuperWASP-South",
+                literaturePeriodDays = 2.4998,
+                literatureDurationHours = 2.85,
+                literatureDepthPpm = 14600.0,
+                literatureRadiusEarth = 14.0,
+                literatureMassEarth = 391.0,
+                isBenchmarkTarget = true
+            )
+        }
+

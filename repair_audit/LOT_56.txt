@@ -1,0 +1,2 @@
+AAVSO official formats consulted 2026-12-17: https://archive.aavso.org/aavso-exoplanet-report-file-format/ ; https://mintaka.aavso.org/aavso-extended-file-format
+ETD-style diagnostic: no inferred timing error from fixed ingress fraction, no fitted duration claim, unknown SNR/duration N/A, residual unavailable without absolute BJD and valid duration, 8 decimal time output. AAVSO diagnostic header cannot imply JD UTC. No submission-ready exporter implemented. Isolated Kotlin tests 6/6 with injection annotation stubs. Android build not run.

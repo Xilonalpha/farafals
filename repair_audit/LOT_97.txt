@@ -1,0 +1,2 @@
+SYN-342: pragul semnalului secundar este separat de clasificarea binară. Filtrare eșantioane nefinite și agregate vizuale, reducerea fazei modulo un ciclu, verificare perioadă. Teste Kotlin adăugate, neexecutate. Regresii Python separate.
+lot97/registru.csv indexează 610 ID istorice v15. Numărăm numai mențiuni explicite de tip SYN-123 în Kotlin, fără extinderea intervalelor sau validarea conținutului. Absența etichetei nu implică defect. Prezența nu dovedește remedierea.

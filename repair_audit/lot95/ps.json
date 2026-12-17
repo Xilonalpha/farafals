@@ -1,0 +1,72 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name%2Ctic_id%2Cra%2Cdec%2Cpl_orbper+from+pscomppars+where+hostname+in+%28%27TOI-1338%27%2C%27TOI-1235%27%2C%27TOI-2076%27%2C%27TOI-4633%27%2C%27TOI-4336+A%27%2C%27TOI-2459%27%2C%27HD+115587%27%29&format=json",
+  "status": "200",
+  "bytes": 1092,
+  "sha256": "c8e25d36b15487a705a4676d5c47f9ae20b0813b3cd0e4bbf1c09e8926c60f05",
+  "error": "",
+  "sample": [
+    {
+      "pl_name": "TOI-2459 b",
+      "tic_id": "TIC 192790476",
+      "ra": 82.1433321,
+      "dec": -39.3730456,
+      "pl_orbper": 19.104718
+    },
+    {
+      "pl_name": "TOI-1235 b",
+      "tic_id": "TIC 103633434",
+      "ra": 152.2182549,
+      "dec": 69.2766204,
+      "pl_orbper": 3.444714
+    },
+    {
+      "pl_name": "TOI-4633 c",
+      "tic_id": "TIC 307958020",
+      "ra": 256.8431021,
+      "dec": 62.475548,
+      "pl_orbper": 271.9445
+    },
+    {
+      "pl_name": "TOI-2076 b",
+      "tic_id": "TIC 27491137",
+      "ra": 217.3920159,
+      "dec": 39.7903991,
+      "pl_orbper": 10.35504
+    },
+    {
+      "pl_name": "TOI-2076 c",
+      "tic_id": "TIC 27491137",
+      "ra": 217.3920159,
+      "dec": 39.7903991,
+      "pl_orbper": 21.01447
+    },
+    {
+      "pl_name": "TOI-2076 d",
+      "tic_id": "TIC 27491137",
+      "ra": 217.3920159,
+      "dec": 39.7903991,
+      "pl_orbper": 35.12803
+    },
+    {
+      "pl_name": "TOI-4336 A b",
+      "tic_id": "TIC 166184428",
+      "ra": 206.1070129,
+      "dec": -40.3373505,
+      "pl_orbper": 16.336351
+    },
+    {
+      "pl_name": "TOI-2076 e",
+      "tic_id": "TIC 27491137",
+      "ra": 217.3920159,
+      "dec": 39.7903991,
+      "pl_orbper": 3.0223753
+    },
+    {
+      "pl_name": "TOI-4336 A c",
+      "tic_id": "TIC 166184428",
+      "ra": 206.1070129,
+      "dec": -40.3373505,
+      "pl_orbper": 7.587266
+    }
+  ]
+}

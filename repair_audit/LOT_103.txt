@@ -1,0 +1,25 @@
+SINTESYS • lot 103 • 17 decembrie 2026
+MAST sector 3, 3 descărcări directe HTTP 200. NASA pscomppars HTTP 200.
+Perioade în zile. Coloanele sunt obiect, NASA, maxim BLS NumPy, epoci susținute.
+WASP-126 b   3.28883      3.28590531    5
+WASP-119 b   2.49979      2.49861860    7
+WASP-18 b    0.94145223   0.94157152   20
+TIC 150428135 (referință MAST) 16.05058534 16.06068959 2
+Verificare independentă a algoritmului, aceeași familie de date observaționale.
+Fiecare epocă necesită două măsurători distincte în scădere și deficit integrat de
+cel puțin trei ori eroarea estimată a sumei. Folosim maximul dintre eroarea
+raportată și dispersia robustă exterioară. Aproximația AR(1) se bazează pe
+perechi vecine din afara tranzitului, fără goluri mari. Poate rata tranzite slabe.
+Pragul este euristic. Nu constituie probabilitate calibrată de alarmă falsă.
+
+Test după detrending, cu momentele și erorile reale TIC 150428135 sector 3.
+Jumătate zgomot gaussian independent, jumătate zgomot gaussian corelat prin
+filtru cu trei coeficienți. Fără tranzite injectate. Pragul SDE rămâne 3.
+Set inițial 103, 12 serii, 6 acceptate anterior, 0 după corecție.
+Set separat 104, 24 serii, 11 acceptate anterior, 0 după corecție.
+Rezultatele nu acoperă toate artefactele instrumentale, binarele sau activitatea stelară.
+SIMBAD 404, VizieR TIC și PHT 503. CAOM și execuția Android rămân neverificate.
+Din repair_audit/lot103 se rulează sha256sum -c SHA256SUMS și python3 check.py
+(NumPy). Rezultatele de referință sunt în results.txt. Opțional bash fetch.sh
+pentru compararea descărcărilor și python3 probe103.py pentru interogări online.
+Testele Kotlin din Tess101Test sunt incluse, fără compilare sau execuție.

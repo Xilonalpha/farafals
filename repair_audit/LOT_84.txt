@@ -1,0 +1,3 @@
+LOT 84 — Pure TIC disposition and HZ consistency
+NASA https://exoplanetarchive.ipac.caltech.edu/docs/API_TOI_columns.html
+Exact NASA ingestion metadata maps CP/KP/PC/APC/FP/FA; other records remain UNKNOWN, including static named objects and user CTOI labels. No new schema. HZ ingestion uses common flux model; conversion recomputes from available physical inputs, otherwise UNKNOWN (may lose positive HZ indication when original flux not persisted). Historical boolean flags still require review. Static checks only; no APK, no GitHub. IDs 261, 264, 339 revisited, not certified closed.

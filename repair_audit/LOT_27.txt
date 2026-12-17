@@ -1,0 +1,4 @@
+LOT 27 — SYN-299/300/301, SYN-143 (partial), observer GPS.
+NexStar GoTo: consume exact # acknowledgement in same coroutine before polling L; reject malformed 0/1 prefixes. Missing ACK leaves motion unknown (isSlewing conservative true). Cancellation of prior monitoring does not guarantee physical stop; concurrency remains open.
+Generic mount: reject invalid numeric GoTo and observer coordinates; cached GPS requires accuracy <=10 km and age <=5 min (engineering thresholds, not calibrated).
+Static only; no Android build, hardware or Kotlin tests. Existing UI unchanged.

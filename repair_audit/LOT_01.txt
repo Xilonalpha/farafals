@@ -1,0 +1,8 @@
+Baza: remix-sintesys (11).zip. Lot 01, modificari reale in 4 fisiere Kotlin.
+SYN-202/203/207: eliminat floor MAD, erori masurate individual, respingere ponderi invalide, deduplicare timestamp (prima observatie pastrata; politica conservatoare, nu combinare statistica). Nu certifica BLS integral.
+SYN-172/175: Spark nu atribuie SNR unei ferestre cu dispersie exterioara zero sau nefinita. Alte floor-uri de preprocesare raman.
+SYN-118/119/122: ExoFOP nu exporta epoca BJD_TDB fara scala explicita; conflict KP/EB/FP devine AMB. Epoca bruta neconfirmata nu este exportata in campul BJD.
+SYN-268/270/275: StellarTemplate elimina sigma inventat, foloseste mediana erorilor daca toate sunt disponibile, altfel MAD; fara zgomot estimabil nu clasifica. Corectat textul despre companion. Alte limitari raman.
+Test Kotlin izolat: compilare PeriodicTransitAnalysisEngine si StellarTemplateLibraryService cu modele reale, stub-uri Inject/Singleton/FitsHeader; 1 test executat PASS. Nu este build Android. Spark si exporter neverificate prin compilare.
+Gradle assembleDebug/testDebugUnitTest/lintDebug: blocat in wrapper de UnknownHostException services.gradle.org; niciun task Android executat.
+Registrul v15 este istoric pentru versiunea 10, nu certificare versiunea 11. Restul celor 610 constatari raman de reconciliat. Nu s-au eliminat functii sau modificat UI.

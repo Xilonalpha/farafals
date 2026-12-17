@@ -1,0 +1,12 @@
+LOT 15 — static changes only
+SYN-317/318: recompute signed ingress offset from stored BTJD midpoint and current target BTJD; ignore stale in-progress flag. Reject unknown scale/duration. Approximate barycentric conversion remains.
+SYN-316: geometric horizon wording, no claim of observing feasibility.
+SYN-312: unknown quality for all connectivity states; UI renders N/A.
+Radar: reject invalid feasibility inputs and sexagesimal minute/second overflow. Export explicitly labels approximate BTJD, suppresses unverified scale.
+No Android compilation or Kotlin tests executed. Existing UI layout unchanged; labels changed.
+Changed files:
+app/src/main/java/com/synthesis/data/repository/SourceOrchestrator.kt
+app/src/main/java/com/synthesis/engine/exoplanet/TransitSkyRadarEngine.kt
+app/src/main/java/com/synthesis/service/GpsTransitNotifier.kt
+app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt
+app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedDiscoveryViewModel.kt

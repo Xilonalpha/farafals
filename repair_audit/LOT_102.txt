@@ -1,0 +1,23 @@
+17 decembrie 2026 • SINTESYS
+17/17 poziții din AstrometryEngine confruntate cu răspunsuri arhivate. Cele 15 NASA
+sunt reverificate offline. Cele două fișe noi provin din ExoFOP, HTTP 200.
+https://exofop.ipac.caltech.edu/tess/target.php?id=141913165&json
+https://exofop.ipac.caltech.edu/tess/target.php?id=167418703&json
+Epoca nu este indicată în răspuns. Datele rămân statice. Am verificat magnitudinea TESS,
+masa, raza, temperatura și coordonatele galactice. TOI și pscomppars au răspuns cu
+liste goale pentru selecțiile din lot102/rerun. Aceste rezultate nu exclud planete.
+SIMBAD 404 inclusiv adresa alternativă. VizieR 503 inclusiv interogarea PHT.
+Repetare din repair_audit/lot102 cu python3 probe102.py. Rezultatele din rerun se actualizează.
+
+TIC 150428135. Tranzite la epocile 0, 3 și 4 pe baza efemeridei MAST din lotul 95.
+Adâncimi centrale de 2967, 2742 și 3273 ppm. Media în ±0,3 durate comparată cu
+media locală între 1 și 3 durate de fiecare parte. Datele PDCSAP provin din lotul 101.
+BLS folosește 256 intervale de fază și o grilă logaritmică de maximum 4096 perioade.
+Limita implicită este minimul dintre 30 zile și 90% din intervalul observat.
+Costul pe telefon și rata alarmelor false după schimbarea grilei necesită măsurare.
+Căutarea NumPy separată reproduce aproximativ scorul înainte de filtrul epocilor.
+Maximul din sectorul 3 este la 16,06069 zile față de 16,05059 zile în MAST.
+Sectorul 1 include un singur eveniment prezis. Un maxim singur nu confirmă perioada.
+Aceste produse provin din aceleași observații TESS. Nu constituie confirmare independentă.
+Din rădăcină rulați python3 repair_audit/lot95/verify.py, python3 repair_audit/lot102/check.py
+și python3 repair_audit/lot102/blind.py (NumPy). Fără execuție Kotlin sau compilare Android.
