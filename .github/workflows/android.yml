@@ -33,6 +33,20 @@ jobs:
     - name: Compile, test, lint and build with pinned Gradle wrapper
       run: bash ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --stacktrace
 
+    - name: Print exact unit test failures
+      if: always()
+      run: |
+        python3 - <<'PY'
+        import pathlib
+        import xml.etree.ElementTree as ET
+        for path in sorted(pathlib.Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml")):
+            for case in ET.parse(path).getroot().iter("testcase"):
+                for failure in case.findall("failure") + case.findall("error"):
+                    print(case.get("classname"), case.get("name"))
+                    print(failure.get("message", ""))
+                    print((failure.text or "")[:12000])
+        PY
+
     - name: Upload verification reports
       if: always()
       uses: actions/upload-artifact@v4
