@@ -477,7 +477,9 @@ class AuditV21RegressionTest {
             plTranDep = 2500.0,
             stTmag = 9.5,
             plEqt = 290.0,
-            plOrbPer = 14.0
+            plOrbPer = 14.0,
+            plInsol = 1.0,
+            stTeff = 5772.0
         )
         val completeCandidate = finder.rankCandidates(listOf(completeDto)).first()
         assertTrue(
