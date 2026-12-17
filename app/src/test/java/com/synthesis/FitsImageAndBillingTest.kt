@@ -126,8 +126,8 @@ class FitsImageAndBillingTest {
         )
         val k2 = verifiedStitched.candidateHarmonics.first { it.harmonicIndexK == 2 }
         assertTrue(
-            "Harmonic k=2 with predicted transit at 1610 BTJD inside verified FITS coverage [1605, 1615] must be ruled out",
-            k2.isRuledOutBySurveyCoverage
+            "Coverage alone cannot exclude harmonic k=2 without sensitivity-qualified nondetection",
+            !k2.isRuledOutBySurveyCoverage
         )
     }
 
