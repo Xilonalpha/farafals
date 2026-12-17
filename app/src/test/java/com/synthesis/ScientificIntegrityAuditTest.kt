@@ -62,7 +62,9 @@ class ScientificIntegrityAuditTest {
             transitDepthPpm = 2000.0,
             planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
-            numTransitsObserved = 1
+            numTransitsObserved = 1,
+            independentTrialsCount = 5000,
+            ingressFractionMeasured = 0.15
         )
         val highCadence = bayes.estimatePosteriorUncertainty(
             snrSigma = 7.5,
@@ -71,19 +73,18 @@ class ScientificIntegrityAuditTest {
             transitDepthPpm = 2000.0,
             planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
-            numTransitsObserved = 1
+            numTransitsObserved = 1,
+            independentTrialsCount = 5000,
+            ingressFractionMeasured = 0.15
         )
 
         assertTrue(
             "FAP at SNR=7.5 over 5000 trials must be finite and > 1e-12 (got ${lowCadence.falseAlarmProbabilityFap})",
             lowCadence.falseAlarmProbabilityFap > 1e-12 && lowCadence.falseAlarmProbabilityFap < 1e-8
         )
-        assertEquals(
-            "Single-transit period/timing error must NOT shrink merely from higher cadence count at fixed SNR",
-            lowCadence.periodErrorDays,
-            highCadence.periodErrorDays,
-            1e-9
-        )
+        assertTrue(lowCadence.periodErrorDays.isNaN() && highCadence.periodErrorDays.isNaN())
+        assertTrue(lowCadence.timingErrorDays.isFinite())
+        assertEquals(lowCadence.timingErrorDays, highCadence.timingErrorDays, 1e-9)
     }
 
     @Test
