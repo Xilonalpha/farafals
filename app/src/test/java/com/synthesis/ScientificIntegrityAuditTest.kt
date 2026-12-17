@@ -94,11 +94,11 @@ class ScientificIntegrityAuditTest {
         // High-albedo planet receiving 5x Earth insolation is NOT in the Habitable Zone even if Teq=310 K
         assertFalse(
             "Insolation 5.0 S_Earth must override Teq=310 K in isHabitableZone",
-            finder.isHabitableZone(tempK = 310.0, insolationEarthFlux = 5.0)
+            finder.isHabitableZone(tempK = 310.0, insolationEarthFlux = 5.0, starTeffK = 5772.0)
         )
         assertTrue(
             "Insolation 1.0 S_Earth is in the Habitable Zone",
-            finder.isHabitableZone(tempK = 255.0, insolationEarthFlux = 1.0)
+            finder.isHabitableZone(tempK = 255.0, insolationEarthFlux = 1.0, starTeffK = 5772.0)
         )
 
         // SYN-052: Radiative equilibrium temperature ESI uses Earth T_eq = 255 K (not greenhouse surface 288 K)
