@@ -249,29 +249,19 @@ class RealVettingEngine @Inject constructor(
                 return rows[0].asJsonArray[0].asString.toLong().also { require(it >= 0L) }
             }
             val expected = countSources()
-            // Explicit mobile safety budget; never treat a truncated field as complete.
-            require(expected <= 100_000L)
-            val dataArr = com.google.gson.JsonArray()
+            // Page by exact 64-bit source ID; no arbitrary source-count cutoff.
             var lastId = 0L
-            while (dataArr.size().toLong() < expected) {
-                val page = gaiaApi.queryGaiaTap(query =
-                    "SELECT TOP 500 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
-                    "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
-                require(page.size() in 1..500)
-                for (element in page) {
-                    val id = element.asJsonArray[0].asString.toLong()
-                    require(id > lastId)
-                    lastId = id
-                    dataArr.add(element)
-                }
-                require(dataArr.size().toLong() <= expected)
-            }
-            require(countSources() == expected)
+            var received = 0L
             val seenIds = mutableSetOf<String>()
             val cosDec = cos(Math.toRadians(decDeg))
             val list = mutableListOf<GaiaNeighborStar>()
 
-            for (elem in dataArr) {
+            while (received < expected) {
+                val page = gaiaApi.queryGaiaTap(query =
+                    "SELECT TOP 500 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
+                    "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
+                require(page.size() in 1..500)
+                for (elem in page) {
                 require(elem.isJsonArray)
                 val row = elem.asJsonArray
                 require(row.size() == 6)
@@ -283,7 +273,11 @@ class RealVettingEngine @Inject constructor(
                 val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
                 val teff: Double? = null
 
-                require(sourceId.matches(Regex("[0-9]+")) && seenIds.add(sourceId))
+                val numericId = sourceId.toLong()
+                require(numericId > lastId && seenIds.add(sourceId))
+                lastId = numericId
+                received++
+                require(received <= expected)
                 require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
                 var dRaDeg = nRa - raDeg
                 if (dRaDeg > 180.0) dRaDeg -= 360.0
@@ -312,6 +306,8 @@ class RealVettingEngine @Inject constructor(
                     )
                 )
             }
+                }
+            require(received == expected && countSources() == expected)
             list
         } catch (e: CancellationException) {
             throw e
