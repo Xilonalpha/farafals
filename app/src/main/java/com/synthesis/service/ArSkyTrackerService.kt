@@ -163,6 +163,9 @@ class ArSkyTrackerService @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SensorEventListener {
 
+    @Inject lateinit var gaia: com.synthesis.data.remote.api.GaiaApi
+    @Volatile private var gaiaHosts = GaiaHost.catalog
+    suspend fun refreshHosts() { gaiaHosts = GaiaHost.refresh(gaia) }
     @Inject lateinit var horizons: SkyHorizons
     private val positions = MutableStateFlow<Map<String, SkyPosition>>(emptyMap())
     val livePositions = positions.asStateFlow()
@@ -687,7 +690,7 @@ class ArSkyTrackerService @Inject constructor(
         cameraFovVerticalDeg: Double = 45.0,
         filterCategory: ArTargetCategory = ArTargetCategory.ALL,
         epochMillis: Long = System.currentTimeMillis()
-    ): List<ArExoplanetTarget> = Companion.computeProjectedTargets(device, cameraFovHorizontalDeg, cameraFovVerticalDeg, filterCategory, epochMillis, positions.value)
+    ): List<ArExoplanetTarget> = Companion.computeProjectedTargets(device, cameraFovHorizontalDeg, cameraFovVerticalDeg, filterCategory, epochMillis, positions.value, gaiaHosts)
 
     companion object {
         private const val MAX_LIVE_FIX_AGE_MS = 5 * 60 * 1000L
@@ -1330,9 +1333,14 @@ class ArSkyTrackerService @Inject constructor(
             cameraFovVerticalDeg: Double = 45.0,
             filterCategory: ArTargetCategory = ArTargetCategory.ALL,
             epochMillis: Long = System.currentTimeMillis(),
-            ephemerides: Map<String, SkyPosition> = emptyMap()
+            ephemerides: Map<String, SkyPosition> = emptyMap(),
+            hosts: Map<String, GaiaHost> = GaiaHost.catalog
         ): List<ArExoplanetTarget> {
             val allTargets = getFamousTargets(epochMillis).map { target ->
+                hosts[target.id]?.let { host ->
+                    val (ra, dec) = host.meanOfDate(epochMillis)
+                    return@map target.copy(raDeg = ra, decDeg = dec)
+                }
                 val position = ephemerides[target.id]?.takeIf { it.current(epochMillis) }
                     ?: return@map target
                 target.copy(name = target.name.substringBefore(" (") + " • JPL Horizons",

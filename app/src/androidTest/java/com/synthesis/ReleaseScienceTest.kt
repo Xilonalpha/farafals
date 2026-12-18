@@ -36,6 +36,8 @@ class ReleaseScienceTest {
         val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open("sector3.fits").use { it.readBytes() }
         val table = requireNotNull(engine.parseTessFitsLightCurve(bytes))
         assertEquals("150428135", table.headerTicId)
+        assertEquals(3, requireNotNull(table.sector))
+        assertEquals(120.0, requireNotNull(table.nativeCadenceSeconds), 1e-6)
         assertEquals(12370, table.times.size)
         assertEquals("FILTERED_QUALITY_ZERO", table.qualityFlagStatus)
         val rows = engine.detrendLightCurve(table.times, table.fluxes, table.fluxErrors)

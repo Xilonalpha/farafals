@@ -155,6 +155,7 @@ fun ArSkyCameraScreen(
     val activeFovH = if (useLiveCameraFeed && hasCameraPermission) cameraCalibration.fovHorizontalDeg else 60.0
     val activeFovV = if (useLiveCameraFeed && hasCameraPermission) cameraCalibration.fovVerticalDeg else 45.0
 
+    LaunchedEffect(arService) { arService.refreshHosts() }
     val livePositions by arService.livePositions.collectAsState()
     LaunchedEffect(arService) {
         while (true) {
