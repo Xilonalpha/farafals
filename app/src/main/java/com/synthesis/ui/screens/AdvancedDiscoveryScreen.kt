@@ -573,7 +573,7 @@ fun AdvancedDiscoveryScreen(
                     onOpenDeblender = { showDeblendDialog = true }
                 )
                 AdvancedTab.HARMONIC_STITCH,
-                AdvancedTab.HARMONIC_STITCHER -> HarmonicStitcherView(harmonicStitches)
+                AdvancedTab.HARMONIC_STITCHER -> HarmonicStitcherView(harmonicStitches, viewModel.harmonicStatus.collectAsState().value, viewModel::scanHarmonicTarget)
                 AdvancedTab.CLIMATE_SIMULATOR -> ClimateSimulatorView(
                     result = climateResult,
                     onSimulate = { name, insolation, co2, press ->
@@ -1702,7 +1702,8 @@ private fun FalsePositiveRescueView(
 }
 
 @Composable
-private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>) {
+private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status: String, onScan: (String) -> Unit) {
+    var tic by remember { mutableStateOf("") }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -1725,9 +1726,7 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>) {
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "When TESS records a single transit in Sector 14 and another in Sector 44 (separated by years), " +
-                                "they are treated as unrelated anomalies. This engine scans all discrete harmonic periods P = ΔT / k, " +
-                                "cross-references them with survey camera uptime, and isolates the true orbital ephemeris.",
+                        "Scan verified TESS FITS for isolated dips in distinct sectors. P = ΔT / k gives possible periods, not a confirmed orbit.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1735,6 +1734,11 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>) {
             }
         }
 
+        item {
+            OutlinedTextField(value = tic, onValueChange = { tic = it }, label = { Text("TIC ID") }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = { onScan(tic) }, enabled = tic.isNotBlank()) { Text("Scan MAST FITS") }
+            Text(status, color = TextSecondary)
+        }
         items(stitches) { stitch ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -1754,10 +1758,12 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>) {
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
+                    Text(stitch.coverageStatus, color = TextSecondary)
+                    Text(stitch.preconfiguredWindowsNote.orEmpty(), color = TextSecondary)
                     Text("Harmonic Period Aliases (P = ΔT / k):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    stitch.candidateHarmonics.take(6).forEach { h ->
+                    stitch.candidateHarmonics.forEach { h ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -1767,7 +1773,7 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>) {
                             if (h.isRuledOutBySurveyCoverage) {
                                 Text("RULED OUT", color = Color(0xFFEF4444), style = MaterialTheme.typography.labelSmall)
                             } else {
-                                Text("★ VIABLE", color = AccentGreen, style = MaterialTheme.typography.labelSmall)
+                                Text("UNTESTED ALIAS", color = AccentAmber, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
