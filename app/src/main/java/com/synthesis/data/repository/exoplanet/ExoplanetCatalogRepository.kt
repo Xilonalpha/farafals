@@ -103,35 +103,6 @@ class ExoplanetCatalogRepository internal constructor(
             discoveryYear = 2023
         ),
         ExoplanetCandidate(
-            toiId = "TOI-1895.01",
-            ticId = "TIC 384159646",
-            disposition = TfopwgDisposition.PC,
-            catalogSource = ExoplanetCatalogSource.TESS,
-            orbitalPeriodDays = 748.0739416, // NASA toi 2026-12-18
-            transitDurationHours = 11.8,
-            transitDepthPpm = 4065.0,
-            planetRadiusEarth = 9.53,
-            planetMassEarth = null,
-            insolationEarthFlux = 1.18,
-            equilibriumTempK = 266.0,
-            stellarTessMagnitude = 9.76,
-            stellarDistancePc = 205.12,
-            stellarEffTempK = 6762.0,
-            stellarRadiusSun = 1.37,
-            createdDate = "2021-05-14",
-            lastUpdated = "2026-12",
-            worthInvestigatingScore = 0.90f,
-            earthSimilarityIndex = 0.56f,
-            isInHabitableZone = true,
-            isUnvettedCandidate = true,
-            anomalyType = "Candidat TOI Perioadă Lungă (P = 748.07 d, ~0.85 R_J)",
-            discoveryMethod = "TESS Planet Hunters Single-Transit Recovery",
-            scoreReasoning = listOf(
-                "Candidat gigant temperat (0.85 R_J, F2V la 205 pc) oficial NASA TOI neconfirmat încă în pscomppars."
-            ),
-            discoveryYear = 2021
-        ),
-        ExoplanetCandidate(
             toiId = "K2-18 b",
             ticId = "TIC 388804061",
             disposition = TfopwgDisposition.CONFIRMED,
@@ -347,7 +318,14 @@ class ExoplanetCatalogRepository internal constructor(
                     officialToiId=toi, parameterReferences=item.parameterReferences +
                         ("toi_alias" to "$toi • NASA Exoplanet Archive TOI match"))
             }
-        }
+        } + listOfNotNull(
+            // Dated, exact NASA TOI table reference; keep Tmag and the photometric band.
+            mapNasaToi(TessObjectOfInterestDto(toi=1895.01,tid=384159646,tfopwgDisp="PC",
+                stTmag=9.7556,stDist=206.229,stRad=1.37387,stTeff=6762.0,plOrbPer=748.0739416,
+                plTranDep=4627.3105593,plTranDurH=5.0652033,plRadE=9.5710516,plEqt=256.91938,
+                plInsol=1.0296947,toiCreated="2020-05-29 16:46:26",rowUpdate="2025-07-22 12:04:25"),
+                null)?.copy(isLocalSnapshot=true,archiveTable="TOI snapshot")
+        )
     }
 
     private fun loadCacheLocked() {

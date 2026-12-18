@@ -21,3 +21,5 @@
 ## Observed source replay on 2026-12-18
 - Complete traversal: 6,488 PSCompPars + 8,183 TOI + 9,564 cumulative KOI = 24,235 raw records, 50 pages, unique by each source key and matched before/after counts.
 - Production Kotlin round trip over a separate complete TAP retrieval: 6,488 / 6,731 / 4,725 retained before crossmatching, 13,906 archive records after merging recognized aliases, 145,565 populated references, 2,509 rows with NASA Mass, 4,725 rows with KIC, and 509 valid sub-day flags. Counts are snapshots and must not be used as live assertions in a future release. These are counts of retained records, not an asserted count of physically distinct planets across unlinked providers.
+
+Regression caught by the d87 candidate CI: TOI-1895.01 Tmag was incorrectly removed with unsupported literature shortcuts. The verified official TOI snapshot for TIC 384159646 now retains Tmag 9.7556 (UI rounded 9.76), reported radius 9.5710516 Earth radii and native TOI column provenance; it remains a PC and remains labeled local when used offline.

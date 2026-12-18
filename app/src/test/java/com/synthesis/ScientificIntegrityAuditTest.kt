@@ -329,7 +329,14 @@ class ScientificIntegrityAuditTest {
         val catalogRepo = ExoplanetCatalogRepository(noopExoApi, pureRepo)
         val candidates = catalogRepo.getCandidatesFlow().first().associateBy { it.toiId }
 
-        assertEquals(9.76, candidates["TOI-1895.01"]?.stellarTessMagnitude ?: -1.0, 1e-6)
+        // Exact 18-Dec NASA TOI source row; UI may round 9.7556 to 9.76.
+        val toi1895 = candidates.getValue("TOI-1895.01")
+        assertEquals(9.7556, toi1895.stellarTessMagnitude ?: -1.0, 1e-6)
+        assertEquals("Tmag", toi1895.photometricBand)
+        assertEquals("TOI-1895.01", toi1895.officialToiId)
+        assertTrue(toi1895.isLocalSnapshot)
+        assertEquals(9.5710516, toi1895.planetRadiusEarth ?: -1.0, 1e-8)
+        assertTrue(toi1895.parameterReferences["st_tmag"].orEmpty().contains("384159646"))
         assertEquals("TIC 438702139", candidates["HIP 65426 b"]?.ticId)
         assertEquals(null, candidates.getValue("HIP 65426 b").orbitalPeriodDays)
         assertEquals(37.423457, candidates.getValue("TOI-700 d").orbitalPeriodDays ?: -1.0, 1e-8)
