@@ -235,6 +235,9 @@ class TessFitsLightCurveEngine @Inject constructor(
                     previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
                         min(maxPeriodDays, baseline*0.9))
                     if (!previous.isSignificant) break
+                    // A surviving peak at the same period is not a distinct candidate.
+                    val priorPeriods = listOf(bls.bestPeriodDays) + residuals.map { it.periodDays }
+                    if (priorPeriods.any { p -> abs(previous.bestPeriodDays - p) / p < 0.001 }) break
                     residuals += ResidualBlsPeak(pass, retained.size, previous.bestPeriodDays,
                         previous.bestEpochBtjd, previous.transitDurationHours, previous.sde,
                         previous.distinctTransitEpochsCount)
