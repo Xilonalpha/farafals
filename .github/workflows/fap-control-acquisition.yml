@@ -31,9 +31,25 @@ jobs:
           unzip -q /tmp/kotlin.zip -d /tmp/kotlin
           echo /tmp/kotlin/kotlinc/bin >> "$GITHUB_PATH"
       - name: Trace production search on controls
+        env:
+          FAP_RESIDUAL_DIAGNOSTICS: '1'
         run: |
           python repair_audit/residual_replay/run.py /tmp/control-fits --control-trace --fap-trace
           python repair_audit/residual_replay/summarize_fap_trace.py /tmp/control-fits/faptrace.tsv > /tmp/control-fits/fap-summary.json
+      - name: Measure control noise properties
+        run: |
+          for f in /tmp/control-fits/*.residual.csv; do
+            python repair_audit/residual_replay/null_diagnostics.py "$f" > "$f.diagnostics.json"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('/tmp/control-fits')
+          expected={r['file'] for r in json.loads((p/'controls.json').read_text()) if r['status']=='UNREVIEWED_CANDIDATE'}
+          actual={f.name.removesuffix('.residual.csv.diagnostics.json') for f in p.glob('*.residual.csv.diagnostics.json')}
+          assert actual==expected and expected
+          print('Noise diagnostics complete:',len(actual),'independent target candidates; not calibrated FAP')
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: unreviewed-control-candidates
