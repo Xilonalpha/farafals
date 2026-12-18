@@ -1285,7 +1285,8 @@ class TessFitsLightCurveEngine @Inject constructor(
             var phase = cycleFloat - floor(cycleFloat + 0.5) // [-0.5 .. +0.5]
             phase = phase.coerceIn(-0.4999, 0.4999)
             val idx = ((phase + 0.5) * bins).toInt().coerceIn(0, bins - 1)
-            sums[idx] += c.detrendedFlux
+            // Raw FITS cadences use relative flux around one; DV display points use residuals around zero.
+            sums[idx] += c.detrendedFlux - 1.0
             counts[idx]++
         }
 
