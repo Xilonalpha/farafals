@@ -50,7 +50,7 @@ Debug APKs and verification reports are published by [GitHub Actions](https://gi
 
 ## Release gates still open
 
-- Validate live Gaia queries, release availability and incomplete-data handling.
+- Live ESA TAP cone audit passed for DR3 (23 sources) and DR4 (25 sources) in one 60-arcsec field on 18 December 2026 ([CI evidence](https://github.com/Xilonalpha/farafals/actions/runs/50291837476)). Remaining: Android end-to-end Gaia validation, incomplete-data handling and broader field coverage.
 - Establish a defensible null calibration covering the full search, including residual passes.
 - Verify harmonics, long-period signals and independent-sector recovery.
 - Validate consistency of UI, PDF and tabular exports; verify official ExoFOP schema before submission.
