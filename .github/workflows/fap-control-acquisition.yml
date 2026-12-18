@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install astroquery==0.4.10 astropy==7.1.0
+      - run: pip install numpy==2.2.6 astroquery==0.4.10 astropy==7.1.0
+      - run: python -c 'from astroquery.mast import Observations; from astropy.io import fits'
       - run: python repair_audit/residual_replay/acquire_controls.py /tmp/control-fits
       - uses: actions/upload-artifact@v4
         with:
