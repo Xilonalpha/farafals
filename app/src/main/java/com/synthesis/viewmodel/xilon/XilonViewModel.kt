@@ -1,5 +1,7 @@
 package com.synthesis.viewmodel.xilon
 
+import com.synthesis.data.repository.xilon.MastEventChoice
+import com.synthesis.data.repository.xilon.MastEventSelectionRequired
 import androidx.lifecycle.ViewModel
 import com.synthesis.engine.xilon.vettingTic
 import androidx.lifecycle.viewModelScope
@@ -407,7 +409,7 @@ class XilonViewModel @Inject constructor(
         return validationEngine.validateCandidate(res)
     }
 
-    fun runScan(ticIdInput: String, periodDaysInput: Double? = null, selected: PureTicCandidate? = null) {
+    fun runScan(ticIdInput: String, periodDaysInput: Double? = null, selected: PureTicCandidate? = null, selectedEvent: MastEventChoice? = null) {
         cancelTargetTasks()
         val cleanTic = com.synthesis.data.repository.xilon.PureTicCatalogRepository.extractStrictTicDigits(ticIdInput)
         if (cleanTic == null || cleanTic.toLong() <= 0L) {
@@ -434,7 +436,7 @@ class XilonViewModel @Inject constructor(
             )
 
             val scanStartNs = System.nanoTime()
-            val scanResult = xilonRepository.runAutonomousDetection(cleanTic, periodDaysInput, selected)
+            val scanResult = xilonRepository.runAutonomousDetection(cleanTic, periodDaysInput, selected, selectedEvent)
             if (!isActive) return@launch
             val elapsedNs = (System.nanoTime() - scanStartNs).coerceAtLeast(1L)
 
@@ -465,7 +467,8 @@ class XilonViewModel @Inject constructor(
                     _livePhotonsPerSec.value = 0L
                     _uiState.value = XilonUiState.Error(
                         message = err.message ?: "Failed to perform autonomous scan on TIC $cleanTic",
-                        curatedTargets = curatedTargets
+                        curatedTargets = curatedTargets,
+                        eventChoices = (err as? MastEventSelectionRequired)?.choices.orEmpty()
                     )
                 }
             )
@@ -934,7 +937,8 @@ sealed class XilonUiState {
 
     data class Error(
         val message: String,
-        val curatedTargets: List<TargetStarCandidate>
+        val curatedTargets: List<TargetStarCandidate>,
+        val eventChoices: List<MastEventChoice> = emptyList()
     ) : XilonUiState()
 }
 
