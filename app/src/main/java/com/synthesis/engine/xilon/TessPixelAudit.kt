@@ -67,6 +67,7 @@ internal object TessPixelAudit {
 
     private fun header(data: ByteArray): Map<String,String> {
         val fields = mutableMapOf<String,String>()
+        var continuedKey: String? = null
         for (i in data.indices step 80) {
             val card = String(data,i,80,Charsets.US_ASCII)
             val key = card.take(8).trim()
@@ -74,10 +75,21 @@ internal object TessPixelAudit {
                 require(i >= data.size - 2880)
                 return fields
             }
+            if (key == "CONTINUE" && continuedKey != null) {
+                val k = continuedKey
+                val part = card.substring(8).trimStart()
+                require(part.startsWith("'"))
+                val fragment = part.substring(1).substringBefore("'")
+                fields[k] = fields.getValue(k).removeSuffix("&") + fragment
+                continuedKey = if (fragment.endsWith("&")) k else null
+                continue
+            }
+            continuedKey = null
             if (card.substring(8,10) == "= ") {
                 val value = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
                 val old = fields.put(key,value)
                 require(old == null || old == value)
+                if (card.substring(10).trimStart().startsWith("'") && value.endsWith("&")) continuedKey = key
             }
         }
         error("Missing FITS END")
@@ -103,7 +115,7 @@ internal object TessPixelAudit {
         val forms = listOf("D","E","J","121J","121E","121E","121E","121E","J","E","E")
         require(forms.indices.all { h["TFORM${it+1}"] == forms[it] })
         for (i in listOf(1,5,9)) require("TSCAL$i" !in h && "TZERO$i" !in h && "TNULL$i" !in h)
-        val clock = requireNotNull(tessClock(h,h.getValue("TUNIT1")))
+        val clock = requireNotNull(tessClock(h,h.getValue("TUNIT1"))) { "Unsupported TESS time unit: ${h["TUNIT1"]}" }
         val x = h.getValue("1CRPX5").toDouble()
         val y = h.getValue("2CRPX5").toDouble()
         require(x in 1.0..11.0 && y in 1.0..11.0)
