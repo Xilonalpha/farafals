@@ -52,12 +52,13 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         stellarRadiusSun: Double,
         stellarTeffK: Double,
         monitoredGaps: List<Pair<Double, Double>> = emptyList(), // Verified FITS QUALITY==0 active camera windows
-        maxHarmonicK: Int = DEFAULT_MAX_HARMONIC_K
+        maxHarmonicK: Int = DEFAULT_MAX_HARMONIC_K,
+        allowUnknownStellar: Boolean = false
     ): HarmonicStitchCandidate {
         if (!epoch1Btjd.isFinite() || !epoch2Btjd.isFinite() ||
-            !stellarMassSun.isFinite() || stellarMassSun <= 0.0 ||
+            (!allowUnknownStellar && (!stellarMassSun.isFinite() || stellarMassSun <= 0.0 ||
             !stellarRadiusSun.isFinite() || stellarRadiusSun <= 0.0 ||
-            !stellarTeffK.isFinite() || stellarTeffK <= 0.0
+            !stellarTeffK.isFinite() || stellarTeffK <= 0.0))
         ) {
             return HarmonicStitchCandidate(
                 candidateName = candidateName,
@@ -106,8 +107,8 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
 
         for (k in 1..kLimit) {
             val periodDays = deltaDays / k.toDouble()
-            val semiMajorAxisAu = AstrophysicsConstants.semiMajorAxisAu(stellarMassSun, periodDays)
-            val isHz = AstrophysicsConstants.isInHabitableZone(stellarTeffK, stellarRadiusSun, semiMajorAxisAu, optimistic = true)
+            val semiMajorAxisAu = if (stellarMassSun.isFinite() && stellarMassSun > 0) AstrophysicsConstants.semiMajorAxisAu(stellarMassSun, periodDays) else Double.NaN
+            val isHz = semiMajorAxisAu.isFinite() && stellarRadiusSun.isFinite() && stellarTeffK.isFinite() && AstrophysicsConstants.isInHabitableZone(stellarTeffK, stellarRadiusSun, semiMajorAxisAu, optimistic = true)
 
             // Coverage alone does not establish a nondetection at sufficient sensitivity.
             val isRuledOut = false
