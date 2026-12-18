@@ -243,6 +243,9 @@ fun RealFitsBlsCard(
                     }
                 }
 
+                fitsResult.secondaryErrorPpm?.let { err ->
+                    Text(String.format(Locale.US, "Faza 0,5 • %.1f ± %.1f ppm (eroare estimată, adâncime limitată la ≥ 0)", fitsResult.secondaryDepthPpm, err), color = Color.White, fontSize = 12.sp)
+                }
                 if (fitsResult.hasUsableTransit && fitsResult.phaseFoldedPoints.size >= 5) {
                     Text(
                         "Curbă Phase-Folded din FITS Brut (detrendat + model BLS):",
@@ -686,7 +689,7 @@ private fun VettingCheckRow(title: String, status: VettingCheckStatus, detail: S
                 )
             }
             Spacer(modifier = Modifier.height(3.dp))
-            Text(detail, color = TextSecondary, fontSize = 10.5.sp, lineHeight = 14.sp)
+            Text(detail, color = if (status.name == "WARN") AccentAmber else Color.White, fontSize = 13.sp, lineHeight = 18.sp)
         }
     }
 }

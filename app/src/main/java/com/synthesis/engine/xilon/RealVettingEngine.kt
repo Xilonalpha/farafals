@@ -200,9 +200,9 @@ class RealVettingEngine @Inject constructor(
             secSnr > 3.5 -> VettingCheckStatus.WARN to
                 "Eclipsă secundară semnificativă la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ, ${secDepth?.toInt()?.toString() ?: "N/A"} ppm): originea semnalului necesită verificare."
             secSnr > 2.2 -> VettingCheckStatus.WARN to
-                "Ușoară scădere la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ): posibilă lumină reflectată (Hot Jupiter) sau companion slab."
+                "Ușoară scădere la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ): originea rămâne incertă."
             else -> VettingCheckStatus.PASS to
-                "Fără eclipsă secundară semnificativă la faza 0.5 (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ)."
+                "Nicio scădere semnificativă la faza 0.5. Alte faze rămân netestate (SNR = ${String.format(Locale.US, "%.2f", secSnr)}σ)."
         }
 
         // Overall disposition strictly derived from real checks

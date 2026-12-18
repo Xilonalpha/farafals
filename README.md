@@ -4,6 +4,12 @@ Developed by **XilonDev**. Current status: **integration release candidate, not 
 
 SINTESYS is an Android application for astronomical data exploration, photometric transit searches, catalog cross-matching and evidence-based candidate review. Its purpose is to support research, not to automatically certify new planets.
 
+## Current validation evidence
+
+[Independent review brief and device checklist](repair_audit/wasp126/REVIEW.md) · [Real MAST Kotlin regression](.github/workflows/wasp126.yml)
+
+Local sector 98 reproduction for WASP-126 b read the full 101,220,480-byte TPF. Of 41,332 rows, 25,341 passed quality and finiteness checks. BLS used 3,171 grouped samples and returned 3.288894 days. The 0.2402 pixel difference-image offset is a screening diagnostic. Physical-device download reliability is still under review. The historical samples below predate the revised residual handling.
+
 ## Implemented capabilities
 
 - XILON Discovery: TESS/MAST DV and FITS photometry, period search, transit diagnostics and catalog comparison.
@@ -23,6 +29,7 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 | Second sample: catalog FP events | 44/60 period matches within 1%; 48/60 significant periodic signals |
 | Second sample parser comparison | 120/120 matching accepted row counts |
 | Global flux inversion | 14/120 significant controls |
+| [100 block-sign draws per product](https://github.com/Xilonalpha/farafals/actions/runs/50292305537) | 19/12,000 significant controls (0.1583%, conditional single-pass rate only) |
 | Ten seeded 12-hour block-sign realizations | 1/1200 significant controls (0 confirmed-host controls, 1 FP control) |
 
 These are selected observational samples and diagnostic transformations, not survey-wide sensitivity, specificity or calibrated false-alarm probabilities. Repeated controls are dependent. Catalog false positives may contain real periodic astrophysical signals. No new planet confirmation or claim of algorithmic superiority is established by these experiments.

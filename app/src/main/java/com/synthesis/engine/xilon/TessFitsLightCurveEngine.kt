@@ -77,7 +77,8 @@ data class RealFitsBlsResult(
     val rejectedProducts: List<String> = emptyList(),
     val nativeCadenceSeconds: Double? = null,
     val residualPeaks: List<ResidualBlsPeak> = emptyList(),
-    val acceptedBeforeBinning: Int? = null
+    val acceptedBeforeBinning: Int? = null,
+    val secondaryErrorPpm: Double? = null
 ) {
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
@@ -296,6 +297,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     oddEvenSigmaDiff = vettingStats.oddEvenSigmaDiff,
                     secondaryDepthPpm = vettingStats.secondaryDepthPpm,
                     secondarySnr = vettingStats.secondarySnr,
+                    secondaryErrorPpm = vettingStats.secondaryErrorPpm,
                     phaseFoldedPoints = folded,
                     periodogramTop = bls.periodogram,
                     cadences = cadences,
@@ -1189,7 +1191,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val evenDepthPpm: Double?,
         val oddEvenSigmaDiff: Double?,
         val secondaryDepthPpm: Double?,
-        val secondarySnr: Double?
+        val secondarySnr: Double?,
+        val secondaryErrorPpm: Double? = null
     )
 
     internal fun computeOddEvenAndSecondary(
@@ -1275,7 +1278,9 @@ class TessFitsLightCurveEngine @Inject constructor(
             evenDepthPpm = evenDepth,
             oddEvenSigmaDiff = oddEvenSigma,
             secondaryDepthPpm = secDepth,
-            secondarySnr = secSnr
+            secondarySnr = secSnr,
+            secondaryErrorPpm = if (sec != null && secDepth != null)
+                (sqrt(sec.error2 + meanVariance(outside)) / ref * 1e6).takeIf { it.isFinite() && it > 0.0 } else null
         )
     }
 
@@ -1289,7 +1294,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val bins = 120
         val sums = DoubleArray(bins)
         val counts = IntArray(bins)
-        val halfDurPhase = ((durationHours / 24.0) / periodDays * 0.5).coerceIn(0.005, 0.1)
+        val modelSums = DoubleArray(bins)
+        val halfDurPhase = durationHours / (48.0 * periodDays)
 
         for (c in cadences) {
             val cycleFloat = (c.btjd - epochBtjd) / periodDays
@@ -1298,6 +1304,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val idx = ((phase + 0.5) * bins).toInt().coerceIn(0, bins - 1)
             // Detrending already computes flux / median - 1; both display series are residuals.
             sums[idx] += c.detrendedFlux
+            if (abs(phase) <= halfDurPhase) modelSums[idx] -= depthFrac
             counts[idx]++
         }
 
@@ -1306,7 +1313,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             if (counts[b] == 0) continue
             val ph = ((b + 0.5) / bins.toDouble()) - 0.5
             val flux = sums[b] / counts[b].toDouble()
-            val model = if (abs(ph) <= halfDurPhase) -depthFrac else 0.0
+            val model = modelSums[b] / counts[b]
             points.add(MastPhotometryPoint(phase = ph, detrendedFlux = flux, modelFlux = model))
         }
         return points

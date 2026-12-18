@@ -27,3 +27,7 @@ jobs:
         run: |
           install -D repair_audit/wasp126/Wasp126Test.kt app/src/test/java/com/synthesis/engine/xilon/Wasp126Test.kt
           bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --info
+      - name: Independent HDU, timestamp and flux cross-check
+        run: |
+          python3 -m pip install astropy numpy
+          python3 repair_audit/wasp126/verify.py

@@ -164,7 +164,7 @@ class RealVettingPdfExporter @Inject constructor() {
                 }
                 val px = fitsBls.pixelAudit
                 val offsetLabel = px.offset?.let { String.format(Locale.US, "%.2f",it) } ?: "N/A"
-                canvas.drawText("TESS pixels ${px.status} | Events ${px.events} | Offset $offsetLabel px",32f,y,bodyPaint)
+                canvas.drawText("TESS pixels ${px.status} | Events ${px.events} | Offset $offsetLabel px | Rows ${px.usableRows}/${px.totalRows}",32f,y,bodyPaint)
                 y += 12f
                 val check = fitsBls.sectorCheck
                 canvas.drawText("Sectors ${check.details.mapNotNull { it.sector }.joinToString(",").ifBlank { check.sector?.toString() ?: "-" }} | ${check.status} | Supported/covered ${check.supported}/${check.covered} | Max control hits ${if (check.hasControlCoverage) check.control.toString() else "incomplete"}", 32f, y, bodyPaint)
@@ -172,7 +172,7 @@ class RealVettingPdfExporter @Inject constructor() {
             }
             if (!fitsBls.hasUsableTransit) {
                 canvas.drawText("FITS metrics unavailable | Supported epochs: ${fitsBls.distinctTransitEpochsCount}", 32f, y, bodyPaint)
-            } else canvas.drawText("Raw FITS BLS: ${fitsBls.provenance} (${fitsBls.fluxColumnUsed}) | ${fitsBls.validCadences} cadences | T0=${String.format(Locale.US, "%.4f", fitsBls.bestEpochBtjd)} BTJD | SDE=${String.format(Locale.US, "%.2f", fitsBls.blsSde)}", 32f, y, bodyPaint)
+            } else canvas.drawText("Raw FITS BLS: ${fitsBls.provenance} (${fitsBls.fluxColumnUsed}) | rows ${fitsBls.totalRawRows}/${fitsBls.acceptedBeforeBinning ?: "?"}/${fitsBls.validCadences} (raw/valid/BLS) | T0=${String.format(Locale.US, "%.4f", fitsBls.bestEpochBtjd)} BTJD | SDE=${String.format(Locale.US, "%.2f", fitsBls.blsSde)}", 32f, y, bodyPaint)
             y += 12f
         }
         y += 6f
@@ -190,7 +190,7 @@ class RealVettingPdfExporter @Inject constructor() {
             canvas.drawText("Gaia RUWE   : [${vetting.ruweStatus.name}] ${vetting.targetRuwe?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f", it) } ?: "N/A"}", 32f, y, bodyPaint); y += 12f
             canvas.drawText("42\" Crowding: [${vetting.crowdingStatus.name}] Contam=$contamStr | CorrDepth=${vetting.dilutionCorrectedDepthPpm?.takeIf { it.isFinite() }?.toInt() ?: "N/A"} ppm", 32f, y, bodyPaint); y += 12f
             canvas.drawText("Odd vs Even : [${vetting.oddEvenStatus.name}] Delta=${vetting.oddEvenSigmaDiff?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"} (Odd=${vetting.oddDepthPpm?.takeIf { it.isFinite() }?.toInt() ?: "N/A"}, Even=${vetting.evenDepthPpm?.takeIf { it.isFinite() }?.toInt() ?: "N/A"} ppm)", 32f, y, bodyPaint); y += 12f
-            canvas.drawText("Secondary   : [${vetting.secondaryStatus.name}] SNR=${vetting.secondarySnr?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"} (${vetting.secondaryDepthPpm?.takeIf { it.isFinite() }?.toInt() ?: "N/A"} ppm)", 32f, y, bodyPaint); y += 12f
+            canvas.drawText("Secondary   : [${vetting.secondaryStatus.name}] SNR=${vetting.secondarySnr?.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"} (${vetting.secondaryDepthPpm?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"} +/- ${fitsBls?.secondaryErrorPpm?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"} ppm, depth >= 0)", 32f, y, bodyPaint); y += 12f
         } else {
             canvas.drawText("Vetting audit not run yet for this target.", 32f, y, bodyPaint); y += 12f
         }
@@ -443,7 +443,10 @@ class RealVettingPdfExporter @Inject constructor() {
                 metricRow("shape","primary_control_hits",fitsBls.shape?.takeIf { it.hasControlCoverage }?.controlEvents,"count","max_at_phase_0.25_0.50_0.75")
                 metricRow("shape","review",fitsBls.shape?.needsReview?.toString(),"flag","screening")
                 val pixel = fitsBls.pixelAudit
-                metricRow("pixels","status",pixel.status,"status","TESS_TPF")
+                metricRow("pixels","usable_rows",pixel.usableRows.takeIf { pixel.totalRows > 0 },"count","TESS_TPF")
+            metricRow("pixels","total_rows",pixel.totalRows.takeIf { it > 0 },"count","TESS_TPF")
+            metricRow("pixels","control_events",pixel.controlEvents.takeIf { pixel.totalRows > 0 },"count","TESS_TPF")
+            metricRow("pixels","status",pixel.status,"status","TESS_TPF")
                 metricRow("pixels","uri",pixel.uri,"uri","TESS_TPF")
                 metricRow("pixels","events",pixel.events,"count","TESS_TPF")
                 metricRow("pixels","offset",pixel.offset,"pixel","TESS_TPF")
@@ -475,6 +478,10 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("fits_bls", "header_tic_verified", fitsBls.headerTicIdVerified, "boolean", "raw_fits_bls")
             metricRow("fits_bls", "epoch_btjd", fitsBls.bestEpochBtjd.takeIf { fitsMetricsAllowed }, "BTJD", "raw_fits_bls")
             metricRow("fits_bls", "bls_sde", fitsBls.blsSde.takeIf { fitsMetricsAllowed }, "SDE", "raw_fits_bls")
+            metricRow("fits_bls","raw_rows",fitsBls.totalRawRows,"count","raw_fits_bls")
+            metricRow("fits_bls","accepted_before_binning",fitsBls.acceptedBeforeBinning,"count","raw_fits_bls")
+            metricRow("fits_bls","secondary_depth_nonnegative",fitsBls.secondaryDepthPpm,"ppm","phase_0.5")
+            metricRow("fits_bls","secondary_error_estimate",fitsBls.secondaryErrorPpm,"ppm","phase_0.5")
             metricRow("fits_bls", "valid_cadences", fitsBls.validCadences, "count", "raw_fits_bls")
         }
         vetting?.neighborsWithin60Arcsec.orEmpty().forEach { n ->

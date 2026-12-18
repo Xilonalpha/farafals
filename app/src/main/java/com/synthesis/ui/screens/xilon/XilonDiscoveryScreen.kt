@@ -343,7 +343,7 @@ fun XilonDiscoveryScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(bottom = 36.dp)
         ) {
             if (savedDiscoveries.isNotEmpty()) {
