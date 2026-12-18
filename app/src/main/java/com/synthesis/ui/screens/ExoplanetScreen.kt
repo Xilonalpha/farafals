@@ -393,7 +393,7 @@ fun ExoplanetScreen(
                     }
                 }
 
-                if (pullToRefreshState.isRefreshing || pullToRefreshState.distanceFraction > 0f) {
+                if (pullToRefreshState.isRefreshing || isRefreshing) {
                     PullToRefreshContainer(
                         state = pullToRefreshState,
                         modifier = Modifier
