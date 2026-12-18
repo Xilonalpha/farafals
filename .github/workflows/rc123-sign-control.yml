@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/rc123-sign-control.yml'
       - 'repair_audit/rc123_observed/holdout/analyze_controls.py'
+      - 'repair_audit/rc123_observed/extract.py'
 permissions:
   contents: read
 jobs:
@@ -58,6 +59,11 @@ jobs:
           kotlin -cp ../../../bench.jar BenchKt --block-control *.fits > sign-control.txt
           python analyze_controls.py | tee sign-control-block-summary.jsonl
           mv sign-control.txt sign-control-block.txt
+          for seed in 20261219 20261220 20261221 20261222 20261223 20261224 20261225 20261226 20261227; do
+            kotlin -cp ../../../bench.jar BenchKt --block-control=$seed *.fits > sign-control.txt
+            python analyze_controls.py | tee sign-control-block-$seed-summary.jsonl
+            mv sign-control.txt sign-control-block-$seed.txt
+          done
           mv sign-control-original.txt sign-control.txt
       - uses: actions/upload-artifact@v4
         if: always()
