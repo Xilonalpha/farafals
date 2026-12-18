@@ -70,6 +70,10 @@ internal object InternationalCatalogAudit {
         )
     }
 
+    internal fun requireCompleteResponse(code:Int, range:String?) {
+        require(code == 200 && range == null) { "Expected a complete catalog response" }
+    }
+
     internal fun parse(s:Source,body:String,ra:Double,dec:Double,url:String):InternationalCatalogEvidence {
         val rows=mutableListOf<String>()
         var count=0
@@ -98,7 +102,7 @@ internal object InternationalCatalogAudit {
             require(s.fields.all { key -> lines.any { it.startsWith("#Column\t$key\t") } })
             if (data.isNotEmpty()) {
                 val header=data.first().split('\t').map { it.trim() }
-                val ix=s.fields.map { header.indexOf(it).also { i->require(i>=0) } }
+                val ix=s.fields.map { field -> header.indices.single { i -> header[i] == field } }
                 val separator=data.indexOfFirst { it.startsWith("---") }
                 require(separator in 1..2)
                 for (line in data.drop(separator+1)) {
@@ -111,6 +115,7 @@ internal object InternationalCatalogAudit {
             CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).build()
                 .parse(body.removePrefix("\uFEFF").reader()).use { parser ->
                     val keys=parser.headerNames
+                    require(keys.distinct().size == keys.size)
                     val names=s.fields.map { key -> keys.single { it.equals(key,true) } }
                     for (rec in parser) {
                         require(rec.isConsistent)
@@ -154,7 +159,8 @@ internal object InternationalCatalogAudit {
                         if (!response.isSuccessful) {
                             diagnostic(s.name + " HTTP " + response.code)
                         }
-                        require(response.isSuccessful && response.request.url.isHttps)
+                        require(response.request.url.isHttps)
+                        requireCompleteResponse(response.code,response.header("Content-Range"))
                         val stream=requireNotNull(response.body).source()
                         val maxBytes=if(s.bulk) 12_000_000L else 1_048_576L
                         check(!stream.request(maxBytes+1))
