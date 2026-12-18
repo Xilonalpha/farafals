@@ -98,7 +98,7 @@ fun DeepHuntScreen(
                 actions = {
                     IconButton(onClick = {
                         viewModel.loadData()
-                        Toast.makeText(context, trNow("Date TESS & Blindspots reîmprospătate din arhivă!"), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, trNow("Reîncărcare solicitată. Verificați sursa selectată."), Toast.LENGTH_SHORT).show()
                     }) {
                         Icon(
                             Icons.Default.Refresh,

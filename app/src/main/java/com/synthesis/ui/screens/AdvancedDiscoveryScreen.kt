@@ -63,6 +63,7 @@ import com.synthesis.service.*
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.exoplanet.AdvancedDiscoveryViewModel
 import com.synthesis.viewmodel.exoplanet.AdvancedTab
+import com.synthesis.viewmodel.exoplanet.inputNote
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -500,6 +501,10 @@ fun AdvancedDiscoveryScreen(
                 }
             }
 
+            activeTab.inputNote()?.let { note ->
+                Text(note, color = TextSecondary, style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
+            }
             when (activeTab) {
                 AdvancedTab.EXTRATERRESTRIAL_LIFE -> ExtraterrestrialLifeView(
                     targets = extraterrestrialTargets,

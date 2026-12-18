@@ -130,6 +130,7 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("# DEPTH_CONSISTENCY    : ${if (hasChi2) String.format(Locale.US, "%.3f", derivedDepthConsistency) else "UNKNOWN (chi2 unavailable)"}")
         sb.appendLine("# BIC_POSTERIOR_APPROX : ${(bayes.rawBicPosteriorPercent.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A")}% (N/A without measured model comparison)")
         sb.appendLine("# BAYES_FACTOR_B10     : ${if (bayes.bayesFactorVsFlat > 1000.0) "> 1000 (BIC proxy)" else (bayes.bayesFactorVsFlat.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A")}")
+        sb.appendLine("# CALIBRATED_BLS_FAP   : UNAVAILABLE (no independently validated null ensemble)")
         sb.appendLine("# APPROX_GAUSSIAN_FAP  : ${(bayes.falseAlarmProbabilityFap.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3e", it) } ?: "N/A")} (${bayes.fapMethodNote})")
         // SYN-132: Separate internal pipeline screening verdict from official ExoFOP/TFOPWG disposition
         val internalVerdict = when {
@@ -140,7 +141,7 @@ class AgencyReportProtocolService @Inject constructor(
             else -> "INSUFFICIENT_OR_NEEDS_FOLLOWUP"
         }
         sb.appendLine("# INTERNAL_SCREENING   : $internalVerdict")
-        sb.appendLine("# TFOPWG_DISPOSITION   : ${if (session.isRealImportedData) "PENDING_OFFICIAL_TFOPWG_REVIEW" else "SYNTHETIC_MODEL (NON-OBSERVATIONAL - DO NOT SUBMIT)"}")
+        sb.appendLine("# TFOPWG_DISPOSITION   : ${if (session.isRealImportedData) "UNKNOWN_NO_OFFICIAL_STATUS_FETCHED" else "SYNTHETIC_MODEL (NON-OBSERVATIONAL - DO NOT SUBMIT)"}")
         sb.appendLine("# TOTAL_EXPORTED_POINTS: ${validPoints.size} (input=${session.dataPoints.size})")
         sb.appendLine("#-------------------------------------------------------------------------------")
         sb.appendLine("# COLUMN DESCRIPTIONS:")

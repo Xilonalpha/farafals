@@ -76,6 +76,27 @@ enum class AdvancedTab(
     ROMAN_MICROLENSING("Microlentile OGLE / MOA")
 }
 
+internal fun AdvancedTab.inputNote(): String? = when (this) {
+    AdvancedTab.PLATO_SEISMOLOGY, AdvancedTab.PLATO_ASTEROSEISMOLOGY ->
+        "Exemple locale • parametri stelari introduși în model, fără serii noi de observații."
+    AdvancedTab.JWST_SPECTRA, AdvancedTab.JWST_SPECTROSCOPY ->
+        "Spectre sintetizate local. Verificarea numelui la NASA nu validează spectrul."
+    AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
+        "Predicții din efemeride locale. Verificați ora tranzitului înainte de observare."
+    AdvancedTab.DILUTION_RESCUE, AdvancedTab.FALSE_POSITIVE_RESCUE ->
+        "Exemple locale de diluție. Acest calcul nu interoghează Gaia DR3."
+    AdvancedTab.TECHNOSIGNATURES ->
+        "Exemple locale de asimetrie fotometrică. Nu indică o detecție tehnologică."
+    AdvancedTab.BIOSIGNATURES, AdvancedTab.EXTRATERRESTRIAL_LIFE ->
+        "Repere locale din literatură. Sincronizarea NASA verifică date de catalog, nu existența vieții."
+    AdvancedTab.EXOMOON_OCEANS -> "Modele locale de încălzire mareică, fără confirmare observațională."
+    AdvancedTab.SPACE_WEATHER -> "Modele locale de ecranare. Datele NOAA sunt afișate separat."
+    AdvancedTab.ROMAN_MICROLENSING -> "Model local de microlentilă, fără observații Roman."
+    AdvancedTab.BLACK_HOLES, AdvancedTab.BIG_BANG_COSMOLOGY, AdvancedTab.CLIMATE_SIMULATOR ->
+        "Calcule de model cu parametri prestabiliți sau editați."
+    else -> null
+}
+
 data class PublicSpectralBenchmark(
     val benchmarkId: String,
     val targetName: String
@@ -613,13 +634,13 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     "Sesiune fotometrică '${s.candidateName.ifBlank { "Nespecificat" }}': ${s.dataPoints.size} puncte, adâncime ${if (s.measuredDepthPpm > 0.0) "${String.format(Locale.US, "%.1f", s.measuredDepthPpm)} ppm" else "N/A"}, SNR ${if (s.signalToNoiseRatio > 0.0) "${String.format(Locale.US, "%.2f", s.signalToNoiseRatio)}σ" else "N/A"}."
                 }
                 AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
-                    "Ținte tranzit monitorizate: ${_liveTransits.value.size} (următoarea: ${_liveTransits.value.firstOrNull()?.candidateName ?: "N/A"})."
+                    "Predicții din efemeride locale: ${_liveTransits.value.size} (următoarea: ${_liveTransits.value.firstOrNull()?.candidateName ?: "N/A"})."
                 AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
-                    "Candidați analizați prin de-blendare Gaia DR3: ${_dilutionRescues.value.size}."
+                    "Exemple locale de corecție a diluției: ${_dilutionRescues.value.size}."
                 AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH ->
                     "Candidați multi-sector analizați: ${_harmonicStitches.value.size}."
                 AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA ->
-                    "Spectre de transmisie JWST analizate: ${_jwstSpectra.value.size}."
+                    "Modele de transmisie JWST: ${_jwstSpectra.value.size}."
                 AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> {
                     val primary = _platoTargets.value.firstOrNull()
                     if (primary != null) {
@@ -723,9 +744,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.LIVE_PHOTOMETRY ->
                     if (_liveSession.value.dataPoints.isNotEmpty() && _liveSession.value.isRealImportedData) listOf("USER_IMPORTED_PHOTOMETRY") else emptyList()
                 AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
-                    if (_liveTransits.value.isNotEmpty()) listOf("TRANSIT_EPHEMERIS_CATALOG") else emptyList()
+                    if (_liveTransits.value.isNotEmpty()) listOf("BUNDLED_EPHEMERIS") else emptyList()
                 AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
-                    if (_dilutionRescues.value.isNotEmpty()) listOf("GAIA_DR3_DEBLENDING") else emptyList()
+                    if (_dilutionRescues.value.isNotEmpty()) listOf("BUNDLED_DILUTION_MODEL") else emptyList()
                 AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH ->
                     if (_harmonicStitches.value.isNotEmpty()) listOf("TESS_MULTI_SECTOR") else emptyList()
                 AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA -> buildList {
@@ -768,14 +789,25 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     if (_telescopeVisionState.value.totalFramesProcessed > 0) listOf("LOCAL_FITS_FRAMES") else emptyList()
             }
 
+            val observedInputs = resolvedSources.filter { it in setOf(
+                "USER_IMPORTED_PHOTOMETRY", "TESS_MULTI_SECTOR", "NASA_EXOPLANET_ARCHIVE",
+                "NOAA_SWPC_LIVE", "MOUNT_HARDWARE_TELEMETRY", "SMART_SCOPE_NETWORK_API",
+                "DEVICE_SENSORS_GPS", "NASA_EXOPLANET_ARCHIVE_TAP", "NASA_MAST_ARCHIVE",
+                "MAST_TESS_FITS_BATCH", "LOCAL_FITS_FRAMES"
+            ) }
+            val note = if (activeTab == AdvancedTab.LIVE_PHOTOMETRY &&
+                _liveSession.value.timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK)
+                "Model fotometric sintetic." else activeTab.inputNote()
+            val documentedSummary = listOfNotNull(note, summaryText).joinToString(" ")
             val safeId = "adv_${activeTab.name.lowercase()}_$now"
             // SYN-244: Serialize structured JSON safely via Gson (full escaping + finite metric fields)
             val payloadMap = linkedMapOf<String, Any?>(
                 "module" to moduleName,
                 "tab" to activeTab.name,
-                "summary" to summaryText,
+                "summary" to documentedSummary,
                 "saved_at_ms" to now,
-                "sources" to resolvedSources,
+                "sources" to observedInputs,
+                "models_and_context" to (resolvedSources - observedInputs.toSet()),
                 "is_verified" to resolvedVerified
             )
             when (activeTab) {
@@ -858,10 +890,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 title = "Raport Laborator: $moduleName",
                 targetName = resolvedTargetName,
                 researchCategory = activeTab.name,
-                summary = summaryText,
+                summary = documentedSummary,
                 synthesizedDataJson = payloadJson,
                 confidenceScore = resolvedConfidence,
-                sourceCount = resolvedSources.size,
+                sourceCount = observedInputs.size,
                 observerNotes = "Salvat direct din modulul $moduleName",
                 timestamp = now,
                 isVerified = resolvedVerified

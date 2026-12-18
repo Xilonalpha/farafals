@@ -6,6 +6,8 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 
 ## Integration evidence and reproduction
 
+[Screen and engine provenance review](repair_audit/SCREEN_REVIEW.md) covers local inputs, online requests, model outputs and remaining calibration limits.
+
 [Review record for 6434077 and subsequent parser changes](repair_audit/RC123_REVIEW.md). All six services responded in that baseline probe. See the same-commit Actions reports for the current candidate.
 
 On revision [100cc35](https://github.com/Xilonalpha/farafals/commit/100cc35e5c111a8f1bf254c4c4e106c60e31de27), [debug build, JVM tests and lint](https://github.com/Xilonalpha/farafals/actions/runs/50368451154) passed on retry. [Five device tests per emulator](https://github.com/Xilonalpha/farafals/actions/runs/50368451123) passed on API 29 and 35. The sector 3 regression exercises the production CSV writer on the JVM and the full bundle on Android, rendering every PDF page. [WASP-126 and TOI-663](https://github.com/Xilonalpha/farafals/actions/runs/50368451181) passed with pinned MAST products. For newer revisions check the matching [branch runs](https://github.com/Xilonalpha/farafals/actions?query=branch%3Aintegration-rc123).

@@ -100,9 +100,10 @@ class DeepHuntViewModel @Inject constructor(
     }
 
     fun loadData() {
-        _monoTransits.value = repository.getCuratedMonoTransits()
+        val manual = _monoTransits.value.filter { it.enteredManually }
+        _monoTransits.value = manual + repository.getCuratedMonoTransits().filter { row -> manual.none { it.ticId == row.ticId } }
         _ttvSystems.value = repository.getCuratedTtvSystems()
-        _atmosphericScores.value = repository.getTopAtmosphericTsmScores()
+        refreshTsmData()
         _neglectedJewels.value = repository.getNeglectedJewels()
     }
 

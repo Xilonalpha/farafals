@@ -224,7 +224,7 @@ private fun RealTelescopeFleetHeroBanner(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column {
                         Text(
-                            "FLOTA ACTIVĂ DE TELESCOAPE ȘI ROVERE",
+                            "TELESCOAPE ȘI ROVERE • REFERINȚE",
                             style = MaterialTheme.typography.labelSmall,
                             color = AccentGreen,
                             fontWeight = FontWeight.Bold
@@ -259,7 +259,7 @@ private fun RealTelescopeFleetHeroBanner(
 
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                "Arhive oficiale și starea misiunilor planetare NASA/ESA orientate spre detecția biosignăturilor:",
+                "Exemple locale de misiuni și ținte. Sincronizarea NASA TAP este separată.",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
@@ -273,7 +273,7 @@ private fun RealTelescopeFleetHeroBanner(
                         color = Color(0xFF1E293B),
                         shape = RoundedCornerShape(8.dp),
                         border = BorderStroke(1.dp, if (feed.isLiveConnected) AccentGreen.copy(alpha = 0.4f) else DarkBorder),
-                        modifier = Modifier.clickable { onSelectFeedTarget(feed) }
+                        modifier = Modifier.clickable(enabled = feed.isLiveConnected) { onSelectFeedTarget(feed) }
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -288,7 +288,7 @@ private fun RealTelescopeFleetHeroBanner(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(feed.primaryAstrobiologyInstrument, style = MaterialTheme.typography.bodySmall, color = AccentCyan)
-                            Text("Țintă: ${feed.currentTarget}", style = MaterialTheme.typography.labelSmall, color = AccentGreen)
+                            Text("Exemplu: ${feed.currentTarget}", style = MaterialTheme.typography.labelSmall, color = AccentGreen)
                             Text(feed.status, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                         }
                     }
@@ -451,7 +451,7 @@ private fun LiveNasaHabitableZoneSection(
                     Icon(Icons.Default.Public, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        "CANDIDATE LIVE ÎN ZONA HABITABILĂ (NASA TAP)",
+                        "SELECȚIE DUPĂ FLUX ȘI RAZĂ (NASA TAP)",
                         style = MaterialTheme.typography.labelSmall,
                         color = AccentCyan,
                         fontWeight = FontWeight.Bold

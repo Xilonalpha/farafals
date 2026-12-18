@@ -440,7 +440,7 @@ fun ExoplanetCandidateCard(
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            candidate.catalogSource.displayName,
+                            (if (candidate.isLocalSnapshot) "Offline • " else "") + candidate.catalogSource.displayName,
                             color = Color(candidate.catalogSource.badgeColorHex),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall

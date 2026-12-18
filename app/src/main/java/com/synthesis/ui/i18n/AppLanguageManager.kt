@@ -52,8 +52,6 @@ object AppLanguageManager {
     private const val PREFS_NAME = "synthesis_language_prefs"
     private const val KEY_LANGUAGE = "key_selected_language"
 
-    // Read system resources independently of app locale overrides.
-    private val initialSystemLocale: Locale get() = android.content.res.Resources.getSystem().configuration.locales[0]
 
     @Volatile
     internal var systemLocaleOverrideForTest: Locale? = null
@@ -77,7 +75,7 @@ object AppLanguageManager {
                 if (!locales.isEmpty) locales[0] else null
             }.getOrNull()
         }
-        return ctxLocale ?: initialSystemLocale
+        return ctxLocale ?: Locale.getDefault()
     }
 
     fun init(context: Context) {
