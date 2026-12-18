@@ -1,0 +1,27 @@
+name: FAP control acquisition
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/fap-control-acquisition.yml'
+      - 'repair_audit/residual_replay/acquire_controls.py'
+      - 'repair_audit/residual_replay/control_candidates.json'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install astroquery==0.4.10 astropy==7.1.0
+      - run: python repair_audit/residual_replay/acquire_controls.py /tmp/control-fits
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unreviewed-control-candidates
+          path: /tmp/control-fits
+          if-no-files-found: error
