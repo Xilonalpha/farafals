@@ -4,11 +4,16 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -22,7 +27,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.ui.i18n.AppLanguage
 import com.synthesis.ui.i18n.AppLanguageManager
+import com.synthesis.ui.i18n.trNow
 import com.synthesis.ui.screens.ScientificDepartment
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -109,6 +118,31 @@ class ReleaseRouteAndOfflineTest {
             ui.onNodeWithTag("back_button").performClick()
             ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
 
+            // Verify the actual archive and its WebView from Home without a live
+            // endpoint. Bundled records must remain plot-capable, not turn into
+            // a fake successful live import.
+            ui.onNodeWithTag("home_nav_exoplanets").performClick()
+            ui.onNodeWithTag("archive_fetch_scope")
+                .assertIsDisplayed()
+                .assert(hasText("${trNow("Official import this session")}: 0", substring = true))
+                .assert(hasText(trNow("Verified cached import"), substring = true))
+            ui.onNodeWithTag("exoplanet_dashboard").performClick()
+            ui.waitUntil(timeoutMillis = 18_000) {
+                dashboardValue(
+                    """
+                    (typeof TOTAL_INPUT_COUNT !== 'undefined') &&
+                    TOTAL_INPUT_COUNT > 0 && TOTAL_BUNDLED > 0 &&
+                    TOTAL_BUNDLED <= TOTAL_INPUT_COUNT &&
+                    TOTAL_CHART_ELIGIBLE > 0 && TOTAL_CHART_ELIGIBLE <= TOTAL_INPUT_COUNT &&
+                    RAW_EXOPLANETS.length <= 600 &&
+                    document.body.innerText.includes(I18N.scopeNote)
+                    """.trimIndent()
+                ) == "true"
+            }
+            ui.onNodeWithTag("exoplanet_dashboard_back").performClick()
+            ui.onNodeWithTag("exoplanet_back").performClick()
+            ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
+
             // Terra starts model rendering and schedules live refresh in its
             // ViewModel. Keep the emulator disconnected and do not tap refresh.
             selectHomeDepartment(ScientificDepartment.COSMOLOGY)
@@ -136,6 +170,30 @@ class ReleaseRouteAndOfflineTest {
         val chip = ui.onNodeWithTag("home_department_${department.name}", useUnmergedTree = true)
         chip.performScrollTo().assertIsDisplayed().assertIsNotSelected().performClick()
         chip.assertIsSelected()
+    }
+
+    private fun findWebView(view: View): WebView? {
+        if (view is WebView) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                findWebView(view.getChildAt(index))?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun dashboardValue(expression: String): String? {
+        val value = AtomicReference<String?>(null)
+        val returned = CountDownLatch(1)
+        ui.activityRule.scenario.onActivity { activity ->
+            val webView = findWebView(activity.window.decorView)
+            if (webView == null) returned.countDown()
+            else webView.evaluateJavascript(expression) { result ->
+                value.set(result)
+                returned.countDown()
+            }
+        }
+        return if (returned.await(1, TimeUnit.SECONDS)) value.get() else null
     }
 
     private fun shell(command: String): String {

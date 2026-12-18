@@ -1,6 +1,12 @@
 package com.synthesis.data.repository.exoplanet
 
+import android.content.Context
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
+import com.synthesis.data.remote.api.NasaArchivePopulationApi
+import com.synthesis.data.remote.dto.TessObjectOfInterestDto
+import com.synthesis.data.remote.dto.ConfirmedExoplanetDto
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import com.synthesis.data.repository.xilon.PureTicCatalogRepository
 import com.synthesis.domain.model.ExoplanetCandidate
 import com.synthesis.domain.model.ExoplanetCatalogSource
@@ -12,16 +18,30 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 @Singleton
-class ExoplanetCatalogRepository @Inject constructor(
-    private val exoplanetArchiveApi: ExoplanetArchiveApi,
-    private val pureTicCatalogRepo: PureTicCatalogRepository
+class ExoplanetCatalogRepository internal constructor(
+    private val populationApi: NasaArchivePopulationApi?,
+    private val pureTicCatalogRepo: PureTicCatalogRepository,
+    private val disk: NasaArchiveDiskSnapshot?
 ) {
+    @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository, @ApplicationContext context: Context) :
+        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v1.json")))
+
+    @Suppress("UNUSED_PARAMETER")
+    constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
+
     private val referenceNasaCatalog: List<ExoplanetCandidate> = listOf(
         ExoplanetCandidate(
             toiId = "TOI-700 d",
@@ -267,145 +287,293 @@ class ExoplanetCatalogRepository @Inject constructor(
         val lastFetchedMs: Long? = null,
         val lastError: String? = null,
         val isStale: Boolean = true,
-        val liveCount: Int = 0
+        val liveCount: Int = 0,
+        val cachedCount: Int = 0,
+        val rawTableCounts: Map<String, Int> = emptyMap()
     )
 
-    private val _remoteToiCandidates = MutableStateFlow<List<ExoplanetCandidate>>(emptyList())
-    private val _refreshState = MutableStateFlow(CatalogRefreshState())
-    val refreshState: kotlinx.coroutines.flow.StateFlow<CatalogRefreshState> = _refreshState
+    private data class Population(val rows: List<ExoplanetCandidate> = emptyList(), val allToiIds: Set<String> = emptySet())
+    private val remote = MutableStateFlow(Population())
+    private val state = MutableStateFlow(CatalogRefreshState())
+    val refreshState: kotlinx.coroutines.flow.StateFlow<CatalogRefreshState> = state
+    private val updateLock = Mutex()
+    private var didLoadCache = false
+    private val offlineReference by lazy {
+        referenceNasaCatalog.map { original ->
+            val item = original.withCheckedOfflineConfirmedFields()
+            val supported = item.parameterReferences.isNotEmpty()
+            val mass = item.planetMassEarth.takeIf { item.nasaMassProvenance == "Mass" }
+            val flux = item.insolationEarthFlux.takeIf { supported }
+            val teq = item.equilibriumTempK.takeIf { supported }
+            val hz = if (item.effectiveTempK != null) "UNKNOWN" else
+                AstrophysicsConstants.habitableZoneFluxStatus(flux, item.stellarEffTempK.takeIf { supported })
+            val radius = item.planetRadiusEarth.takeIf { supported }
+            val period = item.orbitalPeriodDays.takeIf { supported }
+            val name = item.toiId.removeSuffix(" (Benchmark)")
+            item.copy(candidateName=name, archiveTable="PSCompPars snapshot",
+                archiveObjectKey="PS:${name.archivePlanetNameKey()}", isLocalSnapshot=true,
+                createdDate=null, lastUpdated=null, photometricBand="Catalog_Mag", tmag=null, hostStarTmag=null,
+                stellarTessMagnitude=null, stellarDistancePc=null, anomalyType=null, worthInvestigatingScore=0f,
+                scoreReasoning=emptyList(), planetMassEarth=mass, planetRadiusEarth=radius,
+                estimatedRadiusEarth=radius, derivedRadiusEarth=null, insolationEarthFlux=flux, equilibriumTempK=teq,
+                orbitalPeriodDays=period, estimatedPeriodDays=period,
+                transitDurationHours=null, transitDepthPpm=null, depthPpm=null,
+                stellarEffTempK=item.stellarEffTempK.takeIf { supported }, stellarTeffK=item.stellarEffTempK.takeIf { supported },
+                stellarRadiusSun=item.stellarRadiusSun.takeIf { supported }, hostStarRadiusSun=item.stellarRadiusSun.takeIf { supported },
+                earthSimilarityIndex=null, esi=null, isInHabitableZone=hz=="IN_HZ", hzStatus=hz)
+        } + verifiedOfflineSupplement()
+    }
 
-    fun getCandidatesFlow(): Flow<List<ExoplanetCandidate>> = combine(
-        pureTicCatalogRepo.dynamicCatalogFlow,
-        _remoteToiCandidates
-    ) { pureList, remoteList ->
-        val pureMapped = pureList.map { pureTicCatalogRepo.toExoplanetCandidate(it) }
-        val taggedStatic = referenceNasaCatalog.map {
-            val hz = AstrophysicsConstants.habitableZoneFluxStatus(it.insolationEarthFlux, it.stellarEffTempK)
-            it.copy(isLocalSnapshot = true, photometricBand = "Catalog_Mag", tmag = null,
-                hostStarTmag = null, planetMassEarth = null,
-                earthSimilarityIndex = AstrophysicsConstants.radiusEquilibriumSimilarity(it.planetRadiusEarth, it.equilibriumTempK),
-                isInHabitableZone = hz == "IN_HZ", hzStatus = hz)
+    private fun verifiedOfflineSupplement(): List<ExoplanetCandidate> {
+        val mistry="Mistry et al. 2023 https://ui.adsabs.harvard.edu/abs/2023AJ....166....9M/abstract"
+        val wang="Wang & Liu 2024 https://ui.adsabs.harvard.edu/abs/2024AJ....168...31W/abstract"
+        val exofop="ExoFOP https://exofop.ipac.caltech.edu/tess/view_toi.php"
+        val calculated="NASA calculated value https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html"
+        val examples=listOf(
+            ConfirmedExoplanetDto(plName="TOI-2459 b",hostName="TOI-2459",ticId="TIC 192790476",
+                plOrbPer=19.104718,plRadE=2.9531,plEqt=445.01,plInsol=8.5187,stTeff=4195.0,stRad=0.6751,
+                plBmassE=9.03,plBmassProv="M-R relationship",circumbinaryFlag=0,periodReference=mistry,radiusReference=mistry,
+                massReference=calculated,equilibriumTempReference=mistry,insolationReference=exofop,stellarTeffReference=mistry,stellarRadiusReference=mistry)
+                to "TOI-2459.01",
+            ConfirmedExoplanetDto(plName="TOI-1338 b",hostName="TOI-1338 A",ticId="TIC 260128333",
+                plOrbPer=95.4001,plRadE=7.661,plEqt=254.65,plInsol=0.9938,stTeff=5723.20,stRad=1.313,
+                plBmassE=11.3,plBmassProv="Mass",circumbinaryFlag=1,periodReference=wang,radiusReference=wang,
+                massReference=wang,equilibriumTempReference=exofop,insolationReference=exofop,stellarTeffReference=exofop,stellarRadiusReference=wang)
+                to "TOI-1338.01"
+        )
+        return examples.mapNotNull { (dto,toi) ->
+            mapNasaConfirmed(dto,0)?.let { item ->
+                item.copy(isLocalSnapshot=true, archiveRetrievedAtMillis=null, archiveTable="PSCompPars snapshot",
+                    officialToiId=toi, parameterReferences=item.parameterReferences +
+                        ("toi_alias" to "$toi • NASA Exoplanet Archive TOI match"))
+            }
         }
-        // SYN-113: Prioritize live NASA TAP rows over static bundled snapshots on deduplication
-        val livePure = pureMapped.filter { !it.isLocalSnapshot }
-        val staticPure = pureMapped.filter { it.isLocalSnapshot }
-        (remoteList + livePure + taggedStatic + staticPure).distinctBy {
-            "${it.ticId.trim().uppercase()}_${it.toiId.trim().uppercase()}"
+    }
+
+    private fun loadCacheLocked() {
+        if (didLoadCache) return
+        didLoadCache = true
+        disk?.read(System.currentTimeMillis())?.let {
+            remote.value = Population(it.offlineRows(),it.sourceToiIds)
+            state.value = CatalogRefreshState(lastFetchedMs=it.retrievedMillis, cachedCount=it.rows.size, rawTableCounts=it.rawTableCounts)
         }
+    }
+
+    fun getCandidatesFlow(): Flow<List<ExoplanetCandidate>> = flow {
+        withContext(Dispatchers.IO) { updateLock.withLock { loadCacheLocked() } }
+        emitAll(combine(pureTicCatalogRepo.dynamicCatalogFlow, remote) { pureList, population ->
+            val official = population.rows
+            val coveredTois = population.allToiIds
+            val localReference = offlineReference.filter { it.officialToiId == null || it.officialToiId !in coveredTois }
+            val localReferenceTois = localReference.mapNotNull { it.officialToiId }.toHashSet()
+            // The broad official tables take precedence by planet/event, never by TIC alone.
+            val pure = pureList.map(pureTicCatalogRepo::toExoplanetCandidate).filterNot {
+                it.disposition in setOf(TfopwgDisposition.FP,TfopwgDisposition.FA) ||
+                    (it.officialToiId != null && (it.officialToiId in coveredTois || it.officialToiId in localReferenceTois))
+            }
+            val knownToiHosts = (official.asSequence() + pure.asSequence())
+                .filter { it.officialToiId != null }.mapNotNull { it.ticId.archiveTicDigits() }.toHashSet()
+            (official + localReference + pure.filterNot {
+                it.officialToiId == null && it.ticId.archiveTicDigits() in knownToiHosts
+            }).distinctBy {
+                it.archiveObjectKey ?: it.officialToiId?.let { id -> "TOI:$id" } ?:
+                    "LOCAL:${it.ticId.trim().uppercase(java.util.Locale.ROOT)}:${it.toiId.trim().uppercase(java.util.Locale.ROOT)}"
+            }.sortedWith(compareBy<ExoplanetCandidate> { it.isLocalSnapshot }.thenBy { it.candidateName.lowercase(java.util.Locale.ROOT) })
+        }.flowOn(Dispatchers.Default))
     }
 
     suspend fun refreshAllData(): Boolean = withContext(Dispatchers.IO) {
-        try {
-            val query = "select top 25 toi,tid,tfopwg_disp,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_rade,pl_eqt,pl_insol from toi where pl_trandep > 0 order by toi desc"
-            val rows = exoplanetArchiveApi.queryToiTable(query)
-            val mapped = rows.mapNotNull { dto -> mapToiDtoToCandidate(dto) }
-            val nowMs = System.currentTimeMillis()
-            if (mapped.isEmpty()) {
-                _refreshState.value = _refreshState.value.copy(
-                    lastError = "No valid NASA TOI rows returned", isStale = true
-                )
-                return@withContext false
+        updateLock.withLock {
+            loadCacheLocked()
+            try {
+                val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
+                val data = coroutineScope {
+                    val ps=async { fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) }
+                    val toi=async { fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) }
+                    val koi=async { fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) }
+                    Triple(ps.await(),toi.await(),koi.await())
+                }
+                val now=System.currentTimeMillis()
+                val raw=mapOf("pscomppars" to data.first.size, "toi" to data.second.size, "cumulative" to data.third.size)
+                val merged=mergeNasaArchive(data.first.mapNotNull { mapNasaConfirmed(it,now) },
+                    data.second.mapNotNull { mapNasaToi(it,now) }, data.third.mapNotNull { mapNasaKoi(it,now) })
+                val allTois=data.second.mapNotNull { toiNumber(it.toi)?.let { n -> "TOI-$n" } }.toSet()
+                val snapshot=NasaArchiveSnapshot(now,raw,merged,allTois)
+                snapshot.validate(now)
+                disk?.write(snapshot)
+                remote.value=Population(merged,allTois)
+                state.value=CatalogRefreshState(lastFetchedMs=now,isStale=false,liveCount=merged.size,rawTableCounts=raw)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                val retained=remote.value
+                val fallback=retained.rows.map { it.copy(isLocalSnapshot=true) }
+                remote.value=retained.copy(rows=fallback)
+                state.value=state.value.copy(lastError=e.message ?: e.javaClass.simpleName,
+                    isStale=true,liveCount=0,cachedCount=fallback.size)
+                false
             }
-            _remoteToiCandidates.value = mapped
-            _refreshState.value = CatalogRefreshState(
-                lastFetchedMs = nowMs,
-                lastError = null,
-                isStale = false,
-                liveCount = mapped.size
-            )
-            true
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            android.util.Log.w("ExoplanetCatalogRepo", "NASA TOI TAP refresh failed: ${e.message}")
-            // SYN-114: Expose stale/error status explicitly instead of silent failure
-            _refreshState.value = _refreshState.value.copy(
-                lastError = e.message ?: e.javaClass.simpleName,
-                isStale = true
-            )
-            false
         }
+    }
+
+    private suspend fun <T> fetchTable(
+        api: NasaArchivePopulationApi, table: String, key: String, fields: String,
+        rowKey: (T) -> String?, load: suspend (String, Int) -> List<T>
+    ): List<T> {
+        val countQuery="select count(*) as total_rows from $table where $key is not null"
+        suspend fun count()=api.count(countQuery).singleOrNull()?.totalRows ?: error("NASA $table count missing")
+        val expected=count()
+        val rows=collectVerifiedArchivePages(expected, key=rowKey) { after ->
+            load(archivePageQuery(table,key,fields,after), ARCHIVE_PAGE_SIZE)
+        }
+        check(count()==expected) { "NASA $table changed size during import; retry required" }
+        return rows
     }
 
     companion object {
-        /**
-         * Maps raw TFOPWG disposition string strictly without promoting null, FP, FA, or APC to PC.
-         */
-        fun parseTfopwgDisposition(raw: String?): TfopwgDisposition {
-            val normalized = raw?.trim()?.uppercase()
-            if (normalized.isNullOrBlank()) return TfopwgDisposition.UNKNOWN
-            return when (normalized) {
-                "CP" -> TfopwgDisposition.CP
-                "KP" -> TfopwgDisposition.KP
-                "CONFIRMED" -> TfopwgDisposition.CONFIRMED
-                "PC" -> TfopwgDisposition.PC
-                "APC" -> TfopwgDisposition.APC
-                "FP" -> TfopwgDisposition.FP
-                "FA" -> TfopwgDisposition.FA
-                else -> TfopwgDisposition.UNKNOWN
-            }
-        }
+        fun parseTfopwgDisposition(raw: String?): TfopwgDisposition = parseNasaTfopwgDisposition(raw)
 
-        /**
-         * Maps a NASA TOI table row to an ExoplanetCandidate.
-         * Explicitly excludes False Positives (FP) and False Alarms (FA) from candidate lists.
-         */
-        fun mapToiDtoToCandidate(dto: com.synthesis.data.remote.dto.TessObjectOfInterestDto): ExoplanetCandidate? {
-            val tid = dto.tid?.takeIf { it > 0 } ?: return null
-            val toi = dto.toi?.takeIf { it.isFinite() && it > 0 } ?: return null
-            val disp = parseTfopwgDisposition(dto.tfopwgDisp)
-            // Audit Finding 02: Never turn False Positives (FP) or False Alarms (FA) into planet candidates.
-            if (disp == TfopwgDisposition.FP || disp == TfopwgDisposition.FA) {
-                return null
-            }
+        fun mapToiDtoToCandidate(dto: TessObjectOfInterestDto): ExoplanetCandidate? =
+            mapNasaToi(dto, null)
 
-            val dispLabel = dto.tfopwgDisp?.trim()?.uppercase()?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
-            val isConf = disp == TfopwgDisposition.CP || disp == TfopwgDisposition.KP || disp == TfopwgDisposition.CONFIRMED
-            val isUnvetted = disp == TfopwgDisposition.PC || disp == TfopwgDisposition.APC
-
-            // SYN-115: Separate UNKNOWN vs OUTSIDE_HZ vs IN_HZ and apply Teff-dependent Kopparapu flux limits when available
-            val insol = dto.plInsol?.takeIf { it.isFinite() && it > 0.0 }
-            val teff = dto.stTeff?.takeIf { it.isFinite() && it > 0.0 }
-            val hzStatus = AstrophysicsConstants.habitableZoneFluxStatus(insol, teff)
-            val isHz = hzStatus == "IN_HZ"
-
-            val rEarth = dto.plRadE?.takeIf { it.isFinite() && it > 0.0 }
-            val teq = dto.plEqt?.takeIf { it.isFinite() && it > 0.0 }
-            val esi = AstrophysicsConstants.radiusEquilibriumSimilarity(rEarth, teq)
-
-            val brightnessFactor = dto.stTmag?.takeIf { it.isFinite() }?.let { ((14.0 - it) / 8.0).coerceIn(0.0, 1.0).toFloat() }
-            val score = (
-                (if (brightnessFactor != null) 0.4f + 0.35f * brightnessFactor else 0.35f) +
-                    if (isHz) 0.2f else 0f
-                ).coerceIn(0.1f, 0.99f)
-
-            return ExoplanetCandidate(
-                toiId = "TOI-$toi",
-                ticId = "TIC $tid",
-                disposition = disp,
-                catalogSource = ExoplanetCatalogSource.TESS,
-                orbitalPeriodDays = dto.plOrbPer,
-                transitDurationHours = dto.plTranDurH,
-                transitDepthPpm = dto.plTranDep,
-                planetRadiusEarth = rEarth,
-                planetMassEarth = null,
-                insolationEarthFlux = insol,
-                equilibriumTempK = teq,
-                stellarTessMagnitude = dto.stTmag,
-                stellarDistancePc = dto.stDist,
-                stellarEffTempK = dto.stTeff,
-                stellarRadiusSun = dto.stRad,
-                createdDate = "NASA-TAP",
-                lastUpdated = "LIVE",
-                worthInvestigatingScore = score,
-                earthSimilarityIndex = esi,
-                isInHabitableZone = isHz,
-                hzStatus = hzStatus,
-                isLocalSnapshot = false,
-                isUnvettedCandidate = isUnvetted,
-                anomalyType = "NASA TESS Object of Interest ($dispLabel)",
-                discoveryMethod = "NASA Exoplanet Archive TAP Live Sync"
-            )
-        }
     }
+}
+
+// Apply only to the 7 manually laminated confirmed reference cards. Others unchanged.
+// Dates are retrieval only, not catalog/paper update times. Raw TAP response recorded in evidence.
+// Never pass HIP 65426 b archive temperature to an equilibrium/HZ/ESI calculation.
+private fun ExoplanetCandidate.withCheckedOfflineConfirmedFields(): ExoplanetCandidate = when (toiId.removeSuffix(" (Benchmark)")) {
+    "HIP 65426 b" -> copy(
+        orbitalPeriodDays = null,
+        planetRadiusEarth = 16.8135,
+        planetMassEarth = 2860.47,
+        equilibriumTempK = null, // Archive reports 1500 K for self-luminous imaging model, not irradiative Teq.
+        insolationEarthFlux = 0.0022,
+        stellarEffTempK = 8840.0,
+        stellarRadiusSun = 1.77,
+        nasaMassProvenance = "Mass",
+        parameterReferences = mapOf(
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+            "pl_bmasse" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+            "pl_insol" to "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract"
+        )
+    )
+    "K2-18 b" -> copy(
+        orbitalPeriodDays = 32.939623,
+        planetRadiusEarth = 2.37,
+        planetMassEarth = 8.92,
+        equilibriumTempK = 284.0,
+        insolationEarthFlux = 1.005,
+        stellarEffTempK = 3457.0,
+        stellarRadiusSun = 0.411,
+        nasaMassProvenance = "Mass",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+            "pl_bmasse" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+            "pl_eqt" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+            "pl_insol" to "https://ui.adsabs.harvard.edu/abs/2019ApJ...887L..14B/abstract",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2018AJ....155..257S/abstract"
+        )
+    )
+    "Kepler-186 f" -> copy(
+        orbitalPeriodDays = 129.9441,
+        planetRadiusEarth = 1.17,
+        planetMassEarth = 1.71,
+        equilibriumTempK = 177.0,
+        insolationEarthFlux = 0.3,
+        stellarEffTempK = 3755.0,
+        stellarRadiusSun = 0.523,
+        nasaMassProvenance = "M-R relationship",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+            "pl_bmasse" to "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+            "pl_eqt" to "https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html",
+            "pl_insol" to "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2015ApJ...800...99T/abstract"
+        )
+    )
+    "LHS 1140 b" -> copy(
+        orbitalPeriodDays = 24.73723,
+        planetRadiusEarth = 1.73,
+        planetMassEarth = 5.6,
+        equilibriumTempK = 226.0,
+        insolationEarthFlux = 0.43,
+        stellarEffTempK = 3096.0,
+        stellarRadiusSun = 0.2159,
+        nasaMassProvenance = "Mass",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "pl_bmasse" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "pl_eqt" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "pl_insol" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2024ApJ...960L...3C/abstract"
+        )
+    )
+    "TOI-700 d" -> copy(
+        orbitalPeriodDays = 37.423457,
+        planetRadiusEarth = 1.145,
+        planetMassEarth = 1.58,
+        equilibriumTempK = 268.8,
+        insolationEarthFlux = 0.85,
+        stellarEffTempK = 3459.0,
+        stellarRadiusSun = 0.4104,
+        nasaMassProvenance = "M-R relationship",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+            "pl_bmasse" to "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+            "pl_eqt" to "https://ui.adsabs.harvard.edu/abs/2020AJ....160..117R/abstract",
+            "pl_insol" to "https://ui.adsabs.harvard.edu/abs/2023ApJ...944L..35G/abstract",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2023ApJ...944L..35G/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract"
+        )
+    )
+    "TOI-700 e" -> copy(
+        orbitalPeriodDays = 27.810124,
+        planetRadiusEarth = 0.919,
+        planetMassEarth = 0.718,
+        equilibriumTempK = 272.9,
+        insolationEarthFlux = 1.27,
+        stellarEffTempK = 3459.0,
+        stellarRadiusSun = 0.4104,
+        nasaMassProvenance = "M-R relationship",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+            "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract",
+            "pl_bmasse" to "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",
+            "pl_eqt" to "https://exofop.ipac.caltech.edu/tess/view_toi.php",
+            "pl_insol" to "https://ui.adsabs.harvard.edu/abs/2023ApJ...944L..35G/abstract",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2023ApJ...944L..35G/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2026AJ....172..175P/abstract"
+        )
+    )
+    "WASP-126 b" -> copy(
+        orbitalPeriodDays = 3.28883,
+        planetRadiusEarth = 10.51358773,
+        planetMassEarth = 90.3,
+        equilibriumTempK = 1480.0,
+        insolationEarthFlux = 759.3374,
+        stellarEffTempK = 5800.0,
+        stellarRadiusSun = 1.27,
+        nasaMassProvenance = "Mass",
+        parameterReferences = mapOf(
+            "pl_orbper" to "https://ui.adsabs.harvard.edu/abs/2019AJ....158..243P/abstract",
+            "pl_rade" to "https://exofop.ipac.caltech.edu/tess/view_toi.php",
+            "pl_bmasse" to "https://ui.adsabs.harvard.edu/abs/2019AJ....158..243P/abstract",
+            "pl_eqt" to "https://ui.adsabs.harvard.edu/abs/2016A&A...591A..55M/abstract",
+            "pl_insol" to "https://exofop.ipac.caltech.edu/tess/view_toi.php",
+            "st_teff" to "https://ui.adsabs.harvard.edu/abs/2019AJ....158..243P/abstract",
+            "st_rad" to "https://ui.adsabs.harvard.edu/abs/2019AJ....158..243P/abstract"
+        )
+    )
+    else -> this
 }

@@ -1,0 +1,80 @@
+package com.synthesis
+
+import com.synthesis.data.remote.dto.ConfirmedExoplanetDto
+import com.synthesis.data.repository.exoplanet.NasaArchiveDiskSnapshot
+import com.synthesis.data.repository.exoplanet.NasaArchiveSnapshot
+import com.synthesis.data.repository.exoplanet.mapNasaConfirmed
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class NasaArchiveDiskSnapshotTest {
+    @Rule @JvmField val folder = TemporaryFolder()
+
+    private val observed=1_700_000_000_000L
+    private val current=1_800_000_000_000L
+    private fun fixture(fetched:Long=observed):NasaArchiveSnapshot {
+        val row=requireNotNull(mapNasaConfirmed(ConfirmedExoplanetDto(
+            plName="Test binary b",hostName="Test binary",ticId="TIC 123",
+            circumbinaryFlag=1,plOrbPer=13.0,plRadE=1.2,plEqt=300.0,
+            plBmassE=2.3,plBmassProv="M-R relationship",
+            radiusReference="<a href=https://example.com/ref>Fixture source</a>"
+        ),fetched)).copy(officialToiId="TOI-123.01")
+        return NasaArchiveSnapshot(fetched,mapOf("pscomppars" to 1,"toi" to 2,"cumulative" to 3),listOf(row))
+    }
+
+    @Test fun diskRoundTripRetainsPhysicalEvidenceWithoutRefreshingTimestamp() {
+        val path=folder.root.resolve("nested/nasa.json")
+        val fresh=fixture()
+        val writer=NasaArchiveDiskSnapshot(path)
+        assertNull(writer.read(current))
+        writer.write(fresh)
+        val reopened=requireNotNull(NasaArchiveDiskSnapshot(path).read(current))
+        assertEquals(fresh,reopened)
+        val row=reopened.offlineRows().single()
+        assertTrue(row.isLocalSnapshot)
+        assertFalse(reopened.rows.single().isLocalSnapshot)
+        assertEquals(observed,row.archiveRetrievedAtMillis)
+        assertEquals("TOI-123.01",row.officialToiId)
+        assertEquals("PS:test binary b",row.archiveObjectKey)
+        assertEquals("M-R relationship",row.nasaMassProvenance)
+        assertNull(row.planetMassEarth)
+        assertTrue(row.isCircumbinary)
+        assertTrue(row.parameterReferences.getValue("pl_rade").contains("https://example.com/ref"))
+        assertEquals(setOf("nasa.json"),path.parentFile.list().orEmpty().toSet())
+    }
+
+    @Test fun incompleteOrInvalidReplacementCannotDestroyLastGoodSnapshot() {
+        val path=folder.root.resolve("nasa.json")
+        val disk=NasaArchiveDiskSnapshot(path)
+        val good=fixture()
+        disk.write(good)
+        val before=path.readBytes()
+        for (invalid in listOf(
+            good.copy(rawTableCounts=mapOf("toi" to 2,"pscomppars" to 1)),
+            good.copy(rows=good.rows+good.rows),
+            good.copy(rows=emptyList()),
+            good.copy(rows=good.offlineRows()),
+            good.copy(rows=good.rows.map { it.copy(archiveRetrievedAtMillis=observed-1) }),
+            good.copy(rows=good.rows.map { it.copy(archiveObjectKey=null) })
+        )) {
+            assertThrows(IllegalArgumentException::class.java) { disk.write(invalid) }
+            assertArrayEquals(before,path.readBytes())
+            assertEquals(good, NasaArchiveDiskSnapshot(path).read(current))
+        }
+    }
+
+    @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
+        val path=folder.root.resolve("nasa.json")
+        val disk=NasaArchiveDiskSnapshot(path)
+        disk.write(fixture())
+        assertNull(disk.read(observed-1))
+        path.writeText("{\"retrievedMillis\":")
+        assertNull(NasaArchiveDiskSnapshot(path).read(current))
+        path.writeText("{}")
+        assertNull(NasaArchiveDiskSnapshot(path).read(current))
+        path.writeText("null")
+        assertNull(NasaArchiveDiskSnapshot(path).read(current))
+    }
+}

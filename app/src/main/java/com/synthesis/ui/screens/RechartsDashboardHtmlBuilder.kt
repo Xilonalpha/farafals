@@ -1,19 +1,75 @@
 package com.synthesis.ui.screens
 
 import com.synthesis.domain.model.ExoplanetCandidate
-import com.synthesis.domain.model.ExoplanetCatalogSource
+import com.synthesis.domain.model.archivePopulationFlags
 import com.synthesis.ui.i18n.AppLanguage
 import com.synthesis.ui.i18n.AppLanguageManager
 import org.json.JSONArray
 import org.json.JSONObject
 
 object RechartsDashboardHtmlBuilder {
+    internal const val MAX_MOBILE_CHART_ROWS = 600
+
+    private fun catalogPlotRadius(c: ExoplanetCandidate): Double? {
+        val supportedProvenance = c.radiusProvenance in setOf(
+            "CATALOG", "CATALOG_TRANSIT_RADIUS", "CATALOG_ARCHIVE",
+            "NASA_PSCOMPPARS", "MEASURED_TRANSIT", "LITERATURE_TRANSIT_MEASURED"
+        )
+        return c.planetRadiusEarth?.takeIf { supportedProvenance && it.isFinite() && it > 0.0 }
+    }
+
+    private fun reportedMass(c: ExoplanetCandidate): Double? =
+        c.planetMassEarth?.takeIf { c.nasaMassProvenance.equals("Mass", ignoreCase = true) && it.isFinite() && it > 0.0 }
+
+    internal data class PopulationChartScope(
+        val inputRows: Int,
+        val bundledRows: Int,
+        val confirmedRows: Int,
+        val screeningRows: Int,
+        val habitableZoneRows: Int,
+        val unvettedRows: Int,
+        val chartEligibleRows: Int,
+        val radiusEligibleRows: Int,
+        val massEligibleRows: Int,
+        val chartSample: List<ExoplanetCandidate>
+    )
+
+    internal fun chartScope(candidates: List<ExoplanetCandidate>, limit: Int = MAX_MOBILE_CHART_ROWS): PopulationChartScope {
+        require(limit >= 2)
+        val eligible = candidates.withIndex().filter { (_, c) ->
+            c.orbitalPeriodDays?.let { it.isFinite() && it > 0.0 } == true &&
+                (catalogPlotRadius(c) != null || reportedMass(c) != null)
+        }.sortedWith(compareBy({ it.value.archiveTable.orEmpty() }, { it.value.toiId }, { it.value.ticId }, { it.index }))
+        val masses = eligible.filter { reportedMass(it.value) != null }
+        val radii = eligible.filter { catalogPlotRadius(it.value) != null }
+        fun distributed(rows: List<IndexedValue<ExoplanetCandidate>>, slots: Int): List<IndexedValue<ExoplanetCandidate>> {
+            if (slots == 0) return emptyList()
+            if (rows.size <= slots) return rows
+            if (slots == 1) return listOf(rows[rows.size / 2])
+            return List(slots) { i -> rows[((i.toLong() * (rows.size - 1)) / (slots - 1)).toInt()] }
+        }
+        val sample = if (eligible.size <= limit) eligible else {
+            val selected = linkedMapOf<Int, IndexedValue<ExoplanetCandidate>>()
+            fun accept(rows: List<IndexedValue<ExoplanetCandidate>>) {
+                rows.forEach { selected.putIfAbsent(it.index, it) }
+            }
+            accept(distributed(masses, limit / 2))
+            accept(distributed(radii, limit - limit / 2))
+            accept(distributed(eligible.filter { it.index !in selected }, limit - selected.size))
+            selected.values.toList()
+        }
+        val flags = candidates.map { archivePopulationFlags(it, applySingleStarHabitableZone = !it.isCircumbinary) }
+        return PopulationChartScope(candidates.size, candidates.count { it.isLocalSnapshot },
+            flags.count { it.confirmed }, flags.count { it.hasScreeningFlag },
+            flags.count { it.inHabitableZone }, flags.count { it.unvetted },
+            eligible.size, radii.size, masses.size, sample.map { it.value })
+    }
 
     /**
      * SYN-487, SYN-488, SYN-489: Builds validated JSON payload for log-log plotting.
      * - Rejects non-finite or non-positive orbital periods (P <= 0, NaN, Infinity).
      * - Sanitizes all numeric fields so NaN/Infinity never throw in JSONObject.put or break log axes.
-     * - Separates orthogonal flags (isConfirmed, inHz, unvetted, hasAnomaly) so confirmed planets
+     * - Separates orthogonal flags (isConfirmed, inHz, unvetted, hasScreeningFlag) so confirmed planets
      *   in the HZ or with anomalies are never dropped by the Confirmed filter.
      */
     internal fun buildPlottableJsonArray(candidates: List<ExoplanetCandidate>): JSONArray {
@@ -21,41 +77,44 @@ object RechartsDashboardHtmlBuilder {
 
         candidates.forEach { c ->
             val p = c.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 } ?: return@forEach
-            val r = c.planetRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }
-            val m = c.planetMassEarth?.takeIf { it.isFinite() && it > 0.0 }
+            val r = catalogPlotRadius(c)
+            val m = reportedMass(c)
 
             // Require at least valid positive period and either valid positive mass or radius
             if (r == null && m == null) return@forEach
 
             val safeTemp = c.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }
-            val safeScore = c.worthInvestigatingScore.takeIf { it.isFinite() }
-            val safeEsi = c.earthSimilarityIndex?.takeIf { it.isFinite() && it in 0.0..1.0 }
-            val isConfirmed = c.catalogSource == ExoplanetCatalogSource.CONFIRMED_BENCHMARK
-            val hasAnomaly = !c.anomalyType.isNullOrBlank()
+            val flags = archivePopulationFlags(c, applySingleStarHabitableZone = !c.isCircumbinary)
 
             val obj = JSONObject()
             obj.put("id", c.toiId)
+            obj.put("key", c.archiveObjectKey ?: "${c.catalogSource.name}|${c.toiId}|${c.ticId}")
             obj.put("tic", c.ticId)
+            obj.put("kic", c.kicId.orEmpty())
             obj.put("period", p)
             if (m != null) obj.put("mass", m) else obj.put("mass", JSONObject.NULL)
             if (r != null) obj.put("radius", r) else obj.put("radius", JSONObject.NULL)
             if (safeTemp != null) obj.put("temp", safeTemp) else obj.put("temp", JSONObject.NULL)
-            obj.put("score", safeScore ?: JSONObject.NULL)
-            if (safeEsi != null) obj.put("esi", safeEsi) else obj.put("esi", JSONObject.NULL)
-            obj.put("inHz", c.isInHabitableZone)
-            obj.put("isConfirmed", isConfirmed)
-            obj.put("unvetted", c.isUnvettedCandidate)
-            obj.put("hasAnomaly", hasAnomaly)
-            obj.put("anomaly", c.anomalyType ?: "")
+            obj.put("inHz", flags.inHabitableZone)
+            obj.put("isConfirmed", flags.confirmed)
+            obj.put("unvetted", flags.unvetted)
+            obj.put("hasScreeningFlag", flags.hasScreeningFlag)
+            obj.put("screeningFlag", flags.screeningFlag.orEmpty())
             obj.put("source", c.catalogSource.displayName)
+            obj.put("bundled", c.isLocalSnapshot)
+            obj.put("table", c.archiveTable.orEmpty())
+            obj.put("radiusReference", (c.parameterReferences["pl_rade"] ?: c.parameterReferences["koi_prad"]).orEmpty())
+            obj.put("massReference", c.parameterReferences["pl_bmasse"].orEmpty())
+            obj.put("massProvenance", c.nasaMassProvenance.orEmpty())
+            obj.put("retrieved", c.archiveRetrievedAtMillis?.takeIf { it > 0L }?.let { java.time.Instant.ofEpochMilli(it).toString() }.orEmpty())
             obj.put("badgeColor", String.format(java.util.Locale.US, "#%06X", (0xFFFFFF and c.catalogSource.badgeColorHex.toInt())))
 
             // Display styling category only (never used to exclude confirmed objects from Confirmed filter)
             val category = when {
-                hasAnomaly -> "ANOMALY"
-                c.isUnvettedCandidate -> "UNVETTED"
-                c.isInHabitableZone -> "IN_HZ"
-                isConfirmed -> "CONFIRMED"
+                flags.hasScreeningFlag -> "SCREENING_FLAG"
+                flags.unvetted -> "UNVETTED"
+                flags.inHabitableZone -> "IN_HZ"
+                flags.confirmed -> "CONFIRMED"
                 else -> "CANDIDATE"
             }
             obj.put("category", category)
@@ -65,13 +124,51 @@ object RechartsDashboardHtmlBuilder {
         return jsonArray
     }
 
+    private fun scopeTranslations(language: AppLanguage): Map<String, String> {
+        val keys = listOf("loadedScope", "bundled", "catalogCache", "sampleScope",
+            "scopeNote", "chartShown", "axisEligible", "radiusReference", "massReference",
+            "shortPeriod", "kpiAnom", "fAnom", "legAnom", "kpiPlot", "kpiConf", "retrieved")
+        val values = when (language) {
+            AppLanguage.ROMANIAN -> listOf(
+                "Înregistrări încărcate", "Date locale", "Import NASA din sesiune", "Eșantion pentru grafic",
+                "Totalurile sunt pentru datele încărcate, nu pentru întreaga arhivă NASA. Eșantionul determinist nu este reprezentativ statistic.",
+                "Afișate din eșantionul axei", "Eligibile pe axă", "Referința razei", "Referința masei",
+                "Perioadă de catalog ultra-scurtă (<1 zi)", "Perioade sub o zi", "Sub o zi", "Perioadă de catalog sub o zi",
+                "Eligibile pentru grafic / încărcate", "Confirmate în datele încărcate", "Descărcat la (UTC)"
+            )
+            AppLanguage.ITALIAN -> listOf(
+                "Record caricati", "Dati locali", "Import NASA della sessione", "Campione del grafico",
+                "I totali riguardano i dati caricati, non tutto l’archivio NASA. Il campione deterministico non è rappresentativo.",
+                "Mostrati dal campione dell’asse", "Idonei per asse", "Riferimento del raggio", "Riferimento della massa",
+                "Periodo catalogato ultra-corto (<1 giorno)", "Periodi sotto un giorno", "Sotto un giorno", "Periodo catalogato sotto un giorno",
+                "Idonei al grafico / caricati", "Confermati nei dati caricati", "Recuperato il (UTC)"
+            )
+            AppLanguage.GERMAN -> listOf(
+                "Geladene Datensätze", "Lokale Daten", "NASA-Import dieser Sitzung", "Diagrammstichprobe",
+                "Die Summen beziehen sich auf die geladenen Daten, nicht auf das gesamte NASA-Archiv. Die deterministische Stichprobe ist nicht repräsentativ.",
+                "Aus Achsenstichprobe angezeigt", "Für Achse geeignet", "Radiusreferenz", "Massenreferenz",
+                "Ultrakurze Katalogperiode (<1 Tag)", "Perioden unter einem Tag", "Unter einem Tag", "Katalogperiode unter einem Tag",
+                "Darstellbar / geladen", "Bestätigt in geladenen Daten", "Abgerufen am (UTC)"
+            )
+            else -> listOf(
+                "Loaded records", "Local records", "NASA import this session", "Chart sample",
+                "Totals cover loaded records, not the entire NASA archive. The deterministic sample is not statistically representative.",
+                "Shown from axis sample", "Axis-eligible records", "Radius reference", "Mass reference",
+                "Ultra-short catalog period (<1 day)", "Periods under one day", "Under one day", "Catalog period under one day",
+                "Chart-eligible / loaded", "Confirmed in loaded records", "Retrieved at (UTC)"
+            )
+        }
+        check(keys.size == values.size)
+        return keys.zip(values).toMap()
+    }
+
     fun buildHtml(
         candidates: List<ExoplanetCandidate>,
         language: AppLanguage = AppLanguage.ROMANIAN
     ): String {
         val lang = AppLanguageManager.resolveEffective(language)
-        val jsonArray = buildPlottableJsonArray(candidates)
-        val totalInputCount = candidates.size
+        val scope = chartScope(candidates)
+        val jsonArray = buildPlottableJsonArray(scope.chartSample)
         // Escape </script> sequence defensively before embedding JSON in <script>
         val rawDataJson = jsonArray.toString().replace("</", "<\\/")
 
@@ -103,7 +200,7 @@ object RechartsDashboardHtmlBuilder {
                 "legAnom" to "Anomalie (Deșert / USP)",
                 "legUnv" to "Candidat Neverificat",
                 "legHz" to "În Zona Locuibilă (HZ)",
-                "legConf" to "Confirmată NASA"
+                "legConf" to "Confirmare în catalog"
             )
             AppLanguage.ITALIAN -> mapOf(
                 "docTitle" to "SYNTHESIS Dashboard Esopianeti",
@@ -132,7 +229,7 @@ object RechartsDashboardHtmlBuilder {
                 "legAnom" to "Anomalia (Deserto / USP)",
                 "legUnv" to "Candidato Non Verificato",
                 "legHz" to "Nella Zona Abitabile (HZ)",
-                "legConf" to "Confermato NASA"
+                "legConf" to "Conferma da catalogo"
             )
             AppLanguage.GERMAN -> mapOf(
                 "docTitle" to "SYNTHESIS Exoplaneten-Dashboard",
@@ -161,7 +258,7 @@ object RechartsDashboardHtmlBuilder {
                 "legAnom" to "Anomalie (Wüste / USP)",
                 "legUnv" to "Ungeprüfter Kandidat",
                 "legHz" to "In der Habitablen Zone (HZ)",
-                "legConf" to "NASA-bestätigt"
+                "legConf" to "Im Katalog bestätigt"
             )
             else -> mapOf(
                 "docTitle" to "SYNTHESIS Exoplanet Dashboard",
@@ -190,10 +287,10 @@ object RechartsDashboardHtmlBuilder {
                 "legAnom" to "Anomaly (Desert / USP)",
                 "legUnv" to "Unvetted Candidate",
                 "legHz" to "In Habitable Zone (HZ)",
-                "legConf" to "NASA Confirmed"
+                "legConf" to "Confirmed catalog disposition"
             )
         }
-        val i18nJson = JSONObject(i18nMap).toString().replace("</", "<\\/")
+        val i18nJson = JSONObject(i18nMap + scopeTranslations(lang)).toString().replace("</", "<\\/")
 
         return """
 <!DOCTYPE html>
@@ -313,7 +410,14 @@ object RechartsDashboardHtmlBuilder {
   <div id="root"></div>
 
   <script>
-    const TOTAL_INPUT_COUNT = $totalInputCount;
+    const TOTAL_INPUT_COUNT = ${scope.inputRows};
+    const TOTAL_BUNDLED = ${scope.bundledRows};
+    const TOTAL_CONFIRMED = ${scope.confirmedRows};
+    const TOTAL_SCREENING = ${scope.screeningRows};
+    const TOTAL_HZ = ${scope.habitableZoneRows};
+    const TOTAL_CHART_ELIGIBLE = ${scope.chartEligibleRows};
+    const MASS_ELIGIBLE = ${scope.massEligibleRows};
+    const RADIUS_ELIGIBLE = ${scope.radiusEligibleRows};
     const RAW_EXOPLANETS = $rawDataJson;
     const I18N = $i18nJson;
 
@@ -367,7 +471,7 @@ object RechartsDashboardHtmlBuilder {
 
       const sub = document.createElement("div");
       sub.className = "tooltip-tic";
-      sub.textContent = String(item.tic || "") + " • " + String(item.source || "");
+      sub.textContent = [item.tic, item.kic, item.source, item.table, item.bundled ? I18N.bundled : I18N.catalogCache].filter(Boolean).join(" • ");
       box.appendChild(sub);
 
       function addRow(label, value, color) {
@@ -393,10 +497,13 @@ object RechartsDashboardHtmlBuilder {
         hz.textContent = I18N.hzTag;
         box.appendChild(hz);
       }
-      if (item.anomaly) {
+      if (item.retrieved) addRow(I18N.retrieved, item.retrieved);
+      if (item.radiusReference) addRow(I18N.radiusReference, item.radiusReference);
+      if (item.massReference) addRow(I18N.massReference, item.massReference);
+      if (item.screeningFlag) {
         const tag = document.createElement("div");
         tag.className = "anomaly-tag";
-        tag.textContent = "⚠ " + String(item.anomaly);
+        tag.textContent = "⚠ " + I18N.shortPeriod;
         box.appendChild(tag);
       }
       container.appendChild(box);
@@ -405,11 +512,11 @@ object RechartsDashboardHtmlBuilder {
     function renderStandaloneSvgDashboard() {
       const root = document.getElementById("root");
       let filter = "ALL";
-      let yAxisType = "MASS";
+      let yAxisType = MASS_ELIGIBLE > 0 ? "MASS" : "RADIUS";
       let selectedItem = null;
 
       function getColor(item) {
-        if (item.hasAnomaly) return "#FF1744";
+        if (item.hasScreeningFlag) return "#FF1744";
         if (item.unvetted) return "#00E676";
         if (item.inHz) return "#00E5FF";
         if (item.isConfirmed) return "#7C4DFF";
@@ -417,23 +524,25 @@ object RechartsDashboardHtmlBuilder {
       }
 
       function render() {
-        const anomaliesCount = RAW_EXOPLANETS.filter(x => x.hasAnomaly === true).length;
-        const hzCount = RAW_EXOPLANETS.filter(x => x.inHz === true).length;
-        const confirmedCount = RAW_EXOPLANETS.filter(x => x.isConfirmed === true).length;
-        const unvettedCount = RAW_EXOPLANETS.filter(x => x.unvetted === true).length;
-
-        // SYN-487 & SYN-489: Strictly require finite positive period & Y coordinate, and orthogonal filter flags
-        const filtered = RAW_EXOPLANETS.filter(item => {
+        const axisRows = RAW_EXOPLANETS.filter(item => {
           if (!Number.isFinite(item.period) || item.period <= 0) return false;
-          if (yAxisType === "MASS" && (item.mass === null || !Number.isFinite(item.mass) || item.mass <= 0)) return false;
-          if (yAxisType === "RADIUS" && (item.radius === null || !Number.isFinite(item.radius) || item.radius <= 0)) return false;
-          if (filter === "ANOMALIES") return item.hasAnomaly === true;
-          if (filter === "IN_HZ") return item.inHz === true;
-          if (filter === "CONFIRMED") return item.isConfirmed === true;
-          if (filter === "UNVETTED") return item.unvetted === true;
+          const value = yAxisType === "MASS" ? item.mass : item.radius;
+          return Number.isFinite(value) && value > 0;
+        });
+        const screeningCount = axisRows.filter(x => x.hasScreeningFlag).length;
+        const hzCount = axisRows.filter(x => x.inHz).length;
+        const confirmedCount = axisRows.filter(x => x.isConfirmed).length;
+        const unvettedCount = axisRows.filter(x => x.unvetted).length;
+        const axisEligible = yAxisType === "MASS" ? MASS_ELIGIBLE : RADIUS_ELIGIBLE;
+        const filtered = axisRows.filter(item => {
+          if (filter === "SCREENING") return item.hasScreeningFlag;
+          if (filter === "IN_HZ") return item.inHz;
+          if (filter === "CONFIRMED") return item.isConfirmed;
+          if (filter === "UNVETTED") return item.unvetted;
           return true;
         });
 
+        if (selectedItem && !filtered.some(item => item.key === selectedItem.key)) selectedItem = null;
         const W = 360, H = 290, pL = 44, pR = 14, pT = 14, pB = 34;
         const plotW = W - pL - pR, plotH = H - pT - pB;
 
@@ -478,18 +587,23 @@ object RechartsDashboardHtmlBuilder {
           const valY = yAxisType === "MASS" ? item.mass : item.radius;
           const cx = toX(item.period);
           const cy = toY(valY);
-          const r = item.hasAnomaly ? 5.5 : (item.inHz ? 4.8 : 3.8);
-          const isSel = selectedItem && selectedItem.id === item.id;
-          dotsSvg += '<circle data-idx="'+idx+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(isSel ? r+2 : r)+'" fill="'+getColor(item)+'" fill-opacity="0.88" stroke="'+(isSel ? '#FFFFFF' : (item.hasAnomaly ? '#FFFFFF' : 'none'))+'" stroke-width="'+(isSel ? 2 : 1)+'" style="cursor:pointer;" />';
+          const r = item.hasScreeningFlag ? 5.5 : (item.inHz ? 4.8 : 3.8);
+          const isSel = selectedItem && selectedItem.key === item.key;
+          dotsSvg += '<circle data-idx="'+idx+'" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(isSel ? r+2 : r)+'" fill="'+getColor(item)+'" fill-opacity="0.88" stroke="'+(isSel ? '#FFFFFF' : (item.hasScreeningFlag ? '#FFFFFF' : 'none'))+'" stroke-width="'+(isSel ? 2 : 1)+'" style="cursor:pointer;" />';
         });
 
         // SYN-491: Explicitly distinguish total input catalog vs plottable subset, and label HZ (not Habitable)
         root.innerHTML =
           '<div class="kpi-row">' +
-            '<div class="kpi-card"><div class="kpi-val" style="color:#00E5FF">' + RAW_EXOPLANETS.length + '/' + TOTAL_INPUT_COUNT + '</div><div class="kpi-label">' + I18N.kpiPlot + '</div></div>' +
-            '<div class="kpi-card"><div class="kpi-val" style="color:#FF1744">' + anomaliesCount + '</div><div class="kpi-label">' + I18N.kpiAnom + '</div></div>' +
-            '<div class="kpi-card"><div class="kpi-val" style="color:#00E676">' + hzCount + '</div><div class="kpi-label">' + I18N.kpiHz + '</div></div>' +
-            '<div class="kpi-card"><div class="kpi-val" style="color:#7C4DFF">' + confirmedCount + '</div><div class="kpi-label">' + I18N.kpiConf + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:#00E5FF">' + TOTAL_CHART_ELIGIBLE + '/' + TOTAL_INPUT_COUNT + '</div><div class="kpi-label">' + I18N.kpiPlot + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:#FF1744">' + TOTAL_SCREENING + '</div><div class="kpi-label">' + I18N.kpiAnom + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:#00E676">' + TOTAL_HZ + '</div><div class="kpi-label">' + I18N.kpiHz + '</div></div>' +
+            '<div class="kpi-card"><div class="kpi-val" style="color:#7C4DFF">' + TOTAL_CONFIRMED + '</div><div class="kpi-label">' + I18N.kpiConf + '</div></div>' +
+          '</div>' +
+          '<div class="chart-container" style="font-size:10px;color:#94A3B8">' +
+            I18N.loadedScope + ': ' + TOTAL_INPUT_COUNT + ' · ' + I18N.bundled + ': ' + TOTAL_BUNDLED + ' · ' +
+            I18N.catalogCache + ': ' + (TOTAL_INPUT_COUNT - TOTAL_BUNDLED) + '<br>' +
+            I18N.sampleScope + ': ' + RAW_EXOPLANETS.length + ' / ' + TOTAL_CHART_ELIGIBLE + '. ' + I18N.scopeNote +
           '</div>' +
           '<div class="header-bar">' +
             '<div class="badge-bar">' +
@@ -497,9 +611,9 @@ object RechartsDashboardHtmlBuilder {
               '<button id="btn-radius" class="pill '+(yAxisType==="RADIUS"?"active":"")+'">' + I18N.btnRadius + '</button>' +
             '</div>' +
             '<div class="badge-bar">' +
-              '<button id="f-all" class="pill '+(filter==="ALL"?"active":"")+'">' + I18N.fAll + ' ('+RAW_EXOPLANETS.length+'/'+TOTAL_INPUT_COUNT+')</button>' +
+              '<button id="f-all" class="pill '+(filter==="ALL"?"active":"")+'">' + I18N.fAll + ' ('+axisRows.length+')</button>' +
               '<button id="f-conf" class="pill '+(filter==="CONFIRMED"?"active":"")+'">' + I18N.fConf + ' ('+confirmedCount+')</button>' +
-              '<button id="f-anom" class="pill '+(filter==="ANOMALIES"?"active":"")+'">' + I18N.fAnom + ' ('+anomaliesCount+')</button>' +
+              '<button id="f-anom" class="pill '+(filter==="SCREENING"?"active":"")+'">' + I18N.fAnom + ' ('+screeningCount+')</button>' +
               '<button id="f-hz" class="pill '+(filter==="IN_HZ"?"active":"")+'">' + I18N.fHz + ' ('+hzCount+')</button>' +
               '<button id="f-unv" class="pill '+(filter==="UNVETTED"?"active":"")+'">' + I18N.fUnv + ' ('+unvettedCount+')</button>' +
             '</div>' +
@@ -507,7 +621,7 @@ object RechartsDashboardHtmlBuilder {
           '<div class="chart-container">' +
             '<div class="chart-title">' +
               '<span>' + (yAxisType==="MASS" ? I18N.titleMass : I18N.titleRadius) + '</span>' +
-              '<span style="font-size:10px;color:#94A3B8">' + filtered.length + I18N.shownMid + TOTAL_INPUT_COUNT + '</span>' +
+              '<span style="font-size:10px;color:#94A3B8">' + I18N.chartShown + ': ' + filtered.length + ' / ' + axisRows.length + ' · ' + I18N.axisEligible + ': ' + axisEligible + '</span>' +
             '</div>' +
             '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;">' + gridSvg + dotsSvg + '</svg>' +
           '</div>' +
@@ -525,7 +639,7 @@ object RechartsDashboardHtmlBuilder {
         document.getElementById("btn-radius").onclick = () => { yAxisType = "RADIUS"; render(); };
         document.getElementById("f-all").onclick = () => { filter = "ALL"; render(); };
         document.getElementById("f-conf").onclick = () => { filter = "CONFIRMED"; render(); };
-        document.getElementById("f-anom").onclick = () => { filter = "ANOMALIES"; render(); };
+        document.getElementById("f-anom").onclick = () => { filter = "SCREENING"; render(); };
         document.getElementById("f-hz").onclick = () => { filter = "IN_HZ"; render(); };
         document.getElementById("f-unv").onclick = () => { filter = "UNVETTED"; render(); };
         root.querySelectorAll("circle[data-idx]").forEach(el => {

@@ -335,6 +335,22 @@ class ScientificIntegrityAuditTest {
         assertEquals(37.423457, candidates.getValue("TOI-700 d").orbitalPeriodDays ?: -1.0, 1e-8)
         assertEquals(27.810124, candidates.getValue("TOI-700 e").orbitalPeriodDays ?: -1.0, 1e-8)
         assertEquals("TIC 268159861", candidates["Kepler-186 f"]?.ticId)
+        val aliases = candidates.values.mapNotNull { c -> c.officialToiId?.let { it to c } }.toMap()
+        val expected = mapOf(
+            "TOI-2459.01" to 2.9531, "TOI-1338.01" to 7.661,
+            "TOI-2404.01" to 4.2523478, "TOI-5171.01" to 10.8171259
+        )
+        expected.forEach { (id, radius) ->
+            val row=aliases.getValue(id)
+            assertEquals(radius, row.planetRadiusEarth ?: -1.0, 1e-8)
+            assertTrue(row.isLocalSnapshot)
+            assertEquals(null, row.archiveRetrievedAtMillis)
+            assertEquals(null, row.anomalyType)
+            assertTrue(row.parameterReferences["pl_rade"].orEmpty().isNotBlank())
+        }
+        assertEquals(null, aliases.getValue("TOI-2459.01").planetMassEarth)
+        assertTrue(aliases.getValue("TOI-1338.01").isCircumbinary)
+        assertEquals("UNKNOWN", aliases.getValue("TOI-1338.01").hzStatus)
     }
 
     @Test

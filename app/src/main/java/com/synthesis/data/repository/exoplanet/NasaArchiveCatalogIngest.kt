@@ -1,0 +1,244 @@
+package com.synthesis.data.repository.exoplanet
+
+import com.synthesis.data.remote.dto.ConfirmedExoplanetDto
+import com.synthesis.data.remote.dto.KeplerKoiDto
+import com.synthesis.data.remote.dto.TessObjectOfInterestDto
+import com.synthesis.domain.model.ExoplanetCandidate
+import com.synthesis.domain.model.ExoplanetCatalogSource
+import com.synthesis.domain.model.TfopwgDisposition
+import com.synthesis.engine.physics.AstrophysicsConstants
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.max
+
+internal const val ARCHIVE_PAGE_SIZE = 500
+internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"
+internal const val TOI_FIELDS = "toi,toi as archive_toi_key,tid,tfopwg_disp,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_rade,pl_eqt,pl_insol,toi_created,rowupdate"
+internal const val KOI_FIELDS = "kepoi_name,kepler_name,kepid,koi_disposition,koi_pdisposition,koi_period,koi_duration,koi_depth,koi_prad,koi_insol,koi_teq,koi_steff,koi_srad,koi_kepmag"
+
+internal fun toiNumber(value: Double?): String? = value?.takeIf { it.isFinite() && it >= 1 }?.let {
+    val canonical = BigDecimal.valueOf(it).setScale(2, RoundingMode.HALF_UP)
+    if (abs(canonical.toDouble() - it) > 1e-7) null else canonical.toPlainString()
+}
+internal fun archivePageQuery(table: String, key: String, fields: String, after: String?): String =
+    "select $fields from $table where $key is not null" +
+        (after?.let { " and $key > '${it.replace("'", "''")}'" } ?: "") + " order by $key asc"
+
+internal suspend fun <T> collectVerifiedArchivePages(
+    expectedCount: Int,
+    pageSize: Int = ARCHIVE_PAGE_SIZE,
+    key: (T) -> String?,
+    fetchPage: suspend (after: String?) -> List<T>
+): List<T> {
+    require(expectedCount in 1..100_000 && pageSize > 0) { "Invalid or unsupported archive count: $expectedCount" }
+    val rows = ArrayList<T>(expectedCount)
+    val ids = HashSet<String>(expectedCount)
+    var after: String? = null
+    while (true) {
+        val page = fetchPage(after)
+        require(page.size <= pageSize) { "Archive page exceeded requested size" }
+        for (row in page) {
+            val cursor = key(row)?.takeIf { it.isNotBlank() } ?: error("Archive row missing its pagination key")
+            check(after?.let { cursor > it } != false) { "Archive order did not advance" }
+            check(ids.add(cursor)) { "Duplicate archive cursor: incomplete refresh refused" }
+            after = cursor
+            rows.add(row)
+        }
+        check(rows.size <= expectedCount) { "Archive count changed during synchronization" }
+        if (page.size < pageSize || rows.size == expectedCount) break
+    }
+    check(rows.size == expectedCount) { "Archive returned ${rows.size}/$expectedCount rows; partial sync not approved" }
+    return rows
+}
+
+internal fun Double?.archivePositive(): Double? = this?.takeIf { it.isFinite() && it > 0.0 }
+internal fun String?.archiveTicDigits(): String? = this?.trim()?.removePrefix("TIC ")?.takeIf { it.matches(Regex("[1-9][0-9]{0,15}")) }
+internal fun String?.archivePlanetNameKey(): String? = this?.trim()?.lowercase(Locale.ROOT)
+    ?.replace(Regex("\\s+"), " ")?.takeIf { it.isNotBlank() }
+internal fun archiveReference(raw: String?): String? {
+    val v = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val href = Regex("""href\s*=\s*["']?([^\s>"']+)""", RegexOption.IGNORE_CASE)
+        .find(v)?.groupValues?.get(1)?.takeIf { it.startsWith("https://") || it.startsWith("/docs/") }
+        ?.let { if (it.startsWith("/")) "https://exoplanetarchive.ipac.caltech.edu$it" else it }
+    val plain = v.replace(Regex("<[^>]*>"), "").replace("&amp;", "&").trim()
+    return if (href != null && plain.isNotBlank()) "$plain ($href)" else plain.ifBlank { href }
+}
+
+internal fun mapNasaConfirmed(row: ConfirmedExoplanetDto, fetched: Long): ExoplanetCandidate? {
+    val name = row.plName?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val tic = row.ticId.archiveTicDigits()?.let { "TIC $it" }.orEmpty()
+    val rate = row.plRadE.archivePositive()
+    val archiveTemperature = row.plEqt.archivePositive()
+    val isDirectImaging = row.discoveryMethod.equals("Imaging", ignoreCase = true)
+    // Imaging models may place a self-luminous effective temperature in this composite column.
+    val temperature = archiveTemperature.takeUnless { isDirectImaging }
+    val rawRadiusRef = row.radiusReference.orEmpty()
+    val radiusProvenance = if (rawRadiusRef.contains("CALCULATED_VALUE",true) ||
+        rawRadiusRef.contains("Calculated Value",true)) "NASA_CALCULATED" else "NASA_PSCOMPPARS"
+    val flux = row.plInsol.archivePositive()
+    val stellarTemperature = row.stTeff.archivePositive()
+    val cb = row.circumbinaryFlag == 1
+    val hz = if (cb) "UNKNOWN" else AstrophysicsConstants.habitableZoneFluxStatus(flux, stellarTemperature)
+    val mass = row.physicalMassEarth
+    val refs = mapOf(
+        "pl_orbper" to (row.plOrbPer.archivePositive() to row.periodReference),
+        "pl_trandur" to (row.plTranDur.archivePositive() to row.durationReference),
+        "pl_trandep" to (row.plTranDep.archivePositive() to row.depthReference),
+        "pl_rade" to (rate to row.radiusReference),
+        "pl_bmasse" to (row.plBmassE.archivePositive() to row.massReference),
+        "pl_eqt" to (archiveTemperature to row.equilibriumTempReference),
+        "pl_insol" to (flux to row.insolationReference),
+        "sy_tmag" to (row.syTmag?.takeIf { it.isFinite() } to row.tessMagnitudeReference),
+        "sy_dist" to (row.syDist.archivePositive() to row.distanceReference),
+        "st_teff" to (stellarTemperature to row.stellarTeffReference),
+        "st_rad" to (row.stRad.archivePositive() to row.stellarRadiusReference)
+    ).filterValues { it.first != null }.mapValues { (field, pair) ->
+        archiveReference(pair.second) ?: "NASA Exoplanet Archive PSCompPars.$field (publication reference not supplied)"
+    }.toMutableMap()
+    archiveReference(row.discoveryReference)?.let { refs["discovery"] = it }
+    val src = when (row.discFacility?.trim()) {
+        "Kepler" -> ExoplanetCatalogSource.KEPLER
+        "K2" -> ExoplanetCatalogSource.K2
+        "Transiting Exoplanet Survey Satellite (TESS)" -> ExoplanetCatalogSource.TESS
+        else -> ExoplanetCatalogSource.CONFIRMED
+    }
+    return ExoplanetCandidate(
+        toiId = name, ticId = tic, candidateName = name, starName = row.hostName.orEmpty(),
+        disposition = TfopwgDisposition.CONFIRMED, catalogSource = src,
+        orbitalPeriodDays = row.plOrbPer.archivePositive(), transitDurationHours = row.plTranDur.archivePositive(),
+        transitDepthPpm = row.plTranDep?.takeIf { it.isFinite() && it > 0 && it <= 100 }?.times(10_000.0),
+        planetRadiusEarth = rate, planetMassEarth = mass, insolationEarthFlux = flux,
+        equilibriumTempK = temperature, stellarTessMagnitude = row.syTmag?.takeIf { it.isFinite() },
+        stellarDistancePc = row.syDist.archivePositive(), stellarEffTempK = stellarTemperature,
+        stellarRadiusSun = row.stRad.archivePositive(), createdDate = null, lastUpdated = null,
+        worthInvestigatingScore = 0f, earthSimilarityIndex = if (radiusProvenance=="NASA_CALCULATED") null
+            else AstrophysicsConstants.radiusEquilibriumSimilarity(rate, temperature),
+        radiusProvenance=radiusProvenance,
+        effectiveTempK=archiveTemperature.takeIf { isDirectImaging && name == "HIP 65426 b" },
+        isInHabitableZone = hz == "IN_HZ", hzStatus = hz, anomalyType = null,
+        discoveryMethod = row.discoveryMethod, discoveryYear = row.discYear,
+        archiveTable = "PSCompPars", archiveRetrievedAtMillis = fetched, parameterReferences = refs,
+        nasaMassProvenance = row.plBmassProv, isCircumbinary = cb, archiveObjectKey = "PS:${name.archivePlanetNameKey()}"
+    )
+}
+
+internal fun mapNasaKoi(row: KeplerKoiDto, fetched: Long): ExoplanetCandidate? {
+    val koi = row.kepoiName?.trim()?.takeIf { it.matches(Regex("K[0-9]+\\.[0-9]+")) } ?: return null
+    val kic = row.kepId?.takeIf { it > 0 }?.let { "KIC $it" }
+    val disp = when (row.koiDisposition?.trim()?.uppercase(Locale.ROOT)) {
+        "FALSE POSITIVE", "FALSE ALARM" -> return null
+        "CONFIRMED" -> TfopwgDisposition.CONFIRMED
+        "CANDIDATE" -> TfopwgDisposition.KEPLER_KOI
+        else -> TfopwgDisposition.UNKNOWN
+    }
+    val name = row.keplerName?.trim()?.takeIf { it.isNotEmpty() } ?: "KOI ${koi.drop(1).trimStart('0')}"
+    val radius = row.koiPrad.archivePositive(); val teq = row.koiTeq.archivePositive()
+    val flux = row.koiInsol.archivePositive(); val teff = row.koiSteff.archivePositive()
+    val hz = AstrophysicsConstants.habitableZoneFluxStatus(flux, teff)
+    val ref = "NASA Exoplanet Archive Kepler cumulative ($koi); archive disposition and model parameters " +
+        "(https://exoplanetarchive.ipac.caltech.edu/docs/Kepler_KOI_docs.html)"
+    val fields = mapOf("koi_period" to row.koiPeriod, "koi_duration" to row.koiDuration, "koi_depth" to row.koiDepth,
+        "koi_prad" to radius, "koi_insol" to flux, "koi_teq" to teq, "koi_steff" to teff, "koi_srad" to row.koiSrad, "koi_kepmag" to row.koiKepmag)
+    return ExoplanetCandidate(
+        toiId=name, ticId="", candidateName=name, starName=kic.orEmpty(), kicId=kic,
+        disposition=disp, catalogSource=ExoplanetCatalogSource.KEPLER_KOI,
+        orbitalPeriodDays=row.koiPeriod.archivePositive(), transitDurationHours=row.koiDuration.archivePositive(),
+        transitDepthPpm=row.koiDepth?.takeIf { it.isFinite() && it > 0 && it <= 1e6 },
+        planetRadiusEarth=radius, planetMassEarth=null, insolationEarthFlux=flux, equilibriumTempK=teq,
+        stellarTessMagnitude=null, stellarDistancePc=null, stellarEffTempK=teff, stellarRadiusSun=row.koiSrad.archivePositive(),
+        createdDate=null, lastUpdated=null, worthInvestigatingScore=0f,
+        earthSimilarityIndex=AstrophysicsConstants.radiusEquilibriumSimilarity(radius,teq), isInHabitableZone=hz=="IN_HZ",
+        isUnvettedCandidate=disp==TfopwgDisposition.KEPLER_KOI, anomalyType=null, discoveryMethod="Kepler transit catalog",
+        photometricBand="Kp", hzStatus=hz, officialKoiId=koi, archiveObjectKey="KOI:$koi", archiveTable="Kepler cumulative",
+        archiveRetrievedAtMillis=fetched, parameterReferences=fields.filterValues { it != null }.mapValues { (k,_) -> "$ref • $k" }
+    )
+}
+
+/** Keep components distinct. A TIC alone is a host key, not a planet key. */
+internal fun mergeNasaArchive(
+    confirmed: List<ExoplanetCandidate>,
+    toi: List<ExoplanetCandidate>,
+    koi: List<ExoplanetCandidate>
+): List<ExoplanetCandidate> {
+    val byTic = confirmed.filter { it.ticId.archiveTicDigits()!=null }.groupBy { it.ticId.archiveTicDigits()!! }
+    val byKoiName = koi.filter { it.disposition == TfopwgDisposition.CONFIRMED && it.candidateName.archivePlanetNameKey()!=null }
+        .groupBy { it.candidateName.archivePlanetNameKey()!! }
+    val matchedTois = mutableMapOf<String, ExoplanetCandidate>()
+    val usedToi = hashSetOf<String>()
+    val usedKoi = hashSetOf<String>()
+    fun compatible(a: ExoplanetCandidate, b: ExoplanetCandidate): Boolean {
+        val p = a.orbitalPeriodDays.archivePositive() ?: return false
+        val q = b.orbitalPeriodDays.archivePositive() ?: return false
+        return abs(p-q)/max(p,q) <= 0.01
+    }
+    val knownMatches = toi.filter { it.disposition in setOf(TfopwgDisposition.CP, TfopwgDisposition.KP) && it.officialToiId!=null }
+        .mapNotNull { t ->
+            val linked=byTic[t.ticId.archiveTicDigits()].orEmpty().filter { compatible(it,t) }.singleOrNull() ?: return@mapNotNull null
+            val key=linked.archiveObjectKey ?: return@mapNotNull null
+            key to t
+        }.groupBy({it.first},{it.second})
+    for ((key, choices) in knownMatches) if (choices.size==1) {
+        val found=choices.single();matchedTois[key]=found;found.officialToiId?.let(usedToi::add)
+    }
+    val merged=confirmed.map { p ->
+        val k=byKoiName[p.candidateName.archivePlanetNameKey()].orEmpty().filter{compatible(p,it)}.singleOrNull()
+        val t=matchedTois[p.archiveObjectKey]
+        k?.officialKoiId?.let(usedKoi::add)
+        p.copy(officialToiId=t?.officialToiId, officialKoiId=k?.officialKoiId, kicId=k?.kicId,
+            parameterReferences=p.parameterReferences + listOfNotNull(
+                t?.officialToiId?.let { "toi_alias" to "$it • NASA TOI matched by TIC and unique consistent confirmed period" },
+                k?.officialKoiId?.let { "kepid" to "$it • NASA Kepler cumulative confirmed name and consistent period" }
+            ))
+    }
+    val circumbinaryHosts = confirmed.filter { it.isCircumbinary }.mapNotNull { it.ticId.archiveTicDigits() }.toSet()
+    return merged + toi.filterNot { it.officialToiId in usedToi }.map{
+        if (it.ticId.archiveTicDigits() in circumbinaryHosts) it.copy(isCircumbinary=true,isInHabitableZone=false,hzStatus="UNKNOWN") else it
+    } + koi.filterNot { it.officialKoiId in usedKoi }
+}
+
+internal fun parseNasaTfopwgDisposition(raw: String?): TfopwgDisposition = when (raw?.trim()?.uppercase(java.util.Locale.ROOT)) {
+    "CP" -> TfopwgDisposition.CP
+    "KP" -> TfopwgDisposition.KP
+    "CONFIRMED" -> TfopwgDisposition.CONFIRMED
+    "PC" -> TfopwgDisposition.PC
+    "APC" -> TfopwgDisposition.APC
+    "FP" -> TfopwgDisposition.FP
+    "FA" -> TfopwgDisposition.FA
+    else -> TfopwgDisposition.UNKNOWN
+}
+
+internal fun mapNasaToi(dto: TessObjectOfInterestDto, fetched: Long?): ExoplanetCandidate? {
+    val tid=dto.tid?.takeIf { it>0 } ?: return null
+    val n=toiNumber(dto.toi) ?: return null
+    val id="TOI-$n"
+    val disp=parseNasaTfopwgDisposition(dto.tfopwgDisp)
+    if (disp == TfopwgDisposition.FP || disp == TfopwgDisposition.FA) return null
+    val insol=dto.plInsol.archivePositive()
+    val teff=dto.stTeff.archivePositive()
+    val hz=AstrophysicsConstants.habitableZoneFluxStatus(insol,teff)
+    val rad=dto.plRadE.archivePositive()
+    val teq=dto.plEqt.archivePositive()
+    val period=dto.plOrbPer.archivePositive()
+    val depth=dto.plTranDep?.takeIf { it.isFinite() && it>0 && it<=1e6 }
+    val duration=dto.plTranDurH.archivePositive()
+    val tmag=dto.stTmag?.takeIf { it.isFinite() }
+    val dist=dto.stDist.archivePositive()
+    val srad=dto.stRad.archivePositive()
+    val fields=mapOf("pl_orbper" to period,"pl_trandep" to depth,"pl_trandurh" to duration,"pl_rade" to rad,
+        "pl_eqt" to teq,"pl_insol" to insol,"st_teff" to teff,"st_tmag" to tmag,"st_dist" to dist,"st_rad" to srad)
+    val refs=fields.filterValues { it!=null }.mapValues { (field,_) ->
+        "NASA Exoplanet Archive TOI.$field ($id; TFOPWG/ExoFOP; https://exofop.ipac.caltech.edu/tess/target.php?id=$tid)"
+    }
+    return ExoplanetCandidate(
+        toiId=id,ticId="TIC $tid",disposition=disp,catalogSource=ExoplanetCatalogSource.TESS,
+        orbitalPeriodDays=period,transitDurationHours=duration,transitDepthPpm=depth,planetRadiusEarth=rad,planetMassEarth=null,
+        insolationEarthFlux=insol,equilibriumTempK=teq,stellarTessMagnitude=tmag,stellarDistancePc=dist,stellarEffTempK=teff,
+        stellarRadiusSun=srad,createdDate=dto.toiCreated,lastUpdated=dto.rowUpdate,worthInvestigatingScore=0f,
+        earthSimilarityIndex=AstrophysicsConstants.radiusEquilibriumSimilarity(rad,teq),isInHabitableZone=hz=="IN_HZ",hzStatus=hz,
+        isUnvettedCandidate=disp==TfopwgDisposition.PC || disp==TfopwgDisposition.APC,anomalyType=null,
+        discoveryMethod="TESS Objects of Interest",officialToiId=id,archiveObjectKey="TOI:$id",archiveTable="TOI",
+        archiveRetrievedAtMillis=fetched,parameterReferences=refs
+    )
+}

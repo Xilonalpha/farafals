@@ -123,7 +123,7 @@ fun XilonDiscoveryScreen(
     val apiKeysState by viewModel.apiKeysState.collectAsState()
 
     var ticInput by remember { mutableStateOf(initialScanTic ?: "25155310") }
-    var targetListTab by remember { mutableIntStateOf(0) } // 0 = TIC FĂRĂ TOI, 1 = RECOMANDĂRI NASA, 2 = TRANZITURI AZI
+    var targetListTab by remember { mutableIntStateOf(0) } // 0 = CATALOG TIC / TOI, 1 = RECOMANDĂRI NASA, 2 = TRANZITURI AZI
     var ticDisplayLimit by remember { mutableIntStateOf(15) }
 
     var showApiKeyDialog by remember { mutableStateOf(false) }
@@ -447,7 +447,7 @@ fun XilonDiscoveryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "🪐 TIC FĂRĂ TOI (${filteredTicCandidates.size})",
+                                        "🪐 TIC / TOI (${filteredTicCandidates.size})",
                                         color = if (isPureSelected) Color(0xFFFF5252) else TextSecondary,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
@@ -808,7 +808,7 @@ fun XilonDiscoveryScreen(
                                 Text("⚡", fontSize = 15.sp)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    "CATALOG DINAMIC: CANDIDAȚI TIC FĂRĂ TOI OFICIAL",
+                                    "CATALOG DINAMIC: ȚINTE TIC ȘI TOI",
                                     color = Color(0xFFFF6E40),
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 12.sp
@@ -816,7 +816,7 @@ fun XilonDiscoveryScreen(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                "Date fotometrice din TESS Input Catalog (TIC) procesate în timp real. Semnale de tranzit virgine (Planet Hunters, mono-tranzite, TLS comunitar) fără alertă TOI NASA. Fluxul este dinamic și se actualizează continuu!",
+                                "Instantanee locale și rezultate ale interogărilor de catalog. Lista include TOI oficiale și ținte cu statut TOI neverificat. Desemnarea și sursa se afișează separat pentru fiecare țintă.",
                                 color = Color(0xFFE2E8F0),
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp

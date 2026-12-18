@@ -50,7 +50,7 @@ class AuditV36Lots49To53Test {
             ticId = "150428135",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.CONFIRMED_BENCHMARK,
-            orbitalPeriodDays = 37.424,
+            orbitalPeriodDays = 0.924,
             transitDurationHours = 3.2,
             transitDepthPpm = 620.0,
             planetRadiusEarth = 1.073,
@@ -82,12 +82,13 @@ class AuditV36Lots49To53Test {
         val first = arr.getJSONObject(0)
         assertTrue("SYN-489: Confirmed HZ anomaly planet must retain orthogonal isConfirmed=true", first.getBoolean("isConfirmed"))
         assertTrue("SYN-489: Confirmed HZ anomaly planet must retain orthogonal inHz=true", first.getBoolean("inHz"))
-        assertTrue("SYN-489: Confirmed HZ anomaly planet must retain orthogonal hasAnomaly=true", first.getBoolean("hasAnomaly"))
+        assertTrue("SYN-489: A confirmed HZ fixture can independently match the sub-day screening criterion", first.getBoolean("hasScreeningFlag"))
+        assertFalse("Generic catalog notes must not become physical screening flags", arr.getJSONObject(1).getBoolean("hasScreeningFlag"))
 
         val html = RechartsDashboardHtmlBuilder.buildHtml(listOf(validConfirmedHz, zeroPeriod, extremePeriod))
         assertTrue("SYN-492: Detail panel must use safe textContent DOM construction", html.contains("textContent"))
         assertFalse("SYN-492: Detail panel must not interpolate raw fields into innerHTML", html.contains("detailPanel.innerHTML ="))
-        assertTrue("SYN-491: Must explicitly disclose total vs plottable subset", html.contains("2 / 3") || html.contains("plottable", ignoreCase = true) || html.contains("afișabile", ignoreCase = true))
+        assertTrue("SYN-491: Must explicitly disclose total vs plottable subset", html.contains("2 / 3") || html.contains("plottable", ignoreCase = true) || html.contains("Eligibile pentru grafic", ignoreCase = true))
     }
 
     @Test

@@ -33,6 +33,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.synthesis.domain.model.ExoplanetCandidate
 import com.synthesis.domain.model.ExoplanetCatalogSource
 import com.synthesis.domain.model.TfopwgDisposition
+import com.synthesis.domain.model.archivePopulationFlags
+import com.synthesis.domain.model.archiveRadiusTemperatureSimilarity
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.exoplanet.ExoplanetFilter
 import com.synthesis.viewmodel.exoplanet.ExoplanetSyncBadgeState
@@ -66,8 +68,16 @@ fun ExoplanetScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.loadSyncInfo(context)
+
+    val catalogLoaded = uiState is ExoplanetUiState.Success
+    LaunchedEffect(catalogLoaded) {
+        if (catalogLoaded) {
+            val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+            val capabilities = connectivity?.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+            if (capabilities?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true) {
+                viewModel.refreshInitialCatalogIfMissing()
+            }
+        }
     }
 
     val pullToRefreshState = rememberPullToRefreshState()
@@ -177,7 +187,7 @@ fun ExoplanetScreen(
                             }
                             Column {
                                 Text(
-                                    "CATALOG REFRESH",
+                                    "LAST CATALOG FETCH",
                                     color = AccentCyan,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
@@ -198,11 +208,30 @@ fun ExoplanetScreen(
                                 }
                             }
                             Text(
-                                "Last Sync: $syncDetail • Catalog refresh only",
+                                "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
                                 color = TextSecondary,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp
                             )
+                            val sessionRows = syncInfo?.liveCount ?: 0
+                            val cachedRows = syncInfo?.cachedCount ?: 0
+                            val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
+                            Text(
+                                "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
+                                color = TextSecondary,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp,
+                                modifier = Modifier.testTag("archive_fetch_scope")
+                            )
+                            if (rawRows.isNotEmpty()) {
+                                Text(
+                                    "${tr("Source rows before exclusions and merging")}: " +
+                                        rawRows.entries.joinToString(" · ") { (table, count) -> "$table $count" },
+                                    color = TextSecondary,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp
+                                )
+                            }
                         }
                     }
                     FilledTonalButton(
@@ -265,7 +294,7 @@ fun ExoplanetScreen(
                         onClick = { viewModel.setFilter(filter) },
                         label = {
                             Text(
-                                filter.title,
+                                if (filter == ExoplanetFilter.PURE_TIC_NO_TOI) "TIC records" else filter.title,
                                 color = if (isSelected) DarkBackground else TextPrimary,
                                 style = MaterialTheme.typography.labelMedium
                             )
@@ -302,9 +331,11 @@ fun ExoplanetScreen(
                     ExoplanetFilter.HABITABLE_ZONE ->
                         "Circumstellar Habitable Zone Screening: Incident stellar flux and stellar effective temperature satisfy the optimistic reference HZ screening model. Equilibrium temperature alone does NOT establish surface liquid water, which depends on atmospheric pressure, composition, albedo, and greenhouse forcing."
                     ExoplanetFilter.CONFIRMED ->
-                        "Benchmark Catalog: Planets listed as confirmed in the NASA Exoplanet Archive. Confirmation methods and instruments vary by target."
+                        "Confirmation status comes from the indicated catalog or bundled reference, not from this app's screening."
+                    ExoplanetFilter.PURE_TIC_NO_TOI ->
+                        "A TIC identifier alone does not establish whether the same star has a TOI. Check the source and epoch."
                     else ->
-                        "Federated query to NASA Exoplanet Archive (TESS, Kepler KOI, K2, Confirmed). Triage ranking combines transit depth, stellar brightness, and physical radius plausibility."
+                        "Archive view may combine bundled snapshots and catalog or cached records. A successful fetch does not update every displayed record."
                 }
                 Text(
                     bannerText,
@@ -350,24 +381,30 @@ fun ExoplanetScreen(
                     }
                     is ExoplanetUiState.Success -> {
                         val displayed = state.displayedCandidates
+                        val displayedBundled = displayed.count { it.isLocalSnapshot }
+                        val displayedUnvetted = displayed.count { archivePopulationFlags(it).unvetted }
                         LazyColumn(
                             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             item {
-                                Row(
+                                Column(
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                    verticalArrangement = Arrangement.spacedBy(3.dp)
                                 ) {
                                     Text(
-                                        "${displayed.size} candidates shown (${state.allCount} loaded)",
+                                        "${tr("Records shown")}: ${displayed.size} / ${state.allCount} ${tr("loaded records")}",
                                         color = TextSecondary,
                                         style = MaterialTheme.typography.labelMedium
                                     )
-                                    if (state.unvettedCount > 0) {
+                                    Text(
+                                        "${tr("Bundled rows shown")}: $displayedBundled • ${tr("Catalog or cached rows shown")}: ${displayed.size - displayedBundled}",
+                                        color = TextSecondary,
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                    if (displayedUnvetted > 0) {
                                         Text(
-                                            "${state.unvettedCount} unvetted signals",
+                                            "${tr("Unvetted rows shown")}: $displayedUnvetted",
                                             color = AccentGreen,
                                             style = MaterialTheme.typography.labelMedium
                                         )
@@ -375,7 +412,7 @@ fun ExoplanetScreen(
                                 }
                             }
 
-                            items(displayed, key = { "${it.catalogSource.name}_${it.toiId}" }) { candidate ->
+                            items(displayed, key = { it.archiveObjectKey ?: "${it.catalogSource.name}_${it.toiId}_${it.ticId}" }) { candidate ->
                                 ExoplanetCandidateCard(
                                     candidate = candidate,
                                     onScanXilon = { tic -> onViewXilonDiscovery(tic) }
@@ -414,6 +451,15 @@ fun ExoplanetCandidateCard(
     onScanXilon: (String) -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val populationFlags = archivePopulationFlags(candidate, applySingleStarHabitableZone = !candidate.isCircumbinary)
+    val similarity = archiveRadiusTemperatureSimilarity(candidate)
+    val radius = presentedArchiveRadius(candidate)
+    val provenanceLabel = when {
+        candidate.archiveRetrievedAtMillis != null && !candidate.isLocalSnapshot -> "NASA import this session"
+        candidate.archiveRetrievedAtMillis != null -> "Saved NASA import"
+        candidate.isLocalSnapshot -> "Local record"
+        else -> "Catalog or cache"
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -430,7 +476,15 @@ fun ExoplanetCandidateCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(candidate.toiId, color = TextPrimary, style = MaterialTheme.typography.titleMedium)
-                    Text(candidate.ticId, color = TextSecondary, style = MaterialTheme.typography.labelMedium)
+                    val identifiers = listOfNotNull(
+                        candidate.ticId.takeIf { it.isNotBlank() },
+                        candidate.officialToiId?.takeIf { it != candidate.toiId },
+                        candidate.kicId,
+                        candidate.officialKoiId?.takeIf { it != candidate.toiId }
+                    )
+                    if (identifiers.isNotEmpty()) {
+                        Text(identifiers.joinToString(" • "), color = TextSecondary, style = MaterialTheme.typography.labelMedium)
+                    }
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -440,7 +494,7 @@ fun ExoplanetCandidateCard(
                         shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
-                            (if (candidate.isLocalSnapshot) "Offline • " else "") + candidate.catalogSource.displayName,
+                            tr(provenanceLabel) + " • " + candidate.catalogSource.displayName,
                             color = Color(candidate.catalogSource.badgeColorHex),
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall
@@ -452,27 +506,27 @@ fun ExoplanetCandidateCard(
             }
 
             // Badges row: Habitable Zone & ESI
-            if (candidate.isInHabitableZone || (candidate.earthSimilarityIndex ?: 0f) >= 0.70f || candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+            if (populationFlags.inHabitableZone || (similarity ?: 0f) >= 0.70f || candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
                         Surface(color = Color(0xFFFF1744).copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                            Text("TIC v8.2 • fără TOI în ultima verificare", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                            Text(if (candidate.officialToiId == null) "TIC • TOI status not established" else "TIC with catalog TOI match", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                         }
                     }
-                    if (candidate.isInHabitableZone) {
+                    if (populationFlags.inHabitableZone) {
                         Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
                             Text("HABITABLE ZONE", color = AccentCyan, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                         }
                     }
-                    candidate.earthSimilarityIndex?.let { esi ->
+                    similarity?.let { esi ->
                         if (esi >= 0.70f) {
                             Surface(color = AccentGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                                Text("ESI modificat ${String.format(Locale.US, "%.2f", esi)}", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                                Text("${tr("Radius–Teq similarity")}: ${String.format(Locale.US, "%.2f", esi)} / 1", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                         }
                     }
-                    if (candidate.isUnvettedCandidate && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                    if (populationFlags.unvetted && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
                         Surface(color = AccentAmber.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
                             Text("UNVETTED SIGNAL", color = AccentAmber, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                         }
@@ -484,17 +538,12 @@ fun ExoplanetCandidateCard(
 
             // Metrics Grid
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                candidate.planetRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }?.let {
-                    MetricColumn("RADIUS", "${String.format(Locale.US, "%.2f", it)} R⊕", AccentCyan, Modifier.weight(1f))
-                } ?: run {
-                    val estimatedR = candidate.transitDepthPpm?.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 }?.let { depth ->
-                        candidate.stellarRadiusSun?.takeIf { it.isFinite() && it > 0.0 }?.let { rStar ->
-                            val est = rStar * 109.076 * kotlin.math.sqrt(depth / 1_000_000.0)
-                            if (est in 0.2..35.0) String.format(Locale.US, "~%.2f R⊕*", est) else null
-                        }
-                    }
-                    MetricColumn("RADIUS", estimatedR ?: "N/A", if (estimatedR != null) AccentAmber else TextSecondary, Modifier.weight(1f))
-                }
+                MetricColumn(
+                    if (radius.estimated) "EST. RADIUS" else "RADIUS",
+                    radius.formattedValue,
+                    if (radius.estimated) AccentAmber else if (radius.valueEarth != null) AccentCyan else TextSecondary,
+                    Modifier.weight(1f)
+                )
 
                 candidate.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 }?.let {
                     MetricColumn("PERIOD", "${String.format(Locale.US, "%.1f", it)} d", AccentAmber, Modifier.weight(1f))
@@ -504,12 +553,7 @@ fun ExoplanetCandidateCard(
                     MetricColumn("TEMP", "${it.toInt()} K", if (candidate.isInHabitableZone) AccentCyan else TextPrimary, Modifier.weight(1f))
                 } ?: MetricColumn("TEMP", "N/A", TextSecondary, Modifier.weight(1f))
 
-                MetricColumn(
-                    "PRIORITY",
-                    if (candidate.worthInvestigatingScore > 0f) "${(candidate.worthInvestigatingScore * 100).toInt()}%" else "N/A",
-                    if (candidate.worthInvestigatingScore > 0f) AccentGreen else TextSecondary,
-                    Modifier.weight(1f)
-                )
+                MetricColumn("TRIAGE", tr("Not rated"), TextSecondary, Modifier.weight(1f))
             }
 
             // Expand / Collapse Action & Direct Scan Button
@@ -555,29 +599,45 @@ fun ExoplanetCandidateCard(
             if (expanded) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = TextSecondary.copy(alpha = 0.15f))
 
-                if (candidate.planetRadiusEarth == null) {
-                    Surface(
-                        color = Color(0xFF1E293B),
-                        shape = RoundedCornerShape(6.dp),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    ) {
-                        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("ℹ️", style = MaterialTheme.typography.bodyMedium)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                "Raza planetei nu este raportată în catalog. Calculul R_p = R_* · √δ necesită raza măsurată a stelei gazdă R_*; dacă R_* lipsește, afișăm N/A fără presupuneri solare.",
-                                color = TextSecondary,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
+                Text(
+                    "${tr("Radius source")}: ${tr(radius.sourceLabel)}",
+                    color = TextSecondary, style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    "${tr("Record source")}: ${candidate.catalogSource.displayName} · ${tr(provenanceLabel)}",
+                    color = TextSecondary, style = MaterialTheme.typography.bodySmall
+                )
+                candidate.archiveTable?.takeIf { it.isNotBlank() }?.let {
+                    Text("${tr("Archive table")}: $it", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 }
-
-                Text("Astrophysical Reasoning & Vetting:", color = TextPrimary, style = MaterialTheme.typography.labelMedium)
-                Spacer(modifier = Modifier.height(4.dp))
-                candidate.scoreReasoning.forEach { reason ->
-                    Text("• $reason", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                candidate.archiveRetrievedAtMillis?.takeIf { it > 0L }?.let { capturedAt ->
+                    val utc = java.time.Instant.ofEpochMilli(capturedAt).toString()
+                    Text("${tr("Record retrieved")}: $utc", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                 }
+                candidate.planetMassEarth?.takeIf { it.isFinite() && it > 0 }?.let {
+                    Text("${tr("Mass reference")}: ${String.format(Locale.US, "%.3f", it)} M⊕ • ${candidate.nasaMassProvenance.orEmpty()}",
+                        color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+                if (candidate.planetMassEarth == null && !candidate.nasaMassProvenance.isNullOrBlank()) {
+                    Text("${tr("No measured mass")}: ${candidate.nasaMassProvenance}",
+                        color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+                if (candidate.isCircumbinary) {
+                    Text(tr("Single-star habitable zone not applicable"), color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+                candidate.parameterReferences.toSortedMap().forEach { (field, reference) ->
+                    Text("$field: $reference", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                }
+                if (similarity != null) {
+                    Text(
+                        "Radius–Teq similarity compares catalog radius and equilibrium temperature against 1 Earth radius and 255 K. It is not a probability of habitability.",
+                        color = TextSecondary, style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                Text(
+                    "No calibrated triage probability is available. Catalog values and independent estimates can differ.",
+                    color = TextSecondary, style = MaterialTheme.typography.bodySmall
+                )
 
                 Spacer(modifier = Modifier.height(8.dp))
                 candidate.stellarDistancePc?.let {

@@ -51,7 +51,18 @@ data class ExoplanetCandidate(
     /** SYN-047, SYN-334: True when record originates from a static bundled snapshot rather than live TAP query. */
     val isLocalSnapshot: Boolean = false,
     /** SYN-334: Provenance of planetary radius ("MEASURED_TRANSIT", "ESTIMATED_MR_RELATION", "CATALOG"). */
-    val radiusProvenance: String = "CATALOG"
+    val radiusProvenance: String = "CATALOG",
+    val officialToiId: String? = null,
+    val kicId: String? = null,
+    val archiveTable: String? = null,
+    val archiveRetrievedAtMillis: Long? = null,
+    /** Native catalog column to the published per-parameter reference, or explicit catalog provenance. */
+    val parameterReferences: Map<String, String> = emptyMap(),
+    val nasaMassProvenance: String? = null,
+    val isCircumbinary: Boolean = false,
+    val officialKoiId: String? = null,
+    /** Stable archive row identity; never a host identifier shared by several planets. */
+    val archiveObjectKey: String? = null
 )
 
 enum class TfopwgDisposition {

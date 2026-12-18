@@ -203,5 +203,10 @@ data class PureTicCandidate(
     val hasValidCoordinates: Boolean = raDeg.isFinite() && decDeg.isFinite() && raDeg in 0.0..360.0 && decDeg in -90.0..90.0,
     val tmagAvailable: Boolean = apparentMag.isFinite(),
     val snrMeasured: Boolean = snrSigma.isFinite() && snrSigma > 0.0,
-    val symmetryMeasured: Boolean = profileSymmetryDeltaSigma.isFinite()
+    val symmetryMeasured: Boolean = profileSymmetryDeltaSigma.isFinite(),
+    val officialToiId: String? = null,
+    val toiCatalogRadiusEarth: Double? = null,
+    val toiCatalogTeqK: Double? = null,
+    val toiCatalogInsolation: Double? = null,
+    val toiCatalogRowUpdated: String? = null
 )

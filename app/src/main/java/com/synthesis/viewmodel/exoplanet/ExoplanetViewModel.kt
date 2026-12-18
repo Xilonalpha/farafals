@@ -1,12 +1,10 @@
 package com.synthesis.viewmodel.exoplanet
 
-import androidx.core.content.edit
-
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository
 import com.synthesis.domain.model.ExoplanetCandidate
+import com.synthesis.domain.model.archivePopulationFlags
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -31,7 +29,10 @@ data class ExoplanetSyncInfo(
     val lastSyncTimeMillis: Long = 0L,
     val formattedLastSync: String = "Nesincronizat",
     val syncSucceeded: Boolean? = null,
-    val lastErrorMessage: String? = null
+    val lastErrorMessage: String? = null,
+    val liveCount: Int = 0,
+    val cachedCount: Int = 0,
+    val rawTableCounts: Map<String, Int> = emptyMap()
 )
 
 enum class ExoplanetSyncBadgeState(val label: String) {
@@ -53,7 +54,8 @@ internal fun resolveExoplanetSyncBadge(
         return ExoplanetSyncBadgeState.EROARE_SYNC to "Eroare sincronizare$errSuffix$lastOk"
     }
     val ts = syncInfo.lastSyncTimeMillis
-    if (ts <= 0L || ts > nowMillis || syncInfo.syncSucceeded != true) return ExoplanetSyncBadgeState.LOCAL to "Nesincronizat"
+    if (ts <= 0L || ts > nowMillis || syncInfo.syncSucceeded != true) return ExoplanetSyncBadgeState.LOCAL to
+        (if (syncInfo.cachedCount > 0) "Copie locală • ${syncInfo.formattedLastSync}" else "Nesincronizat")
     val ageMs = (nowMillis - ts).coerceAtLeast(0L)
     val ageLabel = when {
         ageMs < 60_000L -> "acum"
@@ -73,7 +75,8 @@ sealed interface ExoplanetUiState {
     data class Success(
         val displayedCandidates: List<ExoplanetCandidate> = emptyList(),
         val allCount: Int = displayedCandidates.size,
-        val unvettedCount: Int = displayedCandidates.count { it.isUnvettedCandidate }
+        val unvettedCount: Int = displayedCandidates.count { archivePopulationFlags(it).unvetted },
+        val catalogCandidates: List<ExoplanetCandidate> = displayedCandidates
     ) : ExoplanetUiState
     data class Error(val message: String) : ExoplanetUiState
 }
@@ -98,9 +101,21 @@ class ExoplanetViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ExoplanetUiState>(ExoplanetUiState.Loading)
     val uiState: StateFlow<ExoplanetUiState> = _uiState.asStateFlow()
 
-    private var syncPrefs: android.content.SharedPreferences? = null
-
     init {
+        viewModelScope.launch {
+            repository.refreshState.collect { state ->
+                val time = state.lastFetchedMs ?: 0L
+                _syncInfo.value = ExoplanetSyncInfo(
+                    lastSyncTimeMillis = time,
+                    formattedLastSync = formatSyncTimestamp(time),
+                    syncSucceeded = if (state.lastError != null) false else true.takeIf { state.liveCount > 0 && !state.isStale },
+                    lastErrorMessage = state.lastError,
+                    liveCount = state.liveCount,
+                    cachedCount = state.cachedCount,
+                    rawTableCounts = state.rawTableCounts
+                )
+            }
+        }
         loadCandidates()
     }
 
@@ -108,22 +123,6 @@ class ExoplanetViewModel @Inject constructor(
         if (millis <= 0L) return "Nesincronizat"
         val sdf = java.text.SimpleDateFormat("dd MMM HH:mm", java.util.Locale.getDefault())
         return sdf.format(java.util.Date(millis))
-    }
-
-    fun loadSyncInfo(context: Context) {
-        val prefs = context.applicationContext.getSharedPreferences("exoplanet_sync_prefs", Context.MODE_PRIVATE)
-        syncPrefs = prefs
-        val lastMs = prefs.getLong("last_sync_ms", 0L)
-        val hasStatus = prefs.contains("last_sync_ok")
-        val lastOk = if (hasStatus) prefs.getBoolean("last_sync_ok", true) else null
-        val lastErr = prefs.getString("last_sync_error", null)
-        _syncInfo.value = ExoplanetSyncInfo(
-            lastSyncTimeMillis = lastMs,
-            formattedLastSync = formatSyncTimestamp(lastMs),
-            // Remote rows are in memory only; a historical success is not a current sync.
-            syncSucceeded = if (lastOk == false) false else repository.refreshState.value.lastFetchedMs?.let { !repository.refreshState.value.isStale },
-            lastErrorMessage = lastErr
-        )
     }
 
     private var loadJob: kotlinx.coroutines.Job? = null
@@ -138,12 +137,13 @@ class ExoplanetViewModel @Inject constructor(
                     _selectedFilter,
                     _searchQuery
                 ) { candidates, filter, query ->
-                    Triple(candidates, applyFilterAndSearch(candidates, filter, query), candidates.count { it.isUnvettedCandidate })
-                }.collect { (candidates, filtered, unvettedCount) ->
+                    Triple(candidates, applyFilterAndSearch(candidates, filter, query), candidates.count { archivePopulationFlags(it).unvetted })
+                }.flowOn(kotlinx.coroutines.Dispatchers.Default).collect { (candidates, filtered, unvettedCount) ->
                     _uiState.value = ExoplanetUiState.Success(
                         displayedCandidates = filtered,
                         allCount = candidates.size,
-                        unvettedCount = unvettedCount
+                        unvettedCount = unvettedCount,
+                        catalogCandidates = candidates
                     )
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -154,43 +154,20 @@ class ExoplanetViewModel @Inject constructor(
         }
     }
 
+    private var initialOnlineFetchRequested = false
+
+    /** First connected visit fetches the complete catalog. Offline starts keep the local copy. */
+    fun refreshInitialCatalogIfMissing() {
+        if (initialOnlineFetchRequested || repository.refreshState.value.lastFetchedMs != null) return
+        initialOnlineFetchRequested = true
+        refreshCandidates()
+    }
+
     fun refreshCandidates() {
         if (!_isRefreshing.compareAndSet(false, true)) return
         viewModelScope.launch {
             try {
-                val ok = repository.refreshAllData()
-                if (ok) {
-                    val nowMs = repository.refreshState.value.lastFetchedMs ?: error("Sincronizare fără timestamp verificabil")
-                    syncPrefs?.edit {
-                        putLong("last_sync_ms", nowMs)
-                        putBoolean("last_sync_ok", true)
-                        remove("last_sync_error")
-                    }
-                    _syncInfo.value = ExoplanetSyncInfo(
-                        lastSyncTimeMillis = nowMs,
-                        formattedLastSync = formatSyncTimestamp(nowMs),
-                        syncSucceeded = true,
-                        lastErrorMessage = null
-                    )
-                } else {
-                    val err = repository.refreshState.value.lastError ?: "Endpoint indisponibil"
-                    val prev = _syncInfo.value ?: ExoplanetSyncInfo()
-                    syncPrefs?.edit {
-                        putBoolean("last_sync_ok", false)
-                        putString("last_sync_error", err)
-                    }
-                    _syncInfo.value = prev.copy(syncSucceeded = false, lastErrorMessage = err)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val err = e.localizedMessage ?: "Eroare de rețea"
-                val prev = _syncInfo.value ?: ExoplanetSyncInfo()
-                syncPrefs?.edit {
-                    putBoolean("last_sync_ok", false)
-                    putString("last_sync_error", err)
-                }
-                _syncInfo.value = prev.copy(syncSucceeded = false, lastErrorMessage = err)
+                repository.refreshAllData()
             } finally {
                 _isRefreshing.value = false
             }
@@ -209,21 +186,33 @@ class ExoplanetViewModel @Inject constructor(
         _selectedFilter.value = filter
     }
 
+    private fun normalizedArchiveSearch(value: String): String =
+        value.lowercase(java.util.Locale.ROOT).replace(ID_SPACING, "")
+
+    private companion object {
+        val ID_SPACING = Regex("[\\s_-]+")
+    }
+
     private fun applyFilterAndSearch(
         list: List<ExoplanetCandidate>,
         filter: ExoplanetFilter,
         query: String
     ): List<ExoplanetCandidate> {
+        val searchKey = normalizedArchiveSearch(query)
         return list.filter { item ->
             val matchesQuery = query.isBlank() ||
                 item.candidateName.contains(query, ignoreCase = true) ||
                 item.ticId.contains(query, ignoreCase = true) ||
-                item.toiId.contains(query, ignoreCase = true)
+                item.toiId.contains(query, ignoreCase = true) ||
+                (searchKey.isNotEmpty() && listOfNotNull(item.officialToiId, item.kicId, item.officialKoiId, item.starName)
+                    .any { normalizedArchiveSearch(it).contains(searchKey) })
 
             val matchesFilter = when (filter) {
                 ExoplanetFilter.ALL -> true
-                ExoplanetFilter.PURE_TIC_NO_TOI -> item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PURE_TIC_CATALOG
-                ExoplanetFilter.UNVETTED_NEW_WORLDS -> item.isUnvettedCandidate
+                ExoplanetFilter.PURE_TIC_NO_TOI ->
+                    item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PURE_TIC_CATALOG &&
+                        item.officialToiId == null
+                ExoplanetFilter.UNVETTED_NEW_WORLDS -> archivePopulationFlags(item).unvetted
                 ExoplanetFilter.HABITABLE_ZONE -> item.isInHabitableZone
                 // SYN-353: Verify genuine PHL catalog membership rather than any HZ object with ESI > 0.7
                 ExoplanetFilter.PHL_HABITABLE ->

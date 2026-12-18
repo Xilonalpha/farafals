@@ -96,6 +96,15 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideNasaArchivePopulationApi(okHttpClient: OkHttpClient, gson: Gson): NasaArchivePopulationApi =
+        Retrofit.Builder()
+            .baseUrl("https://exoplanetarchive.ipac.caltech.edu/")
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .build().create(NasaArchivePopulationApi::class.java)
+
+    @Provides
+    @Singleton
     fun provideOpenMeteoApi(okHttpClient: OkHttpClient, gson: Gson): OpenMeteoApi {
         return Retrofit.Builder()
             .baseUrl("https://api.open-meteo.com/")

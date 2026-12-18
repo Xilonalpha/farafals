@@ -19,7 +19,8 @@ data class TessObjectOfInterestDto(
     @SerializedName("ra") val ra: Double? = null,
     @SerializedName("dec") val dec: Double? = null,
     @SerializedName("toi_created") val toiCreated: String? = null,
-    @SerializedName("rowupdate") val rowUpdate: String? = null
+    @SerializedName("rowupdate") val rowUpdate: String? = null,
+    @SerializedName("archive_toi_key") val archiveToiKey: String? = null
 )
 
 data class KeplerKoiDto(
@@ -83,7 +84,21 @@ data class ConfirmedExoplanetDto(
     @SerializedName("sy_dist") val syDist: Double? = null,
     @SerializedName("sy_jmag") val syJmag: Double? = null,
     @SerializedName("sy_kmag") val syKmag: Double? = null,
-    @SerializedName("tic_id") val ticId: String? = null
+    @SerializedName("tic_id") val ticId: String? = null,
+    @SerializedName("sy_tmag") val syTmag: Double? = null,
+    @SerializedName("cb_flag") val circumbinaryFlag: Int? = null,
+    @SerializedName("disc_refname") val discoveryReference: String? = null,
+    @SerializedName("pl_orbper_reflink") val periodReference: String? = null,
+    @SerializedName("pl_trandur_reflink") val durationReference: String? = null,
+    @SerializedName("pl_trandep_reflink") val depthReference: String? = null,
+    @SerializedName("pl_rade_reflink") val radiusReference: String? = null,
+    @SerializedName("pl_bmasse_reflink") val massReference: String? = null,
+    @SerializedName("pl_eqt_reflink") val equilibriumTempReference: String? = null,
+    @SerializedName("pl_insol_reflink") val insolationReference: String? = null,
+    @SerializedName("sy_tmag_reflink") val tessMagnitudeReference: String? = null,
+    @SerializedName("sy_dist_reflink") val distanceReference: String? = null,
+    @SerializedName("st_teff_reflink") val stellarTeffReference: String? = null,
+    @SerializedName("st_rad_reflink") val stellarRadiusReference: String? = null
 ) {
     val physicalMassEarth: Double? get() = plBmassE?.takeIf { it.isFinite() && it > 0.0 && plBmassProv?.trim()?.equals("Mass", ignoreCase = true) == true }
 }
@@ -119,3 +134,6 @@ data class PubMedESearchResponse(
 data class PubMedESummaryResponse(
     @SerializedName("result") val result: Map<String, Any> = emptyMap()
 )
+
+
+data class NasaArchiveCountDto(@SerializedName("total_rows") val totalRows: Int? = null)

@@ -81,7 +81,7 @@ fun ExoplanetDashboardScreen(
                     )
                 }
                 is ExoplanetUiState.Success -> {
-                    if (state.displayedCandidates.isEmpty()) {
+                    if (state.catalogCandidates.isEmpty()) {
                         Text(
                             text = "Nu există candidați cu date fizice complete pentru grafic.",
                             color = TextSecondary,
@@ -91,10 +91,15 @@ fun ExoplanetDashboardScreen(
                         )
                     } else {
                         val effectiveLang = AppLanguageManager.resolveEffective(LocalAppLanguage.current)
-                        val html = remember(state.displayedCandidates, effectiveLang) {
-                            RechartsDashboardHtmlBuilder.buildHtml(state.displayedCandidates, effectiveLang)
+                        val html by produceState<String?>(null, state.catalogCandidates, effectiveLang) {
+                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                RechartsDashboardHtmlBuilder.buildHtml(state.catalogCandidates, effectiveLang)
+                            }
                         }
-                        AndroidView(
+                        val loadedHtml = html
+                        if (loadedHtml == null) {
+                            CircularProgressIndicator(color = AccentCyan, modifier = Modifier.align(Alignment.Center))
+                        } else AndroidView(
                             factory = { ctx ->
                                 WebView(ctx).apply {
                                     setLayerType(View.LAYER_TYPE_SOFTWARE, null)
@@ -112,11 +117,14 @@ fun ExoplanetDashboardScreen(
                                             detail: RenderProcessGoneDetail?
                                         ): Boolean = true
                                     }
-                                    loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                                    // The update block owns loading so recompositions do not reset chart controls.
                                 }
                             },
                             update = { webView ->
-                                webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                                if (webView.tag != loadedHtml) {
+                                    webView.tag = loadedHtml
+                                    webView.loadDataWithBaseURL(null, loadedHtml, "text/html", "UTF-8", null)
+                                }
                             },
                             modifier = Modifier.fillMaxSize()
                         )

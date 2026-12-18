@@ -38,6 +38,25 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.sqrt
 
+/**
+ * A TIC identifies a host, not a TOI candidate. Only structured provider keys
+ * from trusted NASA source paths, or typed bundled seeds, establish a designation.
+ */
+internal fun resolvedOfficialToiId(candidate: PureTicCandidate): String? {
+    fun canonical(raw: String): String? {
+        val fields = raw.split('.')
+        if (fields.size != 2 || !fields[0].matches(Regex("[1-9][0-9]{0,8}")) ||
+            !fields[1].matches(Regex("[0-9]{1,2}"))) return null
+        val suffix = fields[1].padEnd(2, '0')
+        return if (suffix == "00") null else "${fields[0]}.$suffix"
+    }
+    candidate.officialToiId?.let { return canonical(it) }
+    if (candidate.discoveryOrigin != "NASA Exoplanet Archive TAP Live (toi table)" &&
+        candidate.discoveryOrigin != "NASA Exoplanet Archive TAP Live Polling") return null
+    val prefix = "${candidate.ticId}_TOI_"
+    return if (candidate.candidateKey.startsWith(prefix)) canonical(candidate.candidateKey.removePrefix(prefix)) else null
+}
+
 @Singleton
 class PureTicCatalogRepository @Inject constructor(
     private val pureTicDao: PureTicDao,
@@ -81,7 +100,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • PC",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "142087638_TOI_2404.01"
+            candidateKey = "142087638_TOI_2404.01",
+            officialToiId = "2404.01",
+            toiCatalogRadiusEarth = 4.2523478,
+            toiCatalogTeqK = 751.630191,
+            toiCatalogInsolation = 75.428916,
+            toiCatalogRowUpdated = "2024-12-05 16:02:02"
         ),
         PureTicCandidate(
             ticId = "110996418",
@@ -102,7 +126,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • PC",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "110996418_TOI_5171.01"
+            candidateKey = "110996418_TOI_5171.01",
+            officialToiId = "5171.01",
+            toiCatalogRadiusEarth = 10.8171259,
+            toiCatalogTeqK = 726.6525784,
+            toiCatalogInsolation = 65.8913305,
+            toiCatalogRowUpdated = "2026-07-15 12:03:17"
         ),
         PureTicCandidate(
             ticId = "192790476",
@@ -123,7 +152,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "192790476_TOI_2459.01"
+            candidateKey = "192790476_TOI_2459.01",
+            officialToiId = "2459.01",
+            toiCatalogRadiusEarth = 2.9365337,
+            toiCatalogTeqK = 435.7259839,
+            toiCatalogInsolation = 8.5187297,
+            toiCatalogRowUpdated = "2024-09-02 12:03:01"
         ),
         PureTicCandidate(
             ticId = "260128333",
@@ -144,7 +178,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "260128333_TOI_1338.01"
+            candidateKey = "260128333_TOI_1338.01",
+            officialToiId = "1338.01",
+            toiCatalogRadiusEarth = 7.8498891,
+            toiCatalogTeqK = 254.6525048,
+            toiCatalogInsolation = 0.9938316,
+            toiCatalogRowUpdated = "2024-08-13 12:02:59"
         ),
         PureTicCandidate(
             ticId = "103633434",
@@ -165,7 +204,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "103633434_TOI_1235.01"
+            candidateKey = "103633434_TOI_1235.01",
+            officialToiId = "1235.01",
+            toiCatalogRadiusEarth = 2.00495,
+            toiCatalogTeqK = 1086.0,
+            toiCatalogInsolation = 231.437,
+            toiCatalogRowUpdated = "2024-04-02 10:08:02"
         ),
         PureTicCandidate(
             ticId = "166184428",
@@ -186,7 +230,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "166184428_TOI_4336.01"
+            candidateKey = "166184428_TOI_4336.01",
+            officialToiId = "4336.01",
+            toiCatalogRadiusEarth = 2.0492403,
+            toiCatalogTeqK = 290.9398052,
+            toiCatalogInsolation = 1.6932987,
+            toiCatalogRowUpdated = "2025-11-17 12:03:38"
         ),
         PureTicCandidate(
             ticId = "27491137",
@@ -207,7 +256,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "27491137_TOI_2076.03"
+            candidateKey = "27491137_TOI_2076.03",
+            officialToiId = "2076.03",
+            toiCatalogRadiusEarth = 3.78219,
+            toiCatalogTeqK = 641.0,
+            toiCatalogInsolation = 28.033,
+            toiCatalogRowUpdated = "2023-02-24 12:02:44"
         ),
         PureTicCandidate(
             ticId = "307958020",
@@ -228,7 +282,12 @@ class PureTicCatalogRepository @Inject constructor(
             scientificPriority = "NASA TOI • CP",
             scientificNotes = "Instantaneu TOI. Valorile pot diferi de soluția publicată în PSCompPars.",
             isLiveIngested = false,
-            candidateKey = "307958020_TOI_4633.01"
+            candidateKey = "307958020_TOI_4633.01",
+            officialToiId = "4633.01",
+            toiCatalogRadiusEarth = 3.5295923,
+            toiCatalogTeqK = 268.5690786,
+            toiCatalogInsolation = 1.2295467,
+            toiCatalogRowUpdated = "2025-04-21 12:03:49"
         )
     )
 
@@ -604,7 +663,7 @@ class PureTicCatalogRepository @Inject constructor(
 
     private suspend fun fetchUnseenCandidateFromNasaToi(sectorHint: Int): PureTicCandidate? = withContext(Dispatchers.IO) {
         val existingCandidateKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
-        val selectCols = "toi,tid,tfopwg_disp,ra,dec,st_tmag,st_teff,st_rad,st_dist,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_insol,pl_eqt,toi_created"
+        val selectCols = "toi,tid,tfopwg_disp,ra,dec,st_tmag,st_teff,st_rad,st_dist,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_insol,pl_eqt,toi_created,rowupdate"
 
         // Try up to 3 distinct Cloudflare-safe ADQL windows (never use IS NOT NULL; use > 0 instead)
         repeat(3) {
@@ -648,7 +707,8 @@ class PureTicCatalogRepository @Inject constructor(
                 val period = row.plOrbPer?.takeIf { it.isFinite() && it > 0.0 } ?: continue
                 val depthPpm = row.plTranDep?.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 } ?: continue
                 val durH = row.plTranDurH?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-                val rpEarth = row.plRadE?.takeIf { it.isFinite() && it > 0.0 }
+                val catalogRadius = row.plRadE?.takeIf { it.isFinite() && it > 0.0 }
+                val rpEarth = catalogRadius
                     ?: if (radSun > 0.0) AstrophysicsConstants.earthRadiusFromTransitDepth(radSun, depthPpm) else 0.0
                 val ecl = astrometryEngine.equatorialToEcliptic(ra, dec)
                 val sectors = validationEngine.calculateObservedSectors(rawTic, ecl.lambdaDeg, ecl.betaDeg)
@@ -690,6 +750,11 @@ class PureTicCatalogRepository @Inject constructor(
                     raDeg = ra,
                     decDeg = dec,
                     candidateKey = toiKey,
+                    officialToiId = toi.toString(),
+                    toiCatalogRadiusEarth = catalogRadius,
+                    toiCatalogTeqK = row.plEqt?.takeIf { it.isFinite() && it > 0.0 },
+                    toiCatalogInsolation = row.plInsol?.takeIf { it.isFinite() && it > 0.0 },
+                    toiCatalogRowUpdated = row.rowUpdate,
                     hasValidCoordinates = true,
                     tmagAvailable = tmagVal != null,
                     snrMeasured = false,
@@ -902,7 +967,7 @@ class PureTicCatalogRepository @Inject constructor(
 
     fun toTargetStarCandidate(c: PureTicCandidate): TargetStarCandidate {
         val sanitized = sanitizeCandidateSector(c)
-        val isNamed = sanitized.whyNoToi.contains("ARE DEJA NUME OFICIAL", ignoreCase = true)
+        val toiId = resolvedOfficialToiId(sanitized)
         val periodStr = sanitized.estimatedPeriodDays?.let { "${String.format(Locale.US, "%.2f", it)} d" } ?: "perioadă necunoscută"
         val snrStr = if (sanitized.snrMeasured && sanitized.snrSigma.isFinite() && sanitized.snrSigma > 0.0) {
             "${String.format(Locale.US, "%.1f", sanitized.snrSigma)}σ"
@@ -914,13 +979,13 @@ class PureTicCatalogRepository @Inject constructor(
             sector = sanitized.sector,
             tce = "N/A",
             estimatedMag = if (sanitized.tmagAvailable && sanitized.apparentMag.isFinite()) sanitized.apparentMag else Double.NaN,
-            targetType = if (isNamed) "Catalog Cross-Matched (Are TOI/Nume)" else "CTOI / Pure TIC",
+            targetType = if (toiId != null) "NASA TOI-$toiId" else "TIC / statut TOI neverificat",
             knownClassification = sanitized.scientificPriority,
             advisoryPriority = sanitized.scientificPriority,
             scientificReason = "${sanitized.potentialPlanetaryType} | Adâncime: ${sanitized.transitDepthPpm.toInt()} ppm, P: $periodStr, SNR: $snrStr",
             raDeg = sanitized.raDeg,
             decDeg = sanitized.decDeg,
-            sourceCatalog = "PURE_TIC"
+            sourceCatalog = if (toiId != null) "NASA_TOI" else "PURE_TIC"
         )
     }
 
@@ -929,17 +994,21 @@ class PureTicCatalogRepository @Inject constructor(
         val validRadiusSun = sanitized.stellarRadiusSun.takeIf { it > 0.0 }
         val validMassSun = sanitized.stellarMassSun.takeIf { it > 0.0 }
         val validTeffK = sanitized.stellarTeffK.takeIf { it > 0.0 }
-        val rpEarth = if (validRadiusSun != null && sanitized.transitDepthPpm > 0.0) {
+        val toiId = resolvedOfficialToiId(sanitized)
+        val catalogRadius = sanitized.toiCatalogRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }
+        val rpEarth = catalogRadius ?: if (validRadiusSun != null && sanitized.transitDepthPpm > 0.0) {
             AstrophysicsConstants.earthRadiusFromTransitDepth(validRadiusSun, sanitized.transitDepthPpm)
         } else null
         val periodDays = sanitized.estimatedPeriodDays?.takeIf { it > 0.0 }
         val aAu = if (validMassSun != null && periodDays != null) {
             AstrophysicsConstants.semiMajorAxisAu(validMassSun, periodDays)
         } else null
-        val teqK = if (aAu != null && aAu > 0.0 && validTeffK != null && validRadiusSun != null) {
+        val catalogTeq = sanitized.toiCatalogTeqK?.takeIf { it.isFinite() && it > 0.0 }
+        val teqK = catalogTeq ?: if (aAu != null && aAu > 0.0 && validTeffK != null && validRadiusSun != null) {
             AstrophysicsConstants.equilibriumTempK(validTeffK, validRadiusSun, aAu)
         } else null
-        val insolation = if (aAu != null && aAu > 0.0 && validTeffK != null && validRadiusSun != null) {
+        val catalogFlux = sanitized.toiCatalogInsolation?.takeIf { it.isFinite() && it > 0.0 }
+        val insolation = catalogFlux ?: if (aAu != null && aAu > 0.0 && validTeffK != null && validRadiusSun != null) {
             AstrophysicsConstants.insolationEarthFlux(validTeffK, validRadiusSun, aAu)
         } else null
         // Only the explicit NASA TFOPWG field, preserved in the ingestion metadata,
@@ -964,7 +1033,7 @@ class PureTicCatalogRepository @Inject constructor(
                 else -> TfopwgDisposition.UNKNOWN
             }
         } else TfopwgDisposition.UNKNOWN
-        val hzStatus = AstrophysicsConstants.habitableZoneFluxStatus(insolation, validTeffK)
+        val hzStatus = if (toiId == "1338.01") "UNKNOWN" else AstrophysicsConstants.habitableZoneFluxStatus(insolation, validTeffK)
 
         val esi = AstrophysicsConstants.radiusEquilibriumSimilarity(rpEarth, teqK)
 
@@ -986,7 +1055,7 @@ class PureTicCatalogRepository @Inject constructor(
             stellarEffTempK = validTeffK,
             stellarRadiusSun = validRadiusSun,
             createdDate = null,
-            lastUpdated = null,
+            lastUpdated = sanitized.toiCatalogRowUpdated,
             worthInvestigatingScore = if (sanitized.snrMeasured && sanitized.snrSigma.isFinite() && sanitized.snrSigma > 0.0) {
                 (sanitized.snrSigma.toFloat() / 20f).coerceIn(0.1f, 0.99f)
             } else 0f,
@@ -994,7 +1063,7 @@ class PureTicCatalogRepository @Inject constructor(
             isInHabitableZone = hzStatus == "IN_HZ",
             hzStatus = hzStatus,
             isUnvettedCandidate = disposition in setOf(TfopwgDisposition.PC, TfopwgDisposition.APC),
-            anomalyType = sanitized.scientificPriority,
+            anomalyType = null,
             discoveryMethod = sanitized.discoveryOrigin,
             scoreReasoning = listOf(
                 sanitized.discoveryOrigin,
@@ -1005,8 +1074,21 @@ class PureTicCatalogRepository @Inject constructor(
             discoveryYear = null,
             candidateName = sanitized.name,
             photometricBand = "Tmag",
-            isLocalSnapshot = !sanitized.isLiveIngested,
-            radiusProvenance = if (rpEarth != null) "DERIVED_FROM_CATALOG_DEPTH" else "UNKNOWN"
+            isLocalSnapshot = true,
+            radiusProvenance = when {
+                catalogRadius != null -> "CATALOG_TRANSIT_RADIUS"
+                rpEarth != null -> "DERIVED_FROM_CATALOG_DEPTH"
+                else -> "UNKNOWN"
+            },
+            officialToiId = toiId?.let { "TOI-$it" },
+            archiveTable = if (toiId != null) "toi" else null,
+            parameterReferences = if (toiId == null) emptyMap() else buildMap {
+                val source = "NASA Exoplanet Archive TOI-$toiId / ExoFOP"
+                if (periodDays != null) put("pl_orbper", "$source pl_orbper")
+                if (catalogRadius != null) put("pl_rade", "$source pl_rade")
+                if (catalogTeq != null) put("pl_eqt", "$source pl_eqt (model)")
+                if (catalogFlux != null) put("pl_insol", "$source pl_insol")
+            }
         )
     }
 
