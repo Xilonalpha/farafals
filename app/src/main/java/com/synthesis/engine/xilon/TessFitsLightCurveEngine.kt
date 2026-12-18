@@ -1179,6 +1179,11 @@ class TessFitsLightCurveEngine @Inject constructor(
     internal fun searchMaskedPeaks(
         cadences: List<RawFitsCadence>, bls: BlsOutput, minPeriodDays: Double,
         maxPeriodDays: Double, checkActive: () -> Unit
+    ): List<ResidualBlsPeak> = searchMaskedPeaksAudited(cadences, bls, minPeriodDays, maxPeriodDays, {}, checkActive)
+
+    internal fun searchMaskedPeaksAudited(
+        cadences: List<RawFitsCadence>, bls: BlsOutput, minPeriodDays: Double,
+        maxPeriodDays: Double, onTrial: (BlsOutput) -> Unit, checkActive: () -> Unit
     ): List<ResidualBlsPeak> {
         val residuals = mutableListOf<ResidualBlsPeak>()
         var previous = bls
@@ -1192,6 +1197,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val baseline = retained.last().btjd - retained.first().btjd
             previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
                 min(maxPeriodDays, baseline*0.9))
+            onTrial(previous)
             if (!previous.isSignificant) break
             // Reject identical event trains only. A close period can have a distinct phase.
             val trains = listOf(bls.bestPeriodDays to bls.bestEpochBtjd) +
