@@ -12,7 +12,7 @@ permissions:
 jobs:
   acquire:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,6 +21,19 @@ jobs:
       - run: pip install numpy==2.2.6 astroquery==0.4.10 astropy==7.1.0
       - run: python -c 'from astroquery.mast import Observations; from astropy.io import fits'
       - run: python repair_audit/residual_replay/acquire_controls.py /tmp/control-fits
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Kotlin compiler
+        run: |
+          curl -fsSL --retry 4 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlin.zip
+          unzip -q /tmp/kotlin.zip -d /tmp/kotlin
+          echo /tmp/kotlin/kotlinc/bin >> "$GITHUB_PATH"
+      - name: Trace production search on controls
+        run: |
+          python repair_audit/residual_replay/run.py /tmp/control-fits --control-trace --fap-trace
+          python repair_audit/residual_replay/summarize_fap_trace.py /tmp/control-fits/faptrace.tsv > /tmp/control-fits/fap-summary.json
       - uses: actions/upload-artifact@v4
         with:
           name: unreviewed-control-candidates
