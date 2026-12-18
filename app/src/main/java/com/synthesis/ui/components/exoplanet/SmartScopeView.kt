@@ -31,6 +31,7 @@ import java.util.Locale
 
 @Composable
 fun SmartScopeView(
+    modifier: Modifier = Modifier,
     telemetry: SmartTelescopeTelemetry = SmartTelescopeTelemetry(),
     transits: List<LiveTransitTarget> = emptyList(),
     onConnect: (String, String, Int) -> Unit = { _, _, _ -> },
@@ -41,7 +42,6 @@ fun SmartScopeView(
     onStopSequence: () -> Unit = {},
     onOpenVisionEngine: () -> Unit = {},
     onOpenTelescopeControl: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
     var ipInput by remember(telemetry.ipAddress) { mutableStateOf(telemetry.ipAddress) }

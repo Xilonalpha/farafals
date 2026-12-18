@@ -725,7 +725,7 @@ fun AddSynthesizedResearchDialog(
     var referencesText by remember { mutableStateOf("") }
     // SYN-466: Default manual confidence is unassessed (0f = unknown), never prefilled at 0.92f
     var includeSubjectiveScore by remember { mutableStateOf(false) }
-    var subjectiveScore by remember { mutableStateOf(0.50f) }
+    var subjectiveScore by remember { mutableFloatStateOf(0.50f) }
 
     val categories = listOf("EXOPLANET", "SPECTROSCOPY", "MICROLENSING", "ASTEROSEISMOLOGY", "TIDAL_OCEAN")
 

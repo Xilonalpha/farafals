@@ -1,50 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Synthesis</string>
-    <string name="tagline">Astrophysical Exoplanet Discovery &amp; Field Laboratory</string>
 
     <!-- Navigation & Common -->
-    <string name="nav_home">Home</string>
-    <string name="nav_investigations">Investigations</string>
-    <string name="nav_discoveries">Discoveries</string>
-    <string name="nav_anomalies">Anomalies</string>
-    <string name="nav_advanced">Advanced Lab</string>
-    <string name="nav_deep_hunt">Deep Hunt</string>
 
     <!-- Advanced Lab Tabs -->
-    <string name="tab_biosignatures">Astrobiology &amp; Technosignatures</string>
-    <string name="tab_gaia_rescue">Rescue False Positives (Gaia De-Blender)</string>
-    <string name="tab_harmonic_stitcher">Multi-Sector Harmonic Stitcher</string>
-    <string name="tab_climate_simulator">1D Climate Simulator</string>
-    <string name="tab_sky_radar">Live Sky Radar &amp; Countdowns</string>
-    <string name="tab_telescope_goto">Telescope Physical GoTo &amp; Motors</string>
-    <string name="tab_live_photometry">Live Photometry &amp; Official Report</string>
 
     <!-- Photometry & Reports -->
-    <string name="btn_import_real_data">IMPORT REAL DATA</string>
-    <string name="btn_observer_settings">OBSERVER SETTINGS</string>
-    <string name="btn_export_etd">ETD PROTOCOL (CAS)</string>
-    <string name="btn_export_aavso">AAVSO EXTENDED FORMAT</string>
-    <string name="lbl_transit_depth">Transit Depth (δ)</string>
-    <string name="lbl_planetary_radius">Planetary Radius</string>
-    <string name="lbl_snr">Signal-to-Noise Ratio</string>
 
     <!-- Billing & Paywall -->
-    <string name="paywall_title">Synthesis Pro Observatory</string>
-    <string name="paywall_subtitle">Core NASA catalogs, Xilon AI, Cosmology, and local archives stay free forever. Upgrade to Synthesis Pro (with a 7-day free trial) for telescope GoTo control, live photometry, official ETD/AAVSO/NASA TFOP export, and Advanced Lab engines.</string>
-    <string name="plan_monthly_title">Monthly Pro Plan</string>
-    <string name="plan_monthly_price">Shown in Google Play / month</string>
-    <string name="plan_yearly_title">Annual Pro Observatory</string>
-    <string name="plan_yearly_price">Shown in Google Play / year</string>
-    <string name="btn_subscribe">SUBSCRIBE WITH GOOGLE PLAY</string>
-    <string name="btn_restore_purchases">RESTORE PURCHASES</string>
 
     <!-- Hardware Telescope Mount -->
-    <string name="mount_connected">Mount Connected</string>
-    <string name="mount_disconnected">Mount Disconnected</string>
-    <string name="btn_emergency_stop">EMERGENCY STOP (:Q#)</string>
-    <string name="btn_park_mount">PARK MOUNT (HOME)</string>
-    <string name="lbl_tracking">Sidereal Tracking</string>
     <string name="notif_usb_detached_title">Telescope Physically Disconnected</string>
     <string name="notif_usb_detached_desc">The mount USB cable was disconnected. Motors and GoTo commands were stopped automatically for hardware safety.</string>
 
@@ -59,18 +25,8 @@
     <string name="perm_btn_use_estimated_coords">ESTIMATED COORDINATES</string>
 
     <!-- Scientific Theory and Laboratory Model Descriptions -->
-    <string name="theory_flrw_title">FLRW Cosmological Model &amp; Inflation</string>
-    <string name="theory_flrw_desc">The Friedmann equations describe the metric expansion of homogeneous, isotropic spacetime, where the expansion rate depends on matter density, radiation, and dynamic dark energy (Chevallier-Polarski-Linder parameterization).</string>
     <string name="theory_kerr_title">Kerr Metric &amp; General Relativity</string>
     <string name="theory_kerr_desc">The exact vacuum solution to Einstein\'s field equations for a stationary rotating black hole. Determines the event horizon radius, ergosphere, and innermost stable circular orbit (ISCO).</string>
     <string name="theory_jwst_wasp39_title">JWST Transmission Spectroscopy — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">The atmospheric absorption profile reveals carbon dioxide (CO₂ at 4.3 µm), water vapor (H₂O), and sulfur dioxide (SO₂) produced by stellar photochemistry on this hot gas giant.</string>
-    <string name="theory_plato_title">ESA PLATO / Kepler Asteroseismology</string>
-    <string name="theory_plato_desc">Measuring stellar acoustic oscillation modes (p-modes) provides the frequency of maximum power and large frequency separation to derive stellar mass and radius to better than 2% precision.</string>
-    <string name="theory_roman_title">Gravitational Microlensing (OGLE / MOA / Roman)</string>
-    <string name="theory_roman_desc">Detects free-floating rogue planets and wide-orbit exoplanets via transient gravitational amplification of a background star according to the Einstein ring radius.</string>
-    <string name="theory_exomoon_title">Subsurface Oceans &amp; Tidal Heating on Exomoons</string>
-    <string name="theory_exomoon_desc">Viscoelastic tidal dissipation generates geothermal heat capable of sustaining liquid oceans beneath an icy crust on moons orbiting giant planets.</string>
-    <string name="theory_spaceweather_title">Magnetospheric Shielding &amp; Stellar Wind</string>
-    <string name="theory_spaceweather_desc">The Chapman-Ferraro magnetopause standoff distance determines whether a planetary atmosphere is shielded or eroded by host-star coronal mass ejections (CMEs).</string>
 </resources>

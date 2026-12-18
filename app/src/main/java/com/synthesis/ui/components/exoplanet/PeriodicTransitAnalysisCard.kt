@@ -16,9 +16,9 @@ import com.synthesis.ui.theme.TextSecondary
 
 @Composable
 fun PeriodicTransitAnalysisCard(
+    modifier: Modifier = Modifier,
     result: PeriodicTransitDetectionResult? = null,
     onRunPeriodicBlsScan: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier.fillMaxWidth().padding(8.dp),

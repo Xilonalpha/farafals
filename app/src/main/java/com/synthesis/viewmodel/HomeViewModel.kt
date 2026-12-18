@@ -1,5 +1,7 @@
 package com.synthesis.viewmodel
 
+import androidx.core.content.edit
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -157,12 +159,12 @@ class HomeViewModel @Inject constructor(
             val prefs = context.getSharedPreferences("synthesis_sync_prefs", Context.MODE_PRIVATE)
             val existingDataSyncMs = prefs.getLong("last_data_sync_ms", 0L)
             // SYN-322: Record health-check timestamp separately from data-import sync timestamp
-            prefs.edit()
-                .putLong("last_health_check_ms", now)
-                .putLong("last_sync_ms", now)
-                .putBoolean("last_sync_online", isOnline)
-                .putInt("last_sync_online_count", onlineCount)
-                .apply()
+            prefs.edit {
+                putLong("last_health_check_ms", now)
+                putLong("last_sync_ms", now)
+                putBoolean("last_sync_online", isOnline)
+                putInt("last_sync_online_count", onlineCount)
+            }
 
             _syncInfo.value = CelestialSyncInfo(
                 lastSyncMillis = now,

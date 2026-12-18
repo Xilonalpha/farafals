@@ -1,5 +1,7 @@
 package com.synthesis.ui.components
 
+import androidx.core.content.edit
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -78,7 +80,9 @@ fun ApiKeysSettingsDialog(
                 Text(context.getString(com.synthesis.R.string.external_ai_notice), color = TextPrimary, fontSize = 12.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Switch(checked = onlineAi, onCheckedChange = { enabled ->
-                        choices.edit().putBoolean("allow_external_ai",enabled).apply()
+                        choices.edit {
+                            putBoolean("allow_external_ai",enabled)
+                        }
                         onlineAi = enabled
                     })
                     Text(context.getString(com.synthesis.R.string.external_ai_switch), modifier = Modifier.padding(start=8.dp), color = TextPrimary)

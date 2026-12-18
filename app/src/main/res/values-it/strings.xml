@@ -1,50 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Synthesis</string>
-    <string name="tagline">Laboratorio Astrofisico e Scoperta di Esopianeti</string>
 
     <!-- Navigazione e Comune -->
-    <string name="nav_home">Home</string>
-    <string name="nav_investigations">Indagini</string>
-    <string name="nav_discoveries">Scoperte</string>
-    <string name="nav_anomalies">Anomalie</string>
-    <string name="nav_advanced">Laboratorio Avanzato</string>
-    <string name="nav_deep_hunt">Ricerca Profonda</string>
 
     <!-- Schede Laboratorio Avanzato -->
-    <string name="tab_biosignatures">Astrobiologia e Tecnofirme</string>
-    <string name="tab_gaia_rescue">Recupero Falsi Positivi (Gaia De-Blender)</string>
-    <string name="tab_harmonic_stitcher">Stitcher Armonico Multi-Settore</string>
-    <string name="tab_climate_simulator">Simulatore Climatico 1D</string>
-    <string name="tab_sky_radar">Radar Cielo Live e Conto alla Rovescia</string>
-    <string name="tab_telescope_goto">Controllo Fisico Montatura e Motori GoTo</string>
-    <string name="tab_live_photometry">Fotometria Live e Report Ufficiale</string>
 
     <!-- Fotometria e Report -->
-    <string name="btn_import_real_data">IMPORTA DATI REALI</string>
-    <string name="btn_observer_settings">IMPOSTAZIONI OSSERVATORE</string>
-    <string name="btn_export_etd">PROTOCOLLO ETD (CAS)</string>
-    <string name="btn_export_aavso">FORMATO AAVSO ESTESO</string>
-    <string name="lbl_transit_depth">Profondità Transito (δ)</string>
-    <string name="lbl_planetary_radius">Raggio Planetario</string>
-    <string name="lbl_snr">Rapporto Segnale-Rumore (SNR)</string>
 
     <!-- Abbonamenti e Paywall -->
-    <string name="paywall_title">Synthesis Pro Osservatorio</string>
-    <string name="paywall_subtitle">I cataloghi NASA, Xilon AI, Cosmologia e l\'archivio locale restano gratuiti per sempre. Passa a Synthesis Pro (con 7 giorni di prova gratuita) per il controllo telescopio GoTo, fotometria live, esportazione ufficiale ETD/AAVSO/NASA TFOP e Laboratorio Avanzato.</string>
-    <string name="plan_monthly_title">Piano Mensile Pro</string>
-    <string name="plan_monthly_price">Mostrato su Google Play / mese</string>
-    <string name="plan_yearly_title">Piano Annuale Osservatorio</string>
-    <string name="plan_yearly_price">Mostrato su Google Play / anno</string>
-    <string name="btn_subscribe">ABBONATI CON GOOGLE PLAY</string>
-    <string name="btn_restore_purchases">RIPRISTINA ACQUISTI</string>
 
     <!-- Hardware Montatura Telescopio -->
-    <string name="mount_connected">Montatura Connessa</string>
-    <string name="mount_disconnected">Montatura Disconnessa</string>
-    <string name="btn_emergency_stop">ARRESTO DI EMERGENZA (:Q#)</string>
-    <string name="btn_park_mount">PARCHEGGIA MONTATURA (HOME)</string>
-    <string name="lbl_tracking">Inseguimento Siderale</string>
     <string name="notif_usb_detached_title">Telescopio Disconnesso Fisicamente</string>
     <string name="notif_usb_detached_desc">Il cavo USB della montatura è stato scollegato. I motori e i comandi GoTo sono stati arrestati automaticamente per sicurezza.</string>
 
@@ -59,18 +25,8 @@
     <string name="perm_btn_use_estimated_coords">COORDINATE STIMATE</string>
 
     <!-- Descrizioni Scientifiche e Modelli di Laboratorio -->
-    <string name="theory_flrw_title">Modello Cosmologico FLRW e Inflazione</string>
-    <string name="theory_flrw_desc">Le equazioni di Friedmann descrivono l\'espansione metrica dello spaziotempo omogeneo e isotropo, dove il tasso di espansione dipende dalla densità di materia, radiazione ed energia oscura dinamica (parametrizzazione Chevallier-Polarski-Linder).</string>
     <string name="theory_kerr_title">Metrica di Kerr e Relatività Generale</string>
     <string name="theory_kerr_desc">La soluzione esatta nel vuoto delle equazioni di campo di Einstein per un buco nero stazionario rotante. Determina il raggio dell\'orizzonte degli eventi, l\'ergosfera e l\'orbita circolare stabile più interna (ISCO).</string>
     <string name="theory_jwst_wasp39_title">Spettroscopia di Trasmissione JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Il profilo di assorbimento atmosferico rivela anidride carbonica (CO₂ a 4.3 µm), vapore acqueo (H₂O) e anidride solforosa (SO₂) generati dalla fotochimica stellare su questo gigante gassoso caldo.</string>
-    <string name="theory_plato_title">Asterosismologia ESA PLATO / Kepler</string>
-    <string name="theory_plato_desc">La misura dei modi di oscillazione acustica stellare (p-modes) fornisce la frequenza massima e la grande separazione in frequenza per ricavare massa e raggio stellare con precisione inferiore al 2%.</string>
-    <string name="theory_roman_title">Microlensing Gravitazionale (OGLE / MOA / Roman)</string>
-    <string name="theory_roman_desc">Rilevamento di pianeti vagabondi (rogue planets) ed esopianeti su orbite ampie tramite amplificazione gravitazionale transitoria di una stella di sfondo secondo il raggio dell\'anello di Einstein.</string>
-    <string name="theory_exomoon_title">Oceani Sottoglaciali e Maree sulle Esolune</string>
-    <string name="theory_exomoon_desc">La dissipazione mareale viscoelastica genera calore geotermico capace di mantenere oceani liquidi sotto una crosta di ghiaccio sui satelliti dei pianeti giganti.</string>
-    <string name="theory_spaceweather_title">Protezione Magnetosferica e Vento Stellare</string>
-    <string name="theory_spaceweather_desc">La distanza di arresto della magnetopausa di Chapman-Ferraro determina se l\'atmosfera planetaria è protetta o erosa dalle espulsioni di massa coronale (CME) della stella ospite.</string>
 </resources>

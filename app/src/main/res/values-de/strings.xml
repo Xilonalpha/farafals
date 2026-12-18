@@ -1,50 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Synthesis</string>
-    <string name="tagline">Astrophysik-Labor und Exoplaneten-Entdeckung</string>
 
     <!-- Navigation & Allgemein -->
-    <string name="nav_home">Startseite</string>
-    <string name="nav_investigations">Untersuchungen</string>
-    <string name="nav_discoveries">Entdeckungen</string>
-    <string name="nav_anomalies">Anomalien</string>
-    <string name="nav_advanced">Erweitertes Labor</string>
-    <string name="nav_deep_hunt">Tiefensuche</string>
 
     <!-- Tabs Erweitertes Labor -->
-    <string name="tab_biosignatures">Astrobiologie &amp; Technosignaturen</string>
-    <string name="tab_gaia_rescue">Falsch-Positive retten (Gaia De-Blender)</string>
-    <string name="tab_harmonic_stitcher">Multi-Sektor Harmonischer Stitcher</string>
-    <string name="tab_climate_simulator">1D-Klimasimulator</string>
-    <string name="tab_sky_radar">Live-Himmelsradar &amp; Countdowns</string>
-    <string name="tab_telescope_goto">Physische Montierung &amp; GoTo-Motoren</string>
-    <string name="tab_live_photometry">Live-Photometrie &amp; Offizieller Bericht</string>
 
     <!-- Photometrie & Berichte -->
-    <string name="btn_import_real_data">ECHTDATEN IMPORTIEREN</string>
-    <string name="btn_observer_settings">BEOBACHTER-EINSTELLUNGEN</string>
-    <string name="btn_export_etd">ETD-PROTOKOLL (CAS)</string>
-    <string name="btn_export_aavso">ERWEITERTES AAVSO-FORMAT</string>
-    <string name="lbl_transit_depth">Transittiefe (δ)</string>
-    <string name="lbl_planetary_radius">Planetenradius</string>
-    <string name="lbl_snr">Signal-Rausch-Verhältnis (SNR)</string>
 
     <!-- Abonnements & Paywall -->
-    <string name="paywall_title">Synthesis Pro Observatorium</string>
-    <string name="paywall_subtitle">NASA-Kataloge, Xilon AI, Kosmologie und das lokale Archiv bleiben dauerhaft kostenlos. Upgrade auf Synthesis Pro (mit 7 Tagen kostenloser Testphase) für GoTo-Teleskopsteuerung, Live-Photometrie, offiziellen ETD/AAVSO/NASA-TFOP-Export und das Erweiterte Labor.</string>
-    <string name="plan_monthly_title">Monatsabo Pro</string>
-    <string name="plan_monthly_price">Anzeige in Google Play / Monat</string>
-    <string name="plan_yearly_title">Jahresabo Observatorium</string>
-    <string name="plan_yearly_price">Anzeige in Google Play / Jahr</string>
-    <string name="btn_subscribe">ÜBER GOOGLE PLAY ABONNIEREN</string>
-    <string name="btn_restore_purchases">KÄUFE WIEDERHERSTELLEN</string>
 
     <!-- Teleskop-Montierung Hardware -->
-    <string name="mount_connected">Montierung verbunden</string>
-    <string name="mount_disconnected">Montierung getrennt</string>
-    <string name="btn_emergency_stop">NOT-HALT (:Q#)</string>
-    <string name="btn_park_mount">MONTIERUNG PARKEN (HOME)</string>
-    <string name="lbl_tracking">Siderische Nachführung</string>
     <string name="notif_usb_detached_title">Teleskop physisch getrennt</string>
     <string name="notif_usb_detached_desc">Das USB-Kabel der Montierung wurde getrennt. Motoren und GoTo-Befehle wurden zum Schutz automatisch gestoppt.</string>
 
@@ -59,18 +25,8 @@
     <string name="perm_btn_use_estimated_coords">GESCHÄTZTE KOORDINATEN</string>
 
     <!-- Wissenschaftliche Beschreibungen & Labormodelle -->
-    <string name="theory_flrw_title">FLRW-Kosmologiemodell &amp; Inflation</string>
-    <string name="theory_flrw_desc">Die Friedmann-Gleichungen beschreiben die metrische Expansion einer homogenen, isotropen Raumzeit, deren Expansionsrate von Materiedichte, Strahlung und dynamischer Dunkler Energie (Chevallier-Polarski-Linder-Parametrisierung) abhängt.</string>
     <string name="theory_kerr_title">Kerr-Metrik &amp; Allgemeine Relativitätstheorie</string>
     <string name="theory_kerr_desc">Die exakte Vakuumlösung der Einsteinschen Feldgleichungen für ein stationäres rotierendes Schwarzes Loch. Bestimmt Ereignishorizontradius, Ergosphäre und innerste stabile Kreisbahn (ISCO).</string>
     <string name="theory_jwst_wasp39_title">JWST-Transmissionsspektroskopie — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Das atmosphärische Absorptionsprofil zeigt Kohlendioxid (CO₂ bei 4.3 µm), Wasserdampf (H₂O) und Schwefeldioxid (SO₂), entstanden durch stellare Photochemie auf diesem heißen Gasriesen.</string>
-    <string name="theory_plato_title">ESA PLATO / Kepler Asteroseismologie</string>
-    <string name="theory_plato_desc" formatted="false">Die Messung stellarer akustischer Oszillationsmoden (p-Moden) liefert Maximalfrequenz und große Frequenzaufspaltung zur Bestimmung von Sternmasse und -radius auf unter 2 % genau.</string>
-    <string name="theory_roman_title">Gravitations-Mikrolinseneffekt (OGLE / MOA / Roman)</string>
-    <string name="theory_roman_desc">Nachweis frei fliegender Planeten (Rogue Planets) und weit umlaufender Exoplaneten durch vorübergehende Gravitationsverstärkung eines Hintergrundsterns gemäß dem Einstein-Ringradius.</string>
-    <string name="theory_exomoon_title">Subglaziale Ozeane &amp; Gezeitenheizung auf Exomonden</string>
-    <string name="theory_exomoon_desc">Viskoelastische Gezeitendissipation erzeugt geothermische Wärme, die flüssige Ozeane unter einer Eiskruste auf Monden von Gasriesen erhalten kann.</string>
-    <string name="theory_spaceweather_title">Magnetosphärischer Schutz &amp; Sternwind</string>
-    <string name="theory_spaceweather_desc">Der Chapman-Ferraro-Magnetopausenabstand bestimmt, ob eine Planetenatmosphäre vor koronalen Massenauswürfen (CMEs) des Muttersterns geschützt oder erodiert wird.</string>
 </resources>

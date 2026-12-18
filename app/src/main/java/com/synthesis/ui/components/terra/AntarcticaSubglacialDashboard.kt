@@ -26,6 +26,7 @@ import kotlin.math.roundToInt
 
 @Composable
 fun AntarcticaSubglacialDashboard(
+    modifier: Modifier = Modifier,
     subglacialLakes: List<AntarcticSubglacialLake> = emptyList(),
     selectedLake: AntarcticSubglacialLake? = null,
     bedrockFeatures: List<AntarcticBedrockFeature> = emptyList(),
@@ -36,7 +37,6 @@ fun AntarcticaSubglacialDashboard(
     onSelectLake: (AntarcticSubglacialLake?) -> Unit = {},
     onSelectFeature: (AntarcticBedrockFeature?) -> Unit = {},
     onIceMeltChange: (Float) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
 

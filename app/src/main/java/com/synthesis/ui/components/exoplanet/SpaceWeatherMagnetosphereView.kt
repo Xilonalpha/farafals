@@ -31,9 +31,9 @@ import java.util.Locale
 
 @Composable
 fun SpaceWeatherMagnetosphereView(
+    modifier: Modifier = Modifier,
     assessments: List<MagnetosphereShieldingResult> = emptyList(),
     liveSwpc: LiveNoaaSpaceWeatherState = LiveNoaaSpaceWeatherState(),
-    modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
 

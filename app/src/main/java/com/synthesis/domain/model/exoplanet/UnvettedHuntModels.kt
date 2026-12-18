@@ -22,6 +22,7 @@ data class MonoTransitCandidate(
     val isHabitableZone: Boolean,
     val earthSimilarityIndex: Float?,
     val detectionNotes: String,
+    val enteredManually: Boolean = false,
     val lowerPeriodBoundAssumptions: String = "P_lower derivat sub ipoteza e <= 0.25 la periastru (nu este limită fizică absolută)"
 )
 

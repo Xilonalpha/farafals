@@ -1,50 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Synthesis</string>
-    <string name="tagline">Laborator Astrofizic și Descoperire de Exoplanete</string>
 
     <!-- Navigare & Comun -->
-    <string name="nav_home">Acasă</string>
-    <string name="nav_investigations">Investigații</string>
-    <string name="nav_discoveries">Descoperiri</string>
-    <string name="nav_anomalies">Anomalii</string>
-    <string name="nav_advanced">Laborator Avansat</string>
-    <string name="nav_deep_hunt">Căutare Avansată</string>
 
     <!-- Tab-uri Laborator Avansat -->
-    <string name="tab_biosignatures">Astrobiologie și Tehnosemnături</string>
-    <string name="tab_gaia_rescue">Salvare Fals-Pozitive (Gaia De-Blender)</string>
-    <string name="tab_harmonic_stitcher">Stitcher Armonic Multi-Sector</string>
-    <string name="tab_climate_simulator">Simulator Climatic 1D</string>
-    <string name="tab_sky_radar">Radar Live pe Cer și Numărătoare Inversă</string>
-    <string name="tab_telescope_goto">Control Fizic Montură și Motoare GoTo</string>
-    <string name="tab_live_photometry">Fotometrie Live și Raport Oficial</string>
 
     <!-- Fotometrie și Rapoarte -->
-    <string name="btn_import_real_data">ÎNCARCĂ DATE REALE</string>
-    <string name="btn_observer_settings">SETĂRI OBSERVATOR</string>
-    <string name="btn_export_etd">RAPORT ETD (CAS)</string>
-    <string name="btn_export_aavso">FORMAT AAVSO EXTINS</string>
-    <string name="lbl_transit_depth">Adâncime Tranzit (δ)</string>
-    <string name="lbl_planetary_radius">Rază Planetară</string>
-    <string name="lbl_snr">Raport Semnal-Zgomot (SNR)</string>
 
     <!-- Abonamente & Paywall -->
-    <string name="paywall_title">Synthesis Pro Observator</string>
-    <string name="paywall_subtitle">Cataloagele NASA, Xilon AI, Cosmologia și arhiva locală rămân gratuite permanent. Activează Synthesis Pro (cu 7 zile probă gratuită) pentru control telescop GoTo, fotometrie live, export oficial ETD/AAVSO/NASA TFOP și Laboratorul Avansat.</string>
-    <string name="plan_monthly_title">Abonament Lunar Pro</string>
-    <string name="plan_monthly_price">Afișat în Google Play / lună</string>
-    <string name="plan_yearly_title">Abonament Anual Observator</string>
-    <string name="plan_yearly_price">Afișat în Google Play / an</string>
-    <string name="btn_subscribe">ABONEAZĂ-TE PRIN GOOGLE PLAY</string>
-    <string name="btn_restore_purchases">RESTAUREAZĂ ACHIZIȚIILE</string>
 
     <!-- Hardware Montură Telescop -->
-    <string name="mount_connected">Montură Conectată</string>
-    <string name="mount_disconnected">Montură Deconectată</string>
-    <string name="btn_emergency_stop">OPRIRE DE URGENȚĂ (:Q#)</string>
-    <string name="btn_park_mount">PARCARE MONTURĂ (HOME)</string>
-    <string name="lbl_tracking">Urmărire Siderală</string>
     <string name="notif_usb_detached_title">Telescop Deconectat Fizic</string>
     <string name="notif_usb_detached_desc">Cablul USB al monturii a fost deconectat. Motoarele și comenzile GoTo au fost oprite automat pentru protecție.</string>
 
@@ -59,18 +25,8 @@
     <string name="perm_btn_use_estimated_coords">COORDONATE ESTIMATE</string>
 
     <!-- Descrieri Științifice și Modele de Laborator -->
-    <string name="theory_flrw_title">Modelul Cosmologic FLRW &amp; Inflație</string>
-    <string name="theory_flrw_desc">Ecuațiile Friedmann descriu expansiunea metrică a spațiului-timp omogen și izotrop, unde rata de expansiune depinde de densitatea de materie, radiație și energia întunecată dinamică (parametrizarea Chevallier-Polarski-Linder).</string>
     <string name="theory_kerr_title">Metrica Kerr &amp; Relativitate Generală</string>
     <string name="theory_kerr_desc">Soluția exactă a ecuațiilor lui Einstein în vid pentru o gaură neagră staționară cu rotație. Determină raza orizontului de evenimente, ergosfera și orbita circulară stabilă cea mai interioară (ISCO).</string>
     <string name="theory_jwst_wasp39_title">Spectroscopie de Transmisie JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Profilul de absorbție atmosferică dezvăluie dioxid de carbon (CO₂ la 4.3 µm), apă (H₂O) și dioxid de sulf (SO₂) format prin procese fotochimice stelare pe gigantul gazos fierbinte.</string>
-    <string name="theory_plato_title">Asteroseismologie ESA PLATO / Kepler</string>
-    <string name="theory_plato_desc">Măsurarea modurilor de oscilație acustică stelară (p-modes) furnizează frecvența maximă și separarea frecvențelor mari pentru a deduce masa și raza stelei cu o precizie sub 2%.</string>
-    <string name="theory_roman_title">Microlentile Gravitaționale (OGLE / MOA / Roman)</string>
-    <string name="theory_roman_desc">Detecția planetelor hoinare (rogue planets) și a exoplanetelor pe orbite largi prin amplificarea tranzitorie a luminii unei stele de fundal conform razei inelului Einstein.</string>
-    <string name="theory_exomoon_title">Oceane Subglaciare și Maree pe Exoluni</string>
-    <string name="theory_exomoon_desc">Disiparea mareică vâscoelastică generează căldură geotermală capabilă să mențină oceane lichide sub o crustă de gheață pe sateliții planetelor gigante.</string>
-    <string name="theory_spaceweather_title">Protecție Magnetosferică și Vânt Stelar</string>
-    <string name="theory_spaceweather_desc">Distanța de separare a magnetopauzei Chapman-Ferraro determină dacă atmosfera planetară este protejată sau erodată de ejecțiile de masă coronală (CME) ale stelei gazdă.</string>
 </resources>

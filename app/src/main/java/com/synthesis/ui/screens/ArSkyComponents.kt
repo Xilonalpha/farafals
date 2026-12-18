@@ -765,9 +765,9 @@ internal fun ArMiniSkyRadar(
     deviceOrientation: DeviceSkyOrientation,
     targets: List<ArExoplanetTarget>,
     selectedTarget: ArExoplanetTarget?,
+    modifier: Modifier = Modifier,
     fovHorizontalDeg: Double = 60.0,
     onSelectTarget: (ArExoplanetTarget) -> Unit,
-    modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
     val maxHitDistancePx = remember(density) { with(density) { 24.dp.toPx() } }

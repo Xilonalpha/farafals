@@ -1,5 +1,7 @@
 package com.synthesis.viewmodel.exoplanet
 
+import androidx.core.content.edit
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -159,11 +161,11 @@ class ExoplanetViewModel @Inject constructor(
                 val ok = repository.refreshAllData()
                 if (ok) {
                     val nowMs = repository.refreshState.value.lastFetchedMs ?: error("Sincronizare fără timestamp verificabil")
-                    syncPrefs?.edit()
-                        ?.putLong("last_sync_ms", nowMs)
-                        ?.putBoolean("last_sync_ok", true)
-                        ?.remove("last_sync_error")
-                        ?.apply()
+                    syncPrefs?.edit {
+                        putLong("last_sync_ms", nowMs)
+                        putBoolean("last_sync_ok", true)
+                        remove("last_sync_error")
+                    }
                     _syncInfo.value = ExoplanetSyncInfo(
                         lastSyncTimeMillis = nowMs,
                         formattedLastSync = formatSyncTimestamp(nowMs),
@@ -173,10 +175,10 @@ class ExoplanetViewModel @Inject constructor(
                 } else {
                     val err = repository.refreshState.value.lastError ?: "Endpoint indisponibil"
                     val prev = _syncInfo.value ?: ExoplanetSyncInfo()
-                    syncPrefs?.edit()
-                        ?.putBoolean("last_sync_ok", false)
-                        ?.putString("last_sync_error", err)
-                        ?.apply()
+                    syncPrefs?.edit {
+                        putBoolean("last_sync_ok", false)
+                        putString("last_sync_error", err)
+                    }
                     _syncInfo.value = prev.copy(syncSucceeded = false, lastErrorMessage = err)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -184,10 +186,10 @@ class ExoplanetViewModel @Inject constructor(
             } catch (e: Exception) {
                 val err = e.localizedMessage ?: "Eroare de rețea"
                 val prev = _syncInfo.value ?: ExoplanetSyncInfo()
-                syncPrefs?.edit()
-                    ?.putBoolean("last_sync_ok", false)
-                    ?.putString("last_sync_error", err)
-                    ?.apply()
+                syncPrefs?.edit {
+                    putBoolean("last_sync_ok", false)
+                    putString("last_sync_error", err)
+                }
                 _syncInfo.value = prev.copy(syncSucceeded = false, lastErrorMessage = err)
             } finally {
                 _isRefreshing.value = false

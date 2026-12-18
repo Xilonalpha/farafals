@@ -32,6 +32,7 @@ import java.util.Locale
 
 @Composable
 fun TerraDiscoveryPipelineDashboard(
+    modifier: Modifier = Modifier,
     overviewLabel: String = "Modele geofizice active",
     isSynthesizing: Boolean = false,
     stages: List<TerraPipelineStage> = emptyList(),
@@ -40,7 +41,6 @@ fun TerraDiscoveryPipelineDashboard(
     liveSwpc: TerraLiveSpaceWeather = TerraLiveSpaceWeather(),
     liveEonetEvents: List<EonetLiveEvent> = emptyList(),
     onTriggerSynthesis: () -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
 

@@ -35,7 +35,7 @@ fun JwstTransmissionSpectroscopyView(
     spectra: List<JwstTransmissionSpectrumResult>,
     viewModel: AdvancedDiscoveryViewModel? = null
 ) {
-    var activeSubTab by remember { mutableStateOf(0) } // 0 = Spectral Anomaly Comparator, 1 = JWST Models
+    var activeSubTab by remember { mutableIntStateOf(0) } // 0 = Spectral Anomaly Comparator, 1 = JWST Models
 
     Column(
         modifier = Modifier
@@ -302,7 +302,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        "2. Registru Public de Referință (Catalog Comparativ):",
+                        "2. Spectre locale de referință • puncte incluse în aplicație, fără descărcare JWST în această comparație",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = AccentAmber
@@ -319,7 +319,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         FilterChip(
                             selected = selectedBenchmarkId.isNullOrEmpty(),
                             onClick = { viewModel.selectBenchmarkId("") },
-                            label = { Text("Auto-Match (Optim Teoretic/Public)", fontSize = 11.sp) },
+                            label = { Text("Auto-Match (Model / referință locală)", fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = AccentAmber.copy(alpha = 0.25f),
                                 selectedLabelColor = Color.White

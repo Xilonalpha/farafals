@@ -46,8 +46,8 @@ fun ExtraterrestrialLifeView(
     liveSyncResult: LiveAstrobiologySyncResult,
     isSyncing: Boolean,
     onTriggerLiveNasaSync: () -> Unit,
+    modifier: Modifier = Modifier,
     onSlewToTarget: (String) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     var selectedDomain by remember { mutableStateOf(LifeDetectionDomain.ALL) }
     var selectedTargetForDetail by remember { mutableStateOf<ExtraterrestrialTarget?>(null) }

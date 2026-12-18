@@ -1,5 +1,7 @@
 package com.synthesis.service.worker
 
+import androidx.core.content.edit
+
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -229,19 +231,19 @@ class TessMastPollingWorker @AssistedInject constructor(
                 Result.success()
             }
         } catch (e: CancellationException) {
-            prefs.edit()
-                .putString(KEY_LAST_MAST_POLL_STATUS, "CANCELLED")
+            prefs.edit {
+                putString(KEY_LAST_MAST_POLL_STATUS, "CANCELLED")
                 .apply { if (immediate) putString(TessMastPollingWorkManager.KEY_IMMEDIATE_STATUS, "CANCELLED") }
-                .apply()
+            }
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "MAST Polling Worker failed: ${e.message}", e)
             val msg = "FAILED: ${e.localizedMessage}"
-            prefs.edit()
-                .putLong(KEY_LAST_MAST_POLL_TIMESTAMP, System.currentTimeMillis())
-                .putString(KEY_LAST_MAST_POLL_STATUS, msg)
+            prefs.edit {
+                putLong(KEY_LAST_MAST_POLL_TIMESTAMP, System.currentTimeMillis())
+                putString(KEY_LAST_MAST_POLL_STATUS, msg)
                 .apply { if (immediate) putString(TessMastPollingWorkManager.KEY_IMMEDIATE_STATUS, msg) }
-                .apply()
+            }
             if (runAttemptCount < 3) Result.retry() else Result.failure()
         }
     }
@@ -289,17 +291,15 @@ class TessMastPollingWorker @AssistedInject constructor(
     }
 
     private fun ensureNotificationChannelExists() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Sincronizare MAST TESS",
-                NotificationManager.IMPORTANCE_DEFAULT
-            ).apply {
-                description = "Notificări periodice despre candidați TESS noi descărcați din MAST/NASA TAP"
-            }
-            val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Sincronizare MAST TESS",
+            NotificationManager.IMPORTANCE_DEFAULT
+        ).apply {
+            description = "Notificări periodice despre candidați TESS noi descărcați din MAST/NASA TAP"
         }
+        val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(channel)
     }
 
     companion object {

@@ -273,17 +273,15 @@ class TelescopeMotorControlService @Inject constructor(
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Alerte Hardware Montură Telescop"
-            val descriptionText = "Notificări de siguranță la deconectarea cablului USB sau întreruperea comunicării seriale cu montura."
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(USB_NOTIFICATION_CHANNEL_ID, name, importance).apply {
-                description = descriptionText
-                enableVibration(true)
-            }
-            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            notificationManager?.createNotificationChannel(channel)
+        val name = "Alerte Hardware Montură Telescop"
+        val descriptionText = "Notificări de siguranță la deconectarea cablului USB sau întreruperea comunicării seriale cu montura."
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val channel = NotificationChannel(USB_NOTIFICATION_CHANNEL_ID, name, importance).apply {
+            description = descriptionText
+            enableVibration(true)
         }
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        notificationManager?.createNotificationChannel(channel)
     }
 
     private fun triggerUsbDetachedNotification() {

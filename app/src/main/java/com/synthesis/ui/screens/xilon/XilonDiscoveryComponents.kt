@@ -1,5 +1,7 @@
 package com.synthesis.ui.screens.xilon
 
+import androidx.core.net.toUri
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -550,7 +552,7 @@ fun AstrometryAndLiteratureCard(res: XilonDetectionResult) {
                     OutlinedButton(
                         onClick = {
                             try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                             } catch (_: Exception) {
                             }
                         },
@@ -580,7 +582,7 @@ fun AstrometryAndLiteratureCard(res: XilonDetectionResult) {
                     OutlinedButton(
                         onClick = {
                             try {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                             } catch (_: Exception) {
                             }
                         },

@@ -1,5 +1,7 @@
 package com.synthesis.service.worker
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.util.Log
 import androidx.work.*
@@ -19,7 +21,9 @@ class TessSurveyWorkManager @Inject constructor() {
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
         val hasAutoInitDone = prefs.getBoolean(KEY_AUTO_INIT_DONE, false)
         if (!hasAutoInitDone) {
-            prefs.edit().putBoolean(KEY_AUTO_INIT_DONE, true).apply()
+            prefs.edit {
+                putBoolean(KEY_AUTO_INIT_DONE, true)
+            }
             val shouldDefaultEnable = prefs.getBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false)
             if (shouldDefaultEnable) {
                 schedulePeriodicSurvey(
@@ -51,11 +55,11 @@ class TessSurveyWorkManager @Inject constructor() {
     ) {
         saveCriteria(context, criteria)
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putBoolean(KEY_AUTO_INIT_DONE, true)
-            .putBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, true)
-            .putString(TessSurveyScannerWorker.KEY_LAST_RUN_STATUS, "STANDBY (Programat)")
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_AUTO_INIT_DONE, true)
+            putBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, true)
+            putString(TessSurveyScannerWorker.KEY_LAST_RUN_STATUS, "STANDBY (Programat)")
+        }
 
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -91,9 +95,9 @@ class TessSurveyWorkManager @Inject constructor() {
     ) {
         saveCriteria(context, criteria)
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putString(KEY_IMMEDIATE_RUN_STATUS, "ÎN AȘTEPTARE (Programat imediat)")
-            .apply()
+        prefs.edit {
+            putString(KEY_IMMEDIATE_RUN_STATUS, "ÎN AȘTEPTARE (Programat imediat)")
+        }
 
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -116,19 +120,19 @@ class TessSurveyWorkManager @Inject constructor() {
     fun cancelPeriodicSurvey(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_PERIODIC_WORK_NAME)
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false)
-            .putString(TessSurveyScannerWorker.KEY_LAST_RUN_STATUS, "STANDBY (Dezactivat)")
-            .apply()
+        prefs.edit {
+            putBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false)
+            putString(TessSurveyScannerWorker.KEY_LAST_RUN_STATUS, "STANDBY (Dezactivat)")
+        }
         Log.i(TAG, "Cancelled periodic TESS survey scout task.")
     }
 
     fun cancelImmediateSurvey(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_IMMEDIATE_WORK_NAME)
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putString(KEY_IMMEDIATE_RUN_STATUS, "ANULAT")
-            .apply()
+        prefs.edit {
+            putString(KEY_IMMEDIATE_RUN_STATUS, "ANULAT")
+        }
         Log.i(TAG, "Cancelled immediate TESS survey scan task.")
     }
 
@@ -193,14 +197,14 @@ class TessSurveyWorkManager @Inject constructor() {
 
     fun saveCriteria(context: Context, criteria: TessSurveyCriteria) {
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MAX_TMAG, criteria.maxTmag.toFloat())
-            .putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MIN_SNR, criteria.minSnr.toFloat())
-            .putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MIN_DEPTH_PPM, criteria.minDepthPpm.toFloat())
-            .putBoolean(TessSurveyScannerWorker.KEY_CRITERIA_DWARF_ONLY, criteria.dwarfStarsOnly)
-            .putBoolean(TessSurveyScannerWorker.KEY_CRITERIA_UNVETTED_ONLY, criteria.unvettedNonToiPreferred)
-            .putInt(TessSurveyScannerWorker.KEY_CRITERIA_BATCH_SIZE, criteria.scanBatchSize)
-            .apply()
+        prefs.edit {
+            putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MAX_TMAG, criteria.maxTmag.toFloat())
+            putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MIN_SNR, criteria.minSnr.toFloat())
+            putFloat(TessSurveyScannerWorker.KEY_CRITERIA_MIN_DEPTH_PPM, criteria.minDepthPpm.toFloat())
+            putBoolean(TessSurveyScannerWorker.KEY_CRITERIA_DWARF_ONLY, criteria.dwarfStarsOnly)
+            putBoolean(TessSurveyScannerWorker.KEY_CRITERIA_UNVETTED_ONLY, criteria.unvettedNonToiPreferred)
+            putInt(TessSurveyScannerWorker.KEY_CRITERIA_BATCH_SIZE, criteria.scanBatchSize)
+        }
     }
 
     fun loadCriteria(context: Context): TessSurveyCriteria {

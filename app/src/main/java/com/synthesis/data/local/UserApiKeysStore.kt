@@ -1,5 +1,7 @@
 package com.synthesis.data.local
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -172,7 +174,9 @@ class UserApiKeysStore internal constructor(
         if (!encryptedStored.isNullOrBlank()) {
             // Ensure any leftover legacy plaintext entry is purged
             if (prefs.contains(legacyKey)) {
-                prefs.edit().remove(legacyKey).apply()
+                prefs.edit {
+                    remove(legacyKey)
+                }
             }
             val decrypted = cipher.decrypt(encryptedStored)
             return sanitizeKey(decrypted)
@@ -180,14 +184,16 @@ class UserApiKeysStore internal constructor(
         val legacyPlain = sanitizeKey(prefs.getString(legacyKey, null))
         if (legacyPlain.isNotBlank()) {
             val encrypted = cipher.encrypt(legacyPlain)
-            prefs.edit()
-                .putString(encKey, encrypted)
-                .remove(legacyKey)
-                .commit()
+            prefs.edit {
+                putString(encKey, encrypted)
+                remove(legacyKey)
+            }
             return legacyPlain
         }
         if (prefs.contains(legacyKey)) {
-            prefs.edit().remove(legacyKey).apply()
+            prefs.edit {
+                remove(legacyKey)
+            }
         }
         return ""
     }

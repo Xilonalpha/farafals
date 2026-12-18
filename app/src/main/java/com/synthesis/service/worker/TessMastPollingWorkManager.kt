@@ -1,5 +1,7 @@
 package com.synthesis.service.worker
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.util.Log
 import androidx.work.BackoffPolicy
@@ -49,18 +51,18 @@ class TessMastPollingWorkManager @Inject constructor() {
             periodicRequest
         )
         val prefs = context.getSharedPreferences(TessMastPollingWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putBoolean(KEY_PERIODIC_ENABLED, true)
-            .putString(TessMastPollingWorker.KEY_LAST_MAST_POLL_STATUS, "STANDBY (Programat la ${intervalHours}h)")
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_PERIODIC_ENABLED, true)
+            putString(TessMastPollingWorker.KEY_LAST_MAST_POLL_STATUS, "STANDBY (Programat la ${intervalHours}h)")
+        }
         Log.i(TAG, "Scheduled/updated periodic $intervalHours-hour MAST polling WorkManager task.")
     }
 
     fun triggerImmediatePoll(context: Context) {
         val prefs = context.getSharedPreferences(TessMastPollingWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putString(KEY_IMMEDIATE_STATUS, "ÎN AȘTEPTARE (Programat imediat)")
-            .apply()
+        prefs.edit {
+            putString(KEY_IMMEDIATE_STATUS, "ÎN AȘTEPTARE (Programat imediat)")
+        }
 
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -83,19 +85,19 @@ class TessMastPollingWorkManager @Inject constructor() {
     fun cancelPeriodicPolling(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_PERIODIC_WORK_NAME)
         val prefs = context.getSharedPreferences(TessMastPollingWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putBoolean(KEY_PERIODIC_ENABLED, false)
-            .putString(TessMastPollingWorker.KEY_LAST_MAST_POLL_STATUS, "STANDBY (Oprit)")
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_PERIODIC_ENABLED, false)
+            putString(TessMastPollingWorker.KEY_LAST_MAST_POLL_STATUS, "STANDBY (Oprit)")
+        }
         Log.i(TAG, "Cancelled periodic MAST polling task.")
     }
 
     fun cancelImmediatePolling(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(UNIQUE_IMMEDIATE_WORK_NAME)
         val prefs = context.getSharedPreferences(TessMastPollingWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putString(KEY_IMMEDIATE_STATUS, "CANCELLED")
-            .apply()
+        prefs.edit {
+            putString(KEY_IMMEDIATE_STATUS, "CANCELLED")
+        }
         Log.i(TAG, "Cancelled immediate MAST polling task.")
     }
 

@@ -132,7 +132,7 @@ fun AtmosphericTsmEnhancedView(
                                 label = {
                                     Text(
                                         text = when (src) {
-                                            TsmDataSource.CURATED -> "Ținte Curate"
+                                            TsmDataSource.CURATED -> "Exemple locale"
                                             TsmDataSource.LIVE_NASA_ARCHIVE -> "NASA Archive TAP"
                                             TsmDataSource.LIVE_TESS_TOI -> "TESS TOI Live"
                                         },

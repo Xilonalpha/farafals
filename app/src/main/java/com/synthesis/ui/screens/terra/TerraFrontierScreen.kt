@@ -75,7 +75,7 @@ fun TerraFrontierScreen(
     val iceMeltFraction by viewModel.iceMeltFraction.collectAsState()
     val isostaticReboundSimulation by viewModel.isostaticReboundSimulation.collectAsState()
 
-    var activeTab by remember { mutableStateOf(0) } // 0: Pipeline, 1: Antarctica, 2: Mituri, 3: Hadal, 4: Manta
+    var activeTab by remember { mutableIntStateOf(0) } // 0: Pipeline, 1: Antarctica, 2: Mituri, 3: Hadal, 4: Manta
 
     Scaffold(
         topBar = {

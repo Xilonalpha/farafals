@@ -1,5 +1,7 @@
 package com.synthesis.data.billing
 
+import androidx.core.content.edit
+
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
@@ -226,12 +228,12 @@ class SubscriptionManager @Inject constructor(
     private fun ensureFirstLaunchInitialized() {
         if (!prefs.contains(KEY_FIRST_LAUNCH)) {
             val now = System.currentTimeMillis()
-            prefs.edit()
-                .putLong(KEY_FIRST_LAUNCH, now)
-                .putLong(KEY_LAST_TICK, now)
-                .putLong(KEY_HIGH_WATERMARK_WALL_MS, now)
-                .putLong(KEY_ACCUMULATED_USAGE, 0L)
-                .apply()
+            prefs.edit {
+                putLong(KEY_FIRST_LAUNCH, now)
+                putLong(KEY_LAST_TICK, now)
+                putLong(KEY_HIGH_WATERMARK_WALL_MS, now)
+                putLong(KEY_ACCUMULATED_USAGE, 0L)
+            }
         }
     }
 
@@ -265,11 +267,11 @@ class SubscriptionManager @Inject constructor(
         val effectiveDelta = maxOf(wallDelta, monotonicDelta)
         val currentAccumulated = prefs.getLong(KEY_ACCUMULATED_USAGE, 0L) + effectiveDelta
 
-        prefs.edit()
-            .putLong(KEY_ACCUMULATED_USAGE, currentAccumulated)
-            .putLong(KEY_LAST_TICK, newHighWatermark)
-            .putLong(KEY_HIGH_WATERMARK_WALL_MS, newHighWatermark)
-            .apply()
+        prefs.edit {
+            putLong(KEY_ACCUMULATED_USAGE, currentAccumulated)
+            putLong(KEY_LAST_TICK, newHighWatermark)
+            putLong(KEY_HIGH_WATERMARK_WALL_MS, newHighWatermark)
+        }
 
         val remaining = calculateRemainingSeconds(newHighWatermark)
         _remainingTrialSeconds.value = remaining
@@ -356,12 +358,12 @@ class SubscriptionManager @Inject constructor(
         verifiedAtMs: Long = System.currentTimeMillis()
     ) {
         if (plan == SubscriptionPlan.NONE) return
-        prefs.edit()
-            .putBoolean(KEY_IS_PRO, true)
-            .putString(KEY_ACTIVE_PLAN, plan.id)
-            .putString(KEY_ORDER_ID, orderId)
-            .putLong(KEY_LAST_VERIFIED_MS, verifiedAtMs)
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_IS_PRO, true)
+            putString(KEY_ACTIVE_PLAN, plan.id)
+            putString(KEY_ORDER_ID, orderId)
+            putLong(KEY_LAST_VERIFIED_MS, verifiedAtMs)
+        }
         _isPro.value = true
         _activePlan.value = plan
         _isLocked.value = false
@@ -371,12 +373,12 @@ class SubscriptionManager @Inject constructor(
     }
 
     private fun revokePro() {
-        prefs.edit()
-            .putBoolean(KEY_IS_PRO, false)
-            .remove(KEY_ACTIVE_PLAN)
-            .remove(KEY_ORDER_ID)
-            .remove(KEY_LAST_VERIFIED_MS)
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_IS_PRO, false)
+            remove(KEY_ACTIVE_PLAN)
+            remove(KEY_ORDER_ID)
+            remove(KEY_LAST_VERIFIED_MS)
+        }
         _isPro.value = false
         _activePlan.value = SubscriptionPlan.NONE
         tickUsage()

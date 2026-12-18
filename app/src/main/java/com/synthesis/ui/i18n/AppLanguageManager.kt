@@ -1,5 +1,7 @@
 package com.synthesis.ui.i18n
 
+import androidx.core.content.edit
+
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -50,8 +52,8 @@ object AppLanguageManager {
     private const val PREFS_NAME = "synthesis_language_prefs"
     private const val KEY_LANGUAGE = "key_selected_language"
 
-    // Captured once before any context localization occurs so SYSTEM resolution never feeds back into app overrides
-    private val initialSystemLocale: Locale = Locale.getDefault()
+    // Read system resources independently of app locale overrides.
+    private val initialSystemLocale: Locale get() = android.content.res.Resources.getSystem().configuration.locales[0]
 
     @Volatile
     internal var systemLocaleOverrideForTest: Locale? = null
@@ -87,7 +89,9 @@ object AppLanguageManager {
 
     fun setLanguage(context: Context, language: AppLanguage) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_LANGUAGE, language.code).apply()
+        prefs.edit {
+            putString(KEY_LANGUAGE, language.code)
+        }
         _selectedLanguage.value = language
         _effectiveLanguage.value = resolveEffective(language, context)
     }

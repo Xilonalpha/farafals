@@ -1758,9 +1758,9 @@ private fun ClimateSimulatorView(
     result: ClimateSimulationResult?,
     onSimulate: (name: String, insolation: Double, co2: Double, press: Double) -> Unit
 ) {
-    var insolation by remember { mutableStateOf(1.0f) }
-    var co2Ppm by remember { mutableStateOf(400f) }
-    var pressureBar by remember { mutableStateOf(1.0f) }
+    var insolation by remember { mutableFloatStateOf(1.0f) }
+    var co2Ppm by remember { mutableFloatStateOf(400f) }
+    var pressureBar by remember { mutableFloatStateOf(1.0f) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -2350,7 +2350,7 @@ private fun MastSyncView(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "NASA TAP • TIC → MAST TESS FITS → BLS",
+                        "Preseturi locale • NASA TAP → MAST TESS FITS → BLS",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )

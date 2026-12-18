@@ -1,5 +1,7 @@
 package com.synthesis.service.worker
 
+import androidx.core.content.edit
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -66,20 +68,22 @@ class TessSurveyScannerWorker @AssistedInject constructor(
             val nowMs = System.currentTimeMillis()
 
             if (scanResult.status == com.synthesis.data.repository.exoplanet.SurveyScanStatus.INVALID_CRITERIA) {
-                prefs.edit().putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
-                    .putString(KEY_LAST_RUN_STATUS, "INVALID_CRITERIA")
-                    .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, "INVALID_CRITERIA") }.apply()
+                prefs.edit {
+                    putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
+                    putString(KEY_LAST_RUN_STATUS, "INVALID_CRITERIA")
+                    .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, "INVALID_CRITERIA") }
+                }
                 return@withContext Result.failure()
             }
 
             if (scanResult.status == com.synthesis.data.repository.exoplanet.SurveyScanStatus.NETWORK_ERROR) {
                 Log.w(TAG, "TESS archive survey network error: ${scanResult.errorMessage}")
                 val errStatus = "NETWORK_ERROR: ${scanResult.errorMessage ?: "Archive unreachable"}"
-                prefs.edit()
-                    .putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
-                    .putString(KEY_LAST_RUN_STATUS, errStatus)
+                prefs.edit {
+                    putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
+                    putString(KEY_LAST_RUN_STATUS, errStatus)
                     .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, errStatus) }
-                    .apply()
+                }
                 return@withContext if (runAttemptCount < 3) Result.retry() else Result.failure()
             }
 
@@ -101,36 +105,36 @@ class TessSurveyScannerWorker @AssistedInject constructor(
             val currentTotal = prefs.getInt(KEY_TOTAL_STARS_EVALUATED, 0) + scanResult.evaluatedCount
             val currentDiscTotal = prefs.getInt(KEY_DISCOVERIES_COUNT, 0) + newDiscoveries.size
 
-            prefs.edit()
-                .putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
-                .putString(KEY_LAST_RUN_STATUS, "SUCCESS")
+            prefs.edit {
+                putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
+                putString(KEY_LAST_RUN_STATUS, "SUCCESS")
                 .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, "SUCCESS") }
-                .putInt(KEY_TOTAL_STARS_EVALUATED, currentTotal)
-                .putInt(KEY_DISCOVERIES_COUNT, currentDiscTotal)
-                .putStringSet(KEY_SEEN_DISCOVERY_KEYS, seenKeys)
+                putInt(KEY_TOTAL_STARS_EVALUATED, currentTotal)
+                putInt(KEY_DISCOVERIES_COUNT, currentDiscTotal)
+                putStringSet(KEY_SEEN_DISCOVERY_KEYS, seenKeys)
                 .apply {
                     if (newDiscoveries.isNotEmpty()) {
                         putString(KEY_LAST_DISCOVERED_TIC, newDiscoveries.first().ticId)
                     }
                 }
-                .apply()
+            }
 
             Result.success()
         } catch (e: CancellationException) {
             Log.d(TAG, "TESS survey scanner background task cancelled by WorkManager.")
-            prefs.edit()
-                .putString(KEY_LAST_RUN_STATUS, "STANDBY (Anulat/Oprit)")
+            prefs.edit {
+                putString(KEY_LAST_RUN_STATUS, "STANDBY (Anulat/Oprit)")
                 .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, "ANULAT") }
-                .apply()
+            }
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "TESS survey scanner background task failed: ${e.message}", e)
             val failStatus = "FAILED: ${e.localizedMessage}"
-            prefs.edit()
-                .putLong(KEY_LAST_RUN_TIMESTAMP, System.currentTimeMillis())
-                .putString(KEY_LAST_RUN_STATUS, failStatus)
+            prefs.edit {
+                putLong(KEY_LAST_RUN_TIMESTAMP, System.currentTimeMillis())
+                putString(KEY_LAST_RUN_STATUS, failStatus)
                 .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, failStatus) }
-                .apply()
+            }
 
             if (runAttemptCount < 3) Result.retry() else Result.failure()
         }
@@ -189,19 +193,17 @@ class TessSurveyScannerWorker @AssistedInject constructor(
     }
 
     private fun ensureNotificationChannelExists() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "TESS Exoplanet Discovery Alerts",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Alerte automate pentru tranzite exoplanetare identificate de sondajul de fundal"
-                enableLights(true)
-                enableVibration(true)
-            }
-            val notificationManager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "TESS Exoplanet Discovery Alerts",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Alerte automate pentru tranzite exoplanetare identificate de sondajul de fundal"
+            enableLights(true)
+            enableVibration(true)
         }
+        val notificationManager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 
     companion object {

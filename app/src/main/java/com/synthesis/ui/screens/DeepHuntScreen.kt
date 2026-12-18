@@ -75,7 +75,7 @@ fun DeepHuntScreen(
                 title = {
                     Column {
                         Text(
-                            "DEEP HUNT: NASA PIPELINE BLINDSPOTS",
+                            "DEEP HUNT • TESS / TOI",
                             style = MaterialTheme.typography.titleMedium,
                             color = AccentCyan
                         )
@@ -279,10 +279,7 @@ private fun MonoTransitsView(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "NASA's SPOC automated pipeline requires >= 2 or 3 transits in a 27.4-day sector. " +
-                                "Temperate exoplanets in the Habitable Zone of solar-type stars orbit in 100–365+ days, " +
-                                "meaning they transit strictly ONCE per sector and are discarded as noise. " +
-                                "Below are single-transit candidates and confirmed long-period discoveries inverted into circular orbital estimates using Seager & Mallén-Ornelas dynamics.",
+                        "Bundled examples and manual inputs. A single event does not establish a period. Circular estimates depend on stellar parameters and geometry.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -317,7 +314,7 @@ private fun MonoTransitsView(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                candidate.candidateName,
+                                (if (candidate.enteredManually) "[Manual] " else "[Offline] ") + candidate.candidateName,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White
                             )
@@ -416,9 +413,7 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "Planets whose orbits do not align with Earth's line of sight will NEVER transit their host star. " +
-                                "However, their gravity pulls on transiting inner planets, shifting their arrival times by minutes to hours (TTV). " +
-                                "By analyzing O-C (Observed minus Calculated) residuals, we mathematically reconstruct the mass, orbit, and habitability of hidden companion exoplanets.",
+                        "Illustrative timing series stored in the app. These examples cannot uniquely establish a companion mass, orbit or habitability.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -552,8 +547,7 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "NASA's TESS Follow-up Observing Program (TFOP) tracks thousands of unconfirmed planet candidates (PC) " +
-                                "as well as confirmed long-period or faint M-dwarf systems still awaiting dynamical RV masses or JWST atmospheric characterization.",
+                        "Offline examples. Names, classifications and follow-up suggestions are static. Verify current catalog status before observing.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -582,7 +576,7 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
-                                "${j.yearsInBacklog} YRS SINCE TOI",
+                                "OFFLINE",
                                 color = AccentAmber,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
@@ -593,7 +587,7 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
                     Spacer(modifier = Modifier.height(10.dp))
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val snrText = if (j.snr > 0.0) "${String.format(java.util.Locale.US, "%.1f", j.snr)}σ" else "N/A (MAST)"
+                        val snrText = if (j.snr > 0.0) "${String.format(java.util.Locale.US, "%.1f", j.snr)}σ" else "N/A"
                         MetricItem("SNR", snrText, highlightColor = if (j.snr > 0.0) AccentGreen else TextSecondary, modifier = Modifier.weight(1f))
                         MetricItem("Period", "${String.format(java.util.Locale.US, "%.2f", j.periodDays)} d", modifier = Modifier.weight(1f))
                         MetricItem("Radius", "${String.format(java.util.Locale.US, "%.2f", j.planetRadiusEarth)} R⊕", modifier = Modifier.weight(1f))
@@ -825,7 +819,7 @@ fun TessSurveyScoutView(
 
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        "Modulul rulează periodic în fundal (chiar dacă aplicația este închisă), interoghează arhivele TESS și STScI/MAST pentru stele ce îndeplinesc criteriile fizice alese, rulează detectoarele fotometrice și emite alerte prin notificări de sistem dacă identifică un potențial tranzit exoplanetar.",
+                        "Filtrăm tabelul NASA TOI după parametrii de catalog. SNR este o estimare fotonică pentru un sector. Această selecție nu analizează fișiere FITS și nu detectează tranzite noi.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextPrimary,
                         lineHeight = 18.sp
@@ -948,7 +942,7 @@ fun TessSurveyScoutView(
                             modifier = Modifier.weight(1f)
                         ) {
                             Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("TRANZITE DETECTATE", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text("ȚINTE TOI SELECTATE", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text("${status?.discoveriesCount ?: 0}", color = AccentCyan, style = MaterialTheme.typography.bodyLarge)
                             }
@@ -965,7 +959,7 @@ fun TessSurveyScoutView(
                             Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Ultimul semnal notificat: TIC ${status.lastDiscoveredTic}", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                Text("Ultima țintă notificată: TIC ${status.lastDiscoveredTic}", style = MaterialTheme.typography.bodySmall, color = Color.White)
                             }
                         }
                     }
@@ -994,13 +988,13 @@ fun TessSurveyScoutView(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("• Prag Strălucire: Tmag ≤ ${criteria.maxTmag} (Stele luminoase pentru fotometrie curată)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("• Semnificație Statistică: SNR ≥ ${criteria.minSnr}σ (Standardul de aur NASA)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                    Text("• Prag de selecție SNR ≥ ${criteria.minSnr} (FAP indisponibilă)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("• Adâncime Minimă Tranzit: ≥ ${criteria.minDepthPpm.toInt()} ppm (Exoplanete superioare zgomotului)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                    Text("• Adâncime Minimă Tranzit: ≥ ${criteria.minDepthPpm.toInt()} ppm (valoare din catalog)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text("• Tip Stelar: ${if (criteria.dwarfStarsOnly) "Doar Stele Pitice M/K/G (R* ≤ 1.35 R☉)" else "Orice rază stelară"}", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text("• Ținte Prioritare: ${if (criteria.unvettedNonToiPreferred) "Candidat Virgin din Arhiva TESS / Blindspots" else "Catalog Mixt"}", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                    Text("• Ținte Prioritare: ${if (criteria.unvettedNonToiPreferred) "TOI neconfirmate (PC/APC)" else "Catalog TOI"}", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text("• Cadență Scanare: ${criteria.scanBatchSize} stele per ciclu de fundal", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                 }
@@ -1049,7 +1043,7 @@ fun TessSurveyCriteriaDialog(
                     OutlinedTextField(
                         value = minSnr,
                         onValueChange = { minSnr = it },
-                        label = { Text("Min SNR (σ)") },
+                        label = { Text("SNR estimat minim") },
                         isError = parsedMinSnr == null,
                         modifier = Modifier.weight(1f)
                     )
@@ -1079,7 +1073,7 @@ fun TessSurveyCriteriaDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = unvettedOnly, onCheckedChange = { unvettedOnly = it })
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Prioritizează stele virgine / Non-TOI", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+                    Text("Doar TOI neconfirmate (PC/APC)", style = MaterialTheme.typography.bodySmall, color = TextPrimary)
                 }
             }
         },

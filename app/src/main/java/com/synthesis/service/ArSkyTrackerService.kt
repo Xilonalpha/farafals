@@ -1,5 +1,7 @@
 package com.synthesis.service
 
+import androidx.core.content.edit
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -544,12 +546,12 @@ class ArSkyTrackerService @Inject constructor(
         val declination = computeMagneticDeclination(lat, lon)
         cachedDeclinationDeg = declination
         if (persist) {
-            prefs.edit()
-                .putBoolean("has_manual_loc", true)
-                .putFloat("manual_lat", lat.toFloat())
-                .putFloat("manual_lon", lon.toFloat())
-                .putString("manual_label", label)
-                .apply()
+            prefs.edit {
+                putBoolean("has_manual_loc", true)
+                putFloat("manual_lat", lat.toFloat())
+                putFloat("manual_lon", lon.toFloat())
+                putString("manual_label", label)
+            }
         }
         _deviceOrientation.value = _deviceOrientation.value.copy(
             observerLatitude = lat,

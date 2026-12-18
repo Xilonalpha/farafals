@@ -103,13 +103,13 @@ internal fun isValidParsedFitsSummary(summary: String): Boolean {
 
 @Composable
 fun FitsHeaderSummaryScreen(
+    modifier: Modifier = Modifier,
     headerSummary: String = "",
     onExportPdf: () -> Unit = {},
     onSharePdf: () -> Unit = {},
     onOpenPdf: () -> Unit = {},
     onLoadFitsBytes: ((ByteArray) -> Unit)? = null,
     onOpenTelescopeVision: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

@@ -141,11 +141,12 @@ class DeepHuntViewModel @Inject constructor(
     fun fetchLiveConfirmedTsm() {
         tsmFetchJob?.cancel()
         val expectedSource = TsmDataSource.LIVE_NASA_ARCHIVE
+        _atmosphericScores.value = emptyList()
         tsmFetchJob = viewModelScope.launch {
             _isLoadingLiveTsm.value = true
             _liveTsmError.value = null
             val result = repository.fetchLiveConfirmedTsmScores()
-            if (_tsmDataSource.value != expectedSource) return@launch
+            if (!kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]!!.isActive || _tsmDataSource.value != expectedSource) return@launch
             _isLoadingLiveTsm.value = false
             result.onSuccess { scores ->
                 if (_tsmDataSource.value == expectedSource) {
@@ -153,8 +154,8 @@ class DeepHuntViewModel @Inject constructor(
                 }
             }.onFailure { err ->
                 if (_tsmDataSource.value == expectedSource) {
-                    _liveTsmError.value = "NASA Archive TAP: ${err.message ?: "Eroare de conexiune"}. Afișăm catalogul integrat."
-                    _atmosphericScores.value = repository.getTopAtmosphericTsmScores()
+                    _liveTsmError.value = "NASA Archive TAP: ${err.message ?: "Eroare de conexiune"}. Fără rezultate live."
+                    _atmosphericScores.value = emptyList()
                 }
             }
         }
@@ -163,11 +164,12 @@ class DeepHuntViewModel @Inject constructor(
     fun fetchLiveToiTsm() {
         tsmFetchJob?.cancel()
         val expectedSource = TsmDataSource.LIVE_TESS_TOI
+        _atmosphericScores.value = emptyList()
         tsmFetchJob = viewModelScope.launch {
             _isLoadingLiveTsm.value = true
             _liveTsmError.value = null
             val result = repository.fetchLiveToiTsmScores()
-            if (_tsmDataSource.value != expectedSource) return@launch
+            if (!kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job]!!.isActive || _tsmDataSource.value != expectedSource) return@launch
             _isLoadingLiveTsm.value = false
             result.onSuccess { scores ->
                 if (_tsmDataSource.value == expectedSource) {
@@ -175,8 +177,8 @@ class DeepHuntViewModel @Inject constructor(
                 }
             }.onFailure { err ->
                 if (_tsmDataSource.value == expectedSource) {
-                    _liveTsmError.value = "NASA TOI Archive: ${err.message ?: "Eroare de conexiune"}. Afișăm catalogul integrat."
-                    _atmosphericScores.value = repository.getTopAtmosphericTsmScores()
+                    _liveTsmError.value = "NASA TOI Archive: ${err.message ?: "Eroare de conexiune"}. Fără rezultate live."
+                    _atmosphericScores.value = emptyList()
                 }
             }
         }
@@ -220,6 +222,10 @@ class DeepHuntViewModel @Inject constructor(
             val isSimulated = score.ticId.equals("SIM-TSM", ignoreCase = true) ||
                 score == _customTsmScore.value ||
                 score.candidateName.contains("Simulat", ignoreCase = true)
+            if (!isSimulated && _atmosphericScores.value.none { it === score }) {
+                onSaved(false)
+                return@launch
+            }
             val provenance = if (isSimulated) "USER_SIMULATION" else _tsmDataSource.value.name
             val payload = linkedMapOf<String, Any?>(
                 "tic" to score.ticId,
@@ -247,7 +253,7 @@ class DeepHuntViewModel @Inject constructor(
                         "Amplitudine semnal tranzit: $featureLabel ppm. ${score.jwstRecommendation}",
                 synthesizedDataJson = gson.toJson(payload),
                 confidenceScore = 0.0f,
-                sourceCount = if (isSimulated) 0 else 1,
+                sourceCount = if (isSimulated || provenance == "CURATED") 0 else 1,
                 observerNotes = if (isSimulated) {
                     "Scenariu simulat de utilizator în DeepHunt TSM (nu reprezintă măsurătoare observațională)."
                 } else {
@@ -325,7 +331,7 @@ class DeepHuntViewModel @Inject constructor(
                 distPc = distPc,
                 vMag = vMag,
                 impactB = impactB
-            )
+            ).copy(enteredManually = true)
             _customCandidate.value = result
             // Prepend to list
             _monoTransits.value = listOf(result) + _monoTransits.value.filter { it.ticId != ticId }
@@ -336,11 +342,11 @@ class DeepHuntViewModel @Inject constructor(
         viewModelScope.launch {
             try {
             // SYN-350..352: Distinguish manual single-transit inversions from curated TESS backlog candidates
-            val isManualInversion = candidate == _customCandidate.value ||
+            val isManualInversion = candidate.enteredManually ||
                 candidate.sector.contains("Manual", ignoreCase = true) ||
                 candidate.sector.contains("Custom", ignoreCase = true) ||
                 candidate.ticId.startsWith("SIM", ignoreCase = true)
-            val provenance = if (isManualInversion) "MANUAL_ANALYTICAL_INVERSION" else "CURATED_TESS_MONO_TRANSIT"
+            val provenance = if (isManualInversion) "MANUAL_ANALYTICAL_INVERSION" else "BUNDLED_MONO_TRANSIT_EXAMPLE"
             val payload = linkedMapOf<String, Any?>(
                 "tic" to candidate.ticId,
                 "provenance" to provenance,
@@ -356,14 +362,14 @@ class DeepHuntViewModel @Inject constructor(
             val originSummary = if (isManualInversion) {
                 "Inversiune analitică mono-tranzit introdusă manual (parametri utilizator, neconfirmată observațional în backlog TESS)."
             } else {
-                "Candidat mono-tranzit TESS din lista de analiză."
+                "Exemplu local, fără verificare TESS în această analiză."
             }
             val periodMinLabel = finiteOrNull(candidate.minimumPeriodDays)?.toInt()?.toString() ?: "N/A"
             val periodCircLabel = finiteOrNull(candidate.circularEstimatedPeriodDays)?.toInt()?.toString() ?: "N/A"
             val radiusLabel = finiteOrNull(candidate.planetRadiusEarth)?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A"
             val entity = com.synthesis.data.local.entity.SynthesizedResearchEntity(
                 id = java.util.UUID.randomUUID().toString(),
-                title = if (isManualInversion) "Inversiune Mono-Tranzit (Manual): ${candidate.candidateName}" else "Mono-Tranzit TESS: ${candidate.candidateName}",
+                title = if (isManualInversion) "Inversiune Mono-Tranzit (Manual): ${candidate.candidateName}" else "Exemplu local mono-tranzit: ${candidate.candidateName}",
                 targetName = candidate.candidateName,
                 researchCategory = "EXOPLANET",
                 summary = "$originSummary " +
@@ -372,7 +378,7 @@ class DeepHuntViewModel @Inject constructor(
                 synthesizedDataJson = gson.toJson(payload),
                 // Single-transit inversions have no multi-transit periodicity verification yet; do not assign an arbitrary confidence score
                 confidenceScore = 0.0f,
-                sourceCount = if (isManualInversion) 0 else 1,
+                sourceCount = 0,
                 observerNotes = if (isManualInversion) {
                     "Calcul analitic manual pe parametri de intrare (sector indicat: ${candidate.sector.ifBlank { "nespecificat" }}). Nu este detecție automată TESS."
                 } else {

@@ -473,7 +473,7 @@ fun XilonDiscoveryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "🛰️ NASA (${viewModel.curatedTargets.size})",
+                                        "🛰️ Preseturi locale (${viewModel.curatedTargets.size})",
                                         color = if (isNasaSelected) AccentCyan else TextSecondary,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp
