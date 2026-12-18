@@ -17,17 +17,8 @@ class TransitDipScannerUtility @Inject constructor() {
 
     private data class NormalizedPoint(val x: Double, val flux: Double)
 
-    fun scanTransitDips(detection: XilonDetectionResult, thresholdSigma: Double): TransitDipScanReport {
-        val points = detection.lightCurveSample.map { NormalizedPoint(it.phase, it.detrendedFlux) }
-        return scanNormalizedPoints(
-            ticId = detection.star.ticId,
-            points = points,
-            nominalPeriodDays = detection.orbitalPeriodDays,
-            expectedDurationHours = detection.transitDurationHours,
-            sigmaThreshold = thresholdSigma,
-            isPhaseDomain = true
-        )
-    }
+    fun scanTransitDips(detection: XilonDetectionResult, thresholdSigma: Double): TransitDipScanReport =
+        scanDvResiduals(detection, thresholdSigma)
 
     // MAST DV LC_DETREND/LC_INIT are fractional residuals around zero.
     // Convert before the positive relative-flux scanner; never discard negative residuals.
@@ -51,7 +42,7 @@ class TransitDipScannerUtility @Inject constructor() {
             when (pt) {
                 is MastPhotometryPoint -> {
                     if (pt.detrendedFlux.isFinite() && pt.phase.isFinite()) {
-                        extracted.add(NormalizedPoint(pt.phase, pt.detrendedFlux))
+                        extracted.add(NormalizedPoint(pt.phase, 1.0 + pt.detrendedFlux))
                     }
                 }
                 is PhotometricDataPoint -> {
