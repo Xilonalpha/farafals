@@ -113,7 +113,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     private val gpsTransitNotifier: GpsTransitNotifier,
     private val synthesizedResearchRepository: SynthesizedResearchRepository,
     val subscriptionManager: SubscriptionManager,
-    private val stellarTemplateLibraryService: StellarTemplateLibraryService
+    private val stellarTemplateLibraryService: StellarTemplateLibraryService,
+    private val harmonicFits: com.synthesis.engine.xilon.TessFitsLightCurveEngine
 ) : ViewModel() {
 
     private val fitsIngestMutex = Mutex()
@@ -291,7 +292,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _biosignatures.value = repository.getCuratedBiosignatures()
         _technosignatures.value = repository.getCuratedTechnosignatures()
         _dilutionRescues.value = repository.getCuratedDilutionRescues()
-        _harmonicStitches.value = repository.getCuratedHarmonicStitches()
+        // Live harmonic results are populated only by an explicit FITS scan.
         _platoTargets.value = repository.getCuratedPlatoAsteroseismicTargets()
         val spectra = repository.getCuratedJwstSpectra()
         _jwstSpectra.value = spectra
@@ -529,6 +530,25 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 officialNasaSourceDoi = "https://doi.org/10.1093/mnras/stw218"
             )
         )
+    }
+
+    private val _harmonicStatus = MutableStateFlow("Enter a TIC identifier to scan real FITS data.")
+    val harmonicStatus = _harmonicStatus.asStateFlow()
+    private var harmonicJob: Job? = null
+
+    fun scanHarmonicTarget(tic: String) {
+        harmonicJob?.cancel()
+        _harmonicStitches.value = emptyList()
+        _harmonicStatus.value = "Scanning MAST FITS..."
+        harmonicJob = viewModelScope.launch {
+            try {
+                val results = repository.scanHarmonicTarget(tic.trim(), harmonicFits)
+                _harmonicStitches.value = results
+                _harmonicStatus.value = if (results.isEmpty()) "No supported dip pair in the products examined; inconclusive."
+                    else "${results.size} observed dip pairs; orbital identity unconfirmed."
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _harmonicStatus.value = "Scan incomplete: ${e.message ?: "unavailable"}" }
+        }
     }
 
     fun selectTab(tab: AdvancedTab) {
