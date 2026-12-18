@@ -8,9 +8,14 @@ from astropy.io import fits
 root=Path(__file__).parent
 out=Path(sys.argv[1]); out.mkdir(parents=True,exist_ok=True)
 cfg=json.loads((root/"control_candidates.json").read_text())
+def canonical_tic(value):
+    match=re.fullmatch(r"(?:TIC\s+)?(\d+)",str(value).strip(),re.IGNORECASE)
+    if not match: raise ValueError("Invalid TIC identifier: "+repr(value))
+    return int(match[1])
+
 ids=set(cfg["tic_ids"])-set(cfg["excluded_initial"])
 for p in (root.parent/"rc123_observed/results.jsonl",root.parent/"rc123_observed/holdout/observed.jsonl"):
-    ids-= {int(r["tic_id"]) for r in map(json.loads,p.read_text().splitlines())}
+    ids-= {canonical_tic(r["tic_id"]) for r in map(json.loads,p.read_text().splitlines())}
 def tap(query):
     url="https://exoplanetarchive.ipac.caltech.edu/TAP/sync?"+urlencode({"query":query,"format":"json"})
     with urlopen(url,timeout=120) as f: return json.load(f)
@@ -19,7 +24,7 @@ for table,col in [("toi","tid"),("ps","tic_id")]:
     rows=tap("select distinct "+col+" from "+table+" where "+col+" is not null")
     if not rows: raise RuntimeError("Empty catalog: "+table)
     (out/(table+".json")).write_text(json.dumps(rows))
-    known.update(int(str(r[col]).replace("TIC ","").strip()) for r in rows)
+    known.update(canonical_tic(r[col]) for r in rows)
 report=[]
 for tic in sorted(ids):
     if tic in known:
