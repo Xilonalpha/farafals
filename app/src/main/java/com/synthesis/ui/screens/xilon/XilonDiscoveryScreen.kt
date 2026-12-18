@@ -248,9 +248,13 @@ fun XilonDiscoveryScreen(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 color = AccentCyan,
-                                fontSize = 17.sp
+                                fontSize = 17.sp,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 color = Color(0xFF042F1A),
                                 shape = RoundedCornerShape(4.dp),
@@ -261,6 +265,8 @@ fun XilonDiscoveryScreen(
                                     AstrophysicsAiService.displayLabelFor(activeAiModel).uppercase(Locale.US),
                                     color = AccentGreen,
                                     fontSize = 9.sp,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                     fontWeight = FontWeight.Bold,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
