@@ -118,7 +118,11 @@ fun ExtraterrestrialLifeView(
                         selected = selectedDomain == domain,
                         onClick = { selectedDomain = domain },
                         label = {
-                            Text("${domain.icon} ${domain.title}")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(domain.icon, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(domain.title)
+                            }
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = AccentGreen.copy(alpha = 0.2f),
