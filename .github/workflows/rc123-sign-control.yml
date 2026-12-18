@@ -1,0 +1,55 @@
+name: RC123 observed sign control
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Kotlin compiler
+        run: |
+          curl -fsSL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlin.zip
+          unzip -q /tmp/kotlin.zip -d /tmp/kotlin
+          echo /tmp/kotlin/kotlinc/bin >> "$GITHUB_PATH"
+      - name: Extract production search
+        run: |
+          python repair_audit/rc123_observed/extract.py
+          kotlinc Bench.kt -d bench.jar
+      - name: Download frozen observation products and verify hashes
+        working-directory: repair_audit/rc123_observed/holdout
+        run: |
+          python - <<'PY'
+          import hashlib,json,subprocess,re
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+          records=[json.loads(l) for l in Path('observed.jsonl').read_text().splitlines()]
+          assert len(records)==len({r['file'] for r in records})==120
+          def fetch(r):
+              name=r['file']
+              assert re.fullmatch(r'[A-Za-z0-9_-]+\.fits',name)
+              subprocess.run(['curl','-fsSL','--retry','3','--max-time','180','-o',name,'https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F'+name],check=True)
+              if hashlib.sha256(Path(name).read_bytes()).hexdigest()!=r['sha256']:
+                  raise ValueError('Hash mismatch: '+name)
+          with ThreadPoolExecutor(3) as pool:
+              list(pool.map(fetch,records))
+          PY
+      - name: Execute diagnostic
+        working-directory: repair_audit/rc123_observed/holdout
+        run: |
+          kotlin -cp ../../../bench.jar BenchKt --sign-control *.fits > sign-control.txt
+          python analyze_controls.py | tee sign-control-summary.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc123-sign-control
+          path: repair_audit/rc123_observed/holdout/sign-control*.*
