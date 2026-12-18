@@ -53,6 +53,18 @@ internal object TessPixelAudit {
         return if (hits < 3 || weight <= 0) null else hypot(sx/weight-x,sy/weight-y).takeIf { it.isFinite() }
     }
 
+    private fun readHeader(input: DataInputStream): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        repeat(64) {
+            val block = ByteArray(2880)
+            input.readFully(block)
+            out.write(block)
+            if ((0 until 2880 step 80).any { String(block, it, 8, Charsets.US_ASCII).trim() == "END" })
+                return out.toByteArray()
+        }
+        error("FITS header exceeds 64 blocks")
+    }
+
     private fun header(data: ByteArray): Map<String,String> {
         val fields = mutableMapOf<String,String>()
         for (i in data.indices step 80) {
@@ -76,12 +88,12 @@ internal object TessPixelAudit {
         require(epoch.isFinite() && period.isFinite() && period >= 0.35 && hours.isFinite())
         val half = hours / (48.0 * period)
         require(half > 0 && half < 0.125)
-        val primary = ByteArray(5760).also { input.readFully(it) }
+        val primary = readHeader(input)
         val a = header(primary)
         require(a["SIMPLE"] == "T" && a["NAXIS"] == "0" && a["SIMDATA"] == "F")
         require(a["TICID"] == tic && a["SECTOR"]?.toIntOrNull() == sector)
         require("CHECKSUM" in a && validFitsChecksum(primary,0,primary.size))
-        val ext = ByteArray(20160).also { input.readFully(it) }
+        val ext = readHeader(input)
         val h = header(ext)
         require(h["XTENSION"] == "BINTABLE" && h["EXTNAME"] == "PIXELS" && h["SIMDATA"] == "F")
         require(h["TICID"] == tic && h["NAXIS1"] == "2448" && h["TFIELDS"] == "11")
