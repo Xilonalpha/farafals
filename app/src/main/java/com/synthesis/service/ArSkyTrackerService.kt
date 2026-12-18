@@ -92,7 +92,7 @@ data class DeviceSkyOrientation(
     val locationFixAgeMs: Long? = null,
     val locationAccuracyMeters: Float? = null,
     val magneticDeclinationDeg: Double = Double.NaN,
-    val sensorAccuracy: Int = SensorManager.SENSOR_STATUS_ACCURACY_HIGH,
+    val sensorAccuracy: Int = SensorManager.SENSOR_STATUS_UNRELIABLE,
     val isTrueNorthCalibrated: Boolean = false
 )
 
@@ -771,7 +771,7 @@ class ArSkyTrackerService @Inject constructor(
                 // 1. MARTE - Craterul Jezero & Cheyava Falls (Perseverance)
                 ArExoplanetTarget(
                     id = "mars_perseverance",
-                    name = "Marte • Rover Perseverance (Jezero)",
+                    name = "Marte (direcție planetară aproximativă)",
                     hostStar = "Soarele (Sistemul Solar)",
                     constellation = "Zodiacală / Dinamică",
                     raDeg = marsRa,
@@ -790,7 +790,7 @@ class ArSkyTrackerService @Inject constructor(
                 // 2. JUPITER & EUROPA CLIPPER
                 ArExoplanetTarget(
                     id = "jupiter_europa",
-                    name = "Jupiter • Luna Europa (Ocean Subglaciar)",
+                    name = "Jupiter (direcție planetară aproximativă)",
                     hostStar = "Soarele (Sistemul Solar)",
                     constellation = "Zodiacală / Dinamică",
                     raDeg = jupRa,
@@ -801,9 +801,9 @@ class ArSkyTrackerService @Inject constructor(
                     transitDurationHours = 0.0,
                     discoveryMethod = "Sondă Spațială NASA (Europa Clipper)",
                     category = ArTargetCategory.ASTROBIOLOGY,
-                    missionLabel = "NASA Europa Clipper (Survol Pământ 3 dec. 2026 • Sosire Jupiter apr. 2030)",
+                    missionLabel = "NASA Europa Clipper",
                     coldScaleLevel = 1,
-                    keyBiomarkers = listOf("Ocean Subglaciar Sărat", "Gheață H2O + Săruri Mg/Na", "Survol gravitațional Pământ finalizat (3 dec. 2026, ~3.228 km)"),
+                    keyBiomarkers = listOf("Ocean Subglaciar Sărat", "Gheață H2O + Săruri Mg/Na"),
                     abioticCounterExplanation = "Dezintegrare radioactivă a nucleului și încălzire mareică fără biosferă activă."
                 ),
                 // 3. K2-18 b (JWST Biomarker Target)
