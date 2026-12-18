@@ -239,6 +239,13 @@ object AppModule {
 
     @Provides
     @Singleton
+    fun provideSkyHorizons(client: OkHttpClient, gson: Gson): com.synthesis.service.SkyHorizonsApi =
+        Retrofit.Builder().baseUrl("https://ssd.jpl.nasa.gov/api/").client(client)
+            .addConverterFactory(GsonConverterFactory.create(gson)).build()
+            .create(com.synthesis.service.SkyHorizonsApi::class.java)
+
+    @Provides
+    @Singleton
     fun provideJplHorizonsApi(okHttpClient: OkHttpClient, gson: Gson): JplHorizonsApi =
         Retrofit.Builder().baseUrl("https://ssd.jpl.nasa.gov/api/").client(okHttpClient).addConverterFactory(GsonConverterFactory.create(gson)).build().create(JplHorizonsApi::class.java)
 

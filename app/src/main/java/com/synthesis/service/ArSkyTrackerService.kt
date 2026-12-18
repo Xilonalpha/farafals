@@ -163,6 +163,11 @@ class ArSkyTrackerService @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SensorEventListener {
 
+    @Inject lateinit var horizons: SkyHorizons
+    private val positions = MutableStateFlow<Map<String, SkyPosition>>(emptyMap())
+    val livePositions = positions.asStateFlow()
+    suspend fun refreshPlanets() { positions.value = horizons.refresh() }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var slewJob: Job? = null
 
@@ -682,7 +687,7 @@ class ArSkyTrackerService @Inject constructor(
         cameraFovVerticalDeg: Double = 45.0,
         filterCategory: ArTargetCategory = ArTargetCategory.ALL,
         epochMillis: Long = System.currentTimeMillis()
-    ): List<ArExoplanetTarget> = Companion.computeProjectedTargets(device, cameraFovHorizontalDeg, cameraFovVerticalDeg, filterCategory, epochMillis)
+    ): List<ArExoplanetTarget> = Companion.computeProjectedTargets(device, cameraFovHorizontalDeg, cameraFovVerticalDeg, filterCategory, epochMillis, positions.value)
 
     companion object {
         private const val MAX_LIVE_FIX_AGE_MS = 5 * 60 * 1000L
@@ -1197,7 +1202,8 @@ class ArSkyTrackerService @Inject constructor(
         }
 
         fun shouldDispatchExternalMountSlew(target: ArExoplanetTarget): Boolean =
-            target.hasHorizontalCoords && target.isVisibleAboveHorizon && target.altitudeDeg > 0.0
+            target.hasHorizontalCoords && target.isVisibleAboveHorizon && target.altitudeDeg > 0.0 &&
+                target.altitudeDeg <= 90.0 && target.azimuthDeg >= 0.0 && target.azimuthDeg < 360.0
 
         /**
          * 3D tangent-plane (gnomonic / pinhole) spherical projection from horizontal (Alt, Az)
@@ -1323,9 +1329,16 @@ class ArSkyTrackerService @Inject constructor(
             cameraFovHorizontalDeg: Double = 60.0,
             cameraFovVerticalDeg: Double = 45.0,
             filterCategory: ArTargetCategory = ArTargetCategory.ALL,
-            epochMillis: Long = System.currentTimeMillis()
+            epochMillis: Long = System.currentTimeMillis(),
+            ephemerides: Map<String, SkyPosition> = emptyMap()
         ): List<ArExoplanetTarget> {
-            val allTargets = getFamousTargets(epochMillis)
+            val allTargets = getFamousTargets(epochMillis).map { target ->
+                val position = ephemerides[target.id]?.takeIf { it.current(epochMillis) }
+                    ?: return@map target
+                target.copy(name = target.name.substringBefore(" (") + " • JPL Horizons",
+                    raDeg = position.ra, decDeg = position.dec,
+                    distanceLightYears = position.au / 63241.077)
+            }
             val filtered = when (filterCategory) {
                 ArTargetCategory.ALL -> allTargets
                 ArTargetCategory.ASTROBIOLOGY -> allTargets.filter { it.category == ArTargetCategory.ASTROBIOLOGY }

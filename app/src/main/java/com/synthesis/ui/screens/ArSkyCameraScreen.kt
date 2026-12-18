@@ -155,7 +155,15 @@ fun ArSkyCameraScreen(
     val activeFovH = if (useLiveCameraFeed && hasCameraPermission) cameraCalibration.fovHorizontalDeg else 60.0
     val activeFovV = if (useLiveCameraFeed && hasCameraPermission) cameraCalibration.fovVerticalDeg else 45.0
 
-    val targets = remember(deviceOrientation, selectedCategory, skyEpochMillis, activeFovH, activeFovV) {
+    val livePositions by arService.livePositions.collectAsState()
+    LaunchedEffect(arService) {
+        while (true) {
+            arService.refreshPlanets()
+            skyEpochMillis = System.currentTimeMillis()
+            delay(120_000L)
+        }
+    }
+    val targets = remember(livePositions, deviceOrientation, selectedCategory, skyEpochMillis, activeFovH, activeFovV) {
         arService.computeProjectedTargets(
             device = deviceOrientation,
             cameraFovHorizontalDeg = activeFovH,
