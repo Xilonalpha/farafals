@@ -6,6 +6,12 @@ fun main() {
         val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
         val rows = engine.detrendLightCurve(lc.times, lc.fluxes, lc.fluxErrors)
         require(rows.size >= 10)
+        if (System.getenv("FAP_RESIDUAL_DIAGNOSTICS") == "1") {
+            java.io.File(file.parentFile, file.name + ".residual.csv").bufferedWriter().use { out ->
+                out.write("btjd,residual\n")
+                rows.forEach { row -> out.write("${row.btjd},${row.detrendedFlux}\n") }
+            }
+        }
         val first = engine.runBoxLeastSquares(rows, 0.5,
             minOf(30.0, 0.9 * (rows.last().btjd - rows.first().btjd)))
         val trials = mutableListOf(first)
