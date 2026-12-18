@@ -424,6 +424,14 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
         metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")
+        vetting?.internationalCatalogs?.forEach { evidence ->
+            metricRow("international_catalog", evidence.catalog + "_status", evidence.status, "text", evidence.endpoint)
+            metricRow("international_catalog", evidence.catalog + "_query", evidence.query, "ADQL", evidence.endpoint)
+            metricRow("international_catalog", evidence.catalog + "_checked_at", evidence.checkedAtMillis.toString(), "unix_ms", evidence.endpoint)
+            evidence.rows.forEachIndexed { index, row ->
+                metricRow("international_catalog", evidence.catalog + "_row_" + index, row, "json", evidence.endpoint)
+            }
+        }
         metricRow("vetting", "individual_fap", "UNAVAILABLE", "status", "uncalibrated")
         val gaiaSource = vetting?.neighborsWithin60Arcsec?.map { it.gaiaRelease }?.distinct()
             ?.singleOrNull()?.let { "gaia_" + it.lowercase(Locale.ROOT) } ?: "gaia_unspecified"
