@@ -329,7 +329,7 @@ class XilonViewModel @Inject constructor(
                     _chatMessages.value = listOf(
                         XilonAiChatMessage(
                             sender = "XILON AI ($modelLabel)",
-                            text = "Salut! Sunt asistentul tău astrofizician neuronal alimentat de $modelLabel. Am analizat curba fotometrică a stelei TIC ${detection.star.ticId} (candidat: $radiusLabel).",
+                            text = "Salut! Sunt asistentul tău astrofizician neuronal alimentat de $modelLabel. Contextul local pentru TIC ${detection.star.ticId}: ${detection.verdictSummary} (rază derivată: $radiusLabel).",
                             isUser = false
                         )
                     )
@@ -346,16 +346,16 @@ class XilonViewModel @Inject constructor(
 
         val current = _uiState.value
         val contextSummary = if (current is XilonUiState.Success) {
-            val rEarthLabel = current.result.derivedPlanetRadiusEarth?.let {
-                String.format(java.util.Locale.US, "%.2f R_Earth", it)
-            } ?: "N/A"
-            val teqLabel = current.result.derivedEquilibriumTempK?.let {
-                String.format(java.util.Locale.US, "%.0f K", it)
-            } ?: "N/A"
-            val periodLabel = current.result.orbitalPeriodDays?.let {
-                String.format(java.util.Locale.US, "%.4f zile", it)
-            } ?: "N/A"
-            "Stea: TIC ${current.result.star.ticId}, Perioada: $periodLabel, Rază planetă: $rEarthLabel, Teq: $teqLabel, SNR: ${current.result.signalToNoiseRatio}"
+            val result = current.result
+            buildString {
+                appendLine("TIC: ${result.star.ticId}; sector: ${result.sector}")
+                appendLine("Verdict determinist: ${result.verdict}; ${result.verdictSummary}")
+                appendLine("Perioadă (zile): ${result.orbitalPeriodDays ?: "N/A"}")
+                appendLine("Rază derivată (R_Earth): ${result.derivedPlanetRadiusEarth ?: "N/A"}")
+                appendLine("Temperatură de echilibru estimată (K): ${result.derivedEquilibriumTempK ?: "N/A"}")
+                appendLine("SNR: ${result.signalToNoiseRatio}")
+                appendLine("Diagnosticul local are prioritate; semnalul marginal nu înseamnă planetă neconfirmată.")
+            }
         } else {
             "Context exoplanete general."
         }
