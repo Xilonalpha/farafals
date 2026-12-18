@@ -134,6 +134,23 @@ class TessFitsLightCurveEngine @Inject constructor(
         return VerifiedCurve(product, table, rows, bytes.size)
     }
 
+    // Conservative isolated-dip screening, not a confirmed transit or calibrated FAP.
+    suspend fun findSectorDipEpochs(ticId: String): List<Triple<Int, Double, String>> = withContext(Dispatchers.IO) {
+        val tic = vettingTic(ticId)?.trimStart('0') ?: error("Invalid TIC")
+        val products = discoverTessLightCurveProducts(tic, null, null)
+        val found = mutableListOf<Triple<Int, Double, String>>()
+        for (product in products) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val curve = try { loadVerifiedCurve(product, tic) }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { continue }
+            val sector = curve.table.sector ?: continue
+            val epoch = isolatedDipEpoch(curve.rows) ?: continue
+            if (found.none { it.first == sector }) found.add(Triple(sector, epoch, product.dataUri))
+        }
+        found.sortedBy { it.second }
+    }
+
     suspend fun downloadAndRunBls(
         ticId: String,
         raDeg: Double? = null,
@@ -1388,4 +1405,35 @@ internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Do
         else -> "REPEATED"
     }
     return SectorCheck(status, covered = covered, supported = supported, control = control, controls = controls)
+}
+
+// Require a single contiguous, bracketed depression with independent timestamps.
+internal fun isolatedDipEpoch(input: List<RawFitsCadence>): Double? {
+    val rows = input.filter { it.btjd.isFinite() && it.detrendedFlux.isFinite() }
+        .distinctBy { it.btjd }.sortedBy { it.btjd }
+    if (rows.size < 40) return null
+    val base = rows.map { it.detrendedFlux }.sorted()[rows.size / 2]
+    val noise = 1.4826 * rows.map { abs(it.detrendedFlux - base) }.sorted()[rows.size / 2]
+    if (!noise.isFinite() || noise <= 0.0) return null
+    val steps = rows.zipWithNext { a, b -> b.btjd - a.btjd }.sorted()
+    val cadence = steps[steps.size / 2]
+    if (cadence <= 0.0 || !cadence.isFinite()) return null
+    val groups = mutableListOf<MutableList<Int>>()
+    for (i in rows.indices) {
+        val r = rows[i]
+        val sigma = maxOf(noise, r.fluxError?.takeIf { it.isFinite() && it > 0.0 } ?: noise)
+        if (base - r.detrendedFlux < 3.0 * sigma) continue
+        val last = groups.lastOrNull()
+        if (last != null && i == last.last() + 1 && r.btjd - rows[last.last()].btjd <= 1.5 * cadence) last.add(i)
+        else groups.add(mutableListOf(i))
+    }
+    val event = groups.filter { it.size >= 3 }.singleOrNull() ?: return null
+    val a = event.first()
+    val b = event.last()
+    if (a == 0 || b == rows.lastIndex || rows[a].btjd - rows[a-1].btjd > 1.5 * cadence ||
+        rows[b+1].btjd - rows[b].btjd > 1.5 * cadence ||
+        abs(rows[a-1].detrendedFlux - base) > 2 * noise ||
+        abs(rows[b+1].detrendedFlux - base) > 2 * noise ||
+        rows[b].btjd - rows[a].btjd > 1.0) return null
+    return (rows[a].btjd + rows[b].btjd) / 2.0
 }
