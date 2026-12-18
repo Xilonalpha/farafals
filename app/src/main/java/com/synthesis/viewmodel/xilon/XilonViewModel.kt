@@ -485,13 +485,7 @@ class XilonViewModel @Inject constructor(
 
     private fun runDipScanInternal(detection: XilonDetectionResult, sigma: Double) {
         viewModelScope.launch {
-            val report = transitDipScannerUtility.scanForRecurringDips(
-                ticId = detection.star.ticId,
-                points = detection.lightCurveSample,
-                nominalPeriodDays = detection.orbitalPeriodDays,
-                expectedDurationHours = detection.transitDurationHours,
-                sigmaThreshold = sigma
-            )
+            val report = transitDipScannerUtility.scanDvResiduals(detection, sigma)
             _dipScanReport.value = report
             _selectedDip.value = report.primaryDip
             _isDipHighlightActive.value = true
