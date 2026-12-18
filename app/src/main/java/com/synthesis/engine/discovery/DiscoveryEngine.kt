@@ -89,7 +89,7 @@ class DiscoveryEngine @Inject constructor() {
                     discoveryType = discoveryType,
                     patentabilityScore = 0.0f,
                     noveltyScore = sourceDiversityIndex,
-                    confidenceScore = 0.0f // legacy numeric field: confidence not estimated,
+                    confidenceScore = 0.0f, // legacy numeric field: confidence not estimated
                     impactScore = outlierFractionIndex,
                     estimatedValueUsd = 0.0,
                     description = "Screening descriptiv (prag explorator |M| > 3.5 fără corecție look-elsewhere, indice euristic=${String.format(Locale.US, "%.2f", screeningIndex)}, încredere statistică neestimată): " +
