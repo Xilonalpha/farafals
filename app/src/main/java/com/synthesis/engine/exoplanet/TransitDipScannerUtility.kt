@@ -29,6 +29,14 @@ class TransitDipScannerUtility @Inject constructor() {
         )
     }
 
+    // MAST DV LC_DETREND/LC_INIT are fractional residuals around zero.
+    // Convert before the positive relative-flux scanner; never discard negative residuals.
+    fun scanDvResiduals(detection: XilonDetectionResult, thresholdSigma: Double): TransitDipScanReport {
+        val points = detection.lightCurveSample.map { NormalizedPoint(it.phase, 1.0 + it.detrendedFlux) }
+        return scanNormalizedPoints(detection.star.ticId, points, detection.orbitalPeriodDays,
+            detection.transitDurationHours, thresholdSigma, true)
+    }
+
     fun scanForRecurringDips(
         ticId: String,
         points: List<Any>,
@@ -272,7 +280,7 @@ class TransitDipScannerUtility @Inject constructor() {
                 DipRecurrenceVerdict.PRIMARY_AND_SECONDARY_OCCULTATION
             !isPhaseDomain && ranked.count { it.isPeriodicMatch } >= 2 && oddEvenSigma != null && oddEvenSigma < 3.0 ->
                 DipRecurrenceVerdict.PERIODIC_TRANSIT_SERIES
-            ranked.size == 1 && primary.snrSigma >= 7.1 ->
+            !isPhaseDomain && ranked.size == 1 && primary.snrSigma >= 7.1 ->
                 DipRecurrenceVerdict.MONO_TRANSIT_ISOLATED
             else ->
                 DipRecurrenceVerdict.IRREGULAR_NOISE_OR_STELLAR_VARIATION
