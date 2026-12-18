@@ -10,6 +10,12 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 
 Local sector 98 reproduction for WASP-126 b read the full 101,220,480-byte TPF. Of 41,332 rows, 25,341 passed quality and finiteness checks. BLS used 3,171 grouped samples and returned 3.288894 days. The 0.2402 pixel difference-image offset is a screening diagnostic. Physical-device download reliability is still under review. The historical samples below predate the revised residual handling.
 
+### Residual search regression
+
+The same Kotlin masking routine now drives the Android search and the [five-sector TOI-663 regression](repair_audit/wasp126/toi663.sha256). Local replay recovered three distinct periods near 2.6, 4.7 and 7.1 days in sectors 9, 62, 89 and 100. Sector 35 yielded only the shortest period. Sector 100 recovered the middle period first. WASP-126 sector 98 retained no additional peak. This targeted regression cannot measure population completeness.
+
+The screen, PDF and CSV expose the retained residual ephemerides. For each earlier peak, the diagnostic reports the period ratio and the absolute difference between the higher frequency and the nearest integer multiple of the lower frequency, multiplied by the observing span. Small drift warrants phase and window-function checks. It does not establish a harmonic or a planet. The statistic does not veto peaks or assign a false-alarm probability.
+
 ## Implemented capabilities
 
 - XILON Discovery: TESS/MAST DV and FITS photometry, period search, transit diagnostics and catalog comparison.

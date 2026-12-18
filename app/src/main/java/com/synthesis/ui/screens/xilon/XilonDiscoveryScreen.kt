@@ -601,7 +601,9 @@ fun XilonDiscoveryScreen(
                                 if (curve.residualPeaks.isNotEmpty()) {
                                     Text("Residual signals after transit masking. Aliases and false positives remain possible.",
                                         color = TextPrimary, fontSize = 12.sp)
+                                    Text("Nearest integer period ratio • drift over the observing span. Small drift can indicate an alias.", color = TextPrimary, fontSize = 12.sp)
                                     curve.residualPeaks.forEach { p ->
+                                        Text(curve.aliasReview(p), color = TextPrimary, fontSize = 12.sp)
                                         Text(String.format(java.util.Locale.US,
                                             "BLS #%d • P %.6f d • BTJD %.6f • Δt %.3f h • SDE %.2f • N %d • Nₜ %d",
                                             p.pass, p.periodDays, p.epochBtjd, p.durationHours, p.sde, p.samples, p.epochs),

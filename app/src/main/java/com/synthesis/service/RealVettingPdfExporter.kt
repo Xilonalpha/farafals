@@ -251,13 +251,22 @@ class RealVettingPdfExporter @Inject constructor() {
 
         doc.finishPage(page)
         if (fitsBls != null) {
-            val evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,2).create())
-            val c = evidence.canvas
+            var pageNumber = 2
+            var evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNumber).create())
+            var c = evidence.canvas
             c.drawText("TESS PHASE CHECKS • TIC $cleanTic",32f,42f,titlePaint)
             c.drawText(utcNow,32f,62f,bodyPaint)
             var cursor = 92f
             for (line in evidenceLines(fitsBls)) {
                 for (part in line.chunked(92)) {
+                    if (cursor > 804f) {
+                        doc.finishPage(evidence)
+                        pageNumber++
+                        evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNumber).create())
+                        c = evidence.canvas
+                        c.drawText("TIC $cleanTic • continued ($pageNumber)",32f,42f,titlePaint)
+                        cursor = 72f
+                    }
                     c.drawText(part,32f,cursor,bodyPaint)
                     cursor += 14f
                 }
@@ -461,6 +470,17 @@ class RealVettingPdfExporter @Inject constructor() {
                     metricRow(section, "supported", entry.supported, "count", "fixed_ephemeris")
                     metricRow(section, "control_hits", entry.control.takeIf { entry.hasControlCoverage }, "count", "max_at_phase_0.25_0.50_0.75")
                 }
+            }
+            metricRow("fits_bls","residual_search_requested",fitsBls.residualSearchRequested,"boolean","raw_fits_bls")
+            if (fitsMetricsAllowed) for (peak in fitsBls.residualPeaks) {
+                val section = "residual_bls_${peak.pass}"
+                metricRow(section,"period",peak.periodDays,"days","masked_bls")
+                metricRow(section,"epoch",peak.epochBtjd,"BTJD","masked_bls")
+                metricRow(section,"duration",peak.durationHours,"hours","masked_bls")
+                metricRow(section,"sde",peak.sde,"SDE","masked_bls")
+                metricRow(section,"samples",peak.samples,"count","masked_bls")
+                metricRow(section,"events",peak.epochs,"count","masked_bls")
+                metricRow(section,"alias_review",fitsBls.aliasReview(peak),"text","frequency_drift")
             }
             metricRow("fits_bls", "data_uri", fitsBls.dataUri, "text", "raw_fits_bls")
             metricRow("fits_bls", "flux_column", fitsBls.fluxColumnUsed, "text", "raw_fits_bls")

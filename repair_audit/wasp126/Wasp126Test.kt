@@ -6,6 +6,34 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class Wasp126Test {
+    @Test fun toi663AcrossSectors() {
+        val root = File(requireNotNull(System.getenv("GITHUB_WORKSPACE")))
+        val api = java.lang.reflect.Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+            arrayOf(MastPortalApi::class.java)) { _,_,_ -> error("Unexpected API call") } as MastPortalApi
+        val engine = TessFitsLightCurveEngine(api, okhttp3.OkHttpClient())
+        val seen = mutableSetOf<Int>()
+        for (line in File(root,"repair_audit/wasp126/toi663.sha256").readLines()) {
+            val file = File(root,line.substringAfter("  "))
+            val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+            val sector = requireNotNull(lc.sector)
+            assertTrue(seen.add(sector))
+            assertEquals("54962195",lc.headerTicId)
+            assertEquals(120.0,requireNotNull(lc.nativeCadenceSeconds),1e-6)
+            val rows = engine.detrendLightCurve(lc.times,lc.fluxes,lc.fluxErrors)
+            val first = engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+            assertTrue(first.isSignificant)
+            val rest = engine.searchMaskedPeaks(rows,first,0.5,30.0){}
+            val periods = (listOf(first.bestPeriodDays) + rest.map { it.periodDays }).sorted()
+            println("TOI-663 sector=$sector periods=$periods")
+            // Sector 35 only recovered the shortest period in the archived baseline.
+            val expected = if (sector == 35) listOf(2.60) else listOf(2.60,4.70,7.10)
+            assertEquals(expected.size,periods.size)
+            expected.zip(periods).forEach { (p,q) -> assertTrue(kotlin.math.abs(q/p-1)<0.01) }
+            assertTrue((listOf(rows.size) + rest.map { it.samples }).zipWithNext().all { it.first > it.second })
+        }
+        assertEquals(setOf(9,35,62,89,100),seen)
+    }
+
     @Test fun spocSector98() {
         val root = File(requireNotNull(System.getenv("GITHUB_WORKSPACE")))
         val api = java.lang.reflect.Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
@@ -28,6 +56,7 @@ class Wasp126Test {
         assertTrue(curve.all { kotlin.math.abs(it.detrendedFlux) < 0.01 })
         assertEquals(-b.transitDepthPpm/1e6,curve.minOf { requireNotNull(it.modelFlux) },1e-10)
         assertEquals(0.0,curve.maxOf { requireNotNull(it.modelFlux) },1e-10)
+        assertTrue(engine.searchMaskedPeaks(rows,b,0.5,30.0){}.isEmpty())
         val file = File(root,"tp.fits")
         fun audit(stream: InputStream) = DataInputStream(stream.buffered()).use {
             TessPixelAudit.read(it,"25155310",98,b.bestEpochBtjd,b.bestPeriodDays,b.transitDurationHours){}

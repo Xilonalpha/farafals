@@ -29,6 +29,16 @@ internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
     }
     add("Period (days): ${f.bestPeriodDays}   Epoch (BTJD): ${f.bestEpochBtjd}")
     add("SDE: ${f.blsSde}   Below exploratory reference: ${f.belowReferenceSde}")
+    add("Residual search requested: ${f.residualSearchRequested}. Retained peaks: ${f.residualPeaks.size}")
+    if (f.residualPeaks.isNotEmpty()) {
+        add("Residuals after masking. Aliases and false positives remain possible.")
+        add("n = nearest integer period ratio. Drift = frequency mismatch times observing span.")
+        for (p in f.residualPeaks) {
+            add("BLS #${p.pass}   P=${p.periodDays} d   Epoch=${p.epochBtjd} BTJD")
+            add("Duration=${p.durationHours} h   SDE=${p.sde}   N=${p.samples}   Events=${p.epochs}")
+            add(f.aliasReview(p))
+        }
+    }
     add("Control phases: events / observed windows. N/A means insufficient coverage.")
     add("Primary sector: ${f.sectorLabel}")
     add(controlSummary(f.shape?.controls.orEmpty()))

@@ -78,8 +78,24 @@ data class RealFitsBlsResult(
     val nativeCadenceSeconds: Double? = null,
     val residualPeaks: List<ResidualBlsPeak> = emptyList(),
     val acceptedBeforeBinning: Int? = null,
-    val secondaryErrorPpm: Double? = null
+    val secondaryErrorPpm: Double? = null,
+    val residualSearchRequested: Boolean = false
 ) {
+    // Descriptive frequency separations over the original observing span.
+    // No false-alarm interpretation or veto. Compare against every earlier pass.
+    fun aliasReview(peak: ResidualBlsPeak): String {
+        if (!hasUsableTransit || !baselineDays.isFinite() || baselineDays <= 0 ||
+            !peak.periodDays.isFinite() || peak.periodDays <= 0) return "N/A"
+        val earlier = listOf(1 to bestPeriodDays) +
+            residualPeaks.filter { it.pass < peak.pass }.map { it.pass to it.periodDays }
+        return earlier.filter { it.second.isFinite() && it.second > 0 }.joinToString(" | ") { (pass, p) ->
+            val ratio = peak.periodDays / p
+            val order = kotlin.math.round(max(ratio, 1.0 / ratio)).coerceAtLeast(1.0)
+            val delta = abs(1.0 / min(p,peak.periodDays) - order / max(p,peak.periodDays)) * baselineDays
+            java.lang.String.format(java.util.Locale.US, "#%d P/Pprev=%.6f n=%.0f drift=%.3f cycles", pass,ratio,order,delta)
+        }
+    }
+
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
     val belowReferenceSde: Boolean get() = hasUsableTransit && blsSde < 4.0560455766475
@@ -223,33 +239,10 @@ class TessFitsLightCurveEngine @Inject constructor(
 
             // Secondary peaks are exploratory only. Never mix their vetting or
             // period with the original peak and never impute masked observations.
-            val residuals = mutableListOf<ResidualBlsPeak>()
-            if (searchResiduals) {
-                var previous = bls
-                var retained = cadences
-                for (pass in 2..3) {
-                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                    if (!previous.isSignificant) break
-                    val next = afterTransitMask(retained, previous)
-                    if (next.size < 40 || next.size >= retained.size) break
-                    retained = next
-                    val baseline = retained.last().btjd - retained.first().btjd
-                    previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
-                        min(maxPeriodDays, baseline*0.9))
-                    if (!previous.isSignificant) break
-                    // Reject identical event trains only. A close period can have a distinct phase.
-                    val trains = listOf(bls.bestPeriodDays to bls.bestEpochBtjd) +
-                        residuals.map { it.periodDays to it.epochBtjd }
-                    if (trains.any { (p, t) ->
-                        p == previous.bestPeriodDays &&
-                            abs(Math.IEEEremainder(previous.bestEpochBtjd - t, p)) <=
-                            8 * Math.ulp(max(abs(t), abs(previous.bestEpochBtjd)))
-                    }) break
-                    residuals += ResidualBlsPeak(pass, retained.size, previous.bestPeriodDays,
-                        previous.bestEpochBtjd, previous.transitDurationHours, previous.sde,
-                        previous.distinctTransitEpochsCount)
-                }
-            }
+            val searchContext = kotlinx.coroutines.currentCoroutineContext()
+            val residuals = if (searchResiduals)
+                searchMaskedPeaks(cadences, bls, minPeriodDays, maxPeriodDays) { searchContext.ensureActive() }
+            else emptyList()
 
             // 6. Compute real Odd vs. Even transit depth and Secondary Eclipse (phase ~0.5) on raw timestamps
             val vettingStats = if (bls.isSignificant) {
@@ -312,6 +305,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     headerSector = parsed.sector,
                     nativeCadenceSeconds = parsed.nativeCadenceSeconds,
                     residualPeaks = residuals,
+                    residualSearchRequested = searchResiduals,
                     shape = if (bls.isSignificant) compareTransitShape(cadences, bls.bestPeriodDays,
                         bls.bestEpochBtjd, bls.transitDurationHours, bls.transitDepthPpm / 1e6) else null,
                     sectorCheck = if (bls.isSignificant) checkOtherSector(cleanTic, raDeg, decDeg, parsed, cadences, bls) else SectorCheck()
@@ -1172,6 +1166,38 @@ class TessFitsLightCurveEngine @Inject constructor(
             distinctTransitEpochsCount = distinctEpochs,
             weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"
         )
+    }
+
+    internal fun searchMaskedPeaks(
+        cadences: List<RawFitsCadence>, bls: BlsOutput, minPeriodDays: Double,
+        maxPeriodDays: Double, checkActive: () -> Unit
+    ): List<ResidualBlsPeak> {
+        val residuals = mutableListOf<ResidualBlsPeak>()
+        var previous = bls
+        var retained = cadences
+        for (pass in 2..3) {
+            checkActive()
+            if (!previous.isSignificant) break
+            val next = afterTransitMask(retained, previous)
+            if (next.size < 40 || next.size >= retained.size) break
+            retained = next
+            val baseline = retained.last().btjd - retained.first().btjd
+            previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
+                min(maxPeriodDays, baseline*0.9))
+            if (!previous.isSignificant) break
+            // Reject identical event trains only. A close period can have a distinct phase.
+            val trains = listOf(bls.bestPeriodDays to bls.bestEpochBtjd) +
+                residuals.map { it.periodDays to it.epochBtjd }
+            if (trains.any { (p, t) ->
+                p == previous.bestPeriodDays &&
+                    abs(Math.IEEEremainder(previous.bestEpochBtjd - t, p)) <=
+                    8 * Math.ulp(max(abs(t), abs(previous.bestEpochBtjd)))
+            }) break
+            residuals += ResidualBlsPeak(pass, retained.size, previous.bestPeriodDays,
+                previous.bestEpochBtjd, previous.transitDurationHours, previous.sde,
+                previous.distinctTransitEpochsCount)
+        }
+        return residuals
     }
 
     internal fun afterTransitMask(rows: List<RawFitsCadence>, peak: BlsOutput): List<RawFitsCadence> {
