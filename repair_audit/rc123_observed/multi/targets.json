@@ -1,0 +1,42 @@
+[
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2019058134432-s0009-0000000054962195-0139-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2021039152502-s0035-0000000054962195-0205-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2023043185947-s0062-0000000054962195-0254-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2025042113628-s0089-0000000054962195-0286-s_lc.fits"
+  },
+  {
+    "pl_name": "TOI-663 c",
+    "tic_id": "TIC 54962195",
+    "pl_orbper": 4.6955507,
+    "pl_trandur": 2.1638721,
+    "pl_trandep": 0.19691017,
+    "file": "tess2026033082000-s0100-0000000054962195-0302-s_lc.fits"
+  }
+]

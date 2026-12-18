@@ -774,7 +774,8 @@ class XilonViewModel @Inject constructor(
                     raDeg = detection.star.ra ?: detection.astrometry?.raDeg,
                     decDeg = detection.star.dec ?: detection.astrometry?.decDeg,
                     requestedSector = eventSector ?: sector,
-                    requestedCadenceSeconds = cadenceSeconds
+                    requestedCadenceSeconds = cadenceSeconds,
+                    searchResiduals = true
                 )
                 if (!isActive) return@launch
                 res.fold(

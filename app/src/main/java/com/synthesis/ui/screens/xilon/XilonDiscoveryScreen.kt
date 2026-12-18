@@ -588,6 +588,16 @@ fun XilonDiscoveryScreen(
                             fitsBlsResult?.let { curve ->
                                 Text("FITS • S${curve.headerSector ?: "?"} • TIMEDEL = ${curve.nativeCadenceSeconds ?: "?"} s",
                                     color = TextPrimary, fontSize = 12.sp)
+                                if (curve.residualPeaks.isNotEmpty()) {
+                                    Text("Residual signals after transit masking. Aliases and false positives remain possible.",
+                                        color = TextPrimary, fontSize = 12.sp)
+                                    curve.residualPeaks.forEach { p ->
+                                        Text(String.format(java.util.Locale.US,
+                                            "BLS #%d • P %.6f d • BTJD %.6f • Δt %.3f h • SDE %.2f • N %d • Nₜ %d",
+                                            p.pass, p.periodDays, p.epochBtjd, p.durationHours, p.sde, p.samples, p.epochs),
+                                            color = TextPrimary, fontSize = 12.sp)
+                                    }
+                                }
                             }
                         RealFitsBlsCard(
                             ticId = res.star.ticId,

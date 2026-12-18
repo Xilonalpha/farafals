@@ -55,6 +55,15 @@ class ReleaseScienceTest {
         val rows = engine.detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
         val result = engine.runBoxLeastSquares(rows, 0.5, 0.9 * (rows.last().btjd - rows.first().btjd))
         assertEquals(16.0511039, result.periodogram.first().periodDays, 0.05)
+        val residual = engine.afterTransitMask(rows, result)
+        assertTrue(residual.isNotEmpty() && residual.size < rows.size)
+        val originalTimes = rows.map { it.btjd }.toSet()
+        assertTrue(residual.all { it.btjd in originalTimes })
+        assertTrue(residual.all { row ->
+            val t = row.btjd - result.bestEpochBtjd
+            kotlin.math.abs(t - kotlin.math.round(t/result.bestPeriodDays)*result.bestPeriodDays) >
+                result.transitDurationHours/48.0
+        })
         bytes[20160] = (bytes[20160].toInt() xor 1).toByte()
         assertNull(engine.parseTessFitsLightCurve(bytes))
     }

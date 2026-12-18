@@ -36,6 +36,11 @@ data class BlsPeriodogramPoint(
     val signalResidue: Double
 )
 
+data class ResidualBlsPeak(
+    val pass: Int, val samples: Int, val periodDays: Double, val epochBtjd: Double,
+    val durationHours: Double, val sde: Double, val epochs: Int
+)
+
 data class RealFitsBlsResult(
     val ticId: String,
     val dataUri: String,
@@ -70,7 +75,8 @@ data class RealFitsBlsResult(
     val shape: TransitShape? = null,
     val headerSector: Int? = null,
     val rejectedProducts: List<String> = emptyList(),
-    val nativeCadenceSeconds: Double? = null
+    val nativeCadenceSeconds: Double? = null,
+    val residualPeaks: List<ResidualBlsPeak> = emptyList()
 ) {
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
@@ -159,7 +165,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         minPeriodDays: Double = 0.5,
         maxPeriodDays: Double = 30.0,
         requestedSector: Int? = null,
-        requestedCadenceSeconds: Int? = null
+        requestedCadenceSeconds: Int? = null,
+        searchResiduals: Boolean = false
     ): Result<RealFitsBlsResult> = withContext(Dispatchers.IO) {
         try {
             val cleanTic = vettingTic(ticId)?.trimStart('0')
@@ -209,6 +216,28 @@ class TessFitsLightCurveEngine @Inject constructor(
                 minPeriodDays = minPeriodDays.coerceAtLeast(0.35),
                 maxPeriodDays = effectiveMaxP
             )
+
+            // Secondary peaks are exploratory only. Never mix their vetting or
+            // period with the original peak and never impute masked observations.
+            val residuals = mutableListOf<ResidualBlsPeak>()
+            if (searchResiduals) {
+                var previous = bls
+                var retained = cadences
+                for (pass in 2..3) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (!previous.isSignificant) break
+                    val next = afterTransitMask(retained, previous)
+                    if (next.size < 40 || next.size >= retained.size) break
+                    retained = next
+                    val baseline = retained.last().btjd - retained.first().btjd
+                    previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
+                        min(maxPeriodDays, baseline*0.9))
+                    if (!previous.isSignificant) break
+                    residuals += ResidualBlsPeak(pass, retained.size, previous.bestPeriodDays,
+                        previous.bestEpochBtjd, previous.transitDurationHours, previous.sde,
+                        previous.distinctTransitEpochsCount)
+                }
+            }
 
             // 6. Compute real Odd vs. Even transit depth and Secondary Eclipse (phase ~0.5) on raw timestamps
             val vettingStats = if (bls.isSignificant) {
@@ -267,7 +296,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                     headerTicIdVerified = true,
                     rejectedProducts = rejected.toList(),
                     headerSector = parsed.sector,
-            nativeCadenceSeconds = parsed.nativeCadenceSeconds,
+                    nativeCadenceSeconds = parsed.nativeCadenceSeconds,
+                    residualPeaks = residuals,
                     shape = if (bls.isSignificant) compareTransitShape(cadences, bls.bestPeriodDays,
                         bls.bestEpochBtjd, bls.transitDurationHours, bls.transitDepthPpm / 1e6) else null,
                     sectorCheck = if (bls.isSignificant) checkOtherSector(cleanTic, raDeg, decDeg, parsed, cadences, bls) else SectorCheck()
@@ -1125,6 +1155,18 @@ class TessFitsLightCurveEngine @Inject constructor(
             distinctTransitEpochsCount = distinctEpochs,
             weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"
         )
+    }
+
+    internal fun afterTransitMask(rows: List<RawFitsCadence>, peak: BlsOutput): List<RawFitsCadence> {
+        val period = peak.bestPeriodDays
+        val halfWidth = peak.transitDurationHours / 48.0
+        if (!peak.isSignificant || !period.isFinite() || period <= 0 ||
+            !peak.bestEpochBtjd.isFinite() || !halfWidth.isFinite() || halfWidth <= 0 ||
+            2*halfWidth >= period) return emptyList()
+        return rows.filter { row ->
+            val t = row.btjd - peak.bestEpochBtjd
+            abs(t - period * kotlin.math.round(t / period)) > halfWidth
+        }
     }
 
     internal data class OddEvenSecondaryStats(
