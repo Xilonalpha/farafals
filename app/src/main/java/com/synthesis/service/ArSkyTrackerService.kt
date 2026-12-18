@@ -227,7 +227,8 @@ class ArSkyTrackerService @Inject constructor(
         _deviceOrientation.value = _deviceOrientation.value.copy(
             hasHardwareSensors = sensorsAvailable,
             isManualOverride = if (!sensorsAvailable) true else _deviceOrientation.value.isManualOverride,
-            sensorActive = if (!sensorsAvailable) false else _deviceOrientation.value.sensorActive
+            sensorActive = false,
+            sensorAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE
         )
         refreshObserverLocationFromGps()
         if (manager == null) return
@@ -388,6 +389,7 @@ class ArSkyTrackerService @Inject constructor(
             runCatching { locationManager?.removeUpdates(listener) }
         }
         activeLocationListeners.clear()
+        _deviceOrientation.value = _deviceOrientation.value.copy(sensorActive = false, sensorAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE, isSlewing = false, slewingTargetName = null)
         hasGravity = false
         hasGeomagnetic = false
         isFirstOrientationReading = true
@@ -403,7 +405,8 @@ class ArSkyTrackerService @Inject constructor(
             isManualOverride = effectiveManual,
             isSlewing = if (!effectiveManual) false else _deviceOrientation.value.isSlewing,
             slewingTargetName = if (!effectiveManual) null else _deviceOrientation.value.slewingTargetName,
-            sensorActive = !effectiveManual && hasAnyOrientationSensor,
+            sensorActive = false,
+            sensorAccuracy = SensorManager.SENSOR_STATUS_UNRELIABLE,
             hasHardwareSensors = hasAnyOrientationSensor
         )
     }
@@ -594,7 +597,7 @@ class ArSkyTrackerService @Inject constructor(
             }
         }
 
-        if (hasValidMatrix) {
+        if (hasValidMatrix && rotationMatrix.all { it.isFinite() }) {
             // Gimbal-lock-free 3D optical vector extraction:
             // Rear camera optical axis is -Z in device coordinates -> [-R[2], -R[5], -R[8]] in World (East, North, Up)
             val lookEast = -rotationMatrix[2].toDouble()
