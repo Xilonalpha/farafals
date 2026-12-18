@@ -2,7 +2,10 @@
 from collections import Counter
 import json, math
 data=[json.loads(line) for line in open('observed.jsonl')]
-measured={p[0]:p[1:] for p in map(str.split,open('kotlin.txt'))}
+records=[p for p in map(str.split,open('kotlin.txt')) if p]
+assert len(records)==len({p[0] for p in records}), 'Duplicate Kotlin product'
+measured={p[0]:p[1:] for p in records}
+assert set(measured)=={r['file'] for r in data}, 'Product manifest mismatch'
 assert len(data)==len({r['tic_id'] for r in data})==120
 for fp in (False,True):
     c=Counter()
@@ -24,9 +27,11 @@ for fp in (False,True):
             else:c['other_period']+=1
     print('TOI FP' if fp else 'pscomppars',dict(c))
     for metric in ('significant','within_1pct'):
-        n=c['read']
+        # Report intention-to-evaluate denominator, including failed reads.
+        n=c['selected']
+        if not n: continue
         p=c[metric]/n
         z=1.959963984540054
         mid=p+z*z/(2*n)
         half=z*math.sqrt(p*(1-p)/n+z*z/(4*n*n))
-        print(metric, 'descriptive Wilson 95%', [round((mid+s*half)/(1+z*z/n),4) for s in [-1,1]])
+        print(metric, 'descriptive Wilson 95% (all selected targets)', [round((mid+s*half)/(1+z*z/n),4) for s in [-1,1]])
