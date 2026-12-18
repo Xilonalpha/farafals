@@ -522,7 +522,7 @@ fun XilonDiscoveryScreen(
                                     Icon(Icons.Default.ErrorOutline, contentDescription = null, tint = Color(0xFFFF5252))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        "EROARE TELEMETRIE MAST / XILON",
+                                        trNow(if (state.eventChoices.isNotEmpty()) "SELECTARE SEMNAL MAST" else "SCANARE NECONCLUDENTĂ / XILON"),
                                         color = Color(0xFFFF5252),
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 14.sp
@@ -530,6 +530,14 @@ fun XilonDiscoveryScreen(
                                 }
                                 Spacer(modifier = Modifier.height(6.dp))
                                 Text(state.message, color = TextPrimary, fontSize = 12.sp)
+                                state.eventChoices.forEach { event ->
+                                    OutlinedButton(onClick = {
+                                        ticInput = event.tic
+                                        viewModel.runScan(event.tic, event.periodDays, selectedEvent = event)
+                                    }, modifier = Modifier.fillMaxWidth()) {
+                                        Text("${event.sector} / TCE ${event.tce} • ${event.periodDays} d")
+                                    }
+                                }
                             }
                         }
                     }
