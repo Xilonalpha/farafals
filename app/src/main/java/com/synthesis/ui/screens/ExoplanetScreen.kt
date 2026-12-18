@@ -164,10 +164,10 @@ fun ExoplanetScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         Text("🛰️", fontSize = 18.sp)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
                             val badgeColor = when (badgeState) {
                                 ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
@@ -175,14 +175,14 @@ fun ExoplanetScreen(
                                 ExoplanetSyncBadgeState.EXPIRAT,
                                 ExoplanetSyncBadgeState.LOCAL -> AccentAmber
                             }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column {
                                 Text(
-                                    "CELESTIAL EPHEMERIS SYNC",
+                                    "CATALOG REFRESH",
                                     color = AccentCyan,
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Surface(
                                     color = badgeColor.copy(alpha = 0.2f),
                                     shape = RoundedCornerShape(4.dp)
@@ -198,7 +198,7 @@ fun ExoplanetScreen(
                                 }
                             }
                             Text(
-                                "Last Sync: $syncDetail • JPL Horizons & TAP",
+                                "Last Sync: $syncDetail • Catalog refresh only",
                                 color = TextSecondary,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp
@@ -206,7 +206,7 @@ fun ExoplanetScreen(
                         }
                     }
                     FilledTonalButton(
-                        onClick = { viewModel.triggerEphemerisSync() },
+                        onClick = { viewModel.refreshCandidates() },
                         shape = RoundedCornerShape(6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = AccentCyan.copy(alpha = 0.25f),
