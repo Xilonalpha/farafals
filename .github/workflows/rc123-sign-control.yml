@@ -5,6 +5,7 @@ on:
     branches: [integration-rc123]
     paths:
       - '.github/workflows/rc123-sign-control.yml'
+      - 'repair_audit/rc123_observed/holdout/analyze_controls.py'
 permissions:
   contents: read
 jobs:
@@ -51,6 +52,7 @@ jobs:
         working-directory: repair_audit/rc123_observed/holdout
         run: |
           kotlin -cp ../../../bench.jar BenchKt --sign-control *.fits > sign-control.txt
+          set -o pipefail
           python analyze_controls.py | tee sign-control-summary.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
