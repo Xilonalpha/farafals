@@ -1,6 +1,7 @@
 """Paired inverted-flux diagnostic; not a calibrated noise-only FAP."""
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 def read(path):
@@ -38,9 +39,15 @@ def main():
     for fp in (False, True):
         group = [r for r in records if ("toi" in r) == fp]
         pairs = []
+        excluded = Counter()
         for r in group:
             a, b = original[r["file"]], control[r["file"]]
             x, y = classify(a), classify(b)
+            if x is None or y is None:
+                def status(row):
+                    return row[6] if len(row) == 8 else 'INVALID_PRODUCT'
+                excluded[(status(a),status(b))] += 1
+                print(json.dumps(dict(excluded_product=r['file'], original=a, control=b)))
             if x is not None and y is not None:
                 if a[:4] != b[:4]:
                     raise ValueError("Observation identity or row count changed")
@@ -50,6 +57,7 @@ def main():
         missing = n-len(pairs)
         print(json.dumps(dict(group="catalog_FP" if fp else "confirmed_hosts",
             selected=n, valid_pairs=len(pairs), missing=missing,
+            excluded_status_pairs=[dict(original=a,control=b,count=c) for (a,b),c in sorted(excluded.items())],
             both=sum(x and y for x,y in pairs),
             original_only=sum(x and not y for x,y in pairs),
             control_only=sum(not x and y for x,y in pairs),
