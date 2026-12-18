@@ -2,6 +2,22 @@ package com.synthesis.ui.i18n
 
 internal object TranslationsObservatory {
     val entries: List<QuadText> = listOf(
+        QuadText("GoTo request sent to driver, awaiting confirmation", "Cerere GoTo transmisă driverului, în așteptarea confirmării", "Richiesta GoTo inviata al driver, in attesa di conferma", "GoTo an Treiber übergeben, Bestätigung ausstehend"),
+        QuadText("Multiple mounts connected", "Mai multe monturi conectate", "Più montature collegate", "Mehrere Montierungen verbunden"),
+        QuadText("Alignment unverified", "Aliniere neverificată", "Allineamento non verificato", "Ausrichtung ungeprüft"),
+        QuadText("Parked or busy", "Parcată sau ocupată", "Parcheggiata o occupata", "Geparkt oder belegt"),
+        QuadText("Only cached GPS available", "Doar poziție GPS memorată", "Solo posizione GPS memorizzata", "Nur gespeicherte GPS-Position"),
+        QuadText("BLS signal does not match the selected event.", "Semnalul BLS nu corespunde evenimentului selectat.", "Il segnale BLS non corrisponde all’evento selezionato.", "Das BLS-Signal passt nicht zum ausgewählten Ereignis."),
+        QuadText("Signals require independent verification.", "Semnalele necesită verificare independentă.", "I segnali richiedono una verifica indipendente.", "Signale erfordern eine unabhängige Prüfung."),
+        QuadText("Third-sector timing only, unconfirmed", "Doar comparație temporală în al treilea sector, neconfirmat", "Solo confronto temporale nel terzo settore, non confermato", "Nur Zeitvergleich im dritten Sektor, unbestätigt"),
+        QuadText("Unverified pair of dips", "Pereche de scăderi neverificată", "Coppia di cali non verificata", "Ungeprüftes Paar von Helligkeitseinbrüchen"),
+        QuadText("UNTESTED ALIAS", "ALIAS NETESTAT", "ALIAS NON TESTATO", "UNGEPRÜFTER ALIAS"),
+        QuadText("Reference Alias", "Alias de referință", "Alias di riferimento", "Referenzalias"),
+        QuadText("Enter a TIC identifier to scan real FITS data.", "Introdu un identificator TIC pentru analiza datelor FITS reale.", "Inserisci un identificativo TIC per analizzare dati FITS reali.", "TIC-Kennung zur Prüfung echter FITS-Daten eingeben."),
+        QuadText("Scanning MAST FITS...", "Analiză FITS din MAST…", "Analisi FITS da MAST…", "MAST-FITS werden analysiert…"),
+        QuadText("No supported dip pair in the products examined; inconclusive.", "Date neconcludente. Nu s-a identificat o pereche de scăderi în produsele analizate.", "Dati inconcludenti. Nessuna coppia di cali nei prodotti esaminati.", "Kein gesichertes Paar von Helligkeitseinbrüchen in den geprüften Produkten. Ergebnis offen."),
+        QuadText("Harmonic Period Aliases (P = ΔT / k):", "Perioade armonice posibile (P = ΔT / k)", "Periodi armonici possibili (P = ΔT / k)", "Mögliche harmonische Perioden (P = ΔT / k)"),
+        QuadText("Scout active without notifications", "Monitorizare activă fără notificări", "Monitoraggio attivo senza notifiche", "Überwachung ohne Benachrichtigungen aktiv"),
         // Advanced Lab Header & Tabs
         QuadText("DISCOVERY & GOTO LAB", "LABORATOR DESCOPERIRE & GOTO", "LABORATORIO SCOPERTA E GOTO", "ENTDECKUNGS- & GOTO-LABOR"),
         QuadText("Biosignatures, De-blender, GPS Radar & Physical Telescope GoTo", "Biosemnături, De-blender, Radar GPS și Control Fizic Telescop GoTo", "Biofirme, De-blender, Radar GPS e Controllo Fisico Telescopio GoTo", "Biosignaturen, De-Blender, GPS-Radar & Physisches Teleskop-GoTo"),

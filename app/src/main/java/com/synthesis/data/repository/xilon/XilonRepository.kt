@@ -472,7 +472,8 @@ class XilonRepository @Inject constructor(
                         val aliasSuffix = if (!simbadAlias.isNullOrBlank()) " ($simbadAlias)" else ""
                         val parsedYear = matchedToi.toiCreated?.trim()?.take(4)?.toIntOrNull()
                         return@withContext when (disp) {
-                            "FP", "FA", "EB", "PPC" -> ArchivalCrossMatch(
+                            // NASA TOI table only defines FP and FA as negative dispositions.
+                            "FP", "FA" -> ArchivalCrossMatch(
                                 status = ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED,
                                 canonicalName = "TOI-${matchedToi.toi} ($disp)",
                                 officialDisposition = "NASA TOI-$disp (RESPINS / FALS POZITIV)",

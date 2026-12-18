@@ -2020,7 +2020,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         if (!ArSkyTrackerService.shouldDispatchExternalMountSlew(target))
             return "GoTo • ALT_AZ_UNAVAILABLE"
         if (arSkyTrackerService.deviceOrientation.value.locationSource == ObserverLocationSource.GPS_CACHED)
-            return "GoTo • GPS_CACHED"
+            return "GoTo • Only cached GPS available"
         val hours = target.raDeg / 15.0
         if (!(hours >= 0.0 && hours < 24.0) || target.decDeg !in -90.0..90.0)
             return "GoTo • INVALID_RA_DEC"
@@ -2032,23 +2032,23 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         val alpaca = smart.isConnected && smart.model == SmartScopeModel.ASCOM_ALPACA
         val count = listOf(mount.isConnected, nex.isConnected, alpaca).count { it }
         if (count == 0) return "AR • ${target.name} • GoTo OFFLINE"
-        if (count > 1) return "AR • GoTo MULTIPLE_CONNECTIONS"
+        if (count > 1) return "AR • Multiple mounts connected"
         when {
             mount.isConnected -> {
-                if (mount.isParked || mount.isSlewing) return "GoTo • PARKED / BUSY"
+                if (mount.isParked || mount.isSlewing) return "GoTo • Parked or busy"
                 telescopeMotorControlService.slewToTargetCoordinates(target.name, hours, target.decDeg)
                 if (mount.connectionMode == MountConnectionMode.SIMULATION_MODE) return "GoTo • SIMULATION"
             }
             nex.isConnected -> {
                 if (nex.isSlewing) return "GoTo • BUSY"
                 if (nex.connectionMode != NexStarConnectionMode.SIMULATION &&
-                    (!nex.isAligned || !nex.isAlignmentVerified)) return "GoTo • ALIGNMENT_UNVERIFIED"
+                    (!nex.isAligned || !nex.isAlignmentVerified)) return "GoTo • Alignment unverified"
                 celestronNexStarDriverService.slewToCoordinatesPrecise(hours, target.decDeg, target.name)
                 if (nex.connectionMode == NexStarConnectionMode.SIMULATION) return "GoTo • SIMULATION"
             }
             alpaca -> smartTelescopeSyncService.slewToCoordinates(target.name, hours, target.decDeg)
         }
-        return "GoTo • ${target.name} • REQUESTED / UNCONFIRMED"
+        return "GoTo • ${target.name} • GoTo request sent to driver, awaiting confirmation"
     }
 
     fun slewSmartScopeToTarget(target: String) {

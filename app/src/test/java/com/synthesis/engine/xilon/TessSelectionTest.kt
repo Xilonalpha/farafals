@@ -23,6 +23,13 @@ class TessSelectionTest {
         assertTrue(tessCardValue(card, "CONTINUE  'other'".padEnd(80).toByteArray(), 0).endsWith("&"))
     }
 
+    @Test fun multiPlanetIdentity() {
+        // TOI-700 b and c. The same TIC must not authorize cross-event vetting.
+        assertFalse(sameVettingPeriod(9.97722, 16.0511039))
+        assertTrue(sameVettingPeriod(16.051, 16.0511039))
+        assertFalse(sameVettingPeriod(Double.NaN, 16.0511039))
+    }
+
     @Test fun sectorLabels() {
         for (s in listOf("1", "S0001", "Sector 1")) assertEquals(1, singleTessSector(s))
         for (s in listOf("S1-S2", "Sector 1 / 2", "Sector 1 (est. geometric)", "0"))

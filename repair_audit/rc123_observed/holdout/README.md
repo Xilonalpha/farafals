@@ -1,0 +1,16 @@
+# Second TESS sample, 2026-12-18
+
+Selection frozen before the two period searches. NASA Exoplanet Archive TAP queries
+
+    select top 120 pl_name,tic_id,pl_orbper,pl_trandur,pl_trandep from pscomppars where tran_flag=1 and pl_orbper between 0.6 and 5 and pl_trandep between 0.1 and 1 and tic_id is not null and pl_trandur>0 and sy_tmag is not null order by sy_tmag asc,pl_name asc
+    select top 120 toi,tid,pl_orbper,tfopwg_disp from toi where tfopwg_disp='FP' and pl_orbper between 0.6 and 5 order by toi
+
+First 60 unique TICs per query with SPOC index matches, using the first matching product. Excluded the initial 59 TICs and local lot 123 sweep TICs. Same filters, checksums and search algorithms as the parent directory. No injection or simulation. No claim of independence from all historical development data.
+
+Run the parent extraction and Kotlin compilation, then from a clean copy of this directory run
+
+    python3 ../reference.py targets.json > observed.jsonl
+    kotlin -cp /path/to/bench.jar BenchKt *.fits > kotlin.txt
+    python3 analyze.py
+
+60 confirmed planet hosts and 60 TOI FP targets yielded 120 matching accepted row counts. The Kotlin period agreed within 1% for 57/60 positives. Of 60 catalog false positives, 48 showed a significant periodic signal and 44 matched the published period within 1%. A true periodic dip can be an astrophysical false positive. This measures BLS response before catalog, centroid and other vetting. It is not a noise-only FAP, a survey-wide specificity estimate or a test of the final candidate classification. The Wilson intervals are descriptive for these selected cases. FP is the disposition of a particular event, not of all signals at that TIC.

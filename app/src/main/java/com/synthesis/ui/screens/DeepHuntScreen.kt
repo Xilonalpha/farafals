@@ -55,6 +55,11 @@ fun DeepHuntScreen(
     val isLoadingLiveTsm by viewModel.isLoadingLiveTsm.collectAsState()
     val liveTsmError by viewModel.liveTsmError.collectAsState()
     val context = LocalContext.current
+    val notifications = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) Toast.makeText(context, trNow("Scout active without notifications"), Toast.LENGTH_LONG).show()
+    }
 
     var showSolverDialog by remember { mutableStateOf(false) }
     var showCriteriaDialog by remember { mutableStateOf(false) }
@@ -160,6 +165,11 @@ fun DeepHuntScreen(
                     onOpenCriteria = { showCriteriaDialog = true },
                     onTogglePeriodic = { enabled ->
                         viewModel.togglePeriodicScout(context, enabled)
+                        if (enabled && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(context,
+                                android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                            notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
                         Toast.makeText(context, trNow(if (enabled) "Sondaj periodic TESS activat (la fiecare 6 ore)" else "Sondaj periodic oprit"), Toast.LENGTH_SHORT).show()
                     }
                 )

@@ -1,9 +1,6 @@
 package com.synthesis
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,8 +12,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.synthesis.data.billing.SubscriptionManager
 import com.synthesis.ui.i18n.AppLanguageManager
@@ -44,7 +39,6 @@ class MainActivity : ComponentActivity() {
         AppLanguageManager.init(this)
         enableEdgeToEdge()
 
-        requestNotificationPermissions()
         startTrialTickLoop()
 
         setContent {
@@ -66,14 +60,6 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         subscriptionManager.tickUsage()
         subscriptionManager.refreshEntitlements()
-    }
-
-    private fun requestNotificationPermissions() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
-            }
-        }
     }
 
     private fun startTrialTickLoop() {

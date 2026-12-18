@@ -523,7 +523,7 @@ fun AdvancedDiscoveryScreen(
                         viewModel.arSkyTrackerService.slewCameraToTarget(famousMatch)
                         val message = viewModel.requestSkyGoto(famousMatch.id)
                         viewModel.selectTab(AdvancedTab.AR_SKY_CAMERA)
-                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, trNow(message), Toast.LENGTH_SHORT).show()
                     }
                 )
                 AdvancedTab.BIOSIGNATURES,
@@ -1708,7 +1708,11 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(stitch.coverageStatus, color = TextSecondary)
+                    Text(when (stitch.coverageStatus) {
+                        "THIRD_SECTOR_TIMING_ONLY_NOT_CONFIRMED" -> "Third-sector timing only, unconfirmed"
+                        "OBSERVED_DIP_PAIR_NOT_VALIDATED" -> "Unverified pair of dips"
+                        else -> stitch.coverageStatus
+                    }, color = TextSecondary)
                     Text(stitch.preconfiguredWindowsNote.orEmpty(), color = TextSecondary)
                     Text("Harmonic Period Aliases (P = ΔT / k):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))

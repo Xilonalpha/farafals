@@ -127,7 +127,15 @@ class RealVettingEngine @Inject constructor(
         } else {
             Double.NaN
         }
-        val usable = rawFitsBls?.takeIf { it.hasUsableTransit }
+        // A shared TIC identifies a star, not a particular event. Reuse the repository
+        // period association rule and never assign a different planet's diagnostics.
+        val expected = detection.orbitalPeriodDays
+        val sector = singleTessSector(detection.sector)
+        val mismatched = rawFitsBls != null && rawFitsBls.hasUsableTransit && (
+            (detection.tceName.startsWith("TCE_") && sector != null && rawFitsBls.headerSector != sector) ||
+            ((detection.tceName.startsWith("TCE_") || (expected.isFinite() && expected > 0.0)) &&
+                !sameVettingPeriod(expected, rawFitsBls.bestPeriodDays)))
+        val usable = rawFitsBls?.takeIf { it.hasUsableTransit && !mismatched }
         val measuredDepth = if (rawFitsBls == null) detection.transitDepthPpm else usable?.transitDepthPpm ?: Double.NaN
         val rawCorrectedDepth = if (canComputeContamination) {
             estimateSapDilutionDepth(measuredDepth, contaminationRatio,
@@ -203,6 +211,10 @@ class RealVettingEngine @Inject constructor(
         val passCount = statuses.count { it == VettingCheckStatus.PASS }
 
         val (overallStatus, overallDisposition) = when {
+            mismatched -> VettingCheckStatus.UNAVAILABLE to
+                "FITS / TCE • Semnalul BLS nu corespunde evenimentului selectat."
+            detection.archivalCrossMatch.status == com.synthesis.domain.model.xilon.ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED ->
+                VettingCheckStatus.FAIL to detection.archivalCrossMatch.officialDisposition
             rawFitsBls != null && usable == null -> VettingCheckStatus.UNAVAILABLE to
                 "Date FITS insuficiente pentru evaluarea unui tranzit periodic."
             failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
@@ -366,3 +378,6 @@ internal fun gaiaAngularSeparationArcsec(ra1: Double, dec1: Double, ra2: Double,
     val h = kotlin.math.sin((b-a)/2).pow(2) + cos(a)*cos(b)*kotlin.math.sin(d/2).pow(2)
     return Math.toDegrees(2 * kotlin.math.asin(sqrt(h.coerceIn(0.0, 1.0)))) * 3600
 }
+
+internal fun sameVettingPeriod(expected: Double, measured: Double): Boolean =
+    com.synthesis.data.repository.xilon.XilonRepository.uniqueEventIndex(listOf(measured), expected) == 0
