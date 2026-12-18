@@ -28,7 +28,17 @@ def classify(row):
         return None
     return row[6] == "SIGNIFICANT_TRANSIT"
 
+def self_test():
+    for status, expected in [("SIGNIFICANT_TRANSIT", True), ("NO_SIGNIFICANT_TRANSIT", False), ("SINGLE_EVENT_ONLY", False), ("INVALID_CADENCES", None)]:
+        row = ["1", "2", "120", "100", "0", "0", status, "1"]
+        assert classify(row) is expected, status
+    assert classify(["INVALID"]) is None
+    assert classify(["1","2","120","100","0","nan","SIGNIFICANT_TRANSIT","2"]) is None
+    assert 0 <= wilson(0,60)[0] <= wilson(0,60)[1] < 1
+    assert 0 < wilson(60,60)[0] <= wilson(60,60)[1] <= 1
+
 def main():
+    self_test()
     records = [json.loads(x) for x in Path("observed.jsonl").read_text().splitlines()]
     names = {r["file"] for r in records}
     if len(records) != 120 or len(names) != 120 or len({r["tic_id"] for r in records}) != 120:
