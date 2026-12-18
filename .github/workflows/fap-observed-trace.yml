@@ -29,8 +29,14 @@ jobs:
           echo /tmp/kotlin/kotlinc/bin >> "$GITHUB_PATH"
       - name: Verify FITS hashes and record observed trials
         run: python3 repair_audit/residual_replay/run.py /tmp/fap-fits --download --fap-trace
+      - name: Summarize uncensored observed maxima
+        run: |
+          python3 repair_audit/residual_replay/summarize_fap_trace.py /tmp/fap-fits/faptrace.tsv > /tmp/fap-fits/fap-summary.json
+          python3 -c 'import json; d=json.load(open("/tmp/fap-fits/fap-summary.json")); print({k:v for k,v in d.items() if k!="observations"}); assert d["products"]==179'
       - uses: actions/upload-artifact@v4
         with:
           name: observed-trials-not-calibrated-fap
-          path: /tmp/fap-fits/faptrace.tsv
+          path: |
+            /tmp/fap-fits/faptrace.tsv
+            /tmp/fap-fits/fap-summary.json
           if-no-files-found: error
