@@ -891,7 +891,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 val candidates = exoplanetCandidateFinder.transformConfirmedPlanets(rawHzPlanets)
                 _liveAstrobiologySyncResult.value = LiveAstrobiologySyncResult(
                     totalLiveTargetsQueried = candidates.size,
-                    statusMessage = "NASA TAP Live (${confirmedHits} confirmări spectrale • ${candidates.size} planete HZ din pscomppars)",
+                    statusMessage = "NASA TAP Live (${confirmedHits} planete confirmate în catalog (nu spectre) • ${candidates.size} ținte filtrate din pscomppars)",
                     liveQueriedExoplanets = candidates
                 )
                 _activeTelescopeFeeds.update { feeds ->
@@ -899,12 +899,12 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                         if (feed.telescopeName == "NASA Exoplanet Archive") {
                             feed.copy(
                                 isLiveConnected = true,
-                                status = "TAP Conectat Live (${candidates.size} ținte HZ)"
+                                status = "TAP Conectat Live (${candidates.size} ținte filtrate)"
                             )
                         } else feed
                     }
                 }
-                _alertSuccessMessage.value = "Sincronizare NASA TAP finalizată: ${candidates.size} exoplanete în zona habitabilă preluate live."
+                _alertSuccessMessage.value = "Sincronizare NASA TAP finalizată: ${candidates.size} ținte preluate live după filtrul de flux și rază; locuibilitatea nu este confirmată."
             } catch (e: Exception) {
                 _liveAstrobiologySyncResult.update {
                     it.copy(statusMessage = "Eroare sincronizare NASA TAP: ${e.message ?: "rețea indisponibilă"}")
@@ -947,14 +947,19 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                         planetarySpectralAnomalyService.queryNasaArchiveForTarget(currentJob.targetName)
                     }.getOrNull()
                     if (!_isBatchRunning.value) break
+                    val fits = try {
+                        resolveTessTic(currentJob.targetName)?.let { harmonicFits.downloadAndRunBls(it).getOrNull() }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) { null }
+                    if (!_isBatchRunning.value) break
                     _batchJobs.update { list ->
                         list.map {
                             if (it.id == jobId) {
-                                if (disposition != null) {
+                                if (disposition != null && disposition.archiveQuerySucceeded) {
                                     it.copy(
                                         status = MastBatchJobStatus.COMPLETED,
                                         progressFraction = 1.0f,
-                                        statusMessage = "Catalog NASA TAP: ${disposition.archiveNotes} (fără descărcare curbă FITS/BLS)",
+                                        statusMessage = "Catalog NASA TAP: ${disposition.archiveNotes} • " + (fits?.let { f -> "FITS ${f.dataUri}; ${f.validCadences} cadences; ${f.detectionStatus}" } ?: "FITS analysis unavailable"),
                                         // A NASA TAP archive lookup only verifies catalog presence; it never performs transit photometry discovery
                                         isCandidateDiscovered = false,
                                         hasLightCurveProduct = false
@@ -1088,22 +1093,34 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         }
     }
 
+    private var mastSyncJob: Job? = null
+
+    private suspend fun resolveTessTic(target: String): String? {
+        val name = target.trim()
+        Regex("(?i)^(?:TIC\\s+)?([0-9]+)$").matchEntire(name)?.let { return it.groupValues[1] }
+        val safe = name.replace("'", "''")
+        val rows = exoplanetArchiveApi.queryConfirmedTable("select pl_name,hostname,tic_id from pscomppars where pl_name='$safe' or hostname='$safe'")
+        val ids = rows.mapNotNull { it.ticId?.trim()?.removePrefix("TIC ")?.trim()?.takeIf { id -> id.matches(Regex("[0-9]+")) } }.distinct()
+        return ids.singleOrNull()
+    }
+
     fun syncMastData(target: String, sector: String, cadence: String) {
-        viewModelScope.launch {
+        mastSyncJob?.cancel()
+        mastSyncJob = viewModelScope.launch {
             _mastSyncState.value = "SYNCING"
-            val info = runCatching {
-                planetarySpectralAnomalyService.queryNasaArchiveForTarget(target)
-            }.getOrNull()
-            if (info == null) {
-                _lastMastResult.value = "Eroare la interogarea catalogului NASA TAP pentru $target (sector=$sector, cadență=$cadence neverificate)."
+            _lastMastResult.value = null
+            try {
+                val info = planetarySpectralAnomalyService.queryNasaArchiveForTarget(target)
+                val tic = resolveTessTic(target)
+                val fits = tic?.let { harmonicFits.downloadAndRunBls(it).getOrNull() }
+                _mastSyncState.value = if (fits != null) "FITS_ANALYZED" else "FITS_UNVERIFIED"
+                _lastMastResult.value = info.archiveNotes + if (fits != null)
+                    " • FITS: ${fits.dataUri}; ${fits.validCadences} cadences; ${fits.detectionStatus}. Automatic product selection; requested sector=$sector / cadence=$cadence not enforced."
+                    else " • No verified TESS FITS analysis; TIC unresolved or product unavailable. This is not evidence of absence."
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) {
                 _mastSyncState.value = "ERROR"
-                return@launch
-            }
-            _lastMastResult.value = "${info.archiveNotes} • Notă: interogarea verifică catalogul NASA TAP; disponibilitatea FITS pentru sector=$sector / cadență=$cadence nu a fost verificată pe MAST."
-            _mastSyncState.value = when {
-                !info.archiveQuerySucceeded -> "ERROR"
-                info.isPresentInNasaArchive -> "CATALOG_MATCH_NO_FITS"
-                else -> "NOT_FOUND"
+                _lastMastResult.value = e.message ?: "Archive query incomplete"
             }
         }
     }
