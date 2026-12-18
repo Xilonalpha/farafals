@@ -14,6 +14,8 @@ def query(url,adql):
     endpoints=[url]
     if "simbad.cds.unistra.fr" in url:
         endpoints += [url.replace("simbad.cds.unistra.fr",host) for host in ("simbad.cfa.harvard.edu","simbad.idia.ac.za")]
+    if "tapvizier.cds.unistra.fr" in url:
+        endpoints += ["https://tapvizier.u-strasbg.fr/TAPVizieR/tap/sync"]
     for endpoint in endpoints:
         try:
             req=Request(endpoint+"?"+urlencode(dict(request="doQuery",lang="ADQL",format="json",query=adql)))
@@ -40,6 +42,12 @@ cone="CIRCLE('ICRS',97.0967865903209,-65.5793115481931,0.0166666666667)"
 for name,service,sql in [
  ("SIMBAD cone","SIMBAD",f"SELECT TOP 51 main_id,otype,ra,dec FROM basic WHERE 1=CONTAINS(POINT('ICRS',ra,dec),{cone})"),
  ("VSX cone","VizieR",f'SELECT TOP 51 Name,Type,RAJ2000,DEJ2000 FROM "B/vsx/vsx" WHERE 1=CONTAINS(POINT(\'ICRS\',RAJ2000,DEJ2000),{cone})')]:
+    try: results[name]={"status":"QUERY_RECEIVED","query":sql,"response":query(services[service],sql)}
+    except Exception as e: results[name]={"status":"UNAVAILABLE","query":sql,"error":str(e)}
+for name,service,sql in [
+ ("ESO cone","ESO",f"SELECT TOP 51 obs_id, target_name, s_ra, s_dec FROM ivoa.ObsCore WHERE 1=CONTAINS(POINT('ICRS',s_ra,s_dec),{cone})"),
+ ("ASAS-SN cone","VizieR",f'SELECT TOP 51 * FROM "II/366/catalog" WHERE 1=CONTAINS(POINT(\'ICRS\',RAJ2000,DEJ2000),{cone})'),
+ ("Exoplanet schema","Exoplanet.eu","SELECT table_name,column_name,ucd FROM TAP_SCHEMA.columns WHERE table_name LIKE '%exoplanet%'")]:
     try: results[name]={"status":"QUERY_RECEIVED","query":sql,"response":query(services[service],sql)}
     except Exception as e: results[name]={"status":"UNAVAILABLE","query":sql,"error":str(e)}
 Path("international-catalog-probe.json").write_text(json.dumps(results,indent=2))
