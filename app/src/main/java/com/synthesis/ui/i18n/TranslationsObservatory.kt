@@ -16,7 +16,6 @@ internal object TranslationsObservatory {
         QuadText("Enter a TIC identifier to scan real FITS data.", "Introdu un identificator TIC pentru analiza datelor FITS reale.", "Inserisci un identificativo TIC per analizzare dati FITS reali.", "TIC-Kennung zur Prüfung echter FITS-Daten eingeben."),
         QuadText("Scanning MAST FITS...", "Analiză FITS din MAST…", "Analisi FITS da MAST…", "MAST-FITS werden analysiert…"),
         QuadText("No supported dip pair in the products examined; inconclusive.", "Date neconcludente. Nu s-a identificat o pereche de scăderi în produsele analizate.", "Dati inconcludenti. Nessuna coppia di cali nei prodotti esaminati.", "Kein gesichertes Paar von Helligkeitseinbrüchen in den geprüften Produkten. Ergebnis offen."),
-        QuadText("Harmonic Period Aliases (P = ΔT / k):", "Perioade armonice posibile (P = ΔT / k)", "Periodi armonici possibili (P = ΔT / k)", "Mögliche harmonische Perioden (P = ΔT / k)"),
         QuadText("Scout active without notifications", "Monitorizare activă fără notificări", "Monitoraggio attivo senza notifiche", "Überwachung ohne Benachrichtigungen aktiv"),
         QuadText("Residual signals after transit masking. Aliases and false positives remain possible.", "Semnale după mascarea tranzitelor. Pot fi armonice sau rezultate fals pozitive.", "Segnali dopo il mascheramento dei transiti. Sono possibili alias e falsi positivi.", "Signale nach Ausblenden der Transits. Aliase und falsch positive Ergebnisse sind möglich."),
         // Advanced Lab Header & Tabs
