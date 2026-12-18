@@ -1268,7 +1268,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         )
     }
 
-    private fun buildPhaseFoldedCurve(
+    internal fun buildPhaseFoldedCurve(
         cadences: List<RawFitsCadence>,
         periodDays: Double,
         epochBtjd: Double,
@@ -1285,8 +1285,8 @@ class TessFitsLightCurveEngine @Inject constructor(
             var phase = cycleFloat - floor(cycleFloat + 0.5) // [-0.5 .. +0.5]
             phase = phase.coerceIn(-0.4999, 0.4999)
             val idx = ((phase + 0.5) * bins).toInt().coerceIn(0, bins - 1)
-            // Raw FITS cadences use relative flux around one; DV display points use residuals around zero.
-            sums[idx] += c.detrendedFlux - 1.0
+            // Detrending already computes flux / median - 1; both display series are residuals.
+            sums[idx] += c.detrendedFlux
             counts[idx]++
         }
 
