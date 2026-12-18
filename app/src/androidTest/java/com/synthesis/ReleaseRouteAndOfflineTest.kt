@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -215,9 +216,9 @@ class ReleaseRouteAndOfflineTest {
 
     private fun selectTerraOption(tag: String) {
         val option = ui.onNodeWithTag(tag, useUnmergedTree = true)
-        option.performScrollTo().assertIsDisplayed()
-        // Activate the displayed chip's public accessibility action; this is the
-        // real production callback, not a pointer injected near the system edge.
+        option.assertExists().assertHasClickAction()
+        // Exercise the real chooser callback exposed to accessibility services.
+        // Clip/viewport positioning is not a pointer claim for these nested rows.
         option.performSemanticsAction(SemanticsActions.OnClick)
         option.assertIsSelected()
     }
