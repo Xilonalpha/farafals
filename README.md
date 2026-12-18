@@ -1,26 +1,61 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# SINTESYS / SYNTHESIS — Android scientific research platform
 
-# Run and deploy your AI Studio app
+Developed by **XilonDev**. Current status: **integration release candidate, not a scientifically certified production release** (18 December 2026).
 
-This contains everything you need to run your app locally.
+SINTESYS is an Android application for astronomical data exploration, photometric transit searches, catalog cross-matching and evidence-based candidate review. Its purpose is to support research, not to automatically certify new planets.
 
-View your app in AI Studio: https://ai.studio/apps/f9a6c293-9f18-4747-989e-aef8e54b475c
+## Implemented capabilities
 
-## Run Locally
+- XILON Discovery: TESS/MAST DV and FITS photometry, period search, transit diagnostics and catalog comparison.
+- FITS parsing, detrending, BLS period search and supported-epoch checks; exploratory residual searches for additional signals.
+- Catalog cross-matching with NASA Exoplanet Archive and Gaia neighborhood vetting; unavailable or incomplete evidence must remain distinguishable from a passed check.
+- Derived stellar and planetary parameters, with estimates distinct from direct measurements.
+- Sky visualization and JPL Horizons ephemeris integration.
+- Optional external AI assistance. Scientific dossiers retain deterministic results; external AI recommendations are restricted to predefined follow-up actions.
+- Internal research dossiers and tabular exports. ExoFOP submission compatibility is not certified.
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+## Measured scientific results
 
+| Experiment | Recorded result |
+|---|---|
+| Initial selected deep, short-period TESS sample | 56/59 periods recovered within 1% after parser repair |
+| Second sample: confirmed planet hosts | 57/60 period matches within 1%; 58/60 significant periodic signals |
+| Second sample: catalog FP events | 44/60 period matches within 1%; 48/60 significant periodic signals |
+| Second sample parser comparison | 120/120 matching accepted row counts |
+| Global flux inversion | 14/120 significant controls |
+| Ten seeded 12-hour block-sign realizations | 1/1200 significant controls (0 confirmed-host controls, 1 FP control) |
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+These are selected observational samples and diagnostic transformations, not survey-wide sensitivity, specificity or calibrated false-alarm probabilities. Repeated controls are dependent. Catalog false positives may contain real periodic astrophysical signals. No new planet confirmation or claim of algorithmic superiority is established by these experiments.
 
-Lot 113: see repair_audit/lot113/REPORT.md.
+Reproduction instructions, manifests, limitations and recorded outputs:
+- [Observed TESS benchmark](repair_audit/rc123_observed/README.md)
+- [Second sample and controls](repair_audit/rc123_observed/holdout/README.md)
+- [Control experiment CI](https://github.com/Xilonalpha/farafals/actions/runs/50286003205)
 
-Lot 114: consolidated closeout candidate; see repair_audit/lot114/REPORT.md.
+## Android build and verification
+
+- Application ID: `com.syntesys` (debug suffix `.debug`)
+- Version: 7.1, default version code 71
+- Android API 26 minimum; compile and target SDK 36
+- Kotlin, Jetpack Compose, Room, Hilt, WorkManager, Retrofit and OkHttp
+- CI uses JDK 21 and the repository Gradle wrapper.
+
+Open the repository in Android Studio with SDK 36 installed, or run:
+
+```sh
+bash ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
+
+Debug APKs and verification reports are published by [GitHub Actions](https://github.com/Xilonalpha/farafals/actions). Use only artifacts from successful runs. Do not commit API keys or release signing credentials. Release signing uses the RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS and RELEASE_KEY_PASSWORD environment variables.
+
+## Release gates still open
+
+- Validate live Gaia queries, release availability and incomplete-data handling.
+- Establish a defensible null calibration covering the full search, including residual passes.
+- Verify harmonics, long-period signals and independent-sector recovery.
+- Validate consistency of UI, PDF and tabular exports; verify official ExoFOP schema before submission.
+- Complete cumulative Android CI and physical-device regression testing on the final revision.
+
+The working branch is `integration-rc123`. Earlier successful CI runs do not certify subsequent commits. The latest corrections require their own passing checks. The main branch is not to be merged until release gates are reviewed.
+
+Historical audit reports: [Lot 113](repair_audit/lot113/REPORT.md), [Lot 114](repair_audit/lot114/REPORT.md).
