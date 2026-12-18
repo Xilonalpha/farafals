@@ -9,7 +9,8 @@ data class PixelAudit(
     val uri: String? = null,
     val events: Int = 0,
     val offset: Double? = null,
-    val controlOffset: Double? = null
+    val controlOffset: Double? = null,
+    val diagnostic: String? = null
 )
 
 // Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
