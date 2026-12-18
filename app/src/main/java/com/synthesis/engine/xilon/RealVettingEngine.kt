@@ -63,7 +63,8 @@ data class RealVettingAuditReport(
     val overallStatus: VettingCheckStatus,
     val exoFopUrl: String,
     val usedRawFitsData: Boolean,
-    val sourceFitsUri: String? = null
+    val sourceFitsUri: String? = null,
+    val internationalCatalogs: List<InternationalCatalogEvidence> = emptyList()
 )
 
 /**
@@ -268,7 +269,8 @@ class RealVettingEngine @Inject constructor(
             overallStatus = overallStatus,
             exoFopUrl = exoFopUrl,
             usedRawFitsData = rawFitsBls != null,
-            sourceFitsUri = rawFitsBls?.dataUri
+            sourceFitsUri = rawFitsBls?.dataUri,
+            internationalCatalogs = if (hasValidCoords) InternationalCatalogAudit.search(ra!!, dec!!) else emptyList()
         )
     }
 
