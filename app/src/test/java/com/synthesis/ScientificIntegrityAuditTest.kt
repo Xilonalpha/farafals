@@ -62,7 +62,9 @@ class ScientificIntegrityAuditTest {
             transitDepthPpm = 2000.0,
             planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
-            numTransitsObserved = 1
+            numTransitsObserved = 1,
+            independentTrialsCount = 5000,
+            ingressFractionMeasured = 0.15
         )
         val highCadence = bayes.estimatePosteriorUncertainty(
             snrSigma = 7.5,
@@ -71,19 +73,18 @@ class ScientificIntegrityAuditTest {
             transitDepthPpm = 2000.0,
             planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
-            numTransitsObserved = 1
+            numTransitsObserved = 1,
+            independentTrialsCount = 5000,
+            ingressFractionMeasured = 0.15
         )
 
         assertTrue(
             "FAP at SNR=7.5 over 5000 trials must be finite and > 1e-12 (got ${lowCadence.falseAlarmProbabilityFap})",
             lowCadence.falseAlarmProbabilityFap > 1e-12 && lowCadence.falseAlarmProbabilityFap < 1e-8
         )
-        assertEquals(
-            "Single-transit period/timing error must NOT shrink merely from higher cadence count at fixed SNR",
-            lowCadence.periodErrorDays,
-            highCadence.periodErrorDays,
-            1e-9
-        )
+        assertTrue(lowCadence.periodErrorDays.isNaN() && highCadence.periodErrorDays.isNaN())
+        assertTrue(lowCadence.timingErrorDays.isFinite())
+        assertEquals(lowCadence.timingErrorDays, highCadence.timingErrorDays, 1e-9)
     }
 
     @Test
@@ -93,11 +94,11 @@ class ScientificIntegrityAuditTest {
         // High-albedo planet receiving 5x Earth insolation is NOT in the Habitable Zone even if Teq=310 K
         assertFalse(
             "Insolation 5.0 S_Earth must override Teq=310 K in isHabitableZone",
-            finder.isHabitableZone(tempK = 310.0, insolationEarthFlux = 5.0)
+            finder.isHabitableZone(tempK = 310.0, insolationEarthFlux = 5.0, starTeffK = 5772.0)
         )
         assertTrue(
             "Insolation 1.0 S_Earth is in the Habitable Zone",
-            finder.isHabitableZone(tempK = 255.0, insolationEarthFlux = 1.0)
+            finder.isHabitableZone(tempK = 255.0, insolationEarthFlux = 1.0, starTeffK = 5772.0)
         )
 
         // SYN-052: Radiative equilibrium temperature ESI uses Earth T_eq = 255 K (not greenhouse surface 288 K)
@@ -136,7 +137,7 @@ class ScientificIntegrityAuditTest {
         ) { _, _, _ -> emptyList<Any>() } as ExoplanetArchiveApi
         val service = PlanetarySpectralAnomalyService(registry, noopApi)
 
-        // Use exact WASP-39 b benchmark points under an unknown target name -> 0 sigma residual
+        // Copying local benchmark points under another name does not establish observational provenance.
         val ref = registry.findBenchmarkById("wasp39b_jwst_ers")!!
         val unknownZeroDiff = RetrievedPlanetarySpectrum(
             id = "test_zero_diff",
@@ -151,12 +152,9 @@ class ScientificIntegrityAuditTest {
             retrievedSpectrum = unknownZeroDiff,
             requestedBenchmarkId = "wasp39b_jwst_ers"
         )
-        assertEquals(
-            "Zero spectral deviation must yield 0.0 novelty even for an unregistered target",
-            0.0,
-            report.noveltyIndexPercent,
-            1e-6
-        )
+        assertFalse("Unverified reference and input provenance must block quantitative comparison", report.comparisonPerformed)
+        assertTrue(report.noveltyIndexPercent.isNaN())
+        assertTrue(report.identifiedAnomalies.isEmpty())
     }
 
     @Test
