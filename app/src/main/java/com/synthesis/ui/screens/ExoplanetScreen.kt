@@ -148,7 +148,7 @@ fun ExoplanetScreen(
                 )
             }
 
-            // PROMINENT CELESTIAL EPHEMERIS SYNC BANNER
+            // Catalog refresh status (not a JPL ephemeris check)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -207,6 +207,7 @@ fun ExoplanetScreen(
                     }
                     FilledTonalButton(
                         onClick = { viewModel.refreshCandidates() },
+                        enabled = !isRefreshing,
                         shape = RoundedCornerShape(6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
                             containerColor = AccentCyan.copy(alpha = 0.25f),
@@ -301,7 +302,7 @@ fun ExoplanetScreen(
                     ExoplanetFilter.HABITABLE_ZONE ->
                         "Circumstellar Habitable Zone Screening: Incident stellar flux and stellar effective temperature satisfy the optimistic reference HZ screening model. Equilibrium temperature alone does NOT establish surface liquid water, which depends on atmospheric pressure, composition, albedo, and greenhouse forcing."
                     ExoplanetFilter.CONFIRMED ->
-                        "Benchmark Catalog: Confirmed exoplanetary systems verified by international telescope consensus (Keck, VLT, JWST, HARPS)."
+                        "Benchmark Catalog: Planets listed as confirmed in the NASA Exoplanet Archive. Confirmation methods and instruments vary by target."
                     else ->
                         "Federated query to NASA Exoplanet Archive (TESS, Kepler KOI, K2, Confirmed). Triage ranking combines transit depth, stellar brightness, and physical radius plausibility."
                 }
@@ -392,14 +393,16 @@ fun ExoplanetScreen(
                     }
                 }
 
-                PullToRefreshContainer(
-                    state = pullToRefreshState,
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .testTag("pull_to_refresh_indicator"),
-                    containerColor = Color(0xFF0F172A),
-                    contentColor = AccentCyan
-                )
+                if (pullToRefreshState.isRefreshing || pullToRefreshState.distanceFraction > 0f) {
+                    PullToRefreshContainer(
+                        state = pullToRefreshState,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .testTag("pull_to_refresh_indicator"),
+                        containerColor = Color(0xFF0F172A),
+                        contentColor = AccentCyan
+                    )
+                }
             }
         }
     }
