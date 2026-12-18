@@ -2014,12 +2014,49 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         }
     }
 
+    fun requestSkyGoto(id: String): String {
+        val target = arSkyTrackerService.getFamousTargets().singleOrNull { it.id == id }
+            ?: return "GoTo • UNKNOWN_TARGET"
+        if (!ArSkyTrackerService.shouldDispatchExternalMountSlew(target))
+            return "GoTo • ALT_AZ_UNAVAILABLE"
+        if (arSkyTrackerService.deviceOrientation.value.locationSource == ObserverLocationSource.GPS_CACHED)
+            return "GoTo • GPS_CACHED"
+        val hours = target.raDeg / 15.0
+        if (!(hours >= 0.0 && hours < 24.0) || target.decDeg !in -90.0..90.0)
+            return "GoTo • INVALID_RA_DEC"
+        if (id !in GaiaHost.catalog && target.horizonsEpochMillis == null)
+            return "AR • ${target.name} • GoTo UNVERIFIED"
+        val mount = mountTelemetry.value
+        val nex = celestronNexStarDriverService.telemetry.value
+        val smart = _smartScopeTelemetry.value
+        val alpaca = smart.isConnected && smart.model == SmartScopeModel.ASCOM_ALPACA
+        val count = listOf(mount.isConnected, nex.isConnected, alpaca).count { it }
+        if (count == 0) return "AR • ${target.name} • GoTo OFFLINE"
+        if (count > 1) return "AR • GoTo MULTIPLE_CONNECTIONS"
+        when {
+            mount.isConnected -> {
+                if (mount.isParked || mount.isSlewing) return "GoTo • PARKED / BUSY"
+                telescopeMotorControlService.slewToTargetCoordinates(target.name, hours, target.decDeg)
+                if (mount.connectionMode == MountConnectionMode.SIMULATION_MODE) return "GoTo • SIMULATION"
+            }
+            nex.isConnected -> {
+                if (nex.isSlewing) return "GoTo • BUSY"
+                if (nex.connectionMode != NexStarConnectionMode.SIMULATION &&
+                    (!nex.isAligned || !nex.isAlignmentVerified)) return "GoTo • ALIGNMENT_UNVERIFIED"
+                celestronNexStarDriverService.slewToCoordinatesPrecise(hours, target.decDeg, target.name)
+                if (nex.connectionMode == NexStarConnectionMode.SIMULATION) return "GoTo • SIMULATION"
+            }
+            alpaca -> smartTelescopeSyncService.slewToCoordinates(target.name, hours, target.decDeg)
+        }
+        return "GoTo • ${target.name} • REQUESTED / UNCONFIRMED"
+    }
+
     fun slewSmartScopeToTarget(target: String) {
-        val famous = arSkyTrackerService.getFamousTargets().firstOrNull {
-            it.name.contains(target, ignoreCase = true)
+        val famous = arSkyTrackerService.getFamousTargets().singleOrNull {
+            target.isNotBlank() && it.name.contains(target, ignoreCase = true)
         }
         if (famous != null) {
-            smartTelescopeSyncService.slewToCoordinates(famous.name, famous.raDeg / 15.0, famous.decDeg)
+            _alertSuccessMessage.value = requestSkyGoto(famous.id)
         } else {
             _smartScopeTelemetry.update {
                 it.copy(targetName = target, liveLog = (it.liveLog + "Țintă selectată: $target").takeLast(25))

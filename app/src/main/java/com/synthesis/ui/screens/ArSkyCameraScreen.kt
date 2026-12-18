@@ -56,7 +56,7 @@ fun ArSkyCameraScreen(
     arService: ArSkyTrackerService,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
-    onSlewTelescope: ((Double, Double, String) -> Unit)? = null
+    onSlewTelescope: ((String) -> String)? = null
 ) {
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -246,11 +246,13 @@ fun ArSkyCameraScreen(
             return
         }
         manualMode = true
-        gotoFeedbackMessage = dispatchSkyTargetSlew(
+        var response: String? = null
+        val preview = dispatchSkyTargetSlew(
             target = target,
             onSlewPreview = { arService.slewCameraToTarget(it) },
-            onSlewExternalMount = onSlewTelescope
+            onSlewExternalMount = { _, _, _ -> response = onSlewTelescope?.invoke(target.id) }
         )
+        gotoFeedbackMessage = response ?: preview
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
@@ -984,6 +986,22 @@ fun ArSkyCameraScreen(
 
                         AnimatedVisibility(visible = isTargetDossierExpanded) {
                             Column {
+                                val host = GaiaHost.catalog[target.id]
+                                val lat = deviceOrientation.observerLatitude
+                                val lon = deviceOrientation.observerLongitude
+                                if (host != null && lat != null && lon != null) {
+                                    val transit = remember(host, lat, lon, skyEpochMillis) {
+                                        host.nextMeridian(skyEpochMillis, lat, lon)
+                                    }
+                                    val utc = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
+                                        timeZone = java.util.TimeZone.getTimeZone("UTC")
+                                    }.format(java.util.Date(transit.first))
+                                    Text("Gaia DR3 ${host.source}", color = AccentCyan, fontSize = 11.sp)
+                                    Text(String.format(Locale.US, "RA %.5f° • Dec %+.5f°", target.raDeg, target.decDeg),
+                                        color = Color.White, fontSize = 11.sp)
+                                    Text(String.format(Locale.US, "HA = 0 • %s UTC • Alt %+.1f°", utc, transit.second),
+                                        color = if (transit.second > 0) AccentGreen else AccentAmber, fontSize = 11.sp)
+                                }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),

@@ -65,7 +65,8 @@ data class ArExoplanetTarget(
     val isInsideCameraFov: Boolean = false,
     val deltaAzDeg: Double = 0.0,
     val deltaAltDeg: Double = 0.0,
-    val angularSeparationFromCrosshairDeg: Double = 999.0
+    val angularSeparationFromCrosshairDeg: Double = 999.0,
+    val horizonsEpochMillis: Long? = null
 )
 
 enum class ObserverLocationSource {
@@ -674,7 +675,7 @@ class ArSkyTrackerService @Inject constructor(
         return ((current + diff * factor) % 360.0 + 360.0) % 360.0
     }
 
-    fun getFamousTargets(): List<ArExoplanetTarget> = Companion.getFamousTargets()
+    fun getFamousTargets(): List<ArExoplanetTarget> = computeProjectedTargets(deviceOrientation.value)
 
     fun computeHorizontalCoordinates(
         raDeg: Double,
@@ -1345,7 +1346,7 @@ class ArSkyTrackerService @Inject constructor(
                     ?: return@map target
                 target.copy(name = target.name.substringBefore(" (") + " • JPL Horizons",
                     raDeg = position.ra, decDeg = position.dec,
-                    distanceLightYears = position.au / 63241.077)
+                    distanceLightYears = position.au / 63241.077, horizonsEpochMillis = position.epoch)
             }
             val filtered = when (filterCategory) {
                 ArTargetCategory.ALL -> allTargets

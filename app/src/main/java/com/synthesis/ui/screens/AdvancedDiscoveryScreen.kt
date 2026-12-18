@@ -246,21 +246,7 @@ fun AdvancedDiscoveryScreen(
                     viewModel.selectTab(AdvancedTab.SMART_SCOPE)
                 }
             },
-            onSlewTelescope = { alt, az, name ->
-                val target = viewModel.arSkyTrackerService.getFamousTargets().find { it.name == name }
-                if (target != null) {
-                    val raHours = target.raDeg / 15.0
-                    viewModel.arSkyTrackerService.slewCameraToTarget(target)
-                    viewModel.celestronNexStarDriverService.slewToCoordinatesPrecise(raHours, target.decDeg, name)
-                    viewModel.telescopeMotorControlService.slewToTargetCoordinates(name, raHours, target.decDeg)
-                    viewModel.smartTelescopeSyncService.slewToCoordinates(name, raHours, target.decDeg)
-                    Toast.makeText(
-                        context,
-                        trNow("⚡ Comandă GoTo trimisă: Orientare telescop către $name (Alt ${String.format(Locale.US, "%.1f", alt)}°, Az ${String.format(Locale.US, "%.1f", az)}°)"),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
+            onSlewTelescope = viewModel::requestSkyGoto
         )
         return
     }
@@ -522,7 +508,7 @@ fun AdvancedDiscoveryScreen(
                     isSyncing = isSyncingAstrobiology,
                     onTriggerLiveNasaSync = { viewModel.triggerLiveNasaAstrobiologySync() },
                     onSlewToTarget = { targetQuery ->
-                        val famousMatch = viewModel.arSkyTrackerService.getFamousTargets().firstOrNull {
+                        val famousMatch = viewModel.arSkyTrackerService.getFamousTargets().singleOrNull {
                             it.name.contains(targetQuery, ignoreCase = true) ||
                                 targetQuery.contains(it.name.substringBefore(" ("), ignoreCase = true)
                         }
@@ -534,32 +520,10 @@ fun AdvancedDiscoveryScreen(
                             ).show()
                             return@ExtraterrestrialLifeView
                         }
-                        val raHours = famousMatch.raDeg / 15.0
                         viewModel.arSkyTrackerService.slewCameraToTarget(famousMatch)
-                        if (mountTelemetry.isConnected) {
-                            viewModel.telescopeMotorControlService.slewToTargetCoordinates(
-                                targetName = famousMatch.name,
-                                raHours = raHours,
-                                decDeg = famousMatch.decDeg
-                            )
-                        }
-                        viewModel.celestronNexStarDriverService.slewToCoordinatesPrecise(
-                            raHours = raHours,
-                            decDegrees = famousMatch.decDeg,
-                            targetName = famousMatch.name
-                        )
+                        val message = viewModel.requestSkyGoto(famousMatch.id)
                         viewModel.selectTab(AdvancedTab.AR_SKY_CAMERA)
-                        Toast.makeText(
-                            context,
-                            trNow(
-                                if (mountTelemetry.isConnected) {
-                                    "⚡ Telescop & Vizor AR orientate GoTo către ${famousMatch.name}!"
-                                } else {
-                                    "⚡ Vizor AR orientat către ${famousMatch.name}!"
-                                }
-                            ),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                     }
                 )
                 AdvancedTab.BIOSIGNATURES,
@@ -757,21 +721,7 @@ fun AdvancedDiscoveryScreen(
                 AdvancedTab.AR_SKY_CAMERA -> ArSkyCameraScreen(
                     arService = viewModel.arSkyTrackerService,
                     onNavigateBack = { viewModel.selectTab(AdvancedTab.SMART_SCOPE) },
-                    onSlewTelescope = { alt, az, name ->
-                        val target = viewModel.arSkyTrackerService.getFamousTargets().find { it.name == name }
-                        if (target != null) {
-                            val raHours = target.raDeg / 15.0
-                            viewModel.arSkyTrackerService.slewCameraToTarget(target)
-                            viewModel.celestronNexStarDriverService.slewToCoordinatesPrecise(raHours, target.decDeg, name)
-                            viewModel.telescopeMotorControlService.slewToTargetCoordinates(name, raHours, target.decDeg)
-                            viewModel.smartTelescopeSyncService.slewToCoordinates(name, raHours, target.decDeg)
-                            Toast.makeText(
-                                context,
-                                trNow("⚡ Comandă GoTo trimisă: Orientare telescop către $name (Alt ${String.format(Locale.US, "%.1f", alt)}°, Az ${String.format(Locale.US, "%.1f", az)}°)"),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    onSlewTelescope = viewModel::requestSkyGoto
                 )
                 AdvancedTab.EXOMOON_OCEANS -> ExomoonTidalOceanView(
                     exomoons = exomoons

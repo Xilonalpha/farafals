@@ -13,6 +13,18 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ReleaseScienceTest {
+    @Test fun plannedMeridianOnAndroid() {
+        val epoch = 1797552000000L
+        for (host in com.synthesis.service.GaiaHost.catalog.values) {
+            val (time, alt) = host.nextMeridian(epoch, 37.0, 14.0)
+            assertTrue(time in epoch..(epoch + 86400000L))
+            val (ra, dec) = host.meanOfDate(time)
+            val actual = com.synthesis.service.ArSkyTrackerService.computeHorizontalCoordinates(
+                ra, dec, 37.0, 14.0, time)
+            assertEquals(alt, actual.first, 0.00001)
+        }
+    }
+
     @Test fun startAndRecreate() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.recreate()

@@ -30,6 +30,15 @@ data class GaiaHost(val source: String, val ra: Double, val dec: Double, val pmR
             Math.toDegrees(atan2(u*sin(theta)+z*cos(theta), hypot(w,v)))
     }
 
+    /** Next upper culmination. Geometric only, no daylight or weather constraint. */
+    fun nextMeridian(epoch: Long, lat: Double, lon: Double): Pair<Long, Double> {
+        val d = epoch / 86400000.0 + 2440587.5 - 2451545.0
+        val lst = (280.46061837 + 360.98564736629*d + lon) % 360.0
+        val delta = (meanOfDate(epoch).first - lst + 720.0) % 360.0
+        val next = epoch + (delta / 360.98564736629 * 86400000).roundToLong()
+        return next to (90.0 - abs(lat - meanOfDate(next).second))
+    }
+
     companion object {
         // NASA pscomppars hostname -> gaia_dr3_id, then ESA gaiadr3.gaia_source, 2026-12-18.
         val catalog = mapOf(
