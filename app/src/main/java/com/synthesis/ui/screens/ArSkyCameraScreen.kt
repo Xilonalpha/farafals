@@ -210,8 +210,12 @@ fun ArSkyCameraScreen(
         }
     }
 
-    val lockedTarget = remember(targets) {
-        targets.firstOrNull { it.isInsideCameraFov && it.angularSeparationFromCrosshairDeg <= 3.5 }
+    val lockedTarget = remember(targets, deviceOrientation, manualMode) {
+        if (manualMode || deviceOrientation.isManualOverride || deviceOrientation.isSlewing ||
+            !deviceOrientation.sensorActive || !deviceOrientation.isTrueNorthCalibrated ||
+            deviceOrientation.sensorAccuracy < android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM) null
+        else targets.filter { it.hasHorizontalCoords && it.isVisibleAboveHorizon && it.isInsideCameraFov &&
+            it.angularSeparationFromCrosshairDeg <= 3.5 }.minByOrNull { it.angularSeparationFromCrosshairDeg }
     }
 
     var lastLockedId by remember { mutableStateOf<String?>(null) }
@@ -614,7 +618,7 @@ fun ArSkyCameraScreen(
                                     ObserverLocationSource.NONE -> AccentAmber
                                 }
                                 val badgeText = when (deviceOrientation.locationSource) {
-                                    ObserverLocationSource.GPS_LIVE -> if (deviceOrientation.isTrueNorthCalibrated) "GPS TRUE NORTH" else "GPS (DECL. N/A)"
+                                    ObserverLocationSource.GPS_LIVE -> if (deviceOrientation.isTrueNorthCalibrated) "GPS • N" else "GPS • N?"
                                     ObserverLocationSource.GPS_CACHED -> "GPS CACHE"
                                     ObserverLocationSource.MANUAL_USER -> deviceOrientation.locationLabel.take(18)
                                     ObserverLocationSource.NONE -> "SETEAZĂ LOCAȚIA 📍"
@@ -645,7 +649,7 @@ fun ArSkyCameraScreen(
                                 "Az ${deviceOrientation.compassAzimuthDeg.toInt()}° (${compassHeading(deviceOrientation.compassAzimuthDeg)}) • Alt ${deviceOrientation.altitudePitchDeg.toInt()}° • ${
                                     when {
                                         deviceOrientation.isSlewing -> "GoTo Activ"
-                                        manualMode || deviceOrientation.isManualOverride -> "Manual"
+                                        manualMode || deviceOrientation.isManualOverride -> "Virtual preview"
                                         else -> "Giroscop"
                                     }
                                 }$fovLabel",
