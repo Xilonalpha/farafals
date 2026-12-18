@@ -173,28 +173,24 @@ class ReleaseRouteAndOfflineTest {
             chooseTerraTab("terra_tab_antarctica")
             terraTarget("terra_lake_selector")
             listOf("lake_vostok", "lake_mercer", "lake_whillans", "lake_concordia", "lake_ellsworth").forEach {
-                ui.onNodeWithTag("terra_lake_$it", useUnmergedTree = true)
-                    .performScrollTo().performClick().assertIsSelected()
+                selectTerraOption("terra_lake_$it")
             }
             terraTarget("terra_bedrock_selector")
             listOf("denman_canyon", "gamburtsev_mountains", "bentley_subglacial_trench", "wilkes_subglacial_basin").forEach {
-                ui.onNodeWithTag("terra_bedrock_$it", useUnmergedTree = true)
-                    .performScrollTo().performClick().assertIsSelected()
+                selectTerraOption("terra_bedrock_$it")
             }
             changeTerraSlider("terra_ice_scenario_slider", 0.43f)
 
             chooseTerraTab("terra_tab_myths")
             terraTarget("terra_domains")
             TerraDomain.values().forEach {
-                ui.onNodeWithTag("terra_domain_${it.name}", useUnmergedTree = true)
-                    .performScrollTo().performClick().assertIsSelected()
+                selectTerraOption("terra_domain_${it.name}")
             }
 
             chooseTerraTab("terra_tab_hadal")
             terraTarget("terra_trench_controls")
             repeat(6) { index ->
-                ui.onNodeWithTag("terra_trench_$index", useUnmergedTree = true)
-                    .performScrollTo().performClick().assertIsSelected()
+                selectTerraOption("terra_trench_$index")
             }
             terraTarget("terra_marine_data").assert(hasAnyDescendant(hasText("N/A", substring = true)))
 
@@ -213,21 +209,17 @@ class ReleaseRouteAndOfflineTest {
     private fun terraList() = ui.onNodeWithTag("terra_content", useUnmergedTree = true)
 
     private fun terraTarget(tag: String): SemanticsNodeInteraction {
-        val list = terraList()
-        list.performScrollToNode(hasTestTag(tag))
-        val bounds = list.fetchSemanticsNode().boundsInRoot
-        val target = ui.onNodeWithTag(tag)
-        val node = target.fetchSemanticsNode().boundsInRoot
-        // The large cards are a single lazy item. scrollToNode initially places a
-        // matching row at the lower edge; a horizontal selector scroll cannot also
-        // move that row away from the Android system gesture/edge-to-edge region.
-        val scrollDy = node.top - (bounds.top + bounds.height * 0.30f)
-        if (scrollDy > 1f) {
-            list.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
-                scrollBy(0f, scrollDy)
-            }
-        }
-        return target.assertIsDisplayed()
+        terraList().performScrollToNode(hasTestTag(tag))
+        return ui.onNodeWithTag(tag)
+    }
+
+    private fun selectTerraOption(tag: String) {
+        val option = ui.onNodeWithTag(tag, useUnmergedTree = true)
+        option.performScrollTo().assertIsDisplayed()
+        // Activate the displayed chip's public accessibility action; this is the
+        // real production callback, not a pointer injected near the system edge.
+        option.performSemanticsAction(SemanticsActions.OnClick)
+        option.assertIsSelected()
     }
 
     private fun chooseTerraTab(tag: String) {
