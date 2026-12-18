@@ -11,7 +11,9 @@ Path('Bench.kt').write_text('import java.nio.*\nimport kotlin.math.*\n'+
     '}\n'+take('internal fun supportedEpochs','data class SectorCheck')+"""
 fun main(args:Array<String>) {
  val engine=Engine()
- val mode = args.firstOrNull()?.takeIf { it.startsWith("--") }
+ val option = args.firstOrNull()?.takeIf { it.startsWith("--") }
+ val mode = option?.substringBefore("=")
+ val seed = if(mode == "--block-control") option!!.substringAfter("=", "20261218").toInt() else 20261218
  require(mode == null || mode == "--sign-control" || mode == "--block-control")
  for (file in if(mode != null) args.drop(1) else args.toList()) {
     val f=java.io.File(file)
@@ -25,7 +27,7 @@ fun main(args:Array<String>) {
     val searchRows = when(mode) {
         "--sign-control" -> rows.map { it.copy(detrendedFlux = 2.0-it.detrendedFlux) }
         "--block-control" -> {
-            val rng = kotlin.random.Random(20261218 xor f.name.hashCode())
+            val rng = kotlin.random.Random(seed xor f.name.hashCode())
             val signs = mutableMapOf<Long, Double>()
             rows.map { row ->
                 val block = floor((row.btjd-rows.first().btjd)*2.0).toLong()
