@@ -31,6 +31,10 @@ class TessSelectionTest {
     }
 
     @Test fun sectorLabels() {
+        assertEquals(9, singleTessSector("s0009-s0009"))
+        assertEquals(1..96, tessSectorRange("s0001-s0096"))
+        assertNull(tessSectorRange("s0009-s0001"))
+        assertNull(tessSectorRange("s0000-s0001"))
         for (s in listOf("1", "S0001", "Sector 1")) assertEquals(1, singleTessSector(s))
         for (s in listOf("S1-S2", "Sector 1 / 2", "Sector 1 (est. geometric)", "0"))
             assertNull(singleTessSector(s))

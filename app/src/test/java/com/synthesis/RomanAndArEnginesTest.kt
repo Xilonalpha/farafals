@@ -80,10 +80,17 @@ class RomanAndArEnginesTest {
     @Test
     fun testArTargetScreenProjectionSelfConsistency() {
         // SYN-280: Explicitly documented as projection self-consistency test (not astrometric accuracy proof)
+        // Keep the original static fallback and check the production Gaia path too.
+        verifyProjection(346.622, -5.041, false)
+        // ESA Gaia DR3 2635476908753563008, Astropy apply_space_motion + FK5(equinox=epoch).
+        verifyProjection(346.97747960562805, -4.898983790355377, true)
+    }
+
+    private fun verifyProjection(ra: Double, dec: Double, useGaia: Boolean) {
         val epoch = 1796800000000L
         val (alt, az) = ArSkyTrackerService.computeHorizontalCoordinates(
-            raDeg = 346.622,
-            decDeg = -5.041,
+            raDeg = ra,
+            decDeg = dec,
             latDeg = 44.4268,
             lonDeg = 26.1025,
             epochMillis = epoch
@@ -98,7 +105,8 @@ class RomanAndArEnginesTest {
             hasObserverLocation = true
         )
 
-        val projected = ArSkyTrackerService.computeProjectedTargets(alignedOrientation, epochMillis = epoch)
+        val projected = if (useGaia) ArSkyTrackerService.computeProjectedTargets(alignedOrientation, epochMillis = epoch)
+            else ArSkyTrackerService.computeProjectedTargets(alignedOrientation, epochMillis = epoch, hosts = emptyMap())
         val trappistTarget = projected.first { it.id == "trappist1" }
 
         if (alt > -5.0) {

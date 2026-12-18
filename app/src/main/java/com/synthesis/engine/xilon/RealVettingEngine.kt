@@ -130,9 +130,9 @@ class RealVettingEngine @Inject constructor(
         // A shared TIC identifies a star, not a particular event. Reuse the repository
         // period association rule and never assign a different planet's diagnostics.
         val expected = detection.orbitalPeriodDays
-        val sector = singleTessSector(detection.sector)
+        val sector = tessSectorRange(detection.sector)
         val mismatched = rawFitsBls != null && rawFitsBls.hasUsableTransit && (
-            (detection.tceName.startsWith("TCE_") && sector != null && rawFitsBls.headerSector != sector) ||
+            (detection.tceName.startsWith("TCE_") && sector != null && (rawFitsBls.headerSector ?: 0) !in sector) ||
             ((detection.tceName.startsWith("TCE_") || (expected.isFinite() && expected > 0.0)) &&
                 !sameVettingPeriod(expected, rawFitsBls.bestPeriodDays)))
         val usable = rawFitsBls?.takeIf { it.hasUsableTransit && !mismatched }

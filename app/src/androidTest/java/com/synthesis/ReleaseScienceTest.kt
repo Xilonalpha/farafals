@@ -49,6 +49,9 @@ class ReleaseScienceTest {
         val table = requireNotNull(engine.parseTessFitsLightCurve(bytes))
         assertEquals("150428135", table.headerTicId)
         assertEquals(3, requireNotNull(table.sector))
+        assertEquals(table.sector, com.synthesis.engine.xilon.singleTessSector("s0003-s0003"))
+        assertTrue(requireNotNull(table.sector) in requireNotNull(
+            com.synthesis.engine.xilon.tessSectorRange("s0001-s0003")))
         assertEquals(120.0, requireNotNull(table.nativeCadenceSeconds), 1e-6)
         assertEquals(12370, table.times.size)
         assertEquals("FILTERED_QUALITY_ZERO", table.qualityFlagStatus)

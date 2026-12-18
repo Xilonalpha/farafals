@@ -754,14 +754,15 @@ class XilonViewModel @Inject constructor(
         } ?: return
         if (_isFitsBlsRunning.value) return
 
-        val eventSector = if (detection.tceName.startsWith("TCE_"))
-            com.synthesis.engine.xilon.singleTessSector(detection.sector) else null
+        val eventRange = if (detection.tceName.startsWith("TCE_"))
+            com.synthesis.engine.xilon.tessSectorRange(detection.sector) else null
+        val eventSector = eventRange?.let { if (it.first == it.last) it.first else null }
         fitsJob?.cancel()
         vettingJob?.cancel()
         _isRealVettingLoading.value = false
         _realVettingAudit.value = null
         _fitsBlsResult.value = null
-        if (eventSector != null && sector != null && eventSector != sector) {
+        if (eventRange != null && sector != null && sector !in eventRange) {
             _fitsBlsError.value = "TCE / SECTOR_MISMATCH"
             return
         }
@@ -775,7 +776,8 @@ class XilonViewModel @Inject constructor(
                     decDeg = detection.star.dec ?: detection.astrometry?.decDeg,
                     requestedSector = eventSector ?: sector,
                     requestedCadenceSeconds = cadenceSeconds,
-                    searchResiduals = true
+                    searchResiduals = true,
+                    allowedSectors = eventRange
                 )
                 if (!isActive) return@launch
                 res.fold(

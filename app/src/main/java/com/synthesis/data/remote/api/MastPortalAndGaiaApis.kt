@@ -1,7 +1,8 @@
 package com.synthesis.data.remote.api
 
 import com.google.gson.JsonObject
-import retrofit2.http.Body
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
@@ -25,13 +26,14 @@ interface GaiaApi {
 }
 
 interface MastPortalApi {
-    @GET("api/v0.1/invoke")
+    @GET("api/v0/invoke")
     suspend fun invokePortalQuery(
         @Query("request") requestJson: String
     ): JsonObject
 
-    @POST("api/v0.1/invoke")
+    @FormUrlEncoded
+    @POST("api/v0/invoke")
     suspend fun invokeService(
-        @Body payload: String
+        @Field("request") payload: String
     ): JsonObject
 }

@@ -166,7 +166,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         maxPeriodDays: Double = 30.0,
         requestedSector: Int? = null,
         requestedCadenceSeconds: Int? = null,
-        searchResiduals: Boolean = false
+        searchResiduals: Boolean = false,
+        allowedSectors: IntRange? = null
     ): Result<RealFitsBlsResult> = withContext(Dispatchers.IO) {
         try {
             val cleanTic = vettingTic(ticId)?.trimStart('0')
@@ -175,7 +176,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             require(requestedSector == null || requestedSector > 0)
             require(requestedCadenceSeconds == null || requestedCadenceSeconds > 0)
             val products = discoverTessLightCurveProducts(cleanTic, raDeg, decDeg,
-                requiredSector = requestedSector, cadence = requestedCadenceSeconds)
+                requiredSector = requestedSector, cadence = requestedCadenceSeconds, allowed = allowedSectors)
             if (products.isEmpty()) return@withContext Result.failure(
                 IllegalStateException("Produs TESS indisponibil pentru TIC $cleanTic. Indexul local are acoperire limitată. Verifică și conexiunea MAST.")
             )
@@ -185,7 +186,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 try {
                     val verified = loadVerifiedCurve(candidate, cleanTic)
-                    if (requestedSector != null && verified.table.sector != requestedSector)
+                    if ((requestedSector != null && verified.table.sector != requestedSector) ||
+                        (allowedSectors != null && (verified.table.sector ?: 0) !in allowedSectors))
                         throw RejectedCurve("SECTOR_MISMATCH")
                     if (requestedCadenceSeconds != null && !matchesTessCadence(
                             verified.table.nativeCadenceSeconds, requestedCadenceSeconds))
@@ -393,11 +395,12 @@ class TessFitsLightCurveEngine @Inject constructor(
         decDeg: Double?,
         exclude: Int? = null,
         requiredSector: Int? = null,
-        cadence: Int? = null
+        cadence: Int? = null,
+        allowed: IntRange? = null
     ): List<MastProductRef> {
         val limit = 3
         val live = try {
-            discoverLiveProducts(cleanTic, raDeg, decDeg, exclude, requiredSector, cadence)
+            discoverLiveProducts(cleanTic, raDeg, decDeg, exclude, requiredSector, cadence, allowed)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -405,7 +408,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
         if (cadence == null && live.size >= limit) return live.take(limit)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        val indexed = TessProductIndex.lookup(cleanTic, exclude).filter { requiredSector == null || it.sector == requiredSector }.map {
+        val indexed = TessProductIndex.lookup(cleanTic, exclude).filter { (requiredSector == null || it.sector == requiredSector) && (allowed == null || it.sector in allowed) }.map {
             MastProductRef(it.uri, "SPOC • MAST direct (index 120)", "Sector ${it.sector}",
                 indexedSector = it.sector)
         }
@@ -416,7 +419,7 @@ class TessFitsLightCurveEngine @Inject constructor(
     }
 
     private suspend fun discoverLiveProducts(
-        cleanTic: String, raDeg: Double?, decDeg: Double?, exclude: Int?, requiredSector: Int?, cadence: Int?
+        cleanTic: String, raDeg: Double?, decDeg: Double?, exclude: Int?, requiredSector: Int?, cadence: Int?, allowed: IntRange?
     ): List<MastProductRef> {
         val found = mutableListOf<MastProductRef>()
         val paddedTic = cleanTic.padStart(16, '0')
@@ -476,6 +479,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val prov = obj.get("provenance_name")?.takeIf { !it.isJsonNull }?.asString ?: "TESS"
             val seq = obj.get("sequence_number")?.takeIf { !it.isJsonNull }?.asString
             if (exclude != null && ((seq?.toIntOrNull() ?: 0) <= 0 || seq?.toIntOrNull() == exclude)) continue
+            if (allowed != null && (seq?.toIntOrNull() ?: 0) !in allowed) continue
             if (requiredSector != null && seq?.toDoubleOrNull() != requiredSector.toDouble()) continue
             val sectorStr = if (!seq.isNullOrBlank()) "Sector $seq" else "TESS"
             val prio = when {
@@ -1396,9 +1400,16 @@ internal fun tessCadenceSeconds(raw: String?, daysPerUnit: Double): Double? =
 internal fun matchesTessCadence(seconds: Double?, requested: Int): Boolean =
     requested > 0 && seconds != null && kotlin.math.abs(seconds - requested) < 0.5
 
+internal fun tessSectorRange(label: String): IntRange? {
+    val match = Regex("""(?i)(?:sector|s)?\s*([0-9]+)(?:\s*-\s*s?([0-9]+))?""")
+        .matchEntire(label.trim()) ?: return null
+    val first = match.groupValues[1].toIntOrNull() ?: return null
+    val last = match.groups[2]?.let { it.value.toIntOrNull() ?: return null } ?: first
+    return if (first > 0 && last >= first) first..last else null
+}
+
 internal fun singleTessSector(label: String): Int? =
-    Regex("""(?i)(?:sector|s)?\s*([0-9]+)""").matchEntire(label.trim())
-        ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
+    tessSectorRange(label)?.let { if (it.first == it.last) it.first else null }
 
 internal data class TessClock(val reference: Double, val scale: Double, val offset: Double) {
     fun btjd(raw: Double) = raw * scale + offset

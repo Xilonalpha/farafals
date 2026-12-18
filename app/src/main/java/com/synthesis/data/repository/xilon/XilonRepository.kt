@@ -798,9 +798,14 @@ class XilonRepository @Inject constructor(
             }
 
             val resp = mastPortalApi.invokePortalQuery(reqPayload.toString())
+            require(resp.get("status")?.asString == "COMPLETE") { "MAST TIC incomplete" }
             val dataArray = resp.getAsJsonArray("data")
-            if (dataArray != null && dataArray.size() > 0) {
+            if (dataArray != null && dataArray.size() == 1) {
                 val row = dataArray[0].asJsonObject
+                val requested = ticId.trim().toLongOrNull()
+                require(requested != null && requested > 0 && row.get("ID")?.asString?.toLongOrNull() == requested) {
+                    "MAST TIC identity mismatch"
+                }
                 val star = MastStarProperties(
                     ticId = ticId,
                     tMag = row.get("Tmag")?.takeIf { !it.isJsonNull }?.asDouble,
