@@ -57,11 +57,12 @@ fun ExoplanetScreen(
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val syncInfo by viewModel.syncInfo.collectAsState()
-    val syncClock by produceState(System.currentTimeMillis(), syncInfo) {
-        value = System.currentTimeMillis()
+    var syncClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(syncInfo) {
+        syncClock = System.currentTimeMillis()
         while (true) {
             kotlinx.coroutines.delay(30_000L)
-            value = System.currentTimeMillis()
+            syncClock = System.currentTimeMillis()
         }
     }
 
