@@ -1,7 +1,7 @@
 package com.synthesis.engine.xilon
 
 import okhttp3.OkHttpClient
-import okhttp3.FormBody
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
@@ -31,10 +31,16 @@ internal object InternationalCatalogAudit {
                 "SELECT TOP 51 Name, Type, RAJ2000, DEJ2000 FROM \"B/vsx/vsx\" WHERE 1=CONTAINS(POINT('ICRS',RAJ2000,DEJ2000),$cone)")
         ).map { (catalog, endpoint, query) ->
             val now = System.currentTimeMillis()
+            val endpoints = if (catalog == "SIMBAD") listOf(endpoint,
+                endpoint.replace("simbad.cds.unistra.fr","simbad.cfa.harvard.edu"),
+                endpoint.replace("simbad.cds.unistra.fr","simbad.idia.ac.za")) else listOf(endpoint)
+            var evidence: InternationalCatalogEvidence? = null
+            for (actualEndpoint in endpoints) {
             try {
-                val body = FormBody.Builder().add("REQUEST","doQuery").add("LANG","ADQL")
-                    .add("FORMAT","json").add("QUERY",query).build()
-                val request = Request.Builder().url(endpoint).post(body).build()
+                val url = actualEndpoint.toHttpUrl().newBuilder()
+                    .addQueryParameter("request","doQuery").addQueryParameter("lang","ADQL")
+                    .addQueryParameter("format","json").addQueryParameter("query",query).build()
+                val request = Request.Builder().url(url).get().build()
                 client.newCall(request).execute().use { response ->
                     check(response.isSuccessful)
                     val payload = requireNotNull(response.body)
@@ -50,16 +56,19 @@ internal object InternationalCatalogAudit {
                         check(row.getDouble(2).isFinite() && row.getDouble(3).isFinite())
                         row.toString()
                     }
-                    InternationalCatalogEvidence(catalog,
+                    evidence = InternationalCatalogEvidence(catalog,
                         if (data.length()>50) "TRUNCATED_POSITIONAL_RESULTS"
                         else if (rows.isEmpty()) "NO_ROWS_RETURNED_NOT_EXCLUSION"
                         else "POSITIONAL_RESULTS_UNVERIFIED",
-                        rows,endpoint,query,now)
+                        rows,actualEndpoint,query,now)
                 }
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
-                InternationalCatalogEvidence(catalog,"UNAVAILABLE",emptyList(),endpoint,query,now)
+                continue
             }
+            if (evidence != null) break
+            }
+            evidence ?: InternationalCatalogEvidence(catalog,"UNAVAILABLE",emptyList(),endpoint,query,now)
         }
     }
 }
