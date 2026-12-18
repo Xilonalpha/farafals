@@ -54,6 +54,11 @@ jobs:
           kotlin -cp ../../../bench.jar BenchKt --sign-control *.fits > sign-control.txt
           set -o pipefail
           python analyze_controls.py | tee sign-control-summary.jsonl
+          mv sign-control.txt sign-control-original.txt
+          kotlin -cp ../../../bench.jar BenchKt --block-control *.fits > sign-control.txt
+          python analyze_controls.py | tee sign-control-block-summary.jsonl
+          mv sign-control.txt sign-control-block.txt
+          mv sign-control-original.txt sign-control.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
