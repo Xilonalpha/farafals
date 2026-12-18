@@ -109,7 +109,7 @@ internal object TessPixelAudit {
         require(x in 1.0..11.0 && y in 1.0..11.0)
         require(h.getValue("RA_OBJ") == h.getValue("1CRVL5") && h.getValue("DEC_OBJ") == h.getValue("2CRVL5"))
         val n = h.getValue("NAXIS2").toInt()
-        require(n in 1..30000) { "Unsupported pixel row count: $n (limit 30000)" }
+        require(n in 1..60000) { "Unsupported pixel row count: $n (limit 60000)" }
         var checksum = 0L
         fun update(b: ByteBuffer) {
             for (i in 0 until b.capacity() step 4) {
