@@ -425,8 +425,10 @@ class AuditV49Lots58To63Test {
         prefs.edit().clear().commit()
 
         val manager = TessSurveyWorkManager()
-        // Simulate first install initialization -> enabled with defaults
+        // First install must remain disabled until explicit opt-in
         manager.initializePeriodicSurveyIfEnabled(context, repeatHours = 6)
+        assertFalse(prefs.getBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false))
+        manager.schedulePeriodicSurvey(context, repeatHours = 6)
         assertTrue(prefs.getBoolean(TessSurveyScannerWorker.KEY_IS_PERIODIC_ENABLED, false))
 
         // User saves custom criteria and then disables periodic scout
@@ -617,7 +619,7 @@ class AuditV49Lots58To63Test {
             ArTargetCategory.VISIBLE_NOW.labelRo,
             TidalOceanRegime.SUSTAINED_SUB_SURFACE_OCEAN.title,
             TidalOceanRegime.SUSTAINED_SUB_SURFACE_OCEAN.description,
-            ShieldingVerdict.MAG_SHIELDED_HABITABLE.title,
+            ShieldingVerdict.MODELED_LOW_EROSION_RISK.title,
             SpectralAnomalyType.TEMPORAL_ATMOSPHERIC_VARIABILITY.displayName,
             SlewRate.CENTER_8X.label,
             SlewRate.MAX_SLEW.label
