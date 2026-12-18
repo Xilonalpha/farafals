@@ -1,6 +1,10 @@
 name: RC123 observed sign control
 on:
   workflow_dispatch:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/rc123-sign-control.yml'
 permissions:
   contents: read
 jobs:
