@@ -7,6 +7,10 @@ on:
       - '.github/workflows/fap-observed-trace.yml'
       - 'repair_audit/residual_replay/FapTrace.kt.in'
       - 'repair_audit/residual_replay/run.py'
+      - 'repair_audit/residual_replay/test_fap_tools.py'
+      - 'repair_audit/residual_replay/null_diagnostics.py'
+      - 'repair_audit/residual_replay/null_population.py'
+      - 'repair_audit/residual_replay/summarize_fap_trace.py'
 permissions:
   contents: read
 jobs:
@@ -22,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Statistical utility regression tests
+        run: python3 repair_audit/residual_replay/test_fap_tools.py
       - name: Install Kotlin compiler
         run: |
           curl -fsSL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlin.zip
