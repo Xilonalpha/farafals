@@ -294,7 +294,7 @@ class XilonViewModel @Inject constructor(
         if (current !is XilonUiState.Success || current.result.lightCurveSample.isEmpty()) {
             return
         }
-        val points = current.result.lightCurveSample
+        val points = current.result.lightCurveSample.map { it.copy(detrendedFlux = 1.0 + it.detrendedFlux, modelFlux = it.modelFlux?.plus(1.0)) }
         val ticId = current.result.star.ticId
         val period = current.result.orbitalPeriodDays?.takeIf { it > 0.0 }
 
@@ -303,7 +303,8 @@ class XilonViewModel @Inject constructor(
             val report = synthesisSparkEngine.executeDistributedTransitSearch(
                 ticId = ticId,
                 points = points,
-                nominalPeriodDays = period
+                nominalPeriodDays = period,
+                phaseUnit = com.synthesis.domain.model.spark.SparkPhaseUnit.ORBITAL_CYCLES
             )
             _sparkReport.value = report
             _isSparkRunning.value = false
