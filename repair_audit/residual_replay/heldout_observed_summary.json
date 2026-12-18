@@ -1,0 +1,378 @@
+{
+  "observed_products": 6,
+  "search_passes": 11,
+  "products": [
+    {
+      "file": "tess2018319095959-s0005-0000000140282069-0125-s_lc.fits",
+      "tic_id": 140282069,
+      "population": "UNREVIEWED_CANDIDATE",
+      "accepted": 17387,
+      "first_lead_days": 4.481227901438826,
+      "first_status": "SINGLE_EVENT_ONLY",
+      "max_uncensored_sde": 3.1356354939675337,
+      "noise": {
+        "cadences": 3479,
+        "median_cadence_days": 0.006944558035343107,
+        "segments": 19,
+        "median_residual": 0.0,
+        "robust_sigma": 0.0001271979552645644,
+        "tail_fraction_3sigma": 0.0037367059499856282,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.006944558035343107,
+            "pairs": 3433,
+            "correlation": 0.10168994312141089
+          },
+          {
+            "lag_days": 0.013889116070686214,
+            "pairs": 3437,
+            "correlation": 0.0857142928541755
+          },
+          {
+            "lag_days": 0.027778232141372428,
+            "pairs": 3421,
+            "correlation": 0.11177536764054748
+          },
+          {
+            "lag_days": 0.055556464282744855,
+            "pairs": 3380,
+            "correlation": 0.051298120724048275
+          },
+          {
+            "lag_days": 0.11111292856548971,
+            "pairs": 3299,
+            "correlation": 0.005094554766496687
+          },
+          {
+            "lag_days": 0.22222585713097942,
+            "pairs": 3155,
+            "correlation": -0.012503854842568066
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": []
+    },
+    {
+      "file": "tess2019006130736-s0007-0000000425206121-0131-s_lc.fits",
+      "tic_id": 425206121,
+      "population": "KNOWN_PLANET_POSITIVE_CONTROL",
+      "accepted": 15977,
+      "first_lead_days": 4.61236964256577,
+      "first_status": "SIGNIFICANT_TRANSIT",
+      "max_uncensored_sde": 10.88421781023888,
+      "noise": {
+        "cadences": 3197,
+        "median_cadence_days": 0.006944351864603959,
+        "segments": 11,
+        "median_residual": 0.0,
+        "robust_sigma": 0.00039295068721969124,
+        "tail_fraction_3sigma": 0.03221770409759149,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.006944351864603959,
+            "pairs": 3178,
+            "correlation": 0.933507912496475
+          },
+          {
+            "lag_days": 0.013888703729207919,
+            "pairs": 3176,
+            "correlation": 0.9012412913994294
+          },
+          {
+            "lag_days": 0.027777407458415837,
+            "pairs": 3162,
+            "correlation": 0.8189513225330989
+          },
+          {
+            "lag_days": 0.055554814916831674,
+            "pairs": 3130,
+            "correlation": 0.6370186324720719
+          },
+          {
+            "lag_days": 0.11110962983366335,
+            "pairs": 3066,
+            "correlation": 0.2342089053389605
+          },
+          {
+            "lag_days": 0.2222192596673267,
+            "pairs": 2938,
+            "correlation": -0.047062641622595894
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": [
+        {
+          "pass_number": 2,
+          "lead_days": 4.60761214752737,
+          "retained": true,
+          "ratio": 1.001032529407006,
+          "drift_cycles": 0.005422338059852418
+        },
+        {
+          "pass_number": 3,
+          "lead_days": 4.61236964256577,
+          "retained": false,
+          "ratio": 1.0,
+          "drift_cycles": 0.0
+        }
+      ]
+    },
+    {
+      "file": "tess2019253231442-s0016-0000000128692445-0152-s_lc.fits",
+      "tic_id": 128692445,
+      "population": "UNREVIEWED_CANDIDATE",
+      "accepted": 14323,
+      "first_lead_days": 12.956417517455392,
+      "first_status": "SIGNIFICANT_TRANSIT",
+      "max_uncensored_sde": 3.44718876788977,
+      "noise": {
+        "cadences": 3582,
+        "median_cadence_days": 0.005555565279337316,
+        "segments": 8,
+        "median_residual": 1.4889141743967826e-06,
+        "robust_sigma": 0.0004041129696771591,
+        "tail_fraction_3sigma": 0.026521496370742602,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.005555565279337316,
+            "pairs": 3532,
+            "correlation": 0.28782999489381983
+          },
+          {
+            "lag_days": 0.011111130558674631,
+            "pairs": 3557,
+            "correlation": 0.25912044141291923
+          },
+          {
+            "lag_days": 0.022222261117349262,
+            "pairs": 3549,
+            "correlation": 0.14666092586501397
+          },
+          {
+            "lag_days": 0.044444522234698525,
+            "pairs": 3518,
+            "correlation": 0.07537338675841825
+          },
+          {
+            "lag_days": 0.08888904446939705,
+            "pairs": 3459,
+            "correlation": 0.11142783251478472
+          },
+          {
+            "lag_days": 0.1777780889387941,
+            "pairs": 3359,
+            "correlation": 0.04332526200294646
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": [
+        {
+          "pass_number": 2,
+          "lead_days": 3.5594324970089133,
+          "retained": false,
+          "ratio": 3.6400233824754418,
+          "drift_cycles": 0.6451197333509544
+        }
+      ]
+    },
+    {
+      "file": "tess2020133194932-s0025-0000000039464221-0182-s_lc.fits",
+      "tic_id": 39464221,
+      "population": "UNREVIEWED_CANDIDATE",
+      "accepted": 13810,
+      "first_lead_days": 13.29491012845184,
+      "first_status": "NO_SIGNIFICANT_TRANSIT",
+      "max_uncensored_sde": 2.8690321169893704,
+      "noise": {
+        "cadences": 3454,
+        "median_cadence_days": 0.005555653551027717,
+        "segments": 14,
+        "median_residual": -2.0519672794261368e-07,
+        "robust_sigma": 9.961370652920195e-05,
+        "tail_fraction_3sigma": 0.003474232773595831,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.005555653551027717,
+            "pairs": 3392,
+            "correlation": 0.13527560315247397
+          },
+          {
+            "lag_days": 0.011111307102055434,
+            "pairs": 3419,
+            "correlation": 0.11074606328684222
+          },
+          {
+            "lag_days": 0.02222261420411087,
+            "pairs": 3404,
+            "correlation": 0.11160421052007705
+          },
+          {
+            "lag_days": 0.04444522840822174,
+            "pairs": 3358,
+            "correlation": 0.07429181079395636
+          },
+          {
+            "lag_days": 0.08889045681644347,
+            "pairs": 3270,
+            "correlation": 0.041335568057139505
+          },
+          {
+            "lag_days": 0.17778091363288695,
+            "pairs": 3094,
+            "correlation": 0.01638432310047545
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": []
+    },
+    {
+      "file": "tess2022112184951-s0051-0000000008591766-0223-s_lc.fits",
+      "tic_id": 8591766,
+      "population": "UNREVIEWED_CANDIDATE",
+      "accepted": 7591,
+      "first_lead_days": 7.02709847383812,
+      "first_status": "SIGNIFICANT_TRANSIT",
+      "max_uncensored_sde": 3.8427656108256563,
+      "noise": {
+        "cadences": 2531,
+        "median_cadence_days": 0.004166749551131943,
+        "segments": 2,
+        "median_residual": -1.161619368306166e-05,
+        "robust_sigma": 0.0026926571889015526,
+        "tail_fraction_3sigma": 0.005926511260371394,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.004166749551131943,
+            "pairs": 2528,
+            "correlation": 0.07373400802287158
+          },
+          {
+            "lag_days": 0.008333499102263886,
+            "pairs": 2527,
+            "correlation": 0.060998508662478454
+          },
+          {
+            "lag_days": 0.016666998204527772,
+            "pairs": 2523,
+            "correlation": 0.0037414081957825086
+          },
+          {
+            "lag_days": 0.033333996409055544,
+            "pairs": 2515,
+            "correlation": 0.0021960076304047434
+          },
+          {
+            "lag_days": 0.06666799281811109,
+            "pairs": 2499,
+            "correlation": 0.020916964432063305
+          },
+          {
+            "lag_days": 0.13333598563622218,
+            "pairs": 2467,
+            "correlation": -0.040087706794279074
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": [
+        {
+          "pass_number": 2,
+          "lead_days": 1.0412310467788226,
+          "retained": false,
+          "ratio": 6.7488368653406186,
+          "drift_cycles": 0.6686833929084799
+        }
+      ]
+    },
+    {
+      "file": "tess2022217014003-s0055-0000000354619337-0242-s_lc.fits",
+      "tic_id": 354619337,
+      "population": "KNOWN_PLANET_POSITIVE_CONTROL",
+      "accepted": 13390,
+      "first_lead_days": 2.14864525710934,
+      "first_status": "SIGNIFICANT_TRANSIT",
+      "max_uncensored_sde": 7.230988289221723,
+      "noise": {
+        "cadences": 3349,
+        "median_cadence_days": 0.005555499730235169,
+        "segments": 6,
+        "median_residual": -3.371566626442224e-06,
+        "robust_sigma": 0.00023841520916918012,
+        "tail_fraction_3sigma": 0.08390564347566437,
+        "lag_diagnostics": [
+          {
+            "lag_days": 0.005555499730235169,
+            "pairs": 3339,
+            "correlation": 0.9768949805592053
+          },
+          {
+            "lag_days": 0.011110999460470339,
+            "pairs": 3338,
+            "correlation": 0.9497065429130382
+          },
+          {
+            "lag_days": 0.022221998920940678,
+            "pairs": 3328,
+            "correlation": 0.8816965490816108
+          },
+          {
+            "lag_days": 0.044443997841881355,
+            "pairs": 3308,
+            "correlation": 0.7266677709277938
+          },
+          {
+            "lag_days": 0.08888799568376271,
+            "pairs": 3268,
+            "correlation": 0.3880781173199661
+          },
+          {
+            "lag_days": 0.17777599136752542,
+            "pairs": 3188,
+            "correlation": -0.08558817761135766
+          }
+        ],
+        "calibrated_fap": false
+      },
+      "alias_diagnostics": [
+        {
+          "pass_number": 2,
+          "lead_days": 2.14864525710934,
+          "retained": false,
+          "ratio": 1.0,
+          "drift_cycles": 0.0
+        }
+      ]
+    }
+  ],
+  "fap_gate": {
+    "endpoint": "max_uncensored_sde",
+    "calibration_targets": 0,
+    "validation_targets": 0,
+    "minimum_rank": null,
+    "levels": [
+      {
+        "nominal": 0.01,
+        "allowed": 0.015,
+        "events": 0,
+        "validation_upper_bound": null,
+        "min_validation_if_zero": 245,
+        "conditional_screen_pass": false
+      },
+      {
+        "nominal": 0.05,
+        "allowed": 0.075,
+        "events": 0,
+        "validation_upper_bound": null,
+        "min_validation_if_zero": 48,
+        "conditional_screen_pass": false
+      }
+    ],
+    "conditional_screen_pass": false,
+    "individual_fap": "UNAVAILABLE",
+    "survey_fap": "UNAVAILABLE"
+  }
+}

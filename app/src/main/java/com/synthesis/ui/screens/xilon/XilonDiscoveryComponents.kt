@@ -496,7 +496,7 @@ fun AstrometryAndLiteratureCard(res: XilonDetectionResult) {
     val ra = ast?.raDeg ?: res.star.ra
     val dec = ast?.decDeg ?: res.star.dec
     val hasValidCoords = (ast?.hasValidCoordinates == true) ||
-        (ra != null && dec != null && (abs(ra) > 1e-4 || abs(dec) > 1e-4))
+        (ra != null && dec != null && ra.isFinite() && dec.isFinite() && ra in 0.0..360.0 && dec in -90.0..90.0)
     val cleanTic = res.star.ticId
 
     Card(
@@ -522,7 +522,7 @@ fun AstrometryAndLiteratureCard(res: XilonDetectionResult) {
                 )
                 if (ast != null) {
                     Text(
-                        "Constelație: ${ast.constellation} • Galactic (l=${ast.galactic.lFormatted}, b=${ast.galactic.bFormatted}) • BJD_TDB: ${String.format(Locale.US, "%.4f", ast.bjdTdbCurrent)}",
+                        "Constelație: ${ast.constellation} • Galactic (l=${ast.galactic.lFormatted}, b=${ast.galactic.bFormatted}) • ${ast.timeScale}: ${String.format(Locale.US, "%.4f", ast.bjdTdbCurrent)}",
                         color = TextSecondary,
                         fontSize = 11.sp
                     )

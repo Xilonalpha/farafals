@@ -528,7 +528,8 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .background(DarkBackground)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .testTag("home_content"),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { Spacer(modifier = Modifier.height(2.dp)) }

@@ -11,6 +11,8 @@ on:
       - 'repair_audit/residual_replay/null_diagnostics.py'
       - 'repair_audit/residual_replay/null_population.py'
       - 'repair_audit/residual_replay/summarize_fap_trace.py'
+      - 'repair_audit/residual_replay/heldout_*'
+      - 'repair_audit/residual_replay/test_heldout_fap_gate.py'
 permissions:
   contents: read
 jobs:
@@ -27,7 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Statistical utility regression tests
-        run: python3 repair_audit/residual_replay/test_fap_tools.py
+        run: python3 -m unittest discover -s repair_audit/residual_replay -p 'test_*.py'
       - name: Install Kotlin compiler
         run: |
           curl -fsSL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o /tmp/kotlin.zip
@@ -39,10 +41,20 @@ jobs:
         run: |
           python3 repair_audit/residual_replay/summarize_fap_trace.py /tmp/fap-fits/faptrace.tsv > /tmp/fap-fits/fap-summary.json
           python3 -c 'import json; d=json.load(open("/tmp/fap-fits/fap-summary.json")); print({k:v for k,v in d.items() if k!="observations"}); assert d["products"]==179'
+      - name: Replay six pinned MAST products without estimating a FAP
+        env:
+          FAP_RESIDUAL_DIAGNOSTICS: '1'
+        run: |
+          python3 repair_audit/residual_replay/run.py /tmp/fap-replay-six --download --fap-trace --trace-manifest repair_audit/residual_replay/heldout_observed_products.json
+          python3 repair_audit/residual_replay/heldout_observed_summary.py /tmp/fap-replay-six > /tmp/fap-replay-six/summary.json
+          diff -u repair_audit/residual_replay/heldout_observed_trace.tsv /tmp/fap-replay-six/faptrace.tsv
+          diff -u repair_audit/residual_replay/heldout_observed_summary.json /tmp/fap-replay-six/summary.json
       - uses: actions/upload-artifact@v4
         with:
           name: observed-trials-not-calibrated-fap
           path: |
             /tmp/fap-fits/faptrace.tsv
             /tmp/fap-fits/fap-summary.json
+            /tmp/fap-replay-six/summary.json
+            /tmp/fap-replay-six/faptrace.tsv
           if-no-files-found: error

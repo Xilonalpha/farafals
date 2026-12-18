@@ -131,13 +131,14 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("# BIC_POSTERIOR_APPROX : ${(bayes.rawBicPosteriorPercent.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A")}% (N/A without measured model comparison)")
         sb.appendLine("# BAYES_FACTOR_B10     : ${if (bayes.bayesFactorVsFlat > 1000.0) "> 1000 (BIC proxy)" else (bayes.bayesFactorVsFlat.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A")}")
         sb.appendLine("# CALIBRATED_BLS_FAP   : UNAVAILABLE (no independently validated null ensemble)")
-        sb.appendLine("# APPROX_GAUSSIAN_FAP  : ${(bayes.falseAlarmProbabilityFap.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3e", it) } ?: "N/A")} (${bayes.fapMethodNote})")
+        sb.appendLine("# SURVEY_FAP           : UNAVAILABLE (no independently validated null ensemble)")
+        sb.appendLine("# SCREENING_SCOPE      : Internal threshold screen only; no calibrated significance or planet probability")
         // SYN-132: Separate internal pipeline screening verdict from official ExoFOP/TFOPWG disposition
         val internalVerdict = when {
             !session.isRealImportedData -> "SYNTHETIC_MODEL (NON-OBSERVATIONAL - DO NOT SUBMIT)"
             !depthValid -> "INVALID_INPUT_DEPTH"
-            hasChi2 && session.isTransitDetected && depthFrac > 0.0 && session.signalToNoiseRatio.isFinite() && session.signalToNoiseRatio >= 7.1 && bayes.falseAlarmProbabilityFap < 0.001 && validPoints.size >= 10 ->
-                "INTERNAL_CANDIDATE_SIGNAL (REQUIRES INDEPENDENT TFOPWG VETTING)"
+            hasChi2 && session.isTransitDetected && depthFrac > 0.0 && session.signalToNoiseRatio.isFinite() && session.signalToNoiseRatio >= 7.1 && validPoints.size >= 10 ->
+                "PROVISIONAL_SIGNAL_REVIEW (UNCALIBRATED; REQUIRES INDEPENDENT VETTING)"
             else -> "INSUFFICIENT_OR_NEEDS_FOLLOWUP"
         }
         sb.appendLine("# INTERNAL_SCREENING   : $internalVerdict")

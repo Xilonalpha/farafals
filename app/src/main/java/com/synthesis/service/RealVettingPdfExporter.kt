@@ -259,8 +259,9 @@ class RealVettingPdfExporter @Inject constructor() {
             var c = evidence.canvas
             c.drawText("TESS PHASE CHECKS • TIC $cleanTic",32f,42f,titlePaint)
             c.drawText(utcNow,32f,62f,bodyPaint)
-            c.drawText("Individual FAP: UNAVAILABLE | Internal scientific review only",32f,80f,bodyPaint)
-            var cursor = 100f
+            c.drawText("Individual FAP: UNAVAILABLE | Survey FAP: UNAVAILABLE",32f,80f,bodyPaint)
+            c.drawText("No independently validated null ensemble. Internal scientific review only.",32f,96f,bodyPaint)
+            var cursor = 116f
             val internationalLines = vetting?.internationalCatalogs.orEmpty().flatMap { item ->
                 listOf("International catalog: ${item.catalog} | ${item.status}",
                     "Endpoint: ${item.endpoint}", "Checked UTC epoch ms: ${item.checkedAtMillis}",
@@ -451,6 +452,8 @@ class RealVettingPdfExporter @Inject constructor() {
             }
         }
         metricRow("vetting", "individual_fap", "UNAVAILABLE", "status", "uncalibrated")
+        metricRow("vetting", "survey_fap", "UNAVAILABLE", "status", "uncalibrated")
+        metricRow("vetting", "fap_limitation", "No independently validated null ensemble", "text", "uncalibrated")
         val gaiaSource = vetting?.neighborsWithin60Arcsec?.map { it.gaiaRelease }?.distinct()
             ?.singleOrNull()?.let { "gaia_" + it.lowercase(Locale.ROOT) } ?: "gaia_unspecified"
         metricRow("vetting", "gaia_ruwe", vetting?.targetRuwe, "ratio", gaiaSource)

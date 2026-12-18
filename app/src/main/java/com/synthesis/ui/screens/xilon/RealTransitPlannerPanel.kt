@@ -300,7 +300,7 @@ private fun ObservableTransitCard(event: ObservableTransitEvent) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(event.planetName, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Text(
-                        "${event.localWindowLabel} (ora locală) • Durată ${String.format(Locale.US, "%.2f", event.durationHours)}h",
+                        "${event.localWindowLabel} (estimare, ora locală) • Durată ${String.format(Locale.US, "%.2f", event.durationHours)}h",
                         color = AccentCyan,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 11.5.sp
@@ -311,7 +311,7 @@ private fun ObservableTransitCard(event: ObservableTransitEvent) {
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        if (event.isFullTransitDark) "COMPLET NOAPTE" else "PARȚIAL",
+                        if (event.isFullTransitDark) "COMPLET NOAPTE (EST.)" else "PARȚIAL (EST.)",
                         color = if (event.isFullTransitDark) AccentGreen else AccentAmber,
                         fontWeight = FontWeight.Bold,
                         fontSize = 9.5.sp,
@@ -338,6 +338,7 @@ private fun ObservableTransitCard(event: ObservableTransitEvent) {
                 )
             }
 
+            Text(event.bjdInverseNote, color = TextSecondary, fontSize = 10.sp)
             Text(
                 "Altitudine: ${event.ingressAltDeg.toInt()}° → ${event.midAltDeg.toInt()}° → ${event.egressAltDeg.toInt()}° (Az ${event.midAzDeg.toInt()}°) | " +
                     "Soare: ${event.sunAltAtMidDeg.toInt()}° | Lună: ${event.moonIlluminationPct.toInt()}% la ${event.moonSeparationDeg.toInt()}°",

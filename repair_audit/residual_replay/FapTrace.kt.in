@@ -4,6 +4,9 @@ fun main() {
     generateSequence(::readLine).forEach { path ->
         val file = java.io.File(path)
         val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+        val product = file.name.split('-')
+        require(lc.headerTicId?.toLongOrNull() == product[2].toLong())
+        require(lc.sector == product[1].drop(1).toInt())
         val rows = engine.detrendLightCurve(lc.times, lc.fluxes, lc.fluxErrors)
         require(rows.size >= 10)
         if (System.getenv("FAP_RESIDUAL_DIAGNOSTICS") == "1") {
@@ -15,7 +18,21 @@ fun main() {
         val first = engine.runBoxLeastSquares(rows, 0.5,
             minOf(30.0, 0.9 * (rows.last().btjd - rows.first().btjd)))
         val trials = mutableListOf(first)
-        engine.searchMaskedPeaksAudited(rows, first, 0.5, 30.0, { trials.add(it) }) {}
+        val retained = engine.searchMaskedPeaksAudited(rows, first, 0.5, 30.0, { trials.add(it) }) {}
+        val retainedPasses = retained.map { it.pass }.toSet()
+        if (System.getenv("FAP_RESIDUAL_DIAGNOSTICS") == "1") {
+            java.io.File(file.parentFile, file.name + ".peaks.tsv").bufferedWriter().use { out ->
+                out.write("pass\tstatus\tperiodogramLeadDays\tgatedPeriodDays\tgatedEpochBtjd\tretainedByResidualFilter\tfirstPassBaselineDays\tparsedCadences\tgroupedCadences\n")
+                trials.forEachIndexed { index, trial ->
+                    val period = trial.periodogram.firstOrNull()?.periodDays ?: "NA"
+                    val gatedPeriod = if (trial.isSignificant) trial.bestPeriodDays else "NA"
+                    val gatedEpoch = if (trial.isSignificant) trial.bestEpochBtjd else "NA"
+                    out.appendLine(listOf(index+1, trial.detectionStatus, period, gatedPeriod,
+                        gatedEpoch, index+1 in retainedPasses, rows.last().btjd - rows.first().btjd, lc.times.size, rows.size)
+                        .joinToString("\t"))
+                }
+            }
+        }
         trials.forEachIndexed { index, trial ->
             println(listOf(file.name, index+1, trial.detectionStatus,
                 trial.uncensoredSde ?: "NA", trial.maximumSignalResidue ?: "NA",

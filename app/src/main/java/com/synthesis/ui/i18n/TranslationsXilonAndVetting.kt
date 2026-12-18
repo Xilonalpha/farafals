@@ -3,6 +3,10 @@ package com.synthesis.ui.i18n
 internal object TranslationsXilonAndVetting {
     val entries: List<QuadText> = listOf(
         // XilonDiscoveryScreen & XilonDiscoveryComponents
+        QuadText("Individual and survey false-alarm probabilities are unavailable: the null population has not been independently validated.",
+            "Probabilitățile de alarmă falsă pentru ținta individuală și pentru întregul studiu nu sunt disponibile: populația de control nu a fost validată independent.",
+            "Le probabilità di falso allarme per il singolo bersaglio e per l'intera indagine non sono disponibili: la popolazione di controllo non è stata validata indipendentemente.",
+            "Die Fehlalarmwahrscheinlichkeiten für das einzelne Ziel und die gesamte Durchmusterung sind nicht verfügbar: Die Kontrollpopulation wurde nicht unabhängig validiert."),
         QuadText("XILON DISCOVERY", "XILON DISCOVERY", "SCOPERTA XILON", "XILON-ENTDECKUNG"),
         QuadText("Autonomous Photon Transit Detector • MAST Archive & Groq/Mistral", "Detector Autonom de Tranzite Fotonice • Arhiva MAST & Groq/Mistral", "Rilevatore Autonomo di Transiti Fotonici • Archivio MAST e Groq/Mistral", "Autonomer Photonen-Transitdetektor • MAST-Archiv & Groq/Mistral"),
         QuadText("Astrophysical V&V Validation", "Validare Astrofizică V&V", "Validazione Astrofisica V&V", "Astrophysikalische V&V-Validierung"),
@@ -12,6 +16,7 @@ internal object TranslationsXilonAndVetting {
         QuadText("Configure Groq & Mistral AI", "Configurare Groq & Mistral AI", "Configura Groq e Mistral AI", "Groq & Mistral AI konfigurieren"),
         QuadText("Rescan TIC", "Rescanează TIC", "Riscansiona TIC", "TIC erneut scannen"),
         QuadText("SCAN", "SCANEAZĂ", "SCANSIONA", "SCANNEN"),
+        QuadText("Invalid TIC identifier", "Identificator TIC invalid", "Identificatore TIC non valido", "Ungültige TIC-Kennung"),
         QuadText("TRANSITS", "TRANZITURI", "TRANSITI", "TRANSITS"),
         QuadText("MAST / XILON TELEMETRY ERROR", "EROARE TELEMETRIE MAST / XILON", "ERRORE TELEMETRIA MAST / XILON", "MAST- / XILON-TELEMETRIEFEHLER"),
         QuadText("DYNAMIC CATALOG: TIC CANDIDATES WITHOUT OFFICIAL TOI", "CATALOG DINAMIC: CANDIDAȚI TIC FĂRĂ TOI OFICIAL", "CATALOGO DINAMICO: CANDIDATI TIC SENZA TOI UFFICIALE", "DYNAMISCHER KATALOG: TIC-KANDIDATEN OHNE OFFIZIELLEN TOI"),

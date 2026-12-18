@@ -342,7 +342,8 @@ fun XilonDiscoveryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .testTag("xilon_content"),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = PaddingValues(bottom = 36.dp)
         ) {
@@ -522,7 +523,7 @@ fun XilonDiscoveryScreen(
                 is XilonUiState.Error -> {
                     item {
                         Card(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().testTag("xilon_scan_error"),
                             colors = CardDefaults.cardColors(containerColor = Color(0xFF2D0E14)),
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, Color(0xFFFF1744))
@@ -597,6 +598,8 @@ fun XilonDiscoveryScreen(
                             }
                             fitsBlsResult?.let { curve ->
                                 Text("FITS • S${curve.headerSector ?: "?"} • TIMEDEL = ${curve.nativeCadenceSeconds?.let { String.format(java.util.Locale.US, "%.3f", it).trimEnd('0').trimEnd('.') } ?: "?"} s",
+                                    color = TextPrimary, fontSize = 12.sp)
+                                Text("Individual and survey false-alarm probabilities are unavailable: the null population has not been independently validated.",
                                     color = TextPrimary, fontSize = 12.sp)
                                 if (curve.residualPeaks.isNotEmpty()) {
                                     Text("Residual signals after transit masking. Aliases and false positives remain possible.",

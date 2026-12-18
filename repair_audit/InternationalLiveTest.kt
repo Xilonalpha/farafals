@@ -17,4 +17,25 @@ class InternationalLiveTest {
             assertTrue(item.catalog,item.rows.isNotEmpty())
         }
     }
+
+    @Test fun publishedRrabInAsasSn() {
+        // Jayasinghe et al. (2019), Fig. 2, DOI 10.1093/mnras/stz844.
+        val ra = 156.35691666666665
+        val dec = 28.785305555555556
+        val source = InternationalCatalogAudit.sources(ra, dec).single { it.name.startsWith("ASAS-SN") }
+        val url = source.urls.first()
+        val req = okhttp3.Request.Builder().url(url).build()
+        val client = okhttp3.OkHttpClient.Builder().callTimeout(50, java.util.concurrent.TimeUnit.SECONDS).build()
+        val evidence = client.newCall(req).execute().use { reply ->
+            InternationalCatalogAudit.requireCompleteResponse(reply.code, reply.header("Content-Range"))
+            InternationalCatalogAudit.parse(source, requireNotNull(reply.body).string(), ra, dec, reply.request.url.toString())
+        }
+        assertEquals("POSITIONAL_RESULTS_UNVERIFIED", evidence.status)
+        assertTrue(evidence.rows.any {
+            val row = org.json.JSONArray(it)
+            row.getString(0) == "J102525.66+284707.1" && row.getString(1) == "RRAB"
+        })
+        File(requireNotNull(System.getenv("GITHUB_WORKSPACE")), "asassn-positive-probe.json")
+            .writeText(com.google.gson.Gson().toJson(evidence))
+    }
 }

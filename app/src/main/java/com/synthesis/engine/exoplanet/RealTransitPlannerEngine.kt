@@ -1,7 +1,6 @@
 package com.synthesis.engine.exoplanet
 
 import com.google.gson.JsonArray
-import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,7 +49,7 @@ data class ObservableTransitEvent(
     val isFullTransitDark: Boolean,
     val localWindowLabel: String,
     val propagatedTimingUncertaintyMinutes: Double? = null,
-    val bjdInverseNote: String = "Inversare iterativă BJD_TDB->JD_UTC (2 iterații, eroare reziduală < 0.01 s; fără termen topocentric)."
+    val bjdInverseNote: String = "Fereastră estimată: corecție heliocentrică geocentrică aproximativă, nu efemeridă baricentrică validată."
 )
 
 data class TransitPlannerSnapshot(
@@ -61,7 +60,7 @@ data class TransitPlannerSnapshot(
     val lookaheadDays: Int,
     val planetsEvaluated: Int,
     val events: List<ObservableTransitEvent>,
-    val selectionFilterSummary: String = "Submulțime de screening: TOP 80 ținte luminoase din NASA pscomppars (V<12.8, 0.3<P<15 d, dur>0.4 h, adâncime>0.3%); nu catalog exhaustiv."
+    val selectionFilterSummary: String = "Submulțime de screening: TOP 80 ținte luminoase din NASA pscomppars (V<12.8, 0.3<P<15 d, dur>0.4 h, adâncime>0.3%, epocă BJD-TDB explicită, epocă și perioadă din aceeași referință); nu catalog exhaustiv."
 )
 
 /**
@@ -100,7 +99,7 @@ class RealTransitPlannerEngine @Inject constructor(
             val planets = fetchLiveTransitingEphemerides()
             if (planets.isEmpty()) {
                 return@withContext Result.failure(
-                    IllegalStateException("NASA Exoplanet Archive TAP nu a returnat efemeride de tranzit.")
+                    IllegalStateException("NASA Exoplanet Archive TAP nu a returnat efemeride utilizabile cu epocă BJD-TDB și o referință comună pentru epocă și perioadă.")
                 )
             }
 
@@ -128,12 +127,12 @@ class RealTransitPlannerEngine @Inject constructor(
                         continue
                     }
 
-                    // SYN-165: Two-step fixed-point inversion of BJD_TDB -> JD_UTC (residual < 1 ms)
+                    // SYN-165: Invert the approximate heliocentric timing model for a screening estimate, not precision timing.
                     val midJd = invertBjdTdbToJdUtc(midBjd, p.raDeg, p.decDeg)
                     val ingJd = midJd - halfDurDays
                     val egrJd = midJd + halfDurDays
 
-                    // SYN-163: Propagate ephemeris uncertainty: sigma_T(n) = sqrt(sigma_t0^2 + (n * sigma_P)^2)
+                    // SYN-163: Screening estimate assuming zero covariance; not total predictive timing uncertainty.
                     val timingUncMin: Double? = if (p.t0ErrDays != null && p.periodErrDays != null &&
                         p.t0ErrDays.isFinite() && p.t0ErrDays >= 0.0 &&
                         p.periodErrDays.isFinite() && p.periodErrDays >= 0.0) {
@@ -209,7 +208,8 @@ class RealTransitPlannerEngine @Inject constructor(
     }
 
     /**
-     * SYN-165: Two-iteration fixed-point inversion of BJD_TDB -> JD_UTC (sub-millisecond round-trip).
+     * SYN-165: Two-iteration UTC estimate using a heliocentric approximation to the barycentric correction.
+     * Numerical convergence is not a bound on physical accuracy.
      */
     fun invertBjdTdbToJdUtc(targetBjdTdb: Double, raDeg: Double, decDeg: Double): Double {
         var jdEst = targetBjdTdb
@@ -222,11 +222,12 @@ class RealTransitPlannerEngine @Inject constructor(
     }
 
     private fun fetchLiveTransitingEphemerides(): List<EphemerisPlanet> {
-        val adql = "select top 80 pl_name,hostname,ra,dec,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_trandur,pl_trandep,sy_vmag " +
+        val adql = "select top 80 pl_name,hostname,ra,dec,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_orbper_reflink,pl_trandur,pl_trandep,sy_vmag " +
             "from pscomppars " +
             "where tran_flag=1 and ra >= 0 and dec >= -90 " +
             "and pl_orbper > 0.3 and pl_orbper < 15.0 " +
-            "and pl_tranmid > 2450000 " +
+            "and pl_tranmid > 2450000 and pl_tranmid_systemref = 'BJD-TDB' " +
+            "and pl_tranmid_reflink = pl_orbper_reflink " +
             "and pl_trandur > 0.4 " +
             "and pl_trandep > 0.3 " +
             "and sy_vmag < 12.8 " +
@@ -244,6 +245,10 @@ class RealTransitPlannerEngine @Inject constructor(
         for (elem in arr) {
             if (!elem.isJsonObject) continue
             val o = elem.asJsonObject
+            if (!hasExplicitBjdTdbScale(o.get("pl_tranmid_systemref")?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString)) continue
+            fun ref(field: String): String? =
+                o.get(field)?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }?.asString
+            if (!hasMatchedEpochPeriodReferences(ref("pl_tranmid_reflink"), ref("pl_orbper_reflink"))) continue
             val name = o.get("pl_name")?.takeIf { !it.isJsonNull }?.asString ?: continue
             val host = o.get("hostname")?.takeIf { !it.isJsonNull }?.asString ?: name
             val ra = o.get("ra")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
@@ -258,6 +263,8 @@ class RealTransitPlannerEngine @Inject constructor(
             val t0Err = listOfNotNull(t0Err1, t0Err2).maxOrNull()?.takeIf { it.isFinite() && it >= 0.0 }
             val durH = o.get("pl_trandur")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
             val rawDep = o.get("pl_trandep")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
+            if (!astrometryEngine.hasValidIcrsCoordinates(ra, dec) || !per.isFinite() || per <= 0.0 ||
+                !t0.isFinite() || !durH.isFinite() || durH !in 0.0..(24.0 * per)) continue
             val depthPpm = pscompparsDepthPercentToPpm(rawDep) ?: continue
             val vMag = o.get("sy_vmag")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
             out.add(EphemerisPlanet(name, host, ra, dec, per, perErr, t0, t0Err, durH, depthPpm, vMag))
@@ -266,6 +273,13 @@ class RealTransitPlannerEngine @Inject constructor(
     }
 
     companion object {
+        // NASA PSCompPars distinguishes BJD-TDB, BJD-UTC, HJD and missing time standards.
+        internal fun hasExplicitBjdTdbScale(raw: String?): Boolean = raw?.trim() == "BJD-TDB"
+
+        // PSCompPars can combine ephemeris parameters from different publications.
+        internal fun hasMatchedEpochPeriodReferences(epoch: String?, period: String?): Boolean =
+            !epoch.isNullOrBlank() && epoch == period
+
         /**
          * Converts NASA Exoplanet Archive `pscomppars.pl_trandep` (documented strictly in percent `%`)
          * to parts-per-million (`ppm`). Rejects non-finite or physically out-of-range values (>= 100% or <= 0%).

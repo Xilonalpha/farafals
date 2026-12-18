@@ -444,7 +444,7 @@ class XilonTransitDetector @Inject constructor(
             ).also { dos ->
                 logs.add("Astrometry (ICRS): α=${dos.formattedRaSexagesimal}, δ=${dos.formattedDecSexagesimal}")
                 logs.add("Galactic Frame (IAU 1958): l=${dos.galactic.lFormatted}, b=${dos.galactic.bFormatted}")
-                logs.add("Time Reference: BJD_TDB ${dos.bjdTdbCurrent} (BTJD ${dos.btjdCurrent})")
+                logs.add("Clock estimate: ${dos.timeScale} ${dos.bjdTdbCurrent} (not TESS FITS cadence timing)")
             }
         } else null
 

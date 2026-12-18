@@ -2,33 +2,50 @@
 Use an existing directory of the pinned FITS products or supply --download.
 """
 from pathlib import Path
-import hashlib, json, subprocess, sys
+import argparse, hashlib, json, re, subprocess
 from tempfile import TemporaryDirectory
 
 base = Path(__file__).resolve().parent
 archive = base.parent / 'rc123_observed'
 products = [json.loads(row) for f in ('results.jsonl','holdout/observed.jsonl')
             for row in (archive/f).read_text().splitlines() if row]
-directory = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("directory", type=Path)
+parser.add_argument("--download", action="store_true")
+parser.add_argument("--fap-trace", action="store_true")
+group = parser.add_mutually_exclusive_group()
+group.add_argument("--control-trace", action="store_true")
+group.add_argument("--trace-manifest", type=Path,
+                   help="SHA-pinned exploratory products; requires --fap-trace")
+args = parser.parse_args()
+directory = args.directory.resolve()
 directory.mkdir(parents=True,exist_ok=True)
-control_mode = '--control-trace' in sys.argv
-if control_mode:
-    if '--fap-trace' not in sys.argv:
-        raise ValueError('Control mode requires FAP trace')
-    products = [r for r in json.loads((directory/'controls.json').read_text())
-                if r['status']=='UNREVIEWED_CANDIDATE']
-    if not products or len({r['tic_id'] for r in products}) != len(products):
-        raise ValueError('Missing or duplicate controls')
+if args.control_trace or args.trace_manifest:
+    if not args.fap_trace:
+        parser.error("Custom cohorts require --fap-trace")
+    if args.control_trace:
+        products = [r for r in json.loads((directory/'controls.json').read_text())
+                    if r['status']=='UNREVIEWED_CANDIDATE']
+        if len({r['tic_id'] for r in products}) != len(products):
+            raise ValueError('Duplicate target identities')
+    else:
+        products = json.loads(args.trace_manifest.read_text())
+    if not products:
+        raise ValueError('Empty product manifest')
 paths = []
 for r in products:
+    if not re.fullmatch(r"tess[0-9]{13}-s[0-9]{4}-[0-9]{16}-[0-9]{4}-s_lc\.fits",r['file']):
+        raise ValueError('Invalid MAST SPOC product name')
+    if not re.fullmatch(r"[0-9a-f]{64}",r['sha256']):
+        raise ValueError('Missing SHA-256 pin')
     path = directory/r['file']
-    if not path.exists() and '--download' in sys.argv:
+    if not path.exists() and args.download:
         url = 'https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F'+path.name
         subprocess.run(['curl','-fsSL','--retry','4','--max-time','180',url,'-o',str(path)],check=True)
     if hashlib.sha256(path.read_bytes()).hexdigest() != r['sha256']:
         raise ValueError(path)
     paths.append(str(path))
-if len(set(paths)) != (len(products) if control_mode else 179):
+if len(set(paths)) != (len(products) if args.control_trace or args.trace_manifest else 179):
     raise ValueError('Unexpected distinct product count')
 
 source = Path('app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt').read_text()
@@ -47,7 +64,7 @@ class Engine {
     '    internal data class ParsedFitsTable','\n}\n\ninternal fun supportedEpochs') + '\n}\n' + part(
     'internal fun supportedEpochs','data class SectorCheck') + '\n'
 with TemporaryDirectory() as tmp:
-    for name in (('FapTrace',) if '--fap-trace' in sys.argv else ('Replay','Control','Paired')):
+    for name in (('FapTrace',) if args.fap_trace else ('Replay','Control','Paired')):
         src = Path(tmp)/(name+'.kt')
         # Both entry points share exactly the same engine.
         src.write_text(engine+(base/(name+'.kt.in')).read_text())

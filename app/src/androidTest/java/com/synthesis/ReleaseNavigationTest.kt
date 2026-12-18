@@ -1,0 +1,66 @@
+package com.synthesis
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Real Compose controls in MainActivity, not a separately mounted preview. */
+@RunWith(AndroidJUnit4::class)
+class ReleaseNavigationTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun dismissSettingsAndLanguageDialogs() {
+        ui.onNodeWithTag("top_language_button").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("language_option_en").assertIsDisplayed()
+        ui.onNodeWithTag("language_dialog_close").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("language_dialog_close").assertDoesNotExist()
+        ui.onNodeWithTag("top_api_keys_settings_button").performClick()
+        ui.onNodeWithTag("settings_cancel_keys_button").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("settings_save_keys_button").assertDoesNotExist()
+        ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
+    }
+
+    @Test fun investigationFormGuardsBlankInput() {
+        ui.onNodeWithTag("top_new_investigation").performClick()
+        val submit = ui.onNodeWithTag("investigation_submit")
+        submit.assertIsNotEnabled()
+        ui.onNodeWithTag("investigation_title").performTextReplacement("Android UI check")
+        submit.assertIsNotEnabled()
+        ui.onNodeWithTag("investigation_query").performTextReplacement("Inspect a transit residual")
+        submit.assertIsEnabled()
+        ui.onNodeWithTag("investigation_query").performTextReplacement("   ")
+        submit.assertIsNotEnabled()
+        ui.onNodeWithTag("new_investigation_back").performClick()
+        ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
+    }
+
+    @Test fun invalidXilonTargetShowsVisibleErrorAndBackReturnsHome() {
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+        ui.onNodeWithTag("catalog_item_xilon_ai").performClick()
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("xilon_tic_input"))
+        ui.onNodeWithTag("xilon_tic_input").performTextReplacement("not-a-tic")
+        ui.onNodeWithTag("xilon_scan_button").performClick()
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("xilon_scan_error"))
+        ui.onNodeWithTag("xilon_scan_error").assertIsDisplayed()
+        val message = when (com.synthesis.ui.i18n.AppLanguageManager.getCurrentEffectiveLanguage()) {
+            com.synthesis.ui.i18n.AppLanguage.ROMANIAN -> "Identificator TIC invalid"
+            com.synthesis.ui.i18n.AppLanguage.ITALIAN -> "Identificatore TIC non valido"
+            com.synthesis.ui.i18n.AppLanguage.GERMAN -> "Ungültige TIC-Kennung"
+            else -> "Invalid TIC identifier"
+        }
+        ui.onNodeWithText(message).assertIsDisplayed()
+        ui.onNodeWithTag("xilon_back_button").performClick()
+        ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
+    }
+}

@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -37,7 +38,7 @@ fun NewInvestigationScreen(
             TopAppBar(
                 title = { Text("NEW INVESTIGATION", color = TextPrimary) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("new_investigation_back")) {
                         Icon(Icons.Default.ArrowBack, contentDescription = tr("Back"), tint = TextPrimary)
                     }
                 },
@@ -59,7 +60,7 @@ fun NewInvestigationScreen(
                 },
                 enabled = !isSubmitting,
                 label = { Text("Investigation Title") },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("investigation_title"),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,
@@ -76,7 +77,7 @@ fun NewInvestigationScreen(
                 },
                 enabled = !isSubmitting,
                 label = { Text("Scientific Question / Query") },
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f).testTag("investigation_query"),
                 minLines = 4,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
@@ -112,7 +113,7 @@ fun NewInvestigationScreen(
                     }
                 },
                 enabled = !isSubmitting && title.isNotBlank() && query.isNotBlank(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("investigation_submit"),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentCyan)
             ) {
                 Text(

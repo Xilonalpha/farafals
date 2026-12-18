@@ -62,6 +62,8 @@ class RealExportRegressionTest {
             assertEquals("12370",metric("fits_bls","accepted_before_binning"))
             assertEquals(rows.size.toString(),metric("fits_bls","bls_samples"))
             assertEquals("UNAVAILABLE",metric("vetting","individual_fap"))
+            assertEquals("UNAVAILABLE",metric("vetting","survey_fap"))
+            assertEquals("No independently validated null ensemble",metric("vetting","fap_limitation"))
             assertEquals("NOT_RUN",metric("pixels","status"))
             assertEquals("",metric("pixels","events"))
             assertEquals("INTERNAL_REVIEW_ONLY",metric("report","export_scope"))

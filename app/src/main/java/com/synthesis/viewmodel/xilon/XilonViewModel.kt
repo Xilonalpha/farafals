@@ -412,21 +412,24 @@ class XilonViewModel @Inject constructor(
 
     fun runScan(ticIdInput: String, periodDaysInput: Double? = null, selected: PureTicCandidate? = null, selectedEvent: MastEventChoice? = null) {
         cancelTargetTasks()
-        val cleanTic = com.synthesis.data.repository.xilon.PureTicCatalogRepository.extractStrictTicDigits(ticIdInput)
-        if (cleanTic == null || cleanTic.toLong() <= 0L) {
-            scanJob?.cancel()
-            _uiState.value = XilonUiState.Error(message = "Identificator TIC invalid", curatedTargets = curatedTargets)
-            return
-        }
         scanJob?.cancel()
-        selectedCandidateKey = selected?.candidateKey
-
+        selectedCandidateKey = null
         _aiAnalysis.value = null
         _chatMessages.value = emptyList()
         _fitsBlsResult.value = null
         _fitsBlsError.value = null
         _realVettingAudit.value = null
         _skyCutout.value = null
+
+        val cleanTic = com.synthesis.data.repository.xilon.PureTicCatalogRepository.extractStrictTicDigits(ticIdInput)
+        if (cleanTic == null || cleanTic.toLong() <= 0L) {
+            _uiState.value = XilonUiState.Error(
+                message = "Invalid TIC identifier",
+                curatedTargets = curatedTargets
+            )
+            return
+        }
+        selectedCandidateKey = selected?.candidateKey
 
         scanJob = viewModelScope.launch {
             _uiState.value = XilonUiState.Scanning(

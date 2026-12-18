@@ -26,5 +26,7 @@ jobs:
         if: always()
         with:
           name: international-catalog-live-evidence
-          path: international-catalog-probe.json
+          path: |
+            international-catalog-probe.json
+            asassn-positive-probe.json
           if-no-files-found: error
