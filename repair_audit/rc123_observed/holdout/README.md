@@ -14,3 +14,9 @@ Run the parent extraction and Kotlin compilation, then from a clean copy of this
     python3 analyze.py
 
 60 confirmed planet hosts and 60 TOI FP targets yielded 120 matching accepted row counts. The Kotlin period agreed within 1% for 57/60 positives. Of 60 catalog false positives, 48 showed a significant periodic signal and 44 matched the published period within 1%. A true periodic dip can be an astrophysical false positive. This measures BLS response before catalog, centroid and other vetting. It is not a noise-only FAP, a survey-wide specificity estimate or a test of the final candidate classification. The Wilson intervals are descriptive for these selected cases. FP is the disposition of a particular event, not of all signals at that TIC.
+
+## Manifest integrity and interpretation
+
+The stored 120 observation records and 120 Kotlin output products were cross-checked: all TICs and product filenames are unique and the manifests match. All 120 records were readable in the stored results. Significant periodic signals occurred in 58/60 confirmed-host observations and 48/60 FP-event observations; period agreement within 1% was 57/60 and 44/60 respectively. The denominator is all selected targets, not only successful reads. This is a reanalysis of stored outputs, not a fresh FITS download or independent execution of the detector.
+
+A noise-only false alarm calibration requires a separately frozen null experiment that preserves sampling, gaps and correlated noise, repeats the entire search (including residual passes), and reports uncertainty and the number of trials. Catalog FP events are not null light curves. No calibrated FAP or planetary probability is inferred from this sample.
