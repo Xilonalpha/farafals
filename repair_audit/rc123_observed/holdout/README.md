@@ -20,3 +20,11 @@ Run the parent extraction and Kotlin compilation, then from a clean copy of this
 The stored 120 observation records and 120 Kotlin output products were cross-checked: all TICs and product filenames are unique and the manifests match. All 120 records were readable in the stored results. Significant periodic signals occurred in 58/60 confirmed-host observations and 48/60 FP-event observations; period agreement within 1% was 57/60 and 44/60 respectively. The denominator is all selected targets, not only successful reads. This is a reanalysis of stored outputs, not a fresh FITS download or independent execution of the detector.
 
 A noise-only false alarm calibration requires a separately frozen null experiment that preserves sampling, gaps and correlated noise, repeats the entire search (including residual passes), and reports uncertainty and the number of trials. Catalog FP events are not null light curves. No calibrated FAP or planetary probability is inferred from this sample.
+
+## Inverted-flux diagnostic (not a calibrated FAP)
+
+Regenerate and compile Bench.kt using the parent extract.py, then run on the same verified FITS products:
+
+    kotlin -cp /path/to/bench.jar BenchKt --sign-control *.fits > sign-control.txt
+
+This reflects detrended flux around unity while retaining timestamps and weights. It tests positive excursions with the same single-pass BLS search. It does not remove stellar variability, establish sign symmetry, generate independent null observations, or account for residual search passes. Keep this output separate from the original Kotlin results. No threshold adjustment or FAP estimate is authorized from this diagnostic alone. Execution pending.
