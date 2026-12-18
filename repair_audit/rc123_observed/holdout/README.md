@@ -28,3 +28,9 @@ Regenerate and compile Bench.kt using the parent extract.py, then run on the sam
     kotlin -cp /path/to/bench.jar BenchKt --sign-control *.fits > sign-control.txt
 
 This reflects detrended flux around unity while retaining timestamps and weights. It tests positive excursions with the same single-pass BLS search. It does not remove stellar variability, establish sign symmetry, generate independent null observations, or account for residual search passes. Keep this output separate from the original Kotlin results. No threshold adjustment or FAP estimate is authorized from this diagnostic alone. Execution pending.
+
+## Paired diagnostic reconciliation (2026-12-18)
+
+GitHub Actions run 50270581235, commit ac3822789f4c6f9637907d0b9f91d0a9cbd5b227, verified all 120 frozen FITS hashes and executed the extracted production Kotlin search. SINGLE_EVENT_ONLY is a valid negative for the periodic detection endpoint, not missing data. All 120 pairs are classified. Confirmed hosts: both 5, original only 53, control only 0, neither 2; control 5/60 (Wilson 95% 3.61–18.07%). Catalog FP: both 6, original only 42, control only 3, neither 9; control 9/60 (8.10–26.11%). Combined 14/120 is descriptive only, not a calibrated FAP. No production thresholds changed.
+
+A second diagnostic uses independently seeded per-product random signs on contiguous 12-hour time blocks after detrending, preserving timestamps and errors. It may preserve genuine signal fragments and alter correlations across block boundaries. One realization per product is not an independent null ensemble; do not infer a candidate-level FAP. Results pending run 50270947935.
