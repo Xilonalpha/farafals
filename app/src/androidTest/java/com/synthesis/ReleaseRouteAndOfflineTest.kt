@@ -15,11 +15,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.ui.i18n.AppLanguage
 import com.synthesis.ui.i18n.AppLanguageManager
+import com.synthesis.ui.screens.ScientificDepartment
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -31,20 +34,18 @@ class ReleaseRouteAndOfflineTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun homeSearchRemainsAfterActivityRecreationAndCanBeReset() {
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_departments"))
-        ui.onNodeWithTag("home_departments").performScrollToNode(hasTestTag("home_department_ALL"))
-        ui.onNodeWithTag("home_department_ALL").performClick()
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_module_search"))
+        selectHomeDepartment(ScientificDepartment.ALL)
+        homeList().performScrollToKey("home_department_selector")
         ui.onNodeWithTag("home_module_search").performTextReplacement("no-such-module-842169")
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_module_search_reset"))
+        homeList().performScrollToKey("home_modules_empty")
         ui.onNodeWithTag("home_module_search_reset").assertIsDisplayed()
 
         ui.activityRule.scenario.recreate()
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_module_search"))
+        homeList().performScrollToKey("home_department_selector")
         ui.onNodeWithTag("home_module_search").assertTextContains("no-such-module-842169")
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_module_search_reset"))
+        homeList().performScrollToKey("home_modules_empty")
         ui.onNodeWithTag("home_module_search_reset").performClick()
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+        homeList().performScrollToKey("catalog_item_xilon_ai")
         ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed()
     }
 
@@ -110,10 +111,8 @@ class ReleaseRouteAndOfflineTest {
 
             // Terra starts model rendering and schedules live refresh in its
             // ViewModel. Keep the emulator disconnected and do not tap refresh.
-            ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_departments"))
-            ui.onNodeWithTag("home_departments").performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
-            ui.onNodeWithTag("home_department_COSMOLOGY").performClick()
-            ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_terra_frontier"))
+            selectHomeDepartment(ScientificDepartment.COSMOLOGY)
+            homeList().performScrollToKey("catalog_item_terra_frontier")
             ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
             ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("terra_tab_pipeline"))
             ui.onNodeWithTag("terra_tab_pipeline").assertIsSelected()
@@ -124,6 +123,19 @@ class ReleaseRouteAndOfflineTest {
             if (dataWasEnabled) shell("svc data enable")
             if (wifiWasEnabled) shell("svc wifi enable")
         }
+    }
+
+    private fun homeList() = ui.onNodeWithTag("home_content", useUnmergedTree = true)
+
+    private fun selectHomeDepartment(department: ScientificDepartment) {
+        // Move the entire selector near the viewport start, clear of the
+        // floating new-project button, before scrolling the horizontal chip row.
+        homeList().performScrollToKey("home_department_selector")
+        val row = ui.onNodeWithTag("home_departments", useUnmergedTree = true)
+        row.performScrollToIndex(department.ordinal)
+        val chip = ui.onNodeWithTag("home_department_${department.name}", useUnmergedTree = true)
+        chip.performScrollTo().assertIsDisplayed().assertIsNotSelected().performClick()
+        chip.assertIsSelected()
     }
 
     private fun shell(command: String): String {

@@ -7,6 +7,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -604,7 +606,7 @@ fun HomeScreen(
             // =========================================================================
             // 3. SELECTOR DEPARTAMENTE ȘTIINȚIFICE (Meniul Organizat Impecabil)
             // =========================================================================
-            item {
+            item(key = "home_department_selector") {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -632,7 +634,7 @@ fun HomeScreen(
                     // Pills departamente
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth().testTag("home_departments")
+                        modifier = Modifier.fillMaxWidth().selectableGroup().testTag("home_departments")
                     ) {
                         items(ScientificDepartment.values()) { dept ->
                             val isSelected = selectedDepartment == dept
@@ -640,10 +642,13 @@ fun HomeScreen(
                                 shape = RoundedCornerShape(10.dp),
                                 color = if (isSelected) AccentCyan else DarkSurface,
                                 border = BorderStroke(1.dp, if (isSelected) AccentCyan else DarkBorder),
-                                modifier = Modifier.clickable {
-                                    selectedDepartment = dept
-                                    if (dept != ScientificDepartment.ALL) searchQuery = ""
-                                }.testTag("home_department_${dept.name}")
+                                modifier = Modifier.selectable(
+                                    selected = isSelected,
+                                    onClick = {
+                                        selectedDepartment = dept
+                                        if (dept != ScientificDepartment.ALL) searchQuery = ""
+                                    }
+                                ).testTag("home_department_${dept.name}")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -699,7 +704,7 @@ fun HomeScreen(
             // 4. LISTA DE MODULE COERENTĂ ȘI AERISITĂ
             // =========================================================================
             if (visibleModules.isEmpty()) {
-                item {
+                item(key = "home_modules_empty") {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -721,7 +726,7 @@ fun HomeScreen(
                     }
                 }
             } else {
-                items(visibleModules) { module ->
+                items(visibleModules, key = { "catalog_item_${it.id}" }) { module ->
                     DepartmentModuleCard(module = module)
                 }
             }
