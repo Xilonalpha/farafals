@@ -356,6 +356,8 @@ class DeepHuntViewModel @Inject constructor(
                 "duration_h" to finiteOrNull(candidate.transitDurationHours),
                 "depth_ppm" to finiteOrNull(candidate.transitDepthPpm),
                 "period_min_d" to finiteOrNull(candidate.minimumPeriodDays),
+                "period_min_assumptions" to candidate.lowerPeriodBoundAssumptions,
+                "period_circ_is_upper_bound" to false,
                 "period_circ_d" to finiteOrNull(candidate.circularEstimatedPeriodDays),
                 "radius_earth" to finiteOrNull(candidate.planetRadiusEarth),
                 "hz" to candidate.isHabitableZone
@@ -374,7 +376,7 @@ class DeepHuntViewModel @Inject constructor(
                 targetName = candidate.candidateName,
                 researchCategory = "EXOPLANET",
                 summary = "$originSummary " +
-                        "Interval perioadă orbitală (model): $periodMinLabel – $periodCircLabel zile. " +
+                        "Estimare inferioară condiționată (apoastru): $periodMinLabel zile; referință circulară: $periodCircLabel zile (nu limită superioară). " +
                         "Rază planetară estimată: $radiusLabel R⊕. Zonă habitabilă (screening): ${if (candidate.isHabitableZone) "DA" else "NU"}.",
                 synthesizedDataJson = gson.toJson(payload),
                 // Single-transit inversions have no multi-transit periodicity verification yet; do not assign an arbitrary confidence score

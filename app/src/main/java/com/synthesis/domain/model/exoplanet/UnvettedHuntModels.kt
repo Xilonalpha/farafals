@@ -23,7 +23,7 @@ data class MonoTransitCandidate(
     val earthSimilarityIndex: Float?,
     val detectionNotes: String,
     val enteredManually: Boolean = false,
-    val lowerPeriodBoundAssumptions: String = "P_lower derivat sub ipoteza e <= 0.25 la periastru (nu este limită fizică absolută)"
+    val lowerPeriodBoundAssumptions: String = "Estimare inferioară sub ipoteza e ≤ 0.25, viteză proiectată constantă și tranzit la apoastru. Referința circulară nu este limită superioară."
 )
 
 data class TtvObservedTransit(

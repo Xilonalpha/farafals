@@ -8,6 +8,17 @@ import javax.inject.Singleton
 import kotlin.math.abs
 import kotlin.math.sqrt
 
+/**
+ * Pair fraction for two independent continuous uniforms on the same interval.
+ * Two excluded corners of side span - halfWindow give 1 - (1 - w/T)^2.
+ * This is a geometric reference, not a FAP for observations with fitted coverage.
+ */
+internal fun uniformWindowPairFraction(spanMs: Long, halfWindowMs: Long): Double {
+    require(spanMs > 0L && halfWindowMs >= 0L)
+    val ratio = (halfWindowMs.toDouble() / spanMs.toDouble()).coerceAtMost(1.0)
+    return ratio * (2.0 - ratio)
+}
+
 @Singleton
 class PatternDetector @Inject constructor(
     private val normalizer: DataNormalizer
@@ -73,15 +84,16 @@ class PatternDetector @Inject constructor(
                 if (matchedPairs >= 2) {
                     val allTimes = obsA.map { it.timestamp } + obsB.map { it.timestamp }
                     val spanMs = (allTimes.maxOrNull() ?: 0L) - (allTimes.minOrNull() ?: 0L)
-                    val bgFraction = if (spanMs <= 2L * window) 1.0 else ((2.0 * window) / spanMs.toDouble()).coerceIn(0.0, 1.0)
+                    if (spanMs <= 0L) continue
+                    val bgFraction = uniformWindowPairFraction(spanMs, window)
                     val pairFraction = matchedPairs.toDouble() / totalPairs.toDouble()
                     val excess = if (bgFraction >= 0.999) 0.0 else ((pairFraction - bgFraction) / (1.0 - bgFraction)).coerceIn(0.0, 1.0)
                     if (excess > 0.3) {
                         patterns.add(
                             DetectedPattern(
                                 patternType = PatternType.TEMPORAL_COINCIDENCE,
-                                description = "$matchedPairs/$totalPairs coincident observation pairs (${String.format(Locale.US, "%.1f", pairFraction * 100)}% vs ${String.format(Locale.US, "%.1f", bgFraction * 100)}% uniform-span baseline) between ${typeA.name} and ${typeB.name} within ±7 days. " +
-                                    "Sources: ${sources.joinToString()}. Exploratory temporal co-occurrence only; causality not established.",
+                                description = "$matchedPairs/$totalPairs coincident observation pairs (${String.format(Locale.US, "%.1f", pairFraction * 100)}% vs ${String.format(Locale.US, "%.1f", bgFraction * 100)}% idealized uniform-span reference) between ${typeA.name} and ${typeB.name} within ±7 days. " +
+                                    "Sources: ${sources.joinToString()}. Exploratory co-occurrence only. Observing windows are not modeled; not a p-value or evidence of causality.",
                                 significance = excess.toFloat(),
                                 involvedObservations = involved.distinct(),
                                 involvedSources = sources.toList(),

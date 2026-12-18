@@ -17,6 +17,7 @@ import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -44,7 +45,7 @@ fun ExoplanetDashboardScreen(
             TopAppBar(
                 title = { Text("Tablou de Bord Exoplanetar", color = AccentCyan) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("exoplanet_dashboard_back")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Înapoi"), tint = Color.White)
                     }
                 },

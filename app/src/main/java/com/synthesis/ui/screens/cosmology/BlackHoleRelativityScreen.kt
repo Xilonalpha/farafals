@@ -199,7 +199,8 @@ fun BlackHoleRelativityScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        BhMetric("UMBRĂ (REF. SCHW.)", "${String.format(Locale.US, "%.2f", profile.shadowDiameterMicroArcsec)} μas", AccentAmber)
+                        val shadow = profile.shadowDiameterMicroArcsec
+                        BhMetric("UMBRĂ (REF. SCHW.)", shadow?.let { String.format(Locale.US, "%.2f μas", it) } ?: "N/A", AccentAmber)
                         BhMetric("EFICIENȚĂ ACREȚIE (η)", "${String.format(Locale.US, "%.1f", profile.penroseEnergyEfficiencyPercent)}%", AccentCyan)
                         BhMetric("VITEZĂ ISCO (v/c)", "${(profile.iscoVelocityFractionC * 100).toInt()}% c", AccentRed)
                     }
@@ -207,12 +208,15 @@ fun BlackHoleRelativityScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         BhMetric("TEMPERATURĂ HAWKING", "${String.format(Locale.US, "%.2e", profile.hawkingTemperatureKelvin)} K", TextSecondary)
-                        BhMetric("DILATARE TIMP (1.5 r₊)", "${String.format(Locale.US, "%.2f", 1.0 + profile.gravitationalRedshiftAt1_5Rg)}x", AccentPurple)
+                        BhMetric("DT/Dτ ZAMO (1.5 r₊)", "${String.format(Locale.US, "%.2f", 1.0 + profile.gravitationalRedshiftAt1_5Rg)}x", AccentPurple)
                         BhMetric("EVAPORARE (SCHW. EST.)", "${String.format(Locale.US, "%.1e", profile.evaporationLifetimeYears)} ani", TextPrimary)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(profile.shadowModelNote, color = TextSecondary, fontSize = 9.5.sp)
+                    if (profile.shadowDiameterMicroArcsec == null) {
+                        Text("Umbra unghiulară nu poate fi calculată numai din distanța de luminozitate.", color = TextSecondary, fontSize = 9.5.sp)
+                    }
                     Text(profile.evaporationModelNote, color = TextSecondary, fontSize = 9.5.sp)
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -224,16 +228,15 @@ fun BlackHoleRelativityScreen(
                             val freqText = if (gwHz >= 1.0) String.format(Locale.US, "%.1f Hz", gwHz) else String.format(Locale.US, "%.2e Hz", gwHz)
                             val radMass = profile.gravitationalWaveRadiatedMassSolar ?: 0.0
                             val massText = if (radMass >= 1e5) String.format(Locale.US, "%.2e M☉ c²", radMass) else String.format(Locale.US, "%.2f M☉ c²", radMass)
-                            BhMetric("FRECVENȚĂ ISCO GW (SCENARIU)", freqText, AccentAmber)
+                            BhMetric("FRECVENȚĂ ISCO GW (CADRUL SURSEI)", freqText, AccentAmber)
                             BhMetric("ENERGIE RADIATĂ GW (MODEL)", massText, AccentRed)
                         }
-                    } else {
-                        Text(
-                            profile.gwMergerScenarioNote,
-                            color = TextSecondary,
-                            fontSize = 10.sp
-                        )
                     }
+                    Text(
+                        profile.gwMergerScenarioNote,
+                        color = TextSecondary,
+                        fontSize = 10.sp
+                    )
 
                     Spacer(modifier = Modifier.height(12.dp))
                     HorizontalDivider(color = Color.Gray.copy(alpha = 0.2f))

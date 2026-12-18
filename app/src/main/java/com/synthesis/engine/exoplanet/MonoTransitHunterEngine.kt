@@ -10,21 +10,16 @@ import kotlin.math.*
 /**
  * Mono-Transit Inversion Engine
  *
- * NASA SPOC pipeline blindspot recovery:
- * SPOC automated Box Least Squares (BLS) requires >= 2 or 3 transits in a 27.4-day TESS sector.
- * Temperate planets in the Habitable Zone around Solar-type stars (P > 100-365 days) only transit ONCE
- * per sector and are systematically discarded as instrumental or attitude-control anomalies.
- *
- * This engine applies the Seager & Mallen-Ornelas (2003) circular orbit inversion to recover
- * semi-major axis, orbital period, insolation, and habitability from a single transit profile.
+ * Estimates orbital and planetary parameters from a single supplied profile, under fixed geometry.
+ * It uses a short-arc, constant projected-speed approximation to circular transit geometry
+ * (cf. Seager & Mallén-Ornelas 2003), not a unique solution or a SPOC detection.
  */
 @Singleton
 class MonoTransitHunterEngine @Inject constructor(
     private val exoplanetCandidateFinder: ExoplanetCandidateFinder
 ) {
     /**
-     * Inverts a single transit profile into complete orbital and planetary parameters.
-     * Assumes circular orbit (eccentricity e = 0) as minimum-energy baseline.
+     * Returns a conditional short-arc estimate, with a circular reference and fixed impact parameter.
      */
     fun analyzeSingleTransit(
         ticId: String,
@@ -74,12 +69,13 @@ class MonoTransitHunterEngine @Inject constructor(
         val circularPeriodDays = periodSeconds / 86400.0
         require(semiMajorAxisMeters.isFinite() && semiMajorAxisMeters > rStarMeters * (1.0 + kRatio) && circularPeriodDays.isFinite()) { "Invalid circular-orbit approximation" }
 
-        // SYN-027: Conditional lower period bound for a transit occurring at periastron with e <= eMax:
-        // v_peri / v_circ = sqrt((1 + e) / (1 - e)) => P_lower(eMax) = P_circ * ((1 - eMax) / (1 + eMax))^(3/2)
-        // Explicitly conditioned on (b, e <= eMax); NOT a universal demonstrated physical minimum period.
+        // Fixed chord and projected speed, short transit, approximately edge-on:
+        // vis-viva gives v_apo^2=(GM/a)*(1-e)/(1+e). For fixed v this yields a_apo<a_circ
+        // and P_apo=P_circ*((1-e)/(1+e))^(3/2). Periastron gives the inverse factor.
+        // The circular reference is NOT an upper bound or a confidence limit.
         val eccFactor = ((1.0 - eMax) / (1.0 + eMax)).pow(1.5)
         val lowerPeriodBoundDays = circularPeriodDays * eccFactor
-        val boundAssumptions = "Limită inferioară condiționată (b=${String.format(Locale.US, "%.2f", impactParameter)}, e≤${String.format(Locale.US, "%.2f", eMax)}, tranzit la periastru); excentricități mai mari pot reduce perioada; b este fixat în acest model."
+        val boundAssumptions = "Limită inferioară condiționată (b=${String.format(Locale.US, "%.2f", impactParameter)}, e≤${String.format(Locale.US, "%.2f", eMax)}, durată scurtă și viteză proiectată constantă, tranzit la apoastru); nu este o limită fizică generală. Perioada circulară este o referință, nu o limită superioară."
 
         // 4. Stellar Luminosity & Insolation (IAU 2015 T_eff_sun = 5772 K):
         val stellarLuminositySolar = AstrophysicsConstants.stellarLuminositySun(stellarRadiusSun, stellarTeffK)
@@ -95,10 +91,10 @@ class MonoTransitHunterEngine @Inject constructor(
         val esi = exoplanetCandidateFinder.calculateEarthSimilarityIndex(planetRadiusEarth, teqK)
 
         val notes = buildString {
-            append("SPOC single-transit inversion: duration=${String.format(Locale.US, "%.2f", transitDurationHours)}h, depth=${String.format(Locale.US, "%.0f", transitDepthPpm)}ppm. ")
+            append("Single-transit model (not a SPOC detection): duration=${String.format(Locale.US, "%.2f", transitDurationHours)}h, depth=${String.format(Locale.US, "%.0f", transitDepthPpm)}ppm. ")
             append("Circular-orbit baseline (e=0, b=${String.format(Locale.US, "%.2f", impactParameter)}): a=${String.format(Locale.US, "%.3f", semiMajorAxisAu)} AU, P_circ=${String.format(Locale.US, "%.1f", circularPeriodDays)} d (P_lower[e≤${String.format(Locale.US, "%.2f", eMax)}]=${String.format(Locale.US, "%.1f", lowerPeriodBoundDays)} d). ")
             if (isHz) {
-                append("★ LOCATED IN CIRCUMSTELLAR HABITABLE ZONE (S=${String.format(Locale.US, "%.2f", insolationEarth)} S⊕, Teq=${teqK.roundToInt()} K). ")
+                append("Circular model places orbit in the circumstellar habitable-zone screening band (S=${String.format(Locale.US, "%.2f", insolationEarth)} S⊕, Teq=${teqK.roundToInt()} K). ")
             }
             if (circularPeriodDays > 27.4) {
                 append("Single-transit regime: orbital period exceeds a standard 27.4-day TESS sector window, requiring multi-sector or ground follow-up.")

@@ -48,6 +48,30 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         }
 
         require(surfaceWaterFraction == null || (surfaceWaterFraction.isFinite() && surfaceWaterFraction in 0.0..1.0)) { "Invalid surface water fraction" }
+        // Preserve the difference between global radiative flux and the mean of local surface temperatures.
+        // T_eff is the blackbody temperature of the total emitted power over 4πR² (not a local temperature),
+        // with no internal heat and unit emissivity. A vacuum scenario has no modeled water/ice or runaway threshold.
+        if (surfacePressureBar == 0.0) {
+            val fluxMean = (stellarInsolationSolar * SOLAR_CONSTANT * (1.0 - baseOceanAlbedo)) / 4.0
+            val effectiveK = fluxMean.pow(0.25) / 5.670374419e-8.pow(0.25)
+            return ClimateSimulationResult(
+                planetName = planetName,
+                stellarInsolationSolar = stellarInsolationSolar,
+                co2LevelBar = co2LevelBar,
+                surfacePressureBar = surfacePressureBar,
+                bondAlbedo = baseOceanAlbedo,
+                greenhouseWarmingK = 0.0,
+                meanSurfaceTempC = Double.NaN,
+                polarIceLatitudeDeg = Double.NaN,
+                liquidOceanCoveragePercent = Double.NaN,
+                climateRegime = ClimateRegime.AIRLESS_RADIATIVE_REFERENCE,
+                runawayThresholdInsolation = Double.NaN,
+                snowballThresholdInsolation = Double.NaN,
+                climateSummary = "Scenariu fără atmosferă: temperatură radiativă efectivă (corp negru, fără căldură internă), nu temperatură medie de suprafață. Nicio inferență despre gheață, lichid sau vapori.",
+                iceFreeSurfaceFractionPercent = Double.NaN,
+                effectiveRadiativeTemperatureK = effectiveK
+            )
+        }
         // 1. Greenhouse Warming Model:
         // Pressure coupling smoothly reduces Delta T_GH -> 0 K for airless / vacuum worlds (P -> 0 bar),
         // while preserving calibrated pressure-broadened behavior at P >= 0.01 bar.
@@ -57,11 +81,8 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         val greenhouseWarmingK = (rawGreenhouse * pressureCoupling).coerceIn(0.0, 180.0)
 
         // 2. Kopparapu et al. (2013) Runaway and Maximum Greenhouse Insolation Limits:
-        val runawayThreshold = if (surfacePressureBar <= 0.0) {
-            1.12
-        } else {
+        val runawayThreshold =
             (1.12 * (1.0 + 0.05 * ln(surfacePressureBar.coerceAtLeast(0.1)))).coerceIn(0.95, 1.80)
-        }
         val snowballThreshold = if (co2LevelBar <= 0.0) {
             0.98
         } else {
@@ -124,12 +145,14 @@ class EnergyBalanceClimateEngine @Inject constructor() {
 
         // Derive ALL state outputs strictly from the single resolved regime (no conflicting branch priorities)
         val finalIceLat = when (regime) {
+            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE -> 90.0
             ClimateRegime.SNOWBALL_GLACIATED -> 0.0
             ClimateRegime.TROPICAL_SUPER_HABITABLE,
             ClimateRegime.TEMPERATE_EARTH_LIKE -> iceLatDeg
         }
         val finalTempC = when (regime) {
+            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE -> max(runawaySurfaceTempC, meanTempK - 273.15)
             ClimateRegime.SNOWBALL_GLACIATED -> snowballTempC
             ClimateRegime.TROPICAL_SUPER_HABITABLE,
@@ -137,6 +160,7 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         }
         // sin(iceLat) is the geometric ice-free latitude fraction (NOT confirmed ocean coverage unless waterFraction is supplied)
         val iceFreeFractionPercent = when (regime) {
+            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE -> 100.0
             ClimateRegime.SNOWBALL_GLACIATED -> 0.0
             ClimateRegime.TROPICAL_SUPER_HABITABLE,
@@ -148,6 +172,7 @@ class EnergyBalanceClimateEngine @Inject constructor() {
             Double.NaN // Unknown liquid coverage; geometric fraction is reported separately.
         }
         val finalBondAlbedo = when (regime) {
+            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE -> steamAlbedo
             ClimateRegime.SNOWBALL_GLACIATED -> iceAlbedo
             ClimateRegime.TROPICAL_SUPER_HABITABLE,
@@ -164,6 +189,7 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         }
 
         val summary = when (regime) {
+            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE ->
                 "Model euristic 1D: Insolația depășește pragul runaway (${String.format(Locale.US, "%.2f", runawayThreshold)} S☉) sau T>350 K; atmosferă de vapori (~${String.format(Locale.US, "%.0f", finalTempC)}°C). $convergenceTag"
             ClimateRegime.SNOWBALL_GLACIATED ->

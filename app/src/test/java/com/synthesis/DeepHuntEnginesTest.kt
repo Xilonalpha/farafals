@@ -51,6 +51,20 @@ class DeepHuntEnginesTest {
     }
 
     @Test
+    fun apoastronAtFixedTransitSpeedIsTheShorterPeriodScenario() {
+        val x = monoHunter.analyzeSingleTransit(
+            "TEST", "Short arc control", "custom", 1000.0, 13.0, 84.0,
+            5772.0, 1.0, 1.0, null, 4.8, assumedMaxEccentricityForLowerBound = 0.25
+        )
+        // At fixed v, vis-viva and r=a(1+e) give a_apo/a_circ=(1-e)/(1+e)=0.6.
+        val expectedRatio = kotlin.math.sqrt(0.6 * 0.6 * 0.6)
+        assertEquals(x.circularEstimatedPeriodDays * expectedRatio, x.minimumPeriodDays, 1e-10)
+        assertTrue(x.lowerPeriodBoundAssumptions.contains("apoastru"))
+        assertTrue(x.lowerPeriodBoundAssumptions.contains("nu o limită superioară"))
+        assertFalse(x.detectionNotes.contains("SPOC single-transit inversion"))
+    }
+
+    @Test
     fun testTtvGravitationalCompanionInversion() {
         println("=== TEST 2: TTV GRAVITATIONAL COMPANION INVERSION (TOI-216) ===")
         val transits = listOf(

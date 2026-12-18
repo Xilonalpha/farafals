@@ -189,6 +189,7 @@ fun SynthesizedResearchScreen(
                 FilterChip(
                     selected = bookmarkedOnly,
                     onClick = { viewModel.onToggleBookmarkFilter() },
+                    modifier = Modifier.testTag("research_favorites"),
                     label = { Text("Favorite ⭐") },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = AccentAmber.copy(alpha = 0.25f),
@@ -297,7 +298,8 @@ fun SynthesizedResearchScreen(
                                 viewModel.onCategorySelected(null)
                                 if (bookmarkedOnly) viewModel.onToggleBookmarkFilter()
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = DarkSurface)
+                            colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
+                            modifier = Modifier.testTag("research_reset_filters")
                         ) {
                             Text("Resetează Filtrele", color = AccentCyan)
                         }

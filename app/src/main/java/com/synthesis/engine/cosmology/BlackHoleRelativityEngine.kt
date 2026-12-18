@@ -2,6 +2,7 @@ package com.synthesis.engine.cosmology
 
 import com.synthesis.domain.model.cosmology.BlackHoleTarget
 import com.synthesis.domain.model.cosmology.RelativisticBlackHoleProfile
+import com.synthesis.domain.model.cosmology.ShadowDistanceKind
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.*
@@ -78,7 +79,8 @@ class BlackHoleRelativityEngine @Inject constructor() {
                 parameterUncertaintyNote = "M_remnant = 62 +4/-4 M☉ (M_tot pre-fuziune ≈ 65 +5/-4 M☉), D_L = 410 +160/-180 Mpc (~440 Mpc mediană revizuită), a_f = 0.67 +0.05/-0.07.",
                 isSpinAssumed = false,
                 isBinaryMergerContext = true,
-                binaryTotalMassSolar = 65.0
+                binaryTotalMassSolar = 65.0,
+                distanceKind = ShadowDistanceKind.LUMINOSITY
             )
         )
     }
@@ -130,10 +132,16 @@ class BlackHoleRelativityEngine @Inject constructor() {
 
         // Schwarzschild reference shadow diameter (micro-arcseconds):
         // Schwarzschild critical impact parameter b_c = sqrt(27) * r_g; not a Kerr prediction
-        val shadowPhysicalDiameterKm = 2.0 * sqrt(27.0) * rG
-        val distanceKm = distMpc * MPC_IN_KM
-        require(distanceKm.isFinite() && rG > 0.0 && distanceKm / rG >= 1e4) { "Distant-observer approximation requires D/r_g >= 10000" }
-        val shadowDiameterMicroArcsec = (shadowPhysicalDiameterKm / distanceKm) * RAD_TO_MICROARCSEC
+        // D_L is not D_A (D_L = (1 + z)^2 D_A); do not infer an angular size from a luminosity distance.
+        val shadowDiameterMicroArcsec = if (target.distanceKind == ShadowDistanceKind.ANGULAR_DIAMETER) {
+            val distanceKm = distMpc * MPC_IN_KM
+            require(distanceKm.isFinite() && rG > 0.0 && distanceKm / rG >= 1e4) {
+                "Distant-observer approximation requires D_A/r_g >= 10000"
+            }
+            ((2.0 * sqrt(27.0) * rG) / distanceKm * RAD_TO_MICROARCSEC).also {
+                require(it.isFinite() && it > 0.0) { "Angular shadow exceeds numerical range" }
+            }
+        } else null
 
         // Novikov-Thorne radiative binding-energy efficiency at equatorial ISCO (%)
         val specificEnergyIsco = sqrt((1.0 - 2.0 / (3.0 * rIscoOverRg)).coerceAtLeast(1e-6))
@@ -153,7 +161,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
         val kerrKappaRatio = (2.0 * sqrtOneMinusA2) / (1.0 + sqrtOneMinusA2)
         val hawkingTempK = (HAWKING_TEMP_SOLAR_K / mSolar) * kerrKappaRatio
 
-        // Exact equatorial Kerr ZAMO gravitational redshift at r = 1.5 r_+
+        // Equatorial Kerr ZAMO lapse at r = 1.5 r_+; inverse lapse is dt/dtau, not a generic photon redshift.
         val rEval = 1.5 * (1.0 + sqrtOneMinusA2)
         val sigmaEq = rEval * rEval
         val deltaEq = (sigmaEq - 2.0 * rEval + aAbs * aAbs).coerceAtLeast(1e-9)
@@ -164,7 +172,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
         // Schwarzschild order-of-magnitude Hawking evaporation time (Page 1976):
         val evaporationYears = exp(ln(EVAP_LIFETIME_SOLAR_YEARS) + 3.0 * ln(mSolar))
 
-        // SYN-430: Compute binary ISCO GW frequency and radiated mass ONLY when target is in a binary merger context
+        // Source-frame Schwarzschild ISCO frequency scale, not a measured chirp or detector-frame frequency.
         val binaryTotalMass = binaryTotalMassOverrideSolar ?: if (target.isBinaryMergerContext) {
             target.binaryTotalMassSolar
         } else {
@@ -179,7 +187,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
             "Scenariu teoretic de fuziune binară (M_tot=${String.format(java.util.Locale.US, "%.1f", binaryTotalMass)} M☉, " +
                 "raport mase q=${String.format(java.util.Locale.US, "%.2f", mergerMassRatioQ)}, " +
                 "η=${String.format(java.util.Locale.US, "%.3f", symmetricMassRatioEta)}, spinuri nealiniate nemodelate): " +
-                "fracțiune radiată ≈ ${String.format(java.util.Locale.US, "%.2f", radiatedFraction * 100.0)}% din M_tot."
+                "frecvență ISCO în cadrul sursei; fracțiune radiată ≈ ${String.format(java.util.Locale.US, "%.2f", radiatedFraction * 100.0)}% din M_tot."
         } else {
             "N/A — ${target.name} este tratată ca gaură neagră izolată (frecvența ISCO GW și energia radiată necesită un scenariu explicit de fuziune binară)."
         }
@@ -190,11 +198,11 @@ class BlackHoleRelativityEngine @Inject constructor() {
             else -> "PROGRADE"
         }
 
-        require(listOf(rG, rS, rH, rIscoKm, rPhotonKm, shadowDiameterMicroArcsec,
+        require(listOf(rG, rS, rH, rIscoKm, rPhotonKm,
             efficiencyPercent, vIscoOverC, hawkingTempK, gravitationalRedshift, evaporationYears).all { it.isFinite() }) {
             "Relativistic profile exceeds numerical range"
         }
-        require(hawkingTempK > 0.0 && evaporationYears > 0.0 && shadowDiameterMicroArcsec > 0.0)
+        require(rG > 0.0 && hawkingTempK > 0.0 && evaporationYears > 0.0)
         require(gwChirpFreqHz?.isFinite() != false && gwRadiatedMassSolar?.isFinite() != false)
         return RelativisticBlackHoleProfile(
             schwarzschildRadiusKm = rS,

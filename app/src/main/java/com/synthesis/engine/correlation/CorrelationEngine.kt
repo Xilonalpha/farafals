@@ -2,6 +2,7 @@ package com.synthesis.engine.correlation
 
 import com.synthesis.domain.model.*
 import com.synthesis.engine.normalizer.DataNormalizer
+import com.synthesis.engine.discovery.uniformWindowPairFraction
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -139,16 +140,10 @@ class CorrelationEngine @Inject constructor(
         val totalPairs = validA.size.toLong() * validB.size
         val rawFraction = if (totalPairs > 0) (matchedPairs.toDouble() / totalPairs).coerceIn(0.0, 1.0) else 0.0
 
-        // Null-model background coincidence probability for uniform timestamps over the combined span:
-        // P_bg ≈ min(1, 2*W / T_span) when T_span > 0; if all events share a narrower span than 2*W,
-        // coincidence is trivially 100% by sampling window alone, so excess = 0.
+        // Descriptive idealized same-span reference. The sampling window is not a fitted null.
         val allTimes = validA.map { it.timestamp } + validB.map { it.timestamp }
         val spanMs = (allTimes.maxOrNull() ?: 0L) - (allTimes.minOrNull() ?: 0L)
-        val bgFraction = if (spanMs <= 2L * timeWindowMs) {
-            1.0
-        } else {
-            ((2.0 * timeWindowMs) / spanMs.toDouble()).coerceIn(0.0, 1.0)
-        }
+        val bgFraction = if (spanMs == 0L) 1.0 else uniformWindowPairFraction(spanMs, timeWindowMs)
         val excess = if (bgFraction >= 0.999) {
             0.0
         } else {
@@ -332,7 +327,7 @@ class CorrelationEngine @Inject constructor(
     private fun buildTemporalDescription(nameA: String, nameB: String, result: CoincidenceResult): String {
         val rawPct = String.format(Locale.US, "%.1f", result.pairFraction * 100f)
         val bgPct = String.format(Locale.US, "%.1f", result.expectedBackgroundFraction * 100f)
-        return "${result.matchedPairs}/${result.totalPairs} observation pairs ($rawPct%, uniform-span background $bgPct%) between $nameA and $nameB occurred within ±72h. Temporal clustering above uniform baseline; causality not established."
+        return "${result.matchedPairs}/${result.totalPairs} observation pairs ($rawPct%, idealized uniform-span reference $bgPct%) between $nameA and $nameB occurred within ±72h. Exploratory temporal clustering; not a p-value or evidence of causality."
     }
 
     private fun buildSpatialDescription(nameA: String, nameB: String, result: CoincidenceResult): String {

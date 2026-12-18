@@ -6,6 +6,8 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 
 ## Integration evidence and reproduction
 
+[Second cumulative verification lot](repair_audit/final_release/lot2/REVIEW.md) · [External evidence and access conditions](repair_audit/final_release/lot2/EXTERNAL_BLOCKERS.md).
+
 [Release-candidate evidence and scope](repair_audit/final_release/REVIEW.md) · [Disposition of the 14 dependency recommendations](repair_audit/final_release/DEPENDENCIES.md) · [Six-product MAST replay and FAP gate](repair_audit/residual_replay/fap_protocol.md#held-out-evidence-gate-and-six-fresh-mast-downloads)
 
 The transit planner now requires an explicit NASA BJD-TDB epoch and matching source references for epoch and period. The planner's local times still use a heliocentric screening approximation. They are **not** precision barycentric predictions. Individual and survey calibrated FAP are unavailable in the app and exports. The observed trial archive is diagnostic evidence, not an alarm-rate estimate.

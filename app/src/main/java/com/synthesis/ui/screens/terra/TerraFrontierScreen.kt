@@ -100,7 +100,7 @@ fun TerraFrontierScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("terra_back")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"), tint = TextPrimary)
                     }
                 },
@@ -122,7 +122,8 @@ fun TerraFrontierScreen(
                 .fillMaxSize()
                 .background(DarkBackground)
                 .padding(padding)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .testTag("terra_content"),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { Spacer(modifier = Modifier.height(4.dp)) }
@@ -255,11 +256,13 @@ fun TerraFrontierScreen(
                     Tab(
                         selected = activeTab == 0,
                         onClick = { activeTab = 0 },
+                        modifier = Modifier.testTag("terra_tab_pipeline"),
                         text = { Text("Pipeline", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
                     )
                     Tab(
                         selected = activeTab == 1,
                         onClick = { activeTab = 1 },
+                        modifier = Modifier.testTag("terra_tab_antarctica"),
                         text = { Text("🧊 Antarctica", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
                     )
                     Tab(

@@ -42,6 +42,22 @@ def minimum_n_with_zero_events(ceiling, error=TAIL_ERROR):
     from math import ceil
     return ceil(log(error)/log1p(-float(ceiling)))
 
+def conditional_validation_design(n, nominal):
+    """Power at true conditional rejection rate = nominal (not achieved FAP)."""
+    if type(n) is not int or n < 1 or nominal not in LEVELS:
+        raise ValueError("Invalid validation design")
+    ceiling = float(nominal*Fraction(3,2))
+    lo, hi = -1, n
+    while lo+1 < hi:
+        mid = (lo+hi)//2
+        if _binomial_cdf_at_p(mid,n,ceiling) <= TAIL_ERROR:
+            lo = mid
+        else:
+            hi = mid
+    return dict(validation_targets=n, nominal=float(nominal),
+                max_passing_events=lo,
+                conditional_power=0.0 if lo == -1 else _binomial_cdf_at_p(lo,n,float(nominal)))
+
 def assess(calibration, held_out, *, fixed_endpoint):
     """Compare two maps from independent TICs to complete target-search maxima.
 

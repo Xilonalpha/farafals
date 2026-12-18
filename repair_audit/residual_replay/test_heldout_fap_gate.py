@@ -1,5 +1,7 @@
 import unittest
-from heldout_fap_gate import assess, exact_upper, holm_adjust, minimum_n_with_zero_events
+from fractions import Fraction
+from heldout_fap_gate import (assess, conditional_validation_design, exact_upper, holm_adjust,
+                              minimum_n_with_zero_events)
 
 ENDPOINT = dict(fixed_endpoint="max_uncensored_sde")
 
@@ -10,6 +12,18 @@ class HeldoutFapGateTests(unittest.TestCase):
         self.assertEqual(exact_upper(100,100),1.0)
         self.assertEqual(minimum_n_with_zero_events(.015),245)
         self.assertEqual(minimum_n_with_zero_events(.075),48)
+
+    def test_design_power_independent_binomial_fixtures(self):
+        for n, alpha, expected_events, expected_power in (
+            (244, Fraction(1,100), -1, 0.0),
+            (245, Fraction(1,100), 0, 0.085236),
+            (1000,Fraction(1,100), 7, 0.218863),
+            (5000,Fraction(1,100), 58, 0.884753),
+            (1000,Fraction(1,20), 58, 0.889438),
+        ):
+            design=conditional_validation_design(n,alpha)
+            self.assertEqual(design["max_passing_events"], expected_events)
+            self.assertAlmostEqual(design["conditional_power"],expected_power,places=6)
 
     def test_missing_and_inadequate_evidence_remains_unavailable(self):
         report = assess({i:0 for i in range(1,21)}, {}, **ENDPOINT)

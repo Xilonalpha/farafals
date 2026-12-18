@@ -92,12 +92,12 @@ fun ExoplanetScreen(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("exoplanet_back")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Back"), tint = TextPrimary)
                     }
                 },
                 actions = {
-                    IconButton(onClick = onViewDashboard) {
+                    IconButton(onClick = onViewDashboard, modifier = Modifier.testTag("exoplanet_dashboard")) {
                         Icon(Icons.Default.Timeline, contentDescription = tr("Population Dashboard"), tint = AccentCyan)
                     }
                     IconButton(

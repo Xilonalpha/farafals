@@ -102,7 +102,8 @@ enum class ClimateRegime(val title: String, val description: String) {
     RUNAWAY_GREENHOUSE("Runaway Greenhouse (Venusian Hell)", "Heuristic high-temperature regime; atmospheric composition and oceans not established."),
     TROPICAL_SUPER_HABITABLE("Warm maritime model regime", "Model predicts warm conditions; biodiversity and oceans are not established."),
     TEMPERATE_EARTH_LIKE("Temperate (Earth-Analog)", "Model temperate regime; circulation and liquid oceans are not established."),
-    SNOWBALL_GLACIATED("Snowball Glaciation", "Runaway ice-albedo feedback froze the planet from poles to equator.")
+    SNOWBALL_GLACIATED("Snowball Glaciation", "Modeled ice-albedo regime, not observed surface ice."),
+    AIRLESS_RADIATIVE_REFERENCE("Airless radiative reference", "Effective blackbody emission temperature; no atmosphere, surface temperature map, or ice inference.")
 }
 
 data class ClimateSimulationResult(
@@ -122,7 +123,8 @@ data class ClimateSimulationResult(
     val iceFreeSurfaceFractionPercent: Double = liquidOceanCoveragePercent,
     val converged: Boolean = false,
     val iterationsUsed: Int = 0,
-    val convergenceResidualK: Double = Double.NaN
+    val convergenceResidualK: Double = Double.NaN,
+    val effectiveRadiativeTemperatureK: Double? = null
 )
 
 // 5. Live Transit Sky Radar Models

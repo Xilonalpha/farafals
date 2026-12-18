@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,8 +91,8 @@ fun HomeScreen(
     val apiKeysState by viewModel.apiKeysState.collectAsState()
     val context = LocalContext.current
 
-    var selectedDepartment by remember { mutableStateOf(ScientificDepartment.EXOPLANETS) }
-    var searchQuery by remember { mutableStateOf("") }
+    var selectedDepartment by rememberSaveable { mutableStateOf(ScientificDepartment.EXOPLANETS) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var showApiKeysSettings by remember { mutableStateOf(false) }
     var showLanguagePicker by remember { mutableStateOf(false) }
     val selectedLanguage by AppLanguageManager.selectedLanguage.collectAsState()
@@ -488,6 +489,7 @@ fun HomeScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = onViewExoplanets,
+                    modifier = Modifier.testTag("home_nav_exoplanets"),
                     icon = { Icon(Icons.Default.Public, contentDescription = tr("Exoplanete"), tint = TextSecondary) },
                     label = { Text("Exoplanete", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
                 )
@@ -506,6 +508,7 @@ fun HomeScreen(
                 NavigationBarItem(
                     selected = false,
                     onClick = onViewResearchArchive,
+                    modifier = Modifier.testTag("home_nav_research"),
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = tr("Arhivă"), tint = TextSecondary) },
                     label = { Text("Arhivă", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
                 )
@@ -629,7 +632,7 @@ fun HomeScreen(
                     // Pills departamente
                     LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("home_departments")
                     ) {
                         items(ScientificDepartment.values()) { dept ->
                             val isSelected = selectedDepartment == dept
@@ -640,7 +643,7 @@ fun HomeScreen(
                                 modifier = Modifier.clickable {
                                     selectedDepartment = dept
                                     if (dept != ScientificDepartment.ALL) searchQuery = ""
-                                }
+                                }.testTag("home_department_${dept.name}")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -686,7 +689,7 @@ fun HomeScreen(
                                 focusedTextColor = TextPrimary,
                                 unfocusedTextColor = TextPrimary
                             ),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().testTag("home_module_search")
                         )
                     }
                 }
@@ -711,7 +714,7 @@ fun HomeScreen(
                         ) {
                             Text("Niciun modul găsit pentru căutare", color = TextSecondary, fontSize = 13.sp)
                             Spacer(modifier = Modifier.height(6.dp))
-                            TextButton(onClick = { searchQuery = ""; selectedDepartment = ScientificDepartment.EXOPLANETS }) {
+                            TextButton(onClick = { searchQuery = ""; selectedDepartment = ScientificDepartment.EXOPLANETS }, modifier = Modifier.testTag("home_module_search_reset")) {
                                 Text("Reveniți la Exoplanete", color = AccentCyan, fontWeight = FontWeight.Bold)
                             }
                         }

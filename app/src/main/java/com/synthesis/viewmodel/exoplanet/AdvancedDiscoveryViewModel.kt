@@ -656,7 +656,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.CLIMATE_SIMULATOR -> {
                     val c = _climateResult.value
                     if (c != null) {
-                        "Model climatic 1D (${c.planetName}): regim ${c.climateRegime.title}, T_medie=${String.format(Locale.US, "%.1f", c.meanSurfaceTempC)} °C, S=${String.format(Locale.US, "%.2f", c.stellarInsolationSolar)} S⊕, CO₂=${String.format(Locale.US, "%.4f", c.co2LevelBar)} bar."
+                        val temperature = c.effectiveRadiativeTemperatureK?.let { String.format(Locale.US, "T_eff radiativă=%.1f K", it) }
+                            ?: c.meanSurfaceTempC.takeIf { it.isFinite() }?.let { String.format(Locale.US, "T_medie modelată=%.1f °C", it) }
+                            ?: "temperatură indisponibilă"
+                        "Model climatic 1D (${c.planetName}): regim ${c.climateRegime.title}, $temperature, S=${String.format(Locale.US, "%.2f", c.stellarInsolationSolar)} S⊕, CO₂=${String.format(Locale.US, "%.4f", c.co2LevelBar)} bar."
                     } else {
                         "Simulator climatic 1D pregătit fără rulare activă."
                     }
@@ -833,6 +836,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     payloadMap["planet"] = c?.planetName
                     payloadMap["regime"] = c?.climateRegime?.name
                     payloadMap["mean_surface_temp_c"] = c?.meanSurfaceTempC?.takeIf { it.isFinite() }
+                    payloadMap["effective_radiative_temperature_k"] = c?.effectiveRadiativeTemperatureK?.takeIf { it.isFinite() }
                     payloadMap["insolation_solar"] = c?.stellarInsolationSolar?.takeIf { it.isFinite() }
                 }
                 AdvancedTab.BIG_BANG_COSMOLOGY -> {

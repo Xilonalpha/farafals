@@ -1,5 +1,7 @@
 package com.synthesis.domain.model.cosmology
 
+enum class ShadowDistanceKind { ANGULAR_DIAMETER, LUMINOSITY }
+
 data class BlackHoleTarget(
     val id: String = "m87",
     val name: String = "M87*",
@@ -12,7 +14,8 @@ data class BlackHoleTarget(
     val parameterUncertaintyNote: String = "M = (6.5 ± 0.7)×10⁹ M☉, D = 16.8 ± 0.8 Mpc; spinul a* este scenariu asumat din modele GRMHD (neconstrâns unic).",
     val isSpinAssumed: Boolean = true,
     val isBinaryMergerContext: Boolean = false,
-    val binaryTotalMassSolar: Double? = null
+    val binaryTotalMassSolar: Double? = null,
+    val distanceKind: ShadowDistanceKind = ShadowDistanceKind.ANGULAR_DIAMETER
 )
 
 data class RelativisticBlackHoleProfile(
@@ -20,7 +23,7 @@ data class RelativisticBlackHoleProfile(
     val eventHorizonRadiusKm: Double = 0.0,
     val iscoRadiusKm: Double = 0.0,
     val photonSphereRadiusKm: Double = 0.0,
-    val shadowDiameterMicroArcsec: Double = 0.0,
+    val shadowDiameterMicroArcsec: Double? = null,
     val penroseEnergyEfficiencyPercent: Double = 0.0,
     val iscoVelocityFractionC: Double = 0.0,
     val hawkingTemperatureKelvin: Double = 0.0,

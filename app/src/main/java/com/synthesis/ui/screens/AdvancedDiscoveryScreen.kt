@@ -1835,6 +1835,7 @@ private fun ClimateSimulatorView(
                             ClimateRegime.TROPICAL_SUPER_HABITABLE, ClimateRegime.TEMPERATE_EARTH_LIKE -> AccentGreen
                             ClimateRegime.RUNAWAY_GREENHOUSE -> Color(0xFFEF4444)
                             ClimateRegime.SNOWBALL_GLACIATED -> AccentCyan
+                            ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> TextSecondary
                         }
                     )
                 ) {
@@ -1850,7 +1851,9 @@ private fun ClimateSimulatorView(
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    "${String.format(Locale.US, "%.1f", result.meanSurfaceTempC)}°C",
+                                    result.effectiveRadiativeTemperatureK?.let { String.format(Locale.US, "T_eff %.1f K", it) }
+                                        ?: result.meanSurfaceTempC.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f °C", it) }
+                                        ?: "N/A",
                                     color = AccentCyan,
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

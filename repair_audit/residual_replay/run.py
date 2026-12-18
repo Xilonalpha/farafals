@@ -17,10 +17,17 @@ group = parser.add_mutually_exclusive_group()
 group.add_argument("--control-trace", action="store_true")
 group.add_argument("--trace-manifest", type=Path,
                    help="SHA-pinned exploratory products; requires --fap-trace")
+group.add_argument("--preregistered-plan", type=Path,
+                   help="Replay a frozen cohort; requires --plan-sha256 and --fap-trace")
+parser.add_argument("--plan-sha256")
 args = parser.parse_args()
+if bool(args.preregistered_plan) != bool(args.plan_sha256):
+    parser.error("--preregistered-plan and --plan-sha256 must be supplied together")
 directory = args.directory.resolve()
 directory.mkdir(parents=True,exist_ok=True)
-if args.control_trace or args.trace_manifest:
+cohort_mode = args.control_trace or args.trace_manifest or args.preregistered_plan
+plan = None
+if cohort_mode:
     if not args.fap_trace:
         parser.error("Custom cohorts require --fap-trace")
     if args.control_trace:
@@ -28,8 +35,19 @@ if args.control_trace or args.trace_manifest:
                     if r['status']=='UNREVIEWED_CANDIDATE']
         if len({r['tic_id'] for r in products}) != len(products):
             raise ValueError('Duplicate target identities')
-    else:
+    elif args.trace_manifest:
         products = json.loads(args.trace_manifest.read_text())
+    else:
+        from fap_cohort_bundle import FIELD_PINS, pinned_json, prior_tics, product_roster, sha
+        plan = pinned_json(args.preregistered_plan.read_bytes(), args.plan_sha256)
+        roster, _ = product_roster(plan, prior_tics())
+        products = [dict(file=name, sha256=digest)
+                    for _, items in roster.values() for name, digest in items]
+        pins = dict(engine_sha256=sha(Path("app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt").read_bytes()),
+                    harness_sha256=sha((base/"FapTrace.kt.in").read_bytes()),
+                    runner_sha256=sha(Path(__file__).read_bytes()))
+        if any(plan[k] != pins[k] for k in FIELD_PINS):
+            raise ValueError("Current pipeline is not the frozen pipeline")
     if not products:
         raise ValueError('Empty product manifest')
 paths = []
@@ -45,7 +63,7 @@ for r in products:
     if hashlib.sha256(path.read_bytes()).hexdigest() != r['sha256']:
         raise ValueError(path)
     paths.append(str(path))
-if len(set(paths)) != (len(products) if args.control_trace or args.trace_manifest else 179):
+if len(set(paths)) != (len(products) if cohort_mode else 179):
     raise ValueError('Unexpected distinct product count')
 
 source = Path('app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt').read_text()
@@ -87,7 +105,17 @@ with TemporaryDirectory() as tmp:
                 raise ValueError('Incomplete trace')
             if any(sorted(v) != list(range(1,len(v)+1)) or len(v)>3 for v in groups.values()):
                 raise ValueError('Invalid trial sequence')
-            (directory/'faptrace.tsv').write_text('\n'.join(lines)+'\n')
+            trace = ('\n'.join(lines)+'\n').encode("ascii")
+            if plan is not None:
+                from fap_cohort_bundle import SCHEMA, trace_maxima
+                trace_maxima(trace, {Path(path).name for path in paths})
+                receipt = dict(schema=SCHEMA, plan_sha256=args.plan_sha256, trace_sha256=sha(trace),
+                               completed=True, executed_products=len(groups),
+                               executed_passes=len(lines), **pins)
+                receipt_path = directory/"fap-receipt.json"
+                receipt_path.write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\n")
+                print("Replay receipt SHA-256:",sha(receipt_path.read_bytes()))
+            (directory/'faptrace.tsv').write_bytes(trace)
             print('Observed trace:',len(groups),'products',len(lines),'trials; not calibrated FAP')
             continue
         if len(lines) != len(paths)*({'Replay':1,'Control':3,'Paired':2}[name]):
