@@ -15,6 +15,14 @@ class TessSelectionTest {
         assertTrue(matchesTessCadence(tessCadenceSeconds("1.2D2", 1.0/86400), 120))
     }
 
+    @Test fun spocLongComment() {
+        val card = "TUNIT1  = 'BJD - 2457000, days&' / column units: Barycenter corrected TESS Julia"
+        val more = "CONTINUE  '' /n Date (BTJD)".padEnd(80).toByteArray()
+        assertEquals("BJD - 2457000, days", tessCardValue(card, more, 0))
+        assertTrue(tessCardValue(card, more, 1).endsWith("&"))
+        assertTrue(tessCardValue(card, "CONTINUE  'other'".padEnd(80).toByteArray(), 0).endsWith("&"))
+    }
+
     @Test fun sectorLabels() {
         for (s in listOf("1", "S0001", "Sector 1")) assertEquals(1, singleTessSector(s))
         for (s in listOf("S1-S2", "Sector 1 / 2", "Sector 1 (est. geometric)", "0"))

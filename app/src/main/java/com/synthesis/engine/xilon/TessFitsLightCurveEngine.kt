@@ -558,7 +558,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                         break
                     }
                     if (card.length >= 10 && card[8] == '=' && card[9] == ' ') {
-                        val rawVal = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
+                        val rawVal = tessCardValue(card, bytes, cardStart + 80)
                         if (key.isNotEmpty()) {
                             if (key in headerMap && key !in setOf("HISTORY", "COMMENT") &&
                                 headerMap[key] != rawVal) return null
@@ -1334,6 +1334,17 @@ internal fun validFitsChecksum(bytes: ByteArray, start: Int, end: Int): Boolean 
         sum = (sum and 0xffffffffL) + (sum ushr 32)
     }
     return sum == 0xffffffffL
+}
+
+// Some SPOC products split a long comment onto CONTINUE with an empty value.
+// Only drop '&' when the immediately following card explicitly closes the string.
+internal fun tessCardValue(card: String, bytes: ByteArray, next: Int): String {
+    val value = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
+    if (!value.endsWith('&') || !card.substring(10).trimStart().startsWith("'") ||
+        next < 0 || next > bytes.size - 80) return value
+    val more = String(bytes, next, 80, Charsets.US_ASCII)
+    return if (more.startsWith("CONTINUE  ") && more.substring(10).substringBefore('/').trim() == "''")
+        value.dropLast(1).trimEnd() else value
 }
 
 internal fun tessCadenceSeconds(raw: String?, daysPerUnit: Double): Double? =
