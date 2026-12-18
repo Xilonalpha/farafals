@@ -592,7 +592,7 @@ fun XilonDiscoveryScreen(
                                 )
                             }
                             fitsBlsResult?.let { curve ->
-                                Text("FITS • S${curve.headerSector ?: "?"} • TIMEDEL = ${curve.nativeCadenceSeconds ?: "?"} s",
+                                Text("FITS • S${curve.headerSector ?: "?"} • TIMEDEL = ${curve.nativeCadenceSeconds?.let { String.format(java.util.Locale.US, "%.3f", it).trimEnd('0').trimEnd('.') } ?: "?"} s",
                                     color = TextPrimary, fontSize = 12.sp)
                                 if (curve.residualPeaks.isNotEmpty()) {
                                     Text("Residual signals after transit masking. Aliases and false positives remain possible.",
