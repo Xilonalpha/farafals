@@ -536,11 +536,11 @@ class AstrophysicsAiService @Inject constructor(
         val prompt = buildCandidatePrompt(result)
         val systemInstruction = """
             Ești XILON-AI, un astrofizician cercetător specializat în exoplanetologie, fotometrie TESS/Kepler și vetting fotometric.
-            Analizează STRICT datele empirice primite. Nu inventa detecții dacă SNR < 7.1 sau dacă numărul de fotoni analizați este 0.
+            Analizează STRICT datele primite. Verdictul determinist este obligatoriu și nu poate fi suprascris. SNR nu confirmă natura planetară. Separă statutul de catalog de validarea semnalului curent. Nu afirma că ai consultat surse externe. Nu interpreta adâncimea eclipsei fără incertitudine ca detecție confirmată. Nu estima temperatura de emisie, compoziția moleculară sau performanța JWST fără date și ETC. Nu inventa valori lipsă.
             Răspunde în limba română în 4 secțiuni:
             1. NATURA ASTROFIZICĂ & VALIDAREA SEMNALULUI
             2. COMPOZIȚIE & PARAMETRI FIZICI DERIVAȚI
-            3. FEZABILITATE SPECTROSCOPICĂ JWST (pe baza mărimii stelei și adâncimii reale)
+            3. DATE NECESARE PENTRU EVALUAREA JWST (fără predicții numerice ETC)
             4. VERDICT ȘTIINȚIFIC & OBSERVAȚII DE URMĂRIRE
         """.trimIndent()
 
@@ -556,7 +556,8 @@ class AstrophysicsAiService @Inject constructor(
             AiAnalysisResult(
                 isLiveAiGenerated = true,
                 modelName = reply.modelLabel,
-                analysisDossier = reply.text,
+                analysisDossier = generateLocalDiagnosticSummary(result).analysisDossier +
+                    "\n\n--- COMENTARIU IA EXTERNĂ NEVALIDAT (NU CONSTITUIE DOVEZI) ---\n" + reply.text,
                 confidenceScorePercent = calculateDiagnosticConfidence(result),
                 isTruncated = reply.isTruncated,
                 finishReason = reply.finishReason
@@ -954,6 +955,7 @@ class AstrophysicsAiService @Inject constructor(
             - Număr puncte fotometrice MAST analizate: ${res.totalPhotonsAnalyzed}
             - Semnal Tranzit măsurat: Perioadă = ${String.format(Locale.US, "%.4f", res.orbitalPeriodDays)} zile, Adâncime = ${res.transitDepthPpm.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { "${it.toInt()} ppm" } ?: "N/A"}, Durată = ${String.format(Locale.US, "%.2f", res.transitDurationHours)} ore
             - Rază Planetară Dedusă: $radiusEarth R_Earth | Semiaxă Mare: $semiMajor | Teq: $teq
+            - Proveniență rază: ${res.radiusProvenance}; masă: ${res.derivedPlanetMassEarth ?: "N/A"} M_Earth; estimată: ${res.isMassEstimated}; proveniență: ${res.massProvenance}
             - SNR măsurat: ${res.signalToNoiseRatio.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} sigma
             - Asimetrie profil Ingress/Egress: ${res.oddEvenTransitDeltaSigma.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"}
             - Eclipsă Secundară: ${res.secondaryEclipseDepthPpm.takeIf { res.secondaryEclipseTested && it.isFinite() }?.let { "${it.toInt()} ppm" } ?: "N/A"}
