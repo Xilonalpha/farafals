@@ -95,14 +95,14 @@ fun MastBatchProcessingView(
                                 ) {}
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "VERIFICARE BATCH CATALOG NASA TAP",
+                                    "NASA TAP • MAST TESS FITS + BLS",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
                             }
                             Text(
-                                "Interogare în lot a catalogului NASA Exoplanet Archive (fără descărcare automată FITS/BLS)",
+                                "TIC → FITS → BLS • Semnalele necesită verificare independentă.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary,
                                 fontSize = 11.sp
@@ -340,7 +340,7 @@ fun MastBatchProcessingView(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Adaugă pachete pre-configurate de ținte etalon sau candidați din arhivele TESS/Kepler:",
+                        "NASA TAP • TIC • TESS",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -368,7 +368,7 @@ fun MastBatchProcessingView(
                                         color = AccentCyan.copy(alpha = 0.2f)
                                     ) {
                                         Text(
-                                            "${camp.targets.size} ȚINTE",
+                                            "LIVE",
                                             color = AccentCyan,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
@@ -526,6 +526,30 @@ private fun MastBatchJobCard(
     onCancel: () -> Unit,
     onInspect: () -> Unit
 ) {
+    var inspect by remember(job.id) { mutableStateOf(false) }
+    if (inspect && job.previewBtjdFlux.isNotEmpty()) {
+        val points = job.previewBtjdFlux
+        val low = points.minOf { it.second }
+        val high = points.maxOf { it.second }
+        val start = points.first().first
+        val end = points.last().first
+        AlertDialog(onDismissRequest = { inspect = false }, title = { Text(job.targetName) },
+            text = {
+                Column {
+                    Text("BTJD $start → $end")
+                    Text("F / F₀ • $low … $high")
+                    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(170.dp).background(Color.Black)) {
+                        for ((t, flux) in points) {
+                            val x = ((t - start) / (end - start).coerceAtLeast(1e-12)).toFloat()
+                            val y = ((high - flux) / (high - low).coerceAtLeast(1e-12)).toFloat()
+                            drawCircle(AccentCyan, 2f, androidx.compose.ui.geometry.Offset(size.width*x, size.height*y))
+                        }
+                    }
+                    Text("N = ${points.size} / ${job.measuredCadences}")
+                    Text(job.statusMessage)
+                }
+            }, confirmButton = { TextButton(onClick = { inspect = false }) { Text("OK") } })
+    }
     val borderColor = when {
         job.isCandidateDiscovered -> AccentGreen
         job.status == MastBatchJobStatus.CATALOG_LOOKUP ||
@@ -644,7 +668,7 @@ private fun MastBatchJobCard(
             }
 
             // Results details if completed
-            if (job.status == MastBatchJobStatus.COMPLETED && job.result != null) {
+            if (job.status == MastBatchJobStatus.COMPLETED && (job.hasLightCurveProduct || job.result != null)) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(6.dp),
@@ -676,18 +700,18 @@ private fun MastBatchJobCard(
                             )
                         }
                         Column {
-                            Text("SNR BAYESIAN", style = MaterialTheme.typography.bodySmall, color = TextSecondary, fontSize = 8.sp)
+                            Text("BLS SDE", style = MaterialTheme.typography.bodySmall, color = TextSecondary, fontSize = 8.sp)
                             Text(
-                                job.candidateSnr?.takeIf { it > 0.0 }?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
+                                job.blsSde?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if ((job.candidateSnr ?: 0.0) >= 7.1) AccentGreen else Color.White,
+                                color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                         Column {
                             Text("PUNCTE FOTO", style = MaterialTheme.typography.bodySmall, color = TextSecondary, fontSize = 8.sp)
                             Text(
-                                "${job.result?.phaseFoldedPointsCount ?: 0}",
+                                "${job.result?.phaseFoldedPointsCount ?: job.measuredCadences}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
@@ -714,7 +738,7 @@ private fun MastBatchJobCard(
                     horizontalArrangement = Arrangement.End
                 ) {
                     FilledTonalButton(
-                        onClick = onInspect,
+                        onClick = { inspect = true; onInspect() },
                         enabled = job.hasLightCurveProduct,
                         shape = RoundedCornerShape(6.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(containerColor = AccentCyan.copy(alpha = 0.2f)),
@@ -723,7 +747,7 @@ private fun MastBatchJobCard(
                         Icon(Icons.Default.ShowChart, contentDescription = null, tint = if (job.hasLightCurveProduct) AccentCyan else TextSecondary, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            if (job.hasLightCurveProduct) "Inspectează în Recharts FITS" else "Fără curbă FITS încărcată",
+                            if (job.hasLightCurveProduct) "FITS • BTJD / F" else "Fără curbă FITS încărcată",
                             color = if (job.hasLightCurveProduct) AccentCyan else TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold

@@ -638,7 +638,7 @@ fun AdvancedDiscoveryScreen(
                     syncState = mastSyncState,
                     lastResult = lastMastResult,
                     curatedTargets = curatedMastTargets,
-                    onSyncTarget = { target -> viewModel.syncMastData(target, "All", "2min") }
+                    onSyncTarget = viewModel::syncMastData
                 )
                 AdvancedTab.FITS_SUMMARY -> {
                     val fitsSummaryText = telescopeVisionState.lastLoadedFitsHeader?.let { meta ->
@@ -2357,8 +2357,10 @@ private fun MastSyncView(
     syncState: String,
     lastResult: String?,
     curatedTargets: List<String>,
-    onSyncTarget: (String) -> Unit
+    onSyncTarget: (String, String, String) -> Unit
 ) {
+    var sector by remember { mutableStateOf("") }
+    var cadence by remember { mutableStateOf("120") }
     var customTarget by remember { mutableStateOf(curatedTargets.firstOrNull() ?: "TOI-700") }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -2378,7 +2380,7 @@ private fun MastSyncView(
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Interoghează live NASA Exoplanet Archive (pscomppars / toi) pentru a verifica confirmările și observațiile reale.",
+                        "NASA TAP • TIC → MAST TESS FITS → BLS",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -2401,15 +2403,25 @@ private fun MastSyncView(
                             )
                         }
                     }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = sector,
+                            onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) sector = it },
+                            label = { Text("SECTOR") }, placeholder = { Text("AUTO") },
+                            singleLine = true, modifier = Modifier.weight(1f))
+                        OutlinedTextField(value = cadence,
+                            onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) cadence = it },
+                            label = { Text("TIMEDEL [s]") }, placeholder = { Text("AUTO") },
+                            singleLine = true, modifier = Modifier.weight(1f))
+                    }
                     Button(
-                        onClick = { onSyncTarget(customTarget.trim()) },
+                        onClick = { onSyncTarget(customTarget.trim(), sector, cadence) },
                         enabled = customTarget.isNotBlank() && syncState != "SYNCING",
                         colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text(if (syncState == "SYNCING") "SE INTEROGHEAZĂ NASA TAP..." else "INTEROGHEAZĂ NASA TAP LIVE", fontWeight = FontWeight.Bold)
+                        Text(if (syncState == "SYNCING") "MAST FITS…" else "NASA TAP / MAST FITS + BLS", fontWeight = FontWeight.Bold)
                     }
                     Surface(
                         color = Color(0xFF0F172A),
@@ -2418,7 +2430,7 @@ private fun MastSyncView(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             val badgeColor = when (syncState) {
-                                "VERIFIED" -> AccentGreen
+                                "FITS_ANALYZED" -> AccentGreen
                                 "NOT_FOUND" -> AccentAmber
                                 "SYNCING" -> AccentCyan
                                 else -> TextSecondary

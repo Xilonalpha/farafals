@@ -26,7 +26,10 @@ data class MastBatchJob(
     val candidateSnr: Double? = null,
     val bestTemplateName: String? = null,
     val bestTemplateConfidence: Double? = null,
-    val result: PeriodicTransitDetectionResult? = null
+    val result: PeriodicTransitDetectionResult? = null,
+    val measuredCadences: Int = 0,
+    val blsSde: Double? = null,
+    val previewBtjdFlux: List<Pair<Double, Double>> = emptyList()
 )
 
 data class MastBatchQueueSummary(

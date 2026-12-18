@@ -238,8 +238,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     private val _isBatchRunning = MutableStateFlow(false)
     val isBatchRunning: StateFlow<Boolean> = _isBatchRunning.asStateFlow()
 
+    private var campaignJob: Job? = null
     val batchCampaigns = listOf(
-        BatchPresetCampaign("c1", "Campania TESS Habitable Zone", "Interogare NASA Exoplanet Archive TAP", listOf("TOI-700", "TOI-1231", "K2-18"))
+        BatchPresetCampaign("c1", "TESS • NASA TAP", "pscomppars • 0.25–2 S⊕ • 0.5–2 R⊕ • ≤40", emptyList()),
+        BatchPresetCampaign("multi", "TESS • N ≥ 2", "pscomppars • sy_pnum ≥ 2 • ≤40", emptyList())
     )
 
     private val _extraterrestrialTargets = MutableStateFlow<List<ExtraterrestrialTarget>>(emptyList())
@@ -759,9 +761,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.TECHNOSIGNATURES ->
                     if (_technosignatures.value.isNotEmpty()) listOf("PHOTOMETRIC_ASYMMETRY_MODEL") else emptyList()
                 AdvancedTab.MAST_SYNC ->
-                    if (_mastSyncState.value == "VERIFIED") listOf("NASA_MAST_ARCHIVE") else emptyList()
+                    if (_mastSyncState.value == "FITS_ANALYZED") listOf("NASA_MAST_ARCHIVE") else emptyList()
                 AdvancedTab.MAST_BATCH ->
-                    if (_batchSummary.value.completedCount > 0) listOf("NASA_ARCHIVE_BATCH_TAP") else emptyList()
+                    if (_batchSummary.value.completedCount > 0) listOf("MAST_TESS_FITS_BATCH") else emptyList()
                 AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION ->
                     if (_telescopeVisionState.value.totalFramesProcessed > 0) listOf("LOCAL_FITS_FRAMES") else emptyList()
             }
@@ -921,7 +923,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     fun startBatchProcessing(options: Any? = null) {
         if (_batchJobs.value.isEmpty()) return
         batchProcessingJob?.cancel()
-        batchProcessingJob = viewModelScope.launch {
+        batchProcessingJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             _isBatchRunning.value = true
             try {
                 val jobIdsToProcess = _batchJobs.value
@@ -937,69 +939,92 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                                 it.copy(
                                     status = MastBatchJobStatus.CATALOG_LOOKUP,
                                     progressFraction = 0f,
-                                    statusMessage = "Interogare catalog NASA TAP pentru ${it.targetName}..."
+                                    statusMessage = "TIC / NASA TAP • ${it.targetName}…"
                                 )
                             } else it
                         }
                     }
                     updateBatchSummary()
-                    val disposition = runCatching {
-                        planetarySpectralAnomalyService.queryNasaArchiveForTarget(currentJob.targetName)
-                    }.getOrNull()
-                    if (!_isBatchRunning.value) break
+                    var failure = "FITS_UNVERIFIED"
                     val fits = try {
-                        resolveTessTic(currentJob.targetName)?.let { harmonicFits.downloadAndRunBls(it).getOrNull() }
-                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                    catch (_: Exception) { null }
-                    if (!_isBatchRunning.value) break
-                    _batchJobs.update { list ->
-                        list.map {
-                            if (it.id == jobId) {
-                                if (disposition != null && disposition.archiveQuerySucceeded) {
-                                    it.copy(
-                                        status = MastBatchJobStatus.COMPLETED,
-                                        progressFraction = 1.0f,
-                                        statusMessage = "Catalog NASA TAP: ${disposition.archiveNotes} • " + (fits?.let { f -> "FITS ${f.dataUri}; ${f.validCadences} cadences; ${f.detectionStatus}" } ?: "FITS analysis unavailable"),
-                                        // A NASA TAP archive lookup only verifies catalog presence; it never performs transit photometry discovery
-                                        isCandidateDiscovered = false,
-                                        hasLightCurveProduct = false
-                                    )
-                                } else {
-                                    it.copy(
-                                        status = MastBatchJobStatus.FAILED,
-                                        progressFraction = 0f,
-                                        statusMessage = "Eroare la interogarea catalogului NASA TAP pentru ${it.targetName}.",
-                                        isCandidateDiscovered = false,
-                                        hasLightCurveProduct = false
-                                    )
-                                }
-                            } else it
+                        if (!currentJob.mission.equals("TESS", true)) {
+                            val archive = planetarySpectralAnomalyService.queryNasaArchiveForTarget(currentJob.targetName)
+                            error("${archive.archiveNotes} • ${currentJob.mission} FITS_UNVERIFIED")
                         }
+                        val tic = resolveTessTic(currentJob.targetName) ?: error("TIC_UNRESOLVED")
+                        if (_batchJobs.value.none { it.id == jobId }) continue
+                        _batchJobs.update { jobs -> jobs.map {
+                            if (it.id == jobId) it.copy(status = MastBatchJobStatus.DOWNLOADING,
+                                statusMessage = "TIC $tic • MAST FITS / BLS") else it
+                        } }
+                        harmonicFits.downloadAndRunBls(tic).getOrThrow()
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: Exception) {
+                        failure = e.message ?: failure
+                        null
                     }
+                    if (!_isBatchRunning.value || batchProcessingJob != coroutineContext[Job]) break
+                    val preview = fits?.cadences?.let { rows ->
+                        // Actual observations only, evenly spaced indices for bounded queue memory.
+                        rows.filterIndexed { index, _ -> index % ((rows.size + 999) / 1000).coerceAtLeast(1) == 0 }
+                            .map { it.btjd to it.detrendedFlux }
+                    }.orEmpty()
+                    _batchJobs.update { jobs -> jobs.map { job ->
+                        when {
+                            job.id != jobId -> job
+                            fits == null -> job.copy(status = MastBatchJobStatus.FAILED,
+                                statusMessage = failure, progressFraction = 0f)
+                            else -> job.copy(status = MastBatchJobStatus.COMPLETED,
+                                progressFraction = 1f, sectorOrQuarter = fits.sectorLabel,
+                                statusMessage = "${fits.dataUri} • ${fits.detectionStatus}",
+                                hasLightCurveProduct = true, measuredCadences = fits.validCadences,
+                                previewBtjdFlux = preview, isCandidateDiscovered = false,
+                                blsSde = fits.blsSde.takeIf { it.isFinite() },
+                                candidatePeriodDays = fits.bestPeriodDays.takeIf { fits.hasUsableTransit },
+                                candidateDepthPpm = fits.transitDepthPpm.takeIf { fits.hasUsableTransit })
+                        }
+                    } }
                     updateBatchSummary()
                 }
             } finally {
-                _isBatchRunning.value = false
+                if (batchProcessingJob == coroutineContext[Job]) _isBatchRunning.value = false
             }
         }
+        batchProcessingJob?.start()
     }
 
     fun pauseBatchProcessing() {
         _isBatchRunning.value = false
         batchProcessingJob?.cancel()
         batchProcessingJob = null
+        _batchJobs.update { jobs -> jobs.map {
+            if (it.status in setOf(MastBatchJobStatus.CATALOG_LOOKUP, MastBatchJobStatus.DOWNLOADING,
+                    MastBatchJobStatus.ANALYZING)) it.copy(status = MastBatchJobStatus.QUEUED,
+                statusMessage = "Pauză") else it
+        } }
+        updateBatchSummary()
     }
 
     fun enqueueBatchCampaign(campaign: BatchPresetCampaign) {
-        val added = campaign.targets.mapIndexed { idx, target ->
-            MastBatchJob(
-                id = "job_${target}_${System.currentTimeMillis()}_$idx",
-                targetName = target,
-                status = MastBatchJobStatus.QUEUED
-            )
+        campaignJob?.cancel()
+        campaignJob = viewModelScope.launch {
+            try {
+                val query = when (campaign.id) {
+                    "c1" -> "select top 40 pl_name,hostname,tic_id from pscomppars where tic_id is not null and pl_insol between 0.25 and 2 and pl_rade between 0.5 and 2 order by pl_name"
+                    "multi" -> "select top 40 pl_name,hostname,tic_id from pscomppars where tic_id is not null and sy_pnum >= 2 order by pl_name"
+                    else -> error("UNKNOWN_CAMPAIGN")
+                }
+                val targets = exoplanetArchiveApi.queryConfirmedTable(query).mapNotNull { row ->
+                    row.ticId?.trim()?.removePrefix("TIC ")?.trim()?.toLongOrNull()?.takeIf { it > 0 }
+                }.distinct().map { "TIC $it" }
+                if (targets.isEmpty()) error("NO_TIC")
+                val queued = _batchJobs.value.map { it.targetName }.toSet()
+                val added = targets.filterNot { it in queued }
+                enqueueBulkByText(added.joinToString(","), "TESS")
+                _alertSuccessMessage.value = "NASA TAP • +${added.size} TIC"
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { _alertSuccessMessage.value = "NASA TAP • ${e.message}" }
         }
-        _batchJobs.update { it + added }
-        updateBatchSummary()
     }
 
     fun enqueueBulkByText(text: String, label: String) {
@@ -1022,6 +1047,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun clearBatchQueue() {
+        campaignJob?.cancel()
         _isBatchRunning.value = false
         batchProcessingJob?.cancel()
         batchProcessingJob = null
@@ -1037,8 +1063,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun inspectBatchJobInLightCurve(job: MastBatchJob) {
-        if (!job.hasLightCurveProduct || job.result == null) {
-            val msg = "Nu există produs FITS / curbă de lumină încărcată pentru ${job.targetName} — rularea batch a efectuat doar verificare în catalogul NASA TAP."
+        if (!job.hasLightCurveProduct) {
+            val msg = "Nu există produs FITS / curbă de lumină încărcată pentru ${job.targetName}."
             _lastMastResult.value = msg
             _alertSuccessMessage.value = msg
             return
@@ -1050,6 +1076,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         val jobs = _batchJobs.value
         _batchSummary.value = MastBatchQueueSummary(
             totalJobs = jobs.size,
+            totalPhotometricPointsAnalyzed = jobs.sumOf { it.measuredCadences.toLong() },
             queuedCount = jobs.count { it.status == MastBatchJobStatus.QUEUED },
             inProgressCount = jobs.count {
                 it.status == MastBatchJobStatus.CATALOG_LOOKUP ||
@@ -1110,13 +1137,20 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             _mastSyncState.value = "SYNCING"
             _lastMastResult.value = null
             try {
-                val info = planetarySpectralAnomalyService.queryNasaArchiveForTarget(target)
-                val tic = resolveTessTic(target)
-                val fits = tic?.let { harmonicFits.downloadAndRunBls(it).getOrNull() }
-                _mastSyncState.value = if (fits != null) "FITS_ANALYZED" else "FITS_UNVERIFIED"
-                _lastMastResult.value = info.archiveNotes + if (fits != null)
-                    " • FITS: ${fits.dataUri}; ${fits.validCadences} cadences; ${fits.detectionStatus}. Automatic product selection; requested sector=$sector / cadence=$cadence not enforced."
-                    else " • No verified TESS FITS analysis; TIC unresolved or product unavailable. This is not evidence of absence."
+                val requested = sector.takeUnless { it.equals("All", true) || it.isBlank() }?.let {
+                    com.synthesis.engine.xilon.singleTessSector(it) ?: error("INVALID_SECTOR")
+                }
+                val seconds = when (cadence.trim().lowercase()) {
+                    "", "auto" -> null
+                    "2min" -> 120
+                    else -> cadence.removeSuffix("s").trim().toIntOrNull()?.takeIf { it > 0 }
+                        ?: error("INVALID_TIMEDEL")
+                }
+                val tic = resolveTessTic(target) ?: error("TIC_UNRESOLVED")
+                val fits = harmonicFits.downloadAndRunBls(tic, requestedSector = requested,
+                    requestedCadenceSeconds = seconds).getOrThrow()
+                _mastSyncState.value = "FITS_ANALYZED"
+                _lastMastResult.value = "TIC $tic • ${fits.dataUri} • ${fits.sectorLabel} • TIMEDEL = ${fits.nativeCadenceSeconds ?: "?"} s • N = ${fits.validCadences} • ${fits.detectionStatus}"
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) {
                 _mastSyncState.value = "ERROR"
