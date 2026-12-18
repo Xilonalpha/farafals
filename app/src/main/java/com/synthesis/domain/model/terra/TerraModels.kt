@@ -35,7 +35,11 @@ data class HadalTrenchProfile(
     val temperatureCelsius: Double,
     val chemicalEnergySource: String,
     val primaryEndemicOrganisms: List<String>,
-    val mappingCoverageProvenance: String = "GEBCO Seabed 2030, GEBCO_2026 (27 aprilie 2026): 28,7% la standarde moderne global; fără procent local validat pentru fiecare fosă."
+    val mappingCoverageProvenance: String = "GEBCO Seabed 2030, GEBCO_2026 (27 aprilie 2026): 28,7% la standarde moderne global; fără procent local validat pentru fiecare fosă.",
+    val depthUncertaintyMeters: Int? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val depthReference: String? = null
 )
 
 data class MantleWaterHydrationState(

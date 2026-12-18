@@ -86,6 +86,14 @@ class TerraFrontierEngineTest {
         // SYN-286: Validate provenance and domain [0..100], never enforce unverified per-trench >= 70%
         val trenches = engine.getHadalTrenchCatalog()
         assertTrue("Should contain at least 5 major hadal trenches", trenches.size >= 5)
+        assertEquals(listOf(10935,10816,10106,9604,8378,7187), trenches.map { it.maxDepthMeters })
+        val independentAbsoluteAtm = listOf(1113.6092508651793,1101.9226842558073,
+            1028.799829522696,975.233348603209,849.1455124256735,726.3808861070972)
+        trenches.zip(independentAbsoluteAtm).forEach { (row,expected) ->
+            assertEquals(expected,row.pressureAtmospheres,1e-5)
+        }
+        assertEquals(6, trenches.first().depthUncertaintyMeters)
+        assertTrue(trenches[4].name.contains("Brownson"))
         trenches.forEach { trench ->
             assertTrue("Depth must be hadal (> 6000m)", trench.maxDepthMeters > 6000)
             assertTrue("Provenance must cite GEBCO Seabed 2030", trench.mappingCoverageProvenance.contains("GEBCO"))
@@ -93,7 +101,10 @@ class TerraFrontierEngineTest {
             if (pct != null) {
                 assertTrue("Measured unmapped percentage must be in [0, 100]", pct in 0.0..100.0)
             }
-            assertFalse(trench.primaryEndemicOrganisms.isEmpty())
+            assertTrue(trench.temperatureCelsius.isNaN())
+            assertTrue(trench.depthReference.orEmpty().contains("doi.org"))
+            assertTrue(trench.pressureAtmospheres.isFinite())
+            assertTrue(trench.primaryEndemicOrganisms.all { it.contains("doi.org") })
         }
     }
 

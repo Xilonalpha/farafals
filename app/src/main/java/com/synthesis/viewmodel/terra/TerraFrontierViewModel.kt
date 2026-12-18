@@ -320,23 +320,11 @@ class TerraFrontierViewModel @Inject constructor(
             else "$live/3 servicii cu date live verificate; vezi proveniența fiecărui indicator"
     }
 
-    private fun resolveTrenchCoordinates(trenchName: String): Pair<Double, Double>? {
-        return when {
-            trenchName.contains("Marianelor", ignoreCase = true) -> 11.37 to 142.59
-            trenchName.contains("Tonga", ignoreCase = true) -> -23.25 to -174.73
-            trenchName.contains("Kermadec", ignoreCase = true) -> -31.50 to -177.20
-            trenchName.contains("Kuril", ignoreCase = true) -> 47.50 to 154.50
-            trenchName.contains("Puerto Rico", ignoreCase = true) -> 19.70 to -67.30
-            trenchName.contains("Java", ignoreCase = true) -> -10.30 to 109.90
-            else -> null
-        }
-    }
-
     private fun fetchMarineForTrench(trench: HadalTrenchProfile) {
         marineJob?.cancel()
         val requestGeneration = marineRequestGeneration.incrementAndGet()
         marineJob = viewModelScope.launch {
-            val coords = resolveTrenchCoordinates(trench.name)
+            val coords = trench.latitude?.let { lat -> trench.longitude?.let { lon -> lat to lon } }
             if (coords == null) {
                 if (marineRequestGeneration.get() == requestGeneration) {
                     _liveTrenchMarine.value = TrenchMarineTelemetry(

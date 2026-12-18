@@ -213,8 +213,21 @@ class ReleaseRouteAndOfflineTest {
     private fun terraList() = ui.onNodeWithTag("terra_content", useUnmergedTree = true)
 
     private fun terraTarget(tag: String): SemanticsNodeInteraction {
-        terraList().performScrollToNode(hasTestTag(tag))
-        return ui.onNodeWithTag(tag)
+        val list = terraList()
+        list.performScrollToNode(hasTestTag(tag))
+        val bounds = list.fetchSemanticsNode().boundsInRoot
+        val target = ui.onNodeWithTag(tag)
+        val node = target.fetchSemanticsNode().boundsInRoot
+        // The large cards are a single lazy item. scrollToNode initially places a
+        // matching row at the lower edge; a horizontal selector scroll cannot also
+        // move that row away from the Android system gesture/edge-to-edge region.
+        val scrollDy = node.top - (bounds.top + bounds.height * 0.30f)
+        if (scrollDy > 1f) {
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+                scrollBy(0f, scrollDy)
+            }
+        }
+        return target.assertIsDisplayed()
     }
 
     private fun chooseTerraTab(tag: String) {

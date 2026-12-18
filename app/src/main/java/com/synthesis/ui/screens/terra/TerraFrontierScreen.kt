@@ -425,6 +425,14 @@ fun TerraFrontierScreen(
                                     }
                                 }
 
+                                trench.depthReference?.let { source ->
+                                    val uncertainty = trench.depthUncertaintyMeters?.let { " ± $it m" }.orEmpty()
+                                    Text("BATIMETRIE • ${trench.maxDepthMeters} m$uncertainty • $source",
+                                        color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                }
+                                Text(if (trench.latitude == null) "Presiune MODEL • ocean de referință, latitudine de 0° (nu evaluare locală)"
+                                    else "Presiune MODEL • ocean de referință la latitudinea ${trench.latitude}°",
+                                    color = TextSecondary, style = MaterialTheme.typography.labelSmall)
                                 Spacer(modifier = Modifier.height(14.dp))
 
                                 // Trench Metrics Grid
@@ -447,7 +455,7 @@ fun TerraFrontierScreen(
                                         Column(modifier = Modifier.padding(8.dp)) {
                                             Text("TEMPERATURĂ", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
                                             Text(terraMeasurement(trench.temperatureCelsius, 1, "°C"), color = AccentCyan, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                            Text("REFERINȚĂ • ape adânci", color = TextSecondary, fontSize = 9.sp)
+                                            Text("Măsurare locală indisponibilă", color = TextSecondary, fontSize = 9.sp)
                                         }
                                     }
                                 }
@@ -459,7 +467,10 @@ fun TerraFrontierScreen(
 
                                 Spacer(modifier = Modifier.height(10.dp))
 
-                                Text("Organisme Endemice de Presiune Extremă (Piezofile):", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                Text("Organisme raportate în fosă, nu la adâncimea maximă:", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                if (trench.primaryEndemicOrganisms.isEmpty()) {
+                                    Text("N/A", color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                                }
                                 trench.primaryEndemicOrganisms.forEach { organism ->
                                     Row(modifier = Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(AccentGreen))

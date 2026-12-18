@@ -57,80 +57,36 @@ class TerraFrontierEngine @Inject constructor() {
         )
 
     /**
-     * Returns the curated catalog of Hadal Trenches and abyssal oceanic frontiers.
-     * Per-trench unmapped percentages are set to null (UNAVAILABLE) because no single standardized
-     * per-trench high-resolution multibeam percentage is published uniformly; global GEBCO Seabed 2030
-     * baseline (~71.3% unmapped globally) is cited in [HadalTrenchProfile.mappingCoverageProvenance].
+     * Dated bathymetry points. A survey result is not a continuous global/live measurement.
+     * Each pressure uses the TEOS-10 Reference Ocean, not the water column at the survey site.
      */
     fun getHadalTrenchCatalog(): List<HadalTrenchProfile> {
-        val gebcoProvenance = "GEBCO_2026 / Seabed 2030: 28,7% din fundul oceanic la standarde moderne; 71,3% sub aceste standarde. Grila globală include și estimări cu rezoluție mai redusă; procentul pe fosă nu este disponibil."
+        val fiveDeeps="https://doi.org/10.1002/gdj3.122"
+        val gebco="GEBCO_2026 (27 aprilie 2026): 28,7% global la standarde moderne. Procentul pentru fosa individuală este N/A."
+        fun profile(name:String,location:String,depth:Int,uncertainty:Int?,point:Pair<Double,Double>?,
+                    source:String,organisms:List<String> = emptyList()):HadalTrenchProfile = HadalTrenchProfile(
+            name=name,location=location,maxDepthMeters=depth,
+            pressureAtmospheres=computeHadalPressure(depth,point?.first ?: 0.0),
+            unmappedFloorPercent=null,temperatureCelsius=Double.NaN,chemicalEnergySource="N/A la punctul batimetric",
+            primaryEndemicOrganisms=organisms,mappingCoverageProvenance=gebco,
+            depthUncertaintyMeters=uncertainty,latitude=point?.first,longitude=point?.second,depthReference=source
+        )
         return listOf(
-            HadalTrenchProfile(
-                name = "Groapa Marianelor (Challenger Deep)",
-                location = "Pacificul de Vest (Insulele Mariane)",
-                maxDepthMeters = 10994,
-                pressureAtmospheres = computeHadalPressure(10994, 11.37),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 1.4,
-                chemicalEnergySource = "Serpentinizare abiotică a peridotitelor & emanare H2",
-                primaryEndemicOrganisms = listOf("Amfipodul gigant Alicella", "Peștele melc Mariana (Pseudoliparis swirei)", "Xenofiofore gigantice unicelulare"),
-                mappingCoverageProvenance = gebcoProvenance
-            ),
-            HadalTrenchProfile(
-                name = "Groapa Tonga (Horizon Deep)",
-                location = "Pacificul de Sud-Vest",
-                maxDepthMeters = 10882,
-                pressureAtmospheres = computeHadalPressure(10882),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 1.1,
-                chemicalEnergySource = "Metanogeneză geotermală & sedimente vulcanice",
-                primaryEndemicOrganisms = listOf("Echinoderme hadale pelagice", "Bacterii piezofile barotolerante", "Anemone abisale de presiune extremă"),
-                mappingCoverageProvenance = gebcoProvenance
-            ),
-            HadalTrenchProfile(
-                name = "Groapa Kermadec",
-                location = "Nordul Noii Zeelande",
-                maxDepthMeters = 10047,
-                pressureAtmospheres = computeHadalPressure(10047),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 1.2,
-                chemicalEnergySource = "Curenți de turbiditate hidrotermali",
-                primaryEndemicOrganisms = listOf("Peștele melc Kermadec (Notoliparis kermadecensis)", "Crustacee necrofage hadale"),
-                mappingCoverageProvenance = gebcoProvenance
-            ),
-            HadalTrenchProfile(
-                name = "Groapa Kuril-Kamchatka",
-                location = "Pacificul de Nord-Vest",
-                maxDepthMeters = 9600,
-                pressureAtmospheres = computeHadalPressure(9600),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 1.5,
-                chemicalEnergySource = "Flux dens de carbon organic dizolvat",
-                primaryEndemicOrganisms = listOf("Izopode gigante abisale", "Holoturii hadale bioluminescente"),
-                mappingCoverageProvenance = gebcoProvenance
-            ),
-            HadalTrenchProfile(
-                name = "Groapa Puerto Rico (Milwaukee Deep)",
-                location = "Oceanul Atlantic de Nord / Marea Caraibilor",
-                maxDepthMeters = 8376,
-                pressureAtmospheres = computeHadalPressure(8376),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 2.0,
-                chemicalEnergySource = "Fisuri hidrotermale de metan și sulfiți",
-                primaryEndemicOrganisms = listOf("Bureți hexactinelizi de sticlă", "Polichete tubulare chemotrofe"),
-                mappingCoverageProvenance = gebcoProvenance
-            ),
-            HadalTrenchProfile(
-                name = "Groapa Java / Sunda",
-                location = "Oceanul Indian de Est",
-                maxDepthMeters = 7290,
-                pressureAtmospheres = computeHadalPressure(7290),
-                unmappedFloorPercent = null,
-                temperatureCelsius = 2.4,
-                chemicalEnergySource = "Rupturi de subducție de megatrust (Cutremure abisale)",
-                primaryEndemicOrganisms = listOf("Caracatițe Dumbo de adâncime", "Tunicieri pedunculați hadali și pești melc hadali (Pseudoliparis)"),
-                mappingCoverageProvenance = gebcoProvenance
-            )
+            profile("Groapa Marianelor (Challenger Deep)","Pacificul de Vest (Insulele Mariane)",10935,6,
+                11.369 to 142.587,"Greenaway et al. (2021), 95% IC • https://doi.org/10.1016/j.dsr.2021.103644",
+                listOf("Pseudoliparis swirei, probe din fosă la 6.898–7.966 m, nu la punctul maxim • https://doi.org/10.11646/zootaxa.4358.1.7")),
+            profile("Groapa Tonga (Horizon Deep)","Pacificul de Sud-Vest",10816,16,
+                -23.270 to -174.740,"Bongiovanni et al. (2022), sondaj multibeam • $fiveDeeps"),
+            profile("Groapa Kermadec (Scholl Deep)","Nordul Noii Zeelande",10106,null,
+                -31.935 to -177.317,"Adâncime aproximativă din batimetrie regională (2024) • https://doi.org/10.1007/s11001-024-09550-7",
+                listOf("Notoliparis kermadecensis, prezență raportată în fosă • https://doi.org/10.11646/zootaxa.4358.1.7")),
+            profile("Groapa Kuril-Kamchatka","Pacificul de Nord-Vest",9604,null,null,
+                "Adâncime maximă în aria prospectată SO250 (nu inventar al fosei) • https://doi.org/10.1016/j.pocean.2019.102258",
+                listOf("Bivalve eșantionate la 6.000–9.583 m • https://doi.org/10.1016/j.pocean.2019.102127")),
+            profile("Groapa Puerto Rico (Brownson Deep)","Atlanticul de Nord",8378,5,
+                19.712 to -67.311,"Bongiovanni et al. (2022), sondaj multibeam • $fiveDeeps"),
+            profile("Groapa Java / Sunda","Oceanul Indian de Est",7187,13,
+                -11.129 to 114.942,"Bongiovanni et al. (2022), sector estic, sondaj multibeam • $fiveDeeps")
         )
     }
 
@@ -157,7 +113,7 @@ class TerraFrontierEngine @Inject constructor() {
                 domain = TerraDomain.DEEP_MANTLE_WATER,
                 misconception = "„Toată apa planetei Terra se află la suprafață în oceane, calote glaciare și atmosferă.”",
                 scientificDiscovery = "Pearson et al. (2014) au observat o incluziune de ringwoodit hidratat într-un diamant din Juína. Recalibrarea lui Thomas et al. (2014) a estimat 1,43 ± 0,27% masic H₂O pentru acea probă. Este o dovadă locală, nu concentrația medie a mantalei și nu apă lichidă.",
-                physicalPrinciple = "Solubilitatea H2O în rețeaua spinelică a ringwooditului Mg2SiO4 la presiuni de 14-24 GPa",
+                physicalPrinciple = "În ringwoodit, hidrogenul poate intra în defectele rețelei; solubilitatea depinde de presiune, temperatură și compoziție (nu există prag global fix de 3%).",
                 keyMetricLabel = "Apă în Incluziunea Locală (Recalibrare IR)",
                 keyMetricValue = "1,43 ± 0,27% masic H₂O (Thomas et al., 2014)",
                 implicationsForLife = "Subducția și vulcanismul participă la ciclul profund al apei; observația locală nu măsoară fluxul global."
