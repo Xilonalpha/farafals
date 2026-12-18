@@ -22,7 +22,7 @@ def classify(row):
         return None
     if len(row) != 8:
         raise ValueError("Unexpected output columns")
-    if row[6] not in ("SIGNIFICANT_TRANSIT", "NO_SIGNIFICANT_TRANSIT"):
+    if row[6] not in ("SIGNIFICANT_TRANSIT", "NO_SIGNIFICANT_TRANSIT", "SINGLE_EVENT_ONLY"):
         return None
     if not math.isfinite(float(row[5])):
         return None
