@@ -10,7 +10,10 @@ data class PixelAudit(
     val events: Int = 0,
     val offset: Double? = null,
     val controlOffset: Double? = null,
-    val diagnostic: String? = null
+    val diagnostic: String? = null,
+    val totalRows: Int = 0,
+    val usableRows: Int = 0,
+    val controlEvents: Int = 0
 )
 
 // Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
@@ -112,6 +115,12 @@ internal object TessPixelAudit {
         require(h["BITPIX"] == "8" && h["NAXIS"] == "2" && h["PCOUNT"] == "0" && h["GCOUNT"] == "1")
         require(h["TTYPE1"] == "TIME" && h["TTYPE5"] == "FLUX" && h["TTYPE9"] == "QUALITY")
         require(h["TUNIT5"] == "e-/s" && h["TDIM5"] == "(11,11)" && "CHECKSUM" in h)
+        val names = "TIME TIMECORR CADENCENO RAW_CNTS FLUX FLUX_ERR FLUX_BKG FLUX_BKG_ERR QUALITY POS_CORR1 POS_CORR2".split(" ")
+        require(names.indices.all { h["TTYPE${it+1}"] == names[it] }) { "PIXELS TTYPE" }
+        require((4..8).all { h["TDIM$it"] == "(11,11)" }) { "PIXELS TDIM" }
+        require(h["TUNIT2"] == "d" && h["TUNIT4"] == "count" &&
+            (5..8).all { h["TUNIT$it"] == "e-/s" } &&
+            (10..11).all { h["TUNIT$it"] == "pixel" }) { "PIXELS units" }
         val forms = listOf("D","E","J","121J","121E","121E","121E","121E","J","E","E")
         require(forms.indices.all { h["TFORM${it+1}"] == forms[it] })
         for (i in listOf(1,5,9)) require("TSCAL$i" !in h && "TZERO$i" !in h && "TNULL$i" !in h)
@@ -119,7 +128,10 @@ internal object TessPixelAudit {
         val x = h.getValue("1CRPX5").toDouble()
         val y = h.getValue("2CRPX5").toDouble()
         require(x in 1.0..11.0 && y in 1.0..11.0)
-        require(h.getValue("RA_OBJ") == h.getValue("1CRVL5") && h.getValue("DEC_OBJ") == h.getValue("2CRVL5"))
+        val ra = h.getValue("RA_OBJ").toDouble()
+        val dec = h.getValue("DEC_OBJ").toDouble()
+        require(ra >= 0 && ra < 360 && dec in -90.0..90.0 &&
+            ra == h.getValue("1CRVL5").toDouble() && dec == h.getValue("2CRVL5").toDouble()) { "PIXELS WCS" }
         val n = h.getValue("NAXIS2").toInt()
         require(n in 1..60000) { "Unsupported pixel row count: $n (limit 60000)" }
         var checksum = 0L
@@ -133,6 +145,7 @@ internal object TessPixelAudit {
         val windows = Array(2) { mutableMapOf<Long,Event>() }
         val bytes = ByteArray(2448)
         val row = ByteBuffer.wrap(bytes)
+        var usable = 0
         var previous = Double.NEGATIVE_INFINITY
         repeat(n) { index ->
             if (index % 128 == 0) checkActive()
@@ -143,6 +156,7 @@ internal object TessPixelAudit {
             require(t > previous)
             previous = t
             if ((0 until 121).any { !row.getFloat(500+4*it).isFinite() }) return@repeat
+            usable++
             for (j in 0..1) {
                 val phase = (t-epoch)/period - j*0.25
                 val k = floor(phase+0.5).toLong()
@@ -160,7 +174,38 @@ internal object TessPixelAudit {
         val padding = ByteArray((2880 - n*2448%2880)%2880)
         input.readFully(padding)
         update(ByteBuffer.wrap(padding))
-        require(checksum == 0xffffffffL)
+        require(checksum == 0xffffffffL) { "PIXELS CHECKSUM" }
+        val aperture = readHeader(input)
+        val mask = header(aperture)
+        require(mask["XTENSION"] == "IMAGE" && mask["EXTNAME"] == "APERTURE" &&
+            mask["TICID"] == tic && mask["SIMDATA"] == "F" && mask["BITPIX"] == "32" &&
+            mask["NAXIS"] == "2" && mask["NAXIS1"] == "11" && mask["NAXIS2"] == "11" &&
+            mask["PCOUNT"] == "0" && mask["GCOUNT"] == "1") { "APERTURE schema" }
+        val block = ByteArray(2880)
+        input.readFully(block)
+        require("CHECKSUM" in mask && validFitsChecksum(aperture + block,0,aperture.size + block.size)) { "APERTURE CHECKSUM" }
+        // Older products may end at APERTURE.
+        val first = input.read()
+        if (first >= 0) {
+            val stream = DataInputStream(java.io.PushbackInputStream(input).apply { unread(first) })
+            val tail = readHeader(stream)
+            val cr = header(tail)
+            require(cr["EXTNAME"] == "TARGET COSMIC RAY" && cr["XTENSION"] == "BINTABLE" &&
+                cr["SIMDATA"] == "F" && cr["BITPIX"] == "8" && cr["NAXIS"] == "2" &&
+                cr["NAXIS1"] == "12" && cr["PCOUNT"] == "0" && cr["GCOUNT"] == "1" &&
+                cr["TFIELDS"] == "4" && (1..4).map { cr["TFORM$it"] } == listOf("J","I","I","E")) { "Cosmic ray schema" }
+            val count = cr.getValue("NAXIS2").toInt()
+            require(count in 0..1000000 && (count == 0 || "CHECKSUM" in cr)) { "Cosmic ray rows or CHECKSUM" }
+            checksum = 0L
+            update(ByteBuffer.wrap(tail))
+            repeat((count + 239)/240) {
+                checkActive()
+                stream.readFully(block)
+                update(ByteBuffer.wrap(block))
+            }
+            require("CHECKSUM" !in cr || checksum == 0xffffffffL) { "Cosmic ray CHECKSUM" }
+            require(input.read() == -1) { "Unexpected trailing FITS data" }
+        }
         val signal = windows[0].values.mapNotNull { it.difference() }
         val control = windows[1].values.mapNotNull { it.difference() }
         val distance = offset(signal,x,y)
@@ -171,6 +216,7 @@ internal object TessPixelAudit {
             distance >= 1.0 -> "OFFSET_ALERT"
             else -> "NEAR_TARGET"
         }
-        return PixelAudit(state,events=signal.size,offset=distance,controlOffset=comparison)
+        return PixelAudit(state,events=signal.size,offset=distance,controlOffset=comparison,
+            totalRows=n,usableRows=usable,controlEvents=control.size)
     }
 }

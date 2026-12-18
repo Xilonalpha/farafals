@@ -76,7 +76,8 @@ data class RealFitsBlsResult(
     val headerSector: Int? = null,
     val rejectedProducts: List<String> = emptyList(),
     val nativeCadenceSeconds: Double? = null,
-    val residualPeaks: List<ResidualBlsPeak> = emptyList()
+    val residualPeaks: List<ResidualBlsPeak> = emptyList(),
+    val acceptedBeforeBinning: Int? = null
 ) {
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
@@ -235,9 +236,14 @@ class TessFitsLightCurveEngine @Inject constructor(
                     previous = runBoxLeastSquares(retained, minPeriodDays.coerceAtLeast(0.35),
                         min(maxPeriodDays, baseline*0.9))
                     if (!previous.isSignificant) break
-                    // A surviving peak at the same period is not a distinct candidate.
-                    val priorPeriods = listOf(bls.bestPeriodDays) + residuals.map { it.periodDays }
-                    if (priorPeriods.any { p -> abs(previous.bestPeriodDays - p) / p < 0.001 }) break
+                    // Reject identical event trains only. A close period can have a distinct phase.
+                    val trains = listOf(bls.bestPeriodDays to bls.bestEpochBtjd) +
+                        residuals.map { it.periodDays to it.epochBtjd }
+                    if (trains.any { (p, t) ->
+                        p == previous.bestPeriodDays &&
+                            abs(Math.IEEEremainder(previous.bestEpochBtjd - t, p)) <=
+                            8 * Math.ulp(max(abs(t), abs(previous.bestEpochBtjd)))
+                    }) break
                     residuals += ResidualBlsPeak(pass, retained.size, previous.bestPeriodDays,
                         previous.bestEpochBtjd, previous.transitDurationHours, previous.sde,
                         previous.distinctTransitEpochsCount)
@@ -278,6 +284,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     fluxColumnUsed = parsed.fluxColumnName,
                     totalRawRows = parsed.totalRows,
                     validCadences = cadences.size,
+                acceptedBeforeBinning = parsed.times.size,
                     baselineDays = baselineDays,
                     bestPeriodDays = if (bls.isSignificant) bls.bestPeriodDays else 0.0,
                     bestEpochBtjd = if (bls.isSignificant) bls.bestEpochBtjd else 0.0,
@@ -327,7 +334,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" + URLEncoder.encode(uri, "UTF-8")
         val context = coroutineContext
         try {
-            okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            okHttpClient.newBuilder().readTimeout(90, java.util.concurrent.TimeUnit.SECONDS)
+                .callTimeout(10, java.util.concurrent.TimeUnit.MINUTES).build().newCall(Request.Builder().url(url).build()).execute().use { response ->
                 val body = response.body
                 if (!response.isSuccessful || body == null) return@withContext PixelAudit("UNAVAILABLE",uri, diagnostic = "HTTP ${response.code}")
                 java.io.DataInputStream(body.byteStream().buffered()).use { input ->
@@ -338,7 +346,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: java.io.IOException) {
-            PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = e.javaClass.simpleName)
+            PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = if (e is java.io.EOFException) "FITS incomplet (EOF)" else e.javaClass.simpleName)
         } catch (e: Exception) {
             PixelAudit("INVALID_OR_UNSUPPORTED",uri, diagnostic = e.message?.take(160) ?: e.javaClass.simpleName)
         }

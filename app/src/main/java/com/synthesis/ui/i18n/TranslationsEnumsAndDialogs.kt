@@ -116,8 +116,8 @@ internal object TranslationsEnumsAndDialogs {
         // DipShapeClassification & DipRecurrenceVerdict
         QuadText("U-Shape (Planetary)", "U-Shape (Planetar)", "Forma a U (Planetario)", "U-Form (Planetar)"),
         QuadText("Flat-bottomed dip with steep ingress/egress, characteristic of an opaque planet crossing the stellar disk", "Fund aplatizat cu margini abrupte (ingress/egress), caracteristic trecerii unui corp opac peste discul stelar", "Fondo piatto con bordi ripidi (ingress/egress), tipico del passaggio di un corpo opaco sul disco stellare", "Flacher Boden mit steilen Flanken (Ingress/Egress), typisch für einen opaken Planetentransit"),
-        QuadText("V-Shape (Grazing Binary)", "V-Shape (Binară Rasă)", "Forma a V (Binaria Radente)", "V-Form (Streifendes Sternpaar)"),
-        QuadText("Sharp V-shaped dip, characteristic of partial stellar eclipses or contact binaries", "Scădere ascuțită în V, caracteristică eclipselor stelare parțiale sau binarelor de contact", "Calo netto a V, caratteristico di eclissi stellari parziali o binarie a contatto", "Spitzer V-förmiger Abfall, typisch für partielle Sternbedeckungen oder Kontaktsysteme"),
+        QuadText("V shape (uncertain origin)", "Profil V (origine incertă)", "Forma a V (origine incerta)", "V-Form (Ursprung unklar)"),
+        QuadText("Shape alone cannot establish a binary", "Forma singură nu demonstrează o binară", "La sola forma non dimostra un sistema binario", "Die Form allein belegt kein Doppelsternsystem"),
         QuadText("Asymmetric shape with rapid rise and slow decay", "Formă asimetrică cu creștere rapidă și descreștere lentă", "Forma asimmetrica con salita rapida e decadimento lento", "Asymmetrische Form mit schnellem Anstieg und langsamem Abfall"),
         QuadText("Sub-Threshold Dip", "Scădere Sub-Prag", "Calo Sotto Soglia", "Unterschwelliger Abfall"),
         QuadText("Shallow signal close to instrumental photometric noise", "Semnal superficial apropiat de zgomotul fotometric instrumental", "Segnale debole vicino al rumore fotometrico strumentale", "Schwaches Signal nahe am instrumentellen Rauschen"),

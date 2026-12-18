@@ -179,7 +179,7 @@ fun RealFitsBlsCard(
                             val pixel = fitsResult.pixelAudit
                             if (onPixels != null) {
                                 OutlinedButton(onClick = onPixels, enabled = !isLoading) {
-                                    Text("Analiză pixeli TESS • până la 74 MB", fontSize = 11.sp)
+                                    Text("Analiză pixeli TESS • dimensiune variabilă, poate depăși 100 MB", fontSize = 11.sp)
                                 }
                             }
                             if (pixel.status != "NOT_RUN") {
@@ -191,8 +191,11 @@ fun RealFitsBlsCard(
                                     else -> "Fișier de pixeli indisponibil sau incompatibil."
                                 }
                                 val dist = pixel.offset?.let { String.format(Locale.US, " • %.2f px", it) }.orEmpty()
-                                Text("$message$dist", color = if (pixel.status == "NEAR_TARGET") AccentCyan else AccentAmber, fontSize = 11.sp)
+                                Text("$message$dist", color = if (pixel.status == "NEAR_TARGET") AccentCyan else AccentAmber, fontSize = 13.sp)
+                                pixel.diagnostic?.let { Text("${pixel.status} • $it", color = AccentAmber, fontSize = 13.sp) }
+                                if (pixel.totalRows > 0) Text("Pixeli • ${pixel.usableRows}/${pixel.totalRows} cadențe • ${pixel.events} tranzite analizate • ${pixel.controlEvents} ferestre de control", color = Color.White, fontSize = 12.sp)
                             }
+                            fitsResult.acceptedBeforeBinning?.let { Text("FITS • ${fitsResult.totalRawRows} brute → $it valide → ${fitsResult.validCadences} puncte BLS", color = Color.White, fontSize = 12.sp) }
                             val summary = fitsResult.sectorCheck
                             for (check in listOf(summary) + summary.details) {
                                 val note = when (check.status) {
@@ -228,7 +231,7 @@ fun RealFitsBlsCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             FitsMetricTile("DURATĂ", value(fitsResult.transitDurationHours, "%.2f h"), Color.White, Modifier.weight(1f))
-                            FitsMetricTile("CADENȚE", "${fitsResult.validCadences}/${fitsResult.totalRawRows}", Color.White, Modifier.weight(1f))
+                            FitsMetricTile("PUNCTE BLS", "${fitsResult.validCadences}", Color.White, Modifier.weight(1f))
                             FitsMetricTile("BAZĂ TIMP", "${String.format(Locale.US, "%.1f", fitsResult.baselineDays)} d", Color.White, Modifier.weight(1f))
                         }
                         Text(

@@ -1698,13 +1698,13 @@ fun SynthesisSparkEngineCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        "⚡ SYNTHESIS SPARK DISTRIBUTED ENGINE",
+                        "⚡ SYNTHESIS SPARK • LOCAL",
                         color = Color(0xFFFF9100),
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 12.sp
                     )
                     Text(
-                        "Căutare distribuită multi-partiție BLS/TLS pe serii fotometrice",
+                        "Căutare paralelă locală BLS/TLS pe serii fotometrice",
                         color = TextSecondary,
                         fontSize = 10.sp
                     )

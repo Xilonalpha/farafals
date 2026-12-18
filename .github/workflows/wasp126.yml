@@ -1,0 +1,29 @@
+name: WASP-126 Kotlin regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration-rc123]
+permissions:
+  contents: read
+jobs:
+  spoc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fetch and authenticate MAST S0098 products
+        run: |
+          for i in tp lc; do
+            curl -fsSL --retry 4 --max-time 300 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000025155310-0298-s_$i.fits" -o "$i.fits"
+          done
+          echo 'f19c373a45aad53729cc309aa9c7cce1133e10debe7bc73984abde590ee45d95  tp.fits' | sha256sum -c
+          echo '5d1c954ee885a9dd2366fd88aeb1ded8d51a50b3a5dc56e7f000def3572fcd79  lc.fits' | sha256sum -c
+      - name: Exercise production Kotlin on complete and truncated streams
+        run: |
+          install -D repair_audit/wasp126/Wasp126Test.kt app/src/test/java/com/synthesis/engine/xilon/Wasp126Test.kt
+          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --info

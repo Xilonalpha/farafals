@@ -248,7 +248,8 @@ fun XilonDiscoveryScreen(
                                 fontFamily = FontFamily.Monospace,
                                 fontWeight = FontWeight.Bold,
                                 color = AccentCyan,
-                                fontSize = 17.sp,
+                                fontSize = 15.sp,
+                                lineHeight = 17.sp,
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
@@ -273,7 +274,10 @@ fun XilonDiscoveryScreen(
                             }
                         }
                         Text(
-                            "Autonomous Photon Transit Detector • MAST Archive & Groq/Mistral",
+                            "Transit Detector • MAST Archive & Groq/Mistral",
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            lineHeight = 12.sp,
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary,
                             fontSize = 11.sp

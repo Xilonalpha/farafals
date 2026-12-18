@@ -10,8 +10,8 @@ enum class DipShapeClassification(val label: String, val description: String, va
         0xFF00E676
     ),
     V_SHAPED_BINARY(
-        "V-Shape (Binară Rasă)",
-        "Scădere ascuțită în V, caracteristică eclipselor stelare parțiale sau binarelor de contact",
+        "Profil V (origine incertă)",
+        "Forma singură nu demonstrează o binară",
         0xFFFF5252
     ),
     SHALLOW_SUB_THRESHOLD(
