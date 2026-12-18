@@ -245,7 +245,8 @@ class XilonRepository @Inject constructor(
     suspend fun runAutonomousDetection(
         ticId: String,
         targetPeriodDays: Double? = null,
-        selected: PureTicCandidate? = null
+        selected: PureTicCandidate? = null,
+        selectedEvent: MastEventChoice? = null
     ): Result<XilonDetectionResult> = withContext(Dispatchers.IO) {
         try {
             val cleanTic = PureTicCatalogRepository.extractStrictTicDigits(ticId) ?: error("TIC invalid")
@@ -287,7 +288,7 @@ class XilonRepository @Inject constructor(
             fun positive(header: JsonObject?, field: String): Double? =
                 header?.get(field)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
                     ?.takeIf { it.isFinite() && it > 0.0 }
-            if (requestedPeriod != null || events.size == 1) {
+            if (events.isNotEmpty()) {
                 for (event in events) {
                     try {
                         val header = mastExoApi.getDvInfo(cleanTic, event.second, event.first)
@@ -306,9 +307,16 @@ class XilonRepository @Inject constructor(
             }
             val choices = events.toList()
             val periods = choices.map { positive(headers[it], "TPERIOD") }
-            val index = uniqueEventIndex(periods, requestedPeriod)
-            if (events.isNotEmpty() && (index == null || choices[index] !in headers)) {
-                error("MAST: semnalul nu poate fi identificat univoc. Verifică perioada și datele TCE.")
+            val index = if (selectedEvent == null) uniqueEventIndex(periods, requestedPeriod)
+                else choices.indexOf(selectedEvent.sector to selectedEvent.tce).takeIf { i ->
+                    i >= 0 && periods[i] == selectedEvent.periodDays && selectedEvent.tic == cleanTic
+                }
+            if ((events.isNotEmpty() || selectedEvent != null) &&
+                (index == null || choices[index] !in headers)) {
+                val verified = choices.mapIndexedNotNull { i, event ->
+                    periods[i]?.let { MastEventChoice(cleanTic, event.first, event.second, it) }
+                }
+                throw MastEventSelectionRequired(verified)
             }
             val chosen = index?.let { choices[it] }
             val header = chosen?.let { headers[it] }
@@ -357,7 +365,7 @@ class XilonRepository @Inject constructor(
             }
 
             // 2. Multi-catalog cross-match using the observed/target period for multi-planet systems (Audit Finding 03)
-            val signalPeriodHint = targetPeriodDays ?: dvTperiod ?: pureCandidate?.estimatedPeriodDays
+            val signalPeriodHint = dvTperiod ?: targetPeriodDays ?: pureCandidate?.estimatedPeriodDays
             val archivalCrossMatch = crossMatchArchivalDatabases(cleanTic, signalPeriodHint, selected)
 
             // Audit Finding 06: Preserve the observed MAST/catalog sector verbatim without overwriting via geometric FOV.
@@ -919,3 +927,10 @@ class XilonRepository @Inject constructor(
         }
     }
 }
+
+
+data class MastEventChoice(val tic: String, val sector: String, val tce: String, val periodDays: Double)
+class MastEventSelectionRequired(val choices: List<MastEventChoice>) : IllegalStateException(
+    if (choices.isEmpty()) "MAST: niciun antet TCE verificabil; identificarea semnalului rămâne neconcludentă."
+    else "Selectează un eveniment TCE verificat. Fiecare semnal este analizat separat."
+)
