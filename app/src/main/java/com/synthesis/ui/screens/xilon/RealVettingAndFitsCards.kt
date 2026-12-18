@@ -431,6 +431,19 @@ fun RealVettingAndSkyCutoutCard(
                 VettingCheckRow("2. Contaminare 42\" (2 px TESS)", vetting.crowdingStatus, vetting.crowdingNote)
                 VettingCheckRow("3. Test Odd vs. Even", vetting.oddEvenStatus, vetting.oddEvenNote)
                 VettingCheckRow("4. Eclipsă Secundară (Faza 0.5)", vetting.secondaryStatus, vetting.secondaryNote)
+                if (vetting.internationalCatalogs.isNotEmpty()) {
+                    Text("ICRS • 60″ • positional screening only", style = MaterialTheme.typography.labelLarge)
+                    vetting.internationalCatalogs.forEach { item ->
+                        var details by remember(item) { mutableStateOf(false) }
+                        TextButton(onClick = { details = !details }) {
+                            Text(item.catalog + " (" + item.rows.size + ")\n" + item.status)
+                        }
+                        if (details) {
+                            Text(listOf(item.endpoint, item.query, java.util.Date(item.checkedAtMillis).toString())
+                                .plus(item.rows).joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
             }
 
             // Real Sky Cutout (DSS2 / 2MASS via CDS HiPS2FITS) with TESS 21"/px Grid & Gaia DR4/DR3 Stars

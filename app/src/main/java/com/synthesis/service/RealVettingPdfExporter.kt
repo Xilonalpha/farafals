@@ -264,7 +264,7 @@ class RealVettingPdfExporter @Inject constructor() {
                 listOf("International catalog: ${item.catalog} | ${item.status}",
                     "Endpoint: ${item.endpoint}", "Checked UTC epoch ms: ${item.checkedAtMillis}",
                     "Positional screening only; not an identity or novelty confirmation.",
-                    "ADQL: ${item.query}") + item.rows
+                    "Query: ${item.query}") + item.rows
             }
             for (line in (fitsBls?.let { evidenceLines(it) }.orEmpty() + internationalLines)) {
                 for (part in line.chunked(92)) {
@@ -393,7 +393,7 @@ class RealVettingPdfExporter @Inject constructor() {
         }
     }
 
-    private fun writeCsv(
+    internal fun writeCsv(
         outFile: File,
         cleanTic: String,
         detection: XilonDetectionResult,
@@ -401,6 +401,10 @@ class RealVettingPdfExporter @Inject constructor() {
         fitsBls: RealFitsBlsResult?
     ) {
         val sb = StringBuilder()
+        require(vettingTic(detection.star.ticId) == cleanTic)
+        require(fitsBls == null || vettingTic(fitsBls.ticId) == cleanTic)
+        require(vetting == null || (vettingTic(vetting.ticId) == cleanTic &&
+            vetting.sourceFitsUri == fitsBls?.dataUri && vetting.usedRawFitsData == (fitsBls != null)))
         // Strictly rectangular 7-column RFC-4180 CSV schema for all record types (SYN-369)
         sb.appendLine("record_type,section_or_source,key_or_sep_arcsec,value_or_gmag,unit_or_deltag,ruwe_or_provenance,flux_ratio_or_flag")
 
@@ -432,7 +436,7 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")
         vetting?.internationalCatalogs?.forEach { evidence ->
             metricRow("international_catalog", evidence.catalog + "_status", evidence.status, "text", evidence.endpoint)
-            metricRow("international_catalog", evidence.catalog + "_query", evidence.query, "ADQL", evidence.endpoint)
+            metricRow("international_catalog", evidence.catalog + "_query", evidence.query, "query", evidence.endpoint)
             metricRow("international_catalog", evidence.catalog + "_checked_at", evidence.checkedAtMillis.toString(), "unix_ms", evidence.endpoint)
             evidence.rows.forEachIndexed { index, row ->
                 metricRow("international_catalog", evidence.catalog + "_row_" + index, row, "json", evidence.endpoint)
