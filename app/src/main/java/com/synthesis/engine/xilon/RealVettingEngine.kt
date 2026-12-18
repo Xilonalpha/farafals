@@ -91,8 +91,9 @@ class RealVettingEngine @Inject constructor(
         // Accept valid ICRS (0.0, 0.0) by checking coordinate domain & finiteness rather than abs > 1e-4
         val hasValidCoords = ra != null && dec != null &&
             ra.isFinite() && dec.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0
+        val gaiaAttempts = mutableListOf<String>()
         val rawNeighbors = if (hasValidCoords) {
-            queryGaiaNeighborhood(ra!!, dec!!, "DR4").ifEmpty { queryGaiaNeighborhood(ra!!, dec!!, "DR3") }
+            queryGaiaNeighborhood(ra!!, dec!!, "DR4", gaiaAttempts).ifEmpty { queryGaiaNeighborhood(ra!!, dec!!, "DR3", gaiaAttempts) }
         } else {
             emptyList()
         }
@@ -149,7 +150,7 @@ class RealVettingEngine @Inject constructor(
 
         val (crowdingStatus, crowdingNote) = when {
             !hasValidCoords -> VettingCheckStatus.UNAVAILABLE to "Lipsă coordonate ICRS valide (RA/Dec) pentru interogarea Gaia $release."
-            resolvedNeighbors.isEmpty() -> VettingCheckStatus.UNAVAILABLE to "Gaia $release TAP nu a returnat surse pe raza de 60\" — adâncimea originală rămâne necorectată."
+            resolvedNeighbors.isEmpty() -> VettingCheckStatus.UNAVAILABLE to "Gaia TAP: ${gaiaAttempts.joinToString("; ")}. Nicio sursă verificată pe raza de 60\" — adâncimea originală rămâne necorectată."
             isAmbiguousTargetMatch -> VettingCheckStatus.UNAVAILABLE to "Identitate Gaia ambiguă; contaminarea nu poate fi estimată."
             targetG == null -> VettingCheckStatus.UNAVAILABLE to "Ținta nu a fost identificată în Gaia $release (<6\") în banda G (nu se amestecă Tmag cu G) — contaminarea este indisponibilă."
             !canComputeContamination || !contaminationRatio.isFinite() -> VettingCheckStatus.UNAVAILABLE to "Catalog Gaia incomplet sau magnitudini indisponibile; contaminarea nu poate fi estimată."
@@ -271,7 +272,7 @@ class RealVettingEngine @Inject constructor(
         )
     }
 
-    private suspend fun queryGaiaNeighborhood(raDeg: Double, decDeg: Double, release: String): List<GaiaNeighborStar> {
+    private suspend fun queryGaiaNeighborhood(raDeg: Double, decDeg: Double, release: String, attempts: MutableList<String>): List<GaiaNeighborStar> {
         return try {
             val radiusDeg = 60.0 / 3600.0 // 60 arcsec (~2.86 TESS pixels)
             val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
@@ -341,10 +342,12 @@ class RealVettingEngine @Inject constructor(
             }
                 }
             require(received == expected && countSources() == expected)
+            attempts.add("$release: $received surse verificate")
             list
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            attempts.add("$release: interogare sau validare eșuată (${e.javaClass.simpleName})")
             emptyList()
         }
     }
