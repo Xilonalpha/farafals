@@ -69,7 +69,8 @@ data class RealFitsBlsResult(
     val pixelAudit: PixelAudit = PixelAudit(),
     val shape: TransitShape? = null,
     val headerSector: Int? = null,
-    val rejectedProducts: List<String> = emptyList()
+    val rejectedProducts: List<String> = emptyList(),
+    val nativeCadenceSeconds: Double? = null
 ) {
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
@@ -156,13 +157,18 @@ class TessFitsLightCurveEngine @Inject constructor(
         raDeg: Double? = null,
         decDeg: Double? = null,
         minPeriodDays: Double = 0.5,
-        maxPeriodDays: Double = 30.0
+        maxPeriodDays: Double = 30.0,
+        requestedSector: Int? = null,
+        requestedCadenceSeconds: Int? = null
     ): Result<RealFitsBlsResult> = withContext(Dispatchers.IO) {
         try {
             val cleanTic = vettingTic(ticId)?.trimStart('0')
                 ?: return@withContext Result.failure(IllegalArgumentException("TIC ID invalid: '$ticId'"))
 
-            val products = discoverTessLightCurveProducts(cleanTic, raDeg, decDeg)
+            require(requestedSector == null || requestedSector > 0)
+            require(requestedCadenceSeconds == null || requestedCadenceSeconds > 0)
+            val products = discoverTessLightCurveProducts(cleanTic, raDeg, decDeg,
+                requiredSector = requestedSector, cadence = requestedCadenceSeconds)
             if (products.isEmpty()) return@withContext Result.failure(
                 IllegalStateException("Produs TESS indisponibil pentru TIC $cleanTic. Indexul local are acoperire limitată. Verifică și conexiunea MAST.")
             )
@@ -171,7 +177,13 @@ class TessFitsLightCurveEngine @Inject constructor(
             for (candidate in products) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 try {
-                    accepted = loadVerifiedCurve(candidate, cleanTic)
+                    val verified = loadVerifiedCurve(candidate, cleanTic)
+                    if (requestedSector != null && verified.table.sector != requestedSector)
+                        throw RejectedCurve("SECTOR_MISMATCH")
+                    if (requestedCadenceSeconds != null && !matchesTessCadence(
+                            verified.table.nativeCadenceSeconds, requestedCadenceSeconds))
+                        throw RejectedCurve("TIMEDEL_MISSING_OR_MISMATCH")
+                    accepted = verified
                     break
                 } catch (e: CancellationException) {
                     throw e
@@ -255,6 +267,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     headerTicIdVerified = true,
                     rejectedProducts = rejected.toList(),
                     headerSector = parsed.sector,
+            nativeCadenceSeconds = parsed.nativeCadenceSeconds,
                     shape = if (bls.isSignificant) compareTransitShape(cadences, bls.bestPeriodDays,
                         bls.bestEpochBtjd, bls.transitDurationHours, bls.transitDepthPpm / 1e6) else null,
                     sectorCheck = if (bls.isSignificant) checkOtherSector(cleanTic, raDeg, decDeg, parsed, cadences, bls) else SectorCheck()
@@ -348,27 +361,32 @@ class TessFitsLightCurveEngine @Inject constructor(
         cleanTic: String,
         raDeg: Double?,
         decDeg: Double?,
-        exclude: Int? = null
+        exclude: Int? = null,
+        requiredSector: Int? = null,
+        cadence: Int? = null
     ): List<MastProductRef> {
         val limit = 3
         val live = try {
-            discoverLiveProducts(cleanTic, raDeg, decDeg, exclude)
+            discoverLiveProducts(cleanTic, raDeg, decDeg, exclude, requiredSector, cadence)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             emptyList()
         }
-        if (live.size >= limit) return live.take(limit)
+        if (cadence == null && live.size >= limit) return live.take(limit)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        val indexed = TessProductIndex.lookup(cleanTic, exclude).map {
+        val indexed = TessProductIndex.lookup(cleanTic, exclude).filter { requiredSector == null || it.sector == requiredSector }.map {
             MastProductRef(it.uri, "SPOC • MAST direct (index 120)", "Sector ${it.sector}",
                 indexedSector = it.sector)
         }
-        return (live + indexed).distinctBy { it.dataUri }.distinctBy { it.sectorLabel }.take(limit)
+        val products = (live + indexed).distinctBy { it.dataUri }
+        // Keep alternative cadences within a sector until TIMEDEL has been checked.
+        return if (cadence == null) products.distinctBy { it.sectorLabel }.take(limit)
+            else products.take(8)
     }
 
     private suspend fun discoverLiveProducts(
-        cleanTic: String, raDeg: Double?, decDeg: Double?, exclude: Int?
+        cleanTic: String, raDeg: Double?, decDeg: Double?, exclude: Int?, requiredSector: Int?, cadence: Int?
     ): List<MastProductRef> {
         val found = mutableListOf<MastProductRef>()
         val paddedTic = cleanTic.padStart(16, '0')
@@ -382,6 +400,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                 add("filters", JsonArray().apply {
                     add(mastFilter("obs_collection", listOf("TESS", "HLSP")))
                     add(mastFilter("dataproduct_type", listOf("timeseries")))
+                    if (requiredSector != null) add(mastFilter("sequence_number", listOf(requiredSector.toString())))
                     add(mastFilter("target_name", listOf(cleanTic, paddedTic, "TIC $cleanTic")))
                 })
             })
@@ -407,6 +426,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     add("filters", JsonArray().apply {
                         add(mastFilter("obs_collection", listOf("TESS", "HLSP")))
                         add(mastFilter("dataproduct_type", listOf("timeseries")))
+                        if (requiredSector != null) add(mastFilter("sequence_number", listOf(requiredSector.toString())))
                     })
                 })
             }
@@ -426,6 +446,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val prov = obj.get("provenance_name")?.takeIf { !it.isJsonNull }?.asString ?: "TESS"
             val seq = obj.get("sequence_number")?.takeIf { !it.isJsonNull }?.asString
             if (exclude != null && ((seq?.toIntOrNull() ?: 0) <= 0 || seq?.toIntOrNull() == exclude)) continue
+            if (requiredSector != null && seq?.toDoubleOrNull() != requiredSector.toDouble()) continue
             val sectorStr = if (!seq.isNullOrBlank()) "Sector $seq" else "TESS"
             val prio = when {
                 prov.equals("SPOC", ignoreCase = true) -> 0
@@ -437,7 +458,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
 
         for (obs in candidates.sortedWith(compareBy<CandidateObs> { it.priority }.thenBy { if (exclude == null) 0 else abs((it.sector.removePrefix("Sector ").toIntOrNull() ?: 0) - exclude) }).take(5)) {
-            if (found.any { it.sectorLabel == obs.sector }) continue
+            if (cadence == null && found.any { it.sectorLabel == obs.sector }) continue
             val prodReq = JsonObject().apply {
                 addProperty("service", "Mast.Caom.Products")
                 addProperty("format", "json")
@@ -464,6 +485,10 @@ class TessFitsLightCurveEngine @Inject constructor(
                         sectorLabel = obs.sector,
                         usedPositionalFallback = usedPositionalFallback
                     ))
+                    if (cadence != null) {
+                        if (found.size >= 7) return found
+                        continue
+                    }
                     if (exclude == null || found.size == 3) return found
                     break
                 }
@@ -508,7 +533,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val headerTicId: String? = null,
         val timeScaleHeader: String = "BTJD",
         val nonPositiveFluxCount: Int = 0,
-        val sector: Int? = null
+        val sector: Int? = null,
+        val nativeCadenceSeconds: Double? = null
     )
 
     internal fun parseTessFitsLightCurve(bytes: ByteArray): ParsedFitsTable? {
@@ -685,6 +711,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                                 headerTicId = headerMap["TICID"]?.takeIf { it.isNotBlank() } ?: primaryTicId,
                                 timeScaleHeader = timeScaleHeader,
                                 sector = sector,
+                                nativeCadenceSeconds = tessCadenceSeconds(headerMap["TIMEDEL"], clock.scale),
                                 nonPositiveFluxCount = nonPositiveCount
                             )
                         }
@@ -1308,6 +1335,17 @@ internal fun validFitsChecksum(bytes: ByteArray, start: Int, end: Int): Boolean 
     }
     return sum == 0xffffffffL
 }
+
+internal fun tessCadenceSeconds(raw: String?, daysPerUnit: Double): Double? =
+    raw?.trim()?.replace('D', 'E')?.replace('d', 'e')?.toDoubleOrNull()
+        ?.let { it * daysPerUnit * 86400.0 }?.takeIf { it.isFinite() && it > 0 }
+
+internal fun matchesTessCadence(seconds: Double?, requested: Int): Boolean =
+    requested > 0 && seconds != null && kotlin.math.abs(seconds - requested) < 0.5
+
+internal fun singleTessSector(label: String): Int? =
+    Regex("""(?i)(?:sector|s)?\s*([0-9]+)""").matchEntire(label.trim())
+        ?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }
 
 internal data class TessClock(val reference: Double, val scale: Double, val offset: Double) {
     fun btjd(raw: Double) = raw * scale + offset

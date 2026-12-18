@@ -370,7 +370,7 @@ class XilonRepository @Inject constructor(
 
             // Audit Finding 06: Preserve the observed MAST/catalog sector verbatim without overwriting via geometric FOV.
             var sectorResolved = sectorStr
-            if (points.isEmpty() && pureCandidate != null && pureCandidate.sector.isNotBlank()) {
+            if (chosen == null && points.isEmpty() && pureCandidate != null && pureCandidate.sector.isNotBlank()) {
                 sectorResolved = pureCandidate.sector
             }
 

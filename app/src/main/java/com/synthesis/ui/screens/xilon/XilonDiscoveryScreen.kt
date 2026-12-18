@@ -564,14 +564,40 @@ fun XilonDiscoveryScreen(
                     }
 
                     item {
+                        val fixedSector = if (res.tceName.startsWith("TCE_"))
+                            com.synthesis.engine.xilon.singleTessSector(res.sector) else null
+                        var sectorInput by remember(res) { mutableStateOf(fixedSector?.toString().orEmpty()) }
+                        var secondsInput by remember(res) { mutableStateOf("") }
+                        Column {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = sectorInput,
+                                    onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) sectorInput = it },
+                                    label = { Text("FITS • SECTOR") },
+                                    placeholder = { Text("AUTO") }, singleLine = true,
+                                    enabled = fixedSector == null && !isFitsBlsRunning, modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = secondsInput,
+                                    onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) secondsInput = it },
+                                    label = { Text("TIMEDEL [s]") },
+                                    placeholder = { Text("AUTO") }, singleLine = true,
+                                    enabled = !isFitsBlsRunning, modifier = Modifier.weight(1f)
+                                )
+                            }
+                            fitsBlsResult?.let { curve ->
+                                Text("FITS • S${curve.headerSector ?: "?"} • TIMEDEL = ${curve.nativeCadenceSeconds ?: "?"} s",
+                                    color = TextPrimary, fontSize = 12.sp)
+                            }
                         RealFitsBlsCard(
                             ticId = res.star.ticId,
                             fitsResult = fitsBlsResult,
                             isLoading = isFitsBlsRunning,
                             errorMessage = fitsBlsError,
-                            onDownloadAndRunBls = { viewModel.runRawFitsBlsForCurrent() },
+                            onDownloadAndRunBls = { viewModel.runRawFitsBlsForCurrent(sectorInput.toIntOrNull(), secondsInput.toIntOrNull()) },
                             onPixels = { viewModel.auditCurrentPixels() }
                         )
+                        }
                     }
 
                     item {

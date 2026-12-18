@@ -745,7 +745,7 @@ class XilonViewModel @Inject constructor(
     }
     fun sendChatMessage(text: String) = askAi(text)
 
-    fun runRawFitsBlsForCurrent() {
+    fun runRawFitsBlsForCurrent(sector: Int? = null, cadenceSeconds: Int? = null) {
         val current = _uiState.value
         val detection = when (current) {
             is XilonUiState.Success -> current.result
@@ -754,7 +754,17 @@ class XilonViewModel @Inject constructor(
         } ?: return
         if (_isFitsBlsRunning.value) return
 
+        val eventSector = if (detection.tceName.startsWith("TCE_"))
+            com.synthesis.engine.xilon.singleTessSector(detection.sector) else null
         fitsJob?.cancel()
+        vettingJob?.cancel()
+        _isRealVettingLoading.value = false
+        _realVettingAudit.value = null
+        _fitsBlsResult.value = null
+        if (eventSector != null && sector != null && eventSector != sector) {
+            _fitsBlsError.value = "TCE / SECTOR_MISMATCH"
+            return
+        }
         fitsJob = viewModelScope.launch {
             _isFitsBlsRunning.value = true
             try {
@@ -762,7 +772,9 @@ class XilonViewModel @Inject constructor(
                 val res = tessFitsLightCurveEngine.downloadAndRunBls(
                     ticId = detection.star.ticId,
                     raDeg = detection.star.ra ?: detection.astrometry?.raDeg,
-                    decDeg = detection.star.dec ?: detection.astrometry?.decDeg
+                    decDeg = detection.star.dec ?: detection.astrometry?.decDeg,
+                    requestedSector = eventSector ?: sector,
+                    requestedCadenceSeconds = cadenceSeconds
                 )
                 if (!isActive) return@launch
                 res.fold(

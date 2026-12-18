@@ -1,0 +1,23 @@
+package com.synthesis.engine.xilon
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class TessSelectionTest {
+    @Test fun spocCadence() {
+        // mast:TESS/product/tess2018206045859-s0001-0000000029781101-0120-s_lc.fits
+        // SHA256 8b5c86e6e636a778f08e548317b63d2113040997953f2f540024ec4077b837f0
+        val seconds = tessCadenceSeconds("0.001388888888888889", 1.0)
+        assertTrue(matchesTessCadence(seconds, 120))
+        assertFalse(matchesTessCadence(seconds, 20))
+        assertFalse(matchesTessCadence(null, 120))
+        assertNull(tessCadenceSeconds("NaN", 1.0))
+        assertTrue(matchesTessCadence(tessCadenceSeconds("1.2D2", 1.0/86400), 120))
+    }
+
+    @Test fun sectorLabels() {
+        for (s in listOf("1", "S0001", "Sector 1")) assertEquals(1, singleTessSector(s))
+        for (s in listOf("S1-S2", "Sector 1 / 2", "Sector 1 (est. geometric)", "0"))
+            assertNull(singleTessSector(s))
+    }
+}
