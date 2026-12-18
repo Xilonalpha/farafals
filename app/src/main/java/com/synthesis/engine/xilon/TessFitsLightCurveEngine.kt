@@ -326,7 +326,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         try {
             okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
                 val body = response.body
-                if (!response.isSuccessful || body == null) return@withContext PixelAudit("UNAVAILABLE",uri)
+                if (!response.isSuccessful || body == null) return@withContext PixelAudit("UNAVAILABLE",uri, diagnostic = "HTTP ${response.code}")
                 java.io.DataInputStream(body.byteStream().buffered()).use { input ->
                     TessPixelAudit.read(input,first.ticId,sector,first.bestEpochBtjd,first.bestPeriodDays,
                         first.transitDurationHours) { context.ensureActive() }.copy(uri=uri)
@@ -335,9 +335,9 @@ class TessFitsLightCurveEngine @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: java.io.IOException) {
-            PixelAudit("DOWNLOAD_FAILED",uri)
+            PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = e.javaClass.simpleName)
         } catch (e: Exception) {
-            PixelAudit("INVALID_OR_UNSUPPORTED",uri)
+            PixelAudit("INVALID_OR_UNSUPPORTED",uri, diagnostic = e.message?.take(160) ?: e.javaClass.simpleName)
         }
     }
 
