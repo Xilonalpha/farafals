@@ -11,6 +11,14 @@ products = [json.loads(row) for f in ('results.jsonl','holdout/observed.jsonl')
             for row in (archive/f).read_text().splitlines() if row]
 directory = Path(sys.argv[1]).resolve()
 directory.mkdir(parents=True,exist_ok=True)
+control_mode = '--control-trace' in sys.argv
+if control_mode:
+    if '--fap-trace' not in sys.argv:
+        raise ValueError('Control mode requires FAP trace')
+    products = [r for r in json.loads((directory/'controls.json').read_text())
+                if r['status']=='UNREVIEWED_CANDIDATE']
+    if not products or len({r['tic_id'] for r in products}) != len(products):
+        raise ValueError('Missing or duplicate controls')
 paths = []
 for r in products:
     path = directory/r['file']
@@ -20,8 +28,8 @@ for r in products:
     if hashlib.sha256(path.read_bytes()).hexdigest() != r['sha256']:
         raise ValueError(path)
     paths.append(str(path))
-if len(set(paths)) != 179:
-    raise ValueError('Expected 179 distinct products')
+if len(set(paths)) != (len(products) if control_mode else 179):
+    raise ValueError('Unexpected distinct product count')
 
 source = Path('app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt').read_text()
 def part(start,end):
