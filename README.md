@@ -4,6 +4,14 @@ Developed by **XilonDev**. Current status: **integration release candidate, not 
 
 SINTESYS is an Android application for astronomical data exploration, photometric transit searches, catalog cross-matching and evidence-based candidate review. Its purpose is to support research, not to automatically certify new planets.
 
+## Integration evidence and reproduction
+
+On revision [100cc35](https://github.com/Xilonalpha/farafals/commit/100cc35e5c111a8f1bf254c4c4e106c60e31de27), [debug build, JVM tests and lint](https://github.com/Xilonalpha/farafals/actions/runs/50368451154) passed on retry. [Five device tests per emulator](https://github.com/Xilonalpha/farafals/actions/runs/50368451123) passed on API 29 and 35. The sector 3 regression exercises the production CSV writer on the JVM and the full bundle on Android, rendering every PDF page. [WASP-126 and TOI-663](https://github.com/Xilonalpha/farafals/actions/runs/50368451181) passed with pinned MAST products. For newer revisions check the matching [branch runs](https://github.com/Xilonalpha/farafals/actions?query=branch%3Aintegration-rc123).
+
+The 60 arcsec screen covers SIMBAD, Gaia DR3, AAVSO VSX and ASAS-SN via VizieR for the latter three, Exoplanet.eu CSV and ESO ObsCore. Expand each service in vetting for its request, time and returned values. The [live workflow](.github/workflows/international-catalog-probe.yml) invokes the production Kotlin code on TOI-700. The initial CI probe received five service responses and could not reach SIMBAD. Local Kotlin parsing of captured responses yielded 5 SIMBAD, 25 Gaia, 1 VSX, 0 ASAS-SN, 4 Exoplanet.eu and 50 retained ESO rows (truncated). These are time-dependent positions and pointings. An empty cone cannot establish novelty. Check [CDS service and mirror coverage](https://simbad.cds.unistra.fr/) before relying on catalog freshness.
+
+The [unreviewed cohort audit](repair_audit/residual_replay/fap_protocol.md) covered 20 distinct targets, 64,047 grouped residual samples and 22 production search passes. None of these targets has an independent negative label in the artifact. Both individual and survey FAP remain unavailable.
+
 ## Calibration correction
 
 **Do not use the historical 0.1583% as an alarm rate.** The original control generator reflected zero-centred residuals about one, injecting artificial steps. The archived count is preserved for traceability. The corrected harness checks absolute residuals, timestamps and uncertainties. The application detection threshold is unchanged. Individual and survey false-alarm probabilities remain unavailable.
@@ -78,7 +86,7 @@ Debug APKs and verification reports are published by [GitHub Actions](https://gi
 - Live ESA TAP cone audit passed for DR3 (23 sources) and DR4 (25 sources) in one 60-arcsec field on 18 December 2026 ([CI evidence](https://github.com/Xilonalpha/farafals/actions/runs/50291837476)). Remaining: Android end-to-end Gaia validation, incomplete-data handling and broader field coverage.
 - Establish a defensible null calibration covering the full search, including residual passes.
 - Extend the five-sector timing check to additional systems and test isolated events with independently measured uncertainties.
-- Validate consistency of UI, PDF and tabular exports; verify official ExoFOP schema before submission.
+- Inspect exported layout and sharing on a physical device. Verify official ExoFOP requirements before submission.
 - Complete cumulative Android CI and physical-device regression testing on the final revision.
 
 The working branch is `integration-rc123`. Earlier successful CI runs do not certify subsequent commits. The latest corrections require their own passing checks. The main branch is not to be merged until release gates are reviewed.

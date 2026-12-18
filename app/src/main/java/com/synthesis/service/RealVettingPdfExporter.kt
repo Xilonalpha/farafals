@@ -259,15 +259,20 @@ class RealVettingPdfExporter @Inject constructor() {
             var c = evidence.canvas
             c.drawText("TESS PHASE CHECKS • TIC $cleanTic",32f,42f,titlePaint)
             c.drawText(utcNow,32f,62f,bodyPaint)
-            var cursor = 92f
+            c.drawText("Individual FAP: UNAVAILABLE | Internal scientific review only",32f,80f,bodyPaint)
+            var cursor = 100f
             val internationalLines = vetting?.internationalCatalogs.orEmpty().flatMap { item ->
                 listOf("International catalog: ${item.catalog} | ${item.status}",
                     "Endpoint: ${item.endpoint}", "Checked UTC epoch ms: ${item.checkedAtMillis}",
                     "Positional screening only; not an identity or novelty confirmation.",
-                    "Query: ${item.query}") + item.rows
+                    "Query: ${item.query}") + listOfNotNull(item.coverageNote) + item.rows
             }
             for (line in (fitsBls?.let { evidenceLines(it) }.orEmpty() + internationalLines)) {
-                for (part in line.chunked(92)) {
+                var start = 0
+                while (start < line.length) {
+                    val n = bodyPaint.breakText(line,start,line.length,true,530f,null).coerceAtLeast(1)
+                    val part = line.substring(start,start+n)
+                    start += n
                     if (cursor > 804f) {
                         doc.finishPage(evidence)
                         pageNumber++
@@ -438,6 +443,9 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("international_catalog", evidence.catalog + "_status", evidence.status, "text", evidence.endpoint)
             metricRow("international_catalog", evidence.catalog + "_query", evidence.query, "query", evidence.endpoint)
             metricRow("international_catalog", evidence.catalog + "_checked_at", evidence.checkedAtMillis.toString(), "unix_ms", evidence.endpoint)
+            evidence.coverageNote?.let {
+                metricRow("international_catalog", evidence.catalog + "_coverage", it, "text", evidence.endpoint)
+            }
             evidence.rows.forEachIndexed { index, row ->
                 metricRow("international_catalog", evidence.catalog + "_row_" + index, row, "json", evidence.endpoint)
             }

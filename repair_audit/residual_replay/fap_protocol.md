@@ -14,3 +14,18 @@ Validate calibration on untouched null targets at prespecified levels 0.01 and 0
 
 ## Release gate
 Until the above evidence exists, expose no calibrated FAP in production. Keep existing SDE/SNR thresholds unchanged. Do not treat sign inversion, block-sign transformations or catalog FP events as clean noise-only nulls. This protocol is a prospective specification, not an executed calibration.
+
+## Observed control archive, 18 December 2026
+
+Download the unreviewed-control-candidates artifact from [run 50363973322](https://github.com/Xilonalpha/farafals/actions/runs/50363973322) and extract to a fresh directory. From the repository root run
+
+```sh
+python3 repair_audit/residual_replay/audit_cohort.py /path/to/extracted-directory
+python3 -m unittest discover -s repair_audit/residual_replay
+```
+
+Python 3.11+ verifies FITS digests against the supplied manifest, checks filename identities and the archived production Kotlin trace, and recomputes diagnostics from the exported residuals. The hashes verify internal consistency. Independent authentication requires reacquisition from MAST.
+
+The 20 distinct TICs had no TIC overlap with replay.tsv or either observed JSONL benchmark. The archive contained 64,047 grouped samples and 22 search passes, including two follow-up passes. Two primary passes had SIGNIFICANT_TRANSIT status. The observations have no independently reviewed negative labels. A detection may reflect a real signal. Neither the 22 passes nor the 64,047 samples constitute independent targets.
+
+Splitting at gaps longer than 1.5 median sampling intervals yielded 2–142 segments per product. Within-segment lag-one correlations ranged from −0.03267 to 0.28783. Fractions beyond three robust scales from the median ranged from 0.171% to 2.652% (scale = 1.4826 MAD). These ranges describe heterogeneity, without a common Gaussian or exchangeable noise assumption. No individual or survey FAP is estimated. Even if all 20 were exchangeable null targets, one rank comparison against that ensemble would have minimum plus-one rank 1/21. Repeating dependent searches cannot supply the missing independent evidence.

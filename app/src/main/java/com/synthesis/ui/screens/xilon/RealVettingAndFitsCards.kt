@@ -440,7 +440,7 @@ fun RealVettingAndSkyCutoutCard(
                         }
                         if (details) {
                             Text(listOf(item.endpoint, item.query, java.util.Date(item.checkedAtMillis).toString())
-                                .plus(item.rows).joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+                                .plus(listOfNotNull(item.coverageNote)).plus(item.rows).joinToString("\n"), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

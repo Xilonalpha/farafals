@@ -50,7 +50,19 @@ class RealBundleDeviceTest {
             verdictTitle="Review",verdictSummary="",archivalCrossMatch=catalog,
             lightCurveSample=pts,analysisLog=emptyList())
         val exporter = RealVettingPdfExporter()
-        val bundle = exporter.exportVettingBundle(ctx,detection,null,fits)
+        val ra = 97.0967865903209
+        val dec = -65.5793115481931
+        val source = InternationalCatalogAudit.sources(ra,dec).first()
+        val response = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            .context.assets.open("toi700-simbad.csv").bufferedReader().use { it.readText() }
+        val simbad = InternationalCatalogAudit.parse(source,response,ra,dec,source.urls.first())
+            .copy(checkedAtMillis=1797620810000L)
+        assertEquals(5,simbad.rows.size)
+        val missing = VettingCheckStatus.UNAVAILABLE
+        val audit = RealVettingAuditReport(tic,ra,dec,null,null,null,missing,"",
+            null,null,null,missing,"",null,null,missing,"",emptyList(),Double.NaN,null,
+            missing,"","Review",missing,"",true,fits.dataUri,listOf(simbad))
+        val bundle = exporter.exportVettingBundle(ctx,detection,audit,fits)
         try {
             val lines = bundle.csvFile.readLines()
             fun metric(s:String,k:String) = lines.single { it.startsWith("metric,$s,$k,") }.split(',')[3]
@@ -62,6 +74,20 @@ class RealBundleDeviceTest {
             assertEquals("NOT_RUN",metric("pixels","status"))
             assertEquals("",metric("pixels","events"))
             assertEquals("INTERNAL_REVIEW_ONLY",metric("report","export_scope"))
+            bundle.csvFile.bufferedReader().use { reader ->
+                org.apache.commons.csv.CSVFormat.DEFAULT.parse(reader).use { records ->
+                    val entries = records.filter { it[1] == "international_catalog" }.associateBy { it[2] }
+                    assertEquals(simbad.query,entries.getValue("SIMBAD_query")[3])
+                    assertEquals(simbad.status,entries.getValue("SIMBAD_status")[3])
+                    assertEquals(simbad.checkedAtMillis.toString(),entries.getValue("SIMBAD_checked_at")[3])
+                    simbad.rows.forEachIndexed { index, text ->
+                        val row = entries.getValue("SIMBAD_row_$index")
+                        assertEquals(7,row.size())
+                        assertEquals(text,row[3])
+                        assertEquals(simbad.endpoint,row[5])
+                    }
+                }
+            }
             PdfRenderer(ParcelFileDescriptor.open(bundle.pdfFile,ParcelFileDescriptor.MODE_READ_ONLY)).use { pdf ->
                 assertTrue(pdf.pageCount >= 2)
                 for (i in 0 until pdf.pageCount) pdf.openPage(i).use { page ->

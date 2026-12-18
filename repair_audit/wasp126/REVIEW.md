@@ -54,3 +54,11 @@ On a physical device select the same TIC, sector and cadence. Log app version, a
 - [NASA Exoplanet Archive TOI-663](https://exoplanetarchive.ipac.caltech.edu/overview/TOI-663)
 - [ESA Gaia Archive](https://gea.esac.esa.int/archive/) and [JPL Horizons observer settings](https://ssd.jpl.nasa.gov/horizons/tutorial.html)
 - [LEO-Vetter, flux and pixel diagnostics](https://arxiv.org/abs/2509.10619)
+
+## International positional checks and validation boundaries
+
+For TIC 150428135 the live test uses (97.0967865903209, −65.5793115481931) degrees and a 60 arcsec cone. Query strings, service URLs, client check times and returned row values travel with the report. Times describe retrieval, not catalog epochs. Inspect source identifiers and coordinates before interpreting any match. No proper-motion propagation is applied in this screen. The CSV export is an internal review format. Please compare a fresh device report with the saved evidence, including truncated, empty and unavailable responses.
+
+SIMBAD supplies object types. VizieR I/355/gaiadr3 supplies Gaia DR3 positions and RUWE. B/vsx/vsx and II/366/catv2021 are catalog releases distributed by VizieR. A VSX entry can represent a planetary transit. Exoplanet.eu is filtered locally from its CSV. ESO ObsCore rows describe pointing centers. They cannot establish detector coverage or object identity. Up to 50 rows per service are retained. The live test exercises production parsers and networks. Exact counts can change as services update.
+
+Consult the [control audit](../residual_replay/fap_protocol.md), [NASA DR25 reliability methodology](https://exoplanetarchive.ipac.caltech.edu/docs/KSCI-19114-002.pdf), [VizieR query conventions](https://vizier.cfa.harvard.edu/doc/asu-summary.htx), [IVOA TAP](https://www.ivoa.net/documents/TAP/), [ESO archive](https://archive.eso.org/tap_obs/), [Exoplanet.eu](https://exoplanet.eu/catalog/) and [TESS stellar noise study](https://arxiv.org/abs/2603.10247). No external validation or endorsement is implied.

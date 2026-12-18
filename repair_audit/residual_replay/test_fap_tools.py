@@ -3,9 +3,16 @@ import tempfile
 from pathlib import Path
 from summarize_fap_trace import summarize
 from null_diagnostics import diagnostics
-from null_population import select
+from null_population import select, tic_number
 
 class AuditTests(unittest.TestCase):
+    def test_tic_prefix_in_archive(self):
+        self.assertEqual(tic_number("TIC 425206121"),425206121)
+        self.assertEqual(tic_number("tic00012"),12)
+        for value in ("TIC", "TIC 1.0", "33 TIC", None):
+            with self.assertRaises(ValueError):
+                tic_number(value)
+
     def test_uncensored_and_missing(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"trace.tsv"

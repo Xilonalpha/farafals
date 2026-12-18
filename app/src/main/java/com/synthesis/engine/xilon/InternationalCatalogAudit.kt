@@ -17,11 +17,17 @@ data class InternationalCatalogEvidence(
     val endpoint: String,
     val query: String,
     val checkedAtMillis: Long
-)
+) {
+    val coverageNote: String?
+        get() = if (endpoint.startsWith("https://simbad.cfa.harvard.edu/"))
+            "CDS notice 2026-11-09: Harvard mirror through 2026-10-14. Verify freshness."
+        else null
+}
 
 /** ICRS cone screening of catalog coordinates only. No epoch propagation or identity inference. */
 internal object InternationalCatalogAudit {
-    private val client = OkHttpClient.Builder().callTimeout(50,TimeUnit.SECONDS).build()
+    private val client = OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS)
+        .readTimeout(25,TimeUnit.SECONDS).callTimeout(50,TimeUnit.SECONDS).build()
     private const val radius = 1.0 / 60.0
     internal data class Source(val name:String, val urls:List<String>, val fields:List<String>,
         val query:String, val table:String? = null, val bulk:Boolean = false)
@@ -122,12 +128,26 @@ internal object InternationalCatalogAudit {
     suspend fun search(ra:Double,dec:Double):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
-            for (url in s.urls) {
+            val attempts = s.urls + listOf(s.urls.first(),s.urls.first())
+            var retryAfter = 0L
+            for ((index,url) in attempts.withIndex()) {
                 ensureActive()
+                if (index >= s.urls.size) {
+                    if (retryAfter == 0L) break
+                    delay(retryAfter)
+                    retryAfter = 0L
+                }
                 last=url
                 try {
-                    val call=client.newCall(Request.Builder().url(url).build())
+                    val call=client.newCall(Request.Builder().url(url)
+                        .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
+                    if (s.urls.size > 1) call.timeout().timeout(18,TimeUnit.SECONDS)
                     val evidence=call.execute().use { response ->
+                        if (url == s.urls.first() && response.code in listOf(429,502,503,504)) {
+                            val seconds=response.header("Retry-After")?.let { it.toLongOrNull() ?: 61L }
+                                ?: if (index==0) 4L else 12L
+                            if (seconds in 0L..30L) retryAfter=maxOf(1L,seconds)*1000L
+                        }
                         require(response.isSuccessful && response.request.url.isHttps)
                         val stream=requireNotNull(response.body).source()
                         val maxBytes=if(s.bulk) 12_000_000L else 1_048_576L
