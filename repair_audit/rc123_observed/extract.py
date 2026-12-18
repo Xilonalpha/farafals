@@ -11,8 +11,9 @@ Path('Bench.kt').write_text('import java.nio.*\nimport kotlin.math.*\n'+
     '}\n'+take('internal fun supportedEpochs','data class SectorCheck')+"""
 fun main(args:Array<String>) {
  val engine=Engine()
- val control = args.firstOrNull() == "--sign-control"
- for (file in if(control) args.drop(1) else args.toList()) {
+ val mode = args.firstOrNull()?.takeIf { it.startsWith("--") }
+ require(mode == null || mode == "--sign-control" || mode == "--block-control")
+ for (file in if(mode != null) args.drop(1) else args.toList()) {
     val f=java.io.File(file)
     val table=engine.parseTessFitsLightCurve(f.readBytes())
     if(table==null){println(f.name+" INVALID");continue}
@@ -21,7 +22,19 @@ fun main(args:Array<String>) {
        (rows.last().btjd-rows.first().btjd)*0.9 <= 0.5) {
         println(f.name+" INVALID");continue
     }
-    val searchRows = if(control) rows.map { it.copy(detrendedFlux = 2.0-it.detrendedFlux) } else rows
+    val searchRows = when(mode) {
+        "--sign-control" -> rows.map { it.copy(detrendedFlux = 2.0-it.detrendedFlux) }
+        "--block-control" -> {
+            val rng = kotlin.random.Random(20261218 xor f.name.hashCode())
+            val signs = mutableMapOf<Long, Double>()
+            rows.map { row ->
+                val block = floor((row.btjd-rows.first().btjd)*2.0).toLong()
+                val sign = signs.getOrPut(block) { if(rng.nextBoolean()) 1.0 else -1.0 }
+                row.copy(detrendedFlux = 1.0+sign*(row.detrendedFlux-1.0))
+            }
+        }
+        else -> rows
+    }
     val b=engine.runBoxLeastSquares(searchRows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
     println(listOf(f.name,table.headerTicId,table.sector,table.nativeCadenceSeconds,table.times.size,b.bestPeriodDays,b.sde,b.detectionStatus,b.distinctTransitEpochsCount).joinToString(" "))
  }
