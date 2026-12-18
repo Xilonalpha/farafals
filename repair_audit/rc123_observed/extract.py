@@ -11,7 +11,8 @@ Path('Bench.kt').write_text('import java.nio.*\nimport kotlin.math.*\n'+
     '}\n'+take('internal fun supportedEpochs','data class SectorCheck')+"""
 fun main(args:Array<String>) {
  val engine=Engine()
- for (file in args) {
+ val control = args.firstOrNull() == "--sign-control"
+ for (file in if(control) args.drop(1) else args.toList()) {
     val f=java.io.File(file)
     val table=engine.parseTessFitsLightCurve(f.readBytes())
     if(table==null){println(f.name+" INVALID");continue}
@@ -20,7 +21,8 @@ fun main(args:Array<String>) {
        (rows.last().btjd-rows.first().btjd)*0.9 <= 0.5) {
         println(f.name+" INVALID");continue
     }
-    val b=engine.runBoxLeastSquares(rows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
+    val searchRows = if(control) rows.map { it.copy(detrendedFlux = 2.0-it.detrendedFlux) } else rows
+    val b=engine.runBoxLeastSquares(searchRows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
     println(listOf(f.name,table.headerTicId,table.sector,table.nativeCadenceSeconds,table.times.size,b.bestPeriodDays,b.sde,b.detectionStatus,b.distinctTransitEpochsCount).joinToString(" "))
  }
 }
