@@ -504,6 +504,7 @@ class AuditRev2ComplianceTest {
             candidateName = "HD 209458, b",
             aavsoObserverCode = "OBS1",
             isRealImportedData = true,
+            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             filterBand = "Sloan r'",
             dataPoints = listOf(
                 PhotometricDataPoint(0.0, 2460218.30, 1.000, 0.001),
@@ -715,19 +716,23 @@ class AuditRev2ComplianceTest {
     // ==================== FINDING 18: Mass-radius continuity & Jovian degeneracy flag ====================
 
     @Test
-    fun finding18_massRadiusContinuousAt11Point1AndFlagsJovianDegeneracy() {
+    fun finding18_massRadiusFiniteBelowBoundaryAndFlagsJovianDegeneracy() {
         val mBelow = AstrophysicsConstants.estimateMassEarthChenKipping2017(11.099)
-        val mAt = AstrophysicsConstants.estimateMassEarthChenKipping2017(11.100)
-        val mAbove = AstrophysicsConstants.estimateMassEarthChenKipping2017(11.209)
+        val mEarlier = AstrophysicsConstants.estimateMassEarthChenKipping2017(11.098)
+        assertTrue(mBelow.isFinite() && mBelow > 0.0)
+        assertTrue(mEarlier.isFinite() && mEarlier <= mBelow)
+        assertTrue(abs(mBelow - mEarlier) < 0.5)
 
-        assertTrue("Must have no discontinuous jump at R = 11.1 R_Earth (below=$mBelow, at=$mAt)", abs(mAt - mBelow) < 0.5)
-        assertTrue("Must remain monotonic (at=$mAt, above=$mAbove)", mAbove >= mAt)
-
-        val est = AstrophysicsConstants.estimateMassEarthWithUncertainty(11.209)
-        assertTrue(est.isDegenerateJovian)
-        assertEquals(AstrophysicsConstants.MassRadiusRegime.JOVIAN_DEGENERATE, est.regime)
-        assertTrue(est.uncertaintyNote.contains("degenerate", ignoreCase = true))
-        assertTrue(317.83 in est.lower1SigmaMassEarth..est.upper1SigmaMassEarth)
+        for (radius in listOf(11.100, 11.209)) {
+            val est = AstrophysicsConstants.estimateMassEarthWithUncertainty(radius)
+            assertTrue(est.isDegenerateJovian)
+            assertEquals(AstrophysicsConstants.MassRadiusRegime.JOVIAN_DEGENERATE, est.regime)
+            assertTrue(est.uncertaintyNote.contains("degenerate", ignoreCase = true))
+            assertTrue("Radius alone must not fabricate a unique Jovian mass", est.estimatedMassEarth.isNaN())
+            assertTrue(est.lower1SigmaMassEarth.isNaN())
+            assertTrue(est.upper1SigmaMassEarth.isNaN())
+            assertTrue(AstrophysicsConstants.estimateMassEarthChenKipping2017(radius).isNaN())
+        }
     }
 
     // ==================== Helpers ====================
