@@ -82,7 +82,14 @@ class PlanetarySpectralAnomalyService @Inject constructor(
                 noveltyIndexPercent = Double.NaN,
                 scientificVerdict = "Comparație neefectuată: sunt necesare tabelul primar verificat și observații compatibile.",
                 followUpRecommendations = listOf("Importă datele primare și incertitudinile documentate."),
-                comparisonPerformed = false
+                comparisonPerformed = false,
+                comparabilityWarning = listOfNotNull(
+                    if (!benchmark.primaryTableVerified) "Primary reference table not verified" else null,
+                    if (retrievedSpectrum.dataOrigin != SpectralDataOrigin.OBSERVATION) "Input origin: ${retrievedSpectrum.dataOrigin.name}" else null,
+                    if (retrievedSpectrum.provenanceSource.isNullOrBlank()) "Missing observation provenance" else null,
+                    if (retrievedSpectrum.observableType != benchmark.observableType) "Incompatible observables: ${retrievedSpectrum.observableType.name} vs ${benchmark.observableType.name}" else null,
+                    if (retrievedSpectrum.observableUnit !in setOf("ppm", "ppm (Rp/R*)²")) "Incompatible observable unit" else null
+                ).joinToString("; ")
             )
         }
 
