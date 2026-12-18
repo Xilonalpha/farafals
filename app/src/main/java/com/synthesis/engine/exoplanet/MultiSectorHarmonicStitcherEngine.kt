@@ -30,7 +30,8 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
      * NOTE: This is an approximate schedule model, NOT verified FITS QUALITY==0 cadence uptime.
      */
     fun getSectorCoverageWindows(sectorStr: String): List<Pair<Double, Double>> {
-        val secNum = sectorStr.trim().removePrefix("s").toIntOrNull() ?: return emptyList()
+        val secNum = Regex("^(?:sector\\s+|s)?([0-9]+)$", RegexOption.IGNORE_CASE)
+            .matchEntire(sectorStr.trim())?.groupValues?.get(1)?.toIntOrNull() ?: return emptyList()
         if (secNum <= 0) return emptyList()
         val secStart = TESS_S1_START_BTJD + (secNum - 1) * SECTOR_DURATION_DAYS
         val orb1Start = secStart
