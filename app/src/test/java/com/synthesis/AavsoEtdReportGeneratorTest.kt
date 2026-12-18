@@ -27,6 +27,7 @@ class AavsoEtdReportGeneratorTest {
             observerName = "Zagorka Test",
             aavsoObserverCode = "ZTEST",
             isRealImportedData = true,
+            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             dataPoints = points,
             measuredDepthPpm = 3500.0,
             measuredRadiusEarth = 6.45,
@@ -39,7 +40,7 @@ class AavsoEtdReportGeneratorTest {
         assertTrue("Report must contain host star TIC", report.contains("TIC 384159646"))
         assertTrue("Report must contain observer name", report.contains("Zagorka Test"))
         assertTrue("Report must indicate empirical observational photometry", report.contains("EMPIRICAL OBSERVATIONAL PHOTOMETRY"))
-        assertTrue("Report must contain ETD header", report.contains("EXOPLANET TRANSIT DATABASE (ETD)"))
+        assertTrue("Report must contain ETD header", report.contains("ETD-STYLE DIAGNOSTIC REPORT (NOT VALIDATED FOR SUBMISSION)"))
         assertTrue("Report must contain time series table", report.contains("DIFF_FLUX"))
 
         val benchmarkReport = generator.generateEtdReport(session.copy(isRealImportedData = false))
@@ -57,6 +58,7 @@ class AavsoEtdReportGeneratorTest {
             observerName = "Zagorka Lynovi",
             aavsoObserverCode = "LYNO",
             isRealImportedData = true,
+            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             comparisonStarName = "TYC 3412-1102-1",
             comparisonStarMag = 10.450,
             checkStarName = "TYC 3412-0943-1",
@@ -76,7 +78,8 @@ class AavsoEtdReportGeneratorTest {
         assertTrue("Must have AAVSO type extended", report.contains("#TYPE=Extended"))
         assertTrue("Must have OBSCODE LYNO", report.contains("#OBSCODE=LYNO"))
         assertTrue("Must contain comparison star TYC", report.contains("TYC 3412-1102-1"))
-        assertTrue("Must have date JD delimiter", report.contains("#DATE=JD"))
+        assertTrue("Must explicitly mark diagnostic time scale", report.contains("#DATE=DIAGNOSTIC_ONLY"))
+        assertFalse("Must not claim WebObs JD submission readiness", report.contains("#DATE=JD\n"))
         assertTrue("Must end with #END", report.trim().endsWith("#END"))
         assertTrue("Must use STD magnitude type when comparison mag and instrumental flux ratio calibration are supplied", report.contains(",STD,"))
     }
@@ -93,6 +96,7 @@ class AavsoEtdReportGeneratorTest {
             observerName = "Observer",
             aavsoObserverCode = "OBSV",
             isRealImportedData = true,
+            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             dataPoints = badErrorPoints
         )
         var threwBadError = false
@@ -155,6 +159,7 @@ class AavsoEtdReportGeneratorTest {
                 observerName = "Observer",
                 aavsoObserverCode = "OBSV",
                 isRealImportedData = false,
+                timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
                 dataPoints = validPoints
             )
         )
