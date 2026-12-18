@@ -1,0 +1,37 @@
+import json
+from urllib.request import Request,urlopen
+from urllib.parse import urlencode
+from pathlib import Path
+
+services={
+ "SIMBAD":"https://simbad.cds.unistra.fr/simbad/sim-tap/sync",
+ "VizieR":"https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync",
+ "Exoplanet.eu":"https://exoplanet.eu/tap/sync",
+ "ESO":"https://archive.eso.org/tap_obs/sync",
+}
+def query(url,adql):
+    req=Request(url,data=urlencode(dict(REQUEST="doQuery",LANG="ADQL",FORMAT="json",QUERY=adql)).encode())
+    with urlopen(req,timeout=90) as f:
+        data=json.load(f)
+    if not isinstance(data.get("data"),list) or not isinstance(data.get("metadata"),list):
+        raise ValueError("Invalid TAP response")
+    return data
+results={}
+for name,url in services.items():
+    try:
+        if name=="VizieR":
+            sql="SELECT table_name,column_name,datatype,ucd FROM TAP_SCHEMA.columns WHERE table_name LIKE '%B/vsx/vsx%' OR table_name LIKE '%II/366/%'"
+        else:
+            sql="SELECT TOP 5000 table_name,column_name,datatype,ucd FROM TAP_SCHEMA.columns"
+        results[name]={"endpoint":url,"schema":query(url,sql),"status":"SCHEMA_RECEIVED"}
+    except Exception as e:
+        results[name]={"endpoint":url,"status":"UNAVAILABLE","error":str(e)}
+cone="CIRCLE('ICRS',97.0967865903209,-65.5793115481931,0.0166666666667)"
+for name,service,sql in [
+ ("SIMBAD cone","SIMBAD",f"SELECT TOP 51 main_id,otype,ra,dec FROM basic WHERE 1=CONTAINS(POINT('ICRS',ra,dec),{cone})"),
+ ("VSX cone","VizieR",f'SELECT TOP 51 Name,Type,RAJ2000,DEJ2000 FROM "B/vsx/vsx" WHERE 1=CONTAINS(POINT(\'ICRS\',RAJ2000,DEJ2000),{cone})')]:
+    try: results[name]={"status":"QUERY_RECEIVED","query":sql,"response":query(services[service],sql)}
+    except Exception as e: results[name]={"status":"UNAVAILABLE","query":sql,"error":str(e)}
+Path("international-catalog-probe.json").write_text(json.dumps(results,indent=2))
+for name,r in results.items(): print(name,r["status"],r.get("error",""))
+if any(r["status"]=="UNAVAILABLE" for r in results.values()): raise SystemExit(1)
