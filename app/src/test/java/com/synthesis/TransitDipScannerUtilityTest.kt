@@ -21,7 +21,7 @@ class TransitDipScannerUtilityTest {
     }
 
     @Test
-    fun `scanForRecurringDips detects single planetary transit with U-shape profile`() {
+    fun `phase folded dip retains morphology without claiming a chronological mono transit`() {
         val points = mutableListOf<MastPhotometryPoint>()
         val random = Random(42)
 
@@ -56,7 +56,9 @@ class TransitDipScannerUtilityTest {
         assertTrue("SNR should be strong (> 7.1 sigma, was ${primary.snrSigma})", primary.snrSigma > 7.1)
         assertTrue("Magnitude drop should be positive", primary.depthMagnitudeDelta > 0.0)
         assertEquals(DipShapeClassification.U_SHAPED_TRANSIT, primary.shapeClassification)
-        assertEquals(DipRecurrenceVerdict.MONO_TRANSIT_ISOLATED, report.recurrenceVerdict)
+        assertEquals(DipRecurrenceVerdict.IRREGULAR_NOISE_OR_STELLAR_VARIATION, report.recurrenceVerdict)
+        assertNull(report.recurrencePeriodCandidateDays)
+        assertFalse(primary.isPeriodicMatch)
     }
 
     @Test
