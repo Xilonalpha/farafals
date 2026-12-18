@@ -6,16 +6,26 @@ from pathlib import Path
 services={
  "SIMBAD":"https://simbad.cds.unistra.fr/simbad/sim-tap/sync",
  "VizieR":"https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync",
- "Exoplanet.eu":"https://exoplanet.eu/tap/sync",
+ "Exoplanet.eu":"https://voparis-tap-planeto.obspm.fr/tap/sync",
  "ESO":"https://archive.eso.org/tap_obs/sync",
 }
 def query(url,adql):
-    req=Request(url,data=urlencode(dict(REQUEST="doQuery",LANG="ADQL",FORMAT="json",QUERY=adql)).encode())
-    with urlopen(req,timeout=90) as f:
-        data=json.load(f)
-    if not isinstance(data.get("data"),list) or not isinstance(data.get("metadata"),list):
-        raise ValueError("Invalid TAP response")
-    return data
+    errors=[]
+    endpoints=[url]
+    if "simbad.cds.unistra.fr" in url:
+        endpoints += [url.replace("simbad.cds.unistra.fr",host) for host in ("simbad.cfa.harvard.edu","simbad.idia.ac.za")]
+    for endpoint in endpoints:
+        try:
+            req=Request(endpoint+"?"+urlencode(dict(request="doQuery",lang="ADQL",format="json",query=adql)))
+            with urlopen(req,timeout=60) as f:
+                data=json.load(f)
+            if not isinstance(data.get("data"),list) or not isinstance(data.get("metadata"),list):
+                raise ValueError("Invalid TAP response")
+            data["actual_endpoint"]=endpoint
+            return data
+        except Exception as e:
+            errors.append(endpoint+": "+str(e))
+    raise RuntimeError("; ".join(errors))
 results={}
 for name,url in services.items():
     try:
