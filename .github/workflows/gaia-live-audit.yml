@@ -7,7 +7,7 @@ on:
 jobs:
   gaia:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - name: Verify ESA TAP live responses
         run: |
@@ -28,12 +28,15 @@ jobs:
                   region = f"FROM {release}.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra}, {dec}, {60/3600}))"
                   count = int(query('SELECT COUNT(*) ' + region)[0][0])
                   assert count > 0
-                  last, seen = 0, 0
+                  last, seen, pages = 0, 0, 0
                   while seen < count:
-                      rows = query(f'SELECT TOP 500 {columns} {region} AND source_id > {last} ORDER BY source_id')
-                      assert 1 <= len(rows) <= 500
+                      rows = query(f'SELECT TOP 5 {columns} {region} AND source_id > {last} ORDER BY source_id')
+                      assert 1 <= len(rows) <= 5
+                      pages += 1
                       for row in rows:
                           assert len(row) == 6
+                          assert isinstance(row[0], (str, int)) and not isinstance(row[0], bool), 'Source ID must not be a floating-point number'
+                          assert str(row[0]).isdigit()
                           sid, r, d = int(row[0]), float(row[1]), float(row[2])
                           assert sid > last and 0 <= r < 360 and -90 <= d <= 90
                           a,b = map(math.radians,(dec,d))
@@ -42,7 +45,7 @@ jobs:
                           last, seen = sid, seen+1
                           assert seen <= count
                   assert seen == count == int(query('SELECT COUNT(*) ' + region)[0][0])
-                  results.append(dict(release=release, status='verified', rows=seen))
+                  results.append(dict(release=release, status='verified', rows=seen, pages=pages))
               except Exception as exc:
                   results.append(dict(release=release, status='unverified', error=str(exc)))
           print(json.dumps(results, indent=2))
