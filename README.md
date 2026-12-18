@@ -12,13 +12,21 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 
 [Independent review brief and device checklist](repair_audit/wasp126/REVIEW.md) · [Real MAST Kotlin regression](.github/workflows/wasp126.yml)
 
-Local sector 98 reproduction for WASP-126 b read the full 101,220,480-byte TPF. Of 41,332 rows, 25,341 passed quality and finiteness checks. BLS used 3,171 grouped samples and returned 3.288894 days. The 0.2402 pixel difference-image offset is a screening diagnostic. Physical-device download reliability is still under review. The [179-product JVM replay](repair_audit/residual_replay/README.md) includes the revised residual search.
+Local sector 98 reproduction for WASP-126 b read the full 101,220,480-byte TPF. Of 41,332 rows, 25,341 passed quality and finiteness checks. BLS used 3,171 grouped samples and returned 3.288894 days. The 0.2402 pixel difference-image offset is a screening diagnostic. On 18 December the developer reported a successful physical-phone run with 25,341 accepted cadences, nine transit windows, nine control windows and 0.24 pixel offset. The installed commit was not recorded. This confirms that observation on one device. The TIC-level eclipsing-binary catalog warning does not classify the observed event. The [179-product JVM replay](repair_audit/residual_replay/README.md) includes the revised residual search.
 
 ### Residual search regression
 
 The same Kotlin masking routine now drives the Android search and the [five-sector TOI-663 regression](repair_audit/wasp126/toi663.sha256). Local replay recovered three distinct periods near 2.6, 4.7 and 7.1 days in sectors 9, 62, 89 and 100. Sector 35 yielded only the shortest period. Sector 100 recovered the middle period first. WASP-126 sector 98 retained no additional peak. This targeted regression cannot measure population completeness.
 
 The screen, PDF and CSV expose the retained residual ephemerides. For each earlier peak, the diagnostic reports the period ratio and the absolute difference between the higher frequency and the nearest integer multiple of the lower frequency, multiplied by the observing span. Small drift warrants phase and window-function checks. It does not establish a harmonic or a planet. The statistic does not veto peaks or assign a false-alarm probability.
+
+### Independent sector timing check
+
+For TOI-663 the selected short-period BLS epochs in sectors 89 and 100 differ by 356.046863 days. The production stitching engine tested 200 integer cycle counts. The minimum unweighted sum of squared timing residuals against sectors 9, 35 and 62 occurred at 137 cycles, giving 2.598882215 days. The respective observed-minus-calculated offsets were −22.01, −2.65 and −21.26 minutes. This is a known-period regression. The short-period peak was identified using a 2.60-day reference, so this does not demonstrate blind discovery. The Android isolated-dip path uses different epoch selection. No aliases are ruled out by coverage alone.
+
+[Catalog index check](repair_audit/residual_replay/check_index.py) examined all 100 compressed shards. It found 1,644,081 product names for 574,947 TICs spanning 100 sectors, including all 179 replay files. This checks identifier format and placement. Live availability must be checked at download time.
+
+[Control period check](repair_audit/residual_replay/period_leakage.py) counts transformed signals near catalog periods and their half and double periods. For the 12-hour holdout draw, six of 120 products had a flagged peak within 1% of the catalog period and ten near twice the period. These descriptive coincidences can arise from real signal fragments or chance. They do not establish a null population.
 
 ## Implemented capabilities
 
@@ -69,7 +77,7 @@ Debug APKs and verification reports are published by [GitHub Actions](https://gi
 
 - Live ESA TAP cone audit passed for DR3 (23 sources) and DR4 (25 sources) in one 60-arcsec field on 18 December 2026 ([CI evidence](https://github.com/Xilonalpha/farafals/actions/runs/50291837476)). Remaining: Android end-to-end Gaia validation, incomplete-data handling and broader field coverage.
 - Establish a defensible null calibration covering the full search, including residual passes.
-- Verify harmonics, long-period signals and independent-sector recovery.
+- Extend the five-sector timing check to additional systems and test isolated events with independently measured uncertainties.
 - Validate consistency of UI, PDF and tabular exports; verify official ExoFOP schema before submission.
 - Complete cumulative Android CI and physical-device regression testing on the final revision.
 

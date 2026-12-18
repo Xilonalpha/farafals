@@ -39,6 +39,10 @@ Taking a maximum within each draw accounts for the tested grid in that pass only
 
 Historical [first sample](../rc123_observed/after.txt) and [holdout](../rc123_observed/holdout/kotlin.txt) counts were recomputed from stored tables. The [TOI-663 sector 9 peaks](../rc123_observed/multi/peaks.txt) near 2.599, 4.699 and 7.095 days are a known-system check. The revised masked search was replayed on all 179 pinned files. Host matches alone do not identify a planet. Check period, epoch, harmonics, neighbors and catalog disposition before follow-up. Obtain independent observations and expert validation before claiming a discovery.
 
+## Evidence added on 18 December
+
+The developer reported a successful WASP-126 b phone run (25,341 valid cadences, nine events, nine control windows, 0.24 pixel offset). The installed revision was not captured. The independent sector timing regression for TOI-663 used fitted BLS epochs at BTJD 3719.6703124557876 and 4075.7171759225125. Comparing ΔT/k for k from 1 through 200 with three other sectors yielded the smallest squared residual sum at k = 137. The resulting 2.598882215 d differs by approximately 1.71 s from 2.598902 d in the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/overview/TOI-663) default ps row retrieved on 18 December 2026. Timing precision is limited by the search grid, finite sampling and epoch fitting. This agreement does not imply a period measurement at catalog precision or unique alias identification.
+
 ## Device and export checks still required
 
 On a physical device select the same TIC, sector and cadence. Log app version, available memory and network conditions. Test interruption, retry, rotation, stale target changes and large text. Compare the graph, error labels, row counts, units, provenance and uncertainty with PDF and CSV. Compare each AI statement with its source. Verify live Gaia results including missing data. Research exports have no ExoFOP certification. No APK should be published on this evidence alone.

@@ -23,6 +23,7 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         const val ORBIT_PERIOD_DAYS = 13.7
         const val PERIGEE_DOWNLINK_GAP_DAYS = 1.25
         const val DEFAULT_MAX_HARMONIC_K = 25
+        const val OBSERVED_MAX_HARMONIC_K = 200
     }
 
     /**
@@ -102,7 +103,7 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
 
         val verifiedWindows = monitoredGaps.filter { (s, e) -> s.isFinite() && e.isFinite() && e > s }
         val hasVerifiedCoverage = verifiedWindows.isNotEmpty()
-        val kLimit = maxHarmonicK.coerceIn(1, 200)
+        val kLimit = maxHarmonicK.coerceIn(1, OBSERVED_MAX_HARMONIC_K)
         val hypotheses = mutableListOf<HarmonicPeriodHypothesis>()
 
         for (k in 1..kLimit) {
@@ -171,12 +172,15 @@ internal fun independentTimingResiduals(
     periodDays: Double, epochs: List<Triple<Int, Double, String>>
 ): Map<Int, Double> {
     if (!periodDays.isFinite() || periodDays <= 0.0 || first.first == second.first ||
+        first.first <= 0 || second.first <= 0 || first.third.isBlank() || second.third.isBlank() ||
+        first.third == second.third ||
         !first.second.isFinite() || !second.second.isFinite() || first.second >= second.second)
         return emptyMap()
+    val sourceCounts = epochs.groupingBy { it.third }.eachCount()
     return epochs.groupBy { it.first }.mapNotNull { (sector, rows) ->
         val event = rows.singleOrNull() ?: return@mapNotNull null
         if (sector <= 0 || sector == first.first || sector == second.first ||
-            event.third.isBlank() || event.third == first.third || event.third == second.third ||
+            event.third.isBlank() || sourceCounts[event.third] != 1 || event.third == first.third || event.third == second.third ||
             !event.second.isFinite()) return@mapNotNull null
         val cycles = (event.second - first.second) / periodDays
         if (!cycles.isFinite() || kotlin.math.abs(cycles) >= 4503599627370496.0) return@mapNotNull null

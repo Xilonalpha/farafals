@@ -164,7 +164,10 @@ class RealVettingPdfExporter @Inject constructor() {
                 }
                 val px = fitsBls.pixelAudit
                 val offsetLabel = px.offset?.let { String.format(Locale.US, "%.2f",it) } ?: "N/A"
-                canvas.drawText("TESS pixels ${px.status} | Events ${px.events} | Offset $offsetLabel px | Rows ${px.usableRows}/${px.totalRows}",32f,y,bodyPaint)
+                val pixelSummary = if (px.totalRows > 0)
+                    "Events ${px.events} | Controls ${px.controlEvents} | Offset $offsetLabel px | Rows ${px.usableRows}/${px.totalRows}"
+                else "Measurements unavailable"
+                canvas.drawText("TESS pixels ${px.status} | $pixelSummary",32f,y,bodyPaint)
                 y += 12f
                 val check = fitsBls.sectorCheck
                 canvas.drawText("Sectors ${check.details.mapNotNull { it.sector }.joinToString(",").ifBlank { check.sector?.toString() ?: "-" }} | ${check.status} | Supported/covered ${check.supported}/${check.covered} | Max control hits ${if (check.hasControlCoverage) check.control.toString() else "incomplete"}", 32f, y, bodyPaint)
@@ -458,7 +461,7 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("pixels","control_events",pixel.controlEvents.takeIf { pixel.totalRows > 0 },"count","TESS_TPF")
             metricRow("pixels","status",pixel.status,"status","TESS_TPF")
                 metricRow("pixels","uri",pixel.uri,"uri","TESS_TPF")
-                metricRow("pixels","events",pixel.events,"count","TESS_TPF")
+                metricRow("pixels","events",pixel.events.takeIf { pixel.totalRows > 0 },"count","TESS_TPF")
                 metricRow("pixels","offset",pixel.offset,"pixel","TESS_TPF")
                 metricRow("pixels","control_offset",pixel.controlOffset,"pixel","TESS_TPF")
                 for (entry in listOf(check) + check.details) {
@@ -499,6 +502,8 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("fits_bls", "header_tic_verified", fitsBls.headerTicIdVerified, "boolean", "raw_fits_bls")
             metricRow("fits_bls", "epoch_btjd", fitsBls.bestEpochBtjd.takeIf { fitsMetricsAllowed }, "BTJD", "raw_fits_bls")
             metricRow("fits_bls", "bls_sde", fitsBls.blsSde.takeIf { fitsMetricsAllowed }, "SDE", "raw_fits_bls")
+            metricRow("fits_bls","timedel_seconds",fitsBls.nativeCadenceSeconds,"s","FITS_TIMEDEL")
+            metricRow("fits_bls","bls_samples",fitsBls.validCadences,"count","detrended_binned")
             metricRow("fits_bls","raw_rows",fitsBls.totalRawRows,"count","raw_fits_bls")
             metricRow("fits_bls","accepted_before_binning",fitsBls.acceptedBeforeBinning,"count","raw_fits_bls")
             metricRow("fits_bls","secondary_depth_nonnegative",fitsBls.secondaryDepthPpm,"ppm","phase_0.5")

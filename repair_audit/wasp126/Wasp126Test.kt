@@ -12,6 +12,7 @@ class Wasp126Test {
             arrayOf(MastPortalApi::class.java)) { _,_,_ -> error("Unexpected API call") } as MastPortalApi
         val engine = TessFitsLightCurveEngine(api, okhttp3.OkHttpClient())
         val seen = mutableSetOf<Int>()
+        val epochs = mutableListOf<Triple<Int,Double,String>>()
         for (line in File(root,"repair_audit/wasp126/toi663.sha256").readLines()) {
             val file = File(root,line.substringAfter("  "))
             val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
@@ -23,6 +24,10 @@ class Wasp126Test {
             val first = engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
             assertTrue(first.isSignificant)
             val rest = engine.searchMaskedPeaks(rows,first,0.5,30.0){}
+            val trains = listOf(first.bestPeriodDays to first.bestEpochBtjd) +
+                rest.map { it.periodDays to it.epochBtjd }
+            val short = trains.single { kotlin.math.abs(it.first/2.60-1) < 0.01 }
+            epochs.add(Triple(sector,short.second,file.name))
             val periods = (listOf(first.bestPeriodDays) + rest.map { it.periodDays }).sorted()
             println("TOI-663 sector=$sector periods=$periods")
             // Sector 35 only recovered the shortest period in the archived baseline.
@@ -32,6 +37,24 @@ class Wasp126Test {
             assertTrue((listOf(rows.size) + rest.map { it.samples }).zipWithNext().all { it.first > it.second })
         }
         assertEquals(setOf(9,35,62,89,100),seen)
+        val a = epochs.single { it.first == 89 }
+        val b = epochs.single { it.first == 100 }
+        val engineH = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine()
+        val pair = engineH.stitchHarmonics("TOI-663","54962195",a.second,"89",b.second,"100",
+            Double.NaN,Double.NaN,Double.NaN,
+            maxHarmonicK = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine.OBSERVED_MAX_HARMONIC_K,
+            allowUnknownStellar = true)
+        val scores = pair.candidateHarmonics.associate { h ->
+            val oc = com.synthesis.engine.exoplanet.independentTimingResiduals(a,b,h.periodDays,epochs)
+            assertEquals(setOf(9,35,62),oc.keys)
+            h.harmonicIndexK to oc.values.sumOf { it*it }
+        }
+        assertEquals(200,scores.size)
+        assertEquals(137,scores.minByOrNull { it.value }!!.key.toInt())
+        assertTrue(pair.candidateHarmonics.none { it.isRuledOutBySurveyCoverage })
+        val repeated = epochs + epochs.single { it.first == 9 }.copy(first = 10)
+        val oc = com.synthesis.engine.exoplanet.independentTimingResiduals(a,b,(b.second-a.second)/137,repeated)
+        assertEquals(setOf(35,62),oc.keys)
     }
 
     @Test fun spocSector98() {

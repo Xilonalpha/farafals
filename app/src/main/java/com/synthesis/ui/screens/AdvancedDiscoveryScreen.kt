@@ -1717,7 +1717,19 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                     Text("Harmonic Period Aliases (P = ΔT / k):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    stitch.candidateHarmonics.forEach { h ->
+                    var page by remember(stitch) { mutableIntStateOf(0) }
+                    val aliases = stitch.candidateHarmonics
+                    val pageSize = 25
+                    if (aliases.size > pageSize) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            androidx.compose.material3.TextButton(onClick = { page-- }, enabled = page > 0) { Text("‹") }
+                            Text("k = ${page*pageSize+1}–${minOf(aliases.size,(page+1)*pageSize)} / ${aliases.size}", color = TextSecondary)
+                            androidx.compose.material3.TextButton(onClick = { page++ },
+                                enabled = (page+1)*pageSize < aliases.size) { Text("›") }
+                        }
+                    }
+                    aliases.drop(page*pageSize).take(pageSize).forEach { h ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,

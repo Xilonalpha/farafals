@@ -22,6 +22,10 @@ internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
     add("A periodic signal alone cannot establish a planetary origin.")
     add("SDE is a peak score. Individual false-alarm probability is unavailable.")
     add("Quality: ${f.qualityFlagStatus}   TIC verified: ${f.headerTicIdVerified}")
+    add("Product: ${f.dataUri}")
+    add("TIMEDEL (s): ${f.nativeCadenceSeconds ?: "N/A"}   Rows raw / accepted / BLS: " +
+        "${f.totalRawRows} / ${f.acceptedBeforeBinning ?: "N/A"} / ${f.validCadences}")
+    f.pixelAudit.uri?.let { add("Pixel product: $it") }
     f.rejectedProducts.forEach { add("Skipped: $it") }
     if (!f.hasUsableTransit) {
         add("No usable periodic transit. Phase diagnostics withheld.")

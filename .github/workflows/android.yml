@@ -26,6 +26,8 @@ jobs:
         python3 repair_audit/lot91_tests/check.py
         python3 repair_audit/lot93_tests/check.py
         python3 repair_audit/lot94_tests/check.py
+        python3 repair_audit/residual_replay/check_index.py
+        python3 repair_audit/residual_replay/period_leakage.py
 
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4

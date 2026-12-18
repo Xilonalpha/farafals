@@ -215,6 +215,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                     ticId = tic, epoch1Btjd = first.second, sector1 = "Sector ${first.first}",
                     epoch2Btjd = second.second, sector2 = "Sector ${second.first}",
                     stellarMassSun = Double.NaN, stellarRadiusSun = Double.NaN, stellarTeffK = Double.NaN,
+                    maxHarmonicK = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine.OBSERVED_MAX_HARMONIC_K,
                     allowUnknownStellar = true
                 )
                 val evaluated = pair.candidateHarmonics.map { h ->
