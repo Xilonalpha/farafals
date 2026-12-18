@@ -345,7 +345,7 @@ private fun MarsDiscoveryContextCard(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         "De ce sunt încă necesare confirmări? Reacțiile abiotice de serpentinizare pot imita aceste pete. " +
-                                "Conform Scării NASA CoLD (Nivel 1–2 preliminar), doar campania Mars Sample Return și testele de izotopi ¹²C/¹³C pe Pământ pot oferi certitudinea de Nivel 7!",
+                                "Analizele independente, inclusiv izotopii și microstructura probelor, pot testa ipotezele biologice și abiotice; niciun test singular nu garantează confirmarea vieții.",
                         style = MaterialTheme.typography.bodySmall,
                         color = AccentAmber
                     )
@@ -375,7 +375,7 @@ private fun NasaColdScaleInteractiveExplainer() {
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                "Publicată în Nature (2021) de NASA Chief Scientist James Green, scara CoLD definește cei 7 pași obligatorii înainte de a declara oficial viața extraterestră:",
+                "Publicată în Nature (2021) de NASA Chief Scientist James Green, scara CoLD propune șapte niveluri de încredere pentru evaluarea dovezilor, nu o certificare automată:",
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
