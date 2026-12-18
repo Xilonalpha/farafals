@@ -66,6 +66,7 @@ class NasaExoFopExporter @Inject constructor(
         val bulkDensityGcm3: Double?,
         val isHabitableZone: Boolean,
         val ctoiDisposition: String,
+        val submissionReady: Boolean = false,
         val verdictTitle: String,
         val archivalStatus: String,
         val notes: String?,
@@ -78,7 +79,8 @@ class NasaExoFopExporter @Inject constructor(
     data class NasaExoFopReport(
         val mission: String = "NASA Transiting Exoplanet Survey Satellite (TESS)",
         val facility: String = "NASA Exoplanet Science Institute (NExScI) / ExoFOP-TESS",
-        val standardSpecification: String = "ExoFOP-TESS Community TOI (CTOI) Compatible Format (SYNTHESIS)",
+        val standardSpecification: String = "SYNTHESIS internal research export; ExoFOP submission compatibility not verified",
+        val submissionReady: Boolean = false,
         val pipelineSoftware: String = "SYNTHESIS Space Science OS (XILON Autonomous Transit Detector & SPARK Engine)",
         val generatedAtUtc: String,
         val totalDiscoveriesExported: Int,
@@ -336,9 +338,10 @@ class NasaExoFopExporter @Inject constructor(
             pointingAudit.pointingMismatchFlag -> "GEOMETRIC_FOV_MISMATCH_UNVERIFIED"
             else -> "GEOMETRIC_FOV_CONSISTENT_UNVERIFIED"
         }
-        val baseNotes = entity.notes ?: entity.verdictSummary
+        val baseNotes = entity.verdictSummary
         val noteParts = mutableListOf<String>()
         if (baseNotes.isNotBlank()) noteParts.add(baseNotes)
+        noteParts.add("INTERNAL REVIEW ONLY: independent vetting and submission schema not certified")
         if (cleanTicLong == null) noteParts.add("[INVALID_TIC_ID: raw='${entity.ticId}']")
         if (pointingAudit?.pointingMismatchFlag == true && geometricEstimate != null) {
             noteParts.add("[GEOMETRIC FOV WARNING (not HEASARC-verified): original sector='$originalSector', geometric FOV estimate='$geometricEstimate']")
@@ -390,8 +393,8 @@ class NasaExoFopExporter @Inject constructor(
 
         sb.appendLine("# ==========================================================================================")
         sb.appendLine("# NASA EXOPLANET ARCHIVE / TESS FOLLOW-UP OBSERVING PROGRAM (ExoFOP-TESS)")
-        sb.appendLine("# COMMUNITY TESS OBJECT OF INTEREST (CTOI) SUBMISSION TABLE")
-        sb.appendLine("# Format: ExoFOP-TESS Community TOI (CTOI) Compatible Table (SYNTHESIS)")
+        sb.appendLine("# INTERNAL RESEARCH TABLE — NOT FOR CTOI SUBMISSION")
+        sb.appendLine("# Format: SYNTHESIS internal CSV; official compatibility not verified")
         sb.appendLine("# Reduction Engine: SYNTHESIS Space Science OS (XILON Autonomous Inversion & SPARK Pipeline)")
         sb.appendLine("# Exported At (UTC): $nowIso")
         sb.appendLine("# Total Records: ${records.size}")
@@ -428,6 +431,7 @@ class NasaExoFopExporter @Inject constructor(
                 "BULK_DENSITY_GCM3",
                 "HABITABLE_ZONE",
                 "CTOI_DISPOSITION",
+                "SUBMISSION_READY",
                 "VERDICT_TITLE",
                 "ARCHIVAL_STATUS",
                 "NOTES",
@@ -464,6 +468,7 @@ class NasaExoFopExporter @Inject constructor(
                 r.bulkDensityGcm3?.let { String.format(Locale.US, "%.3f", it) } ?: "",
                 if (r.isHabitableZone) "TRUE" else "FALSE",
                 r.ctoiDisposition,
+                "FALSE",
                 escapeCsv(r.verdictTitle),
                 escapeCsv(r.archivalStatus),
                 escapeCsv(r.notes ?: ""),
