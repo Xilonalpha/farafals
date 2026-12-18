@@ -218,6 +218,8 @@ class RealVettingEngine @Inject constructor(
             rawFitsBls != null && usable == null -> VettingCheckStatus.UNAVAILABLE to
                 "Date FITS insuficiente pentru evaluarea unui tranzit periodic."
             failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
+            statuses.any { it == VettingCheckStatus.UNAVAILABLE } -> VettingCheckStatus.UNAVAILABLE to
+                "DATE INCOMPLETE — unul sau mai multe teste locale sunt indisponibile; verifică și avertizările individuale."
             TessEbSnapshot.contains(cleanTic) -> VettingCheckStatus.WARN to "TIC în catalogul TESS EB. Verifică sursa și perioada eclipselor."
             rawFitsBls?.sectorCheck?.status in setOf("CONTROL_ALERT", "PARTIAL", "NOT_RECOVERED") ->
                 VettingCheckStatus.WARN to "Verifică sectoarele suplimentare, fazele de control și posibila acumulare a erorii perioadei."
