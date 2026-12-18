@@ -253,14 +253,20 @@ class RealVettingPdfExporter @Inject constructor() {
         }
 
         doc.finishPage(page)
-        if (fitsBls != null) {
+        if (fitsBls != null || !vetting?.internationalCatalogs.isNullOrEmpty()) {
             var pageNumber = 2
             var evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNumber).create())
             var c = evidence.canvas
             c.drawText("TESS PHASE CHECKS • TIC $cleanTic",32f,42f,titlePaint)
             c.drawText(utcNow,32f,62f,bodyPaint)
             var cursor = 92f
-            for (line in evidenceLines(fitsBls)) {
+            val internationalLines = vetting?.internationalCatalogs.orEmpty().flatMap { item ->
+                listOf("International catalog: ${item.catalog} | ${item.status}",
+                    "Endpoint: ${item.endpoint}", "Checked UTC epoch ms: ${item.checkedAtMillis}",
+                    "Positional screening only; not an identity or novelty confirmation.",
+                    "ADQL: ${item.query}") + item.rows
+            }
+            for (line in (fitsBls?.let { evidenceLines(it) }.orEmpty() + internationalLines)) {
                 for (part in line.chunked(92)) {
                     if (cursor > 804f) {
                         doc.finishPage(evidence)
