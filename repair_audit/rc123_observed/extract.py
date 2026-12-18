@@ -16,6 +16,10 @@ fun main(args:Array<String>) {
     val table=engine.parseTessFitsLightCurve(f.readBytes())
     if(table==null){println(f.name+" INVALID");continue}
     val rows=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors)
+    if(rows.size < 2 || !rows.first().btjd.isFinite() || !rows.last().btjd.isFinite() ||
+       (rows.last().btjd-rows.first().btjd)*0.9 <= 0.5) {
+        println(f.name+" INVALID");continue
+    }
     val b=engine.runBoxLeastSquares(rows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
     println(listOf(f.name,table.headerTicId,table.sector,table.nativeCadenceSeconds,table.times.size,b.bestPeriodDays,b.sde,b.detectionStatus,b.distinctTransitEpochsCount).joinToString(" "))
  }
