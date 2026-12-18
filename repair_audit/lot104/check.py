@@ -27,4 +27,6 @@ assert group([(0,1),(0,1),(.004,1)],.002)[0]==[]
 print(counts)
 s=next((root/'app').rglob('TessFitsLightCurveEngine.kt')).read_text()
 assert 'if (events.size < 2) return null' in s and 'groups.filter { it.size >= 2 }' in s
-assert 'coerceIn(0.005, 0.08)' not in s[s.index('internal fun computeOddEvenAndSecondary'):s.index('private fun buildPhaseFoldedCurve')]
+start = s.index('fun computeOddEvenAndSecondary(')
+end = s.index('fun buildPhaseFoldedCurve(', start)
+assert 'coerceIn(0.005, 0.08)' not in s[start:end]

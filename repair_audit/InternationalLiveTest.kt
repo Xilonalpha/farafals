@@ -7,7 +7,7 @@ import java.io.File
 
 class InternationalLiveTest {
     @Test fun toi700() {
-        val evidence = runBlocking { InternationalCatalogAudit.search(97.0967865903209,-65.5793115481931) }
+        val evidence = runBlocking { InternationalCatalogAudit.search(97.0967865903209,-65.5793115481931) { println(it) } }
         File(requireNotNull(System.getenv("GITHUB_WORKSPACE")), "international-catalog-probe.json")
             .writeText(com.google.gson.Gson().toJson(evidence))
         evidence.forEach { println(it.catalog + " " + it.status + " " + it.rows.size) }

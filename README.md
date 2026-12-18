@@ -12,6 +12,8 @@ The 60 arcsec screen covers SIMBAD, Gaia DR3, AAVSO VSX and ASAS-SN via VizieR f
 
 The [unreviewed cohort audit](repair_audit/residual_replay/fap_protocol.md) covered 20 distinct targets, 64,047 grouped residual samples and 22 production search passes. None of these targets has an independent negative label in the artifact. Both individual and survey FAP remain unavailable.
 
+[Run 50370084830](https://github.com/Xilonalpha/farafals/actions/runs/50370084830) recorded 405 production Kotlin search passes across all 179 benchmark products. Seventeen products required one pass, 98 required two and 64 required three. The 226 additional passes are dependent. This benchmark is separate from the 20 unreviewed control candidates. The [observational regression](https://github.com/Xilonalpha/farafals/actions/runs/50370084901) also passed. Run `bash repair_audit/verify108.sh` with Python and NumPy for historical offline checks.
+
 ## Calibration correction
 
 **Do not use the historical 0.1583% as an alarm rate.** The original control generator reflected zero-centred residuals about one, injecting artificial steps. The archived count is preserved for traceability. The corrected harness checks absolute residuals, timestamps and uncertainties. The application detection threshold is unchanged. Individual and survey false-alarm probabilities remain unavailable.

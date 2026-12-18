@@ -26,6 +26,7 @@ jobs:
         python3 repair_audit/lot91_tests/check.py
         python3 repair_audit/lot93_tests/check.py
         python3 repair_audit/lot94_tests/check.py
+        python3 repair_audit/lot104/check.py
         python3 -m unittest discover -s repair_audit/residual_replay -p 'test_*.py'
         python3 repair_audit/residual_replay/monte_carlo_rank.py
         python3 repair_audit/residual_replay/check_index.py

@@ -28,6 +28,9 @@ data class InternationalCatalogEvidence(
 internal object InternationalCatalogAudit {
     private val client = OkHttpClient.Builder().connectTimeout(8,TimeUnit.SECONDS)
         .readTimeout(25,TimeUnit.SECONDS).callTimeout(50,TimeUnit.SECONDS).build()
+    // The full Exoplanet.eu export can take over one minute even on a healthy connection.
+    private val bulkClient = client.newBuilder().callTimeout(150,TimeUnit.SECONDS)
+        .readTimeout(75,TimeUnit.SECONDS).build()
     private const val radius = 1.0 / 60.0
     internal data class Source(val name:String, val urls:List<String>, val fields:List<String>,
         val query:String, val table:String? = null, val bulk:Boolean = false)
@@ -125,7 +128,7 @@ internal object InternationalCatalogAudit {
         return InternationalCatalogEvidence(s.name,status,rows.take(50),url,s.query,System.currentTimeMillis())
     }
 
-    suspend fun search(ra:Double,dec:Double):List<InternationalCatalogEvidence> = coroutineScope {
+    suspend fun search(ra:Double,dec:Double, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
             val attempts = s.urls + listOf(s.urls.first(),s.urls.first())
@@ -139,7 +142,7 @@ internal object InternationalCatalogAudit {
                 }
                 last=url
                 try {
-                    val call=client.newCall(Request.Builder().url(url)
+                    val call=(if (s.bulk) bulkClient else client).newCall(Request.Builder().url(url)
                         .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
                     if (s.urls.size > 1) call.timeout().timeout(18,TimeUnit.SECONDS)
                     val evidence=call.execute().use { response ->
@@ -147,6 +150,9 @@ internal object InternationalCatalogAudit {
                             val seconds=response.header("Retry-After")?.let { it.toLongOrNull() ?: 61L }
                                 ?: if (index==0) 4L else 12L
                             if (seconds in 0L..30L) retryAfter=maxOf(1L,seconds)*1000L
+                        }
+                        if (!response.isSuccessful) {
+                            diagnostic(s.name + " HTTP " + response.code)
                         }
                         require(response.isSuccessful && response.request.url.isHttps)
                         val stream=requireNotNull(response.body).source()
@@ -156,7 +162,11 @@ internal object InternationalCatalogAudit {
                     }
                     return@async evidence
                 } catch (e:CancellationException) { throw e }
-                catch (_:Exception) { ensureActive() }
+                catch (e:Exception) {
+                    ensureActive()
+                    if (index == 0 && e is java.io.IOException && !s.bulk) retryAfter = 4000L
+                    diagnostic(s.name + " " + url.toHttpUrl().host + " " + e.javaClass.simpleName)
+                }
             }
             InternationalCatalogEvidence(s.name,"UNAVAILABLE",emptyList(),last,s.query,System.currentTimeMillis())
         }}.awaitAll()
