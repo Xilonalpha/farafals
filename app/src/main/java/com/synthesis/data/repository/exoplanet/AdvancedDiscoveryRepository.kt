@@ -210,14 +210,23 @@ class AdvancedDiscoveryRepository @Inject constructor(
         val epochs = fits.findSectorDipEpochs(tic)
         return epochs.flatMapIndexed { i, first ->
             epochs.drop(i + 1).map { second ->
-                harmonicStitcherEngine.stitchHarmonics(
+                val pair = harmonicStitcherEngine.stitchHarmonics(
                     candidateName = "TIC $tic — isolated dip pair (unconfirmed)",
                     ticId = tic, epoch1Btjd = first.second, sector1 = "Sector ${first.first}",
                     epoch2Btjd = second.second, sector2 = "Sector ${second.first}",
                     stellarMassSun = Double.NaN, stellarRadiusSun = Double.NaN, stellarTeffK = Double.NaN,
                     allowUnknownStellar = true
-                ).copy(coverageStatus = "OBSERVED_DIP_PAIR_NOT_VALIDATED",
-                    preconfiguredWindowsNote = "MAST FITS: ${first.third} | ${second.third}. No sensitivity-qualified alias exclusion.")
+                )
+                val evaluated = pair.candidateHarmonics.map { h ->
+                    h.copy(timingResidualsMinutes = com.synthesis.engine.exoplanet.independentTimingResiduals(
+                        first, second, h.periodDays, epochs))
+                }
+                pair.copy(candidateHarmonics = evaluated,
+                    coverageStatus = if (evaluated.any { it.timingResidualsMinutes.isNotEmpty() })
+                        "THIRD_SECTOR_TIMING_ONLY_NOT_CONFIRMED" else "OBSERVED_DIP_PAIR_NOT_VALIDATED",
+                    preconfiguredWindowsNote = "MAST FITS • " + epochs.joinToString(" | ") {
+                        "S${it.first} BTJD ${it.second} ${it.third}"
+                    } + ". No sensitivity-qualified alias exclusion.")
             }
         }
     }

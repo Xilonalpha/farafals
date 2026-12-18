@@ -74,7 +74,8 @@ data class HarmonicPeriodHypothesis(
     val semiMajorAxisAu: Double,
     val isHabitableZone: Boolean,
     val isRuledOutBySurveyCoverage: Boolean,
-    val ruleOutReason: String?
+    val ruleOutReason: String?,
+    val timingResidualsMinutes: Map<Int, Double> = emptyMap()
 )
 
 data class HarmonicStitchCandidate(

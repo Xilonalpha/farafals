@@ -162,3 +162,28 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         )
     }
 }
+
+/** Signed observed minus calculated timing relative to the nearest orbital cycle.
+ * The two defining sectors are excluded. No orbital identity or timing error is assumed.
+ */
+internal fun independentTimingResiduals(
+    first: Triple<Int, Double, String>, second: Triple<Int, Double, String>,
+    periodDays: Double, epochs: List<Triple<Int, Double, String>>
+): Map<Int, Double> {
+    if (!periodDays.isFinite() || periodDays <= 0.0 || first.first == second.first ||
+        !first.second.isFinite() || !second.second.isFinite() || first.second >= second.second)
+        return emptyMap()
+    return epochs.groupBy { it.first }.mapNotNull { (sector, rows) ->
+        val event = rows.singleOrNull() ?: return@mapNotNull null
+        if (sector <= 0 || sector == first.first || sector == second.first ||
+            event.third.isBlank() || event.third == first.third || event.third == second.third ||
+            !event.second.isFinite()) return@mapNotNull null
+        val cycles = (event.second - first.second) / periodDays
+        if (!cycles.isFinite() || kotlin.math.abs(cycles) >= 4503599627370496.0) return@mapNotNull null
+        val n = kotlin.math.round(cycles)
+        if (n == 0.0 || n == kotlin.math.round((second.second-first.second)/periodDays))
+            return@mapNotNull null
+        val minutes = (event.second - first.second - n * periodDays) * 1440.0
+        if (minutes.isFinite()) sector to minutes else null
+    }.toMap()
+}

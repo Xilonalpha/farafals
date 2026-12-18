@@ -1753,7 +1753,7 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         AstroMetricItem("Reference Alias", if (stitch.bestUniquePeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.bestUniquePeriodDays)} days" else "N/A", highlightColor = AccentCyan)
-                        AstroMetricItem("Semi-Major Axis", "${String.format(Locale.US, "%.3f", stitch.bestSemiMajorAxisAu)} AU")
+                        AstroMetricItem("Semi-Major Axis", stitch.bestSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
                         AstroMetricItem("Alias Index (1/N)", stitch.solutionConfidence.takeIf { it.isFinite() }?.let { "${it.roundToInt()}%" } ?: "N/A", highlightColor = AccentGreen)
                     }
 
@@ -1769,11 +1769,15 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("k=${h.harmonicIndexK}: P = ${String.format(Locale.US, "%.1f", h.periodDays)} d (${String.format(Locale.US, "%.2f", h.semiMajorAxisAu)} AU)", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                            val axis = h.semiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, " (%.3f AU)", it) }.orEmpty()
+                            Text("k=${h.harmonicIndexK} • P = ${String.format(Locale.US, "%.6f", h.periodDays)} d$axis", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.White)
                             if (h.isRuledOutBySurveyCoverage) {
                                 Text("RULED OUT", color = Color(0xFFEF4444), style = MaterialTheme.typography.labelSmall)
                             } else {
-                                Text("UNTESTED ALIAS", color = AccentAmber, style = MaterialTheme.typography.labelSmall)
+                                Text(if (h.timingResidualsMinutes.isEmpty()) "UNTESTED ALIAS"
+                                    else h.timingResidualsMinutes.entries.joinToString("\n") { (s, residual) ->
+                                        String.format(Locale.US, "S%d O−C %+.2f min", s, residual)
+                                    }, color = AccentAmber, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
