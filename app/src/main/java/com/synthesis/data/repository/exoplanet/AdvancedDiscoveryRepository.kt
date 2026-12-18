@@ -206,6 +206,22 @@ class AdvancedDiscoveryRepository @Inject constructor(
         )
     }
 
+    suspend fun scanHarmonicTarget(tic: String, fits: com.synthesis.engine.xilon.TessFitsLightCurveEngine): List<HarmonicStitchCandidate> {
+        val epochs = fits.findSectorDipEpochs(tic)
+        return epochs.flatMapIndexed { i, first ->
+            epochs.drop(i + 1).map { second ->
+                harmonicStitcherEngine.stitchHarmonics(
+                    candidateName = "TIC $tic — isolated dip pair (unconfirmed)",
+                    ticId = tic, epoch1Btjd = first.second, sector1 = "Sector ${first.first}",
+                    epoch2Btjd = second.second, sector2 = "Sector ${second.first}",
+                    stellarMassSun = Double.NaN, stellarRadiusSun = Double.NaN, stellarTeffK = Double.NaN,
+                    allowUnknownStellar = true
+                ).copy(coverageStatus = "OBSERVED_DIP_PAIR_NOT_VALIDATED",
+                    preconfiguredWindowsNote = "MAST FITS: ${first.third} | ${second.third}. No sensitivity-qualified alias exclusion.")
+            }
+        }
+    }
+
     fun getCuratedHarmonicStitches(): List<HarmonicStitchCandidate> {
         return listOf(
             harmonicStitcherEngine.stitchHarmonics(
