@@ -991,7 +991,9 @@ class TessFitsLightCurveEngine @Inject constructor(
         val isSignificant: Boolean,
         val detectionStatus: String,
         val distinctTransitEpochsCount: Int,
-        val weightingMode: String
+        val weightingMode: String,
+        val uncensoredSde: Double? = null,
+        val maximumSignalResidue: Double? = null
     )
 
     internal fun runBoxLeastSquares(
@@ -1168,7 +1170,9 @@ class TessFitsLightCurveEngine @Inject constructor(
             isSignificant = isSignificant,
             detectionStatus = status,
             distinctTransitEpochsCount = distinctEpochs,
-            weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"
+            weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR",
+            uncensoredSde = sde.takeIf { it.isFinite() },
+            maximumSignalResidue = bestSr.takeIf { it.isFinite() }
         )
     }
 
