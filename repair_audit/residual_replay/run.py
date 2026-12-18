@@ -39,7 +39,7 @@ class Engine {
     '    internal data class ParsedFitsTable','\n}\n\ninternal fun supportedEpochs') + '\n}\n' + part(
     'internal fun supportedEpochs','data class SectorCheck') + '\n'
 with TemporaryDirectory() as tmp:
-    for name in ('Replay','Control','Paired'):
+    for name in (('FapTrace',) if '--fap-trace' in sys.argv else ('Replay','Control','Paired')):
         src = Path(tmp)/(name+'.kt')
         # Both entry points share exactly the same engine.
         src.write_text(engine+(base/(name+'.kt.in')).read_text())
@@ -48,6 +48,23 @@ with TemporaryDirectory() as tmp:
         result = subprocess.run(['java','-Xmx1g','-jar',str(jar)],input='\n'.join(paths)+'\n',
                                 text=True,stdout=subprocess.PIPE,check=True)
         lines = sorted(result.stdout.splitlines())
+        if name == 'FapTrace':
+            from collections import defaultdict
+            import math
+            groups = defaultdict(list)
+            for line in lines:
+                file, trial, status, sde, residue, significant = line.split('\t')
+                groups[file].append(int(trial))
+                for value in (sde, residue):
+                    if value != 'NA' and not math.isfinite(float(value)):
+                        raise ValueError('Nonfinite statistic')
+            if set(groups) != {Path(p).name for p in paths}:
+                raise ValueError('Incomplete trace')
+            if any(sorted(v) != list(range(1,len(v)+1)) or len(v)>3 for v in groups.values()):
+                raise ValueError('Invalid trial sequence')
+            (directory/'faptrace.tsv').write_text('\n'.join(lines)+'\n')
+            print('Observed trace:',len(groups),'products',len(lines),'trials; not calibrated FAP')
+            continue
         if len(lines) != len(paths)*({'Replay':1,'Control':3,'Paired':2}[name]):
             raise ValueError('Incomplete run')
         out = directory/(name.lower()+'.tsv')
