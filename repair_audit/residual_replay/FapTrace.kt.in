@@ -1,0 +1,19 @@
+// Observed-data audit only, not a null calibration.
+fun main() {
+    val engine = Engine()
+    generateSequence(::readLine).forEach { path ->
+        val file = java.io.File(path)
+        val lc = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+        val rows = engine.detrendLightCurve(lc.times, lc.fluxes, lc.fluxErrors)
+        require(rows.size >= 10)
+        val first = engine.runBoxLeastSquares(rows, 0.5,
+            minOf(30.0, 0.9 * (rows.last().btjd - rows.first().btjd)))
+        val trials = mutableListOf(first)
+        engine.searchMaskedPeaksAudited(rows, first, 0.5, 30.0, { trials.add(it) }) {}
+        trials.forEachIndexed { index, trial ->
+            println(listOf(file.name, index+1, trial.detectionStatus,
+                trial.uncensoredSde ?: "NA", trial.maximumSignalResidue ?: "NA",
+                trial.isSignificant).joinToString("\t"))
+        }
+    }
+}
