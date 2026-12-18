@@ -33,8 +33,8 @@ class TransitDipScannerUtilityTest {
             points.add(
                 MastPhotometryPoint(
                     phase = phase,
-                    detrendedFlux = flux + noise,
-                    modelFlux = flux
+                    detrendedFlux = flux - 1.0 + noise,
+                    modelFlux = flux - 1.0
                 )
             )
         }
@@ -55,6 +55,7 @@ class TransitDipScannerUtilityTest {
         assertTrue("Depth should be close to 7,000 ppm (was ${primary.depthPpm})", primary.depthPpm in 5500.0..8500.0)
         assertTrue("SNR should be strong (> 7.1 sigma, was ${primary.snrSigma})", primary.snrSigma > 7.1)
         assertTrue("Magnitude drop should be positive", primary.depthMagnitudeDelta > 0.0)
+        assertTrue("DV residual noise must remain in ppm scale", report.noiseFloorPpm in 50.0..500.0)
         assertEquals(DipShapeClassification.U_SHAPED_TRANSIT, primary.shapeClassification)
         assertEquals(DipRecurrenceVerdict.IRREGULAR_NOISE_OR_STELLAR_VARIATION, report.recurrenceVerdict)
         assertNull(report.recurrencePeriodCandidateDays)
@@ -81,8 +82,8 @@ class TransitDipScannerUtilityTest {
             points.add(
                 MastPhotometryPoint(
                     phase = phase,
-                    detrendedFlux = flux + noise,
-                    modelFlux = flux
+                    detrendedFlux = flux - 1.0 + noise,
+                    modelFlux = flux - 1.0
                 )
             )
         }
@@ -113,7 +114,7 @@ class TransitDipScannerUtilityTest {
             points.add(
                 MastPhotometryPoint(
                     phase = phase,
-                    detrendedFlux = 1.0 + noise,
+                    detrendedFlux = noise,
                     modelFlux = null
                 )
             )
