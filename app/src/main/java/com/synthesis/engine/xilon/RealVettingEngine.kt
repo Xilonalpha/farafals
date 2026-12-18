@@ -229,7 +229,7 @@ class RealVettingEngine @Inject constructor(
             rawFitsBls?.shape?.needsReview == true ->
                 VettingCheckStatus.WARN to "Verifică variația periodică și faza de control din sectorul inițial."
             rawFitsBls?.belowReferenceSde == true -> VettingCheckStatus.WARN to
-                "SDE sub pragul experimental de referință. Verifică semnalul în alte observații."
+                "SDE sub reperul exploratoriu. FAP necalibrată. Verifică semnalul în alte observații."
             warnCount > 0 -> VettingCheckStatus.WARN to "CANDIDAT CU AVERTIZĂRI ($warnCount puncte de verificat)"
             rawFitsBls != null && rawFitsBls.sectorCheck.status != "REPEATED" ->
                 VettingCheckStatus.UNAVAILABLE to "Repetarea în alt sector este insuficient documentată"

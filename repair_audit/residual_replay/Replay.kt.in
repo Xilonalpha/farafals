@@ -1,0 +1,14 @@
+fun main(args:Array<String>){
+ val e=Engine()
+ val pool=java.util.concurrent.Executors.newFixedThreadPool(5)
+ generateSequence(::readLine).forEach { f ->
+ pool.execute {
+ val lc=requireNotNull(e.parseTessFitsLightCurve(java.io.File(f).readBytes()))
+ val rows=e.detrendLightCurve(lc.times,lc.fluxes,lc.fluxErrors)
+ val b=e.runBoxLeastSquares(rows,0.5,min(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+ val rest=e.searchMaskedPeaks(rows,b,0.5,30.0){}
+ println(listOf(java.io.File(f).name,lc.headerTicId,lc.sector,lc.times.size,b.bestPeriodDays,b.sde,b.isSignificant,rest.joinToString(","){it.periodDays.toString()}).joinToString("\t"))
+ }
+ }
+ pool.shutdown()
+}

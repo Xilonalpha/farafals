@@ -118,7 +118,7 @@ class RealVettingPdfExporter @Inject constructor() {
         var y = 36f
         canvas.drawText("SINTESYS TESS VETTING SHEET • TIC $cleanTic", 32f, y, titlePaint)
         y += 14f
-        canvas.drawText("Generated: $utcNow | Catalog reference only: ${detection.archivalCrossMatch.canonicalName}", 32f, y, bodyPaint)
+        canvas.drawText("Internal review only, no ExoFOP certification | $utcNow | Catalog: ${detection.archivalCrossMatch.canonicalName}", 32f, y, bodyPaint)
         y += 12f
         canvas.drawText("ExoFOP URL: https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic", 32f, y, bodyPaint)
         y += 8f
@@ -418,6 +418,7 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("target", "duration_hours", (fitsBls?.transitDurationHours ?: detection.transitDurationHours).takeIf { fitsMetricsAllowed && it.isFinite() && it > 0.0 }, "hours", transitProv)
         metricRow("target", "sector", fitsBls?.sectorLabel ?: detection.sector, "text", transitProv)
         metricRow("target", "verdict", detection.verdict.name, "text", "original_detection")
+        metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
         metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")
         metricRow("vetting", "individual_fap", "UNAVAILABLE", "status", "uncalibrated")

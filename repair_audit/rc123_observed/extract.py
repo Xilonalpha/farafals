@@ -25,17 +25,27 @@ fun main(args:Array<String>) {
         println(f.name+" INVALID");continue
     }
     val searchRows = when(mode) {
-        "--sign-control" -> rows.map { it.copy(detrendedFlux = 2.0-it.detrendedFlux) }
+        "--sign-control" -> rows.map { it.copy(detrendedFlux = -it.detrendedFlux) }
         "--block-control" -> {
             val rng = kotlin.random.Random(seed xor f.name.hashCode())
             val signs = mutableMapOf<Long, Double>()
             rows.map { row ->
                 val block = floor((row.btjd-rows.first().btjd)*2.0).toLong()
                 val sign = signs.getOrPut(block) { if(rng.nextBoolean()) 1.0 else -1.0 }
-                row.copy(detrendedFlux = 1.0+sign*(row.detrendedFlux-1.0))
+                // The production series is flux/median - 1. Preserve each absolute residual.
+                row.copy(detrendedFlux = sign * row.detrendedFlux)
             }
         }
         else -> rows
+    }
+    if (mode != null) {
+        check(rows.size == searchRows.size)
+        check(rows.indices.all { i ->
+            val a = rows[i]
+            val b = searchRows[i]
+            a.btjd == b.btjd && a.fluxError == b.fluxError &&
+                abs(a.detrendedFlux) == abs(b.detrendedFlux)
+        }) { "Control changed absolute residuals, times or errors" }
     }
     val b=engine.runBoxLeastSquares(searchRows,0.5,min(30.0,(rows.last().btjd-rows.first().btjd)*0.9))
     println(listOf(f.name,table.headerTicId,table.sector,table.nativeCadenceSeconds,table.times.size,b.bestPeriodDays,b.sde,b.detectionStatus,b.distinctTransitEpochsCount).joinToString(" "))

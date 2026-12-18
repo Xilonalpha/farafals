@@ -86,13 +86,17 @@ data class RealFitsBlsResult(
     fun aliasReview(peak: ResidualBlsPeak): String {
         if (!hasUsableTransit || !baselineDays.isFinite() || baselineDays <= 0 ||
             !peak.periodDays.isFinite() || peak.periodDays <= 0) return "N/A"
-        val earlier = listOf(1 to bestPeriodDays) +
-            residualPeaks.filter { it.pass < peak.pass }.map { it.pass to it.periodDays }
-        return earlier.filter { it.second.isFinite() && it.second > 0 }.joinToString(" | ") { (pass, p) ->
+        val earlier = listOf(Triple(1,bestPeriodDays,bestEpochBtjd)) +
+            residualPeaks.filter { it.pass < peak.pass }.map { Triple(it.pass,it.periodDays,it.epochBtjd) }
+        return earlier.filter { it.second.isFinite() && it.second > 0 }.joinToString(" | ") { (pass, p, epoch) ->
             val ratio = peak.periodDays / p
             val order = kotlin.math.round(max(ratio, 1.0 / ratio)).coerceAtLeast(1.0)
             val delta = abs(1.0 / min(p,peak.periodDays) - order / max(p,peak.periodDays)) * baselineDays
-            java.lang.String.format(java.util.Locale.US, "#%d P/Pprev=%.6f n=%.0f drift=%.3f cycles", pass,ratio,order,delta)
+            val phase = Math.IEEEremainder(peak.epochBtjd - epoch,p) / p
+            val label = if (p == peak.periodDays) "same period" else "review"
+            java.lang.String.format(java.util.Locale.US,
+                "#%d %s P/Pprev=%.6f n=%.0f drift=%.3f cycles phase=%+.4f",
+                pass,label,ratio,order,delta,phase)
         }
     }
 

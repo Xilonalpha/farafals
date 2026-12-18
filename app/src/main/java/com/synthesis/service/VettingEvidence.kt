@@ -32,6 +32,8 @@ internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
     add("Residual search requested: ${f.residualSearchRequested}. Retained peaks: ${f.residualPeaks.size}")
     if (f.residualPeaks.isNotEmpty()) {
         add("Residuals after masking. Aliases and false positives remain possible.")
+        add("Phase = residual epoch relative to the earlier ephemeris, in cycles.")
+        add("Equal periods at distinct phases may be secondary eclipses. Check each event.")
         add("n = nearest integer period ratio. Drift = frequency mismatch times observing span.")
         for (p in f.residualPeaks) {
             add("BLS #${p.pass}   P=${p.periodDays} d   Epoch=${p.epochBtjd} BTJD")

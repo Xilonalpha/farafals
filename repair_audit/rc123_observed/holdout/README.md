@@ -1,3 +1,5 @@
+> **Correction, 18 December 2026.** The original block-sign controls described below are excluded from scientific use. Residuals were already centred on zero. See the [replacement audit](../../residual_replay/README.md). Historical counts below document prior output only.
+
 # Second TESS sample, 2026-12-18
 
 Selection frozen before the two period searches. NASA Exoplanet Archive TAP queries

@@ -162,7 +162,7 @@ fun RealFitsBlsCard(
                         val status = when {
                             supported && TessEbSnapshot.contains(fitsResult.ticId) -> "Semnal periodic pe o țintă TESS EB. Verifică eclipsele"
                             supported && fitsResult.shape?.needsReview == true -> "Semnal periodic de verificat"
-                            fitsResult.belowReferenceSde -> "Semnal slab la testul de referință. Necesită verificare"
+                            fitsResult.belowReferenceSde -> "SDE sub reperul exploratoriu. FAP necalibrată. Verifică independent."
                             supported -> "Semnal periodic candidat"
                             fitsResult.detectionStatus == "SINGLE_EVENT_ONLY" -> "Eveniment izolat, perioadă neverificată"
                             fitsResult.detectionStatus == "NO_SIGNIFICANT_TRANSIT" -> "Fără semnal periodic semnificativ"
