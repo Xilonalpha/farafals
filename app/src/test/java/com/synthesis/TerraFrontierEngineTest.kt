@@ -1,6 +1,7 @@
 package com.synthesis
 
 import com.synthesis.engine.terra.TerraFrontierEngine
+import com.synthesis.engine.terra.TerraHydrostatic
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -15,31 +16,69 @@ class TerraFrontierEngineTest {
     }
 
     @Test
-    fun testHadalPressureAtChallengerDeep() {
-        val pressureAtm = engine.computeHadalPressure(10994)
-        // Challenger deep is around 1080 - 1100 atmospheres
-        assertTrue("Pressure should be extreme (> 1000 atm)", pressureAtm > 1000.0)
-        assertTrue("Pressure should be physically realistic (< 1200 atm)", pressureAtm < 1200.0)
+    fun testReferenceHydrostaticAgainstGswPython() {
+        // Independent GSW-Python 3.6.23: p_from_z(-depth, latitude), gauge dbar.
+        for ((depth, latitude, expected) in listOf(
+            Triple(0.0,0.0,0.0),
+            Triple(1000.0,0.0,1007.9643846831358),
+            Triple(5000.0,45.0,5100.902350627371),
+            Triple(7000.0,0.0,7154.29380811417),
+            Triple(7000.0,90.0,7192.789272003413),
+            Triple(10_994.0,11.37,11_335.740342380215),
+            Triple(11_500.0,-60.0,11_915.708962412124)
+        )) {
+            assertEquals(expected,TerraHydrostatic.seaPressureDbar(depth,latitude),1e-4)
+        }
+        assertEquals(1119.7505889346376,engine.computeHadalPressure(10994,11.37),1e-5)
+        assertEquals(101325.0,TerraHydrostatic.absolutePressurePa(0.0,0.0),0.0)
+        assertEquals(7_500.0,TerraHydrostatic.absolutePressurePa(0.0,90.0,7500.0),0.0)
+        val gauge = TerraHydrostatic.seaPressureDbar(1000.0,0.0)
+        assertEquals(1e4*gauge+101325,TerraHydrostatic.absolutePressurePa(1000.0,0.0),1e-8)
+        assertTrue(TerraHydrostatic.seaPressureDbar(0.0,91.0).isNaN())
+        assertTrue(TerraHydrostatic.seaPressureDbar(Double.POSITIVE_INFINITY,0.0).isNaN())
+        assertTrue(engine.computeHadalPressure(-1).isNaN())
+        assertTrue(engine.computeHadalPressure(11501).isNaN())
+        assertTrue(TerraHydrostatic.absolutePressurePa(0.0,0.0,-1.0).isNaN())
     }
 
     @Test
-    fun testMantleHydrationBudgetExceedsSurfaceOceans() {
-        val defaultMantleWater = engine.computeMantleHydrationBudget(1.5)
-        assertEquals("Ringwoodit (γ-olivină) & Wadsleyit (β-fază)", defaultMantleWater.mineralPhase)
-        assertTrue("Mantle water mass should exceed 1e21 kg", defaultMantleWater.estimatedWaterMassKg > 1e21)
-        assertTrue("Mantle water should be at least 1.4x all surface oceans combined", defaultMantleWater.ratioToSurfaceOceans >= 1.4)
+    fun testMantleHydrationIsConditionalAndDoesNotInventFlux() {
+        val scenario=engine.computeMantleHydrationBudget(1.5)
+        assertEquals("Ringwoodit (γ-olivină) & Wadsleyit (β-fază)",scenario.mineralPhase)
+        assertEquals(2.1e21,scenario.estimatedWaterMassKg,1e7)
+        assertEquals(1.5,scenario.ratioToSurfaceOceans,1e-12)
+        assertTrue(scenario.subductionWaterPumpRateMtYear.isNaN())
+        assertTrue(engine.computeMantleHydrationBudget(-1.0).estimatedWaterMassKg.isNaN())
+        assertTrue(engine.computeMantleHydrationBudget(Double.NaN).estimatedWaterMassKg.isNaN())
     }
 
     @Test
-    fun testGeomagneticDecayAndPolarDriftModelRegression() {
-        // SYN-287: Explicit simulation/projection model regression test (not a validated forecast)
-        val state2026 = engine.simulateGeomagneticDecayAndDrift(2026)
-        val state2028 = engine.simulateGeomagneticDecayAndDrift(2028)
-        assertTrue("Geomagnetic output must be explicitly marked as a projection model", state2026.isProjectionModel)
-        assertEquals(22.4, state2026.currentIntensityMicroTesla, 0.1)
-        assertEquals(35.0, state2026.northMagneticDriftKmPerYear, 0.5)
-        assertTrue("WMM2025/IGRF-14 model drift should decelerate post-2026", state2028.northMagneticDriftKmPerYear < state2026.northMagneticDriftKmPerYear)
-        assertTrue(state2026.isSplittingIntoDoubleCore)
+    fun testGeomagneticReferenceNeverProducesForecastOrRadiationRisk() {
+        val source = engine.simulateGeomagneticDecayAndDrift(2025)
+        assertFalse(source.isProjectionModel)
+        assertEquals(36.0,source.northMagneticDriftKmPerYear,0.0)
+        for (year in listOf(2026,2028,2076)) {
+            val state=engine.simulateGeomagneticDecayAndDrift(year)
+            assertFalse(state.isProjectionModel)
+            assertTrue(state.currentIntensityMicroTesla.isNaN())
+            assertTrue(state.northMagneticDriftKmPerYear.isNaN())
+            assertTrue(state.intensityDecayRatePerDecadePercent.isNaN())
+            assertTrue(state.lowEarthOrbitRadiationRisk.startsWith("Indisponibil"))
+        }
+    }
+
+    @Test
+    fun testReboundIsDisplacementScenarioNotRateOrExposedArea() {
+        val half=engine.computeIsostaticRebound(0.5f)
+        assertEquals(2160*917.0/3300*0.5,half.crustalReboundMeanMeters,1e-12)
+        assertEquals(4200*917.0/3300*0.5,half.crustalReboundMaxMeters,1e-12)
+        assertEquals(29.15,half.globalSeaLevelRiseMeters,1e-12)
+        assertTrue(half.newExposedLandAreaKm2.isNaN())
+        assertTrue(half.isSimplifiedLinearModel)
+        assertEquals(0.0,engine.computeIsostaticRebound(0f).crustalReboundMeanMeters,0.0)
+        assertTrue(engine.computeIsostaticRebound(Float.NaN).crustalReboundMeanMeters.isNaN())
+        assertTrue(engine.computeIsostaticRebound(1.1f).crustalReboundMeanMeters.isNaN())
+        assertEquals(-2671.0/29.0,engine.getPolarAltimetryState().annualIceMassBalanceGtYear,1e-12)
     }
 
     @Test
@@ -59,6 +98,39 @@ class TerraFrontierEngineTest {
     }
 
     @Test
+    fun testPublishedTerraBaselinesDoNotClaimProgressOrTelemetry() {
+        val notes = engine.getFrontierProgressMetrics()
+        assertEquals(1, notes.count { it.currentPercent.isFinite() })
+        assertEquals(0.287f, notes.first().currentPercent, 1e-6f)
+        assertTrue(notes.first().unitValue.contains("GEBCO_2026"))
+        assertTrue(notes.any { it.targetLabel.contains("1,43 ± 0,27") })
+        assertTrue(notes.any { it.targetLabel.contains("8,0 ± 0,9%") && it.currentPercent.isNaN() })
+        assertTrue(notes.any { it.targetLabel.contains("22,071 µT") && it.targetLabel.contains("0 km; 2025,0") })
+        val antarctic = engine.getPolarAltimetryState()
+        assertTrue(antarctic.isHistoricalReference)
+        assertEquals(26_920_000.0, antarctic.totalIceVolumeKm3, 0.0)
+        assertEquals(58.3, antarctic.seaLevelEquivalentTotalMeters, 0.0)
+        assertEquals(26_920_000.0, engine.computeIsostaticRebound(1f).iceVolumeLostKm3, 0.0)
+    }
+
+    @Test
+    fun scopedAntarcticReferencesAndOverburdenDoNotClaimUnmeasuredValues() {
+        val lakes = engine.getAntarcticSubglacialLakes().associateBy { it.id }
+        val mercer = lakes.getValue("lake_mercer")
+        assertEquals(1087.0, mercer.iceThicknessMeters!!, 0.0)
+        assertEquals(15.0, mercer.estimatedWaterDepthMeters!!, 0.0)
+        assertEquals(9_876_387.78035, mercer.pressureAtmospheres * 101325.0, 1e-4)
+        val whillans = lakes.getValue("lake_whillans")
+        assertEquals(2.2, whillans.estimatedWaterDepthMeters!!, 0.0)
+        assertEquals(285.0, whillans.geothermalHeatFluxMwM2!!, 0.0)
+        assertEquals(80.0, whillans.geothermalUncertaintyMwM2!!, 0.0)
+        assertTrue(lakes.values.all { it.isolationAgeYears == "N/A" && !it.sourceReference.isNullOrBlank() })
+        assertNull(lakes.getValue("lake_ellsworth").estimatedWaterDepthMeters)
+        assertTrue(engine.getAntarcticBedrockFeatures().all { it.iceCoverThicknessMeters == null && it.isostaticReboundEstimateMeters == null })
+        assertNull(engine.getPolarAltimetryState().radarPenetrationDepthMeters)
+    }
+
+    @Test
     fun testFrontierMysteriesContent() {
         val mysteries = engine.getFrontierMysteries()
         assertEquals(7, mysteries.size)
@@ -66,7 +138,6 @@ class TerraFrontierEngineTest {
             assertTrue(mystery.misconception.isNotBlank())
             assertTrue(mystery.scientificDiscovery.isNotBlank())
             assertTrue(mystery.physicalPrinciple.isNotBlank())
-            assertTrue(mystery.explorationReadinessPercent in 0..100)
         }
     }
 }

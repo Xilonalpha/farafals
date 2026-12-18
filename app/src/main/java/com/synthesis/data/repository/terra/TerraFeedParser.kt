@@ -1,0 +1,176 @@
+package com.synthesis.data.repository.terra
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.synthesis.domain.model.terra.*
+import java.net.URI
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.util.Locale
+
+internal fun JsonElement?.obj(): JsonObject? = this?.takeIf { it.isJsonObject }?.asJsonObject
+internal fun JsonElement?.arr(): JsonArray? = this?.takeIf { it.isJsonArray }?.asJsonArray
+internal fun JsonElement?.string(): String? = this?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isString }
+    ?.asString?.trim()?.takeIf(String::isNotEmpty)
+internal fun JsonElement?.number(): Double? = this?.takeIf { it.isJsonPrimitive }
+    ?.let { runCatching { it.asString.toDoubleOrNull() }.getOrNull() }?.takeIf { it.isFinite() }
+private fun JsonArray.at(i: Int): JsonElement? = if (i in 0 until size()) get(i) else null
+private fun https(value: String?): String? = runCatching {
+    val uri=URI(value ?: return null)
+    value.takeIf { uri.scheme.equals("https",true) && !uri.host.isNullOrBlank() && uri.userInfo==null }
+}.getOrNull()
+
+internal fun utcTime(raw: String?): Instant? {
+    val text=raw?.trim()?.replace(' ','T') ?: return null
+    return runCatching { Instant.parse(text) }.getOrNull()
+        ?: runCatching { OffsetDateTime.parse(text).toInstant() }.getOrNull()
+        ?: runCatching { LocalDateTime.parse(text).toInstant(ZoneOffset.UTC) }.getOrNull()
+}
+
+internal fun parseTerraKp(rows: JsonArray, now: Instant): TerraTimedScalar? =
+    rows.mapNotNull { item ->
+        val obj=item.obj() ?: return@mapNotNull null
+        val time=utcTime(obj["time_tag"].string())?.takeIf { !it.isAfter(now) } ?: return@mapNotNull null
+        val value=obj["Kp"].number()?.takeIf { it in 0.0..9.0 } ?: return@mapNotNull null
+        time to TerraTimedScalar(value,time.toString())
+    }.maxByOrNull { it.first }?.second
+
+internal fun parseTerraWind(rows: JsonArray, now: Instant): TerraTimedScalar? =
+    rows.mapNotNull { item ->
+        val obj=item.obj() ?: return@mapNotNull null
+        val active=obj["active"]?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
+        if (active!=true) return@mapNotNull null
+        val time=utcTime(obj["time_tag"].string())?.takeIf { !it.isAfter(now) } ?: return@mapNotNull null
+        val value=obj["proton_speed"].number()?.takeIf { it>0 } ?: return@mapNotNull null
+        val platform=obj["source"].string() ?: return@mapNotNull null
+        time to TerraTimedScalar(value,time.toString(),platform)
+    }.maxByOrNull { it.first }?.second
+
+/** This endpoint is a bulletin listing, including old and superseded messages. Never call this active alerts. */
+internal fun parseTerraBulletins(rows: JsonArray, now: Instant): TerraAlertListing {
+    val messages=rows.map { item ->
+        val obj=checkNotNull(item.obj()) { "NOAA alert is not an object" }
+        val id=checkNotNull(obj["product_id"].string()) { "NOAA bulletin product incomplete" }
+        val date=checkNotNull(utcTime(obj["issue_datetime"].string())) { "NOAA bulletin date missing" }
+        require(!date.isAfter(now.plusSeconds(60)))
+        Triple(id,date,checkNotNull(obj["message"].string()) { "NOAA bulletin text missing" })
+    }.distinct()
+    return TerraAlertListing(messages.size,messages.maxOfOrNull { it.second }?.toString())
+}
+
+internal fun parseTerraUsgsPage(root: JsonObject): List<TerraEarthquake> {
+    require(root["type"].string()=="FeatureCollection")
+    val rows=checkNotNull(root["features"].arr()) { "USGS features missing" }
+    return rows.map { el ->
+        val row=checkNotNull(el.obj())
+        val id=checkNotNull(row["id"].string()) { "USGS event lacks id" }
+        val props=row["properties"].obj()
+        val geom=row["geometry"].obj()
+        val coords=geom?.get("coordinates").arr()?.takeIf { geom?.get("type").string()=="Point" }
+        val lon=coords?.at(0).number()?.takeIf { it in -180.0..180.0 }
+        val lat=coords?.at(1).number()?.takeIf { it in -90.0..90.0 }
+        val depth=coords?.at(2).number()
+        val epoch=props?.get("time").number()?.takeIf { it in 1.0..253402300799999.0 }
+        TerraEarthquake(id,props?.get("place").string(),epoch?.toLong()?.let { Instant.ofEpochMilli(it).toString() },
+            props?.get("mag").number(),depth,lon,lat,https(props?.get("url").string()))
+    }
+}
+
+internal suspend fun collectTerraUsgsWindow(
+    from: Instant, to: Instant, expected: Int, pageSize: Int = 100,
+    readPage: suspend (offset: Int, limit: Int) -> List<TerraEarthquake>
+): TerraUsgsWindow {
+    require(from<to && expected in 0..20_000 && pageSize in 1..1_000)
+    val ids=hashSetOf<String>()
+    val all=ArrayList<TerraEarthquake>(expected)
+    var pages=0
+    while(all.size<expected) {
+        val n=minOf(pageSize,expected-all.size)
+        val rows=readPage(all.size+1,n)
+        check(rows.size==n) { "USGS page is incomplete" }
+        require(rows.all { ids.add(it.id) }) { "USGS returned duplicate ids" }
+        require(rows.all { it.dateUtc?.let(::utcTime)?.let { time -> time in from..to } != false }) { "USGS event outside requested window" }
+        all.addAll(rows)
+        pages++
+    }
+    return TerraUsgsWindow(from.toString(),to.toString(),all,pages)
+}
+
+private data class GeometryStamp(val time: Instant, val kind: String, val point: Pair<Double,Double>?)
+private fun pair(coordinates: JsonArray?): Pair<Double,Double>? {
+    val lon=coordinates?.at(0).number()?.takeIf { it in -180.0..180.0 } ?: return null
+    val lat=coordinates?.at(1).number()?.takeIf { it in -90.0..90.0 } ?: return null
+    return lon to lat
+}
+private fun eonetGeometry(obj: JsonObject?): GeometryStamp? {
+    if (obj==null) return null
+    val date=utcTime(obj["date"].string()) ?: return null
+    val type=obj["type"].string() ?: return null
+    val cs=obj["coordinates"].arr() ?: return null
+    val point=if (type=="Point") pair(cs) ?: return null else null
+    fun ring(x: JsonElement): Boolean {
+        val vertices=x.arr()?.map { pair(it.arr()) } ?: return false
+        return vertices.size>=4 && vertices.all { it!=null } && vertices.first()==vertices.last()
+    }
+    val valid=when(type){
+        "Point" -> point!=null
+        "Polygon" -> cs.size()>0 && cs.all(::ring)
+        "MultiPolygon" -> cs.size()>0 && cs.all { it.arr()?.let { p -> p.size()>0 && p.all(::ring) }==true }
+        "LineString" -> cs.size()>=2 && cs.all { pair(it.arr())!=null }
+        else -> false
+    }
+    return if (valid) GeometryStamp(date,type,point) else null
+}
+
+internal fun parseTerraEonet(
+    root: JsonObject, fromUtcDay: String, toUtcDay: String
+): TerraEonetWindow {
+    val events=checkNotNull(root["events"].arr()) { "NASA EONET events missing" }
+    val ids=hashSetOf<String>()
+    val parsed=events.map { el ->
+        val obj=checkNotNull(el.obj())
+        val id=checkNotNull(obj["id"].string()) { "NASA EONET id missing" }
+        require(ids.add(id)) { "NASA EONET duplicate id $id" }
+        val title=checkNotNull(obj["title"].string()) { "NASA EONET title missing" }
+        val category=obj["categories"].arr()?.mapNotNull { it.obj()?.get("title").string() }.orEmpty().distinct().joinToString(", ")
+        val closed=utcTime(obj["closed"].string())
+        val isOpen=when { closed!=null -> false; obj.has("closed") && obj["closed"].isJsonNull -> true; else -> null }
+        val sources=obj["sources"].arr()?.mapNotNull { it.obj() }.orEmpty()
+        val originalShapes=obj["geometry"].arr()?.toList().orEmpty()
+        val stamps=originalShapes.mapNotNull { eonetGeometry(it.obj()) }
+        val latest=stamps.maxByOrNull { it.time }
+        EonetEvent(title,category.ifBlank{"N/A"},latest?.time?.toString() ?: "N/A",
+            https(obj["link"].string()) ?: "https://eonet.gsfc.nasa.gov/",
+            id=id, latitude=latest?.point?.second, longitude=latest?.point?.first,
+            isOpen=isOpen,closedAtUtc=closed?.toString(),sourceIds=sources.mapNotNull { it["id"].string() }.distinct(),
+            sourceUrls=sources.mapNotNull { https(it["url"].string()) }.distinct(),
+            geometryType=latest?.kind,verifiedGeometryCount=stamps.size,invalidGeometryCount=originalShapes.size-stamps.size)
+    }.sortedWith(compareByDescending<EonetEvent> { utcTime(it.date) ?: Instant.MIN }.thenBy { it.id })
+    return TerraEonetWindow(fromUtcDay,toUtcDay,parsed)
+}
+
+internal fun parseTerraMarine(root: JsonObject): TerraMarineSample? {
+    val current=root["current"].obj() ?: return null
+    val units=root["current_units"].obj() ?: return null
+    fun converted(name: String, unit: String) = current[name].number()?.takeIf { units[name].string()==unit }
+    val wave=converted("wave_height","m")?.takeIf { it>=0 }
+    val period=converted("wave_period","s")?.takeIf { it>0 }
+    val temp=converted("sea_surface_temperature","°C")
+    val rawSpeed=current["ocean_current_velocity"].number()?.takeIf { it>=0 }
+    val speed=when(units["ocean_current_velocity"].string()){
+        "m/s" -> rawSpeed
+        "km/h" -> rawSpeed?.div(3.6)
+        "kn" -> rawSpeed?.times(1852.0/3600.0)
+        else -> null
+    }
+    val utc=utcTime(current["time"].string())?.takeIf { root["utc_offset_seconds"].number()==0.0 }
+    if (listOf(wave,period,temp,speed).all { it==null }) return null
+    return TerraMarineSample(wave,period,temp,speed,utc?.toString(),root["latitude"].number(),root["longitude"].number())
+}
+
+internal fun recentEnough(observedAtUtc: String, now: Instant, maxAge: Duration): Boolean =
+    utcTime(observedAtUtc)?.let { it<=now && Duration.between(it,now)<=maxAge } == true

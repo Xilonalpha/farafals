@@ -6,7 +6,7 @@ package com.synthesis.domain.model.terra
  */
 enum class TerraDomain(val displayName: String, val badgeColorHex: Long) {
     HADAL_OCEANS("Oceane Hadale & Abisale", 0xFF00E5FF),
-    DEEP_MANTLE_WATER("Oceanul din Mantaua Terrei", 0xFF00E676),
+    DEEP_MANTLE_WATER("Apă Legată în Mineralele Mantalei", 0xFF00E676),
     THEIA_LLSVP("Reminiscențe Theia & LLSVP", 0xFFFF9100),
     GEOMAGNETIC_SAA("Anomalia Atlanticului de Sud", 0xFFFF5252),
     DEEP_BIOSPHERE("Biosfera Profundă & Radioliză", 0xFFE040FB),
@@ -23,7 +23,6 @@ data class TerraFrontierMystery(
     val physicalPrinciple: String,       // Formula / Principiul fizic
     val keyMetricLabel: String,
     val keyMetricValue: String,
-    val explorationReadinessPercent: Int, // 0 - 100% cât de mult din acest fenomen a fost explorat de omenire
     val implicationsForLife: String
 )
 
@@ -36,7 +35,7 @@ data class HadalTrenchProfile(
     val temperatureCelsius: Double,
     val chemicalEnergySource: String,
     val primaryEndemicOrganisms: List<String>,
-    val mappingCoverageProvenance: String = "GEBCO Seabed 2030 (GEBCO_2026): ~71.3% global necartografiat la rezoluție modernă; procentul individual pe fosă nu are dataset verificat unic."
+    val mappingCoverageProvenance: String = "GEBCO Seabed 2030, GEBCO_2026 (27 aprilie 2026): 28,7% la standarde moderne global; fără procent local validat pentru fiecare fosă."
 )
 
 data class MantleWaterHydrationState(
@@ -56,7 +55,7 @@ data class GeomagneticAnomalousState(
     val lowEarthOrbitRadiationRisk: String, // "CRITICĂ (Van Allen Seep)", "MODERATĂ", "NOMINALĂ"
     val isSplittingIntoDoubleCore: Boolean,
     val isProjectionModel: Boolean = true,
-    val modelBasis: String = "Proiecție liniară deterministă (referință IGRF-14 / ESA Swarm ~2026)"
+    val modelBasis: String = "Referință geofizică, nu observație live"
 )
 
 data class DeepBiosphereMetrics(
@@ -70,26 +69,29 @@ data class AntarcticSubglacialLake(
     val id: String,
     val name: String,
     val region: String,
-    val iceThicknessMeters: Int,
-    val estimatedWaterDepthMeters: Int,
+    val iceThicknessMeters: Double?,
+    val estimatedWaterDepthMeters: Double?,
     val pressureAtmospheres: Double,
     val isolationAgeYears: String,
     val extremaType: String,
-    val geothermalHeatFluxMwM2: Double,
+    val geothermalHeatFluxMwM2: Double?,
     val researchStatus: String,
-    val scientificSignificance: String
+    val scientificSignificance: String,
+    val sourceReference: String? = null,
+    val geothermalUncertaintyMwM2: Double? = null
 )
 
 data class AntarcticBedrockFeature(
     val id: String,
     val name: String,
     val type: String,
-    val bedrockElevationMeters: Int,
-    val iceCoverThicknessMeters: Int,
+    val bedrockElevationMeters: Int?,
+    val iceCoverThicknessMeters: Int?,
     val locationDescription: String,
     val discoveryMethod: String,
-    val isostaticReboundEstimateMeters: Int,
-    val description: String
+    val isostaticReboundEstimateMeters: Int?,
+    val description: String,
+    val sourceReference: String? = null
 )
 
 data class PolarAltimetryState(
@@ -101,10 +103,10 @@ data class PolarAltimetryState(
     val annualIceMassBalanceGtYear: Double,
     val seaLevelEquivalentTotalMeters: Double,
     val iceVelocityMaxMetersPerYear: Double,
-    val radarPenetrationDepthMeters: Int,
+    val radarPenetrationDepthMeters: Int?,
     val lastCalibrationTime: String,
     val isHistoricalReference: Boolean = true,
-    val referenceEpochAndSources: String = "BedMachine v3 / Bedmap2 (volum 27.0 ± 0.5 M km³, SLE 58.3 ± 0.5 m) & IMBIE 1992–2020 (bilanț masic ≈ -148 ± 25 Gt/an); valori istorice din literatură, nu telemetrie live."
+    val referenceEpochAndSources: String = "Valori istorice din literatură; a consulta referința fiecărei înregistrări."
 )
 
 data class IsostaticReboundSimulation(

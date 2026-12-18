@@ -12,6 +12,10 @@ interface NoaaSwpcApi {
     @GET("products/noaa-planetary-k-index.json")
     suspend fun getPlanetaryKpIndex(): JsonArray
 
+    /** SWPC SCN 26-21: legacy minute plasma files were retired; this is the current keyed feed. */
+    @GET("json/rtsw/rtsw_wind_1m.json")
+    suspend fun getRtswSolarWind(): JsonArray
+
     @GET("products/solar-wind/plasma-1-day.json")
     suspend fun getSolarWindPlasma(): JsonArray
 
@@ -30,6 +34,13 @@ interface NoaaSwpcApi {
  */
 interface NasaEonetApi {
     @GET("api/v3/events")
+    suspend fun getTerraEvents(
+        @Query("status") status: String,
+        @Query("start") startUtcDay: String,
+        @Query("end") endUtcDay: String
+    ): JsonObject
+
+    @GET("api/v3/events")
     suspend fun getOpenEvents(
         @Query("status") status: String = "open",
         @Query("limit") limit: Int = 25
@@ -45,7 +56,8 @@ interface OpenMeteoMarineApi {
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
         @Query("current") current: String = "wave_height,wave_period,sea_surface_temperature,ocean_current_velocity",
-        @Query("forecast_days") forecastDays: Int = 1
+        @Query("forecast_days") forecastDays: Int = 1,
+        @Query("timezone") timezone: String = "GMT"
     ): JsonObject
 }
 

@@ -6,6 +6,8 @@ SINTESYS is an Android application for astronomical data exploration, photometri
 
 ## Integration evidence and reproduction
 
+**Final cumulative lot:** [scientific and UI scope](repair_audit/final_release/lot2/REVIEW.md) · [exoplanet archive and dashboard validation](repair_audit/EXOPLANET_ARCHIVE_VALIDATION.md) · [Terra data feeds](repair_audit/TERRA_TELEMETRY_VALIDATION.md) · [Terra model limits](repair_audit/TERRA_MODEL_AUDIT.md). No false-alarm probability is shipped without an independently adjudicated control cohort.
+
 [Second cumulative verification lot](repair_audit/final_release/lot2/REVIEW.md) · [External evidence and access conditions](repair_audit/final_release/lot2/EXTERNAL_BLOCKERS.md).
 
 [Release-candidate evidence and scope](repair_audit/final_release/REVIEW.md) · [Disposition of the 14 dependency recommendations](repair_audit/final_release/DEPENDENCIES.md) · [Six-product MAST replay and FAP gate](repair_audit/residual_replay/fap_protocol.md#held-out-evidence-gate-and-six-fresh-mast-downloads)

@@ -2,22 +2,14 @@ package com.synthesis.viewmodel.terra
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.synthesis.data.remote.api.NasaEonetApi
-import com.synthesis.data.remote.api.NoaaSwpcApi
-import com.synthesis.data.remote.api.OpenMeteoMarineApi
-import com.synthesis.data.remote.api.UsgsApi
+import com.synthesis.data.repository.terra.TerraTelemetryRepository
 import com.synthesis.domain.model.terra.*
 import com.synthesis.engine.terra.TerraFrontierEngine
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.Locale
 import javax.inject.Inject
 
 data class TerraPipelineStage(
@@ -32,7 +24,8 @@ data class TerraTelemetryFeed(
     val isConnected: Boolean = false,
     val isLiveApi: Boolean = true,
     val sourceUrl: String = "",
-    val summary: String = ""
+    val summary: String = "",
+    val origin: TerraFeedOrigin = if (isLiveApi) TerraFeedOrigin.UNAVAILABLE else TerraFeedOrigin.LITERATURE
 )
 
 data class TerraLiveSpaceWeather(
@@ -42,15 +35,15 @@ data class TerraLiveSpaceWeather(
     val kpTimestampUtc: String? = null,
     val plasmaTimestampUtc: String? = null,
     val alertsStatusNote: String? = null,
-    val statusLabel: String = "Neinterogat (NOAA SWPC)"
+    val statusLabel: String = "Neinterogat (NOAA SWPC)",
+    val solarWindSource: String? = null,
+    val kpOrigin: TerraFeedOrigin = TerraFeedOrigin.UNAVAILABLE,
+    val plasmaOrigin: TerraFeedOrigin = TerraFeedOrigin.UNAVAILABLE,
+    val alertsOrigin: TerraFeedOrigin = TerraFeedOrigin.UNAVAILABLE,
+    val alertsLatestIssueUtc: String? = null
 )
 
-data class EonetLiveEvent(
-    val title: String,
-    val category: String,
-    val date: String,
-    val url: String
-)
+typealias EonetLiveEvent = EonetEvent
 
 data class TrenchMarineTelemetry(
     val trenchName: String = "",
@@ -58,16 +51,17 @@ data class TrenchMarineTelemetry(
     val wavePeriodS: Double? = null,
     val sstCelsius: Double? = null,
     val currentVelocityMs: Double? = null,
-    val status: String = "Neinterogat (Open-Meteo Marine)"
+    val status: String = "Neinterogat (Open-Meteo Marine)",
+    val modelTimestampUtc: String? = null,
+    val modelLatitude: Double? = null,
+    val modelLongitude: Double? = null,
+    val origin: TerraFeedOrigin = TerraFeedOrigin.UNAVAILABLE
 )
 
 @HiltViewModel
 class TerraFrontierViewModel @Inject constructor(
     private val engine: TerraFrontierEngine,
-    private val usgsApi: UsgsApi,
-    private val noaaSwpcApi: NoaaSwpcApi,
-    private val nasaEonetApi: NasaEonetApi,
-    private val openMeteoMarineApi: OpenMeteoMarineApi
+    private val telemetry: TerraTelemetryRepository
 ) : ViewModel() {
 
     private val _selectedDomain = MutableStateFlow(TerraDomain.HADAL_OCEANS)
@@ -132,6 +126,13 @@ class TerraFrontierViewModel @Inject constructor(
 
     private val _liveSwpcSummary = MutableStateFlow(TerraLiveSpaceWeather())
     val liveSwpcSummary: StateFlow<TerraLiveSpaceWeather> = _liveSwpcSummary.asStateFlow()
+
+    private val _usgsFeedCoverage=MutableStateFlow(TerraFeedCoverage())
+    val usgsFeedCoverage=_usgsFeedCoverage.asStateFlow()
+    private val _eonetFeedCoverage=MutableStateFlow(TerraFeedCoverage())
+    val eonetFeedCoverage=_eonetFeedCoverage.asStateFlow()
+    private val _usgsRecentEvents=MutableStateFlow<List<TerraEarthquake>>(emptyList())
+    val usgsRecentEvents=_usgsRecentEvents.asStateFlow()
 
     private val _liveEonetEvents = MutableStateFlow<List<EonetLiveEvent>>(emptyList())
     val liveEonetEvents: StateFlow<List<EonetLiveEvent>> = _liveEonetEvents.asStateFlow()
@@ -231,201 +232,92 @@ class TerraFrontierViewModel @Inject constructor(
 
         val polar = engine.getPolarAltimetryState()
         _polarAltimetryState.value = polar
-        _polarAltimetry.value = "${polar.radarPenetrationDepthMeters}m (SLE ${polar.seaLevelEquivalentTotalMeters}m)"
+        _polarAltimetry.value = "SLE ${polar.seaLevelEquivalentTotalMeters} m • referință istorică"
 
         val rebound = engine.computeIsostaticRebound(_iceMeltFraction.value.toFloat())
         _isostaticReboundSimulation.value = rebound
         _isostaticRebound.value = rebound.crustalReboundMaxMeters
     }
 
+    private var feedJob: kotlinx.coroutines.Job? = null
+    private var restoredFeedCache=false
+
     private fun fetchLivePlanetaryFeeds() {
-        viewModelScope.launch {
-            _isSynthesizing.value = true
+        if (feedJob?.isActive==true) return
+        _isSynthesizing.value=true
+        feedJob=viewModelScope.launch {
             try {
-                coroutineScope {
-                    val usgsJob = async(Dispatchers.IO) {
-                        runCatching {
-                            val response = usgsApi.getEarthquakes(minMagnitude = 4.5, limit = 100)
-                            val features = response.getAsJsonArray("features") ?: error("USGS payload missing features")
-                            var deepCount = 0
-                            var missingDepthCount = 0
-                            for (elem in features) {
-                                val coords = elem.asJsonObject
-                                    .getAsJsonObject("geometry")
-                                    ?.getAsJsonArray("coordinates")
-                                // SYN-258: Never coerce missing/null USGS depth to 0.0 km; track missing depths explicitly
-                                val depthKm = coords
-                                    ?.takeIf { it.size() >= 3 }
-                                    ?.get(2)
-                                    ?.takeIf { !it.isJsonNull }
-                                    ?.let { runCatching { it.asDouble }.getOrNull() }
-                                    ?.takeIf { it.isFinite() }
-                                if (depthKm == null) {
-                                    missingDepthCount++
-                                } else if (depthKm >= 300.0) {
-                                    deepCount++
-                                }
-                            }
-                            Pair(deepCount, missingDepthCount)
-                        }.getOrNull()
-                    }
-
-                    val swpcJob = async(Dispatchers.IO) {
-                        runCatching {
-                            val kpArr = noaaSwpcApi.getPlanetaryKpIndex()
-                            var latestKp: Double? = null
-                            var latestKpTimestamp: String? = null
-                            if (kpArr.size() > 1) {
-                                val lastRow = kpArr.get(kpArr.size() - 1).asJsonArray
-                                if (lastRow.size() >= 2) {
-                                    latestKpTimestamp = lastRow.get(0)?.takeIf { !it.isJsonNull }?.asString?.trim()
-                                    latestKp = lastRow.get(1)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() && it in 0.0..9.0 }
-                                }
-                            }
-                            val plasmaArr = runCatching { noaaSwpcApi.getSolarWindPlasma() }.getOrNull()
-                            var latestSpeed: Double? = null
-                            var latestPlasmaTimestamp: String? = null
-                            if (plasmaArr != null && plasmaArr.size() > 1) {
-                                for (i in plasmaArr.size() - 1 downTo 1) {
-                                    val row = plasmaArr.get(i).asJsonArray
-                                    val spd = if (row.size() >= 3) row.get(2)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull() else null
-                                    if (spd != null && spd.isFinite() && spd > 0.0) {
-                                        latestSpeed = spd
-                                        latestPlasmaTimestamp = row.get(0)?.takeIf { !it.isJsonNull }?.asString?.trim()
-                                        break
-                                    }
-                                }
-                            }
-                            val alertsResult = runCatching { noaaSwpcApi.getSpaceWeatherAlerts() }
-                            val alertsCount: Int? = alertsResult.getOrNull()?.size()
-                            val alertsNote = if (alertsResult.isFailure) {
-                                "Endpoint alerte NOAA indisponibil (nu 0)"
-                            } else null
-                            TerraLiveSpaceWeather(
-                                kpIndex = latestKp,
-                                solarWindKms = latestSpeed,
-                                alertsCount = alertsCount,
-                                kpTimestampUtc = latestKpTimestamp,
-                                plasmaTimestampUtc = latestPlasmaTimestamp,
-                                alertsStatusNote = alertsNote,
-                                statusLabel = if (latestKp != null || latestSpeed != null || alertsCount != null) "NOAA SWPC: răspuns API (verificați epocile)" else "NOAA SWPC: fără date valide"
-                            )
-                        }.getOrNull()
-                    }
-
-                    val eonetJob = async(Dispatchers.IO) {
-                        runCatching {
-                            val res = nasaEonetApi.getOpenEvents(status = "open", limit = 8)
-                            val arr = res.getAsJsonArray("events")
-                                ?: throw IllegalStateException("NASA EONET payload missing 'events' array")
-                            arr.mapNotNull { el ->
-                                val obj = el.asJsonObject
-                                val title = obj.get("title")?.takeIf { !it.isJsonNull }?.asString ?: return@mapNotNull null
-                                val cat = obj.getAsJsonArray("categories")?.firstOrNull()?.asJsonObject?.get("title")?.takeIf { !it.isJsonNull }?.asString ?: "Geofizică"
-                                val date = obj.getAsJsonArray("geometry")?.firstOrNull()?.asJsonObject?.get("date")?.takeIf { !it.isJsonNull }?.asString?.take(10) ?: "Dată necunoscută"
-                                val link = obj.get("link")?.takeIf { !it.isJsonNull }?.asString ?: "https://eonet.gsfc.nasa.gov/"
-                                EonetLiveEvent(title = title, category = cat, date = date, url = link)
-                            }
-                        }.getOrNull()
-                    }
-
-                    val usgsStats = usgsJob.await()
-                    val deepCount = usgsStats?.first
-                    val missingDepthCount = usgsStats?.second
-                    val swpc = swpcJob.await()
-                    val eonet = eonetJob.await()
-
-                    if (deepCount != null) {
-                        _deepSubductionEventsCount.value = deepCount
-                        _missingDepthEarthquakesCount.value = missingDepthCount
-                        _usgsLastUpdatedUtc.value = java.time.Instant.now().toString()
-                        _usgsIsStale.value = false
-                    } else if (_deepSubductionEventsCount.value != null) {
-                        _usgsIsStale.value = true
-                    }
-                    _liveSwpcSummary.value = swpc ?: TerraLiveSpaceWeather(statusLabel = "NOAA SWPC indisponibil")
-                    _liveEonetEvents.value = eonet.orEmpty()
-
-                    val liveFeeds = buildList {
-                        val missingSuffix = if ((missingDepthCount ?: 0) > 0) " ($missingDepthCount fără adâncime raportată — excluse din prag)" else ""
-                        val staleSuffix = if (_usgsIsStale.value && _usgsLastUpdatedUtc.value != null) " [DATE VECHI de la ${_usgsLastUpdatedUtc.value}]" else ""
-                        add(
-                            TerraTelemetryFeed(
-                                feedName = "USGS Seisme Adânci (subset top 100): ${deepCount ?: "Offline"}",
-                                isConnected = deepCount != null,
-                                isLiveApi = true,
-                                sourceUrl = "https://earthquake.usgs.gov/earthquakes/map/",
-                                summary = if (deepCount != null) "$deepCount cutremure de mare adâncime (≥300 km) în subsetul USGS top 100 cu M≥4.5$missingSuffix$staleSuffix" else "Serviciu USGS indisponibil$staleSuffix"
-                            )
-                        )
-                        add(
-                            TerraTelemetryFeed(
-                                feedName = "NOAA SWPC Geomagnetic: Kp=${swpc?.kpIndex?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"}",
-                                isConnected = swpc != null && (swpc.kpIndex != null || swpc.solarWindKms != null || swpc.alertsCount != null),
-                                isLiveApi = true,
-                                sourceUrl = "https://www.swpc.noaa.gov/",
-                                summary = if (swpc != null) {
-                                    val alertsText = swpc.alertsCount?.let { "$it alerte" } ?: "alerte indisponibile"
-                                    val tsSuffix = listOfNotNull(
-                                        swpc.kpTimestampUtc?.let { "Kp@$it" },
-                                        swpc.plasmaTimestampUtc?.let { "DSCOVR@$it" }
-                                    ).takeIf { it.isNotEmpty() }?.joinToString(" | ", prefix = " [", postfix = "]").orEmpty()
-                                    "Vânt solar DSCOVR: ${swpc.solarWindKms?.toInt()?.toString() ?: "N/A"} km/s • $alertsText$tsSuffix"
-                                } else {
-                                    "Serviciu NOAA SWPC indisponibil"
-                                }
-                            )
-                        )
-                        add(
-                            TerraTelemetryFeed(
-                                feedName = "NASA EONET Evenimente: ${eonet?.size ?: "Offline"}",
-                                isConnected = eonet != null,
-                                isLiveApi = true,
-                                sourceUrl = "https://eonet.gsfc.nasa.gov/",
-                                summary = when {
-                                    eonet == null -> "Flux NASA EONET indisponibil (eroare rețea sau schemă)"
-                                    eonet.isEmpty() -> "Conexiune NASA EONET activă: 0 evenimente deschise raportate"
-                                    else -> eonet.first().let { "${it.category}: ${it.title} (${it.date})" }
-                                }
-                            )
-                        )
-                        addAll(
-                            engine.getRealtimeTelemetryFeeds().map {
-                                val url = when {
-                                    it.sourceName.contains("GEBCO", ignoreCase = true) -> "https://www.gebco.net/"
-                                    it.sourceName.contains("Swarm", ignoreCase = true) -> "https://www.esa.int/Applications/Observing_the_Earth/FutureEO/Swarm"
-                                    it.sourceName.contains("Pearson", ignoreCase = true) -> "https://www.nature.com/articles/nature13080"
-                                    else -> "https://www.nature.com/articles/s41586-023-06589-1"
-                                }
-                                TerraTelemetryFeed(
-                                    feedName = "${it.sourceName}: ${it.formulaBadge}",
-                                    isConnected = false,
-                                    isLiveApi = false,
-                                    sourceUrl = url,
-                                    summary = it.eventMessage
-                                )
-                            }
-                        )
-                    }
-                    _telemetryFeeds.value = liveFeeds
-
-                    val statusParts = buildList {
-                        if (deepCount != null) add("USGS: $deepCount seisme adânci (top 100)")
-                        swpc?.kpIndex?.let { add("Kp=${String.format(Locale.US, "%.1f", it)}") }
-                        if (eonet != null) add("EONET: ${eonet.size} evenimente")
-                    }
-                    _pipelineOverview.value = if (statusParts.isNotEmpty()) {
-                        "Telemetrie Live: ${statusParts.joinToString(" • ")}"
-                    } else {
-                        "Modele geofizice locale (API-uri offline)"
-                    }
+                if(!restoredFeedCache) {
+                    applyFeedBatch(telemetry.readCached())
+                    restoredFeedCache=true
                 }
+                applyFeedBatch(telemetry.refresh())
             } finally {
-                _isSynthesizing.value = false
+                _isSynthesizing.value=false
             }
-
-            _selectedTrench.value?.let { fetchMarineForTrench(it) }
+            _selectedTrench.value?.let(::fetchMarineForTrench)
         }
+    }
+
+    private fun applyFeedBatch(feeds: TerraFeedBatch) {
+        val usgs=feeds.usgs.value
+        val eonet=feeds.eonet.value
+        val kp=feeds.kp.value
+        val plasma=feeds.plasma.value
+        val alerts=feeds.alerts.value
+        val shownUsgs=usgs?.events.orEmpty().take(5)
+        val shownEonet=eonet?.events.orEmpty().take(8)
+        _usgsRecentEvents.value=shownUsgs
+        _usgsFeedCoverage.value=TerraFeedCoverage(
+            total=usgs?.events?.size,shown=shownUsgs.size,origin=feeds.usgs.origin,acquiredAtUtc=feeds.usgs.acquiredAtUtc,
+            scopeStartUtc=usgs?.fromUtc,scopeEndUtc=usgs?.toUtc
+        )
+        _eonetFeedCoverage.value=TerraFeedCoverage(
+            total=eonet?.events?.size,shown=shownEonet.size,origin=feeds.eonet.origin,acquiredAtUtc=feeds.eonet.acquiredAtUtc,
+            scopeStartUtc=eonet?.fromUtcDay,scopeEndUtc=eonet?.toUtcDay,
+            invalidGeometryCount=eonet?.events?.sumOf { it.invalidGeometryCount } ?: 0
+        )
+        _deepSubductionEventsCount.value=usgs?.deepCount
+        _missingDepthEarthquakesCount.value=usgs?.missingDepth
+        _usgsLastUpdatedUtc.value=feeds.usgs.acquiredAtUtc
+        _usgsIsStale.value=feeds.usgs.origin==TerraFeedOrigin.CACHE
+        val swpcOrigins=listOf(feeds.kp.origin,feeds.plasma.origin,feeds.alerts.origin)
+        val swpcOrigin=when {
+            TerraFeedOrigin.LIVE in swpcOrigins -> TerraFeedOrigin.LIVE
+            TerraFeedOrigin.CACHE in swpcOrigins -> TerraFeedOrigin.CACHE
+            else -> TerraFeedOrigin.UNAVAILABLE
+        }
+        _liveSwpcSummary.value=TerraLiveSpaceWeather(
+            kpIndex=kp?.value,solarWindKms=plasma?.value,alertsCount=alerts?.bulletinCount,
+            kpTimestampUtc=kp?.observedAtUtc,plasmaTimestampUtc=plasma?.observedAtUtc,
+            alertsStatusNote=if(alerts==null) "Buletine NOAA: N/A" else "Buletine din flux, nu alerte active",
+            statusLabel=if(swpcOrigin==TerraFeedOrigin.UNAVAILABLE) "NOAA SWPC: N/A" else "NOAA SWPC: verifică proveniența fiecărui indicator",
+            solarWindSource=plasma?.platform,kpOrigin=feeds.kp.origin,plasmaOrigin=feeds.plasma.origin,
+            alertsOrigin=feeds.alerts.origin,alertsLatestIssueUtc=alerts?.latestIssuedAtUtc
+        )
+        _liveEonetEvents.value=shownEonet
+        val newRows=listOf(
+            TerraTelemetryFeed(feedName="USGS • M ≥ 4.5 / 30 zile",
+                isConnected=feeds.usgs.origin==TerraFeedOrigin.LIVE,
+                sourceUrl="https://earthquake.usgs.gov/fdsnws/event/1/",
+                summary=usgs?.let { "${it.events.size} în fereastra interogată; ${shownUsgs.size} detaliate • ${it.deepCount} ≥300 km • ${it.missingDepth} fără adâncime" } ?: "N/A",
+                origin=feeds.usgs.origin),
+            TerraTelemetryFeed(feedName="NOAA SWPC",
+                isConnected=swpcOrigin==TerraFeedOrigin.LIVE,
+                sourceUrl="https://www.swpc.noaa.gov/",
+                summary=if(swpcOrigin==TerraFeedOrigin.UNAVAILABLE) "N/A" else
+                    "Kp ${kp?.value ?: "N/A"} (${feeds.kp.origin}) • ${plasma?.platform ?: "RTSW"} ${plasma?.value ?: "N/A"} km/s (${feeds.plasma.origin})",
+                origin=swpcOrigin),
+            TerraTelemetryFeed(feedName="NASA EONET • 30 zile UTC",
+                isConnected=feeds.eonet.origin==TerraFeedOrigin.LIVE,
+                sourceUrl="https://eonet.gsfc.nasa.gov/docs/v3",
+                summary=eonet?.let { "${it.events.size} în răspunsul NASA (deschise și închise); ${shownEonet.size} afișate" } ?: "N/A",
+                origin=feeds.eonet.origin)
+        )
+        _telemetryFeeds.value=newRows + _telemetryFeeds.value.filter { !it.isLiveApi }
+        val live=3-listOf(feeds.usgs.origin,swpcOrigin,feeds.eonet.origin).count { it!=TerraFeedOrigin.LIVE }
+        _pipelineOverview.value=if(live==0) "Nicio sursă live verificată; vezi cache-ul și modelele disponibile"
+            else "$live/3 servicii cu date live verificate; vezi proveniența fiecărui indicator"
     }
 
     private fun resolveTrenchCoordinates(trenchName: String): Pair<Double, Double>? {
@@ -455,43 +347,18 @@ class TerraFrontierViewModel @Inject constructor(
                 return@launch
             }
             val (lat, lon) = coords
-            val telemetry = withContext(Dispatchers.IO) {
-                runCatching {
-                    val obj = openMeteoMarineApi.getMarineConditions(latitude = lat, longitude = lon)
-                    val cur = obj.get("current")?.takeIf { it.isJsonObject }?.asJsonObject
-                    if (cur == null) {
-                        TrenchMarineTelemetry(
-                            trenchName = trench.name,
-                            status = "Open-Meteo Marine: lipsă câmp 'current' în răspuns"
-                        )
-                    } else {
-                        val waveH = cur.get("wave_height")?.takeIf { !it.isJsonNull }?.let { runCatching { it.asDouble }.getOrNull() }?.takeIf { it.isFinite() }
-                        val waveP = cur.get("wave_period")?.takeIf { !it.isJsonNull }?.let { runCatching { it.asDouble }.getOrNull() }?.takeIf { it.isFinite() }
-                        val sst = cur.get("sea_surface_temperature")?.takeIf { !it.isJsonNull }?.let { runCatching { it.asDouble }.getOrNull() }?.takeIf { it.isFinite() }
-                        val vel = cur.get("ocean_current_velocity")?.takeIf { !it.isJsonNull }?.let { runCatching { it.asDouble }.getOrNull() }?.takeIf { it.isFinite() }
-                        val hasAnyValidMetric = listOf(waveH?.takeIf { it >= 0 }, waveP?.takeIf { it > 0 }, sst, vel?.takeIf { it >= 0 }).any { it != null }
-                        TrenchMarineTelemetry(
-                            trenchName = trench.name,
-                            waveHeightM = waveH?.takeIf { it >= 0 },
-                            wavePeriodS = waveP?.takeIf { it > 0 },
-                            sstCelsius = sst,
-                            currentVelocityMs = vel?.takeIf { it >= 0 },
-                            status = if (hasAnyValidMetric) {
-                                "Open-Meteo Marine: model de suprafață (${String.format(Locale.US, "%.2f, %.2f", lat, lon)})"
-                            } else {
-                                "Open-Meteo Marine: fără metrici valide în răspuns"
-                            }
-                        )
-                    }
-                }.getOrElse {
-                    TrenchMarineTelemetry(
-                        trenchName = trench.name,
-                        status = "Open-Meteo Marine indisponibil offline"
-                    )
-                }
-            }
+            val sample=telemetry.marineAt(lat,lon)
+            val result=if(sample==null) {
+                TrenchMarineTelemetry(trenchName=trench.name,status="Open-Meteo Marine: N/A")
+            } else TrenchMarineTelemetry(
+                trenchName=trench.name,waveHeightM=sample.waveHeightM,wavePeriodS=sample.wavePeriodS,
+                sstCelsius=sample.sstCelsius,currentVelocityMs=sample.currentVelocityMs,
+                status="Open-Meteo Marine: model de suprafață, nu măsurătoare in situ",
+                modelTimestampUtc=sample.modelTimestampUtc,modelLatitude=sample.latitude,modelLongitude=sample.longitude,
+                origin=TerraFeedOrigin.MODEL
+            )
             if (marineRequestGeneration.get() == requestGeneration) {
-                _liveTrenchMarine.value = telemetry
+                _liveTrenchMarine.value = result
             }
         }
     }

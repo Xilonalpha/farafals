@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -34,6 +36,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.synthesis.domain.model.terra.*
 import com.synthesis.ui.components.terra.AntarcticaSubglacialDashboard
 import com.synthesis.ui.components.terra.TerraDiscoveryPipelineDashboard
+import com.synthesis.ui.components.terra.terraMeasurement
+import com.synthesis.ui.components.terra.terraOriginLabel
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.terra.TerraFrontierViewModel
 import kotlin.math.roundToInt
@@ -55,8 +59,9 @@ fun TerraFrontierScreen(
     val geomagneticState by viewModel.geomagneticState.collectAsState()
     val deepEarthquakeCount by viewModel.deepSubductionEventsCount.collectAsState()
     val missingDepthEarthquakesCount by viewModel.missingDepthEarthquakesCount.collectAsState()
-    val usgsLastUpdatedUtc by viewModel.usgsLastUpdatedUtc.collectAsState()
-    val usgsIsStale by viewModel.usgsIsStale.collectAsState()
+    val usgsCoverage by viewModel.usgsFeedCoverage.collectAsState()
+    val eonetCoverage by viewModel.eonetFeedCoverage.collectAsState()
+    val usgsRecentEvents by viewModel.usgsRecentEvents.collectAsState()
 
     val pipelineStages by viewModel.pipelineStages.collectAsState()
     val telemetryFeeds by viewModel.telemetryFeeds.collectAsState()
@@ -105,7 +110,7 @@ fun TerraFrontierScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { viewModel.refreshData() }) {
+                    IconButton(onClick = { viewModel.refreshData() }, modifier = Modifier.testTag("terra_header_refresh")) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = tr("Reîmprospătează telemetrie"),
@@ -164,23 +169,20 @@ fun TerraFrontierScreen(
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    "Seisme Adânci (top 100): ${deepEarthquakeCount?.toString() ?: "N/A"}",
-                                    color = if (usgsIsStale) AccentAmber else AccentGreen,
+                                    "${terraOriginLabel(usgsCoverage.origin.name)} • USGS: adâncime ≥300 km: ${deepEarthquakeCount?.toString() ?: "N/A"}",
+                                    color = if (usgsCoverage.origin == TerraFeedOrigin.LIVE) AccentGreen else AccentAmber,
+                                    modifier = Modifier.testTag("terra_usgs_headline"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 val usgsMetaParts = buildList {
-                                    usgsLastUpdatedUtc?.let { add("USGS: $it") }
-                                    if (usgsIsStale) add("CACHE VECHI (offline)")
+                                    usgsCoverage.total?.let { add("$it seisme în interogare") }
+                                    usgsCoverage.acquiredAtUtc?.let { add("descărcat: $it") }
                                     missingDepthEarthquakesCount?.takeIf { it > 0 }?.let { add("$it fără adâncime") }
                                 }
                                 if (usgsMetaParts.isNotEmpty()) {
-                                    Text(
-                                        usgsMetaParts.joinToString(" • "),
-                                        color = if (usgsIsStale) AccentAmber else TextSecondary,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 9.5.sp
-                                    )
+                                    Text(usgsMetaParts.joinToString(" • "), color = TextSecondary,
+                                        style = MaterialTheme.typography.labelSmall, fontSize = 9.5.sp)
                                 }
                             }
                         }
@@ -188,7 +190,7 @@ fun TerraFrontierScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         Text(
-                            "Paradoxul Terrei: Cunoaștem mai bine suprafața Lunii decât adâncurile propriilor noastre oceane",
+                            "Frontierele Terrei: observații, referințe și modele",
                             color = Color.White,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
@@ -197,7 +199,7 @@ fun TerraFrontierScreen(
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            "Aproximativ 71.3% din relieful fundului oceanic este încă necartografiat la rezoluție înaltă (GEBCO Seabed 2030, GEBCO_2026: 28.7% cartografiat), iar în mantaua Pământului la 410–660 km adâncime este stocat un rezervor masiv de apă minerală. Acest modul prezintă datele geofizice publicate și modelele fizice deterministe ale planetei noastre.",
+                            "GEBCO_2026 raportează 28,7% din fundul oceanic cartografiat la standarde moderne. Restul nu este în mod necesar lipsit de hărți, ci sub acel standard. Referințele publicate și scenariile sunt separate de fluxurile observaționale.",
                             color = TextSecondary,
                             style = MaterialTheme.typography.bodySmall,
                             lineHeight = 19.sp
@@ -217,7 +219,7 @@ fun TerraFrontierScreen(
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {
                                     Text("FUNDUL OCEANIC", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                    Text("~71.3% Necartografiat", color = AccentAmber, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                    Text("LITERATURĂ • 28,7% la standarde moderne", color = AccentAmber, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
                             Surface(
@@ -227,7 +229,7 @@ fun TerraFrontierScreen(
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {
                                     Text("APA DIN MANTA", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                    Text("~2x Toate Oceanele", color = AccentGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                    Text("LITERATURĂ • probă locală de ringwoodit", color = AccentGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
                             Surface(
@@ -237,7 +239,7 @@ fun TerraFrontierScreen(
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {
                                     Text("SCUT GEOMAGNETIC", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                    Text("-10% în 150 Ani", color = AccentRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                    Text("LITERATURĂ • anomalia Atlanticului de Sud", color = AccentRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -246,7 +248,7 @@ fun TerraFrontierScreen(
             }
 
             // 2. PRIMARY TAB SELECTOR
-            item {
+            item(key = "terra_tab_selector") {
                 TabRow(
                     selectedTabIndex = activeTab,
                     containerColor = DarkSurface,
@@ -268,16 +270,19 @@ fun TerraFrontierScreen(
                     Tab(
                         selected = activeTab == 2,
                         onClick = { activeTab = 2 },
+                        modifier = Modifier.testTag("terra_tab_myths"),
                         text = { Text("Mituri", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
                     )
                     Tab(
                         selected = activeTab == 3,
                         onClick = { activeTab = 3 },
+                        modifier = Modifier.testTag("terra_tab_hadal"),
                         text = { Text("Oceane Hadale", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
                     )
                     Tab(
                         selected = activeTab == 4,
                         onClick = { activeTab = 4 },
+                        modifier = Modifier.testTag("terra_tab_mantle"),
                         text = { Text("Manta & SAA", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold) }
                     )
                 }
@@ -294,6 +299,9 @@ fun TerraFrontierScreen(
                         frontierMetrics = frontierProgressList,
                         liveSwpc = liveSwpc,
                         liveEonetEvents = liveEonetEvents,
+                        eonetCoverage = eonetCoverage,
+                        usgsCoverage = usgsCoverage,
+                        usgsRecentEvents = usgsRecentEvents,
                         onTriggerSynthesis = { viewModel.triggerSynthesisScan() }
                     )
                 }
@@ -320,17 +328,18 @@ fun TerraFrontierScreen(
             // TAB 2: MITURI VS REALITĂȚI ȘTIINȚIFICE
             if (activeTab == 2) {
                 // Domain Filter Chips
-                item {
+                item(key = "terra_myth_domains") {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
+                            .horizontalScroll(rememberScrollState()).testTag("terra_domains"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         TerraDomain.values().forEach { domain ->
                             FilterChip(
                                 selected = selectedDomain == domain,
                                 onClick = { viewModel.selectDomain(domain) },
+                                modifier = Modifier.testTag("terra_domain_${domain.name}"),
                                 label = { Text(domain.displayName) }
                             )
                         }
@@ -353,21 +362,22 @@ fun TerraFrontierScreen(
                     )
                 }
 
-                item {
+                item(key = "terra_trench_selector") {
                     // Horizontal Trench Selector
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
+                            .horizontalScroll(rememberScrollState())
+                            .selectableGroup().testTag("terra_trench_controls"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        trenches.forEach { trench ->
+                        trenches.forEachIndexed { index, trench ->
                             val isSelected = selectedTrench?.name == trench.name
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = if (isSelected) AccentCyan.copy(alpha = 0.25f) else DarkSurface,
                                 border = BorderStroke(1.dp, if (isSelected) AccentCyan else Color(0xFF1E293B)),
-                                modifier = Modifier.clickable { viewModel.selectTrench(trench) }
+                                modifier = Modifier.selectable(selected = isSelected, onClick = { viewModel.selectTrench(trench) }).testTag("terra_trench_$index")
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -406,7 +416,7 @@ fun TerraFrontierScreen(
                                     }
                                     Surface(color = Color(0xFF0F2B48), shape = RoundedCornerShape(6.dp)) {
                                         Text(
-                                            "-${trench.maxDepthMeters} m",
+                                            "LITERATURĂ • -${trench.maxDepthMeters} m",
                                             color = AccentCyan,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
@@ -421,23 +431,23 @@ fun TerraFrontierScreen(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Surface(color = Color(0xFF0B192C), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
                                         Column(modifier = Modifier.padding(8.dp)) {
-                                            Text("PRESIUNE HIDROSTATICĂ", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                            Text("${trench.pressureAtmospheres.roundToInt()} atm", color = AccentAmber, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                            Text("~${(trench.pressureAtmospheres * 1.013).roundToInt()} bar", color = TextSecondary, fontSize = 9.sp)
+                                            Text("PRESIUNE (ESTIMARE)", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
+                                            Text(terraMeasurement(trench.pressureAtmospheres, unit = "atm"), color = AccentAmber, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            Text(terraMeasurement(trench.pressureAtmospheres * 1.01325, unit = "bar"), color = TextSecondary, fontSize = 9.sp)
                                         }
                                     }
                                     Surface(color = Color(0xFF0B192C), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
                                         Column(modifier = Modifier.padding(8.dp)) {
                                             Text("NECARTOGRAFIAT", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                            Text(trench.unmappedFloorPercent?.let { "$it%" } ?: "N/A", color = AccentRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                            Text("Global ~71.3% GEBCO", color = TextSecondary, fontSize = 9.sp)
+                                            Text(terraMeasurement(trench.unmappedFloorPercent, 1, "%"), color = AccentRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            Text("GEBCO_2026: global, nu local", color = TextSecondary, fontSize = 9.sp)
                                         }
                                     }
                                     Surface(color = Color(0xFF0B192C), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
                                         Column(modifier = Modifier.padding(8.dp)) {
                                             Text("TEMPERATURĂ", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                            Text("${trench.temperatureCelsius}°C", color = AccentCyan, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                                            Text("Ape polare adânci", color = TextSecondary, fontSize = 9.sp)
+                                            Text(terraMeasurement(trench.temperatureCelsius, 1, "°C"), color = AccentCyan, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                            Text("REFERINȚĂ • ape adânci", color = TextSecondary, fontSize = 9.sp)
                                         }
                                     }
                                 }
@@ -464,19 +474,29 @@ fun TerraFrontierScreen(
                                     shape = RoundedCornerShape(8.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Column(modifier = Modifier.padding(10.dp)) {
+                                    Column(modifier = Modifier.padding(10.dp).testTag("terra_marine_data")) {
+                                        val marine = liveTrenchMarine.takeIf { it.trenchName == trench.name }
                                         Text(
-                                            "TELEMETRIE MARINĂ DE SUPRAFAȚĂ (${liveTrenchMarine.status})",
+                                            "OPEN-METEO • SUPRAFAȚĂ (${terraOriginLabel(marine?.origin?.name)})",
                                             color = AccentCyan,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            "Valuri: ${liveTrenchMarine.waveHeightM?.let { "$it m" } ?: "N/A"} • Perioadă: ${liveTrenchMarine.wavePeriodS?.let { "$it s" } ?: "N/A"} • SST: ${liveTrenchMarine.sstCelsius?.let { "$it°C" } ?: "N/A"}",
+                                            "Valuri: ${terraMeasurement(marine?.waveHeightM, 2, "m")} • Perioadă: ${terraMeasurement(marine?.wavePeriodS, 1, "s")} • SST: ${terraMeasurement(marine?.sstCelsius, 1, "°C")}",
                                             color = TextPrimary,
                                             style = MaterialTheme.typography.bodySmall
                                         )
+                                        if (marine?.modelTimestampUtc != null) {
+                                            Text(
+                                                "Epocă model: ${marine.modelTimestampUtc} • celulă: ${terraMeasurement(marine.modelLatitude, 3, "°")} / ${terraMeasurement(marine.modelLongitude, 3, "°")}",
+                                                color = TextSecondary, style = MaterialTheme.typography.labelSmall
+                                            )
+                                        }
+                                        Text("Model la suprafață, nu măsurare pe fundul fosei. Curent modelat: ${terraMeasurement(marine?.currentVelocityMs, 2, "m/s")}",
+                                            color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+
                                     }
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -516,7 +536,7 @@ fun TerraFrontierScreen(
                                 Text("💎", fontSize = 18.sp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "SIMULATOR: OCEANUL ASCUNS DIN MANTA",
+                                    "MODEL • SCENARIU DE HIDRATARE A MANTALEI",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = AccentGreen
@@ -524,7 +544,7 @@ fun TerraFrontierScreen(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                "Modifică concentrația masică de apă stocată în rețeaua cristalină a mineralului Ringwoodit (Zona de Tranziție 410-660 km):",
+                                "Introdu o fracție masică ipotetică pentru un model omogen al zonei de tranziție (410–660 km). Proba locală de ringwoodit nu stabilește un inventar global.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -536,10 +556,10 @@ fun TerraFrontierScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Apă în Ringwoodit: ${(mantleWaterWt * 10).roundToInt() / 10.0} wt%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = AccentGreen)
+                                Text("Apă, intrare model: ${terraMeasurement(mantleWaterWt, 1, "wt%")}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = AccentGreen)
                                 Surface(color = Color(0xFF042F1A), shape = RoundedCornerShape(4.dp)) {
                                     Text(
-                                        mantleState?.ratioToSurfaceOceans?.let { "${it}x Toate Oceanele Terrei" } ?: "N/A",
+                                        terraMeasurement(mantleState?.ratioToSurfaceOceans, 2, "× oceanele de suprafață (model)"),
                                         color = AccentGreen,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
@@ -549,10 +569,12 @@ fun TerraFrontierScreen(
                             }
 
                             Slider(
-                                value = mantleWaterWt.toFloat(),
+                                value = mantleWaterWt.takeIf { it.isFinite() }?.toFloat()?.coerceIn(0.1f, 3f) ?: 0.1f,
+                                enabled = mantleWaterWt.isFinite(),
+                                modifier = Modifier.testTag("terra_mantle_scenario_slider"),
                                 onValueChange = { viewModel.updateMantleWaterSlider(it.toDouble()) },
-                                valueRange = 0.2f..2.5f,
-                                steps = 23,
+                                valueRange = 0.1f..3.0f,
+                                steps = 28,
                                 colors = SliderDefaults.colors(
                                     thumbColor = AccentGreen,
                                     activeTrackColor = AccentGreen,
@@ -564,16 +586,16 @@ fun TerraFrontierScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Minim: 0.2 wt%", color = TextSecondary, fontSize = 9.sp)
-                                Text("Probabil: 1.5 wt%", color = TextSecondary, fontSize = 9.sp)
-                                Text("Saturație: 2.5 wt%", color = TextSecondary, fontSize = 9.sp)
+                                Text("0,1 wt% (scenariu)", color = TextSecondary, fontSize = 9.sp)
+                                Text("Ipoteză, nu măsurare", color = TextSecondary, fontSize = 9.sp)
+                                Text("3,0 wt% (scenariu)", color = TextSecondary, fontSize = 9.sp)
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
 
-                            val pumpRateText = mantleState?.subductionWaterPumpRateMtYear?.let { "~${it.roundToInt()} Megatone/an" } ?: "N/A"
+                            val pumpRateText = terraMeasurement(mantleState?.subductionWaterPumpRateMtYear, unit = "Mt/an")
                             Text(
-                                "Pompă Tectonică de Subducție: $pumpRateText de apă pompate în adâncime de plăcile oceanice.",
+                                "Flux de apă prin subducție: $pumpRateText (nu rezultă din acest scenariu).",
                                 color = Color.White,
                                 style = MaterialTheme.typography.bodySmall,
                                 fontSize = 11.sp
@@ -595,7 +617,7 @@ fun TerraFrontierScreen(
                                 Text("🧭", fontSize = 18.sp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "MODEL PROIECȚIE LINIARĂ IGRF-14 / SWARM: ANOMALIA SAA",
+                                    "SAA • REFERINȚĂ ISTORICĂ ȘI SCENARIU",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = AccentRed
@@ -604,7 +626,7 @@ fun TerraFrontierScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 geomagneticState?.takeIf { it.isProjectionModel }?.modelBasis
-                                    ?: "Model matematic de proiecție liniară deterministă (referință IGRF-14 / ESA Swarm) — valorile pe an sunt extrapolate, iar telemetria live reală apare în panoul NOAA SWPC de mai jos:",
+                                    ?: "LITERATURĂ • ESA Swarm: aproximativ 22 µT în 2020. Nu este o măsurare curentă și nu s-a evaluat un model IGRF pentru locul și anul selectate.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = TextSecondary
                             )
@@ -616,9 +638,9 @@ fun TerraFrontierScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("An Proiecție (Model): $simYear", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = AccentAmber)
+                                Text("An ales (scenariu): $simYear", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = AccentAmber)
                                 Text(
-                                    "Intensitate (Model): ${geomagneticState?.currentIntensityMicroTesla?.let { "$it µT" } ?: "N/A"}",
+                                    "Intensitate numerică: ${terraMeasurement(geomagneticState?.currentIntensityMicroTesla, 1, "µT")}",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = AccentRed
@@ -626,10 +648,11 @@ fun TerraFrontierScreen(
                             }
 
                             Slider(
-                                value = simYear.toFloat(),
+                                value = simYear.toFloat().coerceIn(1976f, 2076f),
+                                modifier = Modifier.testTag("terra_saa_year_slider"),
                                 onValueChange = { viewModel.updateSimulationYear(it.roundToInt()) },
-                                valueRange = 1990f..2060f,
-                                steps = 70,
+                                valueRange = 1976f..2076f,
+                                steps = 99,
                                 colors = SliderDefaults.colors(
                                     thumbColor = AccentRed,
                                     activeTrackColor = AccentRed,
@@ -644,7 +667,7 @@ fun TerraFrontierScreen(
                                     Column(modifier = Modifier.padding(8.dp)) {
                                         Text("DERIVĂ POL NORD (MODEL)", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
                                         Text(
-                                            geomagneticState?.northMagneticDriftKmPerYear?.let { "$it km/an" } ?: "N/A",
+                                            terraMeasurement(geomagneticState?.northMagneticDriftKmPerYear, 1, "km/an"),
                                             color = AccentAmber,
                                             style = MaterialTheme.typography.labelMedium,
                                             fontWeight = FontWeight.Bold
@@ -654,21 +677,14 @@ fun TerraFrontierScreen(
                                 Surface(color = Color(0xFF2B0A0D), shape = RoundedCornerShape(6.dp), modifier = Modifier.weight(1f)) {
                                     Column(modifier = Modifier.padding(8.dp)) {
                                         Text("RISC SATELIȚI LEO (MODEL)", color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp)
-                                        val saaIntensity = geomagneticState?.currentIntensityMicroTesla
-                                        val leoRiskBadge = when {
-                                            saaIntensity == null -> "N/A"
-                                            saaIntensity < 20.0 -> "CRITIC"
-                                            saaIntensity < 23.0 -> "RIDICAT"
-                                            else -> "MODERAT"
-                                        }
-                                        Text(leoRiskBadge, color = AccentRed, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                        Text("N/A", color = TextSecondary, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
 
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "Evaluare Model Radiație: ${geomagneticState?.lowEarthOrbitRadiationRisk ?: "N/A"}",
+                                "Riscul operațional pentru sateliți nu este calculat; intensitatea câmpului nu este o estimare de doză.",
                                 color = TextSecondary,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp
@@ -681,14 +697,15 @@ fun TerraFrontierScreen(
                             ) {
                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
-                                        "NOAA SWPC LIVE: Kp=${liveSwpc.kpIndex ?: "N/A"} • Vânt Solar=${liveSwpc.solarWindKms?.toInt() ?: "N/A"} km/s • Alerte=${liveSwpc.alertsCount?.toString() ?: "N/A"}",
+                                        "NOAA SWPC: Kp ${terraOriginLabel(liveSwpc.kpOrigin.name)}=${terraMeasurement(liveSwpc.kpIndex, 1)} • Vânt ${terraOriginLabel(liveSwpc.plasmaOrigin.name)}=${terraMeasurement(liveSwpc.solarWindKms, unit = "km/s")} • Buletine ${terraOriginLabel(liveSwpc.alertsOrigin.name)}=${liveSwpc.alertsCount?.toString() ?: "N/A"}",
                                         color = AccentCyan,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold
                                     )
                                     val tsParts = buildList {
-                                        liveSwpc.kpTimestampUtc?.let { add("Kp: $it UTC") }
-                                        liveSwpc.plasmaTimestampUtc?.let { add("DSCOVR: $it UTC") }
+                                        liveSwpc.kpTimestampUtc?.let { add("Kp: $it") }
+                                        liveSwpc.plasmaTimestampUtc?.let { add("${liveSwpc.solarWindSource ?: "Vânt solar"}: $it") }
+                                        liveSwpc.alertsLatestIssueUtc?.let { add("Ultimul buletin: $it") }
                                     }
                                     val mismatchNote = if (
                                         liveSwpc.kpTimestampUtc != null &&
@@ -763,7 +780,7 @@ fun MysteryCard(mystery: TerraFrontierMystery) {
                     )
                 }
                 Text(
-                    "Explorat: ${mystery.explorationReadinessPercent}%",
+                    "LITERATURĂ / IPOTEZĂ",
                     color = TextSecondary,
                     style = MaterialTheme.typography.labelSmall
                 )

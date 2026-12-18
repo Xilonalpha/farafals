@@ -42,6 +42,19 @@ interface NasaPowerApi {
 }
 
 interface UsgsApi {
+    @GET("fdsnws/event/1/count?format=geojson&eventtype=earthquake")
+    suspend fun getTerraEarthquakeCount(
+        @Query("starttime") start: String, @Query("endtime") end: String,
+        @Query("minmagnitude") minimumMagnitude: Double
+    ): JsonObject
+
+    @GET("fdsnws/event/1/query?format=geojson&eventtype=earthquake&orderby=time")
+    suspend fun getTerraEarthquakePage(
+        @Query("starttime") start: String, @Query("endtime") end: String,
+        @Query("minmagnitude") minimumMagnitude: Double, @Query("limit") limit: Int,
+        @Query("offset") offset: Int
+    ): JsonObject
+
     @GET("fdsnws/event/1/query")
     suspend fun getEarthquakes(
         @Query("format") format: String = "geojson",

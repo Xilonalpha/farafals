@@ -19,16 +19,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.synthesis.domain.model.terra.FrontierProgressMetric
+import com.synthesis.domain.model.terra.TerraEarthquake
+import com.synthesis.domain.model.terra.TerraFeedCoverage
+import com.synthesis.domain.model.terra.TerraFeedOrigin
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.terra.EonetLiveEvent
 import com.synthesis.viewmodel.terra.TerraLiveSpaceWeather
 import com.synthesis.viewmodel.terra.TerraPipelineStage
 import com.synthesis.viewmodel.terra.TerraTelemetryFeed
-import java.util.Locale
 
 @Composable
 fun TerraDiscoveryPipelineDashboard(
@@ -40,6 +43,9 @@ fun TerraDiscoveryPipelineDashboard(
     frontierMetrics: List<FrontierProgressMetric> = emptyList(),
     liveSwpc: TerraLiveSpaceWeather = TerraLiveSpaceWeather(),
     liveEonetEvents: List<EonetLiveEvent> = emptyList(),
+    eonetCoverage: TerraFeedCoverage = TerraFeedCoverage(),
+    usgsCoverage: TerraFeedCoverage = TerraFeedCoverage(),
+    usgsRecentEvents: List<TerraEarthquake> = emptyList(),
     onTriggerSynthesis: () -> Unit = {},
 ) {
     val uriHandler = LocalUriHandler.current
@@ -61,12 +67,9 @@ fun TerraDiscoveryPipelineDashboard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    val hasLiveData = telemetryFeeds.any { it.isLiveApi && it.isConnected } ||
-                        liveSwpc.kpIndex != null ||
-                        liveEonetEvents.isNotEmpty()
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            if (hasLiveData) "TERRA DISCOVERY PIPELINE (LIVE)" else "TERRA DISCOVERY PIPELINE",
+                            "TERRA DISCOVERY PIPELINE",
                             style = MaterialTheme.typography.titleSmall,
                             color = AccentCyan,
                             fontWeight = FontWeight.Bold
@@ -81,6 +84,7 @@ fun TerraDiscoveryPipelineDashboard(
                     Button(
                         onClick = onTriggerSynthesis,
                         enabled = !isSynthesizing,
+                        modifier = Modifier.testTag("terra_pipeline_refresh"),
                         colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
@@ -116,9 +120,10 @@ fun TerraDiscoveryPipelineDashboard(
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    portalLinks.forEach { (label, url) ->
+                    portalLinks.forEachIndexed { index, (label, url) ->
                         AssistChip(
                             onClick = { runCatching { uriHandler.openUri(url) } },
+                            modifier = Modifier.testTag("terra_portal_$index"),
                             label = { Text(label, color = AccentCyan, fontSize = 10.sp, fontWeight = FontWeight.SemiBold) },
                             leadingIcon = {
                                 Icon(Icons.Default.OpenInNew, contentDescription = tr(label), tint = AccentCyan, modifier = Modifier.size(13.dp))
@@ -130,16 +135,16 @@ fun TerraDiscoveryPipelineDashboard(
             }
         }
 
-        // 2. NOAA SWPC Live Space Weather & Geomagnetic Readout
+        // 2. NOAA SWPC: three independently dated and qualified feeds.
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().testTag("terra_noaa_status"),
             colors = CardDefaults.cardColors(containerColor = DarkSurface),
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, DarkBorder)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    "NOAA SWPC • MONITORIZARE GEOMAGNETICĂ REAL-TIME",
+                    "NOAA SWPC • DATE ȘI STAREA SURSELOR",
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentAmber,
                     fontWeight = FontWeight.Bold
@@ -151,9 +156,9 @@ fun TerraDiscoveryPipelineDashboard(
                 ) {
                     Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(modifier = Modifier.padding(8.dp)) {
-                            Text("INDICE Kp", color = TextSecondary, fontSize = 9.sp)
+                            Text("Kp • ${terraOriginLabel(liveSwpc.kpOrigin.name)}", color = TextSecondary, fontSize = 9.sp)
                             Text(
-                                liveSwpc.kpIndex?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
+                                terraMeasurement(liveSwpc.kpIndex, 1),
                                 color = AccentCyan,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleSmall
@@ -162,9 +167,9 @@ fun TerraDiscoveryPipelineDashboard(
                     }
                     Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(modifier = Modifier.padding(8.dp)) {
-                            Text("VÂNT SOLAR", color = TextSecondary, fontSize = 9.sp)
+                            Text("VÂNT SOLAR • ${terraOriginLabel(liveSwpc.plasmaOrigin.name)}", color = TextSecondary, fontSize = 9.sp)
                             Text(
-                                liveSwpc.solarWindKms?.let { "${it.toInt()} km/s" } ?: "N/A",
+                                terraMeasurement(liveSwpc.solarWindKms, 1, "km/s"),
                                 color = AccentGreen,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleSmall
@@ -173,8 +178,8 @@ fun TerraDiscoveryPipelineDashboard(
                     }
                     Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                         Column(modifier = Modifier.padding(8.dp)) {
-                            Text("ALERTE NOAA", color = TextSecondary, fontSize = 9.sp)
-                            val alertsCount = liveSwpc.alertsCount
+                            Text("BULETINE • ${terraOriginLabel(liveSwpc.alertsOrigin.name)}", color = TextSecondary, fontSize = 9.sp)
+                            val alertsCount = liveSwpc.alertsCount?.takeIf { it >= 0 }
                             Text(
                                 alertsCount?.toString() ?: "N/A",
                                 color = when {
@@ -189,8 +194,9 @@ fun TerraDiscoveryPipelineDashboard(
                     }
                 }
                 val tsParts = buildList {
-                    liveSwpc.kpTimestampUtc?.let { add("Kp: $it UTC") }
-                    liveSwpc.plasmaTimestampUtc?.let { add("DSCOVR: $it UTC") }
+                    liveSwpc.kpTimestampUtc?.let { add("Kp: $it") }
+                    liveSwpc.plasmaTimestampUtc?.let { add("${liveSwpc.solarWindSource ?: "Vânt solar"}: $it") }
+                    liveSwpc.alertsLatestIssueUtc?.let { add("Ultimul buletin: $it") }
                 }
                 if (tsParts.isNotEmpty() || liveSwpc.alertsStatusNote != null) {
                     Spacer(modifier = Modifier.height(6.dp))
@@ -206,37 +212,76 @@ fun TerraDiscoveryPipelineDashboard(
             }
         }
 
-        // 3. NASA EONET Live Earth Events
-        if (liveEonetEvents.isNotEmpty()) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.4f))
-            ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        "NASA EONET • EVENIMENTE PLANETARE ACTIVE (${liveEonetEvents.size})",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AccentGreen,
-                        fontWeight = FontWeight.Bold
-                    )
-                    liveEonetEvents.take(5).forEach { ev ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { runCatching { uriHandler.openUri(ev.url) } }
-                                .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
-                                .padding(10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(ev.title, color = Color.White, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
-                                Text("${ev.category} • ${ev.date}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+        // Provider totals describe only their declared query; the compact preview shows up to five.
+        val earthquakes = usgsRecentEvents.take(5)
+        val eonetEvents = liveEonetEvents.take(5)
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("terra_usgs_status"),
+            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, DarkBorder)
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("USGS • SEISME DIN INTEROGARE", color = AccentCyan,
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                TerraCoverageLine(usgsCoverage, earthquakes.size)
+                earthquakes.forEach { event ->
+                    Column(
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFF0F172A), RoundedCornerShape(8.dp)).padding(8.dp)
+                    ) {
+                        Text(event.place ?: event.id, color = TextPrimary, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "${event.dateUtc ?: "N/A"} • M ${terraMeasurement(event.magnitude, 1)} • adâncime ${terraMeasurement(event.depthKm, 1, "km")}",
+                            color = TextSecondary, style = MaterialTheme.typography.labelSmall
+                        )
+                        Text(
+                            "Lat. ${terraMeasurement(event.latitude, 3, "°")} • Lon. ${terraMeasurement(event.longitude, 3, "°")}",
+                            color = TextSecondary, style = MaterialTheme.typography.labelSmall
+                        )
+                        event.url?.takeIf { it.startsWith("https://earthquake.usgs.gov/") }?.let { url ->
+                            TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, contentPadding = PaddingValues(0.dp)) {
+                                Text("Sursa evenimentului USGS", fontSize = 10.sp)
                             }
-                            Icon(Icons.Default.OpenInNew, contentDescription = tr(ev.title), tint = AccentCyan, modifier = Modifier.size(16.dp))
                         }
+                    }
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth().testTag("terra_eonet_status"),
+            colors = CardDefaults.cardColors(containerColor = DarkSurface),
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.4f))
+        ) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("NASA EONET • EVENIMENTE DIN INTEROGARE",
+                    color = AccentGreen, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                TerraCoverageLine(eonetCoverage, eonetEvents.size)
+                eonetEvents.forEach { ev ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable { runCatching { uriHandler.openUri(ev.url) } }
+                            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp)).padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            val eventStatus = when (ev.isOpen) { true -> "Deschis"; false -> "Închis"; null -> "Statut N/A" }
+                            Text(ev.title, color = Color.White, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                            Text("${ev.id} • ${ev.category} • $eventStatus • ${ev.date}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                            ev.closedAtUtc?.let { Text("Închidere: $it", color = TextSecondary, style = MaterialTheme.typography.labelSmall) }
+                            Text("Lat. ${terraMeasurement(ev.latitude, 3, "°")} • Lon. ${terraMeasurement(ev.longitude, 3, "°")} • ${ev.geometryType ?: "N/A"}",
+                                color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                            Text("Geometrii valide: ${ev.verifiedGeometryCount} • excluse: ${ev.invalidGeometryCount}",
+                                color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                            if (ev.sourceIds.isNotEmpty()) Text("Surse: ${ev.sourceIds.joinToString()}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                            ev.sourceUrls.firstOrNull { it.startsWith("https://") }?.let { source ->
+                                TextButton(onClick = { runCatching { uriHandler.openUri(source) } }, contentPadding = PaddingValues(0.dp)) {
+                                    Text("Referința evenimentului", fontSize = 10.sp)
+                                }
+                            }
+                        }
+                        Icon(Icons.Default.OpenInNew, contentDescription = tr(ev.title), tint = AccentCyan, modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -270,10 +315,11 @@ fun TerraDiscoveryPipelineDashboard(
                                 .padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            val dotColor = when {
-                                !feed.isLiveApi -> AccentCyan
-                                feed.isConnected -> AccentGreen
-                                else -> AccentRed
+                            val dotColor = when (feed.origin) {
+                                TerraFeedOrigin.LIVE -> AccentGreen
+                                TerraFeedOrigin.CACHE, TerraFeedOrigin.ESTIMATE -> AccentAmber
+                                TerraFeedOrigin.LITERATURE, TerraFeedOrigin.MODEL -> AccentCyan
+                                TerraFeedOrigin.UNAVAILABLE -> TextSecondary
                             }
                             Box(
                                 modifier = Modifier
@@ -299,11 +345,7 @@ fun TerraDiscoveryPipelineDashboard(
                                         shape = RoundedCornerShape(4.dp)
                                     ) {
                                         Text(
-                                            text = when {
-                                                !feed.isLiveApi -> "LITERATURĂ"
-                                                feed.isConnected -> "LIVE"
-                                                else -> "OFFLINE"
-                                            },
+                                            text = terraOriginLabel(feed.origin.name),
                                             color = dotColor,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
@@ -360,7 +402,7 @@ fun TerraDiscoveryPipelineDashboard(
                     if (frontierMetrics.isNotEmpty()) {
                         HorizontalDivider(color = DarkBorder, modifier = Modifier.padding(vertical = 4.dp))
                         Text(
-                            "GRAD DE CARTOGRAFIERE ȘTIINȚIFICĂ GLOBALĂ",
+                            "ACOPERIRE CARTOGRAFICĂ ȘI REFERINȚE",
                             style = MaterialTheme.typography.labelMedium,
                             color = AccentAmber,
                             fontWeight = FontWeight.Bold
@@ -371,12 +413,17 @@ fun TerraDiscoveryPipelineDashboard(
                                     Text(m.title, color = TextPrimary, style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
                                     Text(m.targetLabel, color = Color(m.badgeColorHex), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
-                                LinearProgressIndicator(
-                                    progress = { m.currentPercent.coerceIn(0f, 1f) },
-                                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
-                                    color = Color(m.badgeColorHex),
-                                    trackColor = Color(0xFF0F172A)
-                                )
+                                if (m.unitValue.isNotBlank()) Text(m.unitValue, color = TextSecondary,
+                                    style = MaterialTheme.typography.labelSmall)
+                                terraProgress(m.currentPercent)?.let { measuredFraction ->
+                                    LinearProgressIndicator(
+                                        progress = { measuredFraction },
+                                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).testTag("terra_verified_progress"),
+                                        color = Color(m.badgeColorHex),
+                                        trackColor = Color(0xFF0F172A)
+                                    )
+                                } ?: Text("LITERATURĂ • proporție de progres indisponibilă", color = TextSecondary,
+                                    style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -384,4 +431,21 @@ fun TerraDiscoveryPipelineDashboard(
             }
         }
     }
+}
+
+@Composable
+private fun TerraCoverageLine(coverage: TerraFeedCoverage, visibleRows: Int) {
+    val total = coverage.total?.takeIf { it >= 0 }
+    val shownText = if (total == null) "N/A" else visibleRows.toString()
+    Text(
+        "${terraOriginLabel(coverage.origin.name)} • afișate $shownText / ${total?.toString() ?: "N/A"} • total în interogare, nu total global",
+        color = TextSecondary, style = MaterialTheme.typography.bodySmall
+    )
+    coverage.acquiredAtUtc?.let { Text("Descărcat la: $it", color = TextSecondary, style = MaterialTheme.typography.labelSmall) }
+    if (coverage.scopeStartUtc != null || coverage.scopeEndUtc != null) {
+        Text("Fereastra sursei: ${coverage.scopeStartUtc ?: "N/A"} → ${coverage.scopeEndUtc ?: "N/A"}",
+            color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+    }
+    if (coverage.invalidGeometryCount > 0) Text("Geometrii excluse: ${coverage.invalidGeometryCount}",
+        color = AccentAmber, style = MaterialTheme.typography.labelSmall)
 }

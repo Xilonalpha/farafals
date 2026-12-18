@@ -9,14 +9,21 @@ import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -29,6 +36,7 @@ import com.synthesis.ui.i18n.AppLanguage
 import com.synthesis.ui.i18n.AppLanguageManager
 import com.synthesis.ui.i18n.trNow
 import com.synthesis.ui.screens.ScientificDepartment
+import com.synthesis.domain.model.terra.TerraDomain
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -143,20 +151,82 @@ class ReleaseRouteAndOfflineTest {
             ui.onNodeWithTag("exoplanet_back").performClick()
             ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
 
-            // Terra starts model rendering and schedules live refresh in its
-            // ViewModel. Keep the emulator disconnected and do not tap refresh.
+            // On the same disconnected device exercise the actual five Terra tabs,
+            // source/coverage fallback, selectors, refresh action and scenario controls.
             selectHomeDepartment(ScientificDepartment.COSMOLOGY)
             homeList().performScrollToKey("catalog_item_terra_frontier")
             ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
-            ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("terra_tab_pipeline"))
+            terraList().performScrollToKey("terra_tab_selector")
             ui.onNodeWithTag("terra_tab_pipeline").assertIsSelected()
-            ui.onNodeWithTag("terra_tab_antarctica").performClick().assertIsSelected()
+            val refresh = terraTarget("terra_pipeline_refresh")
+            ui.waitUntil(timeoutMillis = 15_000) {
+                ui.onAllNodes(hasTestTag("terra_pipeline_refresh") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            refresh.assertIsEnabled().performClick()
+            terraTarget("terra_noaa_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
+            terraTarget("terra_usgs_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
+            terraTarget("terra_eonet_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
+            val progress = terraTarget("terra_verified_progress").fetchSemanticsNode()
+                .config[SemanticsProperties.ProgressBarRangeInfo].current
+            assertEquals(0.287f, progress, 0.0001f)
+
+            chooseTerraTab("terra_tab_antarctica")
+            terraTarget("terra_lake_selector")
+            listOf("lake_vostok", "lake_mercer", "lake_whillans", "lake_concordia", "lake_ellsworth").forEach {
+                ui.onNodeWithTag("terra_lake_$it", useUnmergedTree = true)
+                    .performScrollTo().performClick().assertIsSelected()
+            }
+            terraTarget("terra_bedrock_selector")
+            listOf("denman_canyon", "gamburtsev_mountains", "bentley_subglacial_trench", "wilkes_subglacial_basin").forEach {
+                ui.onNodeWithTag("terra_bedrock_$it", useUnmergedTree = true)
+                    .performScrollTo().performClick().assertIsSelected()
+            }
+            changeTerraSlider("terra_ice_scenario_slider", 0.43f)
+
+            chooseTerraTab("terra_tab_myths")
+            terraTarget("terra_domains")
+            TerraDomain.values().forEach {
+                ui.onNodeWithTag("terra_domain_${it.name}", useUnmergedTree = true)
+                    .performScrollTo().performClick().assertIsSelected()
+            }
+
+            chooseTerraTab("terra_tab_hadal")
+            terraTarget("terra_trench_controls")
+            repeat(6) { index ->
+                ui.onNodeWithTag("terra_trench_$index", useUnmergedTree = true)
+                    .performScrollTo().performClick().assertIsSelected()
+            }
+            terraTarget("terra_marine_data").assert(hasAnyDescendant(hasText("N/A", substring = true)))
+
+            chooseTerraTab("terra_tab_mantle")
+            changeTerraSlider("terra_mantle_scenario_slider", 1.8f)
+            changeTerraSlider("terra_saa_year_slider", 2010f)
+
             ui.onNodeWithTag("terra_back").performClick()
             ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
         } finally {
             if (dataWasEnabled) shell("svc data enable")
             if (wifiWasEnabled) shell("svc wifi enable")
         }
+    }
+
+    private fun terraList() = ui.onNodeWithTag("terra_content", useUnmergedTree = true)
+
+    private fun terraTarget(tag: String): SemanticsNodeInteraction {
+        terraList().performScrollToNode(hasTestTag(tag))
+        return ui.onNodeWithTag(tag)
+    }
+
+    private fun chooseTerraTab(tag: String) {
+        terraList().performScrollToKey("terra_tab_selector")
+        ui.onNodeWithTag(tag).assertIsDisplayed().performClick().assertIsSelected()
+    }
+
+    private fun changeTerraSlider(tag: String, value: Float) {
+        val slider = terraTarget(tag)
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(value) }
+        val result = slider.fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+        assertEquals(value, result, 0.12f)
     }
 
     private fun homeList() = ui.onNodeWithTag("home_content", useUnmergedTree = true)

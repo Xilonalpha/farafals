@@ -17,12 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.synthesis.domain.model.terra.*
 import com.synthesis.ui.theme.*
-import kotlin.math.roundToInt
 
 @Composable
 fun AntarcticaSubglacialDashboard(
@@ -41,7 +41,7 @@ fun AntarcticaSubglacialDashboard(
     val uriHandler = LocalUriHandler.current
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().testTag("terra_antarctic_panel"),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // 1. Satellite Altimetry Header & Official Archives
@@ -67,7 +67,7 @@ fun AntarcticaSubglacialDashboard(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        "VALORI DE REFERINȚĂ ISTORICE (NU TELEMETRIE LIVE) • Repetiție: ${polarAltimetry.pulseRepetitionRateHz}",
+                        "LITERATURĂ • Repetiție impulsuri: ${polarAltimetry.pulseRepetitionRateHz}",
                         style = MaterialTheme.typography.labelSmall,
                         color = AccentAmber,
                         fontWeight = FontWeight.SemiBold,
@@ -79,7 +79,7 @@ fun AntarcticaSubglacialDashboard(
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text("VOLUM (REF.)", color = TextSecondary, fontSize = 9.sp)
                                 Text(
-                                    "${String.format(java.util.Locale.US, "%.1f", polarAltimetry.totalIceVolumeKm3 / 1_000_000.0)}M km³",
+                                    terraMeasurement(polarAltimetry.totalIceVolumeKm3 / 1_000_000.0, 1, "mil. km³"),
                                     color = AccentCyan,
                                     fontWeight = FontWeight.Bold,
                                     style = MaterialTheme.typography.labelMedium
@@ -89,13 +89,13 @@ fun AntarcticaSubglacialDashboard(
                         Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text("BILANȚ (IMBIE)", color = TextSecondary, fontSize = 9.sp)
-                                Text("${polarAltimetry.annualIceMassBalanceGtYear.toInt()} Gt/an", color = AccentRed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                Text(terraMeasurement(polarAltimetry.annualIceMassBalanceGtYear, unit = "Gt/an"), color = AccentRed, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
                             Column(modifier = Modifier.padding(8.dp)) {
                                 Text("SLE (REF.)", color = TextSecondary, fontSize = 9.sp)
-                                Text("+${polarAltimetry.seaLevelEquivalentTotalMeters} m", color = AccentAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                Text(terraMeasurement(polarAltimetry.seaLevelEquivalentTotalMeters, 1, "m"), color = AccentAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                     }
@@ -140,14 +140,14 @@ fun AntarcticaSubglacialDashboard(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        "LACURI SUBGLACIARE IZOLATE (${subglacialLakes.size})",
+                        "LITERATURĂ • LACURI SUBGLACIARE (${subglacialLakes.size})",
                         style = MaterialTheme.typography.labelMedium,
                         color = AccentGreen,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("terra_lake_selector"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         subglacialLakes.forEach { lake ->
@@ -155,6 +155,7 @@ fun AntarcticaSubglacialDashboard(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onSelectLake(lake) },
+                                modifier = Modifier.testTag("terra_lake_${lake.id}"),
                                 label = { Text(lake.name, fontSize = 11.sp) }
                             )
                         }
@@ -166,9 +167,14 @@ fun AntarcticaSubglacialDashboard(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text("${lake.name} • ${lake.region}", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                            Text("Grosime gheață: ${lake.iceThicknessMeters} m • Presiune: ${lake.pressureAtmospheres} atm • Izolare: ${lake.isolationAgeYears}", color = AccentCyan, style = MaterialTheme.typography.labelSmall)
+                            Text("Grosime gheață: ${terraMeasurement(lake.iceThicknessMeters, unit = "m")} • Presiune la interfață (MODEL): ${terraMeasurement(lake.pressureAtmospheres.toDouble(), unit = "atm")} • Izolare: ${lake.isolationAgeYears}", color = AccentCyan, style = MaterialTheme.typography.labelSmall)
+                            Text("Apă: ${terraMeasurement(lake.estimatedWaterDepthMeters, digits = 1, unit = "m")} • " +
+                                "Flux geotermic: ${terraMeasurement(lake.geothermalHeatFluxMwM2, unit = "mW/m²")}" +
+                                (lake.geothermalUncertaintyMwM2?.let { " ± ${terraMeasurement(it,unit = "mW/m²")}" } ?: ""),
+                                color = AccentCyan, style = MaterialTheme.typography.labelSmall)
                             Text(lake.extremaType, color = AccentGreen, style = MaterialTheme.typography.bodySmall)
                             Text(lake.scientificSignificance, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            lake.sourceReference?.let { Text("LITERATURĂ • $it", color = TextSecondary, style = MaterialTheme.typography.labelSmall) }
                         }
                     }
                 }
@@ -185,14 +191,14 @@ fun AntarcticaSubglacialDashboard(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        "RELIEF CONTINENTAL ÎNGROPAT (${bedrockFeatures.size})",
+                        "LITERATURĂ • RELIEF SUBGLACIAR (${bedrockFeatures.size})",
                         style = MaterialTheme.typography.labelMedium,
                         color = AccentAmber,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("terra_bedrock_selector"),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         bedrockFeatures.forEach { feat ->
@@ -200,6 +206,7 @@ fun AntarcticaSubglacialDashboard(
                             FilterChip(
                                 selected = isSelected,
                                 onClick = { onSelectFeature(feat) },
+                                modifier = Modifier.testTag("terra_bedrock_${feat.id}"),
                                 label = { Text(feat.name.take(24), fontSize = 11.sp) }
                             )
                         }
@@ -211,8 +218,9 @@ fun AntarcticaSubglacialDashboard(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text("${feat.name} (${feat.type})", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                            Text("Altitudine rocă: ${feat.bedrockElevationMeters} m • Acoperire gheață: ${feat.iceCoverThicknessMeters} m • Metodă: ${feat.discoveryMethod}", color = AccentAmber, style = MaterialTheme.typography.labelSmall)
+                            Text("Altitudine rocă: ${terraMeasurement(feat.bedrockElevationMeters?.toDouble(), unit = "m")} • Acoperire gheață: ${terraMeasurement(feat.iceCoverThicknessMeters?.toDouble(), unit = "m")} • Metodă: ${feat.discoveryMethod}", color = AccentAmber, style = MaterialTheme.typography.labelSmall)
                             Text(feat.description, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                            feat.sourceReference?.let { Text("LITERATURĂ • $it", color = TextSecondary, style = MaterialTheme.typography.labelSmall) }
                         }
                     }
                 }
@@ -228,29 +236,33 @@ fun AntarcticaSubglacialDashboard(
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    "SIMULATOR IZOSTAZIE CRUSTALĂ (ρ_ice / ρ_mantle ≈ 0.278)",
+                    "MODEL • SCENARIU IZOSTATIC SIMPLIFICAT",
                     style = MaterialTheme.typography.labelMedium,
                     color = AccentCyan,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    "Fracție topire calotă antarctică: ${(iceMeltFraction * 100).roundToInt()}%",
+                    "Fracție de topire presupusă: ${terraMeasurement(iceMeltFraction.toDouble() * 100.0, unit = "%")}",
                     color = Color.White,
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 Slider(
-                    value = iceMeltFraction.coerceIn(0f, 1f),
+                    value = terraProgress(iceMeltFraction) ?: 0f,
+                    enabled = terraProgress(iceMeltFraction) != null,
+                    modifier = Modifier.testTag("terra_ice_scenario_slider"),
                     onValueChange = onIceMeltChange,
                     valueRange = 0f..1f
                 )
                 isostaticRebound?.let { reb ->
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Ridicare crustală: +${reb.crustalReboundMaxMeters} m", color = AccentGreen, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        Text("Nivel mări: +${reb.globalSeaLevelRiseMeters} m", color = AccentAmber, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("Ridicare crustală (model): ${terraMeasurement(reb.crustalReboundMaxMeters, 1, "m")}", color = AccentGreen, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("Echivalent nivel global (model): ${terraMeasurement(reb.globalSeaLevelRiseMeters, 1, "m")}", color = AccentAmber, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
+                Text("Scenariu ipotetic, nu prognoză de ridicare a nivelului mării ori măsurare locală.",
+                    style = MaterialTheme.typography.labelSmall, color = TextSecondary)
             }
         }
     }
