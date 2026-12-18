@@ -464,7 +464,19 @@ fun ArSkyCameraScreen(
                 }
             }
 
-            // Projected Exoplanet & Astrobiology Targets
+            // Prioritize selected/locked labels; suppress nearby secondary labels without moving markers.
+            val occupiedLabels = mutableListOf<Pair<Float, Float>>()
+            val labelIds = targets.filter { it.isInsideCameraFov }
+                .sortedByDescending { if (it.id == lockedTarget?.id) 2 else if (it.id == selectedTarget?.id) 1 else 0 }
+                .filter { target ->
+                    val x = boxWidth.value * target.screenXFraction
+                    val y = boxHeight.value * target.screenYFraction
+                    val free = occupiedLabels.none { (px, py) ->
+                        kotlin.math.abs(px - x) < 100f && kotlin.math.abs(py - y) < 32f
+                    }
+                    if (free) occupiedLabels.add(x to y)
+                    free
+                }.map { it.id }.toSet()
             targets.forEach { target ->
                 if (target.isInsideCameraFov) {
                     val posX = boxWidth * target.screenXFraction
@@ -506,7 +518,7 @@ fun ArSkyCameraScreen(
                                 .background(Color.White.copy(alpha = alphaMult), CircleShape)
                         )
 
-                        Surface(
+                        if (target.id in labelIds && !isLocked) Surface(
                             color = Color.Black.copy(alpha = 0.85f),
                             shape = RoundedCornerShape(4.dp),
                             border = BorderStroke(0.6.dp, targetColor.copy(alpha = 0.7f)),
