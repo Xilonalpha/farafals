@@ -77,6 +77,46 @@ class Tess101Test {
         assertNotNull(engine.computeOddEvenAndSecondary(base+both,1.0,0.0,0.096).secondarySnr)
     }
 
+    @Test fun fixedPredictionAcrossSectors() {
+        val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+            arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi
+        val engine = TessFitsLightCurveEngine(api, OkHttpClient())
+        val root = listOf(".", "..").map { File(it, "repair_audit") }.first { it.isDirectory }
+        fun read(file: File, tic: String, sector: Int): List<RawFitsCadence> {
+            val table = requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+            assertEquals(tic, table.headerTicId)
+            assertEquals(sector, requireNotNull(table.sector))
+            return engine.detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
+        }
+        val products = File(root,"lot106/products.txt").readLines()
+        for (tic in listOf("25155310","388104525","100100827","150428135")) {
+            val first = read(File(root, if (tic == "150428135") "lot101/sector3.fits" else "lot103/$tic.fits"), tic, 3)
+            val bls = engine.runBoxLeastSquares(first, 0.5, (first.last().btjd-first.first().btjd)*0.9)
+            assertTrue(bls.isSignificant)
+            val files = products.filter { it.contains("-${tic.padStart(16,'0')}-") }
+            assertTrue(files.isNotEmpty())
+            for (name in files) {
+                val sector = name.split("-")[1].drop(1).toInt()
+                val other = read(File(root,"lot106/$name"),tic,sector)
+                val result = predictSector(other,bls.bestEpochBtjd,bls.bestPeriodDays,bls.transitDurationHours,bls.transitDepthPpm/1e6)
+                assertEquals(if (tic == "150428135") "NO_COVERAGE" else "REPEATED",result.status)
+            }
+        }
+    }
+
+    @Test fun controlAlertsAtEveryQuarter() {
+        for (off in listOf(0, 25, 50, 75)) {
+            val rows = (0 until 500).map { i ->
+                val phase = i % 100
+                val y = if (phase in 9..11 || phase in (9+off)..(11+off)) -0.02 else 0.0
+                RawFitsCadence(i/100.0, 1+y, y, 0.0001)
+            }
+            val result = predictSector(rows, 0.1, 1.0, 0.96, 0.02)
+            assertEquals(if (off == 0) "REPEATED" else "CONTROL_ALERT", result.status)
+            assertEquals(if (off == 0) 0 else 5, result.control)
+        }
+    }
+
     @Test fun timeReferences() {
         val h = mapOf("TIMESYS" to "TDB","BJDREFI" to "2457000")
         val u = "BJD - 2457000, days"

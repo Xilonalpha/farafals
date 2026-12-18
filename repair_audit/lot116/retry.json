@@ -1,0 +1,65 @@
+[
+ {
+  "url": "https://api.nasa.gov/DONKI/FLR?startDate=2024-05-10&endDate=2024-05-11&api_key=DEMO_KEY",
+  "key": "list",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://api.weather.gov/alerts/active?area=CA",
+  "key": "features",
+  "valid": false,
+  "status": 403,
+  "curl": 0
+ },
+ {
+  "url": "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?request=doQuery&lang=ADQL&format=json&query=select+top+1+main_id+from+basic",
+  "key": "data",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?request=doQuery&lang=ADQL&format=json&query=select+top+1+%2A+from+%22I%2F355%2Fgaiadr3%22",
+  "key": "data",
+  "valid": false,
+  "status": 503,
+  "curl": 0
+ },
+ {
+  "url": "https://mast.stsci.edu/api/v0.1/invoke?request=%7B%22service%22%3A+%22Mast.Name.Lookup%22%2C+%22params%22%3A+%7B%22input%22%3A+%22TOI-700%22%2C+%22format%22%3A+%22json%22%7D%2C+%22format%22%3A+%22json%22%7D",
+  "key": "resolvedCoordinate",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://mast.stsci.edu/api/v0.1/invoke?request=%7B%22service%22%3A%22Mast.Catalogs.Tic.Cone%22%2C%22params%22%3A%7B%22ra%22%3A97.0957%2C%22dec%22%3A-65.5786%2C%22radius%22%3A0.01%7D%2C%22format%22%3A%22json%22%2C%22pagesize%22%3A1%2C%22page%22%3A1%7D",
+  "key": "data",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://kauai.ccmc.gsfc.nasa.gov/DONKI/WS/get/FLR?startDate=2024-05-10&endDate=2024-05-11",
+  "key": "list",
+  "valid": false,
+  "status": 503,
+  "curl": 0
+ },
+ {
+  "url": "https://simbad.cds.unistra.fr/simbad/sim-tap/sync?request=doQuery&lang=adql&format=json&query=SELECT+TOP+1+main_id+FROM+basic",
+  "key": "data",
+  "valid": false,
+  "status": 404,
+  "curl": 0
+ },
+ {
+  "url": "https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+1+RA_ICRS+FROM+%22I%2F355%2Fgaiadr3%22",
+  "key": "data",
+  "valid": false,
+  "status": 503,
+  "curl": 0
+ }
+]

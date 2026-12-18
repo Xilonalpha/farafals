@@ -1,0 +1,7 @@
+<resources>
+    <string name="privacy_button">Privacy policy (English)</string>
+    <string name="external_ai_notice">When enabled, automatic analyses, target data, prompts and recent chat may be sent to Groq, Mistral or Pollinations. Avoid confidential data. Changes apply immediately.</string>
+    <string name="external_ai_switch">Allow external AI</string>
+    <string name="external_ai_off">External AI is off. Enable it in settings. Only local diagnostics are available.</string>
+    <string name="sde_warning">SDE measures peak strength. False-alarm probability is uncalibrated. A signal needs independent verification.</string>
+</resources>

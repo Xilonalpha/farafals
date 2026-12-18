@@ -1,0 +1,7 @@
+<resources>
+    <string name="privacy_button">Informativa sulla privacy (inglese)</string>
+    <string name="external_ai_notice">Se attivi questa opzione, analisi automatiche, dati del bersaglio, domande e chat recenti possono essere inviati a Groq, Mistral o Pollinations. Evita dati riservati. Modifica immediata.</string>
+    <string name="external_ai_switch">Consenti IA esterna</string>
+    <string name="external_ai_off">IA esterna disattivata. Puoi attivarla nelle impostazioni. Solo diagnostica locale.</string>
+    <string name="sde_warning">SDE misura la forza del picco. La probabilità di falso allarme non è calibrata. Serve una verifica indipendente.</string>
+</resources>

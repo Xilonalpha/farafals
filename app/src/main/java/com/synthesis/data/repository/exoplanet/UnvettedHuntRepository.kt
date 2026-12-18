@@ -199,7 +199,7 @@ class UnvettedHuntRepository @Inject constructor(
                 ticId = "384159646",
                 yearsInBacklog = 6.5,
                 snr = 0.0,
-                periodDays = 748.07,
+                periodDays = 748.0739416,
                 planetRadiusEarth = 9.53,
                 stellarMag = 10.20,
                 esi = esiFinder.calculateEarthSimilarityIndex(9.53, 266.0) ?: 0f,

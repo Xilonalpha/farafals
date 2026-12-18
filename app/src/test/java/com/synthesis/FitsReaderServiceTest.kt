@@ -36,7 +36,6 @@ class FitsReaderServiceTest {
                 "NAXIS2  =                   16 / Height in pixels",
                 "BSCALE  =                  1.0 / Linear scale factor",
                 "BZERO   =              32768.0 / Offset for unsigned integers",
-                "BUNIT   = 'ADU' / Detector counts",
                 "GAIN    =                  1.5 / Electrons per ADU",
                 "RDNOISE =                  4.2 / Readout noise in electrons",
                 "OBJECT  = 'Kepler-186 f'       / Astronomical target",

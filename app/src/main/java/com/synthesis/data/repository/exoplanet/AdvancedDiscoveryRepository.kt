@@ -250,7 +250,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                 rightAscension = "06h 28m 23s",
                 declination = "-65° 34′ 46″",
                 apparentVisualMag = 13.1,
-                periodDays = 27.8098,
+                periodDays = 27.810124,
                 transitDurationHours = 2.65,
                 epochBtjd = 1331.35,
                 transitDepthPpm = 433.0
@@ -282,7 +282,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                 rightAscension = "16h 14m 51s",
                 declination = "-81° 40′ 50″",
                 apparentVisualMag = 10.20,
-                periodDays = 748.07,
+                periodDays = 748.0739416,
                 transitDurationHours = 11.8,
                 epochBtjd = 1662.41,
                 transitDepthPpm = 4065.0

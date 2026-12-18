@@ -781,6 +781,30 @@ class XilonViewModel @Inject constructor(
         }
     }
 
+    fun auditCurrentPixels() {
+        val detection = when (val state = _uiState.value) {
+            is XilonUiState.Success -> state.result
+            is XilonUiState.Idle -> state.lastResult
+            else -> null
+        } ?: return
+        val first = _fitsBlsResult.value ?: return
+        if (_isFitsBlsRunning.value || vettingTic(first.ticId) != vettingTic(detection.star.ticId)) return
+        fitsJob?.cancel()
+        fitsJob = viewModelScope.launch {
+            _isFitsBlsRunning.value = true
+            try {
+                val audit = tessFitsLightCurveEngine.auditPixels(first)
+                if (!isActive || _fitsBlsResult.value !== first) return@launch
+                val result = first.copy(pixelAudit = audit)
+                _realVettingAudit.value = null
+                _fitsBlsResult.value = result
+                runRealVetting(detection, result)
+            } finally {
+                if (isActive) _isFitsBlsRunning.value = false
+            }
+        }
+    }
+
     fun runRealVetting(
         detection: XilonDetectionResult,
         fitsOverride: com.synthesis.engine.xilon.RealFitsBlsResult? = _fitsBlsResult.value

@@ -526,7 +526,13 @@ class AstrophysicsAiService @Inject constructor(
         return ordered.distinctBy { it.id }
     }
 
+    private fun externalAiEnabled(): Boolean =
+        context.getSharedPreferences("synthesis_ai_choice", Context.MODE_PRIVATE)
+            .getBoolean("allow_external_ai", false)
+
     suspend fun analyzeCandidate(result: XilonDetectionResult): AiAnalysisResult = withContext(Dispatchers.IO) {
+        if (!externalAiEnabled()) return@withContext generateLocalDiagnosticSummary(
+            result, errorNotice = context.getString(com.synthesis.R.string.external_ai_off))
         val prompt = buildCandidatePrompt(result)
         val systemInstruction = """
             Ești XILON-AI, un astrofizician cercetător specializat în exoplanetologie, fotometrie TESS/Kepler și vetting fotometric.
@@ -570,6 +576,7 @@ class AstrophysicsAiService @Inject constructor(
         userQuestion: String,
         chatHistory: List<Pair<Boolean, String>> = emptyList()
     ): AiChatReply = withContext(Dispatchers.IO) {
+        if (!externalAiEnabled()) return@withContext AiChatReply("Local", context.getString(com.synthesis.R.string.external_ai_off))
         // SYN-529: Never interpolate untrusted contextSummary into system role
         val messages = buildAstrophysicistMessages(
             contextSummary = contextSummary,
@@ -594,6 +601,7 @@ class AstrophysicsAiService @Inject constructor(
         observations: List<Observation>,
         anomalies: List<Anomaly>
     ): List<Hypothesis> = withContext(Dispatchers.IO) {
+        if (!externalAiEnabled()) return@withContext emptyList<Hypothesis>()
         // SYN-105 & SYN-526: Pass actual values, units, uncertainties, timestamps, evidence IDs, and explicit subset notice
         val prompt = buildHypothesisPrompt(
             query = query,

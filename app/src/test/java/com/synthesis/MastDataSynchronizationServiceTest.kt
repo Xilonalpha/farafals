@@ -80,7 +80,7 @@ class MastDataSynchronizationServiceTest {
             archivalMatch = benchmarkMatch
         )
         assertEquals(0, emptyResult.totalPhotonsAnalyzed)
-        assertEquals("NO USABLE PHOTOMETRY", emptyResult.verdictTitle)
+        assertEquals("NO MAST PHOTOMETRY AVAILABLE", emptyResult.verdictTitle)
 
         // Flat photometry with no dip and no DV duration must report NO SIGNIFICANT TRANSIT + actual point count
         val flatPoints = (-40..40).map { i ->
@@ -100,7 +100,7 @@ class MastDataSynchronizationServiceTest {
             dvDurationHours = null
         )
         assertEquals(flatPoints.size, flatResult.totalPhotonsAnalyzed)
-        assertEquals("PHOTOMETRY INCONCLUSIVE", flatResult.verdictTitle)
+        assertEquals("NO SIGNIFICANT TRANSIT", flatResult.verdictTitle)
     }
 
     @Test

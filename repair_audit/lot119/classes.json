@@ -1,0 +1,15 @@
+{
+  "query": "SELECT source_id,best_class_name,best_class_score FROM gaiadr3.vari_classifier_result WHERE source_id IN (4664095825012140800)",
+  "columns": [
+    "source_id",
+    "best_class_name",
+    "best_class_score"
+  ],
+  "rows": [
+    [
+      4664095825012140800,
+      "RR",
+      0.47840527
+    ]
+  ]
+}

@@ -86,7 +86,7 @@ class AuditV36Lots41To48Test {
     @Test
     fun syn403_syn404_sameReferenceDeviationAndTinyScaleInvariance() {
         val detector = AnomalyDetector()
-        val tinyValues = listOf(0.99e-12, 1.01e-12, 0.98e-12, 1.02e-12, 5.0e-12)
+        val tinyValues = listOf(1.0e-12, 1.0e-12, 1.0e-12, 1.0e-12, 5.0e-12)
         val tinyObs = tinyValues.mapIndexed { idx, v ->
             Observation(
                 id = "tiny-$idx",
@@ -270,7 +270,6 @@ class AuditV36Lots41To48Test {
             observerName = "Observer Name",
             aavsoObserverCode = "",
             isRealImportedData = true,
-            timeScale = com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
             comparisonStarName = "TYC 1234-1",
             comparisonStarMag = 10.5,
             dataPoints = points

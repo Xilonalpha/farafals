@@ -1,0 +1,3 @@
+Noutăți în versiunea 7.1
+
+Am actualizat perioadele orbitale din catalogul de referință și verificările pentru observațiile TESS. Am corectat migrarea datelor locale. Politica de confidențialitate este disponibilă în aplicație, iar serviciile IA externe sunt opționale. Semnalele detectate necesită verificări independente înainte de confirmarea unei planete.

@@ -1,9 +1,19 @@
-Lot 105 — integritatea răspunsurilor TAP.
-Reverificare lot 104: 512 configurații sintetice și patru curbe FITS arhivate, rezultate reproduse.
-Corecție: verificarea sănătății SIMBAD/VizieR/Gaia cere un rând real, nu doar un obiect JSON nevid.
-Validare structurală metadata/data și lățime rânduri în căile de interogare SIMBAD/VizieR selectate.
-Un răspuns gol valid rămâne distinct de un răspuns malformat în SynthesisRepository.
-PureTicCatalogRepository păstrează contractul nullable existent; nu dovedește absența unui obiect.
-Testele JUnit sunt adăugate, nu executate. Fără compilare APK.
-Interogarea live SIMBAD a eșuat DNS în mediul curent; VizieR nu este reverificat live.
-Nu există validare pe binare reale etichetate în acest lot. Nicio descoperire nouă confirmată.
+SINTESYS • 18 decembrie 2026 • lot 105, bazat pe arhiva 104
+Catalog public https://tessebs.villanova.edu/ paginile 1–46 ordonate după TIC.
+4.584 rânduri, 4.578 TIC distincte, listă statică. Pot exista ținte ambigue,
+semnale multiple și modificări ulterioare. Lipsa din listă nu exclude binaritatea.
+Detecția DV Xilon, verificarea FITS, interfața, PDF și CSV semnalează suprapunerea.
+O potrivire de perioadă cu o planetă cunoscută este indicativă. Toleranța
+de 0,1% pentru eticheta benchmark este o alegere conservatoare, fără model de
+incertitudine. Poate rata potriviri reale. Sunt necesare epoca și durata.
+
+Cinci curbe TESS sector 3 selectate din prima pagină intersectată cu manifestul
+https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_3_lc.sh
+Sursele perioadelor sunt în reference.json. TIC 3815360 este marcată ambiguă.
+results.txt conține TIC, perioada catalogului, perioada BLS în zile, SDE,
+numărul de epoci susținute și raportul perioadelor. Toate trec filtrul periodic
+în reproducerea Python, înainte de verificările ulterioare. Trei potriviri directe,
+una la jumătate, una neconcludentă. Nu este o estimare a ratei alarmelor false.
+În repair_audit/lot105 se rulează sha256sum -c SHA256SUMS și python3 check.py
+cu NumPy. bash fetch.sh compară descărcările MAST. python3 catalog.py creează
+o listă separată pentru comparație. Testul Kotlin nu a fost rulat. Fără build Android.

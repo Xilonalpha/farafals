@@ -1,4 +1,5 @@
 package com.synthesis.service
+import com.synthesis.engine.xilon.TessEbSnapshot
 
 import com.synthesis.engine.xilon.vettingTic
 import android.content.Context
@@ -44,7 +45,7 @@ class RealVettingPdfExporter @Inject constructor() {
         val cleanTic = requireNotNull(vettingTic(detection.star.ticId)) { "Invalid TIC identifier" }
         require(fitsBls == null || vettingTic(fitsBls.ticId) == cleanTic) { "FITS target mismatch" }
         require(vetting == null || (vettingTic(vetting.ticId) == cleanTic &&
-            vetting.usedRawFitsData == (fitsBls != null))) { "Vetting target or data source mismatch" }
+            vetting.sourceFitsUri == fitsBls?.dataUri && vetting.usedRawFitsData == (fitsBls != null))) { "Vetting target or data source mismatch" }
 
         val exportDir = File(context.cacheDir, "vetting_exports").apply { mkdirs() }
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).apply {
@@ -115,9 +116,9 @@ class RealVettingPdfExporter @Inject constructor() {
         }.format(Date())
 
         var y = 36f
-        canvas.drawText("EXOFOP-TESS VETTING SHEET • TIC $cleanTic", 32f, y, titlePaint)
+        canvas.drawText("SINTESYS TESS VETTING SHEET • TIC $cleanTic", 32f, y, titlePaint)
         y += 14f
-        canvas.drawText("Generated: $utcNow | Canonical: ${detection.archivalCrossMatch.canonicalName}", 32f, y, bodyPaint)
+        canvas.drawText("Generated: $utcNow | Catalog reference only: ${detection.archivalCrossMatch.canonicalName}", 32f, y, bodyPaint)
         y += 12f
         canvas.drawText("ExoFOP URL: https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic", 32f, y, bodyPaint)
         y += 8f
@@ -134,10 +135,10 @@ class RealVettingPdfExporter @Inject constructor() {
         val rStarVal = detection.star.radiusSun?.takeIf { it.isFinite() && it > 0.0 }
         val rStarStr = rStarVal?.let { String.format(Locale.US, "%.3f R_sun", it) } ?: "N/A"
 
-        val transitSourceTag = if (fitsBls != null) "Raw FITS BLS" else "Catalog/DV"
-        val periodVal = if (fitsBls == null) detection.orbitalPeriodDays else if (fitsBls.detectionStatus == "SIGNIFICANT_TRANSIT" && fitsBls.headerTicIdVerified) fitsBls.bestPeriodDays else Double.NaN
-        val depthVal = if (fitsBls == null) detection.transitDepthPpm else if (fitsBls.detectionStatus == "SIGNIFICANT_TRANSIT" && fitsBls.headerTicIdVerified) fitsBls.transitDepthPpm else Double.NaN
-        val durVal = if (fitsBls == null) detection.transitDurationHours else if (fitsBls.detectionStatus == "SIGNIFICANT_TRANSIT" && fitsBls.headerTicIdVerified) fitsBls.transitDurationHours else Double.NaN
+        val transitSourceTag = if (fitsBls != null) "Raw FITS BLS, skipped=${fitsBls.rejectedProducts.size}" else "Catalog/DV"
+        val periodVal = if (fitsBls == null) detection.orbitalPeriodDays else if (fitsBls.hasUsableTransit) fitsBls.bestPeriodDays else Double.NaN
+        val depthVal = if (fitsBls == null) detection.transitDepthPpm else if (fitsBls.hasUsableTransit) fitsBls.transitDepthPpm else Double.NaN
+        val durVal = if (fitsBls == null) detection.transitDurationHours else if (fitsBls.hasUsableTransit) fitsBls.transitDurationHours else Double.NaN
         // Keep derived planetary radius strictly consistent with displayed depthVal & rStarVal
         val consistentRp = if (rStarVal != null && depthVal.isFinite() && depthVal > 0.0 && depthVal < 1e6) {
             com.synthesis.engine.physics.AstrophysicsConstants.earthRadiusFromTransitDepth(rStarVal, depthVal)
@@ -147,12 +148,30 @@ class RealVettingPdfExporter @Inject constructor() {
         val rpStr = consistentRp?.takeIf { it.isFinite() && it > 0.0 }?.let { String.format(Locale.US, "%.2f R_earth", it) } ?: "N/A"
 
         canvas.drawText("ICRS Coords : RA=$raStr  Dec=$decStr  Sector=${fitsBls?.sectorLabel ?: detection.sector}", 32f, y, bodyPaint); y += 12f
+        if (TessEbSnapshot.contains(cleanTic)) {
+            canvas.drawText("TESS EB catalog match (Villanova). Check eclipses and harmonics.", 32f, y, bodyPaint)
+            y += 12f
+        }
         canvas.drawText("Host Star   : Tmag=$tMagStr  Teff=$teffStr  R*=$rStarStr [TIC/Gaia]", 32f, y, bodyPaint); y += 12f
         fun positive(v: Double, pattern: String) = if (v.isFinite() && v > 0.0) String.format(Locale.US, pattern, v) else "N/A"
         canvas.drawText("Transit     : P=${positive(periodVal, "%.5f")} d  Depth=${if (depthVal < 1e6) positive(depthVal, "%.1f") else "N/A"} ppm  Dur=${positive(durVal, "%.2f")} h  Rp(est)=$rpStr [$transitSourceTag]", 32f, y, bodyPaint); y += 12f
         if (fitsBls != null) {
-            if (fitsBls.detectionStatus != "SIGNIFICANT_TRANSIT" || !fitsBls.headerTicIdVerified) {
-                canvas.drawText("FITS BLS: ${fitsBls.detectionStatus} | Supported epochs: ${fitsBls.distinctTransitEpochsCount}", 32f, y, bodyPaint)
+            if (fitsBls.hasUsableTransit) {
+                fitsBls.shape?.let { shape ->
+                    canvas.drawText(String.format(Locale.US, "Box R2 %.3f | Wave R2 %.3f (k=%d) | Control hits %s | Review %s",
+                        shape.boxR2, shape.waveR2, shape.harmonic, if (shape.hasControlCoverage) shape.controlEvents.toString() else "incomplete", shape.needsReview),32f,y,bodyPaint)
+                    y += 12f
+                }
+                val px = fitsBls.pixelAudit
+                val offsetLabel = px.offset?.let { String.format(Locale.US, "%.2f",it) } ?: "N/A"
+                canvas.drawText("TESS pixels ${px.status} | Events ${px.events} | Offset $offsetLabel px",32f,y,bodyPaint)
+                y += 12f
+                val check = fitsBls.sectorCheck
+                canvas.drawText("Sectors ${check.details.mapNotNull { it.sector }.joinToString(",").ifBlank { check.sector?.toString() ?: "-" }} | ${check.status} | Supported/covered ${check.supported}/${check.covered} | Max control hits ${if (check.hasControlCoverage) check.control.toString() else "incomplete"}", 32f, y, bodyPaint)
+                y += 12f
+            }
+            if (!fitsBls.hasUsableTransit) {
+                canvas.drawText("FITS metrics unavailable | Supported epochs: ${fitsBls.distinctTransitEpochsCount}", 32f, y, bodyPaint)
             } else canvas.drawText("Raw FITS BLS: ${fitsBls.provenance} (${fitsBls.fluxColumnUsed}) | ${fitsBls.validCadences} cadences | T0=${String.format(Locale.US, "%.4f", fitsBls.bestEpochBtjd)} BTJD | SDE=${String.format(Locale.US, "%.2f", fitsBls.blsSde)}", 32f, y, bodyPaint)
             y += 12f
         }
@@ -180,13 +199,13 @@ class RealVettingPdfExporter @Inject constructor() {
         // Section 3: Vector-drawn Phase-Folded Light Curve
         canvas.drawText("3. PHASE-FOLDED PHOTOMETRIC LIGHT CURVE [$transitSourceTag]", 32f, y, sectionPaint)
         y += 10f
-        val plotPts = fitsBls?.phaseFoldedPoints ?: detection.lightCurveSample
+        val plotPts = if (fitsBls == null) detection.lightCurveSample else if (fitsBls.hasUsableTransit) fitsBls.phaseFoldedPoints else emptyList()
         drawLightCurveBox(canvas, plotPts, 32f, y, 531f, 165f)
         y += 182f
 
         // Section 4: Gaia DR4/DR3 Neighbor Table (within 60 arcsec)
         val allNeighbors = vetting?.neighborsWithin60Arcsec.orEmpty()
-        val neighbors = allNeighbors.take(16)
+        val neighbors = allNeighbors.take(minOf(16, ((798f - y - 29f) / 11.5f).toInt().coerceAtLeast(0)))
         canvas.drawText(
             "4. ESA GAIA ${allNeighbors.firstOrNull()?.gaiaRelease ?: "DR4/DR3"} NEIGHBORS WITHIN 60\" (showing ${neighbors.size} / ${allNeighbors.size} • TESS pixel = 21\")",
             32f, y, sectionPaint
@@ -231,6 +250,21 @@ class RealVettingPdfExporter @Inject constructor() {
         }
 
         doc.finishPage(page)
+        if (fitsBls != null) {
+            val evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,2).create())
+            val c = evidence.canvas
+            c.drawText("TESS PHASE CHECKS • TIC $cleanTic",32f,42f,titlePaint)
+            c.drawText(utcNow,32f,62f,bodyPaint)
+            var cursor = 92f
+            for (line in evidenceLines(fitsBls)) {
+                for (part in line.chunked(92)) {
+                    c.drawText(part,32f,cursor,bodyPaint)
+                    cursor += 14f
+                }
+                cursor += 5f
+            }
+            doc.finishPage(evidence)
+        }
         FileOutputStream(outFile).use { doc.writeTo(it) }
         doc.close()
     }
@@ -353,21 +387,20 @@ class RealVettingPdfExporter @Inject constructor() {
         sb.appendLine("record_type,section_or_source,key_or_sep_arcsec,value_or_gmag,unit_or_deltag,ruwe_or_provenance,flux_ratio_or_flag")
 
         fun metricRow(section: String, key: String, value: Any?, unit: String, provenance: String) {
-            val valStr = when (value) {
-                null -> ""
-                is Double -> if (value.isFinite()) String.format(Locale.US, "%.6g", value) else ""
-                else -> value.toString()
-            }
+            val valStr = metricText(value)
             sb.appendLine(
                 listOf("metric", section, key, valStr, unit, provenance, "")
                     .joinToString(",") { csvEscape(it) }
             )
         }
 
-        val fitsMetricsAllowed = fitsBls == null || (fitsBls.detectionStatus == "SIGNIFICANT_TRANSIT" && fitsBls.headerTicIdVerified)
+        val fitsMetricsAllowed = fitsBls == null || (fitsBls.hasUsableTransit)
         val transitProv = if (fitsBls != null) "raw_fits_bls" else "catalog_or_mast_dv"
         metricRow("target", "tic_id", cleanTic, "id", "input")
-        metricRow("target", "canonical_name", detection.archivalCrossMatch.canonicalName, "text", "archival_cross_match")
+        metricRow("target", "tess_eb_snapshot", if (TessEbSnapshot.contains(cleanTic)) "TARGET_MATCH_REVIEW" else "NO_MATCH_IN_SNAPSHOT", "status", "Villanova 2026-12-18")
+        metricRow("target", "canonical_name", detection.archivalCrossMatch.canonicalName, "text", "catalog_reference_only")
+        metricRow("target", "archive_status", detection.archivalCrossMatch.status.name, "status", "catalog_reference_only")
+        metricRow("target", "archive_period", detection.archivalCrossMatch.literaturePeriodDays, "days", "catalog_reference_only")
         metricRow("target", "ra_deg", detection.star.ra, "deg", "tic_gaia")
         metricRow("target", "dec_deg", detection.star.dec, "deg", "tic_gaia")
         metricRow("target", "tmag", detection.star.tMag, "mag", "tic_gaia")
@@ -376,24 +409,67 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("target", "duration_hours", (fitsBls?.transitDurationHours ?: detection.transitDurationHours).takeIf { fitsMetricsAllowed && it.isFinite() && it > 0.0 }, "hours", transitProv)
         metricRow("target", "sector", fitsBls?.sectorLabel ?: detection.sector, "text", transitProv)
         metricRow("target", "verdict", detection.verdict.name, "text", "original_detection")
-        metricRow("vetting", "gaia_ruwe", vetting?.targetRuwe, "ratio", "gaia_dr3")
+        metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
+        metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")
+        metricRow("vetting", "individual_fap", "UNAVAILABLE", "status", "uncalibrated")
+        val gaiaSource = vetting?.neighborsWithin60Arcsec?.map { it.gaiaRelease }?.distinct()
+            ?.singleOrNull()?.let { "gaia_" + it.lowercase(Locale.ROOT) } ?: "gaia_unspecified"
+        metricRow("vetting", "gaia_ruwe", vetting?.targetRuwe, "ratio", gaiaSource)
         metricRow(
             "vetting",
             "contamination_42arcsec_ratio",
             vetting?.aperture42ContaminationRatio?.takeIf { it.isFinite() },
             "flux_ratio",
-            "gaia_dr3_42arcsec"
+            "${gaiaSource}_42arcsec"
         )
         metricRow("vetting", "odd_even_status", vetting?.oddEvenStatus?.name, "status", "photometry_vetting")
         metricRow("vetting", "secondary_status", vetting?.secondaryStatus?.name, "status", "photometry_vetting")
         metricRow("vetting", "odd_even_delta_sigma", vetting?.oddEvenSigmaDiff, "sigma", "photometry_vetting")
         metricRow("vetting", "secondary_eclipse_snr", vetting?.secondarySnr, "sigma", "photometry_vetting")
         if (fitsBls != null) {
+            if (fitsBls.hasUsableTransit) {
+                fun exportControls(section: String, controls: List<com.synthesis.engine.xilon.PhaseControl>) {
+                    controls.forEach { c ->
+                        val key = "phase_${c.percent}"
+                        metricRow(section, key + "_covered", c.covered, "count", "fixed_ephemeris")
+                        metricRow(section, key + "_hits", c.hits.takeIf { c.covered > 0 }, "count", "fixed_ephemeris")
+                    }
+                }
+                fitsBls.shape?.let { exportControls("shape", it.controls) }
+                val check = fitsBls.sectorCheck
+                metricRow("shape","box_r2",fitsBls.shape?.boxR2,"R2","BLS_fixed_depth")
+                metricRow("shape","wave_r2",fitsBls.shape?.waveR2,"R2","sinusoid")
+                metricRow("shape","harmonic",fitsBls.shape?.harmonic,"index","sinusoid")
+                metricRow("shape","primary_control_hits",fitsBls.shape?.takeIf { it.hasControlCoverage }?.controlEvents,"count","max_at_phase_0.25_0.50_0.75")
+                metricRow("shape","review",fitsBls.shape?.needsReview?.toString(),"flag","screening")
+                val pixel = fitsBls.pixelAudit
+                metricRow("pixels","status",pixel.status,"status","TESS_TPF")
+                metricRow("pixels","uri",pixel.uri,"uri","TESS_TPF")
+                metricRow("pixels","events",pixel.events,"count","TESS_TPF")
+                metricRow("pixels","offset",pixel.offset,"pixel","TESS_TPF")
+                metricRow("pixels","control_offset",pixel.controlOffset,"pixel","TESS_TPF")
+                for (entry in listOf(check) + check.details) {
+                    val section = if (entry === check) "sector_check" else "sector_check_${entry.sector}"
+                    exportControls(section, entry.controls)
+                    metricRow(section, "status", entry.status, "status", "fixed_ephemeris")
+                    metricRow(section, "sector", entry.sector, "id", "fixed_ephemeris")
+                    metricRow(section, "uri", entry.uri, "uri", "fixed_ephemeris")
+                    metricRow(section, "covered", entry.covered, "count", "fixed_ephemeris")
+                    metricRow(section, "supported", entry.supported, "count", "fixed_ephemeris")
+                    metricRow(section, "control_hits", entry.control.takeIf { entry.hasControlCoverage }, "count", "max_at_phase_0.25_0.50_0.75")
+                }
+            }
             metricRow("fits_bls", "data_uri", fitsBls.dataUri, "text", "raw_fits_bls")
             metricRow("fits_bls", "flux_column", fitsBls.fluxColumnUsed, "text", "raw_fits_bls")
             metricRow("fits_bls", "time_scale_header", fitsBls.timeScaleHeader, "text", "raw_fits_bls")
             metricRow("fits_bls", "weighting_mode", fitsBls.weightingMode, "text", "raw_fits_bls")
             metricRow("fits_bls", "provenance", fitsBls.provenance, "text", "raw_fits_bls")
+            metricRow("fits_bls", "quality", fitsBls.qualityFlagStatus, "status", "raw_fits_bls")
+            fitsBls.rejectedProducts.forEachIndexed { index, reason ->
+                metricRow("fits_bls", "skipped_product_${index + 1}", reason, "reason", "mast_download")
+            }
+            metricRow("fits_bls", "below_reference_sde", fitsBls.belowReferenceSde.takeIf { fitsMetricsAllowed }, "flag", "exploratory_SDE_4.0560455766475")
+            metricRow("fits_bls", "metrics_allowed", fitsBls.hasUsableTransit, "boolean", "raw_fits_bls")
             metricRow("fits_bls", "status", fitsBls.detectionStatus, "text", "raw_fits_bls")
             metricRow("fits_bls", "supported_epochs", fitsBls.distinctTransitEpochsCount, "count", "raw_fits_bls")
             metricRow("fits_bls", "header_tic_verified", fitsBls.headerTicIdVerified, "boolean", "raw_fits_bls")

@@ -151,8 +151,8 @@ class XilonRepository @Inject constructor(
                 knownClassification = "TOI-1895.01 (Neconfirmată încă în pscomppars)",
                 advisoryPriority = "RECOMANDARE #1: CANDIDAT TOI-1895.01",
                 scientificReason = "Candidat sub-Neptun cu perioadă lungă (~2.71 R⊕) în sectoarele TESS 12/39/66. Cross-ID: TOI-1895.",
-                raDeg = 243.7142,
-                decDeg = -81.6805
+                raDeg = 243.713459,
+                decDeg = -81.680597
             ),
             TargetStarCandidate(
                 ticId = "27491137",
@@ -165,8 +165,8 @@ class XilonRepository @Inject constructor(
                 knownClassification = "Confirmat NASA (TOI-2076 b, c, d)",
                 advisoryPriority = "RECOMANDARE #2: SISTEM TOI-2076",
                 scientificReason = "Stea K2V strălucitoare (Tmag 8.92) cu tranzite de lungă durată verificate în arhiva NASA.",
-                raDeg = 217.3920,
-                decDeg = 39.7904
+                raDeg = 217.392016,
+                decDeg = 39.790399
             ),
             TargetStarCandidate(
                 ticId = "307958020",
@@ -179,8 +179,8 @@ class XilonRepository @Inject constructor(
                 knownClassification = "TOI-4633 c / Percival (Zonă Locuibilă)",
                 advisoryPriority = "RECOMANDARE #3: ZONĂ LOCUIBILĂ",
                 scientificReason = "Cross-ID real: TIC 307958020 = TOI-4633 = HU 918 (CVZ Nord).",
-                raDeg = 256.8433,
-                decDeg = 62.4758
+                raDeg = 256.843102,
+                decDeg = 62.475548
             ),
             TargetStarCandidate(
                 ticId = "142087638",
@@ -193,8 +193,8 @@ class XilonRepository @Inject constructor(
                 knownClassification = "TOI-2404.01 (Eisner et al. 2021)",
                 advisoryPriority = "RECOMANDARE #4: TOI-2404.01 (CVZ SUD)",
                 scientificReason = "Țintă din catalogul VizieR J/MNRAS/501/4669/table1 și ExoFOP TOI-2404.01 (posibil tranzit razant).",
-                raDeg = 98.442375,
-                decDeg = -74.190111
+                raDeg = 98.442149,
+                decDeg = -74.190098
             ),
             TargetStarCandidate(
                 ticId = "25155310",
@@ -206,9 +206,9 @@ class XilonRepository @Inject constructor(
                 targetType = "Etalon Calibrare",
                 knownClassification = "Planeta Cunoscută (WASP-126 b)",
                 advisoryPriority = "CONTROL & CALIBRARE",
-                scientificReason = "Recomandată pentru primul test: dacă algoritmul găsește parametrii corecți ai WASP-126 b, știi că funcționează perfect!",
-                raDeg = 63.3747,
-                decDeg = -69.2266
+                scientificReason = "Etalon pentru verificarea perioadei WASP-126 b. Un singur caz nu validează întregul algoritm.",
+                raDeg = 63.374706,
+                decDeg = -69.2265926
             ),
             TargetStarCandidate(
                 ticId = "388104525",
@@ -221,8 +221,8 @@ class XilonRepository @Inject constructor(
                 knownClassification = "Planeta Cunoscută (WASP-119 b)",
                 advisoryPriority = "CONTROL & CALIBRARE",
                 scientificReason = "Semnal fotometric curat cu SNR ridicat pentru validarea tranzitului trapezoidal.",
-                raDeg = 55.9417,
-                decDeg = -65.1939
+                raDeg = 55.9336392,
+                decDeg = -65.19378
             )
         )
     }
@@ -411,13 +411,14 @@ class XilonRepository @Inject constructor(
         var pscompparsError: String? = null
         var toiFailed = false
         var toiError: String? = null
-        var unmatchedConfirmedHostNote: String? = null
-        var unmatchedToiHost = false
+        var unmatchedConfirmedHost = false
+        var unmatchedToi = false
 
         // 1. Check NASA Confirmed Exoplanets (pscomppars)
         try {
             val queryConfirmed = "SELECT pl_name,hostname,hd_name,hip_name,tic_id,disc_year,disc_facility,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_eqt FROM pscomppars WHERE tic_id='TIC $cleanTic' OR tic_id='$cleanTic'"
             val confirmedList = exoplanetArchiveApi.queryConfirmedTable(queryConfirmed)
+            require(confirmedList.all { it.ticId?.trim()?.uppercase()?.removePrefix("TIC")?.trim()?.toLongOrNull() == cleanTic.toLong() }) { "TIC mismatch in pscomppars" }
             if (confirmedList.isNotEmpty()) {
                 val matched = selectMatchingConfirmedPlanet(confirmedList, targetPeriodDays)
                 if (matched != null) {
@@ -438,8 +439,7 @@ class XilonRepository @Inject constructor(
                         isBenchmarkTarget = true
                     )
                 } else {
-                    val names = confirmedList.mapNotNull { it.plName }.sorted().joinToString(", ")
-                    unmatchedConfirmedHostNote = "Host has confirmed planet(s) [$names] with different period than P=${targetPeriodDays?.let { String.format(Locale.US, "%.3f", it) } ?: "N/A"} d"
+                    unmatchedConfirmedHost = true
                 }
             }
         } catch (e: CancellationException) {
@@ -455,8 +455,9 @@ class XilonRepository @Inject constructor(
             if (numericTic.isNotBlank()) {
                 val queryToi = "SELECT toi,tid,tfopwg_disp,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_eqt,toi_created FROM toi WHERE tid=$numericTic"
                 val toiList = exoplanetArchiveApi.queryToiTable(queryToi)
+                require(toiList.all { it.tid == cleanTic.toLong() }) { "TIC mismatch in TOI" }
                 if (toiList.isNotEmpty()) {
-                    unmatchedToiHost = true
+                    unmatchedToi = true
                     val matchedToi = selectMatchingToi(toiList, targetPeriodDays)
                     if (matchedToi != null) {
                         val disp = matchedToi.tfopwgDisp?.trim()?.uppercase()?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
@@ -572,11 +573,11 @@ class XilonRepository @Inject constructor(
                 isBenchmarkTarget = false
             )
         }
-        if (unmatchedConfirmedHostNote != null || unmatchedToiHost) {
+        if (unmatchedConfirmedHost || unmatchedToi) {
             return@withContext ArchivalCrossMatch(
-                status = ArchivalCatalogStatus.INCOMPLETE_CATALOG_CHECK,
-                canonicalName = "TIC $cleanTic (unresolved event association)",
-                officialDisposition = "Catalog entries exist; event association unresolved. ${unmatchedConfirmedHostNote.orEmpty()}",
+                status = ArchivalCatalogStatus.AMBIGUOUS_CANDIDATE,
+                canonicalName = "TIC $cleanTic (unmatched period)",
+                officialDisposition = "ASOCIERE NECONCLUDENTĂ • Verifică perioadele și armonicile din TOI și pscomppars",
                 discoveryYear = null,
                 discoveryFacility = null,
                 literaturePeriodDays = null,

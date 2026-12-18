@@ -109,6 +109,25 @@ abstract class SynthesisDatabase : RoomDatabase() {
 
         val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                // Released v7 installations may lack both coordinates, unlike the v8 fixture.
+                fun columns(table: String): Set<String> = db.query("PRAGMA table_info($table)").use { cursor ->
+                    val idx = cursor.getColumnIndexOrThrow("name")
+                    val result = mutableSetOf<String>()
+                    while (cursor.moveToNext()) result.add(cursor.getString(idx))
+                    result
+                }
+                val ticCols = columns("pure_tic_candidates")
+                val addRa = "ALTER TABLE pure_tic_candidates ADD COLUMN raDeg REAL"
+                val addDec = "ALTER TABLE pure_tic_candidates ADD COLUMN decDeg REAL"
+                if ("raDeg" !in ticCols) db.execSQL(addRa)
+                if ("decDeg" !in ticCols) db.execSQL(addDec)
+                val cacheCols = columns("cached_exoplanets")
+                if (cacheCols.containsAll(listOf("discoveryYear","scoreReasoningJoined","cachedAtTimestamp"))) {
+                    val preserveCacheMetadata = """CREATE TABLE legacy_cache_metadata_v7 AS
+                        SELECT catalogSource, toiId, discoveryYear, scoreReasoningJoined, cachedAtTimestamp
+                        FROM cached_exoplanets"""
+                    db.execSQL(preserveCacheMetadata)
+                }
                 // 1. cached_exoplanets
                 db.execSQL(
                     """

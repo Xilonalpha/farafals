@@ -1,0 +1,4 @@
+{
+  "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+tid%2Ctoi%2Cpl_orbper%2Ctfopwg_disp+from+toi+where+tid+in+%28140797464%2C279090383%2C408014224%2C63813828%2C67545636%2C287188106%2C350843855%2C260371854%2C287273024%2C167549764%2C300326496%2C149631035%2C257397333%2C152318517%2C10803257%2C11637660%29&format=json",
+  "data": []
+}

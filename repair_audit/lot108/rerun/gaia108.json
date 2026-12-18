@@ -1,0 +1,72 @@
+{
+  "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=select+source_id%2Cphot_g_mean_mag%2Cbp_rp%2Cparallax%2Cruwe%2Cphot_variable_flag%2Cnon_single_star+from+gaiadr3.gaia_source+where+source_id%3D5286454762502738816",
+  "status": "200",
+  "bytes": 1445,
+  "sha256": "a11e0e53c409873dbc2ee653e3c45e56a829fffb7e6bddc80373279b9375f45b",
+  "error": "",
+  "sample": {
+    "metadata": [
+      {
+        "name": "source_id",
+        "datatype": "long",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Unique source identifier (unique within a particular Data Release)",
+        "unit": null,
+        "ucd": "meta.id",
+        "utype": null
+      },
+      {
+        "name": "phot_g_mean_mag",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "G-band mean magnitude",
+        "unit": "mag",
+        "ucd": "phot.mag;em.opt",
+        "utype": null
+      },
+      {
+        "name": "bp_rp",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "BP - RP colour",
+        "unit": "mag",
+        "ucd": "phot.color;em.opt.B;em.opt.R",
+        "utype": null
+      },
+      {
+        "name": "parallax",
+        "datatype": "double",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Parallax",
+        "unit": "mas",
+        "ucd": "pos.parallax.trig",
+        "utype": null
+      },
+      {
+        "name": "ruwe",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Renormalised unit weight error",
+        "unit": null,
+        "ucd": "stat.error",
+        "utype": null
+      }
+    ],
+    "data": [
+      [
+        5286454762502738816,
+        14.677594,
+        3.1243782,
+        null,
+        null,
+        "NOT_AVAILABLE",
+        0
+      ]
+    ]
+  }
+}

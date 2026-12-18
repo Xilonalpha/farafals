@@ -1,0 +1,44 @@
+package com.synthesis.service
+
+import com.synthesis.engine.xilon.PhaseControl
+import com.synthesis.engine.xilon.RealFitsBlsResult
+
+internal fun metricText(value: Any?): String = when (value) {
+    null -> ""
+    is Double -> if (value.isFinite()) value.toString() else ""
+    is Float -> if (value.isFinite()) value.toString() else ""
+    else -> value.toString()
+}
+
+internal fun controlSummary(controls: List<PhaseControl>): String =
+    listOf(25,50,75).joinToString("    ") { phase ->
+        val c = controls.singleOrNull { it.percent == phase }
+        val value = if (c == null || c.covered <= 0 || c.hits !in 0..c.covered) "N/A"
+                    else "${c.hits}/${c.covered}"
+        "$phase%  $value"
+    }
+
+internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
+    add("A periodic signal alone cannot establish a planetary origin.")
+    add("SDE is a peak score. Individual false-alarm probability is unavailable.")
+    add("Quality: ${f.qualityFlagStatus}   TIC verified: ${f.headerTicIdVerified}")
+    f.rejectedProducts.forEach { add("Skipped: $it") }
+    if (!f.hasUsableTransit) {
+        add("No usable periodic transit. Phase diagnostics withheld.")
+        return@buildList
+    }
+    add("Period (days): ${f.bestPeriodDays}   Epoch (BTJD): ${f.bestEpochBtjd}")
+    add("SDE: ${f.blsSde}   Below exploratory reference: ${f.belowReferenceSde}")
+    add("Control phases: events / observed windows. N/A means insufficient coverage.")
+    add("Primary sector: ${f.sectorLabel}")
+    add(controlSummary(f.shape?.controls.orEmpty()))
+    if (f.shape?.waveAlert == true) add("Review stellar variability and possible harmonics.")
+    val check = f.sectorCheck
+    add("Additional observations: ${check.status}")
+    for (entry in check.details.ifEmpty { listOf(check) }) {
+        add("Sector ${entry.sector ?: "-"}   ${entry.status}   Predicted: " +
+            if (entry.covered > 0) "${entry.supported}/${entry.covered}" else "N/A")
+        add(controlSummary(entry.controls))
+    }
+    add("A period error can shift predictions across sectors.")
+}

@@ -141,7 +141,7 @@ class SourceOrchestrator @Inject constructor(
         val nasaKey = userApiKeysStore.getNasaApiKey()
         if (nasaKey.isNotBlank()) {
             val primaryOk = runCatchingPreservingCancellation {
-                nasaApi.getNeoFeed(startDate = todayUtc.minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE), endDate = endIso, apiKey = nasaKey).size() > 0
+                nasaApi.getNeoFeed(startDate = todayUtc.minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE), endDate = endIso, apiKey = nasaKey).probeObject("near_earth_objects")
             }.getOrDefault(false)
             if (primaryOk) return@safeCheck true
         }
@@ -151,11 +151,11 @@ class SourceOrchestrator @Inject constructor(
             .get()
             .build()
         okHttpClient.newCall(request).execute().use { resp ->
-            resp.isSuccessful && (resp.body?.string()?.isNotBlank() == true)
+            resp.isSuccessful && donkiProbe(resp.body?.string().orEmpty())
         }
     }
     private suspend fun checkExoplanetArchiveHealth(): SourceStatus = safeCheck { exoplanetArchiveApi.queryConfirmedTable("select top 1 pl_name from pscomppars where pl_name is not null").let { rows -> rows.size == 1 && !rows[0].plName.isNullOrBlank() } }
-    private suspend fun checkMastExoHealth(): SourceStatus = safeCheck { mastExoApi.getTces("388104525").size() > 0 }
+    private suspend fun checkMastExoHealth(): SourceStatus = safeCheck { mastExoApi.getTces("388104525").probeArray("TCE") }
     private suspend fun checkMastPortalHealth(): SourceStatus = safeCheck {
         val req = """{"service":"Mast.Catalogs.Tic.Cone","params":{"ra":97.0957,"dec":-65.5786,"radius":0.01},"format":"json","pagesize":1,"page":1}"""
         mastPortalApi.invokePortalQuery(req).let { response ->
@@ -174,11 +174,11 @@ class SourceOrchestrator @Inject constructor(
     }
     private suspend fun checkSimbadHealth(): SourceStatus = safeCheck { simbadTapApi.querySimbadTap(query = "SELECT TOP 1 main_id FROM basic").hasTapProbeRow() }
     private suspend fun checkVizieRHealth(): SourceStatus = safeCheck { vizieRTapApi.queryVizieRTap(query = "SELECT TOP 1 TIC FROM \"IV/39/tic82\"").hasTapProbeRow() }
-    private suspend fun checkJplHealth(): SourceStatus = safeCheck { jplHorizonsApi.getEphemeris(command = "'499'", makeEphem = "NO").size() > 0 }
-    private suspend fun checkJplCadHealth(): SourceStatus = safeCheck { jplCadApi.getCloseApproaches(limit = 1).size() > 0 }
+    private suspend fun checkJplHealth(): SourceStatus = safeCheck { jplHorizonsApi.getEphemeris(command = "'499'", makeEphem = "NO").horizonsProbe() }
+    private suspend fun checkJplCadHealth(): SourceStatus = safeCheck { jplCadApi.getCloseApproaches(limit = 1).probeArray("data") }
     private suspend fun checkNoaaSwpcHealth(): SourceStatus = safeCheck { noaaSwpcApi.getPlanetaryKpIndex().size() > 1 }
     // SYN-313: Valid HTTP 200 payloads with zero active events/alerts are ONLINE, not DEGRADED
-    private suspend fun checkNasaEonetHealth(): SourceStatus = safeCheck { nasaEonetApi.getOpenEvents(limit = 1).has("events") }
+    private suspend fun checkNasaEonetHealth(): SourceStatus = safeCheck { nasaEonetApi.getOpenEvents(limit = 1).probeArray("events") }
     private suspend fun checkNasaPowerHealth(): SourceStatus = safeCheck {
         val fmt = DateTimeFormatter.BASIC_ISO_DATE
         val endUtc = LocalDate.now(ZoneOffset.UTC).minusDays(4)
@@ -188,14 +188,14 @@ class SourceOrchestrator @Inject constructor(
             longitude = 0.0,
             start = startUtc.format(fmt),
             end = endUtc.format(fmt)
-        ).has("properties")
+        ).probeObject("properties")
     }
-    private suspend fun checkUsgsHealth(): SourceStatus = safeCheck { usgsApi.getEarthquakes(limit = 1).has("features") }
+    private suspend fun checkUsgsHealth(): SourceStatus = safeCheck { usgsApi.getEarthquakes(limit = 1).probeArray("features") }
     private suspend fun checkOpenMeteoHealth(): SourceStatus = safeCheck { openMeteoApi.getForecast(latitude = 52.52, longitude = 13.41, forecastDays = 1).current != null }
-    private suspend fun checkOpenMeteoMarineHealth(): SourceStatus = safeCheck { openMeteoMarineApi.getMarineConditions(latitude = 11.37, longitude = 142.59).has("current") }
-    private suspend fun checkNoaaHealth(): SourceStatus = safeCheck { noaaApi.getActiveAlerts(limit = 1).has("features") }
-    private suspend fun checkCopernicusHealth(): SourceStatus = safeCheck { copernicusApi.searchProducts(maxRecords = 1).has("features") }
-    private suspend fun checkSentinelHealth(): SourceStatus = safeCheck { sentinelApi.getProducts(top = 1).has("value") }
+    private suspend fun checkOpenMeteoMarineHealth(): SourceStatus = safeCheck { openMeteoMarineApi.getMarineConditions(latitude = 11.37, longitude = 142.59).probeObject("current") }
+    private suspend fun checkNoaaHealth(): SourceStatus = safeCheck { noaaApi.getActiveAlerts(limit = 1).probeArray("features") }
+    private suspend fun checkCopernicusHealth(): SourceStatus = safeCheck { copernicusApi.searchProducts(maxRecords = 1).probeArray("features") }
+    private suspend fun checkSentinelHealth(): SourceStatus = safeCheck { sentinelApi.getProducts(top = 1).probeArray("value") }
     private suspend fun checkCernHealth(): SourceStatus = safeCheck { cernApi.searchRecords(query = "CMS", size = 1).hits != null }
     private suspend fun checkArxivHealth(): SourceStatus = safeCheck {
         arxivApi.searchPapers(query = "all:physics", maxResults = 1).use { body ->
@@ -203,13 +203,13 @@ class SourceOrchestrator @Inject constructor(
         }
     }
     private suspend fun checkPubMedHealth(): SourceStatus = safeCheck { pubMedApi.searchPubMed(term = "test", retmax = 1).esearchResult != null }
-    private suspend fun checkCrossRefHealth(): SourceStatus = safeCheck { crossRefApi.searchWorks(query = "exoplanet", rows = 1).size() > 0 }
-    private suspend fun checkOpenAlexHealth(): SourceStatus = safeCheck { openAlexApi.searchWorks(search = "exoplanet", perPage = 1).size() > 0 }
-    private suspend fun checkGbifHealth(): SourceStatus = safeCheck { gbifApi.searchOccurrences(query = "Panthera leo", limit = 1).size() > 0 }
+    private suspend fun checkCrossRefHealth(): SourceStatus = safeCheck { crossRefApi.searchWorks(query = "exoplanet", rows = 1).probeObject("message") }
+    private suspend fun checkOpenAlexHealth(): SourceStatus = safeCheck { openAlexApi.searchWorks(search = "exoplanet", perPage = 1).probeArray("results") }
+    private suspend fun checkGbifHealth(): SourceStatus = safeCheck { gbifApi.searchOccurrences(query = "Panthera leo", limit = 1).probeArray("results") }
     private suspend fun checkNcbiVirusHealth(): SourceStatus = safeCheck {
         // Stagger slightly behind PubMed so NCBI's 3 req/s rate limit is respected
         delay(650)
-        ncbiVirusApi.searchVirusData(retmax = 1).size() > 0
+        ncbiVirusApi.searchVirusData(retmax = 1).probeObject("esearchresult")
     }
     private suspend fun checkWorldBankHealth(): SourceStatus = safeCheck { worldBankApi.getIndicator(country = "USA", indicator = "SP.POP.TOTL", perPage = 1).size() > 0 }
 

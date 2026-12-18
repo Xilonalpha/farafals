@@ -1,4 +1,5 @@
 package com.synthesis.ui.screens.xilon
+import com.synthesis.engine.xilon.TessEbSnapshot
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -46,6 +47,7 @@ fun RealFitsBlsCard(
     fitsResult: RealFitsBlsResult?,
     isLoading: Boolean,
     errorMessage: String?,
+    onPixels: (() -> Unit)? = null,
     onDownloadAndRunBls: () -> Unit
 ) {
     Card(
@@ -152,9 +154,15 @@ fun RealFitsBlsCard(
                             fontSize = 11.sp,
                             fontFamily = FontFamily.Monospace
                         )
-                        val supported = fitsResult.detectionStatus == "SIGNIFICANT_TRANSIT" &&
-                            fitsResult.distinctTransitEpochsCount >= 2
+                        if (fitsResult.rejectedProducts.isNotEmpty()) {
+                            Text("Produse FITS omise înainte de analiză: " + fitsResult.rejectedProducts.joinToString(" • "),
+                                color = AccentAmber, fontSize = 11.sp)
+                        }
+                        val supported = fitsResult.hasUsableTransit
                         val status = when {
+                            supported && TessEbSnapshot.contains(fitsResult.ticId) -> "Semnal periodic pe o țintă TESS EB. Verifică eclipsele"
+                            supported && fitsResult.shape?.needsReview == true -> "Semnal periodic de verificat"
+                            fitsResult.belowReferenceSde -> "Semnal slab la testul de referință. Necesită verificare"
                             supported -> "Semnal periodic candidat"
                             fitsResult.detectionStatus == "SINGLE_EVENT_ONLY" -> "Eveniment izolat, perioadă neverificată"
                             fitsResult.detectionStatus == "NO_SIGNIFICANT_TRANSIT" -> "Fără semnal periodic semnificativ"
@@ -162,6 +170,47 @@ fun RealFitsBlsCard(
                         }
                         Text("$status • Orbite cu semnal: ${fitsResult.distinctTransitEpochsCount}",
                             color = if (supported) AccentCyan else AccentAmber, fontSize = 11.sp)
+                        if (supported) {
+                            fitsResult.shape?.let { shape ->
+                                if (shape.waveAlert) Text("Variația sinusoidală explică mai bine lumina decât modelul de tranzit. Verifică variabilitatea stelară.", color = AccentAmber, fontSize = 11.sp)
+                                if (!shape.hasControlCoverage) Text("Acoperire insuficientă la fazele de control", color = AccentAmber, fontSize = 11.sp)
+                                if (shape.controlEvents > 0) Text("Scăderi și la una dintre fazele de control din sectorul inițial", color = AccentAmber, fontSize = 11.sp)
+                            }
+                            val pixel = fitsResult.pixelAudit
+                            if (onPixels != null) {
+                                OutlinedButton(onClick = onPixels, enabled = !isLoading) {
+                                    Text("Analiză pixeli TESS • până la 74 MB", fontSize = 11.sp)
+                                }
+                            }
+                            if (pixel.status != "NOT_RUN") {
+                                val message = when (pixel.status) {
+                                    "CONTROL_ALERT" -> "Semnal și la faza de control. Localizare incertă."
+                                    "OFFSET_ALERT" -> "Sursă posibil deplasată. Verifică stelele vecine."
+                                    "NEAR_TARGET" -> "Scădere aproape de țintă. Binarele rămân posibile."
+                                    "INSUFFICIENT" -> "Date insuficiente pentru localizare."
+                                    else -> "Fișier de pixeli indisponibil sau incompatibil."
+                                }
+                                val dist = pixel.offset?.let { String.format(Locale.US, " • %.2f px", it) }.orEmpty()
+                                Text("$message$dist", color = if (pixel.status == "NEAR_TARGET") AccentCyan else AccentAmber, fontSize = 11.sp)
+                            }
+                            val summary = fitsResult.sectorCheck
+                            for (check in listOf(summary) + summary.details) {
+                                val note = when (check.status) {
+                                    "REPEATED" -> "Semnal repetat, natura lui rămâne de verificat"
+                                    "ONE_EVENT" -> "Un singur eveniment la momentul prezis"
+                                    "NOT_RECOVERED" -> "Semnal nerecuperat la faza prezisă"
+                                    "PARTIAL" -> "Semnal recuperat parțial"
+                                    "CONTROL_ALERT" -> "Scăderi și la faza de control. Necesită verificare"
+                                    "CONTROL_UNCOVERED" -> "Fază de control fără observații suficiente"
+                                    "INCOMPLETE" -> "Verificare incompletă între sectoare"
+                                    "NO_COVERAGE" -> "Acoperire insuficientă"
+                                    else -> "Verificare indisponibilă"
+                                }
+                                val label = if (check.details.isNotEmpty()) "Total" else check.sector?.let { "Sector $it" } ?: "Alt sector"
+                                val counts = if (check.covered > 0) " • ${check.supported}/${check.covered}" else ""
+                                Text("$label • $note$counts", color = if (check.status == "REPEATED") AccentCyan else AccentAmber, fontSize = 11.sp)
+                            }
+                        }
                         fun value(x: Double, pattern: String): String =
                             if (supported && x.isFinite()) String.format(Locale.US, pattern, x) else "N/A"
                         Row(
@@ -170,8 +219,10 @@ fun RealFitsBlsCard(
                         ) {
                             FitsMetricTile("PERIOADĂ BLS", value(fitsResult.bestPeriodDays, "%.4f d"), AccentCyan, Modifier.weight(1f))
                             FitsMetricTile("ADÂNCIME", value(fitsResult.transitDepthPpm, "%.1f ppm"), AccentAmber, Modifier.weight(1f))
-                            FitsMetricTile("BLS SDE", value(fitsResult.blsSde, "%.2f"), if (fitsResult.blsSde >= 6.0) AccentGreen else Color.White, Modifier.weight(1f))
+                            FitsMetricTile("BLS SDE", value(fitsResult.blsSde, "%.2f"), Color.White, Modifier.weight(1f))
                         }
+                        if (supported) Text(androidx.compose.ui.res.stringResource(com.synthesis.R.string.sde_warning),
+                            color = AccentAmber, fontSize = 11.sp)
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -189,7 +240,7 @@ fun RealFitsBlsCard(
                     }
                 }
 
-                if (fitsResult.detectionStatus == "SIGNIFICANT_TRANSIT" && fitsResult.distinctTransitEpochsCount >= 2 && fitsResult.phaseFoldedPoints.size >= 5) {
+                if (fitsResult.hasUsableTransit && fitsResult.phaseFoldedPoints.size >= 5) {
                     Text(
                         "Curbă Phase-Folded din FITS Brut (detrendat + model BLS):",
                         color = TextSecondary,

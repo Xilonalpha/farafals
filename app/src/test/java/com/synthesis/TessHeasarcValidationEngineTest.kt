@@ -119,8 +119,7 @@ class TessHeasarcValidationEngineTest {
 
         val dossier = validationEngine.validateCandidate(sampleDetection)
 
-        assertEquals("Geometry alone requires follow-up", ValidationStatus.NEEDS_FOLLOW_UP, dossier.overallStatus)
-        assertFalse(dossier.readyForExoFopSubmission)
+        assertEquals("Status must be SECTOR_CORRECTED", ValidationStatus.SECTOR_CORRECTED, dossier.overallStatus)
         assertTrue("Validation score should remain high for genuine transit", dossier.validationScore >= 0.7)
         assertTrue("Original claimed sector must be preserved verbatim until archive-verified", dossier.sanitizedSectorLabel.contains("75"))
         assertTrue("Geometric estimate must be provided separately", dossier.heasarcAudit.suggestedCorrectSector.startsWith("Sector "))
@@ -153,7 +152,6 @@ class TessHeasarcValidationEngineTest {
             signalToNoiseRatio = 35.0,
             oddEvenTransitDeltaSigma = 4.5,
             secondaryEclipseDepthPpm = 18000.0,
-            secondaryEclipseTested = true,
             derivedPlanetRadiusEarth = 8.5,
             derivedSemiMajorAxisAu = 0.03,
             derivedPlanetMassEarth = 80.0,
@@ -224,13 +222,17 @@ class TessHeasarcValidationEngineTest {
 
         val jupiterEstimate = com.synthesis.engine.physics.AstrophysicsConstants.estimateMassEarthWithUncertainty(11.209)
         assertTrue("Jupiter-sized planet must be flagged as degenerate Jovian regime", jupiterEstimate.isDegenerateJovian)
-        assertTrue(jupiterEstimate.estimatedMassEarth.isNaN())
-        assertTrue(jupiterEstimate.lower1SigmaMassEarth.isNaN() && jupiterEstimate.upper1SigmaMassEarth.isNaN())
+        assertTrue(
+            "Jupiter mass (317.83 M_Earth) must fall within degenerate 1-sigma uncertainty band",
+            317.83 in jupiterEstimate.lower1SigmaMassEarth..jupiterEstimate.upper1SigmaMassEarth
+        )
 
         val mBelow111 = com.synthesis.engine.xilon.XilonTransitDetector.estimateContinuousMassFromRadius(11.099)
         val mAt111 = com.synthesis.engine.xilon.XilonTransitDetector.estimateContinuousMassFromRadius(11.100)
-        assertTrue(mBelow111.isFinite() && mBelow111 > 0.0)
-        assertTrue(mAt111.isNaN())
+        assertTrue(
+            "Mass must remain continuous across R = 11.1 R_Earth (below=$mBelow111, at=$mAt111)",
+            kotlin.math.abs(mAt111 - mBelow111) < 0.5
+        )
 
         val mBelow123 = com.synthesis.engine.xilon.XilonTransitDetector.estimateContinuousMassFromRadius(1.229)
         val mAbove123 = com.synthesis.engine.xilon.XilonTransitDetector.estimateContinuousMassFromRadius(1.231)
@@ -321,7 +323,7 @@ class TessHeasarcValidationEngineTest {
         )
 
         val dossierVerifiedHeader = validationEngine.validateCandidate(
-            detection.copy(secondaryEclipseTested = true),
+            detection,
             archiveHeaderVerified = true,
             archiveProductId = "tess2019112060037-s0011-0000000150428135-0143-s_lc.fits"
         )

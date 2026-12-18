@@ -28,7 +28,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 150428135",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.PHL_HABITABLE,
-            orbitalPeriodDays = 37.4247,
+            orbitalPeriodDays = 37.423457, // NASA pscomppars 2026-12-18
             transitDurationHours = 3.21,
             transitDepthPpm = 624.0,
             planetRadiusEarth = 1.144,
@@ -58,7 +58,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 150428135",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.PHL_HABITABLE,
-            orbitalPeriodDays = 27.8098,
+            orbitalPeriodDays = 27.810124, // NASA pscomppars 2026-12-18
             transitDurationHours = 2.65,
             transitDepthPpm = 433.0,
             planetRadiusEarth = 0.953,
@@ -87,7 +87,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 384159646",
             disposition = TfopwgDisposition.PC,
             catalogSource = ExoplanetCatalogSource.TESS,
-            orbitalPeriodDays = 748.07,
+            orbitalPeriodDays = 748.0739416, // NASA toi 2026-12-18
             transitDurationHours = 11.8,
             transitDepthPpm = 4065.0,
             planetRadiusEarth = 9.53,
@@ -116,7 +116,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 388804061",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.KEPLER,
-            orbitalPeriodDays = 32.9396,
+            orbitalPeriodDays = 32.939623, // NASA pscomppars 2026-12-18
             transitDurationHours = 2.68,
             transitDepthPpm = 2850.0,
             planetRadiusEarth = 2.61,
@@ -145,7 +145,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 92226327",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.PHL_HABITABLE,
-            orbitalPeriodDays = 24.737,
+            orbitalPeriodDays = 24.73723, // NASA pscomppars 2026-12-18
             transitDurationHours = 2.1,
             transitDepthPpm = 5300.0,
             planetRadiusEarth = 1.73,
@@ -174,7 +174,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 438702139",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.CHEOPS_GAIA,
-            orbitalPeriodDays = 230_100.0, // ~630 years (a ≈ 92 AU, Chauvin et al. 2017)
+            orbitalPeriodDays = null, // NASA pscomppars 2026-12-18
             transitDurationHours = null,   // Directly imaged planet — does NOT transit
             transitDepthPpm = null,
             planetRadiusEarth = 16.2,      // ~1.45 R_J (Carter et al. 2023 JWST)
@@ -197,7 +197,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             anomalyType = "Directly Imaged Young Super-Jupiter (Chauvin et al. 2017; JWST Carter et al. 2023)",
             discoveryMethod = "Direct Imaging (VLT/SPHERE & JWST NIRCam/MIRI)",
             scoreReasoning = listOf(
-                "Descoperită în 2017 prin imagistică directă VLT/SPHERE la ~92 AU (~630 ani perioadă orbitală; nu tranzitează).",
+                "Descoperită în 2017 prin imagistică directă VLT/SPHERE la ~92 AU (perioadă indisponibilă în pscomppars).",
                 "T_eff = 1280 K este temperatura efectivă auto-luminoasă (planetă tânără ~14 Myr), nu temperatura radiativă de echilibru (T_eq).",
                 "Prima exoplanetă fotografiată direct de JWST (Carter et al. 2023)."
             ),
@@ -208,7 +208,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 268159861",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.KEPLER,
-            orbitalPeriodDays = 129.944,
+            orbitalPeriodDays = 129.9441, // NASA pscomppars 2026-12-18
             transitDurationHours = 4.2,
             transitDepthPpm = 425.0,
             planetRadiusEarth = 1.17,
@@ -237,7 +237,7 @@ class ExoplanetCatalogRepository @Inject constructor(
             ticId = "TIC 25155310",
             disposition = TfopwgDisposition.CONFIRMED,
             catalogSource = ExoplanetCatalogSource.CONFIRMED_BENCHMARK,
-            orbitalPeriodDays = 3.2888,
+            orbitalPeriodDays = 3.28883, // NASA pscomppars 2026-12-18
             transitDurationHours = 3.44,
             transitDepthPpm = 6100.0,
             planetRadiusEarth = 10.76,

@@ -1,1 +1,23 @@
-Lot 106: Gaia vetting fail-closed for malformed rows, missing coordinates, duplicate source IDs and out-of-cone rows. Reuses TAP structural validation. Spherical separation replaces planar distance for aperture membership. Nonfinite corrected depths suppressed. Python geometry comparison: 10000 cases passed; Kotlin tests added, not run. No live Gaia/SIMBAD/VizieR certification, no labelled eclipsing binary validation, no APK compilation. Gaia G-band circular aperture remains approximate; no claim of planet confirmation.
+SINTESYS • lot 106 • 18 decembrie 2026 • bază lot 105
+Șase produse noi MAST TESS SPOC din sectoarele 2 și 4, obținute prin HTTP 200
+folosind manifestele https://archive.stsci.edu/missions/tess/download_scripts/sector/
+și serviciul MAST Download. Se adaugă sectorul 1 din lotul 101.
+În sectorul 3, căutare BLS fără perioade de catalog pe patru ținte deja cunoscute.
+Perioada, epoca, durata și pragul bazat pe adâncime sunt înghețate înainte de
+testarea fiecărui sector suplimentar. Control la +0,25 cicluri. Ferestre cu cel
+puțin două momente distincte. Fără recalibrare la perioada din literatură.
+results.txt conține TIC, perioadă în zile, sector testat, ferestre acoperite,
+ferestre cu scădere, ferestre de control acoperite și controale cu scădere.
+61/61 ferestre prezise și 0/61 la control. Pentru TIC 150428135 sectorul 4
+nu are date în ferestre, sectorul 1 susține o singură predicție. Cazurile
+nu sunt independente statistic. Eșantionul este selectat, cu perioade cunoscute
+din evaluări anterioare. Nu estimează puritatea, sensibilitatea sau noutatea.
+Verificare offline din repair_audit/lot106 cu sha256sum -c SHA256SUMS și
+python3 check.py (NumPy). bash fetch.sh compară redescărcările.
+Aplicația încearcă automat un singur alt produs SPOC eligibil după o detecție
+FITS semnificativă, cu o descărcare suplimentară de până la 18 MiB. Se verifică
+TIC, sector, calitate, coloană de flux și lipsa suprapunerii. Căutarea este
+limitată la prima pagină CAOM și cinci observații candidate. Un eșec nu infirmă
+semnalul. Perioadele inexacte pot rata tranzite îndepărtate. Repetarea unei
+scăderi nu exclude binare sau artefacte. Test Kotlin inclus, neexecutat.
+Nu s-au compilat sursele Android sau verificat pe telefon descoperirea CAOM.

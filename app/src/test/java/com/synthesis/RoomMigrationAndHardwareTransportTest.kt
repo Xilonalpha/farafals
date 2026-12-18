@@ -40,15 +40,10 @@ class RoomMigrationAndHardwareTransportTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val migDbName = "mig_v7_to_v8_${System.nanoTime()}.db"
 
-        // Use the retained historical v8 schema, not the current v10 schema.
-        val schemaFile = sequenceOf(File("schemas/com.synthesis.data.local.SynthesisDatabase/8.json"),
-            File("app/schemas/com.synthesis.data.local.SynthesisDatabase/8.json"))
-            .first { it.isFile }
-        val entities = JSONObject(schemaFile.readText()).getJSONObject("database").getJSONArray("entities")
-        val v7TableDdl = (0 until entities.length()).map { index ->
-            val entity = entities.getJSONObject(index)
-            entity.getString("createSql").replace("\${TABLE_NAME}", entity.getString("tableName"))
-        }
+        // Reconstructed from the historical v7 Kotlin entities.
+        val schemaFile = sequenceOf(File("../repair_audit/lot115/v7.sql"),
+            File("repair_audit/lot115/v7.sql")).first { it.isFile }
+        val v7TableDdl = schemaFile.readText().split(';').map { it.trim() }.filter { it.isNotEmpty() }
         // 2. Build a real on-disk SQLite v7 database WITHOUT index_observations_investigationId
         val dbFile: File = context.getDatabasePath(migDbName)
         dbFile.parentFile?.mkdirs()
@@ -94,6 +89,7 @@ class RoomMigrationAndHardwareTransportTest {
             // Verify schema version upgraded to 11 and both indexes exist
             val supportDb = migratedDb.openHelper.readableDatabase
             assertEquals(11, supportDb.version)
+            assertTrue(supportDb.query("SELECT name FROM sqlite_master WHERE name='legacy_cache_metadata_v7'").use { it.moveToFirst() })
             val indexExists = supportDb.query(
                 "SELECT name FROM sqlite_master WHERE type='index' AND name='index_observations_investigationId'"
             ).use { it.moveToFirst() }

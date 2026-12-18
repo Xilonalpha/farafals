@@ -1,0 +1,62 @@
+{
+  "url": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=select+%2A+from+gaiadr3.vari_classifier_result+where+source_id%3D5286454762502738816",
+  "status": "200",
+  "bytes": 1063,
+  "sha256": "8dee146a5ac310b3fc9ce2118a50046f7fb8ae7af63d703bdd1c2afcf2b0454e",
+  "error": "",
+  "sample": {
+    "metadata": [
+      {
+        "name": "solution_id",
+        "datatype": "long",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Solution Identifier",
+        "unit": null,
+        "ucd": "meta.version",
+        "utype": null
+      },
+      {
+        "name": "source_id",
+        "datatype": "long",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Unique source identifier",
+        "unit": null,
+        "ucd": "meta.id;meta.main",
+        "utype": null
+      },
+      {
+        "name": "classifier_name",
+        "datatype": "char",
+        "xtype": null,
+        "arraysize": "*",
+        "description": "Classifier name used to produce this result, use for lookup in \\texttt{VariClassifierDefinition} table",
+        "unit": null,
+        "ucd": "meta.title",
+        "utype": null
+      },
+      {
+        "name": "best_class_name",
+        "datatype": "char",
+        "xtype": null,
+        "arraysize": "*",
+        "description": "Name of best class, see table \\texttt{VariClassifierClassDefinition} for details of the class",
+        "unit": null,
+        "ucd": "meta.code.class",
+        "utype": null
+      },
+      {
+        "name": "best_class_score",
+        "datatype": "float",
+        "xtype": null,
+        "arraysize": null,
+        "description": "Score of the best class",
+        "unit": null,
+        "ucd": "meta.code.qual",
+        "utype": null
+      }
+    ],
+    "data": []
+  }
+}

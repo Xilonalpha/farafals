@@ -1,0 +1,47 @@
+package com.synthesis
+
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.synthesis.data.remote.api.MastPortalApi
+import com.synthesis.engine.xilon.TessFitsLightCurveEngine
+import java.lang.reflect.Proxy
+import okhttp3.OkHttpClient
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class ReleaseScienceTest {
+    @Test fun startAndRecreate() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                assertFalse(activity.isFinishing)
+                assertFalse(activity.isDestroyed)
+                assertEquals("com.syntesys.debug", activity.packageName)
+            }
+        }
+    }
+
+    @Test fun directIndexPackagedOnDevice() {
+        val products = com.synthesis.engine.xilon.TessProductIndex.lookup("150428135")
+        assertTrue(products.any { it.sector == 3 && it.uri.endsWith("-0000000150428135-0123-s_lc.fits") })
+    }
+
+    @Test fun sectorThreeOnDevice() {
+        val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+            arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi
+        val engine = TessFitsLightCurveEngine(api, OkHttpClient())
+        val bytes = InstrumentationRegistry.getInstrumentation().context.assets.open("sector3.fits").use { it.readBytes() }
+        val table = requireNotNull(engine.parseTessFitsLightCurve(bytes))
+        assertEquals("150428135", table.headerTicId)
+        assertEquals(12370, table.times.size)
+        assertEquals("FILTERED_QUALITY_ZERO", table.qualityFlagStatus)
+        val rows = engine.detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
+        val result = engine.runBoxLeastSquares(rows, 0.5, 0.9 * (rows.last().btjd - rows.first().btjd))
+        assertEquals(16.0511039, result.periodogram.first().periodDays, 0.05)
+        bytes[20160] = (bytes[20160].toInt() xor 1).toByte()
+        assertNull(engine.parseTessFitsLightCurve(bytes))
+    }
+}

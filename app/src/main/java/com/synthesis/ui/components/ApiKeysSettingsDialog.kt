@@ -32,6 +32,13 @@ fun ApiKeysSettingsDialog(
     onClearAll: (onResult: (Boolean) -> Unit) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val choices = remember(context) { context.getSharedPreferences("synthesis_ai_choice", android.content.Context.MODE_PRIVATE) }
+    var onlineAi by remember { mutableStateOf(choices.getBoolean("allow_external_ai",false)) }
+    var showPolicy by remember { mutableStateOf(false) }
+    val notice = remember(context) {
+        context.resources.openRawResource(com.synthesis.R.raw.privacy_notice).bufferedReader().use { it.readText() }
+    }
     var groqInput by remember(currentState.groqApiKey) { mutableStateOf(currentState.groqApiKey) }
     var mistralInput by remember(currentState.mistralApiKey) { mutableStateOf(currentState.mistralApiKey) }
     var nasaInput by remember(currentState.nasaApiKey) { mutableStateOf(currentState.nasaApiKey) }
@@ -64,6 +71,18 @@ fun ApiKeysSettingsDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                TextButton(onClick = { showPolicy = !showPolicy }) {
+                    Text(context.getString(com.synthesis.R.string.privacy_button),color = AccentCyan)
+                }
+                if (showPolicy) Text(notice, color = TextPrimary, fontSize = 12.sp)
+                Text(context.getString(com.synthesis.R.string.external_ai_notice), color = TextPrimary, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = onlineAi, onCheckedChange = { enabled ->
+                        choices.edit().putBoolean("allow_external_ai",enabled).apply()
+                        onlineAi = enabled
+                    })
+                    Text(context.getString(com.synthesis.R.string.external_ai_switch), modifier = Modifier.padding(start=8.dp), color = TextPrimary)
+                }
                 Surface(
                     color = Color(0xFF0A1628),
                     shape = RoundedCornerShape(8.dp),

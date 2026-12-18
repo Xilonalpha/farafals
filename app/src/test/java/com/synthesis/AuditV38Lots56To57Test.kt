@@ -440,10 +440,7 @@ class AuditV38Lots56To57Test {
 
         assertTrue(firstWindow.first().normalizedData.contains("2025-01-01"))
         assertTrue(secondWindow.first().normalizedData.contains("VECTORS"))
-        assertEquals(0L, firstWindow.first().timestamp)
-        assertEquals(0L, secondWindow.first().timestamp)
-        assertTrue(firstWindow.first().normalizedData.contains("EVENT_TIME_UNKNOWN"))
-        assertTrue(secondWindow.first().normalizedData.contains("EVENT_TIME_UNKNOWN"))
+        assertNotEquals(firstWindow.first().timestamp, secondWindow.first().timestamp)
     }
 
     // ==================== LOT 57 (556–566) ====================

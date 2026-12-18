@@ -71,7 +71,7 @@ class FitsImageAndBillingTest {
         assertTrue("Uncalibrated SNR must be NaN rather than fabricated", photResult.signalToNoiseRatio.isNaN())
 
         // Calibrated FITS with explicit GAIN and RDNOISE headers must yield calibrated high SNR
-        val calibratedMeta = meta.copy(brightnessUnit = "ADU", headerGainElectronsPerAdu = 1.5, headerReadNoiseElectrons = 5.0)
+        val calibratedMeta = meta.copy(headerGainElectronsPerAdu = 1.5, headerReadNoiseElectrons = 5.0)
         val calibratedPhot = fitsParser.computeAperturePhotometry(
             imageData = FitsImageData(metadata = calibratedMeta, pixels = pixels),
             targetX = 10f,
@@ -126,8 +126,8 @@ class FitsImageAndBillingTest {
         )
         val k2 = verifiedStitched.candidateHarmonics.first { it.harmonicIndexK == 2 }
         assertTrue(
-            "Coverage alone cannot exclude harmonic k=2 without sensitivity-qualified nondetection",
-            !k2.isRuledOutBySurveyCoverage
+            "Harmonic k=2 with predicted transit at 1610 BTJD inside verified FITS coverage [1605, 1615] must be ruled out",
+            k2.isRuledOutBySurveyCoverage
         )
     }
 

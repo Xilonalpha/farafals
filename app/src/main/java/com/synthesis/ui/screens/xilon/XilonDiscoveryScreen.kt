@@ -561,7 +561,8 @@ fun XilonDiscoveryScreen(
                             fitsResult = fitsBlsResult,
                             isLoading = isFitsBlsRunning,
                             errorMessage = fitsBlsError,
-                            onDownloadAndRunBls = { viewModel.runRawFitsBlsForCurrent() }
+                            onDownloadAndRunBls = { viewModel.runRawFitsBlsForCurrent() },
+                            onPixels = { viewModel.auditCurrentPixels() }
                         )
                     }
 

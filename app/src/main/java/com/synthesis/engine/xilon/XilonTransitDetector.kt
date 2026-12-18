@@ -368,16 +368,27 @@ class XilonTransitDetector @Inject constructor(
                 verdictTitle = "PHOTOMETRIC WARNING"
                 verdictSummary = "Check blending, stellar variability and possible eclipses. The cause remains unverified."
             }
+            hasMeasuredTransit && TessEbSnapshot.contains(star.ticId) -> {
+                verdict = XilonDiscoveryVerdict.REVIEW_REQUIRED
+                verdictTitle = "TESS EB CATALOG MATCH — REVIEW REQUIRED"
+                verdictSummary = "This TIC appears in the Villanova eclipsing binary catalog. Compare both eclipses and orbital harmonics before attributing the signal to a planet."
+            }
             hasMeasuredTransit && needsCatalogReview(archivalMatch.status, periodMatchesArchive) -> {
                 verdict = XilonDiscoveryVerdict.REVIEW_REQUIRED
                 verdictTitle = "TRANSIT SIGNAL REQUIRES REVIEW"
                 verdictSummary = "Catalog status: ${archivalMatch.status}. Check the event period and target identity before assigning a planet."
             }
+            archivalMatch.status == ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION && hasMeasuredTransit &&
+                litPeriod != null && abs(periodDays - litPeriod) / litPeriod > 0.001 -> {
+                verdict = XilonDiscoveryVerdict.REVIEW_REQUIRED
+                verdictTitle = "CHECK CATALOG PERIOD"
+                verdictSummary = "The periods differ by more than the 0.1% screening tolerance. Check ephemerides and other signals on the same host."
+            }
             archivalMatch.status == ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION && hasMeasuredTransit && periodMatchesArchive -> {
                 verdict = XilonDiscoveryVerdict.CONFIRMED_BENCHMARK_VALIDATION
-                verdictTitle = "CONFIRMED PLANET RECOVERY: ${archivalMatch.canonicalName}"
-                verdictSummary = "Recovered peer-reviewed exoplanet ${archivalMatch.canonicalName} (measured SNR = ${String.format(Locale.US, "%.1f", measuredSnr)} σ, depth = ${measuredDepthPpm.toInt()} ppm)."
-                logs.add("Benchmark Match: Confirmed exoplanet ${archivalMatch.canonicalName} recovered in photometry at matching period.")
+                verdictTitle = "PERIOD MATCH WITH CATALOG PLANET — ${archivalMatch.canonicalName}"
+                verdictSummary = "Period consistent with catalog object ${archivalMatch.canonicalName} (measured SNR = ${String.format(Locale.US, "%.1f", measuredSnr)} σ, depth = ${measuredDepthPpm.toInt()} ppm)."
+                logs.add("Period match only. Check epoch, duration and source identity independently.")
             }
             archivalMatch.status == ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION && !hasMeasuredTransit -> {
                 if (measuredSnr in 5.0..7.1 && measuredDepthPpm > 0.0) {
@@ -552,7 +563,7 @@ class XilonTransitDetector @Inject constructor(
             },
             archivalCrossMatch = archivalMatch,
             lightCurveSample = emptyList(),
-            analysisLog = logs + "Secondary eclipse check: NOT TESTED (photometric significance unavailable).",
+            analysisLog = logs,
             astrometry = astrometryDossier,
             secondaryEclipseTested = false,
             radiusProvenance = if (archivalMatch.literatureRadiusEarth != null) "CATALOG_ARCHIVE" else "UNAVAILABLE",

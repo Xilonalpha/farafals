@@ -1,0 +1,151 @@
+package com.synthesis.engine.xilon
+
+import java.io.DataInputStream
+import java.nio.ByteBuffer
+import kotlin.math.*
+
+data class PixelAudit(
+    val status: String = "NOT_RUN",
+    val uri: String? = null,
+    val events: Int = 0,
+    val offset: Double? = null,
+    val controlOffset: Double? = null
+)
+
+// Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
+internal object TessPixelAudit {
+    private class Image {
+        val sum = DoubleArray(121)
+        var count = 0
+        fun add(row: ByteBuffer) {
+            for (i in sum.indices) sum[i] += row.getFloat(500 + i*4).toDouble()
+            count++
+        }
+    }
+    private class Event {
+        val bins = Array(3) { Image() }
+        fun difference(): DoubleArray? {
+            if (bins.any { it.count < 3 }) return null
+            return DoubleArray(121) { i ->
+                (bins[1].sum[i]/bins[1].count + bins[2].sum[i]/bins[2].count)/2 -
+                    bins[0].sum[i]/bins[0].count
+            }
+        }
+    }
+    internal fun offset(images: List<DoubleArray>, x: Double, y: Double): Double? {
+        val n = images.size
+        if (n < 3 || images.any { it.size != 121 }) return null
+        var hits = 0
+        var weight = 0.0
+        var sx = 0.0
+        var sy = 0.0
+        for (i in 0 until 121) {
+            val mean = images.sumOf { it[i] } / n
+            val se = sqrt(images.sumOf { (it[i]-mean)*(it[i]-mean) } / (n-1) / n)
+            if (se > 0 && mean > 3 * se) {
+                weight += mean
+                sx += mean * (1+i%11)
+                sy += mean * (1+i/11)
+                hits++
+            }
+        }
+        return if (hits < 3 || weight <= 0) null else hypot(sx/weight-x,sy/weight-y).takeIf { it.isFinite() }
+    }
+
+    private fun header(data: ByteArray): Map<String,String> {
+        val fields = mutableMapOf<String,String>()
+        for (i in data.indices step 80) {
+            val card = String(data,i,80,Charsets.US_ASCII)
+            val key = card.take(8).trim()
+            if (key == "END") {
+                require(i >= data.size - 2880)
+                return fields
+            }
+            if (card.substring(8,10) == "= ") {
+                val value = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
+                val old = fields.put(key,value)
+                require(old == null || old == value)
+            }
+        }
+        error("Missing FITS END")
+    }
+
+    fun read(input: DataInputStream, tic: String, sector: Int, epoch: Double, period: Double,
+             hours: Double, checkActive: () -> Unit): PixelAudit {
+        require(epoch.isFinite() && period.isFinite() && period >= 0.35 && hours.isFinite())
+        val half = hours / (48.0 * period)
+        require(half > 0 && half < 0.125)
+        val primary = ByteArray(5760).also { input.readFully(it) }
+        val a = header(primary)
+        require(a["SIMPLE"] == "T" && a["NAXIS"] == "0" && a["SIMDATA"] == "F")
+        require(a["TICID"] == tic && a["SECTOR"]?.toIntOrNull() == sector)
+        require("CHECKSUM" in a && validFitsChecksum(primary,0,primary.size))
+        val ext = ByteArray(20160).also { input.readFully(it) }
+        val h = header(ext)
+        require(h["XTENSION"] == "BINTABLE" && h["EXTNAME"] == "PIXELS" && h["SIMDATA"] == "F")
+        require(h["TICID"] == tic && h["NAXIS1"] == "2448" && h["TFIELDS"] == "11")
+        require(h["BITPIX"] == "8" && h["NAXIS"] == "2" && h["PCOUNT"] == "0" && h["GCOUNT"] == "1")
+        require(h["TTYPE1"] == "TIME" && h["TTYPE5"] == "FLUX" && h["TTYPE9"] == "QUALITY")
+        require(h["TUNIT5"] == "e-/s" && h["TDIM5"] == "(11,11)" && "CHECKSUM" in h)
+        val forms = listOf("D","E","J","121J","121E","121E","121E","121E","J","E","E")
+        require(forms.indices.all { h["TFORM${it+1}"] == forms[it] })
+        for (i in listOf(1,5,9)) require("TSCAL$i" !in h && "TZERO$i" !in h && "TNULL$i" !in h)
+        val clock = requireNotNull(tessClock(h,h.getValue("TUNIT1")))
+        val x = h.getValue("1CRPX5").toDouble()
+        val y = h.getValue("2CRPX5").toDouble()
+        require(x in 1.0..11.0 && y in 1.0..11.0)
+        require(h.getValue("RA_OBJ") == h.getValue("1CRVL5") && h.getValue("DEC_OBJ") == h.getValue("2CRVL5"))
+        val n = h.getValue("NAXIS2").toInt()
+        require(n in 1..30000)
+        var checksum = 0L
+        fun update(b: ByteBuffer) {
+            for (i in 0 until b.capacity() step 4) {
+                checksum += (b.getInt(i).toLong() and 0xffffffffL)
+                checksum = (checksum and 0xffffffffL) + (checksum ushr 32)
+            }
+        }
+        update(ByteBuffer.wrap(ext))
+        val windows = Array(2) { mutableMapOf<Long,Event>() }
+        val bytes = ByteArray(2448)
+        val row = ByteBuffer.wrap(bytes)
+        var previous = Double.NEGATIVE_INFINITY
+        repeat(n) { index ->
+            if (index % 128 == 0) checkActive()
+            input.readFully(bytes)
+            update(row)
+            val t = clock.btjd(row.getDouble(0))
+            if (!t.isFinite() || row.getInt(2436) != 0) return@repeat
+            require(t > previous)
+            previous = t
+            if ((0 until 121).any { !row.getFloat(500+4*it).isFinite() }) return@repeat
+            for (j in 0..1) {
+                val phase = (t-epoch)/period - j*0.25
+                val k = floor(phase+0.5).toLong()
+                val u = (phase-k)/half
+                val bin = when {
+                    u >= -1 && u < 1 -> 0
+                    u >= -3 && u < -1.5 -> 1
+                    u >= 1.5 && u < 3 -> 2
+                    else -> continue
+                }
+                require(windows[j].size < 1024 || k in windows[j])
+                windows[j].getOrPut(k) { Event() }.bins[bin].add(row)
+            }
+        }
+        val padding = ByteArray((2880 - n*2448%2880)%2880)
+        input.readFully(padding)
+        update(ByteBuffer.wrap(padding))
+        require(checksum == 0xffffffffL)
+        val signal = windows[0].values.mapNotNull { it.difference() }
+        val control = windows[1].values.mapNotNull { it.difference() }
+        val distance = offset(signal,x,y)
+        val comparison = offset(control,x,y)
+        val state = when {
+            comparison != null -> "CONTROL_ALERT"
+            distance == null || control.size < 3 -> "INSUFFICIENT"
+            distance >= 1.0 -> "OFFSET_ALERT"
+            else -> "NEAR_TARGET"
+        }
+        return PixelAudit(state,events=signal.size,offset=distance,controlOffset=comparison)
+    }
+}

@@ -7,6 +7,7 @@ import com.synthesis.domain.model.xilon.MastPhotometryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayOutputStream
@@ -63,8 +64,25 @@ data class RealFitsBlsResult(
     val distinctTransitEpochsCount: Int = 0,
     val weightingMode: String = "UNWEIGHTED_NO_FLUX_ERR",
     val timeScaleHeader: String = "BTJD",
-    val headerTicIdVerified: Boolean = false
-)
+    val headerTicIdVerified: Boolean = false,
+    val sectorCheck: SectorCheck = SectorCheck(),
+    val pixelAudit: PixelAudit = PixelAudit(),
+    val shape: TransitShape? = null,
+    val headerSector: Int? = null,
+    val rejectedProducts: List<String> = emptyList()
+) {
+    // Shared by vetting, pixel analysis, presentation and both export formats.
+    // Empirical review marker only. It never suppresses a measured period.
+    val belowReferenceSde: Boolean get() = hasUsableTransit && blsSde < 4.0560455766475
+    val hasUsableTransit: Boolean get() =
+        detectionStatus == "SIGNIFICANT_TRANSIT" && headerTicIdVerified &&
+        qualityFlagStatus == "FILTERED_QUALITY_ZERO" && distinctTransitEpochsCount >= 2 &&
+        bestPeriodDays.isFinite() && bestPeriodDays > 0.0 && bestEpochBtjd.isFinite() &&
+        transitDepthPpm > 0.0 && transitDepthPpm < 1e6 &&
+        transitDurationHours.isFinite() && transitDurationHours > 0.0 &&
+        transitDurationHours / 24.0 < bestPeriodDays &&
+        blsSde.isFinite() && blsSde >= 3.0
+}
 
 /**
  * Downloads genuine public TESS light-curve FITS files (SPOC / TESS-SPOC / QLP) from STScI MAST,
@@ -89,8 +107,32 @@ class TessFitsLightCurveEngine @Inject constructor(
         val dataUri: String,
         val provenance: String,
         val sectorLabel: String,
-        val usedPositionalFallback: Boolean = false
+        val usedPositionalFallback: Boolean = false,
+        val indexedSector: Int? = null
     )
+
+    private class RejectedCurve(reason: String) : Exception(reason)
+    private data class VerifiedCurve(val product: MastProductRef, val table: ParsedFitsTable,
+                                     val rows: List<RawFitsCadence>, val bytes: Int)
+
+    private suspend fun loadVerifiedCurve(product: MastProductRef, tic: String): VerifiedCurve {
+        val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" +
+            URLEncoder.encode(product.dataUri, "UTF-8")
+        val bytes = downloadBoundedBytes(url, 18 * 1024 * 1024)
+            ?: throw RejectedCurve("DOWNLOAD_FAILED_OR_TOO_LARGE")
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val table = parseTessFitsLightCurve(bytes) ?: throw RejectedCurve("INVALID_FITS")
+        val expected = product.indexedSector ?: product.sectorLabel.removePrefix("Sector ").toIntOrNull()
+        if (expected != null && table.sector != expected) throw RejectedCurve("SECTOR_MISMATCH")
+        if (table.headerTicId?.let { vettingTic(it) }?.trimStart('0') != tic)
+            throw RejectedCurve("TIC_MISMATCH")
+        if (table.qualityFlagStatus != "FILTERED_QUALITY_ZERO") throw RejectedCurve("UNVERIFIED_QUALITY")
+        if (table.times.size < 40) throw RejectedCurve("INSUFFICIENT_CADENCES")
+        val rows = detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
+        if (rows.size < 20 || !rows.first().btjd.isFinite() || !rows.last().btjd.isFinite() ||
+            rows.last().btjd <= rows.first().btjd) throw RejectedCurve("INSUFFICIENT_BASELINE")
+        return VerifiedCurve(product, table, rows, bytes.size)
+    }
 
     suspend fun downloadAndRunBls(
         ticId: String,
@@ -103,61 +145,32 @@ class TessFitsLightCurveEngine @Inject constructor(
             val cleanTic = vettingTic(ticId)?.trimStart('0')
                 ?: return@withContext Result.failure(IllegalArgumentException("TIC ID invalid: '$ticId'"))
 
-            // 1. Discover genuine TESS timeseries FITS product in STScI MAST CAOM
-            val product = discoverTessLightCurveProduct(cleanTic, raDeg, decDeg)
-                ?: return@withContext Result.failure(
-                    IllegalStateException("Nu a fost găsit niciun fișier public TESS *_lc.fits în MAST pentru TIC $cleanTic.")
-                )
-
-            // 2. Download binary FITS file from STScI MAST
-            val encodedUri = URLEncoder.encode(product.dataUri, "UTF-8")
-            val downloadUrl = "https://mast.stsci.edu/api/v0.1/Download/file?uri=$encodedUri"
-            val fitsBytes = downloadBoundedBytes(downloadUrl, maxBytes = 18 * 1024 * 1024)
-                ?: return@withContext Result.failure(
-                    IllegalStateException("Descărcarea fișierului FITS de pe MAST a eșuat sau a depășit limita de 18 MB.")
-                )
-
-            // 3. Parse standard FITS BINTABLE (HDU 1 LIGHTCURVE)
-            val parsed = parseTessFitsLightCurve(fitsBytes)
-                ?: return@withContext Result.failure(
-                    IllegalStateException("Fișierul FITS nu conține o tabelă BINTABLE validă cu TIME și FLUX.")
-                )
-
-            // SYN-070: Verify TICID from FITS header (mandatory for every download)
-            val headerTic = parsed.headerTicId?.trim()?.removePrefix("TIC")?.trim()?.trimStart('0')
-            val cleanTicNoZero = cleanTic.trimStart('0')
-            val headerMatches = headerTic != null && headerTic == cleanTicNoZero
-            if (headerTic != null && !headerMatches) {
-                return@withContext Result.failure(
-                    IllegalStateException("FITS TICID mismatch: solicitat TIC $cleanTic, antetul FITS aparține TIC $headerTic.")
-                )
+            val products = discoverTessLightCurveProducts(cleanTic, raDeg, decDeg)
+            if (products.isEmpty()) return@withContext Result.failure(
+                IllegalStateException("Produs TESS indisponibil pentru TIC $cleanTic. Indexul local are acoperire limitată. Verifică și conexiunea MAST.")
+            )
+            val rejected = mutableListOf<String>()
+            var accepted: VerifiedCurve? = null
+            for (candidate in products) {
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                try {
+                    accepted = loadVerifiedCurve(candidate, cleanTic)
+                    break
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: java.io.IOException) {
+                    rejected.add("${candidate.sectorLabel}: DOWNLOAD_FAILED")
+                } catch (e: RejectedCurve) {
+                    rejected.add("${candidate.sectorLabel}: ${e.message}")
+                }
             }
-            if (!headerMatches) {
-                return@withContext Result.failure(
-                    IllegalStateException("MAST a returnat un fișier FITS fără antet TICID verificabil pentru TIC $cleanTic.")
-                )
-            }
-
-            // Lot 113: missing QUALITY is not evidence of clean instrumental cadences.
-            if (parsed.qualityFlagStatus != "FILTERED_QUALITY_ZERO") {
-                return@withContext Result.failure(
-                    IllegalStateException("FITS QUALITY indisponibil sau neverificat; căutarea tranzitelor este blocată.")
-                )
-            }
-
-            if (parsed.times.size < 40) {
-                return@withContext Result.failure(
-                    IllegalStateException("Prea puține cadențe valide după filtrare: doar ${parsed.times.size} puncte.")
-                )
-            }
-
-            // 4. Sort/deduplicate & gap-aware sliding-window median detrending
-            val cadences = detrendLightCurve(parsed.times, parsed.fluxes, parsed.fluxErrors)
-            if (cadences.size < 20) {
-                return@withContext Result.failure(
-                    IllegalStateException("Prea puține cadențe după detrending: ${cadences.size}.")
-                )
-            }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val curve = accepted ?: return@withContext Result.failure(
+                IllegalStateException("Nicio curbă FITS validată pentru TIC $cleanTic. " + rejected.joinToString(" | "))
+            )
+            val product = curve.product
+            val parsed = curve.table
+            val cadences = curve.rows
             val baselineDays = (cadences.last().btjd - cadences.first().btjd).coerceAtLeast(0.1)
             val effectiveMaxP = min(maxPeriodDays, baselineDays * 0.9)
 
@@ -198,7 +211,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     ticId = cleanTic,
                     dataUri = product.dataUri,
                     provenance = product.provenance,
-                    sectorLabel = product.sectorLabel,
+                    sectorLabel = parsed.sector?.let { "Sector $it" } ?: product.sectorLabel,
                     fluxColumnUsed = parsed.fluxColumnName,
                     totalRawRows = parsed.totalRows,
                     validCadences = cadences.size,
@@ -216,13 +229,18 @@ class TessFitsLightCurveEngine @Inject constructor(
                     phaseFoldedPoints = folded,
                     periodogramTop = bls.periodogram,
                     cadences = cadences,
-                    fileSizeKb = (fitsBytes.size / 1024).coerceAtLeast(1),
+                    fileSizeKb = (curve.bytes / 1024).coerceAtLeast(1),
                     qualityFlagStatus = parsed.qualityFlagStatus,
                     detectionStatus = bls.detectionStatus,
                     distinctTransitEpochsCount = bls.distinctTransitEpochsCount,
                     weightingMode = bls.weightingMode,
                     timeScaleHeader = parsed.timeScaleHeader,
-                    headerTicIdVerified = headerMatches
+                    headerTicIdVerified = true,
+                    rejectedProducts = rejected.toList(),
+                    headerSector = parsed.sector,
+                    shape = if (bls.isSignificant) compareTransitShape(cadences, bls.bestPeriodDays,
+                        bls.bestEpochBtjd, bls.transitDurationHours, bls.transitDepthPpm / 1e6) else null,
+                    sectorCheck = if (bls.isSignificant) checkOtherSector(cleanTic, raDeg, decDeg, parsed, cadences, bls) else SectorCheck()
                 )
             )
         } catch (e: CancellationException) {
@@ -232,16 +250,115 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
     }
 
-    private suspend fun discoverTessLightCurveProduct(
+    suspend fun auditPixels(first: RealFitsBlsResult): PixelAudit = withContext(Dispatchers.IO) {
+        val sector = first.headerSector ?: return@withContext PixelAudit("UNSUPPORTED")
+        val id = first.ticId.padStart(16, '0')
+        val suffix = "-s${sector.toString().padStart(4,'0')}-$id-"
+        if (!first.hasUsableTransit ||
+            !first.dataUri.startsWith("mast:TESS/product/tess") ||
+            !first.dataUri.contains(suffix) || !first.dataUri.endsWith("-s_lc.fits"))
+            return@withContext PixelAudit("UNSUPPORTED")
+        val uri = first.dataUri.removeSuffix("_lc.fits") + "_tp.fits"
+        val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" + URLEncoder.encode(uri, "UTF-8")
+        val context = coroutineContext
+        try {
+            okHttpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                val body = response.body
+                if (!response.isSuccessful || body == null) return@withContext PixelAudit("UNAVAILABLE",uri)
+                java.io.DataInputStream(body.byteStream().buffered()).use { input ->
+                    TessPixelAudit.read(input,first.ticId,sector,first.bestEpochBtjd,first.bestPeriodDays,
+                        first.transitDurationHours) { context.ensureActive() }.copy(uri=uri)
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: java.io.IOException) {
+            PixelAudit("DOWNLOAD_FAILED",uri)
+        } catch (e: Exception) {
+            PixelAudit("INVALID_OR_UNSUPPORTED",uri)
+        }
+    }
+
+    private suspend fun checkOtherSector(tic: String, ra: Double?, dec: Double?, first: ParsedFitsTable,
+                                         rows: List<RawFitsCadence>, bls: BlsOutput): SectorCheck {
+        val sector = first.sector ?: return SectorCheck("UNVERIFIED_HEADER")
+        if (first.qualityFlagStatus != "FILTERED_QUALITY_ZERO") return SectorCheck("UNVERIFIED_HEADER")
+        val products = try {
+            discoverTessLightCurveProducts(tic, ra, dec, sector)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            return SectorCheck("UNAVAILABLE")
+        }
+        val intervals = mutableListOf(rows.first().btjd to rows.last().btjd)
+        val results = mutableListOf<SectorCheck>()
+        for (product in products) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val id = product.sectorLabel.removePrefix("Sector ").toIntOrNull()
+            results += evaluateProduct(product, tic, sector, first, bls, intervals)
+                .copy(sector = id, uri = product.dataUri)
+        }
+        return summarizeSectors(results)
+    }
+
+    private suspend fun evaluateProduct(product: MastProductRef, tic: String, sector: Int,
+                                first: ParsedFitsTable, bls: BlsOutput,
+                                intervals: MutableList<Pair<Double, Double>>): SectorCheck {
+        return try {
+            val curve = loadVerifiedCurve(product, tic)
+            val table = curve.table
+            val other = table.sector ?: return SectorCheck("UNVERIFIED_HEADER")
+            if (other == sector || table.fluxColumnName != first.fluxColumnName)
+                return SectorCheck("UNVERIFIED_HEADER")
+            val next = curve.rows
+            if (intervals.any { (start, end) -> next.first().btjd <= end && start <= next.last().btjd })
+                return SectorCheck("OVERLAPPING_DATA")
+            intervals.add(next.first().btjd to next.last().btjd)
+            predictSector(next, bls.bestEpochBtjd, bls.bestPeriodDays, bls.transitDurationHours,
+                bls.transitDepthPpm / 1e6).copy(sector = other, uri = product.dataUri)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RejectedCurve) {
+            SectorCheck(e.message ?: "INVALID_FITS")
+        } catch (e: java.io.IOException) {
+            SectorCheck("DOWNLOAD_FAILED")
+        } catch (e: Exception) {
+            SectorCheck("UNAVAILABLE")
+        }
+    }
+
+    private suspend fun discoverTessLightCurveProducts(
         cleanTic: String,
         raDeg: Double?,
-        decDeg: Double?
-    ): MastProductRef? {
+        decDeg: Double?,
+        exclude: Int? = null
+    ): List<MastProductRef> {
+        val limit = 3
+        val live = try {
+            discoverLiveProducts(cleanTic, raDeg, decDeg, exclude)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
+        if (live.size >= limit) return live.take(limit)
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val indexed = TessProductIndex.lookup(cleanTic, exclude).map {
+            MastProductRef(it.uri, "SPOC • MAST direct (index 120)", "Sector ${it.sector}",
+                indexedSector = it.sector)
+        }
+        return (live + indexed).distinctBy { it.dataUri }.distinctBy { it.sectorLabel }.take(limit)
+    }
+
+    private suspend fun discoverLiveProducts(
+        cleanTic: String, raDeg: Double?, decDeg: Double?, exclude: Int?
+    ): List<MastProductRef> {
+        val found = mutableListOf<MastProductRef>()
         val paddedTic = cleanTic.padStart(16, '0')
         val filterReq = JsonObject().apply {
             addProperty("service", "Mast.Caom.Filtered")
             addProperty("format", "json")
-            addProperty("pagesize", 25)
+            addProperty("pagesize", 100)
             addProperty("page", 1)
             add("params", JsonObject().apply {
                 addProperty("columns", "obsid,obs_id,target_name,provenance_name,sequence_number")
@@ -265,7 +382,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val posReq = JsonObject().apply {
                 addProperty("service", "Mast.Caom.Filtered.Position")
                 addProperty("format", "json")
-                addProperty("pagesize", 25)
+                addProperty("pagesize", 100)
                 addProperty("page", 1)
                 add("params", JsonObject().apply {
                     addProperty("columns", "obsid,obs_id,target_name,provenance_name,sequence_number")
@@ -281,7 +398,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             }.getOrElse { if (it is CancellationException) throw it else null }
         }
 
-        if (obsRows == null || obsRows.size() == 0) return null
+        if (obsRows == null || obsRows.size() == 0) return found
 
         data class CandidateObs(val obsId: String, val provenance: String, val sector: String, val priority: Int)
         val candidates = mutableListOf<CandidateObs>()
@@ -291,6 +408,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val obsId = obj.get("obsid")?.takeIf { !it.isJsonNull }?.asString ?: continue
             val prov = obj.get("provenance_name")?.takeIf { !it.isJsonNull }?.asString ?: "TESS"
             val seq = obj.get("sequence_number")?.takeIf { !it.isJsonNull }?.asString
+            if (exclude != null && ((seq?.toIntOrNull() ?: 0) <= 0 || seq?.toIntOrNull() == exclude)) continue
             val sectorStr = if (!seq.isNullOrBlank()) "Sector $seq" else "TESS"
             val prio = when {
                 prov.equals("SPOC", ignoreCase = true) -> 0
@@ -301,7 +419,8 @@ class TessFitsLightCurveEngine @Inject constructor(
             candidates.add(CandidateObs(obsId, prov, sectorStr, prio))
         }
 
-        for (obs in candidates.sortedBy { it.priority }.take(5)) {
+        for (obs in candidates.sortedWith(compareBy<CandidateObs> { it.priority }.thenBy { if (exclude == null) 0 else abs((it.sector.removePrefix("Sector ").toIntOrNull() ?: 0) - exclude) }).take(5)) {
+            if (found.any { it.sectorLabel == obs.sector }) continue
             val prodReq = JsonObject().apply {
                 addProperty("service", "Mast.Caom.Products")
                 addProperty("format", "json")
@@ -320,17 +439,20 @@ class TessFitsLightCurveEngine @Inject constructor(
                 val pObj = pElem.asJsonObject
                 val uri = pObj.get("dataURI")?.takeIf { !it.isJsonNull }?.asString ?: continue
                 val lower = uri.lowercase()
+                if (exclude != null && (!lower.endsWith("_lc.fits") || !lower.contains("-$paddedTic-"))) continue
                 if (lower.endsWith("_lc.fits") || lower.endsWith("_llc.fits") || (lower.contains("lc") && lower.endsWith(".fits"))) {
-                    return MastProductRef(
+                    found.add(MastProductRef(
                         dataUri = uri,
                         provenance = obs.provenance,
                         sectorLabel = obs.sector,
                         usedPositionalFallback = usedPositionalFallback
-                    )
+                    ))
+                    if (exclude == null || found.size == 3) return found
+                    break
                 }
             }
         }
-        return null
+        return found
     }
 
     private fun mastFilter(name: String, values: List<String>): JsonObject = JsonObject().apply {
@@ -368,13 +490,15 @@ class TessFitsLightCurveEngine @Inject constructor(
         val qualityFlagStatus: String,
         val headerTicId: String? = null,
         val timeScaleHeader: String = "BTJD",
-        val nonPositiveFluxCount: Int = 0
+        val nonPositiveFluxCount: Int = 0,
+        val sector: Int? = null
     )
 
     internal fun parseTessFitsLightCurve(bytes: ByteArray): ParsedFitsTable? {
         var offset = 0L
         val totalLen = bytes.size.toLong()
         var primaryTicId: String? = null
+        var sector: Int? = null
 
         while (offset + 2880L <= totalLen) {
             val headerMap = LinkedHashMap<String, String>()
@@ -406,6 +530,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             val dataStart = blockStart
 
             if (offset == 0L) {
+                sector = headerMap["SECTOR"]?.toIntOrNull()?.takeIf { it > 0 }
                 primaryTicId = headerMap["TICID"]?.takeIf { it.isNotBlank() }
             }
 
@@ -482,6 +607,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     }
                     if (qualCol != null && !fitsIdentityColumn(headerMap, cols.indexOf(qualCol) + 1)) return null
                     if (selectedColumns.any { col -> cols.count { it.name == col.name } != 1 }) return null
+                    if ("SECTOR" in headerMap && headerMap["SECTOR"]?.toIntOrNull() != sector) return null
                     if (primaryTicId != null && headerMap["TICID"] != null && primaryTicId != headerMap["TICID"]) return null
                     if (timeCol != null && fluxCol != null &&
                         timeCol.repeatCount == 1 && fluxCol.repeatCount == 1 &&
@@ -541,6 +667,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                                 qualityFlagStatus = qStatus,
                                 headerTicId = headerMap["TICID"]?.takeIf { it.isNotBlank() } ?: primaryTicId,
                                 timeScaleHeader = timeScaleHeader,
+                                sector = sector,
                                 nonPositiveFluxCount = nonPositiveCount
                             )
                         }
@@ -1101,7 +1228,7 @@ internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: 
         val half = hours / (48.0 * period)
         if (offset >= -half && offset < half) inside.add(k to row) else outside.add(row.detrendedFlux)
     }
-    if (outside.size < 5 || inside.size < 4) return 0
+    if (outside.size < 5 || inside.size < 2) return 0
     val base = outside.sorted()[outside.size / 2]
     val noise = 1.4826 * outside.map { abs(it - base) }.sorted()[outside.size / 2]
     val amplitude = depth * (1.0 + base)
@@ -1193,4 +1320,72 @@ internal fun tessClock(h: Map<String, String>, unit: String): TessClock? {
     if ("TIMEUNIT" in h && scaleOf(h.getValue("TIMEUNIT")) != scale) return null
     val offset = (ref - 2457000.0) + fraction + zero * scale
     return if (offset.isFinite()) TessClock(ref, scale, offset) else null
+}
+
+data class SectorCheck(val status: String = "NOT_RUN", val sector: Int? = null, val uri: String? = null,
+                       val covered: Int = 0, val supported: Int = 0, val control: Int = 0,
+                       val details: List<SectorCheck> = emptyList(),
+                       val controls: List<PhaseControl> = emptyList()) {
+    val hasControlCoverage: Boolean get() = if (details.isEmpty())
+        controls.size == 3 && controls.all { it.covered > 0 }
+    else details.all { it.hasControlCoverage }
+}
+
+internal fun summarizeSectors(results: List<SectorCheck>): SectorCheck {
+    if (results.isEmpty()) return SectorCheck("UNAVAILABLE")
+    if (results.size == 1) return results.single()
+    val ids = results.map { it.sector }
+    val products = results.mapNotNull { it.uri }
+    if (products.size != ids.size || products.distinct().size != products.size || products.any { it.isBlank() })
+        return SectorCheck("INVALID_PREDICTION")
+    if (ids.any { it == null || it <= 0 } || ids.distinct().size != ids.size ||
+        results.any { it.covered < 0 || it.supported !in 0..it.covered || it.control < 0 })
+        return SectorCheck("INVALID_PREDICTION")
+    val covered = results.sumOf { it.covered }
+    val supported = results.sumOf { it.supported }
+    val control = results.maxOf { it.control }
+    val status = when {
+        control > 0 || results.any { it.status == "CONTROL_ALERT" } -> "CONTROL_ALERT"
+        results.any { it.status == "PARTIAL" } -> "PARTIAL"
+        results.any { it.status == "NOT_RECOVERED" } ->
+            if (supported > 0) "PARTIAL" else "NOT_RECOVERED"
+        results.any { it.status !in setOf("REPEATED","ONE_EVENT","NO_COVERAGE") } -> "INCOMPLETE"
+        covered == 0 -> "NO_COVERAGE"
+        supported < covered -> "PARTIAL"
+        supported == 1 -> "ONE_EVENT"
+        else -> "REPEATED"
+    }
+    return SectorCheck(status, covered = covered, supported = supported,
+        control = control, details = results.toList())
+}
+
+internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Double,
+                           hours: Double, depth: Double): SectorCheck {
+    if (!epoch.isFinite() || !period.isFinite() || period <= 0.0 || !hours.isFinite() ||
+        hours <= 0.0 || hours >= 6 * period || !depth.isFinite() || depth <= 0.0 || depth >= 1.0)
+        return SectorCheck("INVALID_PREDICTION")
+    val valid = rows.filter { it.btjd.isFinite() && it.detrendedFlux.isFinite() }.distinctBy { it.btjd }
+    val half = hours / (48.0 * period)
+    val counts = mutableMapOf<Long, Int>()
+    for (row in valid) {
+        val cycle = (row.btjd - epoch) / period
+        if (!cycle.isFinite() || abs(cycle) >= 4503599627370496.0) return SectorCheck("INVALID_PREDICTION")
+        val k = floor(cycle + 0.5).toLong()
+        if (cycle - k >= -half && cycle - k < half) counts[k] = (counts[k] ?: 0) + 1
+    }
+    val covered = counts.values.count { it >= 2 }
+    if (covered == 0 || valid.size - counts.values.sum() < 5) return SectorCheck("NO_COVERAGE")
+    val supported = supportedEpochs(valid, epoch, period, hours, depth)
+    // Strongest off-phase window, including a possible secondary eclipse.
+    val controls = phaseControls(valid, epoch, period, hours, depth)
+    val control = controls.maxOfOrNull { it.hits } ?: 0
+    val status = when {
+        control > 0 -> "CONTROL_ALERT"
+        controls.size != 3 || controls.any { it.covered == 0 } -> "CONTROL_UNCOVERED"
+        supported == 0 -> "NOT_RECOVERED"
+        supported < covered -> "PARTIAL"
+        supported == 1 -> "ONE_EVENT"
+        else -> "REPEATED"
+    }
+    return SectorCheck(status, covered = covered, supported = supported, control = control, controls = controls)
 }

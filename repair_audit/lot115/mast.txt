@@ -1,0 +1,1 @@
+MAST TIC 167549764 sector 3 downloaded 48245760 bytes, SHA256 ccbfe2b34c89feae056e5be771708ad88f0451d0f577d24a282f8e6983bb4838 matches lot108/167549764.json. Host curl, not Android.

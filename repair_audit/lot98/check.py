@@ -13,7 +13,7 @@ assert 'vetting = reportSnapshot' in vm and 'fitsBls = fitsSnapshot' in vm
 assert 'vettingTic(fitsBls.ticId) == cleanTic' in pdf
 assert 'vettingTic(vetting.ticId) == cleanTic' in pdf
 assert 'vetting.usedRawFitsData == (fitsBls != null)' in pdf
-assert 'fitsBls?.phaseFoldedPoints ?: detection.lightCurveSample' in pdf
+assert 'if (fitsBls == null) detection.lightCurveSample else if (fitsBls.hasUsableTransit) fitsBls.phaseFoldedPoints else emptyList()' in pdf
 assert 'detection.derivedPlanetRadiusEarth' not in pdf
 assert 'vettingTic(rawFitsBls.ticId) == cleanTic' in v
 assert 'rawFitsBls == null && detection.secondaryEclipseTested' in v

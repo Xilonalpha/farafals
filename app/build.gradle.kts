@@ -28,11 +28,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.syntesys.hlfpwi"
+        applicationId = "com.syntesys"
         minSdk = 26
         targetSdk = 36
-        versionCode = 70
-        versionName = "7.0"
+        versionCode = providers.gradleProperty("playVersionCode").orNull?.toInt() ?: 71
+        versionName = "7.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -108,6 +108,9 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:core:1.6.1")
 
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")

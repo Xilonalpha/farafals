@@ -374,7 +374,7 @@ class InvestigationViewModel @Inject constructor(
             _logs.value = _logs.value + "Synthesizing scientific hypotheses..."
             val aiHypotheses = aiService.generateScientificHypotheses(query, uniqueAnalysis, detectedAnomalies)
             val generatedHypotheses = if (aiHypotheses.isNotEmpty()) {
-                _logs.value = _logs.value + "Groq/Mistral AI generated ${aiHypotheses.size} physical hypotheses!"
+                _logs.value = _logs.value + "External AI generated ${aiHypotheses.size} physical hypotheses!"
                 aiHypotheses
             } else {
                 hypothesisEngine.generateHypotheses(uniqueAnalysis, detectedAnomalies, detectedCorrelations)

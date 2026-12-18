@@ -48,7 +48,7 @@ fun AtmosphericTsmEnhancedView(
             val tsmFinite = score.isInputValid && score.tsmScore.isFinite()
             val matchesTier = when (tierFilter) {
                 TsmTierFilter.ALL -> true
-                TsmTierFilter.TIER_1_GOLD -> tsmFinite && score.tsmScore >= 90.0
+                TsmTierFilter.TIER_1_GOLD -> tsmFinite && score.high
                 TsmTierFilter.TIER_2_SILVER -> tsmFinite && score.tsmScore >= 45.0 && score.tsmScore < 90.0
                 TsmTierFilter.TIER_3_BRONZE -> tsmFinite && score.tsmScore >= 20.0 && score.tsmScore < 45.0
             }

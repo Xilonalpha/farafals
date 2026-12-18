@@ -62,7 +62,8 @@ data class RealVettingAuditReport(
     val overallDisposition: String,
     val overallStatus: VettingCheckStatus,
     val exoFopUrl: String,
-    val usedRawFitsData: Boolean
+    val usedRawFitsData: Boolean,
+    val sourceFitsUri: String? = null
 )
 
 /**
@@ -119,14 +120,15 @@ class RealVettingEngine @Inject constructor(
         // SYN-049, SYN-161, SYN-162: Contamination inside approximate 2-pixel (42") circular aperture upper bound.
         // Only compute contamination & dilution-corrected depth when Gaia target G is actually matched & verified!
         val nonTargetIn42 = resolvedNeighbors.filter { !it.isTargetStar && it.separationArcsec <= 42.0 }
-        val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && targetG != null &&
+        val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && rawNeighbors.size < 30 && targetG != null &&
             nonTargetIn42.all { it.fluxRatio.isFinite() && it.fluxRatio >= 0.0 }
         val contaminationRatio = if (canComputeContamination) {
             nonTargetIn42.mapNotNull { it.fluxRatio.takeIf { f -> f.isFinite() && f >= 0.0 } }.sum()
         } else {
             Double.NaN
         }
-        val measuredDepth = rawFitsBls?.transitDepthPpm ?: detection.transitDepthPpm
+        val usable = rawFitsBls?.takeIf { it.hasUsableTransit }
+        val measuredDepth = if (rawFitsBls == null) detection.transitDepthPpm else usable?.transitDepthPpm ?: Double.NaN
         val rawCorrectedDepth = if (canComputeContamination) {
             estimateSapDilutionDepth(measuredDepth, contaminationRatio,
                 rawFitsBls?.fluxColumnUsed, rawFitsBls?.headerTicIdVerified == true)
@@ -163,9 +165,9 @@ class RealVettingEngine @Inject constructor(
 
         // 3. Odd vs. Even transit depth check (strictly requires real multi-orbit FITS timestamps;
         //    never conflates phase-folded ingress/egress symmetry with true Odd vs. Even depth comparison)
-        val oddDepth = rawFitsBls?.oddDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
-        val evenDepth = rawFitsBls?.evenDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
-        val oddEvenSigma = rawFitsBls?.oddEvenSigmaDiff?.takeIf { it.isFinite() && it >= 0.0 }
+        val oddDepth = usable?.oddDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+        val evenDepth = usable?.evenDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+        val oddEvenSigma = usable?.oddEvenSigmaDiff?.takeIf { it.isFinite() && it >= 0.0 }
 
         val (oddEvenStatus, oddEvenNote) = when {
             oddEvenSigma == null || oddDepth == null || evenDepth == null -> VettingCheckStatus.UNAVAILABLE to
@@ -179,9 +181,9 @@ class RealVettingEngine @Inject constructor(
         }
 
         // 4. Secondary eclipse check at phase 0.5
-        val secDepth = rawFitsBls?.secondaryDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
+        val secDepth = usable?.secondaryDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
             ?: detection.secondaryEclipseDepthPpm.takeIf { rawFitsBls == null && detection.secondaryEclipseTested && it.isFinite() && it >= 0.0 }
-        val secSnr = rawFitsBls?.secondarySnr?.takeIf { it.isFinite() && it >= 0.0 }
+        val secSnr = usable?.secondarySnr?.takeIf { it.isFinite() && it >= 0.0 }
 
         val (secStatus, secNote) = when {
             secSnr == null || secDepth == null -> VettingCheckStatus.UNAVAILABLE to
@@ -201,10 +203,26 @@ class RealVettingEngine @Inject constructor(
         val passCount = statuses.count { it == VettingCheckStatus.PASS }
 
         val (overallStatus, overallDisposition) = when {
+            rawFitsBls != null && usable == null -> VettingCheckStatus.UNAVAILABLE to
+                "Date FITS insuficiente pentru evaluarea unui tranzit periodic."
             failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
-            statuses.any { it == VettingCheckStatus.UNAVAILABLE } -> VettingCheckStatus.UNAVAILABLE to "DATE INCOMPLETE — verifică acoperirea și sursele disponibile"
+            TessEbSnapshot.contains(cleanTic) -> VettingCheckStatus.WARN to "TIC în catalogul TESS EB. Verifică sursa și perioada eclipselor."
+            rawFitsBls?.sectorCheck?.status in setOf("CONTROL_ALERT", "PARTIAL", "NOT_RECOVERED") ->
+                VettingCheckStatus.WARN to "Verifică sectoarele suplimentare, fazele de control și posibila acumulare a erorii perioadei."
+            rawFitsBls?.pixelAudit?.status in setOf("CONTROL_ALERT","OFFSET_ALERT") ->
+                VettingCheckStatus.WARN to "Localizare incertă sau deplasată în imaginile TESS"
+            rawFitsBls?.shape?.needsReview == true ->
+                VettingCheckStatus.WARN to "Verifică variația periodică și faza de control din sectorul inițial."
+            rawFitsBls?.belowReferenceSde == true -> VettingCheckStatus.WARN to
+                "SDE sub pragul experimental de referință. Verifică semnalul în alte observații."
             warnCount > 0 -> VettingCheckStatus.WARN to "CANDIDAT CU AVERTIZĂRI ($warnCount puncte de verificat)"
-            passCount == statuses.size -> VettingCheckStatus.PASS to "VETTING REAL TRECUT ($passCount/4 verificări curate)"
+            rawFitsBls != null && rawFitsBls.sectorCheck.status != "REPEATED" ->
+                VettingCheckStatus.UNAVAILABLE to "Repetarea în alt sector este insuficient documentată"
+            rawFitsBls != null && rawFitsBls.pixelAudit.status != "NEAR_TARGET" ->
+                VettingCheckStatus.UNAVAILABLE to "Localizarea în imaginile TESS lipsește sau este neconcludentă"
+            rawFitsBls != null && rawFitsBls.shape == null ->
+                VettingCheckStatus.UNAVAILABLE to "Comparație fotometrică indisponibilă"
+            passCount == statuses.size -> VettingCheckStatus.PASS to "Teste locale trecute. Originea planetară rămâne neconfirmată."
             else -> VettingCheckStatus.UNAVAILABLE to "DATE INCOMPLETE — verifică acoperirea și sursele disponibile"
         }
 
@@ -234,7 +252,8 @@ class RealVettingEngine @Inject constructor(
             overallDisposition = overallDisposition,
             overallStatus = overallStatus,
             exoFopUrl = exoFopUrl,
-            usedRawFitsData = rawFitsBls != null
+            usedRawFitsData = rawFitsBls != null,
+            sourceFitsUri = rawFitsBls?.dataUri
         )
     }
 
@@ -242,72 +261,56 @@ class RealVettingEngine @Inject constructor(
         return try {
             val radiusDeg = 60.0 / 3600.0 // 60 arcsec (~2.86 TESS pixels)
             val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
-            val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
-            suspend fun countSources(): Long {
-                val rows = gaiaApi.queryGaiaTap(query = "SELECT COUNT(*) $region").requireTapRows()
-                require(rows.size() == 1 && rows[0].asJsonArray.size() == 1)
-                return rows[0].asJsonArray[0].asString.toLong().also { require(it >= 0L) }
-            }
-            val expected = countSources()
-            // Page by exact 64-bit source ID; no arbitrary source-count cutoff.
-            var lastId = 0L
-            var received = 0L
+            val adql = "SELECT TOP 30 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
+                "FROM $schema.gaia_source " +
+                "WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
+            val resp = gaiaApi.queryGaiaTap(query = adql)
+            val dataArr = resp.requireTapRows()
+            val seenIds = mutableSetOf<String>()
             val cosDec = cos(Math.toRadians(decDeg))
             val list = mutableListOf<GaiaNeighborStar>()
 
-            while (received < expected) {
-                val page = gaiaApi.queryGaiaTap(query =
-                    "SELECT TOP 500 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
-                    "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
-                require(page.size() in 1..500)
-                for (elem in page) {
-                    require(elem.isJsonArray)
-                    val row = elem.asJsonArray
-                    require(row.size() == 6)
-                    val sourceId = row[0].takeIf { !it.isJsonNull }?.asString ?: error("Missing Gaia source ID")
-                    require(sourceId.matches(Regex("[0-9]+")))
-                    val nRa = row[1].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
-                    val nDec = row[2].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
-                    val gMag = row[3].takeIf { !it.isJsonNull }?.asDouble ?: Double.NaN
-                    val ruwe = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble else null
-                    val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
-                    val teff: Double? = null
+            for (elem in dataArr) {
+                require(elem.isJsonArray)
+                val row = elem.asJsonArray
+                require(row.size() == 6)
+                val sourceId = row[0].takeIf { !it.isJsonNull }?.asString ?: error("Missing Gaia source ID")
+                val nRa = row[1].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                val nDec = row[2].takeIf { !it.isJsonNull }?.asDouble ?: error("Missing Gaia coordinates")
+                val gMag = row[3].takeIf { !it.isJsonNull }?.asDouble ?: Double.NaN
+                val ruwe = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble else null
+                val plx = if (row.size() > 5 && !row[5].isJsonNull) row[5].asDouble else null
+                val teff: Double? = null
 
-                    val numericId = sourceId.toLong()
-                    require(numericId > lastId)
-                    lastId = numericId
-                    received++
-                    require(received <= expected)
-                    require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
-                    var dRaDeg = nRa - raDeg
-                    if (dRaDeg > 180.0) dRaDeg -= 360.0
-                    if (dRaDeg < -180.0) dRaDeg += 360.0
-                    val dRaArcsec = dRaDeg * cosDec * 3600.0
-                    val dDecArcsec = (nDec - decDeg) * 3600.0
-                    val sepArcsec = gaiaAngularSeparationArcsec(raDeg, decDeg, nRa, nDec)
-                    require(sepArcsec <= 60.001)
+                require(sourceId.matches(Regex("[0-9]+")) && seenIds.add(sourceId))
+                require(nRa.isFinite() && nRa >= 0.0 && nRa < 360.0 && nDec.isFinite() && nDec in -90.0..90.0)
+                var dRaDeg = nRa - raDeg
+                if (dRaDeg > 180.0) dRaDeg -= 360.0
+                if (dRaDeg < -180.0) dRaDeg += 360.0
+                val dRaArcsec = dRaDeg * cosDec * 3600.0
+                val dDecArcsec = (nDec - decDeg) * 3600.0
+                val sepArcsec = gaiaAngularSeparationArcsec(raDeg, decDeg, nRa, nDec)
+                require(sepArcsec <= 60.001)
 
-                    list.add(
-                        GaiaNeighborStar(
-                            sourceId = sourceId,
-                            raDeg = nRa,
-                            decDeg = nDec,
-                            deltaRaArcsec = dRaArcsec,
-                            deltaDecArcsec = dDecArcsec,
-                            separationArcsec = sepArcsec,
-                            gMag = gMag,
-                            deltaGMag = 0.0,
-                            fluxRatio = 0.0,
-                            ruwe = ruwe,
-                            parallaxMas = plx,
-                            teffK = teff,
-                            isTargetStar = false,
-                            gaiaRelease = release
-                        )
+                list.add(
+                    GaiaNeighborStar(
+                        sourceId = sourceId,
+                        raDeg = nRa,
+                        decDeg = nDec,
+                        deltaRaArcsec = dRaArcsec,
+                        deltaDecArcsec = dDecArcsec,
+                        separationArcsec = sepArcsec,
+                        gMag = gMag,
+                        deltaGMag = 0.0,
+                        fluxRatio = 0.0,
+                        ruwe = ruwe,
+                        parallaxMas = plx,
+                        teffK = teff,
+                        isTargetStar = false,
+                        gaiaRelease = release
                     )
+                )
             }
-                }
-            require(received == expected && countSources() == expected)
             list
         } catch (e: CancellationException) {
             throw e

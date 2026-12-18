@@ -1,0 +1,242 @@
+[
+ {
+  "tic": 1025574,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 64106256,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 307363599,
+  "sectors": 6,
+  "covered": 12,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 404926864,
+  "sectors": 21,
+  "covered": 310,
+  "hits": [
+   0,
+   3,
+   2,
+   2
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 41835717,
+  "sectors": 3,
+  "covered": 6,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 31998451,
+  "sectors": 6,
+  "covered": 26,
+  "hits": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "status": "partial"
+ },
+ {
+  "tic": 309618860,
+  "sectors": 11,
+  "covered": 401,
+  "hits": [
+   10,
+   0,
+   0,
+   45
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 141334793,
+  "sectors": 11,
+  "covered": 326,
+  "hits": [
+   0,
+   1,
+   1,
+   3
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 144194304,
+  "sectors": 2,
+  "covered": 41,
+  "hits": [
+   0,
+   5,
+   0,
+   3
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 71314712,
+  "sectors": 1,
+  "covered": 9,
+  "hits": [
+   0,
+   0,
+   0,
+   4
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 64031073,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 326330717,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 241632426,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 121090407,
+  "sectors": 1,
+  "covered": 3,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 41831549,
+  "sectors": 2,
+  "covered": 3,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 198009513,
+  "sectors": 3,
+  "covered": 6,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 167452336,
+  "sectors": 0,
+  "covered": 0,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "missing"
+ },
+ {
+  "tic": 382101770,
+  "sectors": 33,
+  "covered": 33,
+  "hits": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "status": "absent"
+ },
+ {
+  "tic": 177117281,
+  "sectors": 37,
+  "covered": 90,
+  "hits": [
+   0,
+   1,
+   1,
+   0
+  ],
+  "status": "control"
+ },
+ {
+  "tic": 167719120,
+  "sectors": 27,
+  "covered": 37,
+  "hits": [
+   0,
+   1,
+   2,
+   1
+  ],
+  "status": "control"
+ }
+]

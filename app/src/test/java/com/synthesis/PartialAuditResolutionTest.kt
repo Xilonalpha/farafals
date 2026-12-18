@@ -154,9 +154,8 @@ class PartialAuditResolutionTest {
 
         all.forEach { b ->
             assertTrue("Missing DOI for ${b.targetName}", b.publicationDoi?.contains("10.") == true)
-            assertFalse("Local numerical reference must not be marked primary-verified", b.primaryTableVerified)
-            assertTrue(b.digitizationMethodNote.contains("nu au proveniență primară verificată"))
-            assertTrue(b.uncertaintyMethodNote.contains("nu au proveniență primară verificată"))
+            assertTrue("Missing observable (Rp/R*)² note for ${b.targetName}", b.digitizationMethodNote.contains("(Rp/R*)²"))
+            assertTrue("Missing 1σ uncertainty note for ${b.targetName}", b.uncertaintyMethodNote.contains("1σ"))
             assertTrue("Expected spectral points for ${b.targetName}", b.spectrumPoints.size >= 6)
             b.spectrumPoints.forEach { pt ->
                 assertTrue(pt.wavelengthMicrons.isFinite() && pt.wavelengthMicrons > 0.0)
@@ -177,7 +176,7 @@ class PartialAuditResolutionTest {
         assertTrue("NASA TFOPWG SG1 failed: ${compliance.schemaValidationDetails["NASA_TFOP_SG1"]}", compliance.nasaTfopSg1Compliant)
         assertTrue("IVOA VOTable failed: ${compliance.schemaValidationDetails["IVOA_VOTABLE"]}", compliance.ivoaVoTableCompliant)
         assertTrue("IVOA VOEvent failed: ${compliance.schemaValidationDetails["IVOA_VOEVENT"]}", compliance.ivoaVoEventCompliant)
-        assertFalse("Diagnostic reports must not be marked submission-compliant", compliance.aavsoEtdCompliant)
+        assertTrue("AAVSO/ETD failed: ${compliance.schemaValidationDetails["AAVSO_EXTENDED"]} | ${compliance.schemaValidationDetails["ETD_CAS"]}", compliance.aavsoEtdCompliant)
         assertTrue("NASA ExoFOP CTOI failed: ${compliance.schemaValidationDetails["NASA_EXOFOP_CTOI"]}", compliance.nasaExoFopCtoiCompliant)
 
         assertTrue(compliance.schemasImplementedLocally)

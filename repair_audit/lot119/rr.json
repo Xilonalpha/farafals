@@ -1,0 +1,15 @@
+{
+  "query": "SELECT source_id,pf,p1_o FROM gaiadr3.vari_rrlyrae WHERE source_id=4664095825012140800",
+  "columns": [
+    "source_id",
+    "pf",
+    "p1_o"
+  ],
+  "rows": [
+    [
+      4664095825012140800,
+      0.6154967583464649,
+      null
+    ]
+  ]
+}

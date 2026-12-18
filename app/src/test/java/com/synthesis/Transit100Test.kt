@@ -11,7 +11,7 @@ class Transit100Test {
         val base = (1..8).map { row(it/10.0,0.0) }
         val one = base + row(0.0,0.01) + row(0.01,0.01)
         fun count(r: List<RawFitsCadence>) = supportedEpochs(r,0.0,1.0,2.4,0.01)
-        assertEquals(0,count(one + row(1.0,0.01) + row(1.0,0.01)))
+        assertEquals(1,count(one + row(1.0,0.01) + row(1.0,0.01)))
         assertEquals(1,count(one + row(1.0,0.0001) + row(1.01,0.0001)))
         assertEquals(2,count(one + row(1.0,0.01) + row(1.01,0.01)))
     }
