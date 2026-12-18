@@ -15,7 +15,9 @@ class CorrelationEngine @Inject constructor(
 ) {
 
     fun findCorrelations(observations: List<Observation>): List<Correlation> {
-        return correlate(observations, "")
+        return observations.groupBy { it.investigationId }
+            .flatMap { (id, scoped) -> correlate(scoped, id) }
+            .sortedByDescending { it.strength }
     }
 
     fun correlate(observations: List<Observation>, investigationId: String): List<Correlation> {
