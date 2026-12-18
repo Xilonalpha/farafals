@@ -399,6 +399,20 @@ class AstrophysicsAiService @Inject constructor(
             )
         }
 
+        internal fun validatedCandidateRecommendations(raw: String): List<String>? {
+            val allowed = mapOf(
+                "CHECK_EPHEMERIS" to "Verificați efemerida și recuperarea tranzitelor în sectoare independente.",
+                "CHECK_CONTAMINATION" to "Verificați contaminarea și poziția sursei fotometrice.",
+                "CHECK_SECONDARY" to "Evaluați eclipsele secundare cu incertitudini și armonici.",
+                "CHECK_STELLAR_PARAMETERS" to "Verificați proveniența parametrilor stelari și incertitudinile.",
+                "CHECK_JWST_ETC" to "Evaluați fezabilitatea JWST cu magnitudini infraroșii și ETC."
+            )
+            val codes = raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+            if (codes.isEmpty() || codes.size > allowed.size || codes.distinct().size != codes.size ||
+                codes.any { it !in allowed }) return null
+            return codes.map { allowed.getValue(it) }
+        }
+
         private fun isValidApiKey(raw: String): Boolean {
             val cleaned = raw.trim()
             if (cleaned.isBlank()) return false
@@ -537,11 +551,13 @@ class AstrophysicsAiService @Inject constructor(
         val systemInstruction = """
             Ești XILON-AI, un astrofizician cercetător specializat în exoplanetologie, fotometrie TESS/Kepler și vetting fotometric.
             Analizează STRICT datele primite. Verdictul determinist este obligatoriu și nu poate fi suprascris. SNR nu confirmă natura planetară. Separă statutul de catalog de validarea semnalului curent. Nu afirma că ai consultat surse externe. Nu interpreta adâncimea eclipsei fără incertitudine ca detecție confirmată. Nu estima temperatura de emisie, compoziția moleculară sau performanța JWST fără date și ETC. Nu inventa valori lipsă.
-            Răspunde în limba română în 4 secțiuni:
-            1. NATURA ASTROFIZICĂ & VALIDAREA SEMNALULUI
-            2. COMPOZIȚIE & PARAMETRI FIZICI DERIVAȚI
-            3. DATE NECESARE PENTRU EVALUAREA JWST (fără predicții numerice ETC)
-            4. VERDICT ȘTIINȚIFIC & OBSERVAȚII DE URMĂRIRE
+            Returnează exclusiv coduri de recomandări, câte unul pe linie, fără explicații sau valori numerice:
+            CHECK_EPHEMERIS
+            CHECK_CONTAMINATION
+            CHECK_SECONDARY
+            CHECK_STELLAR_PARAMETERS
+            CHECK_JWST_ETC
+            Alege doar recomandările relevante. Nu formula verdicte.
         """.trimIndent()
 
         try {
@@ -553,11 +569,14 @@ class AstrophysicsAiService @Inject constructor(
                 temperature = 0.25,
                 maxTokens = 3000
             )
+            val recommendations = if (reply.isTruncated) null else validatedCandidateRecommendations(reply.text)
+            if (recommendations == null) return@withContext generateLocalDiagnosticSummary(result,
+                errorNotice = "Răspunsul IA nu respectă protocolul de recomandări; textul extern nu este inclus în dosar.")
             AiAnalysisResult(
                 isLiveAiGenerated = true,
                 modelName = reply.modelLabel,
                 analysisDossier = generateLocalDiagnosticSummary(result).analysisDossier +
-                    "\n\n--- COMENTARIU IA EXTERNĂ NEVALIDAT (NU CONSTITUIE DOVEZI) ---\n" + reply.text,
+                    "\n\n--- RECOMANDĂRI SELECTATE DE IA (NU SUNT DOVEZI) ---\n" + recommendations.joinToString("\n"),
                 confidenceScorePercent = calculateDiagnosticConfidence(result),
                 isTruncated = reply.isTruncated,
                 finishReason = reply.finishReason
