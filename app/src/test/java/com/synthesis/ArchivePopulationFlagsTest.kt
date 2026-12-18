@@ -14,6 +14,16 @@ class ArchivePopulationFlagsTest {
             radiusProvenance = "CATALOG_TRANSIT_RADIUS"
         )
 
+    @Test fun archiveSearchMatchesPlanetAliasesAndDiscoveryMethod() {
+        val x = row("Known planet b",TfopwgDisposition.CONFIRMED).copy(
+            ticId="TIC 192790476", officialToiId="TOI-2459.01", kicId="KIC 10874614",
+            officialKoiId="K00001.01", discoveryMethod="Radial Velocity")
+        listOf("known planet b","tic-192790476","TOI 2459.01","kic10874614","K00001.01","radial velocity","")
+            .forEach { q -> assertTrue(q,matchingArchiveSearch(q)(x)) }
+        assertFalse(matchingArchiveSearch("astrometry")(x))
+        assertFalse(matchingArchiveSearch("-")(x))
+    }
+
     @Test fun explicitCatalogDispositionsDriveSelectedScenario() {
         val examples = listOf(
             row("TOI-2459 b",TfopwgDisposition.CP,19.1),

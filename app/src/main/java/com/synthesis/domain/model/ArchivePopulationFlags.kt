@@ -54,3 +54,19 @@ fun archiveRadiusTemperatureSimilarity(candidate: ExoplanetCandidate): Float? {
         candidate.planetRadiusEarth,candidate.equilibriumTempK
     )
 }
+
+
+private val archiveSearchSeparators = Regex("[\\s_-]+")
+
+/** Match identifier formatting variants and the scientific method promised by the archive search UI. */
+internal fun matchingArchiveSearch(query: String): (ExoplanetCandidate) -> Boolean {
+    fun canonical(text: String): String =
+        text.lowercase(java.util.Locale.ROOT).replace(archiveSearchSeparators, "")
+    if (query.isBlank()) return { true }
+    val needle = canonical(query)
+    if (needle.isEmpty()) return { false }
+    return { row ->
+        listOfNotNull(row.candidateName, row.toiId, row.ticId, row.officialToiId, row.kicId, row.officialKoiId,
+            row.starName, row.discoveryMethod).any { canonical(it).contains(needle) }
+    }
+}

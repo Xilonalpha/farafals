@@ -17,6 +17,7 @@ internal object TranslationsExoplanets {
         QuadText("Bundled rows shown", "Înregistrări afișate din instantaneul inclus", "Record mostrati dall’istantanea inclusa", "Angezeigte Datensätze aus mitgeliefertem Stand"),
         QuadText("Catalog or cached rows shown", "Înregistrări afișate din catalog sau cache", "Record mostrati dal catalogo o dalla cache", "Angezeigte Datensätze aus Katalog oder Cache"),
         QuadText("Unvetted rows shown", "Înregistrări nevalidate afișate", "Record non verificati mostrati", "Angezeigte ungeprüfte Datensätze"),
+        QuadText("🪐 TIC with no verified TOI", "🪐 TIC fără TOI verificat", "🪐 TIC senza TOI verificato", "🪐 TIC ohne bestätigte TOI-Zuordnung"),
         QuadText("No measured mass", "Masă nemăsurată", "Nessuna massa misurata", "Keine gemessene Masse"),
         QuadText("Single-star habitable zone not applicable", "Modelul zonei locuibile pentru o singură stea nu se aplică", "Zona abitabile per stella singola non applicabile", "Habitable Zone für Einzelsterne nicht anwendbar"),
         QuadText("NASA import this session", "Import NASA din această sesiune", "Import NASA di questa sessione", "NASA-Import dieser Sitzung"),

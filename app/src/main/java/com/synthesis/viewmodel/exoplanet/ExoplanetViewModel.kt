@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository
 import com.synthesis.domain.model.ExoplanetCandidate
 import com.synthesis.domain.model.archivePopulationFlags
+import com.synthesis.domain.model.matchingArchiveSearch
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -16,7 +17,7 @@ enum class ExoplanetFilter(
     val badgeColorHex: Long = 0xFF00E5FF
 ) {
     ALL("Toate Candidates"),
-    PURE_TIC_NO_TOI("🪐 TIC Fără TOI", badgeColorHex = 0xFFFF1744),
+    PURE_TIC_NO_TOI("🪐 TIC with no verified TOI", badgeColorHex = 0xFFFF1744),
     UNVETTED_NEW_WORLDS("Lumi Noi Nevalidate", badgeColorHex = 0xFFE040FB),
     HABITABLE_ZONE("Zona Habitabilă", badgeColorHex = 0xFF00E5FF),
     PHL_HABITABLE("Catalog PHL", badgeColorHex = 0xFF00E676),
@@ -186,26 +187,14 @@ class ExoplanetViewModel @Inject constructor(
         _selectedFilter.value = filter
     }
 
-    private fun normalizedArchiveSearch(value: String): String =
-        value.lowercase(java.util.Locale.ROOT).replace(ID_SPACING, "")
-
-    private companion object {
-        val ID_SPACING = Regex("[\\s_-]+")
-    }
-
     private fun applyFilterAndSearch(
         list: List<ExoplanetCandidate>,
         filter: ExoplanetFilter,
         query: String
     ): List<ExoplanetCandidate> {
-        val searchKey = normalizedArchiveSearch(query)
+        val matchesSearch = matchingArchiveSearch(query)
         return list.filter { item ->
-            val matchesQuery = query.isBlank() ||
-                item.candidateName.contains(query, ignoreCase = true) ||
-                item.ticId.contains(query, ignoreCase = true) ||
-                item.toiId.contains(query, ignoreCase = true) ||
-                (searchKey.isNotEmpty() && listOfNotNull(item.officialToiId, item.kicId, item.officialKoiId, item.starName)
-                    .any { normalizedArchiveSearch(it).contains(searchKey) })
+            val matchesQuery = matchesSearch(item)
 
             val matchesFilter = when (filter) {
                 ExoplanetFilter.ALL -> true
