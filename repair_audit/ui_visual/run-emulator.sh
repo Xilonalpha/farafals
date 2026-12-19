@@ -6,14 +6,17 @@ mkdir -p "$out"
 height=800
 if [[ "$AUDIT_WIDTH" -ge 600 ]]; then height=960; fi
 adb shell wm density 160
-adb shell wm size "${AUDIT_WIDTH}x${height}"
-adb shell settings put system font_scale "$AUDIT_FONT"
+export AUDIT_LAYOUT="${AUDIT_LAYOUT:-portrait}"
+# A user_rotation setting alone did not rotate some AVDs. Set the actual
+# viewport shape; this tests layout, not physical sensor/rotation behavior.
 adb shell settings put system accelerometer_rotation 0
-if [[ "${AUDIT_LAYOUT:-portrait}" == landscape ]]; then
-  adb shell settings put system user_rotation 1
+adb shell settings put system user_rotation 0
+if [[ "$AUDIT_LAYOUT" == landscape ]]; then
+  adb shell wm size "${height}x${AUDIT_WIDTH}"
 else
-  adb shell settings put system user_rotation 0
+  adb shell wm size "${AUDIT_WIDTH}x${height}"
 fi
+adb shell settings put system font_scale "$AUDIT_FONT"
 adb shell input keyevent 82
 { adb shell wm size; adb shell wm density; adb shell settings get system user_rotation; adb shell dumpsys window displays | grep -m 5 -Ei "rotation|displayinfo" || true; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
 
@@ -44,7 +47,7 @@ phase() {
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -c </dev/null
       fi
-      adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
+      adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi

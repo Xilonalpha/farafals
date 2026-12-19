@@ -30,6 +30,8 @@ class VisualAuditCaptureTest {
     @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
+    private val expectedLayout = InstrumentationRegistry.getArguments().getString("visualLayout", "portrait")
+    private val expectedFont = InstrumentationRegistry.getArguments().getString("visualFont", "1.0").toFloat()
     private val root by lazy { File(instrumentation.targetContext.filesDir, "visual-audit/$stage").apply { mkdirs() } }
     @Before fun visualWorkflowOnly() {
         assumeTrue("Requires explicitly configured screenshot stage", InstrumentationRegistry.getArguments().containsKey("visualStage"))
@@ -49,6 +51,20 @@ class VisualAuditCaptureTest {
         try {
             File(root, "$id.png").outputStream().use {
                 check(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+            val configuration = instrumentation.targetContext.resources.configuration
+            val wide = image.width > image.height
+            val orientation = when (configuration.orientation) {
+                android.content.res.Configuration.ORIENTATION_LANDSCAPE -> "landscape"
+                android.content.res.Configuration.ORIENTATION_PORTRAIT -> "portrait"
+                else -> "unknown"
+            }
+            File(root, "capture-geometry.tsv").appendText(
+                "$id\t${image.width}\t${image.height}\t$orientation\t${configuration.fontScale}\t${configuration.locales[0].toLanguageTag()}\n"
+            )
+            check((wide == (expectedLayout == "landscape")) && orientation == expectedLayout &&
+                kotlin.math.abs(configuration.fontScale - expectedFont) < 0.02f) {
+                "$id: expected $expectedLayout at $expectedFont; actual ${image.width}x${image.height}, $orientation at ${configuration.fontScale}"
             }
         } finally { image.recycle() }
     }
