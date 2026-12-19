@@ -62,8 +62,8 @@ phase() {
         rc=1
         grep -m 5 -Ei 'stack=|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED' "$out/$stage/route-${method}.log" || true
       fi
-    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$')
-    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 28 ]] || rc=1
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$')
+    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 30 ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
     adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || { cat "$out/$stage/adb-pull.log"; rc=1; }

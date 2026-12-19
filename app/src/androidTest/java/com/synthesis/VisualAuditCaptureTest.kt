@@ -5,6 +5,16 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.ui.i18n.trNow
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import com.synthesis.di.AppModule
+import com.synthesis.data.local.entity.*
+import kotlinx.coroutines.runBlocking
+import org.junit.rules.TestRule
+import org.junit.runners.model.Statement
 import java.io.File
 import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
@@ -15,7 +25,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class VisualAuditCaptureTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
     private val root by lazy { File(requireNotNull(ui.activity.getExternalFilesDir(null)), "visual-audit/$stage").apply { mkdirs() } }
@@ -238,4 +248,124 @@ class VisualAuditCaptureTest {
     @Test fun catalog_big_bang() = catalogEvidence("big_bang", "COSMOLOGY")
     @Test fun catalog_space_weather() = catalogEvidence("space_weather", "COSMOLOGY")
     @Test fun catalog_research_archive() = catalogEvidence("research_archive", "COSMOLOGY")
+
+    private val visualFixtureId = "visual-audit-seeded-investigation"
+    private val visualFixtureTitle = "TEST: local investigation fixture"
+
+    private fun visualShell(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command))
+            .bufferedReader().use { it.readText() }
+
+    @get:Rule(order = 0)
+    val isolatedDetailFixture = TestRule { base, description ->
+        object : Statement() {
+            override fun evaluate() {
+                if (description.methodName !in setOf("investigationRoutesWithLocalRoomFixture", "proPaywallFromHomeWithoutPurchase")) {
+                    base.evaluate(); return
+                }
+                assumeTrue(InstrumentationRegistry.getArguments().containsKey("visualStage"))
+                assumeTrue(Build.HARDWARE.contains("ranchu") || Build.HARDWARE.contains("goldfish"))
+                val cm = requireNotNull(instrumentation.targetContext.getSystemService(ConnectivityManager::class.java))
+                val wifi = visualShell("settings get global wifi_on").trim()
+                val mobile = visualShell("settings get global mobile_data").trim()
+                val network = cm.getNetworkCapabilities(cm.activeNetwork)
+                val wifiWasEnabled = (wifi.toIntOrNull() ?: 0) > 0 ||
+                    network?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+                val mobileWasEnabled = mobile == "1" ||
+                    network?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+                val seed = description.methodName == "investigationRoutesWithLocalRoomFixture"
+                try {
+                    visualShell("svc wifi disable")
+                    visualShell("svc data disable")
+                    val deadline = SystemClock.elapsedRealtime() + 15_000
+                    while (cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                        SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(150)
+                    check(cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) != true)
+                    if (seed) {
+                        clearVisualFixture()
+                        withVisualDatabase { db ->
+                            val now = System.currentTimeMillis()
+                            runBlocking {
+                                db.investigationDao().insert(InvestigationEntity(visualFixtureId, visualFixtureTitle,
+                                    "Synthetic fixture. Not a scientific result.", "ACTIVE", now, now, 0, 0, 0f))
+                                db.observationDao().insert(ObservationEntity(
+                                    "$visualFixtureId-obs", visualFixtureId, "test-fixture", "TEST ONLY", "Synthetic input",
+                                    now, null, null, null, 2.0, "test unit", 1.0, 1.0, "", "Synthetic input", 0.1f, "ASTRONOMICAL"))
+                                db.evidenceNodeDao().insert(EvidenceNodeEntity(
+                                    "$visualFixtureId-node", visualFixtureId, "TEST observation", "OBSERVATION", "TEST ONLY",
+                                    "CORRELATED_WITH", "Synthetic node", now, 480f, 450f))
+                                db.anomalyDao().insert(AnomalyEntity("$visualFixtureId-a", visualFixtureId,
+                                    "$visualFixtureId-obs", 1.0, 2.0, 1.0, 100.0, 25f, "[]", "MEDIUM"))
+                                db.hypothesisDao().insert(HypothesisEntity("$visualFixtureId-h", visualFixtureId,
+                                    "TEST hypothesis", "Synthetic test-only proposal", 1, 0, 0f, "[]", "PENDING"))
+                                db.discoveryDao().insert(DiscoveryEntity("$visualFixtureId-d", visualFixtureId,
+                                    "TEST discovery", "Synthetic test-only row", "STATISTICAL_ANOMALY",
+                                    0f, 0f, 0f, 0f, 0f, 0L, "[]", "[]", "[]", "", "[]", "[]", now))
+                            }
+                        }
+                    }
+                    base.evaluate()
+                } finally {
+                    try {
+                        if (seed) clearVisualFixture()
+                    } finally {
+                        if (wifiWasEnabled) visualShell("svc wifi enable")
+                        if (mobileWasEnabled) visualShell("svc data enable")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun <T> withVisualDatabase(block: (com.synthesis.data.local.SynthesisDatabase) -> T): T {
+        val db = AppModule.provideSynthesisDatabase(instrumentation.targetContext.applicationContext)
+        return try { block(db) } finally { db.close() }
+    }
+
+    private fun clearVisualFixture() {
+        withVisualDatabase { db ->
+            val sqlite = db.openHelper.writableDatabase
+            sqlite.beginTransaction()
+            try {
+                for (table in listOf("observations", "evidence_nodes", "anomalies", "hypotheses", "discoveries")) {
+                    sqlite.execSQL("DELETE FROM $table WHERE investigationId = ?", arrayOf(visualFixtureId))
+                }
+                sqlite.execSQL("DELETE FROM investigations WHERE id = ?", arrayOf(visualFixtureId))
+                sqlite.setTransactionSuccessful()
+            } finally { sqlite.endTransaction() }
+        }
+    }
+
+    @Test fun investigationRoutesWithLocalRoomFixture() {
+        home().performScrollToNode(hasText(visualFixtureTitle))
+        ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true)
+            .assertIsDisplayed().performTouchInput { click() }
+        ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
+        capture("investigation-detail")
+        val routes = listOf(
+            Triple("Evidence Graph", "EVIDENCE GRAPH", "investigation-evidence-graph"),
+            Triple("Anomalies", "ANOMALY DETECTION", "investigation-anomalies"),
+            Triple("Hypotheses", "IPOTEZE ȘTIINȚIFICE", "investigation-hypotheses"),
+            Triple("Discoveries", "DISCOVERIES", "investigation-discoveries")
+        )
+        for ((key, title, screen) in routes) {
+            val label = trNow(key)
+            ui.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(label))
+            ui.onNode(hasText(label) and hasClickAction()).assertIsDisplayed().assertIsEnabled()
+                .performTouchInput { click() }
+            ui.onNodeWithText(trNow(title), useUnmergedTree = true).assertIsDisplayed()
+            capture(screen)
+            visualShell("input keyevent 4")
+            ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
+        }
+    }
+
+    @Test fun proPaywallFromHomeWithoutPurchase() {
+        home().performScrollToNode(hasTestTag("home_pro_status_card"))
+        tap("home_pro_status_card")
+        tag("lock_screen_paywall").assertExists()
+        capture("pro-paywall")
+        tap("paywall_close_button")
+        home().assertExists()
+    }
 }

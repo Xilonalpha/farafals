@@ -11,7 +11,7 @@ Baza pentru „înainte”: `883a64ff8085d9693490644bfa1dcf59f64856e0`. Toate mo
 | Agent autonom | Rânduri fixe cu multe controale și etichete lungi. | Controalele se așază pe mai multe rânduri la nevoie; titlu accesibil. Fără modificări la programare, descărcări sau calcule. |
 | Unde gravitaționale | Controalele strânse și graficul greu de interpretat la lățime mică. | Rânduri adaptive, axe și unități în panoul de semnal, descriere pentru cititorul de ecran. Graficul nu este detector de evenimente. |
 | Efemeride NASA/ESA | Intrări și componente vectoriale pot fi tăiate pe o singură linie. | Control pe lățimea disponibilă și componente separate la lățime îngustă. Valorile și unitățile sursă nu sunt schimbate. |
-| TTV, JWST, GWOSC, efemeride, Hunter | Stări și explicații noi nu erau disponibile în toate limbile. | 46 de intrări de traducere în EN/RO/IT/DE, inclusiv șapte mesaje cu valori interpolate. Numele de obiecte, semnalele și valorile sursă rămân distincte de traducerile UI. |
+| TTV, JWST, GWOSC, efemeride, Hunter | Stări și explicații noi nu erau disponibile în toate limbile. | 146 de intrări noi de traducere în EN/RO/IT/DE, inclusiv șabloane pentru mesaje cu valori interpolate. Numele de obiecte, semnalele și valorile sursă rămân distincte de traducerile UI. |
 
 ## Dovezi din emulatoare
 
@@ -240,3 +240,8 @@ Use actual navigational click for launcher/home; use injected NavHostController 
 - Eroarea AR de la 360 dp apare după atingerea cardului, în `assertDoesNotExist` → `ComposeIdlingResource`. Acel test nu acordase permisiunea camerei, deci nu era o dovadă de blocare a Camera2. Codul pornea însă senzorii în spatele dialogului propriu. După corecție, fluxul fără permisiune rămâne testat cu sincronizare Compose, iar camera virtuală are probă separată cu două timestampuri de cadre consumate efectiv de TextureView. Nu înseamnă test pe cameră fizică.
 - La API 29, prima stivă originală arată o alocare finală de 272 B în `AndroidContentCaptureManager` la crearea unui `AndroidComposeView`, la limita Java de 16 MiB. Aceasta este alocarea care a eșuat, nu alocarea identificată ca sursă a consumului. Nu există din acel jurnal dovada că Deep Hunt sau Camera2 a produs acel consum. Colectăm limitele VM și cinci puncte de memorie la reluarea izolată, fără schimbarea limitei heap a aplicației.
 - Camera2 avea un `Surface` nepăstrat/nereeliberat explicit, iar o eroare de pornire a fluxului era înghițită. Se păstrează resursa pentru închidere și se propagă eroarea pe firul UI; senzorii sunt opriți când ruta nu mai este activă.
+
+## Inventar de traduceri și trasee suplimentare
+
+- `python3 repair_audit/ui_visual/check-localization.py` inventariază cheile Android și expresiile de verificat din sursele Kotlin. Cele 20 de chei Android există în toate cele trei directoare de traducere, pe lângă limba implicită. Comparația nu certifică textele dinamice sau WebView. Am reutilizat traducerile deja existente în loc să dublez aliasurile; inventarul raportează separat coliziunile vechi.
+- Rutele detaliului de investigație, dovezilor, anomaliilor, ipotezelor și descoperirilor au un caz vizual cu date locale marcate TEST, care nu reprezintă observații. Testul funcționează pe emulator, fără inițierea unei analize sau contact în afara aplicației. Ecranul Pro are un caz fără achiziție. Nu se deduce validarea acestor trasee înainte ca artefactele să le confirme.
