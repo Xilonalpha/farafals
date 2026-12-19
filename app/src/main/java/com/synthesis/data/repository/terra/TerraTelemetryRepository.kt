@@ -1,6 +1,8 @@
 package com.synthesis.data.repository.terra
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import com.google.gson.JsonObject
 import com.synthesis.data.remote.api.NasaEonetApi
 import com.synthesis.data.remote.api.NoaaSwpcApi
@@ -29,11 +31,22 @@ class TerraTelemetryRepository internal constructor(
     private val noaa: NoaaSwpcApi,
     private val eonet: NasaEonetApi,
     private val marine: OpenMeteoMarineApi,
-    private val store: TerraFeedFiles
+    private val store: TerraFeedFiles,
+    private val mayHaveInternet: () -> Boolean = { true }
 ) {
     @Inject constructor(usgs: UsgsApi,noaa: NoaaSwpcApi,eonet: NasaEonetApi,marine: OpenMeteoMarineApi,
         @ApplicationContext context: Context) : this(usgs,noaa,eonet,marine,
-        TerraFeedFiles(File(context.filesDir,"verified-terra-v1")))
+        TerraFeedFiles(File(context.filesDir,"verified-terra-v1")),
+        {
+            // No active Internet transport: return truthful cached/unavailable state immediately.
+            // If capabilities cannot be read, keep the normal request path.
+            runCatching {
+                val manager = context.getSystemService(ConnectivityManager::class.java)
+                if (manager == null) true
+                else manager.activeNetwork?.let(manager::getNetworkCapabilities)
+                    ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+            }.getOrDefault(true)
+        })
 
     private val refreshLock=Mutex()
 
@@ -47,7 +60,9 @@ class TerraTelemetryRepository internal constructor(
     }
 
     suspend fun refresh(): TerraFeedBatch = withContext(Dispatchers.IO) {
+        if (!mayHaveInternet()) return@withContext readCached()
         refreshLock.withLock {
+            if (!mayHaveInternet()) return@withLock readCached()
             coroutineScope {
                 val now=Instant.now()
                 val a=async { fetch("usgs",TerraUsgsWindow::class.java,now) { fetchUsgs(now) } }
@@ -88,6 +103,7 @@ class TerraTelemetryRepository internal constructor(
     }
 
     suspend fun marineAt(lat:Double,lon:Double): TerraMarineSample? = withContext(Dispatchers.IO) {
+        if (!mayHaveInternet()) return@withContext null
         try {
             parseTerraMarine(marine.getMarineConditions(latitude=lat,longitude=lon))
         } catch(e: CancellationException) { throw e }

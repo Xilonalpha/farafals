@@ -11,7 +11,7 @@ Baza pentru „înainte”: `883a64ff8085d9693490644bfa1dcf59f64856e0`. Toate mo
 | Agent autonom | Rânduri fixe cu multe controale și etichete lungi. | Controalele se așază pe mai multe rânduri la nevoie; titlu accesibil. Fără modificări la programare, descărcări sau calcule. |
 | Unde gravitaționale | Controalele strânse și graficul greu de interpretat la lățime mică. | Rânduri adaptive, axe și unități în panoul de semnal, descriere pentru cititorul de ecran. Graficul nu este detector de evenimente. |
 | Efemeride NASA/ESA | Intrări și componente vectoriale pot fi tăiate pe o singură linie. | Control pe lățimea disponibilă și componente separate la lățime îngustă. Valorile și unitățile sursă nu sunt schimbate. |
-| TTV, JWST, GWOSC, efemeride, Hunter | Stări și explicații noi nu erau disponibile în toate limbile. | 146 de intrări noi de traducere în EN/RO/IT/DE, inclusiv șabloane pentru mesaje cu valori interpolate. Numele de obiecte, semnalele și valorile sursă rămân distincte de traducerile UI. |
+| TTV, JWST, GWOSC, efemeride, Hunter | Stări și explicații noi nu erau disponibile în toate limbile. | 191 de intrări noi de traducere în EN/RO/IT/DE, inclusiv șabloane pentru mesaje cu valori interpolate. Numele de obiecte, semnalele și valorile sursă rămân distincte de traducerile UI. |
 
 ## Dovezi din emulatoare
 
@@ -245,3 +245,5 @@ Use actual navigational click for launcher/home; use injected NavHostController 
 
 - `python3 repair_audit/ui_visual/check-localization.py` inventariază cheile Android și expresiile de verificat din sursele Kotlin. Cele 20 de chei Android există în toate cele trei directoare de traducere, pe lângă limba implicită. Comparația nu certifică textele dinamice sau WebView. Am reutilizat traducerile deja existente în loc să dublez aliasurile; inventarul raportează separat coliziunile vechi.
 - Rutele detaliului de investigație, dovezilor, anomaliilor, ipotezelor și descoperirilor au un caz vizual cu date locale marcate TEST, care nu reprezintă observații. Testul funcționează pe emulator, fără inițierea unei analize sau contact în afara aplicației. Ecranul Pro are un caz fără achiziție. Nu se deduce validarea acestor trasee înainte ca artefactele să le confirme.
+
+Testul offline Terra de pe API 35 a expirat înainte de apăsarea manuală, așteptând încheierea reîmprospătării automate (`ReleaseRouteAndOfflineTest.kt:252`). Când Android nu are transport Internet activ, repo-ul afișează direct cache-ul sau N/A, fără a lansa toate cererile HTTP. Succesul unei conexiuni și datele oficiale continuă să fie verificate prin căile existente.
