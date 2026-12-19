@@ -33,7 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -885,7 +884,7 @@ private fun ExecutiveMissionControlCard(
                     Column(modifier = Modifier.padding(8.dp)) {
                         Text("ULTIMA VERIF.", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(syncInfo.formattedLastSync, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(syncInfo.formattedLastSync, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -955,9 +954,7 @@ private fun HeroQuickActionCard(
                 subtitle,
                 color = TextSecondary,
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 11.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontSize = 11.sp
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -1266,9 +1263,7 @@ private fun ProMembershipBanner(
                 Text(
                     text = subtitle,
                     color = TextSecondary,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    style = MaterialTheme.typography.bodySmall
                 )
             }
             Surface(

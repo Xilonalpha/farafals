@@ -163,18 +163,14 @@ fun MetricColumn(
                 value,
                 color = color,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 label,
                 color = TextSecondary,
                 style = MaterialTheme.typography.labelSmall,
-                fontSize = 9.sp,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                fontSize = 9.sp
             )
         }
     }

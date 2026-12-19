@@ -6,7 +6,7 @@ on:
       - '.github/workflows/rc123-visual-audit.yml'
       - 'app/build.gradle.kts'
       - 'app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt'
-      - 'repair_audit/ui_visual/run-emulator.sh'
+      - 'repair_audit/ui_visual/**'
       - 'app/src/main/java/com/synthesis/ui/**'
   workflow_dispatch:
 permissions:
@@ -62,6 +62,7 @@ jobs:
         run: |
           mkdir -p repair_audit/ui_visual/evidence/static
           python3 repair_audit/ui_visual/check-layout.py --out repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-components.py --out repair_audit/ui_visual/evidence/static
           python3 repair_audit/ui_visual/check-localization.py > repair_audit/ui_visual/evidence/static/localization-inventory.json
       - name: Prepare immutable before checkout
         run: |

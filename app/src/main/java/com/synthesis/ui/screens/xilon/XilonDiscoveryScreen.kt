@@ -988,9 +988,7 @@ fun XilonDiscoveryScreen(
                                             Text(
                                                 mastStatusDetail,
                                                 color = TextSecondary,
-                                                fontSize = 11.sp,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
+                                                fontSize = 11.sp
                                             )
                                         }
                                     }
@@ -1274,13 +1272,13 @@ private fun LiveStreamMetricBox(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        modifier = modifier.height(78.dp),
+        modifier = modifier.heightIn(min = 78.dp),
         color = Color(0xFF161F30),
         shape = RoundedCornerShape(8.dp)
     ) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(8.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
@@ -1304,9 +1302,7 @@ private fun LiveStreamMetricBox(
                 value,
                 color = valueColor,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontWeight = FontWeight.ExtraBold
             )
         }
     }
@@ -1554,9 +1550,7 @@ private fun CandidateMiniMetric(
                 color = color,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.ExtraBold,
-                fontFamily = FontFamily.Monospace,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                fontFamily = FontFamily.Monospace
             )
         }
     }
