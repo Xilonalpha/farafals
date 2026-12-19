@@ -272,9 +272,8 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                     )
                                 },
                                 leadingIcon = {
-                                    val isPublishedChip = spec.instrumentFacility.contains("JWST", ignoreCase = true)
                                     Icon(
-                                        if (isPublishedChip) Icons.Default.CheckCircle else Icons.Default.Explore,
+                                        Icons.Default.Explore,
                                         contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                         tint = if (isSelected) AccentCyan else TextSecondary
@@ -307,14 +306,13 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
-                                val isObservation = selectedSpectrum?.dataOrigin == SpectralDataOrigin.OBSERVATION
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = if (isObservation) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
+                                    color = AccentAmber.copy(alpha = 0.2f)
                                 ) {
                                     Text(
-                                        if (isObservation) "OBSERVAȚIE" else "FĂRĂ PROVENIENȚĂ OBSERVAȚIONALĂ VERIFICATĂ",
-                                        color = if (isObservation) AccentGreen else AccentAmber,
+                                        "FĂRĂ PROVENIENȚĂ OBSERVAȚIONALĂ VERIFICATĂ",
+                                        color = AccentAmber,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
