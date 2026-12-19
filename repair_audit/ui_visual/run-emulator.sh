@@ -33,11 +33,11 @@ phase() {
     : > "$out/$stage/test-verdicts.tsv"
     while IFS= read -r method; do
       # Real taps and captures are isolated to one Android process per route.
-      adb shell am force-stop com.syntesys.debug
+      adb shell -n am force-stop com.syntesys.debug </dev/null
       rc_one=0
-      adb shell am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
+      adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
-        > "$out/$stage/route-${method}.log" 2>&1 || rc_one=$?
+        > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
@@ -45,7 +45,8 @@ phase() {
         grep -m 5 -Ei 'stack=|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED' "$out/$stage/route-${method}.log" || true
       fi
     done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$')
-    [[ -s "$out/$stage/test-verdicts.tsv" ]] || rc=1
+    # Reject a silently truncated route matrix as well as an empty one.
+    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 27 ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
     adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || { cat "$out/$stage/adb-pull.log"; rc=1; }
