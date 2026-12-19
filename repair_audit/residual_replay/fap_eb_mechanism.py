@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import csv
+from collections import Counter
 import hashlib
 import json
 import math
@@ -35,36 +36,53 @@ def parse(path):
         needed={"tess_id","signal_id","source","bjd0","period","sectors","prim_width_pf"}
         if not needed.issubset(r.fieldnames or ()):
             raise ValueError(f"Unexpected MAST TESS-EB catalogue schema: {r.fieldnames}")
-        total=0;rows={};multiplicity={}
+        total=0;rows={};multiplicity={};counts=Counter()
         for o in r:
             total+=1
             tic=int(o["tess_id"])
             multiplicity[tic]=multiplicity.get(tic,0)+1
+            if o["source"].strip().casefold() not in ("lcf","light curve file (lcf)"):
+                counts["not_LCF"]+=1
+                continue
             try:
                 p=float(o["period"]); e=float(o["bjd0"]); w=float(o["prim_width_pf"])
             except (TypeError,ValueError):
+                counts["missing_or_malformed_numeric_fields"]+=1
                 continue
             h=w*p*24
-            if (o["source"].strip().upper()!="LCF" or not math.isfinite(h)
-                or not 2458000<e<2459500 or not .55<=h<min(16.,4*p)):
+            if not (math.isfinite(e) and 1000<e<2500):
+                counts["not_primary_release_BTJD_range"]+=1
                 continue
+            if not (math.isfinite(h) and .55<=h<min(16.,4*p)):
+                counts["duration_outside_predeclared_geometry_support"]+=1
+                continue
+            counts["valid_LCF_geometry_rows"]+=1
             rows[tic]=dict(tic=tic,signal_id=int(o["signal_id"]),catalog_row=total,
-                period=p,epoch_btjd=e-2457000,width_hours=h,source=o["source"],
+                period=p,epoch_btjd=e,width_hours=h,source=o["source"],
                 published_sectors=sorted(set(map(int,re.findall(r"\d+",o["sectors"])))),
                 catalog_ephemeris_only_diagnostic=True)
         if total<4000:
             raise ValueError(f"Unexpectedly short MAST TESS-EB catalogue {total}")
-    return total,{tic:row for tic,row in rows.items() if multiplicity[tic]==1}
+    unique={tic:row for tic,row in rows.items() if multiplicity[tic]==1}
+    counts["usable_unique_LCF_TICs"]=len(unique)
+    return total,unique,dict(counts)
 
 def selected(rows,index):
     by=[[] for _ in STRATA]
+    counts=Counter()
     for tic,o in rows.items():
         if tic in EXCLUSIONS:
+            counts["earlier_replay_exclusions"]+=1
             continue
         a=[s for s in DISCOVERY if s in o["published_sectors"] and len(index[s].get(tic,()))==1]
         b=[s for s in HELDOUT if len(index[s].get(tic,()))==1]
-        if not a or not b:
+        if not a:
+            counts["no_unique_published_A_SPOC_product"]+=1
             continue
+        if not b:
+            counts["no_unique_later_B_SPOC_product"]+=1
+            continue
+        counts["matched_A_and_B_before_period_strata"]+=1
         # Earliest catalogued discovery and first actual independent-release sector,
         # both based on archive indexes only.
         a,b=a[0],b[0]
@@ -76,7 +94,8 @@ def selected(rows,index):
                      A_file=next(iter(index[a][tic])),B_file=next(iter(index[b][tic]))))
     for arr in by:
         arr.sort(key=lambda o:(hashlib.sha256(f"{SALT}:{o['tic']}".encode()).digest(),o["tic"]))
-    return [len(a) for a in by],[r for a in by for r in a[:EACH]]
+    counts["matched_all_period_strata"]=sum(map(len,by))
+    return [len(a) for a in by],[r for a in by for r in a[:EACH]],dict(counts)
 
 def kotlin(jar,path,tic,s,*ephem):
     output=subprocess.run(["java","-Xmx1500m","-jar",str(jar),str(path),str(tic),str(s),*map(str,ephem)],
@@ -153,15 +172,18 @@ def main(argv=None):
     plan_sha=sha(plan)
     fcsv=out/"tess-ebs-v1.0.csv"; rfile=out/"tess-ebs-readme.txt"
     download(CATALOG,fcsv);download(README,rfile)
-    total,rows=parse(fcsv)
+    total,rows,parse_counts=parse(fcsv)
     idx={s:path_index(out,s) for s in (*DISCOVERY,*HELDOUT)}
     if any(len(z)<1000 for z in idx.values()):
         raise ValueError("One or more official archive indices were incomplete")
-    sizes,chosen=selected(rows,idx)
+    sizes,chosen,selection_counts=selected(rows,idx)
+    print("EB SELECTION DENOMINATORS",parse_counts,selection_counts,flush=True)
+    if not chosen:
+        raise ValueError("No frozen EB mechanism controls available; no FITS experiment executed")
     lock=out/"eb-roster-frozen.json"
     if sha(plan)!=plan_sha:
         raise ValueError("EB preregistration changed")
-    write(lock,dict(plan_sha256=plan_sha,eligible_per_stratum=sizes,total_catalog_rows=total,
+    write(lock,dict(plan_sha256=plan_sha,eligible_per_stratum=sizes,total_catalog_rows=total,parse_counts=parse_counts,selection_counts=selection_counts,
          selection=chosen,catalog_sha256=sha(fcsv),schema_sha256=sha(rfile),
          indexes={s:dict(url=INDEX.format(s),sha256=sha(out/"indexes"/f"s{s}.sh")) for s in idx}))
     lock_sha=sha(lock)
@@ -221,7 +243,8 @@ class EbTests(unittest.TestCase):
         index[27]={t:{"b"} for t in rows}
         index[39]={3:{"b1","b2"},4:{"b"}}
         index[4]={3:{"a","c"},4:{"a"}}
-        sizes,chosen=selected(rows,index)
+        sizes,chosen,counts=selected(rows,index)
+        self.assertEqual(counts["matched_A_and_B_before_period_strata"],3)
         self.assertEqual(sizes,[1,1,1])
         self.assertEqual([(r["tic"],r["B"]) for r in chosen],[(1,27),(2,27),(4,27)])
     def test_frozen_ephemeris_geometry_domain(self):
