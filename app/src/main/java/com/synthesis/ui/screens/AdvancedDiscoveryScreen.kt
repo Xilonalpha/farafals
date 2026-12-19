@@ -59,9 +59,11 @@ import com.synthesis.ui.screens.cosmology.BigBangUniverseScreen
 import com.synthesis.ui.screens.cosmology.BlackHoleRelativityScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.synthesis.domain.model.exoplanet.*
+import com.synthesis.engine.exoplanet.climateCo2PartialPressureBar
 import com.synthesis.service.*
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.exoplanet.AdvancedDiscoveryViewModel
+import com.synthesis.viewmodel.exoplanet.AdvancedModuleGroup
 import com.synthesis.viewmodel.exoplanet.AdvancedTab
 import com.synthesis.viewmodel.exoplanet.inputNote
 import kotlin.math.roundToInt
@@ -132,6 +134,10 @@ fun AdvancedDiscoveryScreen(
 
     var pendingAlertTarget by remember { mutableStateOf<LiveTransitTarget?>(null) }
     var showGpsAlertRationaleDialog by remember { mutableStateOf(false) }
+
+    val fitsPdfExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri -> uri?.let { viewModel.exportFitsSummaryPdf(context, it) } }
 
     val gpsAlertPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -384,32 +390,7 @@ fun AdvancedDiscoveryScreen(
                 .background(DarkBackground)
         ) {
             var showOnly2026 by remember { mutableStateOf(false) }
-            val canonicalTabs = remember {
-                listOf(
-                    AdvancedTab.PLATO_ASTEROSEISMOLOGY,
-                    AdvancedTab.JWST_SPECTROSCOPY,
-                    AdvancedTab.EXOMOON_OCEANS,
-                    AdvancedTab.SPACE_WEATHER,
-                    AdvancedTab.BIOSIGNATURES,
-                    AdvancedTab.TECHNOSIGNATURES,
-                    AdvancedTab.FALSE_POSITIVE_RESCUE,
-                    AdvancedTab.HARMONIC_STITCHER,
-                    AdvancedTab.CLIMATE_SIMULATOR,
-                    AdvancedTab.SKY_RADAR,
-                    AdvancedTab.EXTRATERRESTRIAL_LIFE,
-                    AdvancedTab.MAST_BATCH,
-                    AdvancedTab.MAST_SYNC,
-                    AdvancedTab.SMART_SCOPE,
-                    AdvancedTab.FITS_SUMMARY,
-                    AdvancedTab.TELESCOPE_VISION,
-                    AdvancedTab.TELESCOPE_CONTROL,
-                    AdvancedTab.LIVE_PHOTOMETRY,
-                    AdvancedTab.AR_SKY_CAMERA,
-                    AdvancedTab.BIG_BANG_COSMOLOGY,
-                    AdvancedTab.BLACK_HOLES,
-                    AdvancedTab.ROMAN_MICROLENSING
-                )
-            }
+            val canonicalTabs = AdvancedTab.catalogModules
             val displayedTabs = remember(showOnly2026) {
                 if (showOnly2026) {
                     canonicalTabs.filter { it.isYear2026 }
@@ -430,6 +411,7 @@ fun AdvancedDiscoveryScreen(
             ) {
                 Button(
                     onClick = { showAllModulesDialog = true },
+                    modifier = Modifier.testTag("advanced_modules_open"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AccentCyan.copy(alpha = 0.2f),
                         contentColor = AccentCyan
@@ -534,7 +516,8 @@ fun AdvancedDiscoveryScreen(
                 AdvancedTab.BIOSIGNATURES,
                 AdvancedTab.TECHNOSIGNATURES -> AstrobiologyView(
                     biosignatures = biosignatures,
-                    technosignatures = technosignatures
+                    technosignatures = technosignatures,
+                    showTechnosignatures = activeTab == AdvancedTab.TECHNOSIGNATURES
                 )
                 AdvancedTab.DILUTION_RESCUE,
                 AdvancedTab.FALSE_POSITIVE_RESCUE -> FalsePositiveRescueView(
@@ -584,8 +567,7 @@ fun AdvancedDiscoveryScreen(
                             ).show()
                         } else {
                             viewModel.slewMountToTarget(target.candidateName)
-                            viewModel.slewSmartScopeToTarget(target.candidateName)
-                            Toast.makeText(context, trNow("Comandă GoTo trimisă: Orientare motoare către ${target.candidateName}..."), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, trNow("GoTo solicitat pentru ${target.candidateName}. Verifică starea monturii."), Toast.LENGTH_SHORT).show()
                         }
                     }
                 )
@@ -610,19 +592,10 @@ fun AdvancedDiscoveryScreen(
                     onSyncTarget = viewModel::syncMastData
                 )
                 AdvancedTab.FITS_SUMMARY -> {
-                    val fitsSummaryText = telescopeVisionState.lastLoadedFitsHeader?.let { meta ->
-                        buildString {
-                            appendLine("OBJECT: ${meta.targetObject.ifBlank { "N/A" }}")
-                            appendLine("DATE-OBS: ${meta.dateObs.ifBlank { "N/A" }}")
-                            appendLine("NAXIS: ${meta.width} x ${meta.height} (BITPIX=${meta.bitPix})")
-                            appendLine("EXPTIME: ${meta.expTimeSeconds} s | FILTER: ${meta.filter.ifBlank { "N/A" }}")
-                            appendLine("TELESCOP: ${meta.telescope.ifBlank { "N/A" }}")
-                            append("BZERO=${meta.bZero} | BSCALE=${meta.bScale} | GAIN=${meta.gainElectronsPerAdu} e-/ADU | RDNOISE=${meta.readNoiseElectrons} e-")
-                        }
-                    } ?: ""
+                    val fitsSummaryText = telescopeVisionState.lastLoadedFitsHeader?.let(::formatFitsSummary).orEmpty()
                     FitsHeaderSummaryScreen(
                         headerSummary = fitsSummaryText,
-                        onExportPdf = { viewModel.exportFitsSummaryPdf(context) },
+                        onExportPdf = { fitsPdfExportLauncher.launch("sintesys-fits-summary.pdf") },
                         onSharePdf = { viewModel.shareFitsSummaryPdf(context) },
                         onOpenPdf = { viewModel.openFitsSummaryPdf(context) },
                         onLoadFitsBytes = { bytes -> viewModel.ingestTelescopeFitsBytes(bytes) },
@@ -666,7 +639,7 @@ fun AdvancedDiscoveryScreen(
                     onImportRealData = { text, target, host, timeUnit ->
                         viewModel.importRealPhotometricFile(text, target ?: "", host ?: "", timeUnit)
                     },
-                    onLoadEmpiricalDataset = { viewModel.loadEmpiricalWasp12bDataset() },
+                    onLoadArchiveDataset = viewModel::loadWasp12ArchivePhotometry,
                     onUpdateObserver = { name, code, loc, tel, cam, filt, cStar, cMag, kStar, kMag ->
                         viewModel.updateObserverSettings(
                             name = name,
@@ -746,7 +719,7 @@ fun AdvancedDiscoveryScreen(
                 viewModel.rescueCustomCandidate(
                     name = name,
                     ticId = tic,
-                    status = "False Positive (FP - Blended)",
+                    status = "User-entered dilution scenario; no archive disposition",
                     depthPpm = depth,
                     targetMag = tMag,
                     neighborMag = nMag,
@@ -1376,175 +1349,178 @@ private fun TelescopeControlView(
 @Composable
 private fun AstrobiologyView(
     biosignatures: List<BiosignatureAssessment>,
-    technosignatures: List<TechnosignatureCandidate>
+    technosignatures: List<TechnosignatureCandidate>,
+    showTechnosignatures: Boolean
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item {
-            Card(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.5f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Biotech, contentDescription = null, tint = AccentGreen)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "ATMOSPHERIC CHEMICAL DISEQUILIBRIUM",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AccentGreen
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "Spectral features depend on the retrieval model. Methane and oxidants can have abiotic sources. A screening score cannot establish the presence of life.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                }
-            }
-        }
-
-        items(biosignatures) { bio ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.4f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(bio.planetName, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                            Text("Host: ${bio.hostStar} • Teq = ${bio.equilibriumTempK.takeIf { it.isFinite() && it > 0.0 }?.let { "${it.roundToInt()} K" } ?: "N/A"}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-                        Surface(
-                            color = AccentGreen.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
+        if (!showTechnosignatures) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.5f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Biotech, contentDescription = null, tint = AccentGreen)
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                bio.biosignatureScore.takeIf { it.isFinite() }?.let { "INDEX ${it.roundToInt()}/100" } ?: "INDEX N/A",
-                                color = AccentGreen,
+                                "ATMOSPHERIC CHEMICAL DISEQUILIBRIUM",
                                 style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                color = AccentGreen
                             )
                         }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Spectral features depend on the retrieval model. Methane and oxidants can have abiotic sources. A screening score cannot establish the presence of life.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
                     }
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        bio.thermodynamicDisequilibriumMetric.takeIf { it.isFinite() }?.let { String.format(Locale.US, "CH4 + O2 energy proxy: %.3g J/mol-atm", it) } ?: "CH4 + O2 energy proxy: N/A",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AccentCyan
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(if (bio.detectedMolecules.isEmpty()) "No eligible bands in this dataset" else "Reported bands ≥ 3σ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        bio.detectedMolecules.forEach { mol ->
+            items(biosignatures) { bio ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.4f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(bio.planetName, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                                Text("Host: ${bio.hostStar} • Teq = ${bio.equilibriumTempK.takeIf { it.isFinite() && it > 0.0 }?.let { "${it.roundToInt()} K" } ?: "N/A"}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
                             Surface(
-                                color = (if (mol.isBiosignatureCandidate) AccentGreen else AccentCyan).copy(alpha = 0.15f),
+                                color = AccentGreen.copy(alpha = 0.2f),
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    "${mol.formula} (${mol.detectionSigma}σ)",
-                                    color = if (mol.isBiosignatureCandidate) AccentGreen else AccentCyan,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    bio.biosignatureScore.takeIf { it.isFinite() }?.let { "INDEX ${it.roundToInt()}/100" } ?: "INDEX N/A",
+                                    color = AccentGreen,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                 )
                             }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-                    listOf(bio.thermodynamicAssumptions, bio.retrievalAssumptionsNote, bio.abioticAlternativeRisk)
-                        .filter { it.isNotBlank() && it != "N/A" }.forEach { note ->
-                            Text(note, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-                    Text(bio.biologicalExplanation, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(8.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, AccentMagenta.copy(alpha = 0.5f))
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.AutoMode, contentDescription = null, tint = AccentMagenta)
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            "PHOTOMETRIC ANOMALIES",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AccentMagenta
+                            bio.thermodynamicDisequilibriumMetric.takeIf { it.isFinite() }?.let { String.format(Locale.US, "CH4 + O2 initial-affinity proxy: %.3g J/mol-atm", it) } ?: "CH4 + O2 initial-affinity proxy: N/A",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = AccentCyan
                         )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(if (bio.detectedMolecules.isEmpty()) "No eligible bands in this dataset" else "Reported bands ≥ 3σ", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            bio.detectedMolecules.forEach { mol ->
+                                Surface(
+                                    color = (if (mol.isBiosignatureCandidate) AccentGreen else AccentCyan).copy(alpha = 0.15f),
+                                    shape = RoundedCornerShape(4.dp)
+                                ) {
+                                    Text(
+                                        "${mol.formula} (${mol.detectionSigma}σ)",
+                                        color = if (mol.isBiosignatureCandidate) AccentGreen else AccentCyan,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+                        listOf(bio.thermodynamicAssumptions, bio.retrievalAssumptionsNote, bio.abioticAlternativeRisk)
+                            .filter { it.isNotBlank() && it != "N/A" }.forEach { note ->
+                                Text(note, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                        Text(bio.biologicalExplanation, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "Dust, starspots and blending can distort transit profiles. An asymmetric dip alone cannot establish an artificial origin.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
                 }
             }
-        }
-
-        items(technosignatures) { tech ->
-            Card(
-                colors = CardDefaults.cardColors(containerColor = DarkSurface),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, DarkBorder)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(tech.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                            Text("Host Star: ${tech.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-                        Surface(
-                            color = AccentMagenta.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
+        } else {
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, AccentMagenta.copy(alpha = 0.5f))
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AutoMode, contentDescription = null, tint = AccentMagenta)
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                tech.heuristicAnomalyIndex.takeIf { it.isFinite() }?.let { "ANOMALY IDX ${it.roundToInt()}/100" } ?: "ANOMALY IDX N/A",
-                                color = AccentMagenta,
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                "PHOTOMETRIC ANOMALIES",
+                                style = MaterialTheme.typography.titleSmall,
+                                color = AccentMagenta
                             )
                         }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "Dust, starspots and blending can distort transit profiles. An asymmetric dip alone cannot establish an artificial origin.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
                     }
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        AstroMetricItem("Transit Asymmetry", tech.transitAsymmetryIndex.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f%%", it * 100) } ?: "N/A")
-                        AstroMetricItem("Ingress vs Egress", if (tech.transitAsymmetryIndex.isFinite()) "${tech.ingressDurationHours}h / ${tech.egressDurationHours}h" else "N/A")
-                        AstroMetricItem("Depth variation", tech.depthVariancePpm.takeIf { tech.transitAsymmetryIndex.isFinite() && it.isFinite() && it >= 0.0 }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
-                    }
+            items(technosignatures) { tech ->
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = DarkSurface),
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, DarkBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(tech.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                                Text("Host Star: ${tech.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                            Surface(
+                                color = AccentMagenta.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    tech.heuristicAnomalyIndex.takeIf { it.isFinite() }?.let { "ANOMALY IDX ${it.roundToInt()}/100" } ?: "ANOMALY IDX N/A",
+                                    color = AccentMagenta,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
 
-                    Spacer(modifier = Modifier.height(8.dp))
-                    if (tech.eventSegmentAndVarianceDefinition.isNotBlank()) {
-                        Text(tech.eventSegmentAndVarianceDefinition, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            AstroMetricItem("Transit Asymmetry", tech.transitAsymmetryIndex.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f%%", it * 100) } ?: "N/A")
+                            AstroMetricItem("Ingress vs Egress", if (tech.transitAsymmetryIndex.isFinite()) "${tech.ingressDurationHours}h / ${tech.egressDurationHours}h" else "N/A")
+                            AstroMetricItem("Depth variation", tech.depthVariancePpm.takeIf { tech.transitAsymmetryIndex.isFinite() && it.isFinite() && it >= 0.0 }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+                        if (tech.eventSegmentAndVarianceDefinition.isNotBlank()) {
+                            Text(tech.eventSegmentAndVarianceDefinition, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        }
+                        Text(tech.physicalDescription, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("Natural Hypothesis: ${tech.naturalPhenomenaHypothesis}", style = MaterialTheme.typography.bodySmall, color = AccentCyan)
                     }
-                    Text(tech.physicalDescription, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text("Natural Hypothesis: ${tech.naturalPhenomenaHypothesis}", style = MaterialTheme.typography.bodySmall, color = AccentCyan)
                 }
             }
         }
@@ -1571,16 +1547,14 @@ private fun FalsePositiveRescueView(
                         Icon(Icons.Default.FilterCenterFocus, contentDescription = null, tint = AccentAmber)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "GAIA DR3 DILUTION DE-BLENDER (UNLIMITED)",
+                            "DILUTION SCENARIO • TWO-SOURCE MODEL",
                             style = MaterialTheme.typography.titleSmall,
                             color = AccentAmber
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "TESS pixels are large (21\"). Automated algorithms mislabel shallow transits contaminated by background stars as " +
-                                "False Positives (grazing eclipsing binaries). By calculating the exact Gaia flux dilution factor, " +
-                                "we invert the true transit depth and rescue genuine rocky Super-Earths!",
+                        "Enter same-passband magnitudes and angular separation. The model assumes a Gaussian aperture response; it does not query Gaia, measure contamination, establish composition or classify false positives.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1592,7 +1566,7 @@ private fun FalsePositiveRescueView(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("DE-BLEND CUSTOM GAIA CANDIDATE")
+                        Text("ENTER DILUTION SCENARIO")
                     }
                 }
             }
@@ -1635,8 +1609,8 @@ private fun FalsePositiveRescueView(
                     Spacer(modifier = Modifier.height(12.dp))
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        AstroMetricItem("Observed Depth", res.observedTransitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
-                        AstroMetricItem("Dilution Factor", "${String.format(Locale.US, "%.2f", res.dilutionCorrectionFactor)}x", highlightColor = AccentAmber)
+                        AstroMetricItem("Input depth", res.observedTransitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
+                        AstroMetricItem("Modeled blend fraction", res.dilutionCorrectionFactor.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f%%", it * 100.0) } ?: "N/A", highlightColor = AccentAmber)
                         AstroMetricItem("Modeled depth", res.trueTransitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A", highlightColor = AccentGreen)
                     }
 
@@ -1644,8 +1618,8 @@ private fun FalsePositiveRescueView(
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         AstroMetricItem("Apparent Radius", "${String.format(Locale.US, "%.2f", res.apparentRadiusEarth)} R⊕")
-                        AstroMetricItem("True Radius", "${String.format(Locale.US, "%.2f", res.trueCorrectedRadiusEarth)} R⊕", highlightColor = AccentCyan)
-                        AstroMetricItem("Gaia Separation", "${String.format(Locale.US, "%.1f", res.angularSeparationArcsec)}\"")
+                        AstroMetricItem("Modeled radius", res.trueCorrectedRadiusEarth.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f R⊕", it) } ?: "N/A", highlightColor = AccentCyan)
+                        AstroMetricItem("Input separation", "${String.format(Locale.US, "%.1f", res.angularSeparationArcsec)}\"")
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -1709,7 +1683,7 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         AstroMetricItem("Reference Alias", if (stitch.bestUniquePeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.bestUniquePeriodDays)} days" else "N/A", highlightColor = AccentCyan)
                         AstroMetricItem("Semi-Major Axis", stitch.bestSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
-                        AstroMetricItem("Alias Index (1/N)", stitch.solutionConfidence.takeIf { it.isFinite() }?.let { "${it.roundToInt()}%" } ?: "N/A", highlightColor = AccentGreen)
+                        AstroMetricItem("Tested aliases", stitch.candidateHarmonics.size.takeIf { it > 0 }?.toString() ?: "N/A", highlightColor = AccentGreen)
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -1796,7 +1770,7 @@ private fun ClimateSimulatorView(
                         value = insolation,
                         onValueChange = {
                             insolation = it
-                            onSimulate("Custom Exoplanet", insolation.toDouble(), (co2Ppm * 1e-6).toDouble(), pressureBar.toDouble())
+                            onSimulate("Custom Exoplanet", insolation.toDouble(), climateCo2PartialPressureBar(co2Ppm.toDouble(), pressureBar.toDouble()), pressureBar.toDouble())
                         },
                         valueRange = 0.4f..1.8f
                     )
@@ -1806,7 +1780,7 @@ private fun ClimateSimulatorView(
                         value = co2Ppm,
                         onValueChange = {
                             co2Ppm = it
-                            onSimulate("Custom Exoplanet", insolation.toDouble(), (co2Ppm * 1e-6).toDouble(), pressureBar.toDouble())
+                            onSimulate("Custom Exoplanet", insolation.toDouble(), climateCo2PartialPressureBar(co2Ppm.toDouble(), pressureBar.toDouble()), pressureBar.toDouble())
                         },
                         valueRange = 10f..50000f
                     )
@@ -1816,7 +1790,7 @@ private fun ClimateSimulatorView(
                         value = pressureBar,
                         onValueChange = {
                             pressureBar = it
-                            onSimulate("Custom Exoplanet", insolation.toDouble(), (co2Ppm * 1e-6).toDouble(), pressureBar.toDouble())
+                            onSimulate("Custom Exoplanet", insolation.toDouble(), climateCo2PartialPressureBar(co2Ppm.toDouble(), pressureBar.toDouble()), pressureBar.toDouble())
                         },
                         valueRange = 0.1f..10.0f
                     )
@@ -1845,7 +1819,7 @@ private fun ClimateSimulatorView(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(result.climateRegime.title, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                            Text("Heuristic scenario", style = MaterialTheme.typography.titleMedium, color = Color.White)
                             Surface(
                                 color = AccentCyan.copy(alpha = 0.2f),
                                 shape = RoundedCornerShape(4.dp)
@@ -2134,34 +2108,11 @@ fun AllModulesCatalogDialog(
     onSelectTab: (AdvancedTab) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val obsTabs = listOf(
-        AdvancedTab.MAST_BATCH,
-        AdvancedTab.MAST_SYNC,
-        AdvancedTab.SMART_SCOPE,
-        AdvancedTab.FITS_SUMMARY,
-        AdvancedTab.TELESCOPE_VISION,
-        AdvancedTab.SKY_RADAR,
-        AdvancedTab.TELESCOPE_CONTROL,
-        AdvancedTab.LIVE_PHOTOMETRY,
-        AdvancedTab.AR_SKY_CAMERA
-    )
-    val specTabs = listOf(
-        AdvancedTab.EXTRATERRESTRIAL_LIFE,
-        AdvancedTab.JWST_SPECTROSCOPY,
-        AdvancedTab.PLATO_ASTEROSEISMOLOGY,
-        AdvancedTab.ROMAN_MICROLENSING,
-        AdvancedTab.EXOMOON_OCEANS,
-        AdvancedTab.SPACE_WEATHER,
-        AdvancedTab.BIOSIGNATURES,
-        AdvancedTab.FALSE_POSITIVE_RESCUE,
-        AdvancedTab.HARMONIC_STITCHER,
-        AdvancedTab.CLIMATE_SIMULATOR
-    )
-    val cosmoTabs = listOf(
-        AdvancedTab.BIG_BANG_COSMOLOGY,
-        AdvancedTab.BLACK_HOLES
-    )
-    val totalModules = obsTabs.size + specTabs.size + cosmoTabs.size
+    val registry = AdvancedTab.catalogModules
+    val obsTabs = registry.filter { it.catalogGroup == AdvancedModuleGroup.OBSERVATION }
+    val specTabs = registry.filter { it.catalogGroup == AdvancedModuleGroup.PLANETARY }
+    val cosmoTabs = registry.filter { it.catalogGroup == AdvancedModuleGroup.COSMOLOGY }
+    val totalModules = registry.size
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -2187,10 +2138,10 @@ fun AllModulesCatalogDialog(
                 ) {
                     Text(
                         "$totalModules MODULE",
+                        modifier = Modifier.testTag("advanced_modules_count").padding(horizontal = 6.dp, vertical = 2.dp),
                         color = AccentCyan,
                         fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        fontWeight = FontWeight.Bold
                     )
                 }
             }
@@ -2199,7 +2150,8 @@ fun AllModulesCatalogDialog(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 500.dp),
+                    .heightIn(max = 500.dp)
+                    .testTag("advanced_modules_list"),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 item {
@@ -2221,7 +2173,7 @@ fun AllModulesCatalogDialog(
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                     )
                 }
-                items(obsTabs) { tab ->
+                items(obsTabs, key = { it.name }) { tab ->
                     ModuleItemRow(
                         tab = tab,
                         isSelected = tab == currentTab,
@@ -2239,7 +2191,7 @@ fun AllModulesCatalogDialog(
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                     )
                 }
-                items(specTabs) { tab ->
+                items(specTabs, key = { it.name }) { tab ->
                     ModuleItemRow(
                         tab = tab,
                         isSelected = tab == currentTab,
@@ -2257,7 +2209,7 @@ fun AllModulesCatalogDialog(
                         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
                     )
                 }
-                items(cosmoTabs) { tab ->
+                items(cosmoTabs, key = { it.name }) { tab ->
                     ModuleItemRow(
                         tab = tab,
                         isSelected = tab == currentTab,
@@ -2289,7 +2241,7 @@ private fun ModuleItemRow(
             1.dp,
             if (isSelected) AccentCyan else Color(0xFF334155)
         ),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().testTag("advanced_module_${tab.name}")
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

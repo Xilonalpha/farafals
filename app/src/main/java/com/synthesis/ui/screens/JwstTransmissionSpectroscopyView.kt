@@ -145,7 +145,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         Icon(Icons.Default.Analytics, contentDescription = null, tint = AccentCyan)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "Serviciu de Comparare Spectrală cu Registrul Public",
+                            "Comparație spectrală exploratorie",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -153,7 +153,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Compară datele spectrale planetare (JWST, HST, sol) cu arhivele publice oficiale (NASA Exoplanet Archive, MAST STScI, modele Exo-Transmit). Detectează automat deviațiile statistice semnificative (χ², σ) față de modelele teoretice și spectrele publicate.",
+                        "În comparator, șabloanele locale sunt exemple numerice nevalidate, nu tabele observaționale JWST. Tabelul publicat este separat. Linkurile deschid sursele externe; interogarea catalogului verifică metadatele țintei, nu descarcă spectrul. Reziduurile de comparație sunt exploratorii, nu semnificații calibrate sau detecții moleculare.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -184,6 +184,60 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
             }
         }
 
+        item {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var bins by remember { mutableStateOf<List<com.synthesis.data.repository.exoplanet.PublishedTransmissionBin>?>(null) }
+            var unavailable by remember { mutableStateOf(false) }
+            var expanded by remember { mutableStateOf(false) }
+            var page by remember { mutableIntStateOf(0) }
+            LaunchedEffect(context) {
+                try {
+                    bins = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val archive = com.synthesis.data.repository.exoplanet.PublishedWasp39Transmission
+                        context.assets.open(archive.asset).use { archive.readPinned(it.readBytes()) }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    unavailable = true
+                }
+            }
+            Card(colors = CardDefaults.cardColors(containerColor = DarkSurface)) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("WASP-39 b • spectru de transmisie publicat", color = AccentCyan)
+                    Text("JWST NIRSpec/G395H, Alderson et al. (2023), doi:10.1038/s41586-022-05591-3. Copie locală verificată din NASA Exoplanet Archive; nu descărcare live și nu detecție moleculară în aplicație.", color = TextSecondary)
+                    if (unavailable) Text("Tabelul observațional local nu a putut fi verificat.", color = AccentAmber)
+                    val rows = bins
+                    if (rows != null) {
+                        Text("${rows.size} benzi măsurate • adâncime (Rp/R*)² în ppm", color = Color.White)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { expanded = !expanded; page = 0 }) {
+                                Text(if (expanded) "Ascunde punctele" else "Arată punctele")
+                            }
+                            TextButton(onClick = {
+                                val csv = com.synthesis.data.repository.exoplanet.PublishedWasp39Transmission.toCsv(rows)
+                                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                                    as android.content.ClipboardManager
+                                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("WASP-39 b G395H CSV", csv))
+                            }) { Text("Copiază CSV") }
+                        }
+                    }
+                }
+            }
+            val points = bins.orEmpty()
+            if (expanded && points.isNotEmpty()) {
+                val pageSize = 25
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { page-- }, enabled = page > 0) { Text("‹") }
+                    Text("${page * pageSize + 1}–${minOf((page + 1) * pageSize, points.size)} / ${points.size}", color = TextSecondary)
+                    TextButton(onClick = { page++ }, enabled = (page + 1) * pageSize < points.size) { Text("›") }
+                }
+                points.drop(page * pageSize).take(pageSize).forEach { bin ->
+                    Text(String.format(java.util.Locale.US, "%.5f µm (bandă %.5f µm): %.2f +%.2f/−%.2f ppm", bin.wavelengthMicrons, bin.bandwidthMicrons, bin.depthPpm, bin.errorUpperPpm, bin.errorLowerPpm), fontSize = 11.sp, color = TextSecondary)
+                }
+            }
+        }
+
         // 2. Select Retrieved Spectrum Target
         item {
             Card(
@@ -192,7 +246,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        "1. Alege Spectru Planetar Extras / Publicat pentru Analiză:",
+                        "1. Alege un spectru pentru comparație; verifică proveniența:",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = AccentCyan
@@ -253,14 +307,14 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
                                 )
-                                val isPublishedJwst = selectedSpectrum?.instrumentFacility?.contains("JWST", ignoreCase = true) == true
+                                val isObservation = selectedSpectrum?.dataOrigin == SpectralDataOrigin.OBSERVATION
                                 Surface(
                                     shape = RoundedCornerShape(6.dp),
-                                    color = if (isPublishedJwst) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
+                                    color = if (isObservation) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
                                 ) {
                                     Text(
-                                        if (isPublishedJwst) "JWST PUBLICAT" else "CANDIDAT / IMPORTAT",
-                                        color = if (isPublishedJwst) AccentGreen else AccentAmber,
+                                        if (isObservation) "OBSERVAȚIE" else "FĂRĂ PROVENIENȚĂ OBSERVAȚIONALĂ VERIFICATĂ",
+                                        color = if (isObservation) AccentGreen else AccentAmber,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -529,7 +583,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                 Text("${res.totalDataPointsAnalyzed}", color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                             }
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("Anomalii Găsite", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
+                                Text("Reziduuri semnalate", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
                                 Text("${res.anomaliesCount}", color = if (res.anomaliesCount > 0) AccentGreen else TextSecondary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                             }
                         }
@@ -549,7 +603,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                     Icon(Icons.Default.WarningAmber, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        "Anomalii Spectrale Identificate (${res.identifiedAnomalies.size}):",
+                        "Reziduuri Spectrale Exploratorii (${res.identifiedAnomalies.size}):",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -564,7 +618,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            "Nu s-au identificat abateri anormale față de registrul public. Spectrul este în deplin acord cu modelul de referință.",
+                            "Nu s-au semnalat reziduuri după pragurile acestei comparații. Acest lucru nu validează observația sau modelul.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary,
                             modifier = Modifier.padding(16.dp)
@@ -598,7 +652,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                         color = Color.White
                                     )
                                     Text(
-                                        "Lungime de undă: ${anomaly.wavelengthMicrons} μm | Semnificație: ${String.format(java.util.Locale.US, "%.1f", anomaly.statisticalSignificanceSigma)}σ",
+                                        "Lungime de undă: ${anomaly.wavelengthMicrons} μm | Reziduu în unități de eroare: ${String.format(java.util.Locale.US, "%.1f", anomaly.statisticalSignificanceSigma)}σ",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = AccentCyan
                                     )

@@ -80,7 +80,7 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         val rawGreenhouse = (5.35 * logCo2 * 0.8 + 33.0 * surfacePressureBar.pow(0.3)).coerceIn(0.0, 180.0)
         val greenhouseWarmingK = (rawGreenhouse * pressureCoupling).coerceIn(0.0, 180.0)
 
-        // 2. Kopparapu et al. (2013) Runaway and Maximum Greenhouse Insolation Limits:
+        // 2. Empirical thresholds internal to this toy scenario, NOT Kopparapu HZ boundaries:
         val runawayThreshold =
             (1.12 * (1.0 + 0.05 * ln(surfacePressureBar.coerceAtLeast(0.1)))).coerceIn(0.95, 1.80)
         val snowballThreshold = if (co2LevelBar <= 0.0) {
@@ -166,11 +166,10 @@ class EnergyBalanceClimateEngine @Inject constructor() {
             ClimateRegime.TROPICAL_SUPER_HABITABLE,
             ClimateRegime.TEMPERATE_EARTH_LIKE -> (sin(Math.toRadians(finalIceLat)) * 100.0).coerceIn(0.0, 100.0)
         }
-        val effectiveWaterCoveragePercent = if (surfaceWaterFraction != null && converged && surfacePressureBar >= 0.00611657) {
-            if (regime == ClimateRegime.RUNAWAY_GREENHOUSE) 0.0 else iceFreeFractionPercent * surfaceWaterFraction
-        } else {
-            Double.NaN // Unknown liquid coverage; geometric fraction is reported separately.
-        }
+        // A geometric ice-free area and assumed inventory cannot establish the phase
+        // or distribution of surface water. Total pressure above the triple point is
+        // necessary but not sufficient (H2O partial pressure, local T and heat transport).
+        val effectiveWaterCoveragePercent = Double.NaN
         val finalBondAlbedo = when (regime) {
             ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE -> steamAlbedo
@@ -191,9 +190,9 @@ class EnergyBalanceClimateEngine @Inject constructor() {
         val summary = when (regime) {
             ClimateRegime.AIRLESS_RADIATIVE_REFERENCE -> error("Vacuum reference is returned before the atmospheric solver")
             ClimateRegime.RUNAWAY_GREENHOUSE ->
-                "Model euristic 1D: Insolația depășește pragul runaway (${String.format(Locale.US, "%.2f", runawayThreshold)} S☉) sau T>350 K; atmosferă de vapori (~${String.format(Locale.US, "%.0f", finalTempC)}°C). $convergenceTag"
+                "Scenariu climatic euristic, nu prognoză: Insolația depășește pragul runaway (${String.format(Locale.US, "%.2f", runawayThreshold)} S☉) sau T>350 K; ramură euristică fierbinte, fără calcul al fazei apei (~${String.format(Locale.US, "%.0f", finalTempC)}°C). $convergenceTag"
             ClimateRegime.SNOWBALL_GLACIATED ->
-                "Model euristic 1D: Instabilitate gheață-albedo (latitudine critică <32°), regim de glaciațiune globală (~${String.format(Locale.US, "%.1f", finalTempC)}°C). $convergenceTag"
+                "Scenariu climatic euristic, nu prognoză: Instabilitate gheață-albedo (latitudine critică <32°), regim de glaciațiune globală (~${String.format(Locale.US, "%.1f", finalTempC)}°C). $convergenceTag"
             ClimateRegime.TROPICAL_SUPER_HABITABLE ->
                 "Clasificare climatică 1D cald-maritimă (nu confirmare de locuibilitate): latitudine gheață ${String.format(Locale.US, "%.0f", finalIceLat)}°, fracție geometrică fără gheață ~${iceFreeFractionPercent.roundToInt()}%, T=${String.format(Locale.US, "%.1f", finalTempC)}°C. $convergenceTag"
             ClimateRegime.TEMPERATE_EARTH_LIKE ->
@@ -220,4 +219,10 @@ class EnergyBalanceClimateEngine @Inject constructor() {
             convergenceResidualK = residualK
         )
     }
+}
+
+/** Ideal-mixture Dalton conversion from mole ppm and total pressure to partial pressure. */
+internal fun climateCo2PartialPressureBar(ppm: Double, totalBar: Double): Double {
+    require(ppm.isFinite() && ppm in 0.0..1.0e6 && totalBar.isFinite() && totalBar >= 0.0)
+    return (ppm * 1e-6) * totalBar
 }

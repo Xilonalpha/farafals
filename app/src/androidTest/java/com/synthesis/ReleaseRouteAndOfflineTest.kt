@@ -67,6 +67,33 @@ class ReleaseRouteAndOfflineTest {
         ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed()
     }
 
+    @Test fun advancedMenuAndTabsUseTheSameCatalogIncludingTechnosignatures() {
+        selectHomeDepartment(ScientificDepartment.COSMOLOGY)
+        homeList().performScrollToKey("catalog_item_black_holes")
+        ui.onNodeWithTag("catalog_item_black_holes").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("advanced_modules_open").assertTextContains("MENIU TOATE MODULELE (22)").performClick()
+        ui.onNodeWithTag("advanced_modules_count", useUnmergedTree = true).assertTextContains("22 MODULE")
+        val list = ui.onNodeWithTag("advanced_modules_list", useUnmergedTree = true)
+        val expected = listOf(
+            "MAST_BATCH", "MAST_SYNC", "SMART_SCOPE", "FITS_SUMMARY", "TELESCOPE_VISION",
+            "SKY_RADAR", "TELESCOPE_CONTROL", "LIVE_PHOTOMETRY", "AR_SKY_CAMERA",
+            "EXTRATERRESTRIAL_LIFE", "JWST_SPECTROSCOPY", "PLATO_ASTEROSEISMOLOGY",
+            "ROMAN_MICROLENSING", "EXOMOON_OCEANS", "SPACE_WEATHER", "BIOSIGNATURES",
+            "TECHNOSIGNATURES", "FALSE_POSITIVE_RESCUE", "HARMONIC_STITCHER", "CLIMATE_SIMULATOR",
+            "BIG_BANG_COSMOLOGY", "BLACK_HOLES"
+        )
+        expected.forEach { id ->
+            list.performScrollToKey(id)
+            ui.onNodeWithTag("advanced_module_$id", useUnmergedTree = true)
+                .assertExists().assertHasClickAction()
+        }
+        list.performScrollToKey("TECHNOSIGNATURES")
+        ui.onNodeWithTag("advanced_module_TECHNOSIGNATURES", useUnmergedTree = true)
+            .assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
+        // The anonymous emulator account retains the real subscription gate.
+        ui.onNode(hasText("Deblochează Technosignatures"), useUnmergedTree = true).assertExists()
+    }
+
     @Test fun languageChoiceRecreatesActivityAndPersistsAcrossAnotherRecreation() {
         val original = AppLanguageManager.selectedLanguage.value
         val target = if (original == AppLanguage.ITALIAN) AppLanguage.GERMAN else AppLanguage.ITALIAN

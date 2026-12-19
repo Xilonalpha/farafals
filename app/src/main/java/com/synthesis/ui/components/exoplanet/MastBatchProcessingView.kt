@@ -732,7 +732,7 @@ private fun MastBatchJobCard(
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                // Action: Transfer to Light Curve for Visual Verification (only when a FITS light curve product exists)
+                // Action: View the analyzed FITS preview (only when a FITS light curve product exists)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
@@ -747,7 +747,7 @@ private fun MastBatchJobCard(
                         Icon(Icons.Default.ShowChart, contentDescription = null, tint = if (job.hasLightCurveProduct) AccentCyan else TextSecondary, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            if (job.hasLightCurveProduct) "FITS • BTJD / F" else "Fără curbă FITS încărcată",
+                            if (job.hasLightCurveProduct) "Previzualizare FITS • BTJD / F" else "Fără curbă FITS încărcată",
                             color = if (job.hasLightCurveProduct) AccentCyan else TextSecondary,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold

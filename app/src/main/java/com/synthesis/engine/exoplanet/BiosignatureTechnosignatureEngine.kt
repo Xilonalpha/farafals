@@ -97,15 +97,15 @@ class BiosignatureTechnosignatureEngine @Inject constructor() {
         val phaseNote = when {
             equilibriumTempK < 273.15 -> "Regim sub 273 K (H2O solid/condensat; aproximare gaz ideal 1 bar cu incertitudine de fază)"
             equilibriumTempK > 1500.0 -> "Regim >1500 K (disociere termică semnificativă; necesită echilibru chimic complet)"
-            else -> "Aproximare gaz ideal la 1 bar cu ΔG°(T)=ΔH°-T·ΔS° (energie disponibilă pe reacția CH4+2O2, nu echilibru chimic complet)"
+            else -> "Aproximare gaz ideal la 1 bar cu ΔG°(T)=ΔH°-T·ΔS° (afinitate inițială × reactant limitant; nu diferență Gibbs până la echilibru)"
         }
         if (ch4Mix > 0.0 && measuredO2Mix > 0.0 && co2Mix != null && h2oMix != null) {
             val logQ = ln(co2Mix) + 2.0 * ln(h2oMix) - ln(ch4Mix) - 2.0 * ln(measuredO2Mix)
             val deltaG0T = standardDeltaGkJPerMol(equilibriumTempK)
             val deltaGRxnKj = deltaG0T + R_GAS_KJ_PER_MOL_K * equilibriumTempK * logQ
             val limitingMolesPerMolAtm = min(ch4Mix, measuredO2Mix / 2.0)
-            val freeEnergyKjPerMolAtm = limitingMolesPerMolAtm * (-deltaGRxnKj).coerceAtLeast(0.0)
-            disequilibriumJPerMolAtm = (freeEnergyKjPerMolAtm * 1000.0).takeIf { it.isFinite() } ?: Double.NaN
+            val initialAffinityProxyKjPerMolAtm = limitingMolesPerMolAtm * (-deltaGRxnKj).coerceAtLeast(0.0)
+            disequilibriumJPerMolAtm = (initialAffinityProxyKjPerMolAtm * 1000.0).takeIf { it.isFinite() } ?: Double.NaN
         }
 
         // Heuristic screening score (0 - 100), explicitly NOT a calibrated probability of life
@@ -290,7 +290,7 @@ class BiosignatureTechnosignatureEngine @Inject constructor() {
             egressDurationHours = egressDurationHours,
             depthVariancePpm = depthVariancePpm,
             cfcPollutionSigma = cfcPollutionSigma,
-            artificialMegastructureProbability = anomalyScore,
+            artificialMegastructureProbability = Double.NaN,
             heuristicAnomalyIndex = anomalyScore,
             physicalDescription = description.trim(),
             naturalPhenomenaHypothesis = naturalHypothesis

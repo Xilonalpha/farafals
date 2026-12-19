@@ -113,8 +113,8 @@ fun SpaceWeatherMagnetosphereView(
 
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Alerte active NOAA SWPC: ${liveSwpc.activeAlertsCount}",
-                        color = if (liveSwpc.activeAlertsCount > 0) AccentAmber else TextSecondary,
+                        "Buletine listate NOAA SWPC: ${liveSwpc.bulletinCount ?: "N/A"}",
+                        color = if ((liveSwpc.bulletinCount ?: 0) > 0) AccentAmber else TextSecondary,
                         style = MaterialTheme.typography.labelSmall
                     )
 

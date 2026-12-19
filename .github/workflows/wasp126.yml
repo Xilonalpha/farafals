@@ -29,10 +29,16 @@ jobs:
             curl -fsSL --retry 4 --max-time 180 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F$file" -o "$file"
           done < repair_audit/wasp126/toi663.sha256
           sha256sum -c repair_audit/wasp126/toi663.sha256
+      - name: Fetch and verify the WASP-12 sector 20 archival light curve
+        run: |
+          curl -fsSL --retry 4 --max-time 180 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019357164649-s0020-0000000086396382-0165-s_lc.fits" -o wasp12-s20.fits
+          echo 'bf74a16f6e0c40b693a66de922e142d446cb44cee5bb7f26843062e436957f63  wasp12-s20.fits' | sha256sum -c
+          python3 repair_audit/advanced_wasp12/verify.py wasp12-s20.fits
       - name: Exercise production Kotlin on complete and truncated streams
         run: |
           install -D repair_audit/wasp126/Wasp126Test.kt app/src/test/java/com/synthesis/engine/xilon/Wasp126Test.kt
-          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --info
+          install -D repair_audit/advanced_wasp12/Wasp12ArchiveReferenceTest.kt app/src/test/java/com/synthesis/engine/xilon/Wasp12ArchiveReferenceTest.kt
+          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --tests com.synthesis.engine.xilon.Wasp12ArchiveReferenceTest --info
       - name: Independent HDU, timestamp and flux cross-check
         run: |
           python3 -m pip install astropy numpy

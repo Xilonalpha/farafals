@@ -3,3 +3,6 @@
 *.fit binary
 *.gz binary
 *.jar binary
+
+# Preserve the exact published IPAC table bytes (including instrument-file padding).
+app/src/main/assets/science/wasp39b-alderson-g395h.tbl -text -diff

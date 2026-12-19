@@ -163,6 +163,33 @@ class TessFitsLightCurveEngine @Inject constructor(
         return VerifiedCurve(product, table, rows, bytes.size)
     }
 
+    /** The published WASP-12 reference uses sector 20 two-minute SPOC observations. */
+    internal suspend fun loadWasp12ArchivePhotometry(): TessArchivePhotometry = withContext(Dispatchers.IO) {
+        // Pinned to the SPOC file listed by STScI in tesscurl_sector_20_lc.sh.
+        // The file is downloaded (not bundled) and headers are verified before using any samples.
+        val products = listOf(MastProductRef(
+            dataUri = "mast:TESS/product/tess2019357164649-s0020-0000000086396382-0165-s_lc.fits",
+            provenance = "SPOC • official STScI sector 20 product list",
+            sectorLabel = "Sector $WASP12_SECTOR",
+            indexedSector = WASP12_SECTOR
+        ))
+        for (product in products) {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val curve = try { loadVerifiedCurve(product, WASP12_TIC) }
+                catch (e: CancellationException) { throw e }
+                catch (_: RejectedCurve) { continue }
+                catch (_: java.io.IOException) { continue }
+            val table = curve.table
+            if (table.sector != WASP12_SECTOR || !matchesTessCadence(table.nativeCadenceSeconds, 120)) continue
+            if (table.fluxColumnName != "PDCSAP_FLUX") continue
+            val points = normalizeTessArchivePhotometry(table.times, table.fluxes, table.fluxErrors)
+            if (points.size < 40) continue
+            return@withContext TessArchivePhotometry(WASP12_TIC, WASP12_SECTOR, product.dataUri,
+                table.fluxColumnName, requireNotNull(table.nativeCadenceSeconds), points)
+        }
+        error("MAST: no verified SPOC PDCSAP 120-second light curve for WASP-12 (TIC $WASP12_TIC, sector $WASP12_SECTOR)")
+    }
+
     // Conservative isolated-dip screening, not a confirmed transit or calibrated FAP.
     suspend fun findSectorDipEpochs(ticId: String): List<Triple<Int, Double, String>> = withContext(Dispatchers.IO) {
         val tic = vettingTic(ticId)?.trimStart('0') ?: error("Invalid TIC")

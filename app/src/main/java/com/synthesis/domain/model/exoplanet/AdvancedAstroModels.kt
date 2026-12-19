@@ -41,10 +41,10 @@ data class TechnosignatureCandidate(
     val egressDurationHours: Double,
     val depthVariancePpm: Double,
     val cfcPollutionSigma: Double?, // e.g. CFC-11 or CFC-12 absorption bands
-    val artificialMegastructureProbability: Double, // Legacy field name: heuristic photometric/spectral anomaly index (0 - 100), NaN = unavailable, NOT calibrated probability
+    val artificialMegastructureProbability: Double, // Legacy field retained for compatibility; no calibrated probability available, NOT calibrated probability
     val physicalDescription: String,
     val naturalPhenomenaHypothesis: String,
-    val heuristicAnomalyIndex: Double = artificialMegastructureProbability,
+    val heuristicAnomalyIndex: Double = Double.NaN,
     val eventSegmentAndVarianceDefinition: String = ""
 )
 

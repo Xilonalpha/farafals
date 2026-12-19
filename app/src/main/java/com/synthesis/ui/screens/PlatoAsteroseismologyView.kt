@@ -79,7 +79,7 @@ fun PlatoAsteroseismologyView(
                             color = if (result.isOldEnoughForLife) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                if (result.isOldEnoughForLife) "VÂRSTĂ MATURĂ (≥1.5 Gyr)" else "SISTEM TÂNĂR",
+                                if (result.isOldEnoughForLife) "PROXY PESTE PRAGUL DE SCENARIU" else "PRAG DE SCENARIU NEATINS",
                                 color = if (result.isOldEnoughForLife) AccentGreen else AccentAmber,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
@@ -143,8 +143,8 @@ fun PlatoAsteroseismologyView(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("VÂRSTĂ SISTEM: ${String.format(Locale.US, "%.2f", result.stellarAgeGyr)} Gyr", color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
-                                Text("Secvență: ${String.format(Locale.US, "%.1f", result.mainSequenceLifetimeGyr)} Gyr", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                Text("PROXY VÂRSTĂ (NU MĂSURATĂ): ${String.format(Locale.US, "%.2f", result.stellarAgeGyr)} Gyr", color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                Text("Durată estimată a secvenței principale: ${String.format(Locale.US, "%.1f", result.mainSequenceLifetimeGyr)} Gyr", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

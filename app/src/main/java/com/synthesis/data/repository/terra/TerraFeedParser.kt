@@ -174,3 +174,14 @@ internal fun parseTerraMarine(root: JsonObject): TerraMarineSample? {
 
 internal fun recentEnough(observedAtUtc: String, now: Instant, maxAge: Duration): Boolean =
     utcTime(observedAtUtc)?.let { it<=now && Duration.between(it,now)<=maxAge } == true
+
+/** GOES XRS-B long-band irradiance in W/m², not the interleaved short band. */
+internal fun parsePrimaryGoesLongBand(rows: JsonArray, now: Instant): TerraTimedScalar? =
+    rows.mapNotNull { item ->
+        val entry = item.obj() ?: return@mapNotNull null
+        if (entry["energy"].string() != "0.1-0.8nm") return@mapNotNull null
+        val time = utcTime(entry["time_tag"].string())?.takeIf { !it.isAfter(now) }
+            ?: return@mapNotNull null
+        val flux = entry["flux"].number()?.takeIf { it > 0.0 } ?: return@mapNotNull null
+        time to TerraTimedScalar(flux, time.toString())
+    }.maxByOrNull { it.first }?.second

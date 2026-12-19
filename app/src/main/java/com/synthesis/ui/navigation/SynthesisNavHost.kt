@@ -193,7 +193,7 @@ fun SynthesisNavHost(
             val tabStr = backStackEntry.arguments?.getString("tab")
             val tab = tabStr?.let {
                 try {
-                    AdvancedTab.valueOf(it)
+                    AdvancedTab.valueOf(it).canonicalModule()
                 } catch (e: Exception) {
                     null
                 }

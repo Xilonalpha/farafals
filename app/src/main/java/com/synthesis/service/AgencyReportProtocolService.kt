@@ -207,6 +207,10 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("      <PARAM name=\"target\" datatype=\"char\" arraysize=\"*\" value=\"$safeCandidate\"/>")
         sb.appendLine("      <PARAM name=\"host_star\" datatype=\"char\" arraysize=\"*\" value=\"$safeHost\"/>")
         sb.appendLine("      <PARAM name=\"observer\" datatype=\"char\" arraysize=\"*\" value=\"$safeObserver\"/>")
+        session.archiveDataUri?.let {
+            sb.appendLine("      <PARAM name=\"archive_data_uri\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(it)}\"/>")
+        }
+        sb.appendLine("      <PARAM name=\"time_origin\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(session.timeOriginNote)}\"/>")
         sb.appendLine("      <PARAM name=\"data_authenticity\" datatype=\"char\" arraysize=\"*\" value=\"${if (session.isRealImportedData) "EMPIRICAL" else "SYNTHETIC_NON_OBSERVATIONAL"}\"/>")
         sb.appendLine("      <PARAM name=\"transit_depth_ppm\" datatype=\"float\" unit=\"ppm\" value=\"${(session.measuredDepthPpm.takeIf { session.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }?.let { String.format(Locale.US, "%.1f", it) } ?: "NaN")}\"/>")
         sb.appendLine("      <PARAM name=\"transit_snr\" datatype=\"float\" value=\"${(session.signalToNoiseRatio.takeIf { session.isTransitDetected && it.isFinite() && it >= 0.0 }?.let { String.format(Locale.US, "%.2f", it) } ?: "NaN")}\"/>")

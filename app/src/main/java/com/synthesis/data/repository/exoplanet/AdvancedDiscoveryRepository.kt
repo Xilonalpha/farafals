@@ -25,25 +25,25 @@ class AdvancedDiscoveryRepository @Inject constructor(
             platoEngine.solveStellarAndPlanetaryProperties(
                 starName = "HD 219134 (K3V KPF Asteroseismology • Li et al. 2025 • TIC 283722336)",
                 ticId = "283722336",
-                nuMaxMicroHz = 4450.0,
-                deltaNuMicroHz = 178.5,
+                nuMaxMicroHz = 4651.0,
+                deltaNuMicroHz = 182.799,
                 teffK = 4699.0,
-                metallicityFeH = 0.11,
+                metallicityFeH = 0.08,
                 observedTransitDepthPpm = 355.0
             ).copy(
-                literatureProvenance = "Benchmark istoric din literatură: Li et al. (2025, KPF asteroseismology) & Motalebi et al. (2015); ν_max/Δν și adâncimea de tranzit sunt parametri publicați, nu flux live.",
+                literatureProvenance = "Keck KPF, Li et al. (2025), doi:10.3847/1538-4357/adc737: ν_max = 4651 ± 301 µHz, Δν = 182.799 ± 0.069 µHz, [Fe/H] = 0.08 ± 0.06 dex (Rosenthal et al.); adâncimea este o intrare aproximativă pentru comparație. Vârsta lor din modelare evolutivă, 10.151 ± 1.520 (stat.) ± 0.810 (sist.) Gyr, nu este proxy-ul calculat aici.",
                 isHistoricalBenchmark = true
             ),
             platoEngine.solveStellarAndPlanetaryProperties(
                 starName = "TOI-197 / TIC 441462736 (TESS Oscillating Subgiant • Huber et al. 2019)",
                 ticId = "441462736",
                 nuMaxMicroHz = 430.0,
-                deltaNuMicroHz = 28.9,
+                deltaNuMicroHz = 28.94,
                 teffK = 5080.0,
                 metallicityFeH = -0.08,
                 observedTransitDepthPpm = 900.0
             ).copy(
-                literatureProvenance = "Benchmark istoric din literatură: Huber et al. (2019, AJ 157:245, TESS Sector 2); valori de referință publicate, nu interogare live.",
+                literatureProvenance = "TESS S2, Huber et al. (2019), doi:10.3847/1538-3881/ab1488: ν_max = 430 ± 18 µHz, Δν = 28.94 ± 0.15 µHz. Adâncimea este o intrare rotunjită; rezultatele aplicației provin din scalare, nu din modelarea evolutivă a studiului.",
                 isHistoricalBenchmark = true
             )
         )
@@ -174,19 +174,19 @@ class AdvancedDiscoveryRepository @Inject constructor(
     }
 
     /**
-     * Real published photometric anomaly benchmarks only (no fabricated CFC/ET detections).
+     * Published photometric context plus explicitly illustrative timing inputs.
      */
     fun getCuratedTechnosignatures(): List<TechnosignatureCandidate> {
         return listOf(
             biosignatureEngine.evaluateTechnosignatures(
-                candidateName = "KIC 8462852 / Boyajian's Star (Asymmetric Dust Dipping • Boyajian et al. 2016)",
+                candidateName = "KIC 8462852 / Boyajian's Star (illustrative asymmetry timings)",
                 hostStar = "KIC 8462852 (F3V)",
                 ingressDurationHours = 18.4,
                 egressDurationHours = 6.2,
                 depthVariancePpm = 220000.0,
                 cfcPollutionSigma = null
             ).copy(
-                eventSegmentAndVarianceDefinition = "Segment de referință: complexul de scăderi Kepler Q16 (D1519–D1540, Boyajian et al. 2016, MNRAS 457:3988); valoarea 220.000 ppm (22%) reprezintă amplitudinea maximă vârf-la-bază a evenimentului D1519 (nu dispersia RMS globală a curbei de lumină)."
+                eventSegmentAndVarianceDefinition = "Duratele 18,4/6,2 h sunt ipoteze ilustrative, nu rezultate ale unei măsurători reverificate. Contextul observațional: complexul de scăderi Kepler Q16 (D1519–D1540, Boyajian et al. 2016, MNRAS 457:3988); valoarea 220.000 ppm (22%) reprezintă amplitudinea maximă vârf-la-bază a evenimentului D1519 (nu dispersia RMS globală a curbei de lumină)."
             )
         )
     }
@@ -194,8 +194,8 @@ class AdvancedDiscoveryRepository @Inject constructor(
     fun getCuratedDilutionRescues(): List<DilutionRescueCandidate> {
         return listOf(
             dilutionEngine.deblendCandidate(
-                candidateName = "TOI-4633 c (Illustrative dilution scenario)",
-                ticId = "307958020",
+                candidateName = "Illustrative two-star dilution scenario",
+                ticId = "N/A",
                 originalNasaStatus = "Scenario inputs, not an archive disposition",
                 observedTransitDepthPpm = 780.0,
                 targetStarMagGaia = 9.40,
@@ -235,8 +235,8 @@ class AdvancedDiscoveryRepository @Inject constructor(
     fun getCuratedHarmonicStitches(): List<HarmonicStitchCandidate> {
         return listOf(
             harmonicStitcherEngine.stitchHarmonics(
-                candidateName = "TOI-4633 c (Multi-Sector Period Bridge • TIC 307958020)",
-                ticId = "307958020",
+                candidateName = "Illustrative multi-sector period example",
+                ticId = "N/A",
                 epoch1Btjd = 1683.15,
                 sector1 = "s0014",
                 epoch2Btjd = 2498.97,
@@ -248,7 +248,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                 monitoredGaps = emptyList() // Illustrative windows must not exclude physical aliases.
             ).copy(
                 coverageStatus = "PRECONFIGURED_EXAMPLE_WINDOWS_NOT_LIVE_MAST_COVERAGE",
-                preconfiguredWindowsNote = "Ferestrele TESS Sector 22 (1899.3–1926.5 BTJD) și Sector 40 (2390.6–2418.8 BTJD) sunt ferestre ilustrative preconfigurate; excluderea definitivă a armonicelor necesită verificarea completă a cadrelor FITS MAST (duty cycle și lacune de downlink)."
+                preconfiguredWindowsNote = "Epocile, proprietățile stelare și sectoarele afișate sunt intrări de scenariu, nu transite sau cadențe măsurate. Acoperirea FITS singură nu exclude o perioadă; este necesar un test de nedetecție cu sensibilitate demonstrată."
             )
         )
     }

@@ -61,15 +61,13 @@ class DilutionDeBlenderEngine @Inject constructor() {
 
         val deltaMag = blendingStarMagGaia - targetStarMagGaia
 
-        // Gaussian aperture PSF weight for TESS (~1-2 pixel aperture FWHM)
-        val psfWeight = if (angularSeparationArcsec <= 0.0) {
-            1.0
-        } else {
-            exp(-0.5 * (angularSeparationArcsec / (1.5 * TESS_PIXEL_SCALE_ARCSEC)).pow(2))
-        }
-        val effectiveFluxRatio = 10.0.pow(-0.4 * deltaMag) * psfWeight
-        val contaminationFactor = (effectiveFluxRatio / (1.0 + effectiveFluxRatio)).coerceIn(0.0, 0.999)
-        val trueDepthPpm = observedTransitDepthPpm / (1.0 - contaminationFactor)
+        // A Gaussian throughput assumption with sigma = 1.5 pixels, not an observed aperture.
+        // Magnitudes must refer to the same passband; catalog or input uncertainties are not modeled here.
+        val scaledSeparation = angularSeparationArcsec / (1.5 * TESS_PIXEL_SCALE_ARCSEC)
+        val effectiveFluxRatio = exp((-0.4 * ln(10.0)) * deltaMag - 0.5 * scaledSeparation * scaledSeparation)
+        val contaminationFactor = 1.0 - 1.0 / (1.0 + effectiveFluxRatio)
+        val trueDepthPpm = if (observedTransitDepthPpm == 0.0 && effectiveFluxRatio.isFinite()) 0.0
+            else observedTransitDepthPpm * (1.0 + effectiveFluxRatio)
 
         val apparentRadiusEarth = AstrophysicsConstants.earthRadiusFromTransitDepth(
             starRadiusSun = stellarRadiusSun,
@@ -84,15 +82,10 @@ class DilutionDeBlenderEngine @Inject constructor() {
             Double.NaN
         }
 
-        // Physical planetary regimes (planets extend up to ~22 R_Earth ~ 2.0 R_Jupiter; > 22 R_Earth suggests EB/star)
-        val isRocky = trueRadiusEarth.isFinite() && trueRadiusEarth in 0.4..1.8
         val verdict = when {
-            !trueRadiusEarth.isFinite() -> "INCOMPATIBLE_DILUTION_MODEL_DEPTH_EXCEEDS_100PCT"
-            trueRadiusEarth <= 0.0 -> "NO_TRANSIT_SIGNAL"
-            trueRadiusEarth <= 1.8 -> "RESCUED_ROCKY_PLANET_CANDIDATE"
-            trueRadiusEarth <= 4.0 -> "RESCUED_SUB_NEPTUNE_CANDIDATE"
-            trueRadiusEarth <= 22.0 -> "RESCUED_GAS_GIANT_CANDIDATE"
-            else -> "ECLIPSING_BINARY_OR_STELLAR_COMPANION"
+            !trueRadiusEarth.isFinite() -> "INCOMPATIBLE_SCENARIO_DEPTH_OR_FLUX_RATIO"
+            trueRadiusEarth <= 0.0 -> "NO_TRANSIT_SIGNAL_IN_INPUT"
+            else -> "MODELED_RADIUS_ONLY — DOES NOT ESTABLISH COMPOSITION, FALSE-POSITIVE STATUS OR CONFIRMATION"
         }
 
         return DilutionRescueCandidate(
@@ -105,10 +98,10 @@ class DilutionDeBlenderEngine @Inject constructor() {
             angularSeparationArcsec = angularSeparationArcsec,
             stellarRadiusSun = stellarRadiusSun,
             dilutionCorrectionFactor = contaminationFactor,
-            trueTransitDepthPpm = trueDepthPpm,
+            trueTransitDepthPpm = trueDepthPpm.takeIf { it.isFinite() && it in 0.0..<1_000_000.0 } ?: Double.NaN,
             apparentRadiusEarth = apparentRadiusEarth,
             trueCorrectedRadiusEarth = trueRadiusEarth,
-            isRescuedToRockyPlanet = isRocky,
+            isRescuedToRockyPlanet = false,
             rescueVerdict = verdict
         )
     }
@@ -245,8 +238,6 @@ class ExomoonTidalOceanEngine @Inject constructor() {
 
     companion object {
         private const val M_JUPITER_KG = 1.89813e27
-        private const val R_JUPITER_M = 6.9911e7
-        private const val M_JUPITER_IN_M_EARTH = 317.828
         private const val M_SUN_KG = AstrophysicsConstants.M_SUN_KG
         private const val AU_IN_M = AstrophysicsConstants.AU_METERS
         // Typical Europa/Enceladus-like Love-to-Q tidal dissipation ratio k2 / Q
@@ -303,21 +294,9 @@ class ExomoonTidalOceanEngine @Inject constructor() {
         val hillRadiusM = aPlanetM * (mPlanetKg / (3.0 * mStarKg)).pow(1.0 / 3.0)
         val hillRadiusKm = hillRadiusM / 1000.0
 
-        // Fluid Roche limit: R_Roche = 2.44 * R_p * (rho_p / rho_m)^(1/3)
-        val rPlanetM = if (planetMassJupiter >= 0.1) {
-            R_JUPITER_M * planetMassJupiter.coerceAtMost(5.0).pow(0.1)
-        } else {
-            val mEarth = planetMassJupiter * M_JUPITER_IN_M_EARTH
-            val rEarth = if (mEarth <= 2.04) {
-                mEarth.pow(0.279)
-            } else {
-                2.04.pow(0.279) * (mEarth / 2.04).pow(0.589)
-            }
-            rEarth * AstrophysicsConstants.R_EARTH_M
-        }
-        val rhoPlanet = mPlanetKg / ((4.0 / 3.0) * PI * rPlanetM.pow(3))
-        val rhoMoon = mMoonKg / ((4.0 / 3.0) * PI * rMoonM.pow(3))
-        val rocheLimitKm = (2.44 * rPlanetM * (rhoPlanet / rhoMoon.coerceAtLeast(100.0)).pow(1.0 / 3.0)) / 1000.0
+        // Fluid Roche limit. Substitution of both mean densities cancels the assumed planet radius:
+        // 2.44 * R_p * (rho_p / rho_m)^(1/3) = 2.44 * R_m * (M_p / M_m)^(1/3).
+        val rocheLimitKm = 2.44 * rMoonM * (mPlanetKg / mMoonKg).pow(1.0 / 3.0) / 1000.0
 
         // SYN-036: Domingos et al. (2006) prograde stability limit uses PLANET eccentricity e_p and MOON eccentricity e_m:
         //   a_max = 0.4895 * R_H * (1 - 1.0305 * e_p - 0.2738 * e_m)

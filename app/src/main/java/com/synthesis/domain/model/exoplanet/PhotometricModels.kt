@@ -60,8 +60,12 @@ data class LiveObservationSession(
     // SYN-475: Explicit AAVSO chart identifier (never fabricated from target name)
     val aavsoChartId: String = "",
     // SYN-479: Explicit validated detection flag (never inferred from tiny positive SNR=0.1 / depth=1 ppm)
-    val isTransitDetected: Boolean = false
-)
+    val isTransitDetected: Boolean = false,
+    val archiveDataUri: String? = null
+) {
+    val isGroundSubmissionEligible: Boolean
+        get() = isRealImportedData && archiveDataUri == null && dataPoints.isNotEmpty()
+}
 
 data class PeriodicTransitDetectionResult(
     val detectedPeriodDays: Double = 0.0,

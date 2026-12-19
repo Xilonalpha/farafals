@@ -9,6 +9,9 @@ import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.data.remote.api.NoaaSwpcApi
 import com.synthesis.data.repository.SynthesizedResearchRepository
 import com.synthesis.data.repository.exoplanet.AdvancedDiscoveryRepository
+import com.synthesis.data.repository.terra.*
+import java.time.Instant
+import kotlinx.coroutines.CancellationException
 import com.synthesis.domain.model.exoplanet.*
 import com.synthesis.domain.model.xilon.*
 import com.synthesis.engine.cosmology.BigBangCosmologyEngine
@@ -38,43 +41,9 @@ data class LiveNoaaSpaceWeatherState(
     val kpIndex: Double? = null,
     val solarWindSpeedKms: Double? = null,
     val goesXrayFluxWm2: String? = null,
-    val activeAlertsCount: Int = 0,
+    val bulletinCount: Int? = null,
     val statusLabel: String = "Neinterogat (NOAA SWPC)"
 )
-
-enum class AdvancedTab(
-    val title: String,
-    val isYear2026: Boolean = true,
-    val isFreeTier: Boolean = false
-) {
-    PLATO_SEISMOLOGY("Asteroseismologie Kepler/TESS"),
-    PLATO_ASTEROSEISMOLOGY("Asteroseismologie Kepler/TESS"),
-    JWST_SPECTRA("JWST Transmission Spectra"),
-    JWST_SPECTROSCOPY("JWST Spectroscopy"),
-    EXOMOON_OCEANS("Exomoon Tidal Oceans"),
-    SPACE_WEATHER("Magnetosphere Shielding", isFreeTier = true),
-    BIOSIGNATURES("Biosignatures"),
-    TECHNOSIGNATURES("Technosignatures"),
-    DILUTION_RESCUE("Gaia Dilution Rescue"),
-    FALSE_POSITIVE_RESCUE("False Positive Rescue"),
-    HARMONIC_STITCH("Harmonic Stitcher"),
-    HARMONIC_STITCHER("Harmonic Stitcher"),
-    CLIMATE_SIMULATOR("1D Climate Model"),
-    LIVE_SKY_RADAR("Live Sky Radar"),
-    SKY_RADAR("Sky Radar"),
-    EXTRATERRESTRIAL_LIFE("Extraterrestrial Life"),
-    MAST_BATCH("MAST Batch"),
-    MAST_SYNC("MAST Sync"),
-    SMART_SCOPE("Smart Scope"),
-    FITS_SUMMARY("FITS Summary"),
-    TELESCOPE_VISION("Telescope Vision"),
-    TELESCOPE_CONTROL("Telescope Control"),
-    LIVE_PHOTOMETRY("Live Photometry"),
-    AR_SKY_CAMERA("AR Sky Camera"),
-    BIG_BANG_COSMOLOGY("Big Bang Cosmology", isFreeTier = true),
-    BLACK_HOLES("Black Holes", isFreeTier = true),
-    ROMAN_MICROLENSING("Microlentile OGLE / MOA")
-}
 
 internal fun AdvancedTab.inputNote(): String? = when (this) {
     AdvancedTab.PLATO_SEISMOLOGY, AdvancedTab.PLATO_ASTEROSEISMOLOGY ->
@@ -340,44 +309,27 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     private fun fetchLiveSpaceWeather() {
         viewModelScope.launch {
             val state = withContext(Dispatchers.IO) {
-                runCatching {
-                    val kpArr = noaaSwpcApi.getPlanetaryKpIndex()
-                    val kp = if (kpArr.size() > 1) {
-                        kpArr.get(kpArr.size() - 1).asJsonArray.takeIf { it.size() >= 2 }?.get(1)?.asString?.toDoubleOrNull()
-                    } else null
-
-                    val plasmaArr = runCatching { noaaSwpcApi.getSolarWindPlasma() }.getOrNull()
-                    var windSpeed: Double? = null
-                    if (plasmaArr != null && plasmaArr.size() > 1) {
-                        for (i in plasmaArr.size() - 1 downTo 1) {
-                            val row = plasmaArr.get(i).asJsonArray
-                            val spd = row.takeIf { it.size() >= 3 }?.get(2)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()
-                            if (spd != null && spd > 0.0) {
-                                windSpeed = spd
-                                break
-                            }
-                        }
-                    }
-
-                    val xrayArr = runCatching { noaaSwpcApi.getGoesXrayFlux() }.getOrNull()
-                    val xrayFlux = if (xrayArr != null && xrayArr.size() > 0) {
-                        val lastObj = xrayArr.get(xrayArr.size() - 1).asJsonObject
-                        lastObj.get("flux")?.takeIf { !it.isJsonNull }?.asDouble?.let {
-                            String.format(Locale.US, "%.2e W/m²", it)
-                        }
-                    } else null
-
-                    val alertsCount = runCatching { noaaSwpcApi.getSpaceWeatherAlerts().size() }.getOrDefault(0)
-                    LiveNoaaSpaceWeatherState(
-                        kpIndex = kp,
-                        solarWindSpeedKms = windSpeed,
-                        goesXrayFluxWm2 = xrayFlux,
-                        activeAlertsCount = alertsCount,
-                        statusLabel = "NOAA SWPC Live (DSCOVR + GOES)"
-                    )
-                }.getOrElse {
-                    LiveNoaaSpaceWeatherState(statusLabel = "NOAA SWPC indisponibil offline")
+                val now = Instant.now()
+                suspend fun <T> readFeed(fetch: suspend () -> T): T? = try {
+                    fetch()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
                 }
+                val kp = readFeed { parseTerraKp(noaaSwpcApi.getPlanetaryKpIndex(), now) }
+                val wind = readFeed { parseTerraWind(noaaSwpcApi.getRtswSolarWind(), now) }
+                val flux = readFeed { parsePrimaryGoesLongBand(noaaSwpcApi.getGoesXrayFlux(), now) }
+                val bulletins = readFeed { parseTerraBulletins(noaaSwpcApi.getSpaceWeatherAlerts(), now) }
+                LiveNoaaSpaceWeatherState(
+                    kpIndex = kp?.value,
+                    solarWindSpeedKms = wind?.value,
+                    goesXrayFluxWm2 = flux?.value?.let { String.format(Locale.US, "%.2e W/m²", it) },
+                    bulletinCount = bulletins?.bulletinCount,
+                    statusLabel = if (kp == null && wind == null && flux == null && bulletins == null)
+                        "NOAA SWPC indisponibil"
+                    else "NOAA SWPC: cele mai recente date disponibile"
+                )
             }
             _liveSpaceWeather.value = state
         }
@@ -442,14 +394,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 spectralIntensityUnit = "ppm (Rp/R*)²",
                 spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
                 spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
-                spectralProfile = listOf(
-                    RealTelemetryPoint(1.15, 2910.0, intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(1.40, 2980.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(2.25, 3040.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(3.30, 3110.0, isBiomarkerPeak = true, moleculeName = "CH4 3.3μm", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(4.30, 3160.0, isBiomarkerPeak = true, moleculeName = "CO2 4.3μm", intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(4.80, 2940.0, intensityUnit = "ppm (Rp/R*)²", provenanceSource = "Madhusudhan et al. 2023", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
-                ),
+                spectralProfile = emptyList(),
                 coldSteps = listOf(
                     ColdLevelStep(1, "Mediu Fizic", true, "Insolație ~1.0 S⊕", "Masă 8.6 M⊕, rază 2.61 R⊕ în zona temperată."),
                     ColdLevelStep(2, "Habitabilitate / Compuși", true, "CH4 + CO2 5σ/3σ", "Publicat în ApJL 956, L13 (2023)."),
@@ -476,12 +421,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 spectralIntensityUnit = "Raman intensity (a.u.)",
                 spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
                 spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
-                spectralProfile = listOf(
-                    RealTelemetryPoint(1000.0, 120.0, intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(1350.0, 260.0, isBiomarkerPeak = true, moleculeName = "D-band Carbon", intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(1600.0, 340.0, isBiomarkerPeak = true, moleculeName = "G-band Organic", intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(2900.0, 180.0, intensityUnit = "Raman intensity (a.u.)", provenanceSource = "NASA Perseverance SHERLOC (Nature 2025)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
-                ),
+                spectralProfile = emptyList(),
                 coldSteps = listOf(
                     ColdLevelStep(1, "Potențial De Mediu", true, "Apă lichidă veche", "Sedimente lacustre din Neretva Vallis confirmate."),
                     ColdLevelStep(2, "Biosignatură Potențială", true, "SHERLOC & PIXL (Nature 2025)", "Carota #25 'Sapphire Canyon' colectată pe 21 iulie 2024 și publicată în Nature pe 10 septembrie 2025 (Hurowitz et al., Nature 2025)."),
@@ -509,13 +449,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 spectralIntensityUnit = "INMS relative counts (a.u.)",
                 spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
                 spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
-                spectralProfile = listOf(
-                    RealTelemetryPoint(2.0, 920.0, isBiomarkerPeak = true, moleculeName = "H2", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(16.0, 410.0, isBiomarkerPeak = true, moleculeName = "CH4", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(18.0, 1200.0, intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(44.0, 540.0, isBiomarkerPeak = true, moleculeName = "CO2", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(200.0, 290.0, isBiomarkerPeak = true, moleculeName = "Organice HMOC", intensityUnit = "INMS relative counts (a.u.)", provenanceSource = "Cassini INMS/CDA (2017/2023)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
-                ),
+                spectralProfile = emptyList(),
                 coldSteps = listOf(
                     ColdLevelStep(1, "Ocean Subglaciar", true, "Confirmare gravimetrică", "Ocean global lichid sub 20–30 km de gheață."),
                     ColdLevelStep(2, "Elemente CHNOPS + H2", true, "Cassini INMS & CDA", "Waite et al. 2017 & Postberg et al. 2023 (Nature)."),
@@ -539,13 +473,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 spectralIntensityUnit = "Normalized flux (%)",
                 spectralProvenanceNote = "Profil schematic local; valorile nu sunt verificate față de tabelul primar.",
                 spectralDataOrigin = TelemetryDataOrigin.UNSPECIFIED,
-                spectralProfile = listOf(
-                    RealTelemetryPoint(788.0, 100.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(792.2, 85.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(792.7, 78.0, isBiomarkerPeak = true, moleculeName = "Dip Asimetric -22%", intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(793.5, 99.8, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED),
-                    RealTelemetryPoint(1519.0, 81.0, intensityUnit = "Normalized flux (%)", provenanceSource = "Boyajian et al. 2016 (Kepler Q8/Q16)", dataOrigin = TelemetryDataOrigin.UNSPECIFIED)
-                ),
+                spectralProfile = emptyList(),
                 coldSteps = listOf(
                     ColdLevelStep(1, "Anomalie Confirmată", true, "Date Kepler Q8/Q16", "Publicat în MNRAS 457 (2016)."),
                     ColdLevelStep(2, "Test Tehnosemnătură", false, "Respins preliminar", "Absorbția cromatică favorizează praful natural circumstellar.")
@@ -575,7 +503,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun selectTab(tab: AdvancedTab) {
-        _selectedTab.value = tab
+        _selectedTab.value = tab.canonicalModule()
     }
 
     fun triggerGpsTransitNotification(targetName: String = "", alertLeadTimeHours: Double = 2.0) {
@@ -652,14 +580,14 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.EXTRATERRESTRIAL_LIFE, AdvancedTab.BIOSIGNATURES ->
                     "Ținte astrobiologie evaluate: ${_extraterrestrialTargets.value.size}; ținte NASA HZ live: ${_liveAstrobiologySyncResult.value.totalLiveTargetsQueried}."
                 AdvancedTab.TECHNOSIGNATURES ->
-                    "Candidați tehnosemnături evaluați: ${_technosignatures.value.size}."
+                    "Exemple de asimetrie fotometrică (fără inferență tehnologică): ${_technosignatures.value.size}."
                 AdvancedTab.CLIMATE_SIMULATOR -> {
                     val c = _climateResult.value
                     if (c != null) {
                         val temperature = c.effectiveRadiativeTemperatureK?.let { String.format(Locale.US, "T_eff radiativă=%.1f K", it) }
                             ?: c.meanSurfaceTempC.takeIf { it.isFinite() }?.let { String.format(Locale.US, "T_medie modelată=%.1f °C", it) }
                             ?: "temperatură indisponibilă"
-                        "Model climatic 1D (${c.planetName}): regim ${c.climateRegime.title}, $temperature, S=${String.format(Locale.US, "%.2f", c.stellarInsolationSolar)} S⊕, CO₂=${String.format(Locale.US, "%.4f", c.co2LevelBar)} bar."
+                        "Scenariu climatic euristic (${c.planetName}): ramură internă ${c.climateRegime.name}, $temperature, S=${String.format(Locale.US, "%.2f", c.stellarInsolationSolar)} S⊕, CO₂=${String.format(Locale.US, "%.4f", c.co2LevelBar)} bar."
                     } else {
                         "Simulator climatic 1D pregătit fără rulare activă."
                     }
@@ -745,7 +673,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             // SYN-243: Derive sourceCount from identifiable contributing datasets rather than hardcoding 1
             val resolvedSources: List<String> = when (activeTab) {
                 AdvancedTab.LIVE_PHOTOMETRY ->
-                    if (_liveSession.value.dataPoints.isNotEmpty() && _liveSession.value.isRealImportedData) listOf("USER_IMPORTED_PHOTOMETRY") else emptyList()
+                    if (_liveSession.value.dataPoints.isNotEmpty() && _liveSession.value.isRealImportedData) listOf(if (_liveSession.value.archiveDataUri != null) "VERIFIED_TESS_ARCHIVE_PHOTOMETRY" else "USER_IMPORTED_PHOTOMETRY") else emptyList()
                 AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
                     if (_liveTransits.value.isNotEmpty()) listOf("BUNDLED_EPHEMERIS") else emptyList()
                 AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
@@ -759,7 +687,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY ->
                     if (_platoTargets.value.isNotEmpty()) listOf("KEPLER_TESS_ASTEROSEISMOLOGY_SCALING") else emptyList()
                 AdvancedTab.CLIMATE_SIMULATOR ->
-                    if (_climateResult.value != null) listOf("1D_EBM_BUDYKO_SELLERS_MODEL") else emptyList()
+                    if (_climateResult.value != null) listOf("HEURISTIC_ENERGY_BALANCE_SCENARIO") else emptyList()
                 AdvancedTab.BIG_BANG_COSMOLOGY ->
                     listOf("PLANCK_2018_PR4_FLRW_MODEL")
                 AdvancedTab.BLACK_HOLES ->
@@ -817,6 +745,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.LIVE_PHOTOMETRY -> {
                     val s = _liveSession.value
                     payloadMap["is_real_imported"] = s.isRealImportedData
+                    payloadMap["archive_data_uri"] = s.archiveDataUri
+                    payloadMap["time_origin"] = s.timeOriginNote
                     payloadMap["points_count"] = s.dataPoints.size
                     payloadMap["measured_depth_ppm"] = s.measuredDepthPpm.takeIf { s.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }
                     payloadMap["snr_sigma"] = s.signalToNoiseRatio.takeIf { s.isTransitDetected && it.isFinite() && it >= 0.0 }
@@ -834,7 +764,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.CLIMATE_SIMULATOR -> {
                     val c = _climateResult.value
                     payloadMap["planet"] = c?.planetName
-                    payloadMap["regime"] = c?.climateRegime?.name
+                    payloadMap["scenario_regime"] = c?.climateRegime?.name
+                    payloadMap["scenario_converged"] = c?.converged
+                    payloadMap["observational_result"] = false
                     payloadMap["mean_surface_temp_c"] = c?.meanSurfaceTempC?.takeIf { it.isFinite() }
                     payloadMap["effective_radiative_temperature_k"] = c?.effectiveRadiativeTemperatureK?.takeIf { it.isFinite() }
                     payloadMap["insolation_solar"] = c?.stellarInsolationSolar?.takeIf { it.isFinite() }
@@ -1547,25 +1479,56 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _telescopeVisionState.update { it.copy(snrFilterThreshold = snr.toFloat().coerceIn(0.5f, 20f)) }
     }
 
-    fun exportFitsSummaryPdf(header: Any? = null) {
-        val meta = _telescopeVisionState.value.lastLoadedFitsHeader
-        _exportModalContent.value = if (meta != null) {
-            buildString {
-                appendLine("# FITS Header & Photometry Summary")
-                appendLine("OBJECT: ${meta.targetObject.ifBlank { "N/A" }}")
-                appendLine("DATE-OBS: ${meta.dateObs.ifBlank { "N/A" }}")
-                appendLine("NAXIS1 x NAXIS2: ${meta.width} x ${meta.height} (BITPIX=${meta.bitPix})")
-                appendLine("BZERO=${meta.bZero} | BSCALE=${meta.bScale} | GAIN=${meta.gainElectronsPerAdu} e-/ADU | RDNOISE=${meta.readNoiseElectrons} e-")
-                appendLine("EXPTIME: ${meta.expTimeSeconds} s | FILTER: ${meta.filter.ifBlank { "N/A" }}")
-                appendLine("TELESCOP: ${meta.telescope.ifBlank { "N/A" }}")
+    fun exportFitsSummaryPdf(context: android.content.Context, destination: android.net.Uri) {
+        val metadata = _telescopeVisionState.value.lastLoadedFitsHeader ?: return
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    requireNotNull(context.contentResolver.openOutputStream(destination, "w")).use {
+                        writeFitsSummaryPdf(metadata, it)
+                    }
+                }
+                _alertSuccessMessage.value = "Raportul PDF cu antetul FITS a fost salvat."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _alertSuccessMessage.value = "Raportul FITS nu a putut fi salvat: ${e.message ?: "destinație indisponibilă"}"
             }
-        } else {
-            "Niciun fișier FITS încărcat pentru export."
         }
     }
 
-    fun shareFitsSummaryPdf(header: Any? = null) = exportFitsSummaryPdf(header)
-    fun openFitsSummaryPdf(header: Any? = null) = exportFitsSummaryPdf(header)
+    fun shareFitsSummaryPdf(context: android.content.Context) = presentFitsSummaryPdf(context, share = true)
+    fun openFitsSummaryPdf(context: android.content.Context) = presentFitsSummaryPdf(context, share = false)
+
+    private fun presentFitsSummaryPdf(context: android.content.Context, share: Boolean) {
+        val metadata = _telescopeVisionState.value.lastLoadedFitsHeader ?: return
+        viewModelScope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    val dir = java.io.File(context.cacheDir, "vetting_exports").apply { mkdirs() }
+                    java.io.File.createTempFile("fits-summary-", ".pdf", dir).apply {
+                        outputStream().use { writeFitsSummaryPdf(metadata, it) }
+                    }
+                }
+                val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                val intent = if (share) {
+                    android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                    }
+                } else {
+                    android.content.Intent(android.content.Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf")
+                }
+                intent.clipData = android.content.ClipData.newRawUri("FITS PDF", uri)
+                intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                context.startActivity(if (share) android.content.Intent.createChooser(intent, "Partajează FITS PDF") else intent)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _alertSuccessMessage.value = "Raportul PDF nu a putut fi deschis sau partajat."
+            }
+        }
+    }
 
     // ==================== TELESCOPE MOUNT CONTROLS (WIRED TO REAL DRIVERS) ====================
 
@@ -1644,6 +1607,31 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     // ==================== PHOTOMETRY & OFFICIAL SCIENTIFIC REPORTS ====================
 
+    private var wasp12ArchiveJob: Job? = null
+
+    fun loadWasp12ArchivePhotometry() {
+        wasp12ArchiveJob?.cancel()
+        wasp12ArchiveJob = viewModelScope.launch {
+            try {
+                val data = harmonicFits.loadWasp12ArchivePhotometry()
+                updateSessionWithPhotometry(
+                    points = data.points,
+                    targetName = "WASP-12 b (TIC ${data.tic})",
+                    hostStar = "WASP-12",
+                    isRealData = true,
+                    timeScale = PhotometricTimeScale.BJD_TDB,
+                    timeOriginNote = "Arhivă MAST/TESS • S${data.sector} • ${data.cadenceSeconds} s • ${data.fluxColumn} • QUALITY=0 • BTJD + 2457000 → BJD_TDB; flux / mediana seriei; ${data.dataUri}",
+                    archiveDataUri = data.dataUri
+                )
+                _alertSuccessMessage.value = "Arhivă TESS verificată: ${data.points.size} puncte WASP-12 b. Nu reprezintă o observație de la sol ori o confirmare nouă."
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _alertSuccessMessage.value = e.message ?: "Arhiva MAST nu a putut fi verificată. Sesiunea existentă a rămas neschimbată."
+            }
+        }
+    }
+
     fun importRealPhotometricFile(
         path: String = "",
         target: String = "",
@@ -1660,6 +1648,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             _alertSuccessMessage.value = "Nu s-au putut extrage cel puțin 5 puncte valide pentru scara ${timeUnit.label} (format: timp, flux [, eroare])."
             return
         }
+        wasp12ArchiveJob?.cancel()
         updateSessionWithPhotometry(
             points = parsed.points,
             targetName = target.ifBlank { "Imported Target" },
@@ -1673,11 +1662,12 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     /**
      * Loads a deterministic synthetic trapezoidal transit model parametrized from
-     * Hebb et al. (2009) / Maciejewski et al. (2016) for WASP-12 b
-     * (depth = 13,800 ppm, duration = 180 min).
+     * WASP-12 b; 13,800 ppm depth, 180 min duration, and plotted epoch are
+     * illustrative scenario parameters, not a reconstruction of any published observation.
      * Explicitly marked as non-observational (isRealImportedData = false) and blocked from scientific exports.
      */
-    fun loadEmpiricalWasp12bDataset() {
+    fun loadSyntheticWasp12bBenchmark() {
+        wasp12ArchiveJob?.cancel()
         val midBjd = 2457000.5
         val durationMin = 180.0
         val halfDur = durationMin / 2.0
@@ -1703,12 +1693,12 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         }
         updateSessionWithPhotometry(
             points = points,
-            targetName = "WASP-12 b (Model Sintetic / Benchmark Hebb 2009)",
+            targetName = "WASP-12 b (model sintetic ilustrativ)",
             hostStar = "WASP-12 (G0V, R*=1.657 R☉)",
             isRealData = false,
             stellarRadiusSun = 1.657,
             timeScale = PhotometricTimeScale.SYNTHETIC_BENCHMARK,
-            timeOriginNote = "Model sintetic trapezoidal (parametri Hebb et al. 2009 — NU este observație reală)"
+            timeOriginNote = "Model sintetic trapezoidal inspirat de WASP-12 b (adâncime, durată și epocă de scenariu; NU este observație reală)"
         )
     }
 
@@ -1719,7 +1709,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         isRealData: Boolean,
         stellarRadiusSun: Double? = null,
         timeScale: PhotometricTimeScale = PhotometricTimeScale.BJD_TDB,
-        timeOriginNote: String = ""
+        timeOriginNote: String = "",
+        archiveDataUri: String? = null
     ) {
         val validPoints = points.filter { it.relativeFlux.isFinite() && it.relativeFlux > 0.0 && it.minuteOffset.isFinite() &&
             (timeScale == PhotometricTimeScale.RELATIVE_MINUTES || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK || (it.bjdTime.isFinite() && it.bjdTime > 2_400_000.0)) }
@@ -1848,11 +1839,13 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             null
         }
 
+        _periodicTransitResult.value = null
         _liveSession.update {
             it.copy(
                 candidateName = targetName,
                 hostStar = hostStar,
                 isRealImportedData = isRealData,
+                archiveDataUri = archiveDataUri,
                 timeScale = timeScale,
                 timeOriginNote = timeOriginNote,
                 stellarRadiusSun = stellarRadiusSun,
@@ -1867,7 +1860,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 chiSquaredPerDof = chi2PerDofNullable ?: Double.NaN,
                 chiSquaredPerDofNullable = chi2PerDofNullable,
                 chiSquaredDegreesOfFreedom = dof.coerceAtLeast(0),
-                currentPhase = if (isRealData) {
+                currentPhase = if (archiveDataUri != null) {
+                    "Observații de arhivă TESS (${ordered.size} puncte)"
+                } else if (isRealData) {
                     "Date reale importate (${ordered.size} puncte, ${timeScale.label})"
                 } else {
                     "Model sintetic neobservațional (${ordered.size} puncte — nu se exportă)"
@@ -1905,12 +1900,17 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun resetPhotometrySession() {
+        wasp12ArchiveJob?.cancel()
         _liveSession.value = LiveObservationSession()
         _periodicTransitResult.value = null
     }
 
     fun generateOfficialEtdReport() {
         val session = _liveSession.value
+        if (session.archiveDataUri != null) {
+            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
+            return
+        }
         if (session.dataPoints.isEmpty()) {
             _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul ETD."
             return
@@ -1924,6 +1924,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     fun generateAavsoExoplanetReport(metadata: com.synthesis.service.AavsoExoplanetMetadata) {
         _exportModalContent.value = null
+        if (_liveSession.value.archiveDataUri != null) {
+            _alertSuccessMessage.value = "Arhiva TESS nu se poate declara ca observație proprie în AAVSO."
+            return
+        }
         try {
             _exportModalContent.value = aavsoEtdReportGenerator.generateExoplanetReport(_liveSession.value, metadata)
         } catch (e: IllegalArgumentException) {
@@ -1933,6 +1937,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     fun generateOfficialAavsoReport() {
         val session = _liveSession.value
+        if (session.archiveDataUri != null) {
+            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
+            return
+        }
         if (session.dataPoints.isEmpty()) {
             _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul AAVSO."
             return
@@ -1947,6 +1955,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     fun generateOfficialNasaTfopReport() {
         val session = _liveSession.value
+        if (session.archiveDataUri != null) {
+            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
+            return
+        }
         if (session.dataPoints.isEmpty()) {
             _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul NASA TFOP."
             return
@@ -2006,14 +2018,21 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 hostStarRadiusSolar = rStar,
                 hostStarMassSolar = mStar
             )
-            _periodicTransitResult.value = result
+            if (_liveSession.value.dataPoints === pts) _periodicTransitResult.value = result
         }
     }
 
     // ==================== SMART SCOPE (ASCOM ALPACA) ====================
 
     fun connectSmartScope(model: String, ip: String, port: Int) {
-        val parsedModel = runCatching { SmartScopeModel.valueOf(model) }.getOrDefault(SmartScopeModel.ASCOM_ALPACA)
+        val parsedModel = runCatching { SmartScopeModel.valueOf(model) }.getOrNull()
+        if (parsedModel != SmartScopeModel.ASCOM_ALPACA || ip.isBlank() || port !in 1..65535) {
+            _smartScopeTelemetry.update {
+                it.copy(liveLog = (it.liveLog + "Conexiune refuzată: driver ASCOM Alpaca și adresă/port valide necesare.").takeLast(25))
+            }
+            return
+        }
+        if (_smartScopeTelemetry.value.isConnected) return
         viewModelScope.launch(Dispatchers.IO) {
             val connected = runCatching { alpacaTelescopeService.setConnected(ip, port, 0, true) }.getOrDefault(false)
             val status = if (connected) alpacaTelescopeService.getStatus(ip, port, 0) else null
@@ -2036,6 +2055,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     fun disconnectSmartScope() {
         viewModelScope.launch(Dispatchers.IO) {
             val scope = _smartScopeTelemetry.value
+            if (!scope.isConnected || scope.model != SmartScopeModel.ASCOM_ALPACA) return@launch
             runCatching { alpacaTelescopeService.setConnected(scope.ipAddress, scope.port, 0, false) }
             _smartScopeTelemetry.update {
                 it.copy(isConnected = false, isSlewing = false, isStacking = false, isTracking = false)
@@ -2046,7 +2066,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     fun selectSmartScopeModel(model: String) {
         val parsed = runCatching { SmartScopeModel.valueOf(model) }.getOrNull() ?: return
         _smartScopeTelemetry.update {
-            it.copy(model = parsed, ipAddress = parsed.defaultIp, port = parsed.defaultPort)
+            if (it.isConnected) it else it.copy(model = parsed, ipAddress = parsed.defaultIp, port = parsed.defaultPort)
         }
     }
 
@@ -2088,6 +2108,14 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun slewSmartScopeToTarget(target: String) {
+        val smart = _smartScopeTelemetry.value
+        if (!smart.isConnected || smart.model != SmartScopeModel.ASCOM_ALPACA ||
+            mountTelemetry.value.isConnected || celestronNexStarDriverService.telemetry.value.isConnected) {
+            _smartScopeTelemetry.update {
+                it.copy(liveLog = (it.liveLog + "GoTo Smart Scope indisponibil: necesită un singur driver Alpaca conectat.").takeLast(25))
+            }
+            return
+        }
         val famous = arSkyTrackerService.getFamousTargets().singleOrNull {
             target.isNotBlank() && it.name.contains(target, ignoreCase = true)
         }
@@ -2101,13 +2129,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun startSmartScopeSequence(expSec: Double, count: Int, filter: String) {
-        val connected = _smartScopeTelemetry.value.isConnected
         _smartScopeTelemetry.update {
-            it.copy(
-                isStacking = connected,
-                exposureTimeSec = expSec,
-                liveLog = (it.liveLog + if (connected) "Secvență configurată: ${count}x ${expSec}s ($filter)" else "Conectează telescopul înainte de achiziție.").takeLast(25)
-            )
+            val valid = expSec.isFinite() && expSec > 0.0 && count > 0
+            val note = if (valid) "Achiziția automată nu este implementată; nicio expunere nu a fost pornită."
+                else "Secvență invalidă; nicio expunere nu a fost pornită."
+            it.copy(isStacking = false, liveLog = (it.liveLog + note).takeLast(25))
         }
     }
 

@@ -90,17 +90,17 @@ private val PUBLISHED_MICROLENSING_BENCHMARKS = listOf(
         lensDistanceKpc = 6.6f,
         sourceDistanceKpc = 8.0f,
         impactU0 = 0.36f,
-        planetSummary = "Super-Pământ rece (~5.5 M⊕ la 2.6 AU, T ≈ 50 K) descoperit prin microlentilă.",
+        planetSummary = "Estimare istorică prin modelul de microlentilă: ~5.5 M⊕, separare proiectată ~2.6 AU.",
         reference = "Beaulieu et al. (2006), Nature"
     ),
     MicrolensingBenchmark(
         name = "OGLE-2016-BLG-1195Lb",
-        lensMassSolar = 0.08f,
-        lensDistanceKpc = 3.9f,
+        lensMassSolar = 0.62f,
+        lensDistanceKpc = 7.45f,
         sourceDistanceKpc = 8.0f,
         impactU0 = 0.53f,
-        planetSummary = "Planetă de ~1.43 M⊕ în jurul unei stele ultrareci la ~1.16 AU.",
-        reference = "Shvartzvald et al. (2017), ApJL"
+        planetSummary = "Urmărire Keck: estimare 10.08 ± 1.18 M⊕, lentilă 0.62 ± 0.05 M☉, separare proiectată 2.24 ± 0.21 AU, D_L = 7.45 ± 0.55 kpc. Soluția Spitzer 2017 (1.43 M⊕) este istorică, nu o valoare unică validată.",
+        reference = "Vandorou et al. (2025), doi:10.3847/1538-3881/adcec2"
     ),
     MicrolensingBenchmark(
         name = "MOA-2007-BLG-192Lb",
@@ -484,7 +484,7 @@ fun RomanMicrolensingView(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "SCENARII IDEALIZATE DE REFERINȚĂ (D_S = 8.0 kpc, v⊥ asumată — nu reproducere exactă)",
+                    "SCENARII IDEALIZATE (D_S = 8.0 kpc, v⊥ și u₀ de scenariu; curbele nu sunt observații)",
                     color = AccentGreen,
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.5.sp

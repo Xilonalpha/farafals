@@ -1,0 +1,37 @@
+package com.synthesis.service
+
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.pdf.PdfDocument
+import java.io.OutputStream
+import java.util.Locale
+
+internal fun formatFitsSummary(metadata: FitsMetadata): String = buildString {
+    fun number(value: Double, units: String = "") = if (value.isFinite())
+        String.format(Locale.US, "%.6g", value) + units else "N/A"
+    appendLine("OBJECT: ${metadata.targetObject.ifBlank { "N/A" }}")
+    appendLine("DATE-OBS: ${metadata.dateObs.ifBlank { "N/A" }}")
+    appendLine("NAXIS: ${metadata.width} x ${metadata.height} (BITPIX=${metadata.bitPix})")
+    appendLine("EXPTIME: ${number(metadata.expTimeSeconds, " s")} | FILTER: ${metadata.filter.ifBlank { "N/A" }}")
+    appendLine("TELESCOP: ${metadata.telescope.ifBlank { "N/A" }}")
+    appendLine("BZERO=${number(metadata.bZero)} | BSCALE=${number(metadata.bScale)}")
+    append("GAIN=${number(metadata.headerGainElectronsPerAdu ?: Double.NaN, " e-/ADU")} | RDNOISE=${number(metadata.headerReadNoiseElectrons ?: Double.NaN, " e-")}")
+}
+
+internal fun writeFitsSummaryPdf(metadata: FitsMetadata, output: OutputStream) {
+    require(metadata.width > 0 && metadata.height > 0) { "Antet FITS fără dimensiuni valide" }
+    val lines = listOf("SINTESYS - FITS HEADER SUMMARY", "Parsed local FITS metadata. No scientific certification.") +
+        formatFitsSummary(metadata).lineSequence().flatMap { line -> line.chunked(80).asSequence() }.toList()
+    val document = PdfDocument()
+    try {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; textSize = 10f }
+        lines.chunked(49).forEachIndexed { index, text ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, index + 1).create())
+            text.forEachIndexed { row, line -> page.canvas.drawText(line, 32f, 35f + row * 15f, paint) }
+            document.finishPage(page)
+        }
+        document.writeTo(output)
+    } finally {
+        document.close()
+    }
+}

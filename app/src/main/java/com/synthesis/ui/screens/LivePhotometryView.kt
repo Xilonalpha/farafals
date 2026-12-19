@@ -35,7 +35,7 @@ import kotlin.math.roundToInt
 fun LivePhotometryView(
     session: LiveObservationSession,
     onImportRealData: (String, String?, String?, ImportTimeUnit) -> Unit,
-    onLoadEmpiricalDataset: () -> Unit,
+    onLoadArchiveDataset: () -> Unit,
     onUpdateObserver: (String, String, String, String, String, String, String, Double?, String, Double?) -> Unit,
     onReset: () -> Unit,
     onGenerateEtd: () -> Unit,
@@ -116,7 +116,8 @@ fun LivePhotometryView(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     when {
-                                        session.isRealImportedData -> "100% MĂSURĂTORI REALE IMPORTATE"
+                                        session.archiveDataUri != null -> "OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"
+                                        session.isRealImportedData -> "MĂSURĂTORI IMPORTATE DE UTILIZATOR"
                                         session.dataPoints.isEmpty() -> "SESIUNE GOALĂ (FĂRĂ DATE)"
                                         else -> "MODEL SINTETIC / BENCHMARK (WASP-12 b)"
                                     },
@@ -438,8 +439,11 @@ fun LivePhotometryView(
 
                     Spacer(modifier = Modifier.height(8.dp))
                     val canExportObservational = session.isRealImportedData && session.dataPoints.isNotEmpty()
+                    val canSubmitGround = session.isGroundSubmissionEligible
                     Text(
-                        if (canExportObservational) {
+                        if (session.archiveDataUri != null) {
+                            "Arhivă TESS: export VOTable cu proveniență. Trimiterea ca observație proprie ETD/AAVSO/TFOP este dezactivată."
+                        } else if (canExportObservational) {
                             "Exportă raportul bazat pe datele tale reale (${session.timeScale.label}). Formatul generat este recunoscut de ETD (Exoplanet Transit Database) și asociația AAVSO."
                         } else if (session.dataPoints.isNotEmpty()) {
                             "Exportul oficial este dezactivat pentru modelul sintetic de referință. Importă date fotometrice reale pentru a genera rapoarte observaționale ETD/AAVSO/TFOP."
@@ -458,7 +462,7 @@ fun LivePhotometryView(
                     ) {
                         Button(
                             onClick = onGenerateEtd,
-                            enabled = canExportObservational,
+                            enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentAmber, contentColor = Color.Black),
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp)
@@ -470,7 +474,7 @@ fun LivePhotometryView(
 
                         Button(
                             onClick = onGenerateAavso,
-                            enabled = canExportObservational,
+                            enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp)
@@ -482,7 +486,7 @@ fun LivePhotometryView(
                     }
 
                     OutlinedButton(onClick = { showAavsoDialog = true },
-                        enabled = canExportObservational && session.timeScale == com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
+                        enabled = canSubmitGround && session.timeScale == com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
                         modifier = Modifier.fillMaxWidth()) { Text("Export AAVSO exoplanete (BJD_TDB)") }
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -492,7 +496,7 @@ fun LivePhotometryView(
                     ) {
                         Button(
                             onClick = onGenerateNasaTfop,
-                            enabled = canExportObservational,
+                            enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black),
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp)
@@ -527,8 +531,8 @@ fun LivePhotometryView(
                 onImportRealData(text, target, host, timeUnit)
                 showImportDialog = false
             },
-            onLoadSampleEmpirical = {
-                onLoadEmpiricalDataset()
+            onLoadVerifiedArchive = {
+                onLoadArchiveDataset()
                 showImportDialog = false
             }
         )
@@ -551,7 +555,7 @@ fun LivePhotometryView(
 private fun RealDataImportDialog(
     onDismiss: () -> Unit,
     onImport: (String, String, String, ImportTimeUnit) -> Unit,
-    onLoadSampleEmpirical: () -> Unit
+    onLoadVerifiedArchive: () -> Unit
 ) {
     var rawText by remember { mutableStateOf("") }
     var targetName by remember { mutableStateOf("WASP-12 b") }
@@ -630,10 +634,10 @@ private fun RealDataImportDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
-                        onClick = onLoadSampleEmpirical,
+                        onClick = onLoadVerifiedArchive,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Model Sintetic (WASP-12 b)", fontSize = 10.sp)
+                        Text("TESS S20: WASP-12 b", fontSize = 10.sp)
                     }
 
                     Button(
