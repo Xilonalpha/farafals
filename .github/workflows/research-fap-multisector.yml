@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/research-fap-multisector.yml'
       - 'repair_audit/residual_replay/fap_multisector.py'
+      - 'repair_audit/residual_replay/fap_phase_scan.py'
+      - 'repair_audit/residual_replay/FAP_PHASE_CONTROLS.md'
+      - 'repair_audit/residual_replay/fap_phase_rank_checks.py'
       - 'repair_audit/residual_replay/FapInvarianceProjection.kt.in'
       - 'repair_audit/residual_replay/FAP_SIGN_INVARIANCE.md'
       - 'repair_audit/residual_replay/FAP_EXTREME_SIGNS.md'
@@ -44,15 +47,21 @@ jobs:
           python "$AUDIT/fap_selective_checks.py" -v
           python "$AUDIT/fap_invariance_checks.py" -v
           python "$AUDIT/fap_extreme_checks.py" -v
+          PYTHONPATH="$AUDIT" python -m unittest -v fap_phase_scan.GuardTests
+          python "$AUDIT/fap_phase_rank_checks.py" -v
       - name: Freeze ephemerides and replay TESS multisector support
         run: |
           mkdir -p multisector-evidence
           python "$AUDIT/fap_multisector.py" multisector-evidence | tee multisector-evidence/run.log
           test -s multisector-evidence/multisector-summary.json
+      - name: Scan preregistered off-ephemeris offsets on the same Kotlin replay
+        run: |
+          python "$AUDIT/fap_phase_scan.py" multisector-evidence multisector-evidence/phase-scan | tee multisector-evidence/phase-scan.log
+          test -s multisector-evidence/phase-scan/phase-scan-summary.json
       - name: Verify the cumulative evidence package
         run: |
           cp "$AUDIT/FAP_EXTREME_SIGNS.md" multisector-evidence/README.md
-          cp "$AUDIT/FAP_SIGN_INVARIANCE.md" multisector-evidence/
+          cp "$AUDIT/FAP_SIGN_INVARIANCE.md" "$AUDIT/FAP_PHASE_CONTROLS.md" multisector-evidence/
           { kotlinc -version 2>&1; java -version 2>&1; python -m pip freeze; } > multisector-evidence/versions.txt
           echo "$GITHUB_SHA" > multisector-evidence/source-commit.txt
           git archive --format=zip --prefix=SINTESYS/ --output=multisector-evidence/SINTESYS-source.zip "$GITHUB_SHA"
