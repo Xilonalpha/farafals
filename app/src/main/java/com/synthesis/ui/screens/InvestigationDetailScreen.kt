@@ -14,6 +14,7 @@ import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
@@ -48,6 +49,7 @@ fun InvestigationDetailScreen(
     var showAllAnomalies by remember { mutableStateOf(false) }
 
     Scaffold(
+        modifier = Modifier.testTag("investigation_detail_$investigationId"),
         topBar = {
             TopAppBar(
                 title = { Text(investigation?.title ?: "Investigation", color = TextPrimary) },

@@ -157,7 +157,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("jwst_comparator_content"),
         contentPadding = PaddingValues(vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {

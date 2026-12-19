@@ -131,15 +131,20 @@ class VisualAuditCaptureTest {
 
     @Test fun terraAndItsNewExplorers() {
         openCatalog("terra_frontier", "COSMOLOGY")
-        capture("terra-pipeline")
-        val terra = tag("terra_content")
-        for (tab in listOf("antarctica","myths","hadal","mantle")) {
+        val terra = tag("terra_content").assertIsDisplayed()
+        for (tab in listOf("pipeline", "antarctica", "myths", "hadal", "mantle")) {
             terra.performScrollToKey("terra_tab_selector")
-            tap("terra_tab_$tab")
+            val tabId = "terra_tab_$tab"
+            tag(tabId).performScrollTo()
+            tap(tabId)
+            tag(tabId).assertIsSelected()
             capture("terra-$tab")
+            recordErgonomics("terra-$tab", "terra_content", tabId)
         }
         terra.performScrollToKey("terra_tab_selector")
+        tag("terra_tab_pipeline").performScrollTo()
         tap("terra_tab_pipeline")
+        tag("terra_tab_pipeline").assertIsSelected()
         terra.performScrollToNode(hasTestTag("official_neo_open"))
         tap("official_neo_open")
         tag("official_neo_dialog").assertExists()
@@ -268,11 +273,16 @@ class VisualAuditCaptureTest {
         }
         tag("advanced_modules_list").assertDoesNotExist()
         android.util.Log.i("VisualAuditRoute", "advanced: catalog closed; scrolling to atmosphere card")
-        val jwst = ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
-        jwst.performScrollToNode(hasTestTag("atmosphere_decoder"))
+        val jwst = jwstComparatorList()
+        jwst.performScrollToKey("atmosphere-decoder-provenance")
+        tag("atmosphere_decoder").assertIsDisplayed()
+        ui.waitUntil(timeoutMillis = 15_000) {
+            ui.onAllNodesWithTag("atmosphere_decoder_export", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         android.util.Log.i("VisualAuditRoute", "advanced: atmosphere card reached; scrolling to real spectrum bin")
-        jwst.performScrollToNode(hasTestTag("atmosphere_decoder_bin"))
-        ui.onAllNodesWithTag("atmosphere_decoder_bin", useUnmergedTree = true).onFirst().assertExists()
+        jwst.performScrollToKey("atmosphere-decoder-measurement")
+        tag("atmosphere_decoder_bin").assertIsDisplayed()
         capture("atmosphere-decoder-populated")
     }
 
@@ -287,11 +297,14 @@ class VisualAuditCaptureTest {
         recordErgonomics("advanced-catalog-physical-selection", "advanced_modules_list", jwst)
         tap(jwst)
         tag("advanced_modules_list").assertDoesNotExist()
-        ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
-            .performScrollToNode(hasTestTag("atmosphere_decoder"))
+        jwstComparatorList().performScrollToKey("atmosphere-decoder-provenance")
         tag("atmosphere_decoder").assertIsDisplayed()
         capture("advanced-catalog-jwst-selected")
     }
+
+    private fun jwstComparatorList(): SemanticsNodeInteraction =
+        if (stage == "after") tag("jwst_comparator_content")
+        else ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
 
     private fun logDeepHuntMemory(step: String) {
         val runtime = Runtime.getRuntime()
@@ -595,13 +608,21 @@ class VisualAuditCaptureTest {
         val visibleTitle = ui.onAllNodesWithText(visualFixtureTitle, useUnmergedTree = true)
         // The Home StateFlow starts empty while Room loads the seeded row.
         ui.waitUntil(timeoutMillis = 8_000) { visibleTitle.fetchSemanticsNodes().isNotEmpty() }
-        ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true)
-            .performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        val card = ui.onNode(
+            hasClickAction() and hasAnyDescendant(hasText(visualFixtureTitle)),
+            useUnmergedTree = true
+        )
+        card.performScrollTo().assertIsDisplayed().assertIsEnabled().performTouchInput { click() }
         ui.waitUntil(timeoutMillis = 8_000) {
-            ui.onAllNodesWithTag("home_content", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
-                && visibleTitle.fetchSemanticsNodes().isNotEmpty()
+            if (stage == "after") {
+                ui.onAllNodesWithTag("investigation_detail_$visualFixtureId", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            } else {
+                ui.onAllNodesWithTag("home_content", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isEmpty()
+            }
         }
-        ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
+        ui.waitUntil(timeoutMillis = 8_000) { visibleTitle.fetchSemanticsNodes().isNotEmpty() }
         capture("investigation-detail")
         val routes = listOf(
             Triple("Evidence Graph", "EVIDENCE GRAPH", "investigation-evidence-graph"),

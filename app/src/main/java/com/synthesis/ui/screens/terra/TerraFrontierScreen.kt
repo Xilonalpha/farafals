@@ -252,8 +252,9 @@ fun TerraFrontierScreen(
 
             // 2. PRIMARY TAB SELECTOR
             item(key = "terra_tab_selector") {
-                TabRow(
+                ScrollableTabRow(
                     selectedTabIndex = activeTab,
+                    edgePadding = 0.dp,
                     containerColor = DarkSurface,
                     contentColor = AccentCyan,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp))
@@ -388,7 +389,7 @@ fun TerraFrontierScreen(
                                 ) {
                                     Text(if (isSelected) "🌊 " else "⚓ ", fontSize = 14.sp)
                                     Text(
-                                        trench.name.take(24),
+                                        trench.name,
                                         color = if (isSelected) AccentCyan else Color.White,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -408,20 +409,14 @@ fun TerraFrontierScreen(
                             colors = CardDefaults.cardColors(containerColor = DarkSurface)
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column {
-                                        Text(trench.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
-                                        Text(trench.location, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                                    }
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(trench.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(trench.location, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                                     Surface(color = Color(0xFF0F2B48), shape = RoundedCornerShape(6.dp)) {
                                         Text(
                                             "LITERATURĂ • -${trench.maxDepthMeters} m",
                                             color = AccentCyan,
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                         )
