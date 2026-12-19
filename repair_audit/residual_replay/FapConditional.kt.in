@@ -93,7 +93,7 @@ fun main() {
             // Distinct deterministic replicate streams across target, model and index.
             val seed=(p[0].toLong()*0x100000000L) xor (p[1].toLong() shl 22) xor
                 ((listOf("observed","local_adaptive","local_long","local_ar1","local_ar1_t5").indexOf(p[2])+1L) shl 16) xor j.toLong()
-            val f=make(lc.fluxes,err,p[2],seed)
+            val f=make(lc.fluxes,err,fit,p[2],seed)
             val rows=engine.detrendLightCurve(lc.times,f,lc.fluxErrors)
             require(rows.size>=20)
             val first=engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))

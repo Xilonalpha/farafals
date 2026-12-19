@@ -56,7 +56,9 @@ def main():
         subprocess.run([a.kotlinc,str(src),"-include-runtime","-d",str(jar)],check=True)
         def run(task):
             cmd=["java","-Xmx850m","-jar",str(jar)]
-            r=subprocess.run(cmd,input=task,text=True,capture_output=True,check=True)
+            r=subprocess.run(cmd,input=task,text=True,capture_output=True)
+            if r.returncode:
+                raise RuntimeError(f"Trace failed {task.split()[:4]}: {r.stderr}")
             print("COMPLETE",*task.split("\t")[:4],flush=True)
             return r.stdout
         with ThreadPoolExecutor(max_workers=a.jobs) as pool:

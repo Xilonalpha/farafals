@@ -89,6 +89,16 @@ jobs:
           done > /dev/null
           cat fap-delivery/evidence/conditional-sector-{20,21}/conditional-evidence/sector-*.tsv > fap-delivery/conditional-combined.tsv
           python "$AUDIT/fap_conditional.py" fap-delivery/conditional-combined.tsv "$AUDIT/conditional_2026_12_19_manifest.json" > fap-delivery/conditional-summary.json
+          python - <<'PY'
+          import json
+          r=json.load(open("fap-delivery/conditional-summary.json"))
+          for tic, v in r["trials"].items():
+              print(tic, "SDE and short/medium/long ACF", v["observed"]["sde"], [v["observed"][f"rho{k}"] for k in (1,6,24)])
+              for mode, a in v["model_diagnostics"].items():
+                  print(mode, "exceedances", a["exceedances"], "of", a["simulations"], "q99", a["simulated_max_quantiles"]["q99"],
+                        "median AC", [a["diagnostic_median"][f"rho{k}"] for k in (1,6,24)],
+                        "GPD shape and q99", {t: [q["shape"], q["0.01"]["extrapolated_cut"], q["0.01"]["holdout_exceedances"]] for t,q in a["gpd_train_holdout"].items() if "0.01" in q})
+          PY
           cp "$AUDIT/FAP_CONDITIONAL_METHOD.md" fap-delivery/README.md
           git archive --format=zip --prefix=SINTESYS/ --output=fap-delivery/SINTESYS-source.zip "$GITHUB_SHA"
           (cd fap-delivery && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/SHA256SUMS.txt && cp /tmp/SHA256SUMS.txt . && sha256sum -c SHA256SUMS.txt)
