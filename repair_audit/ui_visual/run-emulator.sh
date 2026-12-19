@@ -49,7 +49,7 @@ phase() {
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
-        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraDevice-JV-0:W \
+        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I \
           > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
 # Only logs from this disposable emulator, never external diagnostics.
         if [[ "$method" == cameraFramesFromEmulator ]]; then adb shell -n dumpsys media.camera > "$out/$stage/camera-service-dump.txt" </dev/null || true; fi
@@ -63,7 +63,11 @@ phase() {
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
         rc=1
-        grep -m 5 -Ei 'stack=|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED' "$out/$stage/route-${method}.log" || true
+        printf '\n::group::%s/%s (exit %s)\n' "$stage" "$method" "$rc_one"
+        awk '/stack=|^[[:space:]]+at |Caused by:|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED/ {
+          print; if (++matched == 48) exit
+        }' "$out/$stage/route-${method}.log"
+        printf '::endgroup::\n'
       fi
     done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$')
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 30 ]] || rc=1

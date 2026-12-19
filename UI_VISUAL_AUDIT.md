@@ -264,3 +264,25 @@ La 320 dp / API 29, reluarea izolată a Deep Hunt a trecut în ambele variante. 
 - **TSM / grafice:** dialogul de simulare are derulare cu tastatură și acțiuni care se mută pe alt rând; etichetele JWST folosesc spațiul disponibil; dashboardul web permite zoom și rearanjează cardurile în două coloane la lățime mică; graficul de fotometrie indică fluxul relativ și offsetul temporal în minute.
 - **Proba AR la 412 dp:** [capturile și jurnalul](https://github.com/Xilonalpha/farafals/actions/runs/50507278182/artifacts/17317998402) arată dialogul aplicației încă vizibil după ce Android raportase acordarea permisiunii; CameraService enumera o cameră virtuală, dar nu înregistra nicio deschidere. Se resincronizează acum permisiunea la revenirea activității și se folosește explicit rezultatul Android. Nu este dovadă că preview-ul a trecut; verdictul vine din noul test al cadrelor.
 - Matricea include portret normal la toate cele șase lățimi, portret la 130/150/200%, plus peisaj la 130/150/200%, cu comparație pe aceiași parametri. Pentru rezultatele populate, testul confirmă că dashboardul a încărcat obiecte reprezentabile și că secțiunea JWST afișează binuri publicate; formularul de investigație cere tastatură afișată efectiv. Compilarea și inventarul nu atestă randarea, accesibilitatea tuturor rutelor sau achiziția hardware.
+
+## Probe efective pe `fb61ed3`
+
+[Execuția comparativă](https://github.com/Xilonalpha/farafals/actions/runs/50509143358) a publicat artefacte pentru toate cele 13 configurații. Au trecut **339/390** execuții înainte și **357/390** după; acestea sunt execuții de caz pe configurație, nu ecrane distincte. Niciuna dintre configurații nu a trecut toate cazurile obligatorii. Numerele PNG sunt din indicii de captură, nu o afirmație că imaginile au fost inspectate individual.
+
+| dp de pornire | API | font | orientare | cazuri înainte → după | PNG înainte → după | probe |
+|---:|---:|---:|---|---:|---:|---|
+| 320 | 29 | 100% | portret | 27 → 28 / 30 | 59 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318029586) |
+| 320 | 35 | 130% | portret | 26 → 28 / 30 | 53 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318309424) |
+| 320 | 35 | 150% | portret | 26 → 28 / 30 | 54 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318991466) |
+| 320 | 35 | 200% | portret | 24 → 27 / 30 | 51 → 56 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318688832) |
+| 360 | 35 | 100% | portret | 28 → 28 / 30 | 59 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318877723) |
+| 393 | 35 | 100% | portret | 27 → 28 / 30 | 58 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318702373) |
+| 393 | 35 | 200% | portret | 25 → 27 / 30 | 54 → 56 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17319152326) |
+| 412 | 35 | 100% | portret | 27 → 28 / 30 | 58 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17319225586) |
+| 480 | 35 | 100% | portret | 25 → 25 / 30 | 55 → 55 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318867040) |
+| 600 | 35 | 100% | portret | 28 → 28 / 30 | 59 → 61 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318607117) |
+| 360 | 35 | 130% | peisaj | 25 → 28 / 30 | 53 → 59 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17319405335) |
+| 360 | 35 | 150% | peisaj | 26 → 28 / 30 | 54 → 59 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17319081074) |
+| 360 | 35 | 200% | peisaj | 25 → 26 / 30 | 54 → 55 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318149748) |
+
+Un caz în peisaj a raportat `maxHeight(-54)` atât înainte, cât și după, iar proba Camera2 nu a demonstrat creșterea timestampurilor de previzualizare. CI standard și APK-ul debug au trecut, dar rezultatul nu închide auditul vizual și nu validează camera unui telefon fizic. Inspecția individuală a celor 22 de module rămâne separată.
