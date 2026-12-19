@@ -38,11 +38,6 @@ phase() {
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -c </dev/null
       fi
-      if [[ "$method" == cameraFramesFromEmulator ]]; then
-        for perm in CAMERA ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
-          adb shell -n pm grant com.syntesys.debug android.permission."$perm" </dev/null || rc_one=1
-        done
-      fi
       adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
@@ -50,6 +45,8 @@ phase() {
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraDevice-JV-0:W \
           > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
+# Only logs from this disposable emulator, never external diagnostics.
+        if [[ "$method" == cameraFramesFromEmulator ]]; then adb shell -n dumpsys media.camera > "$out/$stage/camera-service-dump.txt" </dev/null || true; fi
         grep -m 18 -Ei 'VisualAuditMemory|OutOfMemoryError|CameraDevice' "$out/$stage/diagnostic-${method}.log" || true
       fi
       if [[ "$method" == cameraFramesFromEmulator ]]; then

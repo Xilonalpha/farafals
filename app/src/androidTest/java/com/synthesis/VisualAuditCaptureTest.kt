@@ -28,7 +28,7 @@ class VisualAuditCaptureTest {
     @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
-    private val root by lazy { File(requireNotNull(ui.activity.getExternalFilesDir(null)), "visual-audit/$stage").apply { mkdirs() } }
+    private val root by lazy { File(requireNotNull(instrumentation.targetContext.getExternalFilesDir(null)), "visual-audit/$stage").apply { mkdirs() } }
     @Before fun visualWorkflowOnly() {
         assumeTrue("Requires explicitly configured screenshot stage", InstrumentationRegistry.getArguments().containsKey("visualStage"))
     }
@@ -186,13 +186,65 @@ class VisualAuditCaptureTest {
     }
 
     @Test fun cameraFramesFromEmulator() {
-        // This is a separate permission-granted path. The default ungranted route
-        // still checks normal Compose synchronization and captures its dialog.
-        openCatalog("ar_sky_camera", "TELESCOPES")
-        val activity = ui.activityRule.scenario.let { scenario ->
-            var current: MainActivity? = null
-            scenario.onActivity { current = it }
-            checkNotNull(current)
+        // Different from the ordinary AR entry test: grant through the actual
+        // Android permission UI, using pointer taps rather than a shell grant.
+        val scenario = ui.activityRule.scenario
+        var openedActivity: MainActivity? = null
+        scenario.onActivity { openedActivity = it }
+        val activity = checkNotNull(openedActivity)
+        fun boundsBeforeTap() {
+            department("TELESCOPES")
+            home().performScrollToKey("catalog_item_ar_sky_camera")
+            tag("catalog_item_ar_sky_camera").performScrollTo()
+            capture("ar-camera-catalog-entry")
+            tap("catalog_item_ar_sky_camera")
+        }
+        boundsBeforeTap()
+        val cameraLabel = activity.getString(R.string.perm_btn_grant_camera)
+        val appConsent = ui.onNodeWithText(cameraLabel, useUnmergedTree = true)
+        val hasCamera = {
+            androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.CAMERA) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        if (!hasCamera()) {
+            ui.waitUntil(timeoutMillis = 6_000) {
+                ui.onAllNodesWithText(cameraLabel, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("ar-camera-app-permission")
+            appConsent.assertIsDisplayed().performTouchInput { click() }
+            val automation = instrumentation.uiAutomation
+            fun clickPermissionButton(): Boolean {
+                val tree = automation.rootInActiveWindow ?: return false
+                val packages = listOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
+                val button = packages.asSequence().flatMap { pkg ->
+                    sequenceOf("permission_allow_foreground_only_button", "permission_allow_button").flatMap { id ->
+                        tree.findAccessibilityNodeInfosByViewId("$pkg:id/$id").asSequence()
+                    }
+                }.firstOrNull { it.isVisibleToUser && it.isEnabled } ?: return false
+                val bounds = android.graphics.Rect().also(button::getBoundsInScreen)
+                val down = android.os.SystemClock.uptimeMillis()
+                for (action in intArrayOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                    val event = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(),
+                        action, bounds.exactCenterX(), bounds.exactCenterY(), 0)
+                    event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+                    try { check(automation.injectInputEvent(event, true)) { "Android permission tap rejected" } }
+                    finally { event.recycle() }
+                }
+                return true
+            }
+            val permitBy = android.os.SystemClock.uptimeMillis() + 18_000
+            var permissionTaps = 0
+            while (android.os.SystemClock.uptimeMillis() < permitBy && permissionTaps < 4) {
+                if (clickPermissionButton()) {
+                    permissionTaps++
+                    android.os.SystemClock.sleep(500)
+                } else {
+                    val loc = androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    if (hasCamera() && loc == android.content.pm.PackageManager.PERMISSION_GRANTED) break
+                    android.os.SystemClock.sleep(150)
+                }
+            }
+            check(hasCamera()) { "Camera permission did not follow the real permission taps ($permissionTaps)" }
         }
         fun timestamp(view: android.view.View): Long {
             if (view is android.view.TextureView && view.isAvailable) {
@@ -218,7 +270,7 @@ class VisualAuditCaptureTest {
             else if (first > 0L && last > first) break
             android.os.SystemClock.sleep(120)
         }
-        File(root, "camera-preview-frame-receipt.txt").writeText("first=$first\\nlast=$last\\n")
+        File(root, "camera-preview-frame-receipt.txt").writeText("first=$first\nlast=$last\n")
         capture("ar-camera-live-frame", waitForComposeIdle = false)
         check(first > 0 && last > first) { "No progressing Camera2 frame reached TextureView: first=$first last=$last" }
     }
