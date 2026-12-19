@@ -71,8 +71,8 @@ class ReleaseRouteAndOfflineTest {
         selectHomeDepartment(ScientificDepartment.COSMOLOGY)
         homeList().performScrollToKey("catalog_item_black_holes")
         ui.onNodeWithTag("catalog_item_black_holes").assertIsDisplayed().performClick()
-        ui.onNodeWithTag("advanced_modules_open").assertTextContains("MENIU TOATE MODULELE (22)").performClick()
-        ui.onNodeWithTag("advanced_modules_count", useUnmergedTree = true).assertTextContains("22 MODULE")
+        ui.onNodeWithTag("advanced_modules_open").assertTextContains(trNow("MENIU TOATE MODULELE (22)")).performClick()
+        ui.onNodeWithTag("advanced_modules_count", useUnmergedTree = true).assertTextContains(trNow("22 MODULE"))
         val list = ui.onNodeWithTag("advanced_modules_list", useUnmergedTree = true)
         val expected = listOf(
             "MAST_BATCH", "MAST_SYNC", "SMART_SCOPE", "FITS_SUMMARY", "TELESCOPE_VISION",
@@ -91,7 +91,8 @@ class ReleaseRouteAndOfflineTest {
         ui.onNodeWithTag("advanced_module_TECHNOSIGNATURES", useUnmergedTree = true)
             .assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
         // The anonymous emulator account retains the real subscription gate.
-        ui.onNode(hasText("Deblochează Technosignatures"), useUnmergedTree = true).assertExists()
+        ui.onNodeWithTag("lock_screen_paywall").assertExists()
+        ui.onNode(hasText(trNow("Deblochează Technosignatures")), useUnmergedTree = true).assertExists()
     }
 
     @Test fun languageChoiceRecreatesActivityAndPersistsAcrossAnotherRecreation() {
