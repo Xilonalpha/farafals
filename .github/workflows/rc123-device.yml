@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/rc123-device.yml'
       - 'app/src/androidTest/**'
+      - 'app/src/test/java/com/synthesis/AlpacaTransportLoopbackTest.kt'
       - 'app/src/main/**'
 permissions:
   contents: read
