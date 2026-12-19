@@ -373,6 +373,7 @@ fun XilonDiscoveryScreen(
             }
 
             item(key = "official_spoc_dv") { OfficialSpocDvCard() }
+            item(key = "autonomous_planet_hunter") { AutonomousPlanetHunterCard() }
 
             // Target Star Input & Mode Selection Card
             item {

@@ -1,0 +1,39 @@
+name: SINTESYS Planet Hunter real MAST engineering replay
+on:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/research-planet-hunter.yml'
+      - 'app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt'
+      - 'app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterWorker.kt'
+      - 'repair_audit/planet_hunter/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/integration-rc123'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Replay real SPOC FITS through production Kotlin and strict policy
+        run: |
+          set -o pipefail
+          curl --proto '=https' -fLsS --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+          python3 repair_audit/planet_hunter/replay.py hunter-evidence --kotlinc "$RUNNER_TEMP/kotlinc/bin/kotlinc"
+          echo "$GITHUB_SHA" > hunter-evidence/source-commit.txt
+          git archive --format=zip --prefix=SINTESYS/ --output=hunter-evidence/SINTESYS-source.zip "$GITHUB_SHA"
+          (cd hunter-evidence && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/SINTESYS-HUNTER-MANIFEST && cp /tmp/SINTESYS-HUNTER-MANIFEST SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SINTESYS-Planet-Hunter-real-MAST-cumulativ
+          path: hunter-evidence
+          if-no-files-found: error

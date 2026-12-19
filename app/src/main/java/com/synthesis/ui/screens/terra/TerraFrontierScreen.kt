@@ -132,6 +132,7 @@ fun TerraFrontierScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item { Spacer(modifier = Modifier.height(4.dp)) }
+            item(key = "official_neo_monitor") { OfficialNearEarthObjectsCard() }
 
             // 1. HERO CARD: CE NU ȘTIM DESPRE PLANETA TERRA
             item {

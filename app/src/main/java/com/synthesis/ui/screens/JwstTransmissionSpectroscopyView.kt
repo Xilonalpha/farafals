@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -234,6 +235,66 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                 }
                 points.drop(page * pageSize).take(pageSize).forEach { bin ->
                     Text(String.format(java.util.Locale.US, "%.5f µm (bandă %.5f µm): %.2f +%.2f/−%.2f ppm", bin.wavelengthMicrons, bin.bandwidthMicrons, bin.depthPpm, bin.errorUpperPpm, bin.errorLowerPpm), fontSize = 11.sp, color = TextSecondary)
+                }
+            }
+        }
+
+        item {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var decoder by remember { mutableStateOf<List<com.synthesis.data.repository.exoplanet.AtmosphereDecoderBin>?>(null) }
+            var invalid by remember { mutableStateOf(false) }
+            var selectedOrder by remember { mutableIntStateOf(1) }
+            var picked by remember { mutableIntStateOf(0) }
+            LaunchedEffect(context) {
+                try {
+                    decoder = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val catalog = com.synthesis.data.repository.exoplanet.AtmosphereDecoderCatalog
+                        context.assets.open(catalog.asset).use { catalog.readPinned(it.readBytes()) }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    invalid = true
+                }
+            }
+            Card(
+                modifier = Modifier.testTag("atmosphere_decoder"),
+                colors = CardDefaults.cardColors(containerColor = DarkSurface)
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Atmosphere Decoder • WASP-39 b • JWST NIRISS/SOSS", color = AccentCyan)
+                    Text("Feinstein et al. (2023), doi:10.1038/s41586-022-05674-1. Set separat de observația G395H. Modelele publicate sunt comparate descriptiv în binuri comune.", color = TextSecondary)
+                    Text("± indică numai incertitudinea măsurată pe bin. Nu este publicată aici o incertitudine pe punct a modelului sau covarianța măsurătorilor: fără semnificație, detecție moleculară ori abundență estimată de aplicație.", color = TextSecondary)
+                    if (invalid) {
+                        Text("Comparație indisponibilă: nu s-a putut verifica fișierul publicat.", color = AccentAmber)
+                    } else if (decoder == null) {
+                        Text("Se verifică datele și modelele publicate…", color = TextSecondary)
+                    } else {
+                        val bins = decoder.orEmpty().filter { it.order == selectedOrder }
+                        val bin = bins.getOrNull(picked)
+                        Text("327 binuri măsurate utilizabile • calitate 0", color = Color.White)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..2).forEach { order ->
+                                FilterChip(selected = selectedOrder == order, onClick = {
+                                    selectedOrder = order
+                                    picked = 0
+                                }, label = { Text("Ordin $order") })
+                            }
+                        }
+                        if (bin != null) {
+                            Slider(
+                                value = picked.toFloat(),
+                                onValueChange = { picked = kotlin.math.round(it).toInt() },
+                                valueRange = 0f..bins.lastIndex.toFloat(),
+                                modifier = Modifier.testTag("atmosphere_decoder_bin")
+                            )
+                            fun number(x: Double) = String.format(java.util.Locale.US,"%.2f",x)
+                            Text(String.format(java.util.Locale.US, "%.5f ± %.5f µm • bin %d/%d", bin.wavelengthMicrons, bin.halfWidthMicrons, picked + 1, bins.size), color = Color.White)
+                            Text("Observat: ${number(bin.observationPpm)} ± ${number(bin.observationErrorPpm)} ppm", color = Color.White)
+                            Text("Model de referință: ${number(bin.referencePpm)} ppm • reziduu: ${number(bin.residualPpm)} ppm", color = TextSecondary)
+                            Text("Modele de contribuție: fără H₂O ${number(bin.withoutWaterPpm)} ppm; fără CO₂ ${number(bin.withoutCarbonDioxidePpm)} ppm.", color = TextSecondary)
+                        }
+                    }
                 }
             }
         }

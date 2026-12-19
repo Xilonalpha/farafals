@@ -34,6 +34,27 @@ class ReleaseNavigationTest {
         ui.onNodeWithTag("xilon_tic_input").assertExists()
     }
 
+    @Test fun officialNeoMonitorOpensWithoutAutomaticRefresh() {
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_terra_frontier"))
+        ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
+        ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("official_neo_open"))
+        ui.onNodeWithTag("official_neo_open").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("official_neo_dialog").assertExists()
+        ui.onNodeWithTag("official_neo_refresh").assertIsDisplayed()
+        ui.onNodeWithTag("official_neo_unavailable", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("official_neo_close").performClick()
+        ui.onNodeWithTag("official_neo_dialog").assertDoesNotExist()
+    }
+
+    @Test fun planetHunterIsAccessibleWithoutRunningANetworkSearch() {
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+        ui.onNodeWithTag("catalog_item_xilon_ai").performClick()
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+        ui.onNodeWithTag("planet_hunter_periodic").assertExists()
+        ui.onNodeWithTag("planet_hunter_run").assertExists()
+        ui.onNodeWithTag("planet_hunter_status").assertExists()
+    }
+
     @Test fun dismissSettingsAndLanguageDialogs() {
         ui.onNodeWithTag("top_language_button").assertIsDisplayed().performClick()
         ui.onNodeWithTag("language_option_en").assertIsDisplayed()

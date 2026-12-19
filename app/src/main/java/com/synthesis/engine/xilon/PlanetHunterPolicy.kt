@@ -1,0 +1,66 @@
+package com.synthesis.engine.xilon
+
+/** Static, reproducible STScI/Mission archive series; never treated as an all-sky census. */
+internal enum class HunterSectorPair(val a: Int, val b: Int) {
+    SOUTH_1_2(1, 2), SOUTH_64_69(64, 69), SOUTH_97_98(97, 98)
+}
+
+internal data class HunterProduct(val tic: Long, val sector: Int, val filename: String) {
+    val url: String get() = "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F$filename"
+}
+internal data class HunterPair(val a: HunterProduct, val b: HunterProduct) {
+    val tic: Long get() = a.tic
+}
+
+internal object PlanetHunterPolicy {
+    const val BATCH_SIZE = 2
+    private val lc = Regex("tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-s_lc[.]fits")
+
+    fun index(text: String, sector: Int, minimum: Int = 1000): Map<Long,HunterProduct> {
+        val candidates = lc.findAll(text).mapNotNull { m ->
+            val s = m.groupValues[1].toInt()
+            val tic = m.groupValues[2].toLong()
+            if (s != sector || tic <= 0) null else HunterProduct(tic,s,m.value)
+        }.distinct().groupBy { it.tic }
+        val unique = candidates.mapNotNull { (tic,p) -> p.singleOrNull()?.let { tic to it } }.toMap()
+        require(unique.size >= minimum) { "Indexul SPOC pentru sectorul $sector este incomplet." }
+        return unique
+    }
+
+    fun batch(
+        a: Map<Long,HunterProduct>, b: Map<Long,HunterProduct>, afterTic: Long,
+        allow: (Long) -> Boolean = { true },
+    ): List<HunterPair> = a.keys.asSequence().filter { it > afterTic && it in b && allow(it) }.sorted()
+        .take(BATCH_SIZE).map { HunterPair(a.getValue(it),b.getValue(it)) }.toList()
+
+    fun ebCatalog(text: String, minimum: Int = 4000): Set<Long> {
+        val lines = text.lineSequence().filter { it.isNotBlank() }.iterator()
+        require(lines.hasNext())
+        val header = lines.next().removePrefix("\uFEFF").split(",")
+        require(header.take(2) == listOf("tess_id","signal_id") && header.lastOrNull() == "sectors")
+        val ids = mutableSetOf<Long>()
+        var count = 0
+        while (lines.hasNext()) {
+            val row=lines.next()
+            // The first two documented fields are unquoted integer identifiers;
+            // subsequent CSV fields may contain quoted commas that are not needed.
+            val i = row.indexOf(',')
+            val j = row.indexOf(',',i+1)
+            require(i > 0 && j > i)
+            val tic = row.substring(0,i).toLongOrNull() ?: error("TIC invalid în catalogul TESS-EBs.")
+            val signal = row.substring(i+1,j).toIntOrNull() ?: error("Semnal EB invalid.")
+            require(tic > 0 && signal > 0)
+            ids.add(tic)
+            count++
+        }
+        require(count >= minimum && ids.size >= minimum)
+        return ids
+    }
+
+    fun passesVeto(oddEven: Double?, secondary: Double?): Boolean =
+        oddEven != null && oddEven.isFinite() && oddEven in 0.0..3.0 &&
+            secondary != null && secondary.isFinite() && secondary < 3.0
+
+    fun repeatPass(status: String, covered: Int, supported: Int, controlsCovered: Boolean, control: Int): Boolean =
+        status == "REPEATED" && covered >= 3 && supported == covered && controlsCovered && control == 0
+}
