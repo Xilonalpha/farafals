@@ -313,13 +313,10 @@ class VisualAuditCaptureTest {
             }
             var permissionTaps = 0
             var nextTap = 0L
-            val hasLocation = {
-                androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-            }
+            // A live preview must be available without exposing location.
             try {
                 ui.waitUntil(timeoutMillis = 18_000) {
-                    if (hasCamera() && hasLocation()) return@waitUntil true
+                    if (hasCamera()) return@waitUntil true
                     val now = android.os.SystemClock.uptimeMillis()
                     if (permissionTaps < 4 && now >= nextTap && clickPermissionButton()) {
                         permissionTaps++
@@ -334,6 +331,14 @@ class VisualAuditCaptureTest {
                 automation.serviceInfo = serviceInfo
             }
             check(hasCamera()) { "Camera permission did not follow the real permission taps ($permissionTaps)" }
+        }
+        if (stage == "after") {
+            val locationGranted = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION,
+                android.Manifest.permission.ACCESS_COARSE_LOCATION).any { permission ->
+                androidx.core.content.ContextCompat.checkSelfPermission(activity, permission) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            check(!locationGranted) { "Camera-only audit unexpectedly granted location permission" }
         }
         var texturesSeen = 0
         var availableTexturesSeen = 0

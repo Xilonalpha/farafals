@@ -154,17 +154,8 @@ fun ArSkyCameraScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        // If camera was already granted earlier, request location automatically when missing.
-        if (hasCameraPermission && !hasLocationPermission && !arService.deviceOrientation.value.hasObserverLocation) {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
-        }
-    }
+    // Location is optional for the preview. Only the GPS/manual-location
+    // controls request it, so their dialog cannot block Camera2 startup.
 
     // Periodic 15-second sky clock tick so Alt/Az stays live as Earth rotates
     var skyEpochMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -315,11 +306,7 @@ fun ArSkyCameraScreen(
                 Button(
                     onClick = {
                         permissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.CAMERA,
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                                Manifest.permission.ACCESS_COARSE_LOCATION
-                            )
+                            arrayOf(Manifest.permission.CAMERA)
                         )
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
@@ -337,14 +324,6 @@ fun ArSkyCameraScreen(
                     onClick = {
                         showPermissionDialog = false
                         useLiveCameraFeed = false
-                        if (!hasLocationPermission) {
-                            permissionLauncher.launch(
-                                arrayOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                )
-                            )
-                        }
                     },
                     modifier = Modifier.testTag("use_stellar_sim_button")
                 ) {
@@ -732,11 +711,7 @@ fun ArSkyCameraScreen(
                                     useLiveCameraFeed = !useLiveCameraFeed
                                 } else {
                                     permissionLauncher.launch(
-                                        arrayOf(
-                                            Manifest.permission.CAMERA,
-                                            Manifest.permission.ACCESS_FINE_LOCATION,
-                                            Manifest.permission.ACCESS_COARSE_LOCATION
-                                        )
+                                        arrayOf(Manifest.permission.CAMERA)
                                     )
                                 }
                             },
