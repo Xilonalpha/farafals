@@ -133,6 +133,15 @@ def audit(plan_raw, plan_digest, receipt_raw, receipt_digest, trace_raw, exclude
     for tic,(side,products) in roster.items():
         groups[side][tic] = max(score[index] for name,_ in products for _,_,score in rows[name])
     result = assess(groups[SIDES[0]],groups[SIDES[1]],fixed_endpoint=plan["endpoint"])
+    phase = plan.get("strict_fap_phase")
+    if phase is not None:
+        from strict_fap_stages import STAGES, assess_strict
+        if not isinstance(phase, str) or phase not in STAGES:
+            raise ValueError("Unknown frozen strict FAP phase")
+        if phase == "0p1pct" and not SHA.fullmatch(str(plan.get("prior_strict_phase_receipt_sha256", ""))):
+            raise ValueError("Freeze the independently checked 1% phase receipt before 0.1%")
+        result["strict_stage"] = assess_strict(groups[SIDES[0]], groups[SIDES[1]], stage=phase)
+
     return dict(plan_sha256=plan_digest, receipt_sha256=receipt_digest,
                 products=len(names), executed_passes=receipt["executed_passes"],
                 externally_assumed_evidence=(
@@ -141,7 +150,7 @@ def audit(plan_raw, plan_digest, receipt_raw, receipt_digest, trace_raw, exclude
                     "require external evidence; matching hashes cannot establish them."),
                 **result)
 
-def prior_tics():
+def prior_tics(*, include_method_pilot=True):
     base = Path(__file__).parent
     records = [json.loads(line) for path in (base.parent/"rc123_observed/results.jsonl",
                base.parent/"rc123_observed/holdout/observed.jsonl")
@@ -149,6 +158,8 @@ def prior_tics():
     records += json.loads((base/"heldout_observed_products.json").read_text())
     records += [dict(tic_id=tic) for tic in
                 json.loads((base/"control_candidates.json").read_text())["tic_ids"]]
+    if include_method_pilot:
+        records += json.loads((base/"pilot_2026_12_19_roster.json").read_text())["observations"]
     return {tic_number(r["tic_id"]) for r in records}
 
 if __name__ == "__main__":

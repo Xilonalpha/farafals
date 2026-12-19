@@ -1,0 +1,155 @@
+{
+  "compiler": "info: kotlinc-jvm 2.0.21 (JRE 21.0.13.1+2-1-deb13u1-Debian)",
+  "engine_sha256": "925521e64230776af7a9c67e96cc9b3807b6988911a64fc8cc64de28ec26970b",
+  "extracted_methods_sha256": "2241d69325ce396d38a68dd1af21643abc7fe1b57f400687b6f0506e4aca136d",
+  "failures": [],
+  "independent_adjudicated_null_targets": 0,
+  "individual_fap": "UNAVAILABLE",
+  "jdk": "openjdk version \"21.0.13.1\" 2026-11-17\nOpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)\nOpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)",
+  "methods": {
+    "ar1": {
+      "injection_ephemeris_agreement": 0,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 0,
+      "primary_gated_significant": 7,
+      "robust_3sigma_tail_range": [
+        0.0013097576948264572,
+        0.040515075376884424
+      ],
+      "sde_range": [
+        2.613906873963702,
+        5.719654937177673
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 3,
+      "total": 12,
+      "total_passes": 20,
+      "within_gap_lag1_range": [
+        -0.007973846519631369,
+        0.6673637673684182
+      ]
+    },
+    "block_120min": {
+      "injection_ephemeris_agreement": 0,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 0,
+      "primary_gated_significant": 2,
+      "robust_3sigma_tail_range": [
+        0.002472187886279357,
+        0.017606781871535703
+      ],
+      "sde_range": [
+        2.8731376596621416,
+        5.448675624148194
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 1,
+      "total": 12,
+      "total_passes": 15,
+      "within_gap_lag1_range": [
+        -0.017059476662391364,
+        0.8800447630520939
+      ]
+    },
+    "block_720min": {
+      "injection_ephemeris_agreement": 0,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 0,
+      "primary_gated_significant": 6,
+      "robust_3sigma_tail_range": [
+        0.0028702640642939152,
+        0.010050251256281407
+      ],
+      "sde_range": [
+        2.6232102881446977,
+        5.628611572691448
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 4,
+      "total": 12,
+      "total_passes": 20,
+      "within_gap_lag1_range": [
+        0.021182707262819032,
+        0.909313972043322
+      ]
+    },
+    "injected": {
+      "injection_ephemeris_agreement": 8,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 8,
+      "primary_gated_significant": 11,
+      "robust_3sigma_tail_range": [
+        0.0013097576948264572,
+        0.032280219780219783
+      ],
+      "sde_range": [
+        3.7279262639121757,
+        10.632341779100223
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 3,
+      "total": 12,
+      "total_passes": 27,
+      "within_gap_lag1_range": [
+        0.013886612125902767,
+        0.9067760926957199
+      ]
+    },
+    "inverted": {
+      "injection_ephemeris_agreement": 0,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 0,
+      "primary_gated_significant": 6,
+      "robust_3sigma_tail_range": [
+        0.0006548788474132286,
+        0.012389957613302902
+      ],
+      "sde_range": [
+        2.4166249235413693,
+        6.45038390501377
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 2,
+      "total": 12,
+      "total_passes": 19,
+      "within_gap_lag1_range": [
+        0.044069305143632505,
+        0.878769872860332
+      ]
+    },
+    "observed": {
+      "injection_ephemeris_agreement": 0,
+      "injection_half_or_double_period_match": 0,
+      "injection_period_match_within_2_percent": 0,
+      "primary_gated_significant": 6,
+      "robust_3sigma_tail_range": [
+        0.0006548788474132286,
+        0.012463768115942029
+      ],
+      "sde_range": [
+        2.8222392203516304,
+        7.736185716624234
+      ],
+      "successful": 12,
+      "target_max_exceeds_primary": 4,
+      "total": 12,
+      "total_passes": 19,
+      "within_gap_lag1_range": [
+        0.01002037675513411,
+        0.9038598444411764
+      ]
+    }
+  },
+  "roster_sha256": "0b405f61d624215fc161497b6fd515ccd387e92e4cb2cc5439cff0a0d769a0d2",
+  "runner_sha256": "558d5aa04b496a87b920f1b4fc65dd19b01fa876154a0b42901a18b33186452f",
+  "scope": "engineering paired probe; no real-null calibration",
+  "sketches_not_independent": true,
+  "split_counts": {
+    "development": 6,
+    "evaluation": 6
+  },
+  "survey_fap": "UNAVAILABLE",
+  "targets": 12,
+  "template_sha256": "236745adfad7314ec2a6e832f3ac256e731c06e9549227e9d23b964103a91501",
+  "trace_sha256": "b49e6c7a5706591d5227a545779d880575277013f11cae0baaec8b6a017045b7"
+}
