@@ -321,23 +321,27 @@ class VisualAuditCaptureTest {
             }
             return 0L
         }
-        // A live preview is expected to draw continuously; check actual consumed
-        // frame timestamps without requiring the continuously moving image to stop.
-        val deadline = android.os.SystemClock.uptimeMillis() + 15_000
+        // Native permission taps use UiAutomation, not the Compose test API.
+        // waitUntil advances pending Compose work without requiring continuous
+        // preview or sensors to become idle. Frame timestamps remain real.
         var first = 0L
         var last = 0L
-        while (android.os.SystemClock.uptimeMillis() < deadline) {
-            instrumentation.runOnMainSync {
-                texturesSeen = 0
-                availableTexturesSeen = 0
-                val resumed = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
-                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
-                    .filterIsInstance<MainActivity>().lastOrNull()
-                last = timestamp((resumed ?: activity).window.decorView)
+        try {
+            ui.waitUntil(timeoutMillis = 15_000) {
+                instrumentation.runOnMainSync {
+                    texturesSeen = 0
+                    availableTexturesSeen = 0
+                    val resumed = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                        .filterIsInstance<MainActivity>().lastOrNull()
+                    last = timestamp((resumed ?: activity).window.decorView)
+                }
+                if (first == 0L && last > 0L) first = last
+                first > 0L && last > first
             }
-            if (first == 0L && last > 0L) first = last
-            else if (first > 0L && last > first) break
-            android.os.SystemClock.sleep(120)
+        } catch (_: ComposeTimeoutException) {
+            // Preserve the receipt and failure screenshot before the required
+            // assertion below fails. A dormant view never counts as a preview.
         }
         val frameReceipt = "first=$first\nlast=$last\ntextures=$texturesSeen\navailable=$availableTexturesSeen\ngranted=${hasCamera()}\n"
         File(root, "camera-preview-frame-receipt.txt").writeText(frameReceipt)
