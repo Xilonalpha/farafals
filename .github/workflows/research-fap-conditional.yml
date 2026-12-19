@@ -45,6 +45,7 @@ jobs:
         shell: bash
         run: |
           python -m unittest discover -s "$AUDIT" -v
+          PYTHONPATH="$AUDIT" python "$AUDIT/fap_conditional_checks.py" -v
           python "$AUDIT/fap_conditional_fetch.py" "$AUDIT/conditional_2026_12_19_manifest.json" "conditional-data" "$SECTOR"
       - name: Run production Kotlin search on all synthetic replicates
         shell: bash
