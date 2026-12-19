@@ -82,6 +82,23 @@ class BundleTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 trace_maxima((line+"\n").encode(),{line.split("\t")[0]})
 
+    def test_no_missing_split_colliding_block_or_reused_review(self):
+        plan = copy.deepcopy(self.plan)
+        plan["targets"][1]["split"] = "calibration"
+        with self.assertRaisesRegex(ValueError, "Both nonempty"):
+            self.verify(plan)
+        plan = copy.deepcopy(self.plan)
+        plan["targets"][1]["independent_block"] = " BLOCK-1 "
+        with self.assertRaisesRegex(ValueError, "Shared"):
+            self.verify(plan)
+        plan = copy.deepcopy(self.plan)
+        plan["targets"][1]["review_record_sha256"] = plan["targets"][0]["review_record_sha256"]
+        with self.assertRaisesRegex(ValueError, "Distinct"):
+            self.verify(plan)
+        invalid = b'{"a":NaN}'
+        with self.assertRaisesRegex(ValueError, "Non-standard"):
+            pinned_json(invalid,sha(invalid))
+
     def test_payload_and_review_tampering(self):
         f=self.root/"1.json"
         old=f.read_bytes()

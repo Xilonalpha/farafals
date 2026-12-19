@@ -37,7 +37,9 @@ def pinned_json(raw, digest):
                 raise ValueError("Duplicate JSON key")
             result[key] = value
         return result
-    return json.loads(raw, object_pairs_hook=unique)
+    def invalid_constant(value):
+        raise ValueError(f"Non-standard JSON constant: {value}")
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
 
 def product_roster(plan, excluded):
     if plan.get("schema") != SCHEMA or plan.get("endpoint") not in ENDPOINTS:
@@ -49,20 +51,24 @@ def product_roster(plan, excluded):
         if not isinstance(plan.get(field), str) or not plan[field].strip():
             raise ValueError(f"Missing evidence reference: {field}")
     roster, names, targets, blocks = {}, set(), set(), set()
+    review_records = set()
     for item in plan["targets"]:
         tic, split = item["tic_id"], item["split"]
         if type(tic) is not int or tic <= 0 or tic in excluded or tic in targets or split not in SIDES:
             raise ValueError("Excluded, overlapping, or invalid target")
         block = item["independent_block"]
-        if not isinstance(block, str) or not block.strip() or block in blocks:
+        block = block.strip().casefold() if isinstance(block,str) else ""
+        if not block or block in blocks:
             raise ValueError("Shared or missing dependence block")
         blocks.add(block)
         targets.add(tic)
         reference = item.get("review_reference")
         if item.get("review_status") != LABEL or not isinstance(reference,str) or not reference.strip():
             raise ValueError("Independently reviewed label required")
-        if not SHA.fullmatch(item.get("review_record_sha256", "")):
-            raise ValueError("Independent review record pin required")
+        review_pin = item.get("review_record_sha256", "")
+        if not isinstance(review_pin,str) or not SHA.fullmatch(review_pin) or review_pin in review_records:
+            raise ValueError("Distinct independent review record pin required per TIC")
+        review_records.add(review_pin)
         if not item["products"]:
             raise ValueError("Missing target products")
         roster[tic] = (split, [])
@@ -76,6 +82,8 @@ def product_roster(plan, excluded):
             sectors.add(int(match[1]))
             names.add(name)
             roster[tic][1].append((name,row["sha256"]))
+    if {split for split, _ in roster.values()} != set(SIDES):
+        raise ValueError("Both nonempty target splits are required")
     return roster, names
 
 def trace_maxima(raw, expected):

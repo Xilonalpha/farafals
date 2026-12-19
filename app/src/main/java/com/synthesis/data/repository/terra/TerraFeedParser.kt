@@ -93,7 +93,10 @@ internal suspend fun collectTerraUsgsWindow(
         val rows=readPage(all.size+1,n)
         check(rows.size==n) { "USGS page is incomplete" }
         require(rows.all { ids.add(it.id) }) { "USGS returned duplicate ids" }
-        require(rows.all { it.dateUtc?.let(::utcTime)?.let { time -> time in from..to } != false }) { "USGS event outside requested window" }
+        require(rows.all { event ->
+            val time=event.dateUtc?.let(::utcTime)
+            time != null && time in from..to
+        }) { "USGS event origin time missing, invalid, or outside requested window" }
         all.addAll(rows)
         pages++
     }

@@ -113,21 +113,29 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     val smartTelescopeSyncService = SmartTelescopeSyncService { name, raHours, decDeg ->
         viewModelScope.launch(Dispatchers.IO) {
             val scope = _smartScopeTelemetry.value
-            if (scope.isConnected && scope.model == SmartScopeModel.ASCOM_ALPACA) {
+            if (!scope.isConnected || scope.model != SmartScopeModel.ASCOM_ALPACA) return@launch
+            val accepted = try {
                 alpacaTelescopeService.slewToCoordinates(
                     host = scope.ipAddress,
                     port = scope.port,
                     raHours = raHours,
                     decDegrees = decDeg
                 )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
             }
             _smartScopeTelemetry.update {
-                it.copy(
-                    targetName = name,
-                    targetRa = String.format(Locale.US, "%.4fh", raHours),
-                    targetDec = String.format(Locale.US, "%+.3f°", decDeg),
-                    liveLog = (it.liveLog + "GoTo $name (RA=${String.format(Locale.US, "%.3f", raHours)}h, Dec=${String.format(Locale.US, "%+.2f", decDeg)}°)").takeLast(25)
-                )
+                if (!it.isConnected || it.ipAddress != scope.ipAddress || it.port != scope.port) it else
+                    it.copy(
+                        targetName = if (accepted) name else it.targetName,
+                        targetRa = if (accepted) String.format(Locale.US, "%.4fh", raHours) else it.targetRa,
+                        targetDec = if (accepted) String.format(Locale.US, "%+.3f°", decDeg) else it.targetDec,
+                        liveLog = (it.liveLog + if (accepted)
+                            "GoTo $name: acceptat de driver; mișcarea nu a fost verificată."
+                        else "GoTo $name: driverul nu a confirmat comanda.").takeLast(25)
+                    )
             }
         }
     }
@@ -2026,22 +2034,38 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     fun connectSmartScope(model: String, ip: String, port: Int) {
         val parsedModel = runCatching { SmartScopeModel.valueOf(model) }.getOrNull()
-        if (parsedModel != SmartScopeModel.ASCOM_ALPACA || ip.isBlank() || port !in 1..65535) {
+        val endpoint = runCatching { AlpacaTelescopeService.telescopeEndpoint(ip, port, 0) }.getOrNull()
+        if (parsedModel != SmartScopeModel.ASCOM_ALPACA || endpoint == null) {
             _smartScopeTelemetry.update {
-                it.copy(liveLog = (it.liveLog + "Conexiune refuzată: driver ASCOM Alpaca și adresă/port valide necesare.").takeLast(25))
+                it.copy(liveLog = (it.liveLog + "Conexiune refuzată: driver Alpaca, gazdă sau https://gazdă și port separat necesare.").takeLast(25))
+            }
+            return
+        }
+        if (endpoint.scheme == "http" &&
+            !android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(endpoint.host)
+        ) {
+            _smartScopeTelemetry.update {
+                it.copy(liveLog = (it.liveLog + "Android blochează conexiunile HTTP necriptate. Folosește o adresă https://gazdă cu certificat valid.").takeLast(25))
             }
             return
         }
         if (_smartScopeTelemetry.value.isConnected) return
         viewModelScope.launch(Dispatchers.IO) {
-            val connected = runCatching { alpacaTelescopeService.setConnected(ip, port, 0, true) }.getOrDefault(false)
-            val status = if (connected) alpacaTelescopeService.getStatus(ip, port, 0) else null
+            val acknowledged = try {
+                alpacaTelescopeService.setConnected(ip, port, 0, true)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                false
+            }
+            val status = if (acknowledged) alpacaTelescopeService.getStatus(ip, port, 0) else null
+            val connected = status?.isConnected == true
             _smartScopeTelemetry.update {
                 it.copy(
                     model = parsedModel,
                     ipAddress = ip,
                     port = port,
-                    isConnected = status?.isConnected ?: connected,
+                    isConnected = connected,
                     isTracking = status?.isTracking ?: false,
                     isSlewing = status?.isSlewing ?: false,
                     currentRaHours = status?.rightAscensionHours,

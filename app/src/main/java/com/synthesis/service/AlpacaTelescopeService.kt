@@ -7,7 +7,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,8 +37,9 @@ interface AlpacaHttpTransport {
 
 class HttpUrlConnectionAlpacaTransport : AlpacaHttpTransport {
     override fun executeGet(urlStr: String): JSONObject {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+        val conn = (URI(urlStr).toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
+            instanceFollowRedirects = false
             connectTimeout = 3000
             readTimeout = 3000
         }
@@ -53,9 +54,10 @@ class HttpUrlConnectionAlpacaTransport : AlpacaHttpTransport {
     }
 
     override fun executePut(urlStr: String, urlEncodedBody: String): JSONObject {
-        val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+        val conn = (URI(urlStr).toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = "PUT"
             doOutput = true
+            instanceFollowRedirects = false
             connectTimeout = 3000
             readTimeout = 3000
             setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
@@ -93,6 +95,25 @@ class AlpacaTelescopeService @Inject constructor() {
                 throw IllegalStateException("HTTP $statusCode from $context: ${responseBody.take(240)}")
             }
             return JSONObject(responseBody)
+        }
+
+        /**
+         * A hostname or IP uses the traditional Alpaca HTTP transport where platform policy
+         * permits it. The same field accepts an explicit HTTPS endpoint using Android's normal
+         * certificate and hostname verification. Ports belong in the separate port field.
+         */
+        internal fun telescopeEndpoint(address: String, port: Int, deviceNumber: Int): URI {
+            require(port in 1..65535 && deviceNumber >= 0) { "Invalid Alpaca port or device number" }
+            val raw = address.trim()
+            val parsed = URI(if ("://" in raw) raw else "http://$raw")
+            val scheme = parsed.scheme?.lowercase(java.util.Locale.ROOT)
+            require(
+                scheme in setOf("http", "https") &&
+                    parsed.host != null && parsed.port == -1 && parsed.rawUserInfo == null &&
+                    (parsed.rawPath.isNullOrEmpty() || parsed.rawPath == "/") &&
+                    parsed.rawQuery == null && parsed.rawFragment == null
+            ) { "Enter only an Alpaca host (or https://host) and specify the port separately" }
+            return URI(scheme, null, parsed.host, port, "/api/v1/telescope/$deviceNumber", null, null)
         }
 
         fun isValidRightAscensionHours(ra: Double): Boolean = ra.isFinite() && ra >= 0.0 && ra < 24.0
@@ -151,14 +172,14 @@ class AlpacaTelescopeService @Inject constructor() {
 
     suspend fun getConnected(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/connected?ClientID=1&ClientTransactionID=$txId"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/connected?ClientID=1&ClientTransactionID=$txId"
         val response = executeGet(endpoint)
         readCheckedBooleanValue(response, txId) == true
     }
 
     suspend fun setConnected(host: String, port: Int = 11123, deviceNumber: Int = 0, connected: Boolean): Boolean = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/connected"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/connected"
         val body = "Connected=$connected&ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
         isValidAlpacaOk(response, txId)
@@ -166,7 +187,7 @@ class AlpacaTelescopeService @Inject constructor() {
 
     suspend fun getStatus(host: String, port: Int = 11123, deviceNumber: Int = 0): AlpacaTelescopeStatus = withContext(Dispatchers.IO) {
         try {
-            val base = "http://$host:$port/api/v1/telescope/$deviceNumber"
+            val base = telescopeEndpoint(host, port, deviceNumber)
             val connTxId = nextTxId()
             val connResp = executeGet("$base/connected?ClientID=1&ClientTransactionID=$connTxId")
             val isConn = readCheckedBooleanValue(connResp, connTxId) == true
@@ -266,7 +287,7 @@ class AlpacaTelescopeService @Inject constructor() {
             return@withContext false
         }
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/slewtocoordinatesasync"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/slewtocoordinatesasync"
         val body = "RightAscension=$raHours&Declination=$decDegrees&ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
         isValidAlpacaOk(response, txId)
@@ -277,7 +298,7 @@ class AlpacaTelescopeService @Inject constructor() {
      */
     suspend fun abortSlew(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/abortslew"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/abortslew"
         val body = "ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
         isValidAlpacaOk(response, txId)
@@ -289,7 +310,7 @@ class AlpacaTelescopeService @Inject constructor() {
 
     suspend fun parkMount(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/park"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/park"
         val body = "ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
         isValidAlpacaOk(response, txId)
@@ -297,14 +318,14 @@ class AlpacaTelescopeService @Inject constructor() {
 
     suspend fun getAtPark(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean? = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/atpark?ClientID=1&ClientTransactionID=$txId"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/atpark?ClientID=1&ClientTransactionID=$txId"
         val response = executeGet(endpoint)
         readCheckedBooleanValue(response, txId)
     }
 
     suspend fun setTracking(host: String, port: Int = 11123, deviceNumber: Int = 0, tracking: Boolean): Boolean = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "http://$host:$port/api/v1/telescope/$deviceNumber/tracking"
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/tracking"
         val body = "Tracking=$tracking&ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
         isValidAlpacaOk(response, txId)

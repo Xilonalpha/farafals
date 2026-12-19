@@ -88,6 +88,19 @@ class TerraFeedContractsTest {
         }
     }
 
+    @Test fun usgsCompleteWindowRequiresVerifiableInclusiveOriginTimes() = runBlocking {
+        val from = now.minusSeconds(30)
+        fun event(time: String?) = TerraEarthquake("event", null, time, 4.5, null, null, null, null)
+        for (invalid in listOf(null, "unparseable", from.minusMillis(1).toString(), now.plusMillis(1).toString())) {
+            val result = runCatching { collectTerraUsgsWindow(from, now, 1) { _,_ -> listOf(event(invalid)) } }
+            assertTrue(result.exceptionOrNull() is IllegalArgumentException)
+        }
+        for (boundary in listOf(from, now)) {
+            val result = collectTerraUsgsWindow(from, now, 1) { _,_ -> listOf(event(boundary.toString())) }
+            assertEquals(1, result.events.size)
+        }
+    }
+
     @Test fun eonetVerifiesEachGeometryAndDoesNotInventPolygonCentroidOrStatus() {
         val parsed=parseTerraEonet(obj("""{"events":[
             {"id":"EONET_A","title":"A","link":"https://eonet.gsfc.nasa.gov/api/v3/events/EONET_A","closed":"2026-12-18T12:00:00Z",

@@ -99,6 +99,63 @@ class ReleaseRouteAndOfflineTest {
         ).assertExists()
     }
 
+    @Test fun technosignaturesOpensDuringTrialAndRelocksAfterExpiryWithoutClosingFreeLab() {
+        // This fixture changes only the disposable emulator's local trial clock data.
+        // No subscription, production switch, purchase, or account is injected.
+        val manager = ui.activity.subscriptionManager
+        val prefs = ui.activity.getSharedPreferences("synthesis_billing_prefs", android.content.Context.MODE_PRIVATE)
+        val trialKeys = listOf("key_first_launch_time", "key_last_tick_time",
+            "key_high_watermark_wall_ms", "key_accumulated_usage_ms")
+        val saved = trialKeys.associateWith { key -> if (prefs.contains(key)) prefs.getLong(key, 0) else null }
+        val now = System.currentTimeMillis()
+        org.junit.Assert.assertFalse("Billing-free emulator required", manager.isPro.value)
+
+        try {
+            ui.runOnIdle {
+                prefs.edit().putLong(trialKeys[0], now)
+                    .putLong(trialKeys[1], now)
+                    .putLong(trialKeys[2], now)
+                    .putLong(trialKeys[3], 0L).apply()
+                manager.tickUsage(nowWallMs = now)
+                org.junit.Assert.assertTrue(manager.hasProAccess.value)
+                org.junit.Assert.assertFalse(manager.isPro.value)
+            }
+
+            selectHomeDepartment(ScientificDepartment.COSMOLOGY)
+            homeList().performScrollToKey("catalog_item_black_holes")
+            ui.onNodeWithTag("catalog_item_black_holes").assertIsDisplayed().performClick()
+            ui.onNodeWithTag("advanced_modules_open").assertIsDisplayed().performClick()
+            ui.onNodeWithTag("advanced_modules_list", useUnmergedTree = true)
+                .performScrollToKey("TECHNOSIGNATURES")
+            ui.onNodeWithTag("advanced_module_TECHNOSIGNATURES", useUnmergedTree = true)
+                .assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
+            ui.onNode(hasText(trNow("PHOTOMETRIC ANOMALIES")), useUnmergedTree = true).assertExists()
+            ui.onNodeWithTag("lock_screen_paywall").assertDoesNotExist()
+
+            ui.runOnIdle {
+                manager.tickUsage(nowWallMs = now + com.synthesis.data.billing.SubscriptionManager.TRIAL_DURATION_MS + 1_000L)
+                org.junit.Assert.assertFalse(manager.hasProAccess.value)
+                org.junit.Assert.assertTrue(manager.isLocked.value)
+            }
+            ui.onNode(hasText(trNow("PHOTOMETRIC ANOMALIES")), useUnmergedTree = true).assertDoesNotExist()
+            ui.onNodeWithTag("lock_screen_paywall").assertExists()
+            ui.onNode(hasText(trNow("Deblochează Technosignatures")), useUnmergedTree = true).assertExists()
+            ui.onNodeWithTag("paywall_close_button").performClick()
+            // The product's free Black Holes entry must still be usable after trial expiry.
+            ui.onNodeWithTag("advanced_modules_open").assertIsDisplayed()
+            ui.onNodeWithTag("lock_screen_paywall").assertDoesNotExist()
+        } finally {
+            ui.runOnIdle {
+                val editor = prefs.edit()
+                saved.forEach { (key, previous) ->
+                    if (previous == null) editor.remove(key) else editor.putLong(key, previous)
+                }
+                check(editor.commit())
+                manager.tickUsage()
+            }
+        }
+    }
+
     @Test fun languageChoiceRecreatesActivityAndPersistsAcrossAnotherRecreation() {
         val original = AppLanguageManager.selectedLanguage.value
         val target = if (original == AppLanguage.ITALIAN) AppLanguage.GERMAN else AppLanguage.ITALIAN
