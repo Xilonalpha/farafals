@@ -7,6 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.ui.i18n.AppLanguageManager
+import com.synthesis.viewmodel.exoplanet.DeepHuntTab
 import com.synthesis.ui.i18n.trNow
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -272,6 +273,35 @@ class VisualAuditCaptureTest {
         logDeepHuntMemory("before-ttv-screenshot")
         capture("hidden-planet-hunter-ttv")
         logDeepHuntMemory("after-ttv-screenshot")
+    }
+
+    @Test fun deepHuntEveryTab() {
+        openCatalog("deep_hunt", "EXOPLANETS")
+        DeepHuntTab.entries.forEach { tab ->
+            val selector = "deep_hunt_tab_${tab.name}"
+            tag(selector).performScrollTo()
+            tap(selector)
+            tag(selector).assertIsSelected()
+            tag("deep_hunt_pane_${tab.name}").assertIsDisplayed()
+            capture("deep-hunt-tab-${tab.name.lowercase(java.util.Locale.ROOT)}")
+        }
+    }
+
+    @Test fun xilonTargetPanes() {
+        openCatalog("xilon_ai", "EXOPLANETS")
+        val list = tag("xilon_content")
+        for (pane in listOf("pure_tic", "nasa_curated", "transit_planner")) {
+            val selector = "tab_$pane"
+            list.performScrollToNode(hasTestTag(selector))
+            tag(selector).performScrollTo()
+            tap(selector)
+            tag(selector).assertIsSelected()
+            val panel = "xilon_pane_$pane"
+            list.performScrollToNode(hasTestTag(panel))
+            tag(panel).performScrollTo()
+            tag(panel).assertIsDisplayed()
+            capture("xilon-pane-$pane")
+        }
     }
 
     @Test fun cameraFramesFromEmulator() {

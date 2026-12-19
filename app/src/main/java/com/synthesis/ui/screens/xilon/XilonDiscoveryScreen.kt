@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -435,7 +438,7 @@ fun XilonDiscoveryScreen(
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { targetListTab = 0 }
+                                    .selectable(selected = isPureSelected, role = Role.Tab, onClick = { targetListTab = 0 })
                                     .testTag("tab_pure_tic"),
                                 color = if (isPureSelected) Color(0xFF3B1219) else DarkBackground,
                                 shape = RoundedCornerShape(8.dp),
@@ -462,7 +465,7 @@ fun XilonDiscoveryScreen(
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { targetListTab = 1 }
+                                    .selectable(selected = isNasaSelected, role = Role.Tab, onClick = { targetListTab = 1 })
                                     .testTag("tab_nasa_curated"),
                                 color = if (isNasaSelected) AccentCyan.copy(alpha = 0.16f) else DarkBackground,
                                 shape = RoundedCornerShape(8.dp),
@@ -489,7 +492,7 @@ fun XilonDiscoveryScreen(
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clickable { targetListTab = 2 }
+                                    .selectable(selected = isPlannerSelected, role = Role.Tab, onClick = { targetListTab = 2 })
                                     .testTag("tab_transit_planner"),
                                 color = if (isPlannerSelected) AccentGreen.copy(alpha = 0.18f) else DarkBackground,
                                 shape = RoundedCornerShape(8.dp),
@@ -801,7 +804,7 @@ fun XilonDiscoveryScreen(
             if (targetListTab == 0) {
                 item {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().testTag("xilon_pane_pure_tic"),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF2B1218)),
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, Color(0xFF88202B))
@@ -1233,30 +1236,34 @@ fun XilonDiscoveryScreen(
                 }
             } else if (targetListTab == 1) {
                 // Tab 1: NASA Curated Targets
-                items(
+                itemsIndexed(
                     items = viewModel.curatedTargets,
-                    key = { it.ticId }
-                ) { target ->
-                    CuratedTargetCard(
-                        target = target,
-                        isSelected = currentActiveResult?.star?.ticId == target.ticId,
-                        onSelect = {
-                            ticInput = target.ticId
-                            viewModel.runScan(target.ticId)
-                        }
-                    )
+                    key = { _, target -> target.ticId }
+                ) { index, target ->
+                    Box(if (index == 0) Modifier.testTag("xilon_pane_nasa_curated") else Modifier) {
+                        CuratedTargetCard(
+                            target = target,
+                            isSelected = currentActiveResult?.star?.ticId == target.ticId,
+                            onSelect = {
+                                ticInput = target.ticId
+                                viewModel.runScan(target.ticId)
+                            }
+                        )
+                    }
                 }
             } else {
                 // Tab 2: Real GPS / Local Dark-Sky Transit Observation Planner
                 item {
-                    RealTransitPlannerPanel(
-                        snapshot = transitPlannerSnapshot,
-                        isLoading = isTransitPlannerLoading,
-                        errorMessage = transitPlannerError,
-                        onComputeForLocation = { lat, lon, label ->
-                            viewModel.computeUpcomingTransits(lat, lon, label)
-                        }
-                    )
+                    Box(Modifier.fillMaxWidth().testTag("xilon_pane_transit_planner")) {
+                        RealTransitPlannerPanel(
+                            snapshot = transitPlannerSnapshot,
+                            isLoading = isTransitPlannerLoading,
+                            errorMessage = transitPlannerError,
+                            onComputeForLocation = { lat, lon, label ->
+                                viewModel.computeUpcomingTransits(lat, lon, label)
+                            }
+                        )
+                    }
                 }
             }
         }

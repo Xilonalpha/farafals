@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.BorderStroke
@@ -138,6 +139,7 @@ fun DeepHuntScreen(
                 DeepHuntTab.values().forEach { tab ->
                     Tab(
                         selected = selectedTab == tab,
+                        modifier = Modifier.testTag("deep_hunt_tab_${tab.name}"),
                         onClick = { viewModel.selectTab(tab) },
                         text = {
                             Text(
@@ -150,54 +152,59 @@ fun DeepHuntScreen(
                 }
             }
 
-            when (selectedTab) {
-                DeepHuntTab.MONO_TRANSITS -> MonoTransitsView(
-                    candidates = monoTransits,
-                    onOpenSolver = { showSolverDialog = true },
-                    onSaveCandidate = { candidate ->
-                        viewModel.saveCandidateToResearchArchive(candidate) { saved ->
-                            Toast.makeText(context, trNow(if (saved) "Sinteza '${candidate.candidateName}' a fost salvată în Baza de Date Room!" else "Salvarea în arhivă a eșuat."), Toast.LENGTH_SHORT).show()
+            Box(
+                modifier = Modifier.fillMaxWidth().weight(1f)
+                    .testTag("deep_hunt_pane_${selectedTab.name}")
+            ) {
+                when (selectedTab) {
+                    DeepHuntTab.MONO_TRANSITS -> MonoTransitsView(
+                        candidates = monoTransits,
+                        onOpenSolver = { showSolverDialog = true },
+                        onSaveCandidate = { candidate ->
+                            viewModel.saveCandidateToResearchArchive(candidate) { saved ->
+                                Toast.makeText(context, trNow(if (saved) "Sinteza '${candidate.candidateName}' a fost salvată în Baza de Date Room!" else "Salvarea în arhivă a eșuat."), Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                )
-                DeepHuntTab.TESS_SURVEY_SCOUT -> TessSurveyScoutView(
-                    status = scoutStatus,
-                    criteria = surveyCriteria,
-                    onTriggerImmediate = {
-                        viewModel.triggerImmediateSurvey(context)
-                        Toast.makeText(context, trNow("Sondaj TESS inițiat în fundal prin WorkManager!"), Toast.LENGTH_SHORT).show()
-                    },
-                    onOpenCriteria = { showCriteriaDialog = true },
-                    onTogglePeriodic = { enabled ->
-                        viewModel.togglePeriodicScout(context, enabled)
-                        if (enabled && android.os.Build.VERSION.SDK_INT >= 33 &&
-                            androidx.core.content.ContextCompat.checkSelfPermission(context,
-                                android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                            notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    )
+                    DeepHuntTab.TESS_SURVEY_SCOUT -> TessSurveyScoutView(
+                        status = scoutStatus,
+                        criteria = surveyCriteria,
+                        onTriggerImmediate = {
+                            viewModel.triggerImmediateSurvey(context)
+                            Toast.makeText(context, trNow("Sondaj TESS inițiat în fundal prin WorkManager!"), Toast.LENGTH_SHORT).show()
+                        },
+                        onOpenCriteria = { showCriteriaDialog = true },
+                        onTogglePeriodic = { enabled ->
+                            viewModel.togglePeriodicScout(context, enabled)
+                            if (enabled && android.os.Build.VERSION.SDK_INT >= 33 &&
+                                androidx.core.content.ContextCompat.checkSelfPermission(context,
+                                    android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                notifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            Toast.makeText(context, trNow(if (enabled) "Sondaj periodic TESS activat (la fiecare 6 ore)" else "Sondaj periodic oprit"), Toast.LENGTH_SHORT).show()
                         }
-                        Toast.makeText(context, trNow(if (enabled) "Sondaj periodic TESS activat (la fiecare 6 ore)" else "Sondaj periodic oprit"), Toast.LENGTH_SHORT).show()
-                    }
-                )
-                DeepHuntTab.TTV_INVERSION -> TtvInversionView(ttvSystems)
-                DeepHuntTab.ATMOSPHERIC_TSM -> AtmosphericTsmEnhancedView(
-                    scores = atmosphericScores,
-                    selectedSource = tsmDataSource,
-                    onSelectSource = { viewModel.setTsmDataSource(it) },
-                    tierFilter = tsmTierFilter,
-                    onSelectTierFilter = { viewModel.setTsmTierFilter(it) },
-                    searchQuery = tsmSearchQuery,
-                    onSearchQueryChange = { viewModel.setTsmSearchQuery(it) },
-                    isLoadingLive = isLoadingLiveTsm,
-                    liveError = liveTsmError,
-                    onRefreshLive = { viewModel.refreshTsmData() },
-                    onOpenSimulator = { showTsmSimulatorDialog = true },
-                    onSaveTarget = { score ->
-                        viewModel.saveAtmosphericScoreToArchive(score) { saved ->
-                            Toast.makeText(context, trNow(if (saved) "Ținta ${score.candidateName} salvată în arhiva de cercetare!" else "Salvarea în arhivă a eșuat."), Toast.LENGTH_SHORT).show()
+                    )
+                    DeepHuntTab.TTV_INVERSION -> TtvInversionView(ttvSystems)
+                    DeepHuntTab.ATMOSPHERIC_TSM -> AtmosphericTsmEnhancedView(
+                        scores = atmosphericScores,
+                        selectedSource = tsmDataSource,
+                        onSelectSource = { viewModel.setTsmDataSource(it) },
+                        tierFilter = tsmTierFilter,
+                        onSelectTierFilter = { viewModel.setTsmTierFilter(it) },
+                        searchQuery = tsmSearchQuery,
+                        onSearchQueryChange = { viewModel.setTsmSearchQuery(it) },
+                        isLoadingLive = isLoadingLiveTsm,
+                        liveError = liveTsmError,
+                        onRefreshLive = { viewModel.refreshTsmData() },
+                        onOpenSimulator = { showTsmSimulatorDialog = true },
+                        onSaveTarget = { score ->
+                            viewModel.saveAtmosphericScoreToArchive(score) { saved ->
+                                Toast.makeText(context, trNow(if (saved) "Ținta ${score.candidateName} salvată în arhiva de cercetare!" else "Salvarea în arhivă a eșuat."), Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                )
-                DeepHuntTab.NEGLECTED_JEWELS -> NeglectedJewelsView(neglectedJewels)
+                    )
+                    DeepHuntTab.NEGLECTED_JEWELS -> NeglectedJewelsView(neglectedJewels)
+                }
             }
         }
     }

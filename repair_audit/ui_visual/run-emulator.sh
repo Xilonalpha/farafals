@@ -79,8 +79,10 @@ phase() {
         }' "$out/$stage/route-${method}.log"
         printf '::endgroup::\n'
       fi
-    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$')
-    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 30 ]] || rc=1
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^deepHuntEveryTab$|^xilonTargetPanes$' | { if [[ "$stage" == before ]]; then grep -Ev '^(deepHuntEveryTab|xilonTargetPanes)$'; else cat; fi; })
+    local expected=30
+    if [[ "$stage" == after ]]; then expected=32; fi
+    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq "$expected" ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     # Download only the test artifact directory from the debuggable app.
     # Android 11 can deny the emulator shell access under /sdcard/Android/data.

@@ -344,3 +344,7 @@ Capturile la [130%](https://github.com/Xilonalpha/farafals/actions/runs/50536172
 ### Rute la font 200% în cele patru limbi
 
 Fluxurile existente rulează și cu română, italiană și germană pe Android 15, la font 200% în portret și peisaj, pe lângă configurațiile în engleză. Testul schimbă limba prin selectorul aplicației și verifică limba efectivă la fiecare captură; limba sistemului rămâne un câmp distinct. Probe de navigare, nu certificat de traducere pentru fiecare text sau toate componentele din inventar. Configurațiile adăugate așteaptă CI.
+
+### Navigare individuală Deep Hunt și XILON
+
+Matricea candidatului adaugă două cazuri obligatorii (32 total, față de cele 30 pe baseline): Deep Hunt selectează prin apăsare fizică fiecare intrare a enumului, verifică starea selectată și panoul vizibil, și salvează câte o captură. XILON selectează fizic TIC/TOI, preseturi locale și planificatorul de tranzit, verifică starea de tab accesibilă și captează conținutul corespunzător. Controalele XILON expun semantic rolul `Tab` și selecția, fără schimbarea aspectului sau a calculelor. Baseline-ul înghețat nu are aceste ancore, deci păstrează cele 30 de rute comparabile. Noile capturi probează navigarea și primul viewport, nu fiecare control, stare sau rezultat științific din panouri. Rezultatele rămân neconfirmate până la CI.
