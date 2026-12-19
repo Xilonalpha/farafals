@@ -1,0 +1,80 @@
+// Offline reference; production Kotlin parses all FITS and delivers the discovery BLS.
+private const val TICKS=1000000.0
+private data class Event(val cycle:Long,val lo:Int,val middle:Int,val hi:Int,val contrast:Long)
+private data class Ephem(val p:Double,val t:Double,val h:Double)
+
+private fun rankTail(d:LongArray,b:Long):Long {
+    require(d.size<=16 && d.all{abs(it)<=1_000_000_000_000_000L} && abs(b)<=1_000_000_000_000_000L)
+    val size=1 shl d.size
+    val sums=LongArray(size)
+    var count=1L
+    for(i in 1 until size){
+        val lowest=Integer.lowestOneBit(i)
+        val j=Integer.numberOfTrailingZeros(lowest)
+        sums[i]=sums[i xor lowest]+(d[j]-b)
+        if(sums[i]<=0) count++
+    }
+    return count
+}
+private fun mean(x:List<Int>,v:DoubleArray):Double=x.sumOf{v[it]}/x.size
+private fun makeEvents(t:DoubleArray,y:DoubleArray,e:Ephem):List<Event>{
+    require(t.size==y.size && t.size>=100 && (1 until t.size).all{t[it]>t[it-1]})
+    require(e.p.isFinite()&&e.t.isFinite()&&e.h.isFinite()&&e.p>0 && e.h>0 && e.h/24<e.p/6)
+    val half=e.h/48
+    val cycles=t.indices.groupBy{round((t[it]-e.t)/e.p).toLong()}
+    return cycles.toSortedMap().mapNotNull{(n,ix)->
+        val center=e.t+n*e.p
+        // Disjoint sign blocks (all measurements from a cadence retained only in its nearest epoch).
+        val l=ix.filter{t[it]-center in -4*half..-2*half}
+        val m=ix.filter{abs(t[it]-center)<=half}
+        val r=ix.filter{t[it]-center in 2*half..4*half}
+        fun covered(q:List<Int>,minimum:Int,window:Double):Boolean =
+            q.size>=minimum && (t[q.last()]-t[q.first()])>=.55*window &&
+            (1 until q.size).all{t[q[it]]-t[q[it-1]] <=.35*window}
+        if(!covered(l,12,2*half)||!covered(m,12,2*half)||!covered(r,12,2*half))null else{
+            val a=mean(l,t); val b=mean(r,t); val z=(mean(m,t)-a)/(b-a)
+            val delta=((1-z)*mean(l,y)+z*mean(r,y)-mean(m,y))*TICKS
+            require(delta.isFinite() && abs(delta)<1e15)
+            val quant=if(delta<0) -floor(abs(delta)+.5).toLong() else floor(delta+.5).toLong()
+            Event(n,l.size,m.size,r.size,quant)
+        }
+    }.take(16)
+}
+private fun synthetic(){
+    val d=longArrayOf(2,3,7,12,15,19,23)
+    var reject=0L
+    var mono=true
+    for(mask in 0 until 128){
+        val x=LongArray(7){j-> if((mask and (1 shl j))==0)d[j] else -d[j]}
+        if(rankTail(x,0)*100<=128)reject++
+        for(b in -3L..3L)if(rankTail(x,b)>rankTail(x,b+1L))mono=false
+    }
+    require(reject==1L && mono && rankTail(LongArray(7),0)==128L)
+    // If the selector leaks signs, full-orbit p no longer has the conditional level.
+    val sel=(0 until 128).filter{mask->Integer.bitCount(mask)==0}
+    require(sel.size==1 && rankTail(d,0)==1L)
+    println("EXACT_NULL_FIXTURE\t$reject\t128\t$mono\t1\t1")
+}
+fun main(args:Array<String>){
+    if(args.contentEquals(arrayOf("test"))){synthetic();return}
+    require(args.size==3 || args.size==6)
+    val file=java.io.File(args[0]); val tic=args[1].toLong(); val sector=args[2].toInt()
+    val engine=Engine()
+    val lc=requireNotNull(engine.parseTessFitsLightCurve(file.readBytes()))
+    require(lc.headerTicId?.toLongOrNull()==tic && lc.sector==sector &&
+        lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+        lc.nativeCadenceSeconds?.let{abs(it-120.0)<1.0}==true)
+    if(args.size==3){
+        val rows=engine.detrendLightCurve(lc.times,lc.fluxes,lc.fluxErrors)
+        val f=engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+        println(listOf("DISCOVERY",tic,sector,f.detectionStatus,f.bestPeriodDays,
+            f.bestEpochBtjd,f.transitDurationHours,lc.times.size,lc.times.last()).joinToString("\t"))
+        return
+    }
+    val e=Ephem(args[3].toDouble(),args[4].toDouble(),args[5].toDouble())
+    val v=makeEvents(lc.times,lc.fluxes,e)
+    val stats=v.map{it.contrast}.toLongArray()
+    for(q in v)println(listOf("EVENT",q.cycle,q.lo,q.middle,q.hi,q.contrast).joinToString("\t"))
+    println(listOf("FIXED",tic,sector,if(v.size>=7)"STRUCTURALLY_ELIGIBLE" else "LOW_ORBIT_RESOLUTION",
+        v.size,rankTail(stats,0L),1 shl v.size,lc.times.size,lc.times.first(),lc.times.last()).joinToString("\t"))
+}
