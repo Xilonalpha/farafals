@@ -89,22 +89,29 @@ fun ArSkyCameraScreen(
     var gotoFeedbackMessage by remember { mutableStateOf<String?>(null) }
     var cameraCalibration by remember { mutableStateOf(ArCameraCalibration()) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ ->
-        val camNow = checkCameraPermission()
+    fun synchronizeHardwarePermissions(cameraGrantedByResult: Boolean = false) {
+        val camNow = cameraGrantedByResult || checkCameraPermission()
         val locNow = checkLocationPermission()
         val camJustGranted = camNow && !hasCameraPermission
         hasCameraPermission = camNow
         hasLocationPermission = locNow
+        if (camNow) showPermissionDialog = false
         if (camJustGranted) {
             useLiveCameraFeed = true
             if (arService.deviceOrientation.value.hasHardwareSensors) {
                 manualMode = false
                 arService.setManualMode(false)
             }
+        } else if (!camNow) {
+            useLiveCameraFeed = false
         }
-        if (locNow) {
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { granted ->
+        synchronizeHardwarePermissions(granted[Manifest.permission.CAMERA] == true)
+        if (hasLocationPermission) {
             val immediateFix = arService.refreshObserverLocationFromGps()
             if (!immediateFix && !arService.deviceOrientation.value.hasObserverLocation) {
                 gotoFeedbackMessage = "🛰️ Căutare semnal GPS/Rețea... Poți alege și o locație manuală din 📍"
@@ -133,6 +140,7 @@ fun ArSkyCameraScreen(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> { lifecycleStarted = true; startTracking() }
+                Lifecycle.Event.ON_RESUME -> synchronizeHardwarePermissions()
                 Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY -> { lifecycleStarted = false; stopTracking() }
                 else -> Unit
             }

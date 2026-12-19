@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.synthesis.ui.screens
 
 import android.widget.Toast
@@ -5,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -343,7 +348,9 @@ private fun MonoTransitsView(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         MetricItem("Transit Duration", "${String.format(Locale.US, "%.1f", candidate.transitDurationHours)} h", modifier = Modifier.weight(1f))
                         MetricItem("Transit Depth", "${candidate.transitDepthPpm.roundToInt()} ppm", modifier = Modifier.weight(1f))
                         MetricItem("Derived Radius", "${String.format(Locale.US, "%.2f", candidate.planetRadiusEarth)} R⊕", modifier = Modifier.weight(1f))
@@ -351,7 +358,9 @@ private fun MonoTransitsView(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         MetricItem("Estimated Period", "~${candidate.circularEstimatedPeriodDays.roundToInt()} d", highlightColor = AccentCyan, modifier = Modifier.weight(1f))
                         MetricItem("Semi-Major Axis", "${String.format(Locale.US, "%.3f", candidate.semiMajorAxisAu)} AU", modifier = Modifier.weight(1f))
                         MetricItem("Equilibrium Temp", "${candidate.equilibriumTempK.roundToInt()} K", modifier = Modifier.weight(1f))
@@ -454,7 +463,9 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         MetricItem("TTV Amplitude", "±${String.format(Locale.US, "%.1f", sys.ttvAmplitudeMinutes)} min", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
                         MetricItem("Super-Period", "${sys.superPeriodDays.roundToInt()} d", modifier = Modifier.weight(1f))
                         MetricItem("Respingere nul (aprox.)", "${String.format(Locale.US, "%.1f", sys.confidenceSigma)}σ", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
@@ -468,7 +479,9 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         MetricItem("Companion Mass", "~${String.format(Locale.US, "%.1f", sys.estimatedCompanionMassEarth)} M⊕", highlightColor = AccentCyan, modifier = Modifier.weight(1f))
                         MetricItem("Period", "${String.format(Locale.US, "%.2f", sys.estimatedCompanionPeriodDays)} d", modifier = Modifier.weight(1f))
                         MetricItem("Teq", "${sys.companionEquilibriumTempK.roundToInt()} K", modifier = Modifier.weight(1f))
@@ -497,7 +510,7 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                     var showOrbitVisualization by remember { mutableStateOf(false) }
                     OutlinedButton(
                         onClick = { showOrbitVisualization = !showOrbitVisualization },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = AccentCyan),
                         border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.6f))
                     ) {
@@ -588,7 +601,9 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         val snrText = if (j.snr > 0.0) "${String.format(java.util.Locale.US, "%.1f", j.snr)}σ" else "N/A"
                         MetricItem("SNR", snrText, highlightColor = if (j.snr > 0.0) AccentGreen else TextSecondary, modifier = Modifier.weight(1f))
                         MetricItem("Period", "${String.format(java.util.Locale.US, "%.2f", j.periodDays)} d", modifier = Modifier.weight(1f))
@@ -627,18 +642,14 @@ private fun MetricItem(
                 style = MaterialTheme.typography.bodyMedium,
                 color = highlightColor,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                fontSize = 12.sp
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 label,
                 style = MaterialTheme.typography.labelSmall,
                 color = TextSecondary,
-                fontSize = 9.sp,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                fontSize = 9.sp
             )
         }
     }
@@ -668,13 +679,16 @@ private fun SingleTransitSolverDialog(
         onDismissRequest = onDismiss,
         title = { Text("Single-Transit Inversion Solver", color = AccentCyan) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     "Inverts single transit duration and depth into semi-major axis, period, and habitability.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
@@ -688,7 +702,9 @@ private fun SingleTransitSolverDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = duration,
                         onValueChange = { duration = it },
@@ -702,7 +718,9 @@ private fun SingleTransitSolverDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = teff,
                         onValueChange = { teff = it },
@@ -1026,7 +1044,8 @@ fun TessSurveyCriteriaDialog(
         onDismissRequest = onDismiss,
         title = { Text("Configurare Criterii Sondaj TESS", color = AccentCyan) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     "Configurează parametrii astrofizici după care robotul WorkManager va scana noile arhive TESS în fundal:",
                     style = MaterialTheme.typography.bodySmall,
@@ -1041,7 +1060,9 @@ fun TessSurveyCriteriaDialog(
                     supportingText = { Text("Implicit 12.0 (mai mic = stea mai strălucitoare)") }
                 )
 
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = minSnr,
                         onValueChange = { minSnr = it },

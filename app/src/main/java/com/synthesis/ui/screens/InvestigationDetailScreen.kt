@@ -185,7 +185,8 @@ fun SourceStatusRow(source: DataSource) {
                     Modifier.clickable { runCatching { uriHandler.openUri(source.endpoint) } }
                 } else Modifier
             )
-            .padding(vertical = 2.dp),
+            .heightIn(min = if (hasValidEndpoint) 48.dp else 0.dp)
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -208,8 +209,6 @@ fun SourceStatusRow(source: DataSource) {
                 source.name,
                 color = TextPrimary,
                 style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false)
             )
             if (hasValidEndpoint) {
@@ -227,7 +226,8 @@ fun SourceStatusRow(source: DataSource) {
             "${source.status.name} | ${source.apiLatency}ms | Q:${source.dataQuality.takeIf { it.isFinite() && it in 0f..1f }?.let { "${(it * 100).toInt()}%" } ?: "N/A"}",
             color = TextSecondary,
             style = MaterialTheme.typography.labelSmall,
-            fontSize = 11.sp
+            fontSize = 11.sp,
+            modifier = Modifier.weight(0.65f)
         )
     }
 }

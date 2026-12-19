@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -255,6 +254,7 @@ fun LivePhotometryView(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    Text("Relative flux (unitless) × time offset (min)", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -266,8 +266,9 @@ fun LivePhotometryView(
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val w = size.width
                             val h = size.height
-                            val padX = 24.dp.toPx()
-                            val padY = 20.dp.toPx()
+                            val padX = 24.dp.toPx().coerceAtMost(w * 0.2f)
+                            val padY = 20.dp.toPx().coerceAtMost(h * 0.2f)
+                            if (w <= 0f || h <= 0f) return@Canvas
 
                             val chartW = w - padX * 2
                             val chartH = h - padY * 2
@@ -332,18 +333,19 @@ fun LivePhotometryView(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Pre-Tranzit", fontSize = 10.sp, color = TextSecondary)
+                        Text("Pre-Tranzit", modifier = Modifier.weight(1f), fontSize = 10.sp, color = TextSecondary)
                         Text(
                             if (session.calculatedMidTransitBjd > 0.0) {
                                 "Mid-Transit BJD: ${String.format(java.util.Locale.US, "%.4f", session.calculatedMidTransitBjd)}"
                             } else {
                                 "Mid-Transit BJD: N/A"
                             },
+                            modifier = Modifier.weight(1.7f),
                             fontSize = 10.sp,
                             color = if (session.calculatedMidTransitBjd > 0.0) AccentGreen else TextSecondary,
                             fontWeight = FontWeight.Bold
                         )
-                        Text("Post-Tranzit", fontSize = 10.sp, color = TextSecondary)
+                        Text("Post-Tranzit", modifier = Modifier.weight(1f), fontSize = 10.sp, color = TextSecondary)
                     }
                 }
             }
@@ -823,9 +825,9 @@ private fun PhotometryMetricItem(
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
             Spacer(modifier = Modifier.height(2.dp))
-            Text(value, style = MaterialTheme.typography.titleSmall, color = highlightColor, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1)
+            Text(value, style = MaterialTheme.typography.titleSmall, color = highlightColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
     }
 }

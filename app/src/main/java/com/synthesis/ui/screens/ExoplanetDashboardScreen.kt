@@ -108,6 +108,9 @@ fun ExoplanetDashboardScreen(
                                         domStorageEnabled = true
                                         loadWithOverviewMode = true
                                         useWideViewPort = true
+                                        setSupportZoom(true)
+                                        builtInZoomControls = true
+                                        displayZoomControls = false
                                         cacheMode = WebSettings.LOAD_NO_CACHE
                                     }
                                     setBackgroundColor(android.graphics.Color.TRANSPARENT)

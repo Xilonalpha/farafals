@@ -1052,13 +1052,15 @@ fun JwstTransmissionModelsSection(spectra: List<JwstTransmissionSpectrumResult>)
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         result.spectrumPoints.filter { it.absorbingMolecule != null }.take(5).forEach { pt ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text("${pt.wavelengthMicrons} µm", color = AccentCyan, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
-                                Text("${pt.transitDepthPpm.toInt()} ppm (±${pt.instrumentalErrorPpm.toInt()} euristic)", color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
-                                Text(pt.absorbingMolecule ?: "", color = AccentAmber, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text("${pt.wavelengthMicrons} µm", modifier = Modifier.weight(1f), color = AccentCyan, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                    Text("${pt.transitDepthPpm.toInt()} ppm (±${pt.instrumentalErrorPpm.toInt()} euristic)", modifier = Modifier.weight(2f), color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                }
+                                Text(pt.absorbingMolecule.orEmpty(), color = AccentAmber, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }

@@ -3,6 +3,8 @@ package com.synthesis
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.ui.i18n.trNow
 import android.net.ConnectivityManager
@@ -120,6 +122,18 @@ class VisualAuditCaptureTest {
         tap("top_new_investigation")
         tag("investigation_title").assertExists()
         capture("new-investigation-form")
+        tap("investigation_title")
+        tag("investigation_title").performTextInput("Visual audit, not a saved investigation")
+        val keyboardOwner = ui.activity
+        ui.waitUntil(timeoutMillis = 8_000) {
+            var visible = false
+            instrumentation.runOnMainSync {
+                visible = ViewCompat.getRootWindowInsets(keyboardOwner.window.decorView)
+                    ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            }
+            visible
+        }
+        capture("new-investigation-keyboard")
     }
 
     @Test fun supportedLanguagePickerAndHome() {
@@ -142,7 +156,24 @@ class VisualAuditCaptureTest {
         capture("exoplanet-archive")
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
-        capture("exoplanet-dashboard")
+        val dashboardOwner = ui.activity
+        val dashboardReady = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun webView(v: android.view.View): android.webkit.WebView? {
+            if (v is android.webkit.WebView) return v
+            if (v is android.view.ViewGroup) {
+                for (i in 0 until v.childCount) webView(v.getChildAt(i))?.let { return it }
+            }
+            return null
+        }
+        ui.waitUntil(timeoutMillis = 18_000) {
+            instrumentation.runOnMainSync {
+                webView(dashboardOwner.window.decorView)?.evaluateJavascript(
+                    "typeof TOTAL_CHART_ELIGIBLE !== 'undefined' && TOTAL_CHART_ELIGIBLE > 0"
+                ) { dashboardReady.set(it == "true") }
+            }
+            dashboardReady.get()
+        }
+        capture("exoplanet-dashboard-populated")
         tap("exoplanet_dashboard_back")
         tap("exoplanet_back")
         tap("home_nav_research")
@@ -157,6 +188,13 @@ class VisualAuditCaptureTest {
         tap("advanced_modules_open")
         tag("advanced_modules_list").assertExists()
         capture("advanced-discovery-modules")
+        visualShell("input keyevent 4")
+        tag("advanced_modules_list").assertDoesNotExist()
+        val jwst = ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
+        jwst.performScrollToNode(hasTestTag("atmosphere_decoder"))
+        jwst.performScrollToNode(hasTestTag("atmosphere_decoder_bin"))
+        ui.onAllNodesWithTag("atmosphere_decoder_bin", useUnmergedTree = true).onFirst().assertExists()
+        capture("atmosphere-decoder-populated")
     }
 
     private fun logDeepHuntMemory(step: String) {

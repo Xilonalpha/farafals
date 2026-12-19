@@ -1,6 +1,7 @@
 package com.synthesis.ui.components.exoplanet
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -17,6 +18,7 @@ import com.synthesis.ui.theme.DarkSurface
 import com.synthesis.ui.theme.AccentCyan
 import com.synthesis.ui.theme.TextSecondary
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AtmosphericTsmSimulatorDialog(
     onDismiss: () -> Unit,
@@ -46,7 +48,8 @@ fun AtmosphericTsmSimulatorDialog(
             modifier = Modifier.fillMaxWidth().padding(16.dp).testTag("atmospheric_tsm_simulator_dialog")
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp)
+                    .testTag("atmospheric_tsm_dialog_scroll"),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -108,15 +111,14 @@ fun AtmosphericTsmSimulatorDialog(
                     )
                 }
 
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     TextButton(onClick = onDismiss) {
                         Text("Anulează", color = TextSecondary)
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         enabled = canCalculate,
                         onClick = {

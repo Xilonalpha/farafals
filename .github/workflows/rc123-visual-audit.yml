@@ -18,13 +18,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { width: 320, api: 29, scale: '1.0' }
-          - { width: 360, api: 35, scale: '1.0' }
-          - { width: 393, api: 35, scale: '1.0' }
-          - { width: 412, api: 35, scale: '1.0' }
-          - { width: 480, api: 35, scale: '1.0' }
-          - { width: 600, api: 35, scale: '1.0' }
-          - { width: 320, api: 35, scale: '1.5' }
+          - { width: 320, api: 29, scale: '1.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.0', layout: portrait }
+          - { width: 393, api: 35, scale: '1.0', layout: portrait }
+          - { width: 412, api: 35, scale: '1.0', layout: portrait }
+          - { width: 480, api: 35, scale: '1.0', layout: portrait }
+          - { width: 600, api: 35, scale: '1.0', layout: portrait }
+          - { width: 320, api: 35, scale: '1.5', layout: portrait }
+          - { width: 320, api: 35, scale: '1.3', layout: portrait }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait }
+          - { width: 393, api: 35, scale: '2.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.3', layout: landscape }
+          - { width: 360, api: 35, scale: '1.5', layout: landscape }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +49,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Kotlin layout and localization inventories
+        run: |
+          mkdir -p repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-layout.py --out repair_audit/ui_visual/evidence/static
+          python3 repair_audit/ui_visual/check-localization.py > repair_audit/ui_visual/evidence/static/localization-inventory.json
       - name: Prepare immutable before checkout
         run: |
           git worktree add --detach "$RUNNER_TEMP/visual-before" 883a64ff8085d9693490644bfa1dcf59f64856e0
@@ -51,6 +62,7 @@ jobs:
         env:
           AUDIT_WIDTH: ${{ matrix.width }}
           AUDIT_FONT: ${{ matrix.scale }}
+          AUDIT_LAYOUT: ${{ matrix.layout }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -63,6 +75,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}
+          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}-${{ matrix.layout }}
           path: repair_audit/ui_visual/evidence/
           if-no-files-found: error

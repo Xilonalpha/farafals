@@ -8,8 +8,14 @@ if [[ "$AUDIT_WIDTH" -ge 600 ]]; then height=960; fi
 adb shell wm density 160
 adb shell wm size "${AUDIT_WIDTH}x${height}"
 adb shell settings put system font_scale "$AUDIT_FONT"
+adb shell settings put system accelerometer_rotation 0
+if [[ "${AUDIT_LAYOUT:-portrait}" == landscape ]]; then
+  adb shell settings put system user_rotation 1
+else
+  adb shell settings put system user_rotation 0
+fi
 adb shell input keyevent 82
-{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
+{ adb shell wm size; adb shell wm density; adb shell settings get system user_rotation; adb shell dumpsys window displays | grep -m 5 -Ei "rotation|displayinfo" || true; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
 
 phase() {
   local stage="$1" dir="$2" rc=0 appapk testapk loc

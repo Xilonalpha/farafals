@@ -297,7 +297,7 @@ object RechartsDashboardHtmlBuilder {
 <html lang="${lang.code}">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${i18nMap["docTitle"]}</title>
   
   <style>
@@ -340,7 +340,7 @@ object RechartsDashboardHtmlBuilder {
     }
     .kpi-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       margin-bottom: 12px;
     }
@@ -352,7 +352,10 @@ object RechartsDashboardHtmlBuilder {
       text-align: center;
     }
     .kpi-val { font-size: 14px; font-weight: bold; }
-    .kpi-label { font-size: 9px; color: #94A3B8; text-transform: uppercase; }
+    .kpi-label { font-size: 9px; color: #94A3B8; text-transform: uppercase; overflow-wrap: anywhere; }
+    @media (max-width: 430px) {
+      .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     
     .chart-container {
       background: #111827;
@@ -369,7 +372,10 @@ object RechartsDashboardHtmlBuilder {
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      align-items: baseline;
+      overflow-wrap: anywhere;
     }
     .custom-tooltip {
       background: rgba(10, 14, 23, 0.95);
@@ -383,7 +389,7 @@ object RechartsDashboardHtmlBuilder {
     }
     .tooltip-title { font-weight: bold; color: #00E5FF; font-size: 13px; }
     .tooltip-tic { color: #94A3B8; margin-bottom: 4px; font-size: 10px; }
-    .tooltip-row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
+    .tooltip-row { display: flex; flex-wrap: wrap; overflow-wrap: anywhere; justify-content: space-between; gap: 4px 8px; margin: 2px 0; }
     .anomaly-tag {
       background: rgba(255, 23, 68, 0.2);
       color: #FF1744;

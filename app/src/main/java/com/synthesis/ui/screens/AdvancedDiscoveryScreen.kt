@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.synthesis.ui.screens
 
 import android.Manifest
@@ -39,6 +41,7 @@ import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -1081,18 +1084,17 @@ private fun TelescopeControlView(
                             drawLine(reticleColor, Offset(normX, normY - 24f), Offset(normX, normY - 8f), strokeWidth = 2f)
                             drawLine(reticleColor, Offset(normX, normY + 8f), Offset(normX, normY + 24f), strokeWidth = 2f)
                         }
-                        val activeTargetLabel = telemetry.targetName ?: "Stea / Coordonate Curente"
-                        Text(
-                            if (telemetry.isSlewing) "⚡ MOTOARE ÎN MIȘCARE SPRE: $activeTargetLabel"
-                            else "🎯 AXA OPTICĂ ALINIATĂ PE: $activeTargetLabel",
-                            color = if (telemetry.isSlewing) AccentAmber else AccentCyan,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(8.dp)
-                        )
                     }
+                    val activeTargetLabel = telemetry.targetName ?: "Stea / Coordonate Curente"
+                    Text(
+                        if (telemetry.isSlewing) "⚡ MOTOARE ÎN MIȘCARE SPRE: $activeTargetLabel"
+                        else "🎯 AXA OPTICĂ ALINIATĂ PE: $activeTargetLabel",
+                        color = if (telemetry.isSlewing) AccentAmber else AccentCyan,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .padding(8.dp)
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -1101,7 +1103,7 @@ private fun TelescopeControlView(
                         onClick = onEmergencyStop,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626), contentColor = Color.White),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Icon(Icons.Default.StopCircle, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -1507,7 +1509,9 @@ private fun AstrobiologyView(
                         }
 
                         Spacer(modifier = Modifier.height(10.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                             AstroMetricItem("Transit Asymmetry", tech.transitAsymmetryIndex.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f%%", it * 100) } ?: "N/A")
                             AstroMetricItem("Ingress vs Egress", if (tech.transitAsymmetryIndex.isFinite()) "${tech.ingressDurationHours}h / ${tech.egressDurationHours}h" else "N/A")
                             AstroMetricItem("Depth variation", tech.depthVariancePpm.takeIf { tech.transitAsymmetryIndex.isFinite() && it.isFinite() && it >= 0.0 }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
@@ -1608,7 +1612,9 @@ private fun FalsePositiveRescueView(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Input depth", res.observedTransitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
                         AstroMetricItem("Modeled blend fraction", res.dilutionCorrectionFactor.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f%%", it * 100.0) } ?: "N/A", highlightColor = AccentAmber)
                         AstroMetricItem("Modeled depth", res.trueTransitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A", highlightColor = AccentGreen)
@@ -1616,7 +1622,9 @@ private fun FalsePositiveRescueView(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Apparent Radius", "${String.format(Locale.US, "%.2f", res.apparentRadiusEarth)} R⊕")
                         AstroMetricItem("Modeled radius", res.trueCorrectedRadiusEarth.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f R⊕", it) } ?: "N/A", highlightColor = AccentCyan)
                         AstroMetricItem("Input separation", "${String.format(Locale.US, "%.1f", res.angularSeparationArcsec)}\"")
@@ -1680,7 +1688,9 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Reference Alias", if (stitch.bestUniquePeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.bestUniquePeriodDays)} days" else "N/A", highlightColor = AccentCyan)
                         AstroMetricItem("Semi-Major Axis", stitch.bestSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
                         AstroMetricItem("Tested aliases", stitch.candidateHarmonics.size.takeIf { it > 0 }?.toString() ?: "N/A", highlightColor = AccentGreen)
@@ -1837,7 +1847,9 @@ private fun ClimateSimulatorView(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                             AstroMetricItem("Ice Line Latitude", result.polarIceLatitudeDeg.takeIf { it.isFinite() }?.let { "${it.roundToInt()}°" } ?: "N/A")
                             AstroMetricItem("Ice-Free Lat. Fraction", result.iceFreeSurfaceFractionPercent.takeIf { it.isFinite() }?.let { "${it.roundToInt()}%" } ?: "N/A", highlightColor = AccentGreen)
                             AstroMetricItem("Bond Albedo", "${String.format(Locale.US, "%.2f", result.bondAlbedo)}")
@@ -1921,7 +1933,9 @@ private fun SkyRadarView(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Ascensie Dreaptă", t.rightAscension)
                         AstroMetricItem("Declinație", t.declination)
                         AstroMetricItem("Adâncime Tranzit", t.transitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
@@ -2029,8 +2043,11 @@ private fun CustomDeblendDialog(
         onDismissRequest = onDismiss,
         title = { Text("Gaia Dilution De-Blender (Nelimitat)", color = AccentGreen) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
@@ -2044,7 +2061,9 @@ private fun CustomDeblendDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = depth,
                         onValueChange = { depth = it },
@@ -2058,7 +2077,9 @@ private fun CustomDeblendDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                     OutlinedTextField(
                         value = targetMag,
                         onValueChange = { targetMag = it },
@@ -2117,10 +2138,9 @@ fun AllModulesCatalogDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.GridView, contentDescription = null, tint = AccentCyan)
@@ -2333,7 +2353,9 @@ private fun MastSyncView(
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
                         OutlinedTextField(value = sector,
                             onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) sector = it },
                             label = { Text("SECTOR") }, placeholder = { Text("AUTO") },

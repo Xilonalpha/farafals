@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -644,6 +645,7 @@ fun SynthesizedDetailDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -739,6 +741,7 @@ fun AddSynthesizedResearchDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -807,6 +810,7 @@ fun AddSynthesizedResearchDialog(
                     Text(
                         if (includeSubjectiveScore) "Evaluare subiectivă (nevalidată): ${(subjectiveScore * 100).toInt()}%"
                         else "Scor încredere: Necunoscut (implicit)",
+                        modifier = Modifier.weight(1f).padding(end = 8.dp),
                         fontSize = 12.sp,
                         color = if (includeSubjectiveScore) AccentAmber else TextSecondary
                     )
@@ -937,4 +941,3 @@ internal fun buildStructuredResearchExport(entity: SynthesizedResearchEntity): S
         put("payload", sanitizedPayload)
     }.toString(2)
 }
-
