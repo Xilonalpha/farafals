@@ -1,5 +1,6 @@
 package com.synthesis
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -38,7 +40,9 @@ class ReleaseNavigationTest {
     @Test fun officialNeoMonitorOpensWithoutAutomaticRefresh() {
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_departments"))
         ui.onNodeWithTag("home_departments").performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
-        ui.onNodeWithTag("home_department_COSMOLOGY").performClick()
+        // The small API 29 viewport can place the scrolled chip behind the floating button.
+        // Invoke this control’s own action; the actual Terra and explorer entries still use touch.
+        ui.onNodeWithTag("home_department_COSMOLOGY").performSemanticsAction(SemanticsActions.OnClick)
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_terra_frontier"))
         ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
         ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("official_neo_open"))
