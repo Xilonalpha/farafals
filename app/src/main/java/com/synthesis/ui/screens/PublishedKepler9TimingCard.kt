@@ -1,5 +1,7 @@
 package com.synthesis.ui.screens
 
+import com.synthesis.ui.i18n.tr
+import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.components.ScientificExportButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -71,10 +73,10 @@ internal fun PublishedKepler9TimingCard() {
             if (result != null) {
                 val r=result.rows[index.coerceIn(result.rows.indices)]
                 fun fmt(x: Double)=String.format(Locale.US,"%.3f",x)
-                Text("${result.rows.size}/${result.sourceRowCount} tranzite: excluse marcajele de anomalie, suprapunerile și erorile substituite.",color=TextSecondary)
-                Text("Perioadă ajustată: ${String.format(Locale.US,"%.8f",result.periodDays)} zile; RMS reziduuri: ${fmt(result.rmsMinutes)} min.",color=AccentCyan)
+                Text(tr("%1\$s/%2\$s tranzite: excluse marcajele de anomalie, suprapunerile și erorile substituite.").format(Locale.US,result.rows.size,result.sourceRowCount),color=TextSecondary)
+                Text(tr("Perioadă ajustată: %1\$s zile; RMS reziduuri: %2\$s min.").format(Locale.US,String.format(Locale.US,"%.8f",result.periodDays),fmt(result.rmsMinutes)),color=AccentCyan)
                 Slider(value=index.toFloat(), onValueChange={ index=kotlin.math.round(it).toInt() }, valueRange=0f..result.rows.lastIndex.toFloat())
-                Text("Tranzit ${r.timing.epoch}: observat − calculat = ${fmt(r.ocMinutes)} min. Eroarea publicată a timpului observat: ${fmt(r.timing.timingErrorMinutes)} min.",color=TextSecondary)
+                Text(tr("Tranzit %1\$s: observat − calculat = %2\$s min. Eroarea publicată a timpului observat: %3\$s min.").format(Locale.US,r.timing.epoch,fmt(r.ocMinutes),fmt(r.timing.timingErrorMinutes)),color=TextSecondary)
                 Text("Ajustare liniară ponderată pe aceleași date. Eroarea timpului nu este eroarea reziduului sau o semnificație statistică; covarianța nu este disponibilă.",color=TextSecondary)
                 ScientificExportButton(label="Exportă CSV",suggestedName="Kepler-9b_TTV_Holczer2016_BJD-TDB.csv",mimeType="text/csv") { result.csv().encodeToByteArray() }
             }

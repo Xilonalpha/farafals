@@ -1,5 +1,6 @@
 package com.synthesis.ui.screens.terra
 
+import com.synthesis.ui.i18n.Text
 import com.synthesis.data.neo.JplRequestGate
 import com.synthesis.ui.components.ScientificExportButton
 import com.google.gson.Gson
@@ -147,7 +148,7 @@ fun OfficialNeoEphemerisCard() {
             Text("Patru puncte zilnice publicate pentru un asteroid numerotat. Nu este o estimare de impact.")
             OutlinedTextField(number, {
                 if (it.length <= 9 && it.all { c -> c in '0'..'9' }) { number = it; answer = null; failed = false }
-            }, enabled = !busy, singleLine = true, label = { Text("Numărul asteroidului") })
+            }, modifier = Modifier.fillMaxWidth(), enabled = !busy, singleLine = true, label = { Text("Numărul asteroidului") })
             Button(enabled = !busy && answer == null && number.matches(Regex("[1-9][0-9]{0,8}")), onClick = {
                 busy = true; failed = false; answer = null
                 val id = number
@@ -175,7 +176,10 @@ fun OfficialNeoEphemerisCard() {
                         "raw_provider_values" to vectors.rows)).encodeToByteArray()
                 }
                 vectors.rows.forEach { row ->
-                    Text("${row[1]} · JD ${row[0]}\nXYZ: ${row.subList(2, 5).joinToString(", ")}\nVXYZ: ${row.subList(5, 8).joinToString(", ")}")
+                    Text("${row[1]} · JD ${row[0]}")
+                row.subList(2, 8).forEachIndexed { index, value ->
+                    Text("${listOf("X", "Y", "Z", "VX", "VY", "VZ")[index]}: $value")
+                }
                 }
             }
             Text("ESA NEOCC · 99942 Apophis · observație geocentrică (500)")

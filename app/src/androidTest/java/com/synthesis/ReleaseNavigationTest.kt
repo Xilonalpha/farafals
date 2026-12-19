@@ -1,6 +1,5 @@
 package com.synthesis
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -10,7 +9,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performScrollToKey
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -26,9 +28,9 @@ class ReleaseNavigationTest {
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
         ui.onNodeWithTag("catalog_item_xilon_ai").performClick()
         ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("spoc_dv_open"))
-        ui.onNodeWithTag("spoc_dv_open").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("spoc_dv_open").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("spoc_dv_dialog").assertExists()
-        ui.onNodeWithTag("spoc_dv_fetch").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("spoc_dv_fetch").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("spoc_dv_status", useUnmergedTree = true).assertExists()
         ui.onNodeWithTag("spoc_dv_probability", useUnmergedTree = true).assertDoesNotExist()
         ui.onNodeWithTag("spoc_dv_close").performClick()
@@ -38,15 +40,17 @@ class ReleaseNavigationTest {
     }
 
     @Test fun officialNeoMonitorOpensWithoutAutomaticRefresh() {
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_departments"))
-        ui.onNodeWithTag("home_departments").performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
-        // The small API 29 viewport can place the scrolled chip behind the floating button.
-        // Invoke this control’s own action; the actual Terra and explorer entries still use touch.
-        ui.onNodeWithTag("home_department_COSMOLOGY").performSemanticsAction(SemanticsActions.OnClick)
-        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_terra_frontier"))
-        ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
+        val home = ui.onNodeWithTag("home_content", useUnmergedTree = true)
+        home.performScrollToKey("home_department_selector")
+        ui.onNodeWithTag("home_departments", useUnmergedTree = true)
+            .performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
+        val cosmology = ui.onNodeWithTag("home_department_COSMOLOGY", useUnmergedTree = true)
+        cosmology.assertIsDisplayed().performTouchInput { click() }
+        cosmology.assertIsSelected()
+        home.performScrollToKey("catalog_item_terra_frontier")
+        ui.onNodeWithTag("catalog_item_terra_frontier").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("official_neo_open"))
-        ui.onNodeWithTag("official_neo_open").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("official_neo_open").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("official_neo_dialog").assertExists()
         ui.onNodeWithTag("official_neo_refresh").assertIsDisplayed()
         ui.onNodeWithTag("official_neo_unavailable", useUnmergedTree = true).assertDoesNotExist()
@@ -69,12 +73,12 @@ class ReleaseNavigationTest {
     }
 
     @Test fun dismissSettingsAndLanguageDialogs() {
-        ui.onNodeWithTag("top_language_button").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("top_language_button").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("language_option_en").assertIsDisplayed()
-        ui.onNodeWithTag("language_dialog_close").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("language_dialog_close").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("language_dialog_close").assertDoesNotExist()
         ui.onNodeWithTag("top_api_keys_settings_button").performClick()
-        ui.onNodeWithTag("settings_cancel_keys_button").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("settings_cancel_keys_button").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("settings_save_keys_button").assertDoesNotExist()
         ui.onNodeWithTag("top_new_investigation").assertIsDisplayed()
     }

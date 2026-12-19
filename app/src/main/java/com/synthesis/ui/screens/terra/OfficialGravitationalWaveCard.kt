@@ -1,9 +1,13 @@
 package com.synthesis.ui.screens.terra
 
+import com.synthesis.ui.i18n.tr
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +53,7 @@ internal fun OfficialGravitationalWaveCard() {
     GwoscDialog { open = false }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GwoscDialog(close: () -> Unit) {
     var input by remember { mutableStateOf("GW150914-v3") }
@@ -69,7 +74,7 @@ private fun GwoscDialog(close: () -> Unit) {
                 Text("Date publice LIGO, Virgo și KAGRA, în funcție de eveniment. Aplicația nu detectează evenimente noi.")
                 OutlinedTextField(input, {
                     input = it.take(35); catalog = null; strain = null; detector = null; status = null
-                }, modifier = Modifier.testTag("gwosc_event_id"), enabled = !busy, singleLine = true,
+                }, modifier = Modifier.fillMaxWidth().testTag("gwosc_event_id"), enabled = !busy, singleLine = true,
                     label = { Text("Versiunea oficială (ex. GW150914-v3)") })
                 status?.let { Text(it, modifier = Modifier.testTag("gwosc_status")) }
                 catalog?.let { data ->
@@ -96,7 +101,7 @@ private fun GwoscDialog(close: () -> Unit) {
                         catch (_: IllegalArgumentException) { status = "Legătura oficială nu a putut fi deschisă." } }) {
                         Text("Proveniență oficială · extern")
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         event.detectors.take(6).forEach { code ->
                             FilterChip(selected = code == detector, enabled = !busy,
                                 onClick = { detector = code; strain = null; status = null }, label = { Text(code) })
@@ -122,7 +127,7 @@ private fun GwoscDialog(close: () -> Unit) {
                     Text("Deformare calibrată publicată, fără filtru aplicat de SINTESYS. Mai jos: ±0,5 s față de GPS-ul evenimentului, scară verticală automată. Nu este dovada vizuală a unui semnal.")
                     StrainPreview(record)
                     Text("${record.product.source}\nSHA-256: ${record.sha256}")
-                    ScientificStreamExportButton(label = "Salvează CSV", suggestedName = "${record.event.id}-${record.product.detector}.csv",
+                    ScientificStreamExportButton(label = tr("Salvează CSV"), suggestedName = "${record.event.id}-${record.product.detector}.csv",
                         mimeType = "text/csv") { output -> GwoscExplorer.writeCsv(record, output) }
                 }
             }
@@ -153,7 +158,11 @@ private fun GwoscDialog(close: () -> Unit) {
 private fun StrainPreview(strain: Strain) {
     val ink = MaterialTheme.colorScheme.primary
     val axis = MaterialTheme.colorScheme.outline
-    Canvas(Modifier.fillMaxWidth().height(100.dp).testTag("gwosc_strain_plot")) {
+    Column {
+    Text("h(t)")
+    Canvas(Modifier.fillMaxWidth().height(128.dp).testTag("gwosc_strain_plot").semantics {
+        contentDescription = "h(t) · ${strain.product.detector} · GPS ${strain.event.gps}"
+    }) {
         val n = GwoscExplorer.SAMPLE_HZ
         val center = ((strain.event.gps - strain.product.startGps) * n).roundToInt()
         val limit = (center + n / 2).coerceAtMost(strain.samples.size)
@@ -162,7 +171,7 @@ private fun StrainPreview(strain: Strain) {
         for (i in start until limit) if (strain.samples[i].isFinite()) peak = max(peak, abs(strain.samples[i]))
         drawLine(axis, Offset(0f, size.height / 2), Offset(size.width, size.height / 2))
         if (peak == 0.0) return@Canvas
-        val bins = min(320, limit - start)
+        val bins = min(size.width.toInt().coerceIn(1, 320), limit - start)
         fun y(s: Double) = ((1.0 - s / peak) * size.height / 2).toFloat()
         for (i in 0 until bins) {
             val a = start + i * (limit - start) / bins
@@ -179,5 +188,6 @@ private fun StrainPreview(strain: Strain) {
             }
         }
     }
+    Text("Δt (s) · GPS ${strain.event.gps}")
+    }
 }
-

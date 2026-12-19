@@ -1,0 +1,235 @@
+# SINTESYS – Audit vizual UI
+
+Baza pentru „înainte”: `883a64ff8085d9693490644bfa1dcf59f64856e0`. Toate modificările auditului sunt limitate la `integration-rc123`. Designul, culorile de marcă, sursele și motoarele științifice rămân neschimbate.
+
+## Probleme și intervenții
+
+| Suprafață | Defect observat în revizie | Intervenție și verificare |
+|---|---|---|
+| Home, departamente | Butonul flotant putea ocupa zona selectorului Cosmologie pe ecran compact. | Separarea geometrică dintre buton și suprafața derulabilă. Testul verifică intersecția dreptunghiurilor și selectarea efectivă prin gest tactil. |
+| Home, catalog | Titlurile erau tăiate la o linie, alături de badge; descrierile lungi erau trunchiate. | Titlurile și descrierile se pot înfășura. Catalogul are etichete și căutare în cele patru limbi disponibile. |
+| Agent autonom | Rânduri fixe cu multe controale și etichete lungi. | Controalele se așază pe mai multe rânduri la nevoie; titlu accesibil. Fără modificări la programare, descărcări sau calcule. |
+| Unde gravitaționale | Controalele strânse și graficul greu de interpretat la lățime mică. | Rânduri adaptive, axe și unități în panoul de semnal, descriere pentru cititorul de ecran. Graficul nu este detector de evenimente. |
+| Efemeride NASA/ESA | Intrări și componente vectoriale pot fi tăiate pe o singură linie. | Control pe lățimea disponibilă și componente separate la lățime îngustă. Valorile și unitățile sursă nu sunt schimbate. |
+| TTV, JWST, GWOSC, efemeride, Hunter | Stări și explicații noi nu erau disponibile în toate limbile. | 46 de intrări de traducere în EN/RO/IT/DE, inclusiv șapte mesaje cu valori interpolate. Numele de obiecte, semnalele și valorile sursă rămân distincte de traducerile UI. |
+
+## Dovezi din emulatoare
+
+Workflow: [SINTESYS Visual Audit](https://github.com/Xilonalpha/farafals/actions/workflows/rc123-visual-audit.yml). Un job pe fiecare dintre lățimile 320, 360, 393, 412, 480 și 600 dp, plus 320 dp la 150% font. Fiecare compară baza Git cu codul candidat pe același emulator. Capturile PNG provin din `UiAutomation.takeScreenshot()`; fiecare pachet conține versiunea, dimensiunea, scara de font, verdictul brut, rapoartele JUnit și logul de copiere. Baseline poate eșua și rămâne ca dovadă; erorile candidatului nu sunt ignorate. O captură confirmă doar starea afișată în acel fișier. Nu se consideră prezentă până când artefactul a fost produs efectiv.
+
+## Limite de acoperire
+
+Inventarul de mai jos este din surse, separat de ce a fost atins pe emulator. Capturile unui ecran de intrare și ale unui dialog gol nu atestă fiecare subecran, stare, rezultat live, tastatură, dialog de permisiune sau periferic. Fluxurile detaliilor de investigație, integrările hardware, toate stările rare și toate textele moștenite necesită cazuri suplimentare. Nu tratăm succesul la compilare drept dovadă a inspecției vizuale exhaustive.
+
+---
+
+# Inventar de audit din surse
+Reference branch HEAD returned by connector at audit start `883a64ff8085d9693490644bfa1dcf59f64856e0`. This is source inventory only, not screenshot verification. MainActivity is sole manifest launch activity, uses enableEdgeToEdge and app-local locale selection.
+
+## Routes (19)
+```text
+home
+pro_upgrade
+new_investigation
+investigation/{investigationId}
+evidence_graph/{investigationId}
+anomalies/{investigationId}
+hypotheses/{investigationId}
+discoveries/{investigationId}
+exoplanets
+exoplanet_dashboard
+xilon_discovery?tic={tic}
+xilon_discovery
+deep_hunt
+advanced_lab?tab={tab}
+advanced_lab
+terra_frontier
+research_archive
+tic_167418703
+tic_141913165
+```
+Two pairs are alternate entry routes, not distinct UI designs: XILON with/without TIC and Advanced with/without tab. Deep Hunt and Advanced use entitlement gates; explicit free Advanced tabs bypass gate, locked route body and Pro screen reuse LockScreenPaywall. Test eligible, trial, and locked independently. Investigation subroutes need deterministic seeded `investigationId`; don't treat empty detail as coverage of seeded content.
+
+## Locales
+`res/xml/locales_config.xml`: en, ro, it, de. `AppLanguageManager` System option resolves to one of these, unsupported language falls back en. UI picker reachable Home language button; verify all four independently and System under unsupported locale. `supportsRtl=true` is not an implemented RTL translation.
+
+## Source-backed subsurfaces and existing selectors
+
+### HomeScreen
+- `LanguagePickerDialog(`
+- `ApiKeysSettingsDialog(`
+- `modifier = Modifier.testTag("top_language_button")`
+- `modifier = Modifier.testTag("top_refresh_button")`
+- `modifier = Modifier.testTag("top_api_keys_settings_button")`
+- `modifier = Modifier.testTag("top_new_investigation")`
+- `modifier = Modifier.testTag("home_nav_exoplanets"),`
+- `modifier = Modifier.testTag("home_nav_research"),`
+- `modifier = Modifier.testTag("fab_new_investigation")`
+- `.testTag("home_content"),`
+- `item(key = "home_department_selector") {`
+- `modifier = Modifier.fillMaxWidth().selectableGroup().testTag("home_departments")`
+- `).testTag("home_department_${dept.name}")`
+- `modifier = Modifier.fillMaxWidth().testTag("home_module_search")`
+- `item(key = "home_modules_empty") {`
+- `TextButton(onClick = { searchQuery = ""; selectedDepartment = ScientificDepartment.EXOPLANETS }, modifier = Modifier.testTag("home_module_search_reset")) {`
+- `.testTag("executive_mission_control_card"),`
+- `modifier = Modifier.testTag("sync_now_button")`
+- `.testTag("catalog_item_${module.id}"),`
+- `.testTag("home_pro_status_card")`
+
+### ExoplanetScreen
+- `IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("exoplanet_back")) {`
+- `IconButton(onClick = onViewDashboard, modifier = Modifier.testTag("exoplanet_dashboard")) {`
+- `modifier = Modifier.testTag("refresh_archive_button")`
+- `modifier = Modifier.testTag("archive_fetch_scope")`
+- `modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")`
+- `.testTag("pull_to_refresh_box")`
+- `.testTag("pull_to_refresh_indicator"),`
+
+### ExoplanetDashboardScreen
+- `IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("exoplanet_dashboard_back")) {`
+
+### NewInvestigationScreen
+- `IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("new_investigation_back")) {`
+- `modifier = Modifier.fillMaxWidth().testTag("investigation_title"),`
+- `modifier = Modifier.fillMaxWidth().weight(1f).testTag("investigation_query"),`
+- `modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("investigation_submit"),`
+
+### InvestigationDetailScreen
+
+
+### EvidenceGraphScreen
+
+
+### AnomaliesScreen
+
+
+### HypothesesScreen
+
+
+### DiscoveriesScreen
+
+
+### DeepHuntScreen
+- `DeepHuntTab.MONO_TRANSITS -> MonoTransitsView(`
+- `DeepHuntTab.TESS_SURVEY_SCOUT -> TessSurveyScoutView(`
+- `DeepHuntTab.TTV_INVERSION -> TtvInversionView(ttvSystems)`
+- `DeepHuntTab.ATMOSPHERIC_TSM -> AtmosphericTsmEnhancedView(`
+- `DeepHuntTab.NEGLECTED_JEWELS -> NeglectedJewelsView(neglectedJewels)`
+- `TessSurveyCriteriaDialog(`
+- `SingleTransitSolverDialog(`
+- `AtmosphericTsmSimulatorDialog(`
+- `private fun SingleTransitSolverDialog(`
+- `AlertDialog(`
+- `fun TessSurveyCriteriaDialog(`
+
+### AdvancedDiscoveryScreen
+- `AlertDialog(`
+- `modifier = Modifier.testTag("grant_gps_notif_button")`
+- `modifier = Modifier.testTag("use_estimated_coords_button")`
+- `modifier = Modifier.testTag("gps_transit_alert_dialog")`
+- `modifier = Modifier.testTag("advanced_modules_open"),`
+- `AdvancedTab.EXTRATERRESTRIAL_LIFE -> ExtraterrestrialLifeView(`
+- `AdvancedTab.TECHNOSIGNATURES -> AstrobiologyView(`
+- `AdvancedTab.FALSE_POSITIVE_RESCUE -> FalsePositiveRescueView(`
+- `AdvancedTab.HARMONIC_STITCHER -> HarmonicStitcherView(harmonicStitches, viewModel.harmonicStatus.collectAsState().value, viewModel::scanHarmonicTarget)`
+- `AdvancedTab.CLIMATE_SIMULATOR -> ClimateSimulatorView(`
+- `AdvancedTab.SKY_RADAR -> SkyRadarView(`
+- `AdvancedTab.MAST_BATCH -> MastBatchProcessingView(`
+- `AdvancedTab.MAST_SYNC -> MastSyncView(`
+- `AdvancedTab.TELESCOPE_VISION -> TelescopeCameraVisionView(`
+- `AdvancedTab.TELESCOPE_CONTROL -> TelescopeControlView(`
+- `AdvancedTab.LIVE_PHOTOMETRY -> LivePhotometryView(`
+- `AdvancedTab.SMART_SCOPE -> SmartScopeView(`
+- `AdvancedTab.PLATO_ASTEROSEISMOLOGY -> PlatoAsteroseismologyView(`
+- `AdvancedTab.JWST_SPECTROSCOPY -> JwstTransmissionSpectroscopyView(`
+- `AdvancedTab.ROMAN_MICROLENSING -> RomanMicrolensingView(`
+- `AdvancedTab.EXOMOON_OCEANS -> ExomoonTidalOceanView(`
+- `AdvancedTab.SPACE_WEATHER -> SpaceWeatherMagnetosphereView(`
+- `CustomDeblendDialog(`
+- `AllModulesCatalogDialog(`
+- `private fun CustomDeblendDialog(`
+- `fun AllModulesCatalogDialog(`
+- `modifier = Modifier.testTag("advanced_modules_count").padding(horizontal = 6.dp, vertical = 2.dp),`
+- `.testTag("advanced_modules_list"),`
+- `modifier = Modifier.fillMaxWidth().testTag("advanced_module_${tab.name}")`
+
+### SynthesizedResearchScreen
+- `IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("back_button")) {`
+- `modifier = Modifier.testTag("add_research_button")`
+- `modifier = Modifier.testTag("refresh_seed_button")`
+- `modifier = Modifier.testTag("fab_add_research")`
+- `.testTag("search_field")`
+- `modifier = Modifier.testTag("research_favorites"),`
+- `modifier = Modifier.testTag("research_reset_filters")`
+- `SynthesizedDetailDialog(`
+- `AddSynthesizedResearchDialog(`
+- `AlertDialog(`
+- `.testTag("research_card_${entity.id}"),`
+- `fun SynthesizedDetailDialog(`
+- `fun AddSynthesizedResearchDialog(`
+
+### billing/LockScreenPaywall
+- `.testTag("lock_screen_paywall")`
+- `.testTag("paywall_close_button")`
+- `.testTag("btn_subscribe_yearly")`
+- `.testTag("btn_subscribe_monthly")`
+- `.testTag("btn_reload_play_offers")`
+- `.testTag("btn_continue_free")`
+- `.testTag("btn_restore_purchases")`
+
+### xilon/XilonDiscoveryScreen
+- `AiModelConfigDialog(`
+- `com.synthesis.ui.components.ApiKeysSettingsDialog(`
+- `Trl9FlightReadinessDialog(`
+- `AiFullscreenChatDialog(`
+- `ExoFopExportPreviewDialog(`
+- `modifier = Modifier.testTag("xilon_back_button")`
+- `modifier = Modifier.testTag("xilon_trl9_button")`
+- `modifier = Modifier.testTag("xilon_ai_model_button")`
+- `modifier = Modifier.testTag("xilon_refresh_button")`
+- `.testTag("xilon_content"),`
+- `item(key = "official_spoc_dv") { OfficialSpocDvCard() }`
+- `item(key = "autonomous_planet_hunter") { AutonomousPlanetHunterCard() }`
+- `.testTag("xilon_tic_input"),`
+- `.testTag("xilon_scan_button")`
+- `.testTag("tab_pure_tic"),`
+- `.testTag("tab_nasa_curated"),`
+- `.testTag("tab_transit_planner"),`
+- `modifier = Modifier.fillMaxWidth().testTag("xilon_scan_error"),`
+- `.testTag("pure_tic_card_${cand.ticId}"),`
+- `.testTag("curated_target_card_${target.ticId}"),`
+- `.testTag("xilon_verdict_card"),`
+
+### terra/TerraFrontierScreen
+- `IconButton(onClick = onNavigateBack, modifier = Modifier.testTag("terra_back")) {`
+- `IconButton(onClick = { viewModel.refreshData() }, modifier = Modifier.testTag("terra_header_refresh")) {`
+- `.testTag("terra_content"),`
+- `item(key = "official_neo_monitor") { OfficialNearEarthObjectsCard() }`
+- `item(key = "official_neo_ephemerides") { OfficialNeoEphemerisCard() }`
+- `item(key = "official_gravitational_waves") { OfficialGravitationalWaveCard() }`
+- `modifier = Modifier.testTag("terra_usgs_headline"),`
+- `item(key = "terra_tab_selector") {`
+- `modifier = Modifier.testTag("terra_tab_pipeline"),`
+- `modifier = Modifier.testTag("terra_tab_antarctica"),`
+- `modifier = Modifier.testTag("terra_tab_myths"),`
+- `modifier = Modifier.testTag("terra_tab_hadal"),`
+- `modifier = Modifier.testTag("terra_tab_mantle"),`
+- `item(key = "terra_myth_domains") {`
+- `.horizontalScroll(rememberScrollState()).testTag("terra_domains"),`
+- `modifier = Modifier.testTag("terra_domain_${domain.name}"),`
+- `item(key = "terra_trench_selector") {`
+- `.selectableGroup().testTag("terra_trench_controls"),`
+- `modifier = Modifier.selectable(selected = isSelected, onClick = { viewModel.selectTrench(trench) }).testTag("terra_trench_$index")`
+- `Column(modifier = Modifier.padding(10.dp).testTag("terra_marine_data")) {`
+- `modifier = Modifier.testTag("terra_mantle_scenario_slider"),`
+- `modifier = Modifier.testTag("terra_saa_year_slider"),`
+
+## Deterministic capture plan
+Use actual navigational click for launcher/home; use injected NavHostController for seeded destination cases (no production deep links exposed), then assert route plus visible root. Use composed real screen controls with cached official fixtures / injected repository results for loading/empty/error/success variants; never label fixture screenshot live. Terra keys permit `performScrollToKey` on `terra_content`, plus `terra_back` and `terra_header_refresh`. Home has `home_content`, `home_module_search`, `home_department_*`, `catalog_item_*`, `top_language_button`. Use genuine Android emulator screenshots at API 29/35, phone portrait and small width/font scale 1.3–1.5, plus landscape and insets; mark entire item scrolled through, not merely root. Keep screenshots only for real executions; source finding vs reproduced clipping distinct.
+
+## New functionality: verified source placements
+- Autonomous Planet Hunter is `AutonomousPlanetHunterCard()` in XilonDiscoveryScreen, lazy key `autonomous_planet_hunter`. Hidden Planet Hunter is the distinct published-transit panel within Deep Hunt → TTV. Atmosphere Decoder is a distinct section inside Advanced Discovery → JWST spectroscopy. None adds a NavHost route.
+- Asteroid Defense consists of `OfficialNearEarthObjectsCard()` and `OfficialNeoEphemerisCard()` in TerraFrontierScreen, two separate lazy keys; cover request idle, unloaded, service-error, returned-position figures and source switching independently.
+- Gravitational Wave Explorer is `OfficialGravitationalWaveCard()` in TerraFrontierScreen, lazy key `official_gravitational_waves`; cover actual fixture chart and label clipping separately from idle state.
+- NASA official SPOC importer is an independent card in Xilon, key `official_spoc_dv`; don't confuse a successful Official SPOC match with local planet-hunter coverage.

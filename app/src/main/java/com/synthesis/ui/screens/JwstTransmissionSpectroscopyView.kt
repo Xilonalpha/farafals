@@ -276,11 +276,11 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         Text("327 binuri măsurate utilizabile • calitate 0", color = Color.White)
                         val exportRows = decoder.orEmpty()
                         ScientificExportButton(
-                            "Exportă spectrul și modelele", "wasp39b-niriss-decoder.csv", "text/csv",
+                            tr("Exportă spectrul și modelele"), "wasp39b-niriss-decoder.csv", "text/csv",
                             modifier = Modifier.testTag("atmosphere_decoder_export")
                         ) {
                             buildString {
-                                appendLine("wavelength_um,bin_half_width_um,order,observed_depth_ppm,observed_sigma_ppm,reference_model_ppm,without_h2o_ppm,without_co2_ppm,observation_minus_reference_ppm,observation_doi,model_repository_commit,model_sigma_ppm,observational_covariance")
+                                appendLine("wavelength_um,bin_half_width_um,order,observed_depth_ppm,observed_sigma_ppm,reference_model_ppm,without_h2o_ppm,without_co2_ppm,observation_minus_reference_ppm,observation_doi,model_repository_tree,model_sigma_ppm,observational_covariance")
                                 exportRows.forEach { bin ->
                                     appendLine("${bin.wavelengthMicrons},${bin.halfWidthMicrons},${bin.order},${bin.observationPpm},${bin.observationErrorPpm},${bin.referencePpm},${bin.withoutWaterPpm},${bin.withoutCarbonDioxidePpm},${bin.residualPpm},10.1038/s41586-022-05674-1,0608071e1e70ec7ff12707774ea03ace4b52ea85,,unavailable")
                                 }
@@ -291,7 +291,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                 FilterChip(selected = selectedOrder == order, onClick = {
                                     selectedOrder = order
                                     picked = 0
-                                }, label = { Text("Ordin $order") })
+                                }, label = { Text(tr("Ordin %1\$s").format(java.util.Locale.US,order)) })
                             }
                         }
                         if (bin != null) {
@@ -303,9 +303,9 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                             )
                             fun number(x: Double) = String.format(java.util.Locale.US,"%.2f",x)
                             Text(String.format(java.util.Locale.US, "%.5f ± %.5f µm • bin %d/%d", bin.wavelengthMicrons, bin.halfWidthMicrons, picked + 1, bins.size), color = Color.White)
-                            Text("Observat: ${number(bin.observationPpm)} ± ${number(bin.observationErrorPpm)} ppm", color = Color.White)
-                            Text("Model de referință: ${number(bin.referencePpm)} ppm • reziduu: ${number(bin.residualPpm)} ppm", color = TextSecondary)
-                            Text("Modele de contribuție: fără H₂O ${number(bin.withoutWaterPpm)} ppm; fără CO₂ ${number(bin.withoutCarbonDioxidePpm)} ppm.", color = TextSecondary)
+                            Text(tr("Observat: %1\$s ± %2\$s ppm").format(java.util.Locale.US,number(bin.observationPpm),number(bin.observationErrorPpm)), color = Color.White)
+                            Text(tr("Model de referință: %1\$s ppm • reziduu: %2\$s ppm").format(java.util.Locale.US,number(bin.referencePpm),number(bin.residualPpm)), color = TextSecondary)
+                            Text(tr("Modele de contribuție: fără H₂O %1\$s ppm; fără CO₂ %2\$s ppm.").format(java.util.Locale.US,number(bin.withoutWaterPpm),number(bin.withoutCarbonDioxidePpm)), color = TextSecondary)
                         }
                     }
                 }

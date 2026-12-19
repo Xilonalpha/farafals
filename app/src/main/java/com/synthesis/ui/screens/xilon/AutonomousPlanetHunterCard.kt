@@ -7,6 +7,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
@@ -32,6 +36,7 @@ import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AutonomousPlanetHunterCard() {
     val context=LocalContext.current
@@ -66,9 +71,9 @@ internal fun AutonomousPlanetHunterCard() {
     }
     OutlinedCard(Modifier.fillMaxWidth().testTag("planet_hunter_card")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Autonomous Planet Hunter")
+            Text("Autonomous Planet Hunter", modifier=Modifier.semantics { heading() })
             Text("Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. Maximum două stele pe lot.")
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 HunterSectorPair.entries.forEach { pair ->
                     FilterChip(selected==pair,onClick={ selected=pair; Settings.select(context,pair) },
                         label={ Text("${pair.a} → ${pair.b}") })
@@ -87,13 +92,13 @@ internal fun AutonomousPlanetHunterCard() {
                 Text("Alerte locale opționale")
             }
             if (permissionDenied) Text("Android a blocat alertele; semnalele eligibile tot se salvează local.")
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick={ Settings.runOnce(context) },modifier=Modifier.testTag("planet_hunter_run")) {
                     Text("Rulează un lot")
                 }
                 OutlinedButton(onClick={ Settings.stopOnce(context) }) { Text("Oprește lotul manual") }
             }
-            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 ScientificExportButton(label="Export CSV",suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
                     modifier=Modifier.testTag("planet_hunter_export_csv")) {
                     val frozen=capture()

@@ -1,0 +1,62 @@
+name: SINTESYS Visual Audit
+on:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/rc123-visual-audit.yml'
+      - 'app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt'
+      - 'app/src/main/java/com/synthesis/ui/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { width: 320, api: 29, scale: '1.0' }
+          - { width: 360, api: 35, scale: '1.0' }
+          - { width: 393, api: 35, scale: '1.0' }
+          - { width: 412, api: 35, scale: '1.0' }
+          - { width: 480, api: 35, scale: '1.0' }
+          - { width: 600, api: 35, scale: '1.0' }
+          - { width: 320, api: 35, scale: '1.5' }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prepare immutable before checkout
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/visual-before" 883a64ff8085d9693490644bfa1dcf59f64856e0
+          cp app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt "$RUNNER_TEMP/visual-before/app/src/androidTest/java/com/synthesis/"
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          AUDIT_WIDTH: ${{ matrix.width }}
+          AUDIT_FONT: ${{ matrix.scale }}
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash repair_audit/ui_visual/run-emulator.sh
+      - name: Publish screenshots and exact per-stage test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}
+          path: repair_audit/ui_visual/evidence/
+          if-no-files-found: error

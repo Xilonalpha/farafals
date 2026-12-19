@@ -24,6 +24,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -354,23 +357,41 @@ fun HomeScreen(
         )
     }
 
-    val visibleModules = remember(selectedDepartment, searchQuery, allModules) {
+    val localizedModules = remember(effectiveLanguage, allModules) {
+        allModules.map { module ->
+            val label = HomeCatalogLabels.label(module.id, effectiveLanguage)
+            module.copy(
+                title = label?.title ?: module.title,
+                subtitle = label?.subtitle ?: module.subtitle,
+                badge = HomeCatalogLabels.badge(module.badge, effectiveLanguage)
+            )
+        }
+    }
+    val aliasesById = remember(allModules) { allModules.associateBy { it.id } }
+    val visibleModules = remember(selectedDepartment, searchQuery, localizedModules, aliasesById) {
         if (selectedDepartment == ScientificDepartment.ALL || searchQuery.isNotBlank()) {
             if (searchQuery.isBlank()) {
-                allModules
+                localizedModules
             } else {
                 val q = searchQuery.trim().lowercase()
-                allModules.filter {
+                localizedModules.filter {
                     it.title.lowercase().contains(q) ||
                             it.subtitle.lowercase().contains(q) ||
-                            (it.badge?.lowercase()?.contains(q) ?: false)
+                            (it.badge?.lowercase()?.contains(q) ?: false) ||
+                            (aliasesById[it.id]?.let { source ->
+                                source.title.lowercase().contains(q) || source.subtitle.lowercase().contains(q)
+                            } ?: false)
                 }
             }
         } else {
-            allModules.filter { it.department == selectedDepartment }
+            localizedModules.filter { it.department == selectedDepartment }
         }
     }
 
+    // Scaffold places a floating action over content rather than reserving its height.
+    // Keep catalog touch targets outside that overlay, including at a larger font scale.
+    var fabHeightPx by remember { mutableIntStateOf(0) }
+    val fabClearance = with(LocalDensity.current) { fabHeightPx.toDp() }.coerceAtLeast(56.dp) + 16.dp
     Scaffold(
         topBar = {
             TopAppBar(
@@ -525,6 +546,7 @@ fun HomeScreen(
                 icon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 text = { Text("PROIECT NOU", fontWeight = FontWeight.Bold, fontSize = 12.sp) },
                 modifier = Modifier.testTag("fab_new_investigation")
+                    .onSizeChanged { fabHeightPx = it.height }
             )
         }
     ) { padding ->
@@ -533,6 +555,8 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .background(DarkBackground)
+                .padding(bottom = fabClearance)
+                .clipToBounds()
                 .padding(horizontal = 16.dp)
                 .testTag("home_content"),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -993,30 +1017,26 @@ private fun DepartmentModuleCard(module: AppModuleItem) {
             Spacer(modifier = Modifier.width(12.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        module.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    if (module.badge != null) {
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Surface(
-                            color = AccentCyan.copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                module.badge,
-                                color = AccentCyan,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 8.5.sp,
-                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.5.dp)
-                            )
-                        }
+                Text(
+                    module.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold
+                )
+                if (module.badge != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        color = AccentCyan.copy(alpha = 0.15f),
+                        shape = RoundedCornerShape(4.dp)
+                    ) {
+                        Text(
+                            module.badge,
+                            color = AccentCyan,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 8.5.sp,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.5.dp)
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(2.dp))
@@ -1025,9 +1045,7 @@ private fun DepartmentModuleCard(module: AppModuleItem) {
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary,
                     fontSize = 11.sp,
-                    lineHeight = 15.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    lineHeight = 15.sp
                 )
             }
 
