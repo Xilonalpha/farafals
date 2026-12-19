@@ -133,6 +133,8 @@ fun TerraFrontierScreen(
         ) {
             item { Spacer(modifier = Modifier.height(4.dp)) }
             item(key = "official_neo_monitor") { OfficialNearEarthObjectsCard() }
+            item(key = "official_neo_ephemerides") { OfficialNeoEphemerisCard() }
+            item(key = "official_gravitational_waves") { OfficialGravitationalWaveCard() }
 
             // 1. HERO CARD: CE NU ȘTIM DESPRE PLANETA TERRA
             item {

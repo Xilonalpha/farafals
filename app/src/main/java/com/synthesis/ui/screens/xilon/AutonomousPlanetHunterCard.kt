@@ -26,7 +26,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.synthesis.engine.xilon.HunterSectorPair
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
+import com.synthesis.service.worker.PlanetHunterEvidenceExport as Export
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 
@@ -43,6 +45,12 @@ internal fun AutonomousPlanetHunterCard() {
     var last by remember(p) { mutableStateOf<JSONObject?>(null) }
     var receipt by remember(p) { mutableStateOf<JSONObject?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
+    fun capture(): Export.Snapshot {
+        val all=p.all
+        return Export.Snapshot(all[Settings.LATEST] as? String,all[Settings.INDEX] as? String,
+            Settings.selected(p).name,all[Settings.STATUS] as? String ?: "OPRIT",
+            all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis())
+    }
     val requestPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         permissionDenied=!allowed
     }
@@ -84,6 +92,18 @@ internal fun AutonomousPlanetHunterCard() {
                     Text("Rulează un lot")
                 }
                 OutlinedButton(onClick={ Settings.stopOnce(context) }) { Text("Oprește lotul manual") }
+            }
+            Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                ScientificExportButton(label="Export CSV",suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
+                    modifier=Modifier.testTag("planet_hunter_export_csv")) {
+                    val frozen=capture()
+                    Export.csv(frozen).toByteArray(Charsets.UTF_8)
+                }
+                ScientificExportButton(label="Export JSON",suggestedName="SINTESYS-Hunter.json",mimeType="application/json",
+                    modifier=Modifier.testTag("planet_hunter_export_json")) {
+                    val frozen=capture()
+                    Export.json(frozen).toByteArray(Charsets.UTF_8)
+                }
             }
             Text(status,modifier=Modifier.testTag("planet_hunter_status"))
             Text("Ținte tratate: $processed · semnale pentru revizie: $reviews")

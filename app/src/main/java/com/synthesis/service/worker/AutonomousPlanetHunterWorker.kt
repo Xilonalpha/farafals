@@ -64,7 +64,7 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             return@withLock Result.success()
         }
         try {
-            withTimeout(6 * 60 * 1000L) { withContext(Dispatchers.IO) { runBatch(prefs) } }
+            withTimeout(6 * 60 * 1000L) { withContext(Dispatchers.IO) { runBatch(prefs,immediate) } }
             Result.success()
         } catch (_: TimeoutCancellationException) {
             prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,"LIMITĂ DE TIMP • reia de la cursor").apply()
@@ -189,10 +189,22 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             .put("review","LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt",System.currentTimeMillis())
     }
 
-    private suspend fun runBatch(prefs: SharedPreferences) {
+    private suspend fun runBatch(prefs: SharedPreferences,immediate: Boolean) {
+        val workKey="wm_${id}_"
         val requested=inputData.getString(AutonomousPlanetHunterSettings.ONCE_PAIR)
-        val pair=if (requested==null) AutonomousPlanetHunterSettings.selected(prefs)
-            else HunterSectorPair.entries.first { it.name==requested }
+            ?: AutonomousPlanetHunterSettings.selected(prefs).name
+        val prior=prefs.getString(workKey+"pair",null)?.let {
+            PlanetHunterRunResume.Checkpoint(it,prefs.getInt(workKey+"resolved",0),prefs.getLong(workKey+"done",0L))
+        }
+        val checkpoint=PlanetHunterRunResume.resume(prior,requested,immediate,System.currentTimeMillis()) ?: return
+        val pair=HunterSectorPair.entries.first { it.name==checkpoint.pair }
+        check(prefs.edit().putString(workKey+"pair",pair.name).putInt(workKey+"resolved",checkpoint.resolved)
+            .apply { if (prior?.doneAt != 0L) remove(workKey+"digest") }
+            .putLong(workKey+"done",0L).commit())
+        var used=checkpoint.resolved
+        if (used>=PlanetHunterPolicy.BATCH_SIZE) {
+            check(prefs.edit().putLong(workKey+"done",System.currentTimeMillis()).commit()); return
+        }
         prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,"INDEX MAST • sectoarele ${pair.a}, ${pair.b}").apply()
         val a=loadIndex(pair.a); val b=loadIndex(pair.b)
         val ixA=PlanetHunterPolicy.index(a.toString(Charsets.UTF_8),pair.a)
@@ -202,17 +214,26 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
         val ebSha=sha(eb)
         val bad=PlanetHunterPolicy.ebCatalog(eb.toString(Charsets.UTF_8))
         val digest="${sha(a)}:${sha(b)}:$ebSha"
+        val previousWorkDigest=prefs.getString(workKey+"digest",null)
+        if (previousWorkDigest!=null && previousWorkDigest!=digest && used>0) {
+            check(prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,
+                "SURSA S-A SCHIMBAT • lotul parțial a fost păstrat; următorul lot va folosi noul index")
+                .putLong(workKey+"done",System.currentTimeMillis()).commit())
+            return
+        }
+        check(prefs.edit().putString(workKey+"digest",digest).commit())
         val prefix="scope_${pair.name}_"
         val previous=prefs.getLong(prefix+"cursor",0)
         val changed=prefs.getString(prefix+"digest",null)!=digest
         val cursor=if (changed) 0 else previous
         val picks=PlanetHunterPolicy.batch(ixA,ixB,cursor) { it !in bad }
+            .take(PlanetHunterPolicy.BATCH_SIZE-used)
         val snapshot=JSONObject().put("pair",pair.name).put("archivesSha",digest).put("previousCursor",cursor)
             .put("indexIntersection",ixA.keys.count { it in ixB }).put("ebExcluded",ixA.keys.count { it in ixB && it in bad })
         if (picks.isEmpty()) {
-            prefs.edit().putString(prefix+"digest",digest)
+            check(prefs.edit().putString(prefix+"digest",digest).putLong(workKey+"done",System.currentTimeMillis())
                 .putString(AutonomousPlanetHunterSettings.STATUS,"LOT EPUIZAT • nicio țintă nouă până la o actualizare a indexului")
-                .putString(AutonomousPlanetHunterSettings.INDEX,snapshot.toString()).commit()
+                .putString(AutonomousPlanetHunterSettings.INDEX,snapshot.toString()).commit())
             return
         }
         for (p in picks) {
@@ -224,7 +245,9 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             currentCoroutineContext().ensureActive()
             val processed=prefs.getLong(AutonomousPlanetHunterSettings.PROCESSED,0L)
             val summary=snapshot.put("lastTic",p.tic).put("decision",reason)
+            used++
             val transaction=prefs.edit().putString(prefix+"digest",digest).putLong(prefix+"cursor",p.tic)
+                .putInt(workKey+"resolved",used)
                 .putLong(AutonomousPlanetHunterSettings.PROCESSED,processed+1)
                 .putString(AutonomousPlanetHunterSettings.INDEX,summary.toString())
                 .putString(AutonomousPlanetHunterSettings.STATUS,reason)
@@ -238,8 +261,10 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             // Persist first. A denied notification permission does not discard the result,
             // and reserving the TIC before notify prevents repeat alerts after restarts.
             check(transaction.commit())
-            if (row!=null) alert(p.tic,prefs)
+            // No alert after explicit WorkManager cancellation. The saved receipt is retained.
+            if (row!=null && !isStopped) alert(p.tic,prefs)
         }
+        check(prefs.edit().putLong(workKey+"done",System.currentTimeMillis()).commit())
     }
 
     private fun alert(tic: Long,prefs: SharedPreferences) {

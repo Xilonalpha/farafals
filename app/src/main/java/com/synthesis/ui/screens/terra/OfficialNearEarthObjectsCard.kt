@@ -27,6 +27,7 @@ import com.synthesis.data.neo.OfficialNeoFeeds
 import com.synthesis.data.neo.OfficialNeoFeeds.Feed
 import com.synthesis.data.neo.OfficialNeoFeeds.Snapshot
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -85,6 +86,13 @@ internal fun OfficialNearEarthObjectsCard() {
                 }
                 result?.getOrNull()?.let { snap ->
                     Text(snap.scope)
+                    if (snap.originalText != null) {
+                        val exportedFeed = selected
+                        ScientificExportButton(
+                            "Exportă instantaneul oficial", "sintesys-neo-${exportedFeed.name.lowercase()}.json",
+                            "application/json", modifier = Modifier.testTag("official_neo_export")
+                        ) { OfficialNeoFeeds.export(exportedFeed, snap) }
+                    }
                     Text("Preluat: ${snap.receivedUtc} UTC")
                     snap.providerUpdated?.let { Text("Actualizat la sursă: $it") }
                     Text("Previzualizare: ${minOf(12, snap.rows.size)} din ${snap.rows.size} intrări primite. Nu este clasament de pericol.")

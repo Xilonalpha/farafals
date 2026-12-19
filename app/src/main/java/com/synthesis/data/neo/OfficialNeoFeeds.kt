@@ -5,6 +5,7 @@ import com.google.gson.JsonParser
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.net.URL
+import java.security.MessageDigest
 import java.time.Instant
 import javax.net.ssl.HttpsURLConnection
 
@@ -23,12 +24,34 @@ internal object OfficialNeoFeeds {
     }
 
     data class Row(val designation: String, val name: String, val text: String)
-    data class Snapshot(val rows: List<Row>, val scope: String, val providerUpdated: String?, val receivedUtc: Instant? = null)
+    data class Snapshot(
+        val rows: List<Row>, val scope: String, val providerUpdated: String?,
+        val receivedUtc: Instant? = null, val originalText: String? = null
+    )
 
     fun fetch(feed: Feed, appVersion: String): Snapshot {
         val text = if (feed.isJpl) synchronized(JplRequestGate.lock) { request(feed.url, appVersion) }
         else request(feed.url, appVersion)
-        return parse(feed, text).copy(receivedUtc = Instant.now())
+        return parse(feed, text).copy(receivedUtc = Instant.now(), originalText = text)
+    }
+
+    fun export(feed: Feed, snapshot: Snapshot): ByteArray {
+        val raw = requireNotNull(snapshot.originalText)
+        val digest = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        return JsonObject().apply {
+            addProperty("schema", "sintesys-neo-archive-v1")
+            addProperty("kind", "published_provider_feed")
+            addProperty("provider", feed.title)
+            addProperty("source_url", feed.url)
+            addProperty("retrieved_utc", requireNotNull(snapshot.receivedUtc).toString())
+            addProperty("provider_updated", snapshot.providerUpdated)
+            addProperty("scope", snapshot.scope)
+            addProperty("parsed_rows", snapshot.rows.size)
+            addProperty("body_format", if (feed.isJpl) "json" else "provider_text")
+            addProperty("body_text_sha256_utf8", digest)
+            addProperty("original_body_text", raw)
+        }.toString().toByteArray(Charsets.UTF_8)
     }
 
     fun parse(feed: Feed, text: String): Snapshot = when (feed) {

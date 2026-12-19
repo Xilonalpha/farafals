@@ -395,6 +395,8 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
         modifier = Modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        item { PublishedKepler9TimingCard() }
+
         item {
             Card(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -406,7 +408,7 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                         Icon(Icons.Default.AllInclusive, contentDescription = null, tint = AccentCyan)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "GRAVITATIONAL INVERSION OF UNSEEN WORLDS",
+                            "GRAVITATIONAL INVERSION — SCENARII ILUSTRATIVE",
                             style = MaterialTheme.typography.titleSmall,
                             color = AccentCyan
                         )

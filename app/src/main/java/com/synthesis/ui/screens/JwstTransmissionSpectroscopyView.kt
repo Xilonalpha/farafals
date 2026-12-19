@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.components.ScientificExportButton
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -273,6 +274,18 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         val bins = decoder.orEmpty().filter { it.order == selectedOrder }
                         val bin = bins.getOrNull(picked)
                         Text("327 binuri măsurate utilizabile • calitate 0", color = Color.White)
+                        val exportRows = decoder.orEmpty()
+                        ScientificExportButton(
+                            "Exportă spectrul și modelele", "wasp39b-niriss-decoder.csv", "text/csv",
+                            modifier = Modifier.testTag("atmosphere_decoder_export")
+                        ) {
+                            buildString {
+                                appendLine("wavelength_um,bin_half_width_um,order,observed_depth_ppm,observed_sigma_ppm,reference_model_ppm,without_h2o_ppm,without_co2_ppm,observation_minus_reference_ppm,observation_doi,model_repository_commit,model_sigma_ppm,observational_covariance")
+                                exportRows.forEach { bin ->
+                                    appendLine("${bin.wavelengthMicrons},${bin.halfWidthMicrons},${bin.order},${bin.observationPpm},${bin.observationErrorPpm},${bin.referencePpm},${bin.withoutWaterPpm},${bin.withoutCarbonDioxidePpm},${bin.residualPpm},10.1038/s41586-022-05674-1,0608071e1e70ec7ff12707774ea03ace4b52ea85,,unavailable")
+                                }
+                            }.toByteArray(Charsets.UTF_8)
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             (1..2).forEach { order ->
                                 FilterChip(selected = selectedOrder == order, onClick = {

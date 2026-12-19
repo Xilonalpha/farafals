@@ -31,10 +31,14 @@ class ReleaseNavigationTest {
         ui.onNodeWithTag("spoc_dv_probability", useUnmergedTree = true).assertDoesNotExist()
         ui.onNodeWithTag("spoc_dv_close").performClick()
         ui.onNodeWithTag("spoc_dv_dialog").assertDoesNotExist()
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("xilon_tic_input"))
         ui.onNodeWithTag("xilon_tic_input").assertExists()
     }
 
     @Test fun officialNeoMonitorOpensWithoutAutomaticRefresh() {
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("home_departments"))
+        ui.onNodeWithTag("home_departments").performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
+        ui.onNodeWithTag("home_department_COSMOLOGY").performClick()
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_terra_frontier"))
         ui.onNodeWithTag("catalog_item_terra_frontier").performClick()
         ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("official_neo_open"))
@@ -44,6 +48,11 @@ class ReleaseNavigationTest {
         ui.onNodeWithTag("official_neo_unavailable", useUnmergedTree = true).assertDoesNotExist()
         ui.onNodeWithTag("official_neo_close").performClick()
         ui.onNodeWithTag("official_neo_dialog").assertDoesNotExist()
+        ui.onNodeWithTag("terra_content").performScrollToNode(hasTestTag("gwosc_open"))
+        ui.onNodeWithTag("gwosc_open").performClick()
+        ui.onNodeWithTag("gwosc_dialog").assertExists()
+        ui.onNodeWithTag("gwosc_close").performClick()
+        ui.onNodeWithTag("gwosc_dialog").assertDoesNotExist()
     }
 
     @Test fun planetHunterIsAccessibleWithoutRunningANetworkSearch() {
