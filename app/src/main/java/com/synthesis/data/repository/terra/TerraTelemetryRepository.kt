@@ -25,6 +25,15 @@ import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// No active Internet transport: return truthful cached/unavailable state immediately.
+// If capabilities cannot be read, keep the normal request path.
+private fun terraTransportMayHaveInternet(context: Context): Boolean = kotlin.runCatching {
+    val manager = context.getSystemService(ConnectivityManager::class.java)
+    if (manager == null) true
+    else manager.activeNetwork?.let { manager.getNetworkCapabilities(it) }
+        ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+}.getOrDefault(true)
+
 @Singleton
 class TerraTelemetryRepository internal constructor(
     private val usgs: UsgsApi,
@@ -37,16 +46,7 @@ class TerraTelemetryRepository internal constructor(
     @Inject constructor(usgs: UsgsApi,noaa: NoaaSwpcApi,eonet: NasaEonetApi,marine: OpenMeteoMarineApi,
         @ApplicationContext context: Context) : this(usgs,noaa,eonet,marine,
         TerraFeedFiles(File(context.filesDir,"verified-terra-v1")),
-        {
-            // No active Internet transport: return truthful cached/unavailable state immediately.
-            // If capabilities cannot be read, keep the normal request path.
-            runCatching {
-                val manager = context.getSystemService(ConnectivityManager::class.java)
-                if (manager == null) true
-                else manager.activeNetwork?.let(manager::getNetworkCapabilities)
-                    ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-            }.getOrDefault(true)
-        })
+        { terraTransportMayHaveInternet(context) })
 
     private val refreshLock=Mutex()
 
