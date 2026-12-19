@@ -311,11 +311,6 @@ fun AdvancedDiscoveryScreen(
                                 }
                             }
                         }
-                        Text(
-                            "Biosignatures, De-blender, GPS Radar & Physical Telescope GoTo",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = TextSecondary
-                        )
                     }
                 },
                 navigationIcon = {
@@ -392,101 +387,99 @@ fun AdvancedDiscoveryScreen(
                 .padding(padding)
                 .background(DarkBackground)
         ) {
-            var showOnly2026 by remember { mutableStateOf(false) }
             val canonicalTabs = AdvancedTab.catalogModules
-            val displayedTabs = remember(showOnly2026) {
-                if (showOnly2026) {
-                    canonicalTabs.filter { it.isYear2026 }
-                } else {
-                    canonicalTabs
+            val hasYearSubset = canonicalTabs.any { it.isYear2026 } && canonicalTabs.any { !it.isYear2026 }
+            var showOnly2026 by remember { mutableStateOf(false) }
+            val displayedTabs = if (hasYearSubset && showOnly2026) canonicalTabs.filter { it.isYear2026 } else canonicalTabs
+            val currentTabIndex = displayedTabs.indexOf(activeTab).coerceAtLeast(0)
+            if (hasYearSubset) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    FilterChip(
+                        selected = showOnly2026,
+                        onClick = {
+                            showOnly2026 = true
+                            if (!selectedTab.isYear2026) {
+                                viewModel.selectTab(canonicalTabs.first { it.isYear2026 })
+                            }
+                        },
+                        label = { Text("🚀 Noi 2026/27", fontWeight = FontWeight.Bold, fontSize = 11.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = AccentCyan,
+                            selectedLabelColor = Color.Black
+                        )
+                    )
+
+                    FilterChip(
+                        selected = !showOnly2026,
+                        onClick = { showOnly2026 = false },
+                        label = { Text("🔬 Toate (${canonicalTabs.size})", fontSize = 11.sp) }
+                    )
                 }
             }
-
-            // 2026 Category Toggle Bar with Direct Module Menu Button
+            // One strip preserves the complete catalog and direct tab navigation.
+            // A year filter is displayed only when it selects a real subset.
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFF0F172A))
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth().background(DarkSurface).padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Button(
                     onClick = { showAllModulesDialog = true },
-                    modifier = Modifier.testTag("advanced_modules_open"),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("advanced_modules_open"),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = AccentCyan.copy(alpha = 0.2f),
                         contentColor = AccentCyan
                     ),
                     shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
                 ) {
-                    Icon(Icons.Default.GridView, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("MENIU TOATE MODULELE (${canonicalTabs.size})", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("MENIU TOATE MODULELE (${canonicalTabs.size})", fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
-
-                FilterChip(
-                    selected = showOnly2026,
-                    onClick = {
-                        showOnly2026 = true
-                        if (!selectedTab.isYear2026) {
-                            viewModel.selectTab(AdvancedTab.SMART_SCOPE)
-                        }
-                    },
-                    label = { Text("🚀 Noi 2026/27", fontWeight = FontWeight.Bold, fontSize = 11.sp) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = AccentCyan,
-                        selectedLabelColor = Color.Black
-                    )
-                )
-
-                FilterChip(
-                    selected = !showOnly2026,
-                    onClick = { showOnly2026 = false },
-                    label = { Text("🔬 Toate (${canonicalTabs.size})", fontSize = 11.sp) }
-                )
-            }
-
-            val currentTabIndex = displayedTabs.indexOf(activeTab).coerceAtLeast(0)
-            ScrollableTabRow(
-                selectedTabIndex = currentTabIndex,
-                containerColor = DarkSurface,
-                contentColor = AccentCyan,
-                edgePadding = 16.dp
-            ) {
-                displayedTabs.forEach { tab ->
-                    val requiresPro = !hasProAccess && !tab.isFreeTier
-                    Tab(
-                        selected = activeTab == tab,
-                        onClick = { viewModel.selectTab(tab) },
-                        text = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                if (requiresPro) {
-                                    Icon(
-                                        imageVector = Icons.Default.Lock,
-                                        contentDescription = tr("Necesită Synthesis Pro"),
-                                        tint = AccentAmber,
-                                        modifier = Modifier.size(13.dp)
+                ScrollableTabRow(
+                    selectedTabIndex = currentTabIndex,
+                    modifier = Modifier.weight(1.35f),
+                    containerColor = DarkSurface,
+                    contentColor = AccentCyan,
+                    edgePadding = 0.dp
+                ) {
+                    displayedTabs.forEach { tab ->
+                        val requiresPro = !hasProAccess && !tab.isFreeTier
+                        Tab(
+                            selected = activeTab == tab,
+                            onClick = { viewModel.selectTab(tab) },
+                            text = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    if (requiresPro) {
+                                        Icon(
+                                            imageVector = Icons.Default.Lock,
+                                            contentDescription = tr("Necesită Synthesis Pro"),
+                                            tint = AccentAmber,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                    }
+                                    Text(
+                                        tab.title,
+                                        color = if (activeTab == tab) AccentCyan else TextSecondary,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (activeTab == tab) FontWeight.Bold else FontWeight.Normal
                                     )
                                 }
-                                Text(
-                                    tab.title,
-                                    color = if (activeTab == tab) AccentCyan else TextSecondary,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = if (activeTab == tab) FontWeight.Bold else FontWeight.Normal
-                                )
                             }
-                        }
-                    )
+                        )
+                    }
                 }
             }
 
-            activeTab.inputNote()?.let { note ->
+            activeTab.inputNote()?.takeUnless {
+                activeTab == AdvancedTab.JWST_SPECTROSCOPY || activeTab == AdvancedTab.JWST_SPECTRA
+            }?.let { note ->
                 Text(note, color = TextSecondary, style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp))
             }
@@ -694,7 +687,8 @@ fun AdvancedDiscoveryScreen(
                 AdvancedTab.JWST_SPECTRA,
                 AdvancedTab.JWST_SPECTROSCOPY -> JwstTransmissionSpectroscopyView(
                     spectra = jwstSpectra,
-                    viewModel = viewModel
+                    viewModel = viewModel,
+                    inputProvenance = activeTab.inputNote()
                 )
                 AdvancedTab.ROMAN_MICROLENSING -> RomanMicrolensingView(
                     engine = viewModel.romanMicrolensingEngine
@@ -2177,6 +2171,12 @@ fun AllModulesCatalogDialog(
                 item {
                     Text(
                         "Selectează direct oricare dintre cele $totalModules instrumente științifice fără a mai naviga orizontal prin tab-uri:",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Biosignatures, De-blender, GPS Radar & Physical Telescope GoTo",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )

@@ -121,240 +121,248 @@ fun ExoplanetScreen(
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding)) {
-
-            // Compact Quick-Navigation Row (Scrollable, 5 primary research hubs)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Box(
+            modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding)
+                .nestedScroll(pullToRefreshState.nestedScrollConnection)
+                .testTag("pull_to_refresh_box")
+        ) {
+            // Search, source scope, filters, and records share a single vertical scroll.
+            // At large fonts the provenance remains complete without consuming the list viewport.
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().testTag("archive_scroll_content"),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(bottom = 12.dp)
             ) {
-                AssistChip(
-                    onClick = onViewTerraFrontier,
-                    label = { Text("🌍 Terra Lab", color = Color(0xFF00E5FF), fontWeight = FontWeight.Bold) },
-                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF0F2B48))
-                )
-                AssistChip(
-                    onClick = onViewAdvancedLab,
-                    label = { Text("🔬 Lab 2026", color = AccentGreen) },
-                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
-                )
-                AssistChip(
-                    onClick = onViewDeepHunt,
-                    label = { Text("⚡ Deep Hunt", color = AccentAmber) },
-                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
-                )
-                AssistChip(
-                    onClick = { onViewXilonDiscovery(null) },
-                    label = { Text("★ Xilon", color = AccentCyan) },
-                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
-                )
-                AssistChip(
-                    onClick = onViewDashboard,
-                    label = { Text("📊 Recharts", color = AccentCyan) },
-                    colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
-                )
-            }
-
-            // Catalog refresh status (not a JPL ephemeris check)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.6f)),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        Text("🛰️", fontSize = 18.sp)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
-                            val badgeColor = when (badgeState) {
-                                ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
-                                ExoplanetSyncBadgeState.EROARE_SYNC -> AccentRed
-                                ExoplanetSyncBadgeState.EXPIRAT,
-                                ExoplanetSyncBadgeState.LOCAL -> AccentAmber
-                            }
-                            Column {
-                                Text(
-                                    "LAST CATALOG FETCH",
-                                    color = AccentCyan,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Surface(
-                                    color = badgeColor.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(4.dp)
-                                ) {
+                item {
+                    // Compact Quick-Navigation Row (Scrollable, 5 primary research hubs)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        AssistChip(
+                            onClick = onViewTerraFrontier,
+                            label = { Text("🌍 Terra Lab", color = Color(0xFF00E5FF), fontWeight = FontWeight.Bold) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF0F2B48))
+                        )
+                        AssistChip(
+                            onClick = onViewAdvancedLab,
+                            label = { Text("🔬 Lab 2026", color = AccentGreen) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                        )
+                        AssistChip(
+                            onClick = onViewDeepHunt,
+                            label = { Text("⚡ Deep Hunt", color = AccentAmber) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                        )
+                        AssistChip(
+                            onClick = { onViewXilonDiscovery(null) },
+                            label = { Text("★ Xilon", color = AccentCyan) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                        )
+                        AssistChip(
+                            onClick = onViewDashboard,
+                            label = { Text("📊 Recharts", color = AccentCyan) },
+                            colors = AssistChipDefaults.assistChipColors(containerColor = DarkSurface)
+                        )
+                    }
+                }
+                item {
+                    // Catalog refresh status (not a JPL ephemeris check)
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.6f)),
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                Text("🛰️", fontSize = 18.sp)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
+                                    val badgeColor = when (badgeState) {
+                                        ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
+                                        ExoplanetSyncBadgeState.EROARE_SYNC -> AccentRed
+                                        ExoplanetSyncBadgeState.EXPIRAT,
+                                        ExoplanetSyncBadgeState.LOCAL -> AccentAmber
+                                    }
+                                    Column {
+                                        Text(
+                                            "LAST CATALOG FETCH",
+                                            color = AccentCyan,
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Surface(
+                                            color = badgeColor.copy(alpha = 0.2f),
+                                            shape = RoundedCornerShape(4.dp)
+                                        ) {
+                                            Text(
+                                                badgeState.label,
+                                                color = badgeColor,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                            )
+                                        }
+                                    }
                                     Text(
-                                        badgeState.label,
-                                        color = badgeColor,
+                                        "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
+                                        color = TextSecondary,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                                        fontSize = 10.sp
                                     )
+                                    val sessionRows = syncInfo?.liveCount ?: 0
+                                    val cachedRows = syncInfo?.cachedCount ?: 0
+                                    val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
+                                    Text(
+                                        "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
+                                        color = TextSecondary,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontSize = 10.sp,
+                                        modifier = Modifier.testTag("archive_fetch_scope")
+                                    )
+                                    if (rawRows.isNotEmpty()) {
+                                        Text(
+                                            "${tr("Source rows before exclusions and merging")}: " +
+                                                rawRows.entries.joinToString(" · ") { (table, count) -> "$table $count" },
+                                            color = TextSecondary,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontSize = 10.sp
+                                        )
+                                    }
                                 }
                             }
-                            Text(
-                                "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
-                                color = TextSecondary,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp
-                            )
-                            val sessionRows = syncInfo?.liveCount ?: 0
-                            val cachedRows = syncInfo?.cachedCount ?: 0
-                            val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
-                            Text(
-                                "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
-                                color = TextSecondary,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                modifier = Modifier.testTag("archive_fetch_scope")
-                            )
-                            if (rawRows.isNotEmpty()) {
-                                Text(
-                                    "${tr("Source rows before exclusions and merging")}: " +
-                                        rawRows.entries.joinToString(" · ") { (table, count) -> "$table $count" },
-                                    color = TextSecondary,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 10.sp
-                                )
+                            FilledTonalButton(
+                                onClick = { viewModel.refreshCandidates() },
+                                enabled = !isRefreshing,
+                                shape = RoundedCornerShape(6.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = AccentCyan.copy(alpha = 0.25f),
+                                    contentColor = AccentCyan
+                                ),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
+                            ) {
+                                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
-                    FilledTonalButton(
-                        onClick = { viewModel.refreshCandidates() },
-                        enabled = !isRefreshing,
-                        shape = RoundedCornerShape(6.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = AccentCyan.copy(alpha = 0.25f),
-                            contentColor = AccentCyan
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
-                    ) {
-                        Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
                 }
-            }
-
-            // Search Bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                placeholder = { Text("Search by name, TIC/KIC, or method...", color = TextSecondary) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AccentCyan) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                            Icon(Icons.Default.Clear, contentDescription = tr("Clear"), tint = TextSecondary)
-                        }
-                    }
-                },
-                singleLine = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AccentCyan,
-                    unfocusedBorderColor = TextSecondary.copy(alpha = 0.3f),
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
-                    cursorColor = AccentCyan
-                ),
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            // Catalog Filter Chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ExoplanetFilter.values().forEach { filter ->
-                    val isSelected = selectedFilter == filter
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { viewModel.setFilter(filter) },
-                        label = {
-                            Text(
-                                if (filter == ExoplanetFilter.PURE_TIC_NO_TOI) "TIC records" else filter.title,
-                                color = if (isSelected) DarkBackground else TextPrimary,
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                item {
+                    // Search Bar
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { viewModel.setSearchQuery(it) },
+                        placeholder = { Text("Search by name, TIC/KIC, or method...", color = TextSecondary) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AccentCyan) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { viewModel.setSearchQuery("") }) {
+                                    Icon(Icons.Default.Clear, contentDescription = tr("Clear"), tint = TextSecondary)
+                                }
+                            }
                         },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = when (filter) {
-                                ExoplanetFilter.PHL_HABITABLE -> AccentGreen
-                                ExoplanetFilter.HABITABLE_ZONE -> AccentCyan
-                                ExoplanetFilter.UNVETTED_NEW_WORLDS -> Color(0xFFE040FB)
-                                ExoplanetFilter.CHEOPS_GAIA -> Color(0xFF00B0FF)
-                                ExoplanetFilter.KEPLER -> Color(0xFFFF9100)
-                                else -> AccentAmber
-                            },
-                            containerColor = DarkSurface
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AccentCyan,
+                            unfocusedBorderColor = TextSecondary.copy(alpha = 0.3f),
+                            focusedTextColor = TextPrimary,
+                            unfocusedTextColor = TextPrimary,
+                            cursorColor = AccentCyan
                         ),
-                        shape = RoundedCornerShape(8.dp)
+                        shape = RoundedCornerShape(12.dp)
                     )
                 }
-            }
-
-            // Scientific Transparency Banner
-            Surface(
-                color = when (selectedFilter) {
-                    ExoplanetFilter.UNVETTED_NEW_WORLDS -> AccentGreen.copy(alpha = 0.12f)
-                    ExoplanetFilter.HABITABLE_ZONE -> AccentCyan.copy(alpha = 0.12f)
-                    else -> AccentAmber.copy(alpha = 0.10f)
-                },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                val bannerText = when (selectedFilter) {
-                    ExoplanetFilter.UNVETTED_NEW_WORLDS ->
-                        "Unvetted Candidates: Transit candidates flagged in archival pipelines (PC/APC status) without confirmed planetary disposition in this snapshot. Individual follow-up history (ExoFOP/TRES/JWST) requires live catalog verification."
-                    ExoplanetFilter.HABITABLE_ZONE ->
-                        "Circumstellar Habitable Zone Screening: Incident stellar flux and stellar effective temperature satisfy the optimistic reference HZ screening model. Equilibrium temperature alone does NOT establish surface liquid water, which depends on atmospheric pressure, composition, albedo, and greenhouse forcing."
-                    ExoplanetFilter.CONFIRMED ->
-                        "Confirmation status comes from the indicated catalog or bundled reference, not from this app's screening."
-                    ExoplanetFilter.PURE_TIC_NO_TOI ->
-                        "A TIC identifier alone does not establish whether the same star has a TOI. Check the source and epoch."
-                    else ->
-                        "Archive view may combine bundled snapshots and catalog or cached records. A successful fetch does not update every displayed record."
+                item {
+                    // Catalog Filter Chips
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ExoplanetFilter.values().forEach { filter ->
+                            val isSelected = selectedFilter == filter
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = { viewModel.setFilter(filter) },
+                                label = {
+                                    Text(
+                                        if (filter == ExoplanetFilter.PURE_TIC_NO_TOI) "TIC records" else filter.title,
+                                        color = if (isSelected) DarkBackground else TextPrimary,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = when (filter) {
+                                        ExoplanetFilter.PHL_HABITABLE -> AccentGreen
+                                        ExoplanetFilter.HABITABLE_ZONE -> AccentCyan
+                                        ExoplanetFilter.UNVETTED_NEW_WORLDS -> Color(0xFFE040FB)
+                                        ExoplanetFilter.CHEOPS_GAIA -> Color(0xFF00B0FF)
+                                        ExoplanetFilter.KEPLER -> Color(0xFFFF9100)
+                                        else -> AccentAmber
+                                    },
+                                    containerColor = DarkSurface
+                                ),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                        }
+                    }
                 }
-                Text(
-                    bannerText,
-                    color = TextSecondary,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(10.dp)
-                )
-            }
-
-            // Content Area with Pull-To-Refresh
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .nestedScroll(pullToRefreshState.nestedScrollConnection)
-                    .testTag("pull_to_refresh_box")
-            ) {
+                item {
+                    // Scientific Transparency Banner
+                    Surface(
+                        color = when (selectedFilter) {
+                            ExoplanetFilter.UNVETTED_NEW_WORLDS -> AccentGreen.copy(alpha = 0.12f)
+                            ExoplanetFilter.HABITABLE_ZONE -> AccentCyan.copy(alpha = 0.12f)
+                            else -> AccentAmber.copy(alpha = 0.10f)
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        val bannerText = when (selectedFilter) {
+                            ExoplanetFilter.UNVETTED_NEW_WORLDS ->
+                                "Unvetted Candidates: Transit candidates flagged in archival pipelines (PC/APC status) without confirmed planetary disposition in this snapshot. Individual follow-up history (ExoFOP/TRES/JWST) requires live catalog verification."
+                            ExoplanetFilter.HABITABLE_ZONE ->
+                                "Circumstellar Habitable Zone Screening: Incident stellar flux and stellar effective temperature satisfy the optimistic reference HZ screening model. Equilibrium temperature alone does NOT establish surface liquid water, which depends on atmospheric pressure, composition, albedo, and greenhouse forcing."
+                            ExoplanetFilter.CONFIRMED ->
+                                "Confirmation status comes from the indicated catalog or bundled reference, not from this app's screening."
+                            ExoplanetFilter.PURE_TIC_NO_TOI ->
+                                "A TIC identifier alone does not establish whether the same star has a TOI. Check the source and epoch."
+                            else ->
+                                "Archive view may combine bundled snapshots and catalog or cached records. A successful fetch does not update every displayed record."
+                        }
+                        Text(
+                            bannerText,
+                            color = TextSecondary,
+                            style = MaterialTheme.typography.labelSmall,
+                            modifier = Modifier.padding(10.dp)
+                        )
+                    }
+                }
                 when (val state = uiState) {
-                    ExoplanetUiState.Loading -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    ExoplanetUiState.Loading -> item {
+                        Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CircularProgressIndicator(color = AccentCyan)
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -363,8 +371,8 @@ fun ExoplanetScreen(
                             }
                         }
                     }
-                    is ExoplanetUiState.Error -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    is ExoplanetUiState.Error -> item {
+                        Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
                                 Text("Could not reach archive endpoints", color = AccentRed, style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -383,63 +391,60 @@ fun ExoplanetScreen(
                         val displayed = state.displayedCandidates
                         val displayedBundled = displayed.count { it.isLocalSnapshot }
                         val displayedUnvetted = displayed.count { archivePopulationFlags(it).unvetted }
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            item {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                    verticalArrangement = Arrangement.spacedBy(3.dp)
-                                ) {
+                        item {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Text(
+                                    "${tr("Records shown")}: ${displayed.size} / ${state.allCount} ${tr("loaded records")}",
+                                    color = TextSecondary,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                                Text(
+                                    "${tr("Bundled rows shown")}: $displayedBundled • ${tr("Catalog or cached rows shown")}: ${displayed.size - displayedBundled}",
+                                    color = TextSecondary,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                                if (displayedUnvetted > 0) {
                                     Text(
-                                        "${tr("Records shown")}: ${displayed.size} / ${state.allCount} ${tr("loaded records")}",
-                                        color = TextSecondary,
+                                        "${tr("Unvetted rows shown")}: $displayedUnvetted",
+                                        color = AccentGreen,
                                         style = MaterialTheme.typography.labelMedium
                                     )
-                                    Text(
-                                        "${tr("Bundled rows shown")}: $displayedBundled • ${tr("Catalog or cached rows shown")}: ${displayed.size - displayedBundled}",
-                                        color = TextSecondary,
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                    if (displayedUnvetted > 0) {
-                                        Text(
-                                            "${tr("Unvetted rows shown")}: $displayedUnvetted",
-                                            color = AccentGreen,
-                                            style = MaterialTheme.typography.labelMedium
-                                        )
-                                    }
                                 }
                             }
+                        }
 
-                            items(displayed, key = { it.archiveObjectKey ?: "${it.catalogSource.name}_${it.toiId}_${it.ticId}" }) { candidate ->
+                        items(displayed, key = { it.archiveObjectKey ?: "${it.catalogSource.name}_${it.toiId}_${it.ticId}" }) { candidate ->
+                            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
                                 ExoplanetCandidateCard(
                                     candidate = candidate,
                                     onScanXilon = { tic -> onViewXilonDiscovery(tic) }
                                 )
                             }
+                        }
 
-                            if (displayed.isEmpty()) {
-                                item {
-                                    Box(modifier = Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
-                                        Text("No exoplanets match your current search or filter.", color = TextSecondary)
-                                    }
+                        if (displayed.isEmpty()) {
+                            item {
+                                Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
+                                    Text("No exoplanets match your current search or filter.", color = TextSecondary)
                                 }
                             }
                         }
                     }
                 }
+            }
 
-                if (pullToRefreshState.isRefreshing || isRefreshing) {
-                    PullToRefreshContainer(
-                        state = pullToRefreshState,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .testTag("pull_to_refresh_indicator"),
-                        containerColor = Color(0xFF0F172A),
-                        contentColor = AccentCyan
-                    )
-                }
+            if (pullToRefreshState.isRefreshing || isRefreshing) {
+                PullToRefreshContainer(
+                    state = pullToRefreshState,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .testTag("pull_to_refresh_indicator"),
+                    containerColor = Color(0xFF0F172A),
+                    contentColor = AccentCyan
+                )
             }
         }
     }

@@ -4,6 +4,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,10 +19,12 @@ import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.components.ScientificExportButton
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -35,34 +39,36 @@ import com.synthesis.viewmodel.exoplanet.AdvancedDiscoveryViewModel
 @Composable
 fun JwstTransmissionSpectroscopyView(
     spectra: List<JwstTransmissionSpectrumResult>,
-    viewModel: AdvancedDiscoveryViewModel? = null
+    viewModel: AdvancedDiscoveryViewModel? = null,
+    inputProvenance: String? = null
 ) {
-    var activeSubTab by remember { mutableIntStateOf(0) } // 0 = Spectral Anomaly Comparator, 1 = JWST Models
+    var activeSubTab by rememberSaveable { mutableIntStateOf(0) } // 0 = Spectral Anomaly Comparator, 1 = JWST Models
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp)
     ) {
         // Top Segmented Mode Selector
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp)
                 .background(Color(0xFF0F131C), RoundedCornerShape(12.dp))
-                .padding(4.dp),
+                .selectableGroup()
+                .padding(horizontal = 2.dp, vertical = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { activeSubTab = 0 },
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = activeSubTab == 0, role = Role.Tab, onClick = { activeSubTab = 0 }),
                 shape = RoundedCornerShape(10.dp),
                 color = if (activeSubTab == 0) AccentCyan.copy(alpha = 0.25f) else Color.Transparent,
                 border = if (activeSubTab == 0) BorderStroke(1.dp, AccentCyan) else null
             ) {
                 Row(
-                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -85,13 +91,14 @@ fun JwstTransmissionSpectroscopyView(
             Surface(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { activeSubTab = 1 },
+                    .heightIn(min = 48.dp)
+                    .selectable(selected = activeSubTab == 1, role = Role.Tab, onClick = { activeSubTab = 1 }),
                 shape = RoundedCornerShape(10.dp),
                 color = if (activeSubTab == 1) AccentAmber.copy(alpha = 0.25f) else Color.Transparent,
                 border = if (activeSubTab == 1) BorderStroke(1.dp, AccentAmber) else null
             ) {
                 Row(
-                    modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp),
+                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
@@ -113,15 +120,15 @@ fun JwstTransmissionSpectroscopyView(
         }
 
         if (activeSubTab == 0 && viewModel != null) {
-            PlanetarySpectralAnomalyComparatorSection(viewModel = viewModel)
+            PlanetarySpectralAnomalyComparatorSection(viewModel = viewModel, inputProvenance = inputProvenance)
         } else {
-            JwstTransmissionModelsSection(spectra = spectra)
+            JwstTransmissionModelsSection(spectra = spectra, inputProvenance = inputProvenance)
         }
     }
 }
 
 @Composable
-fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewModel) {
+fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewModel, inputProvenance: String? = null) {
     val curatedSpectra by viewModel.curatedRetrievedSpectra.collectAsState()
     val selectedSpectrum by viewModel.selectedRetrievedSpectrum.collectAsState()
     val benchmarks by viewModel.publicRegistryBenchmarks.collectAsState()
@@ -151,8 +158,10 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        inputProvenance?.let { note -> item { Text(note, color = TextSecondary, style = MaterialTheme.typography.bodySmall) } }
         // 1. Mission / Service Header Card
         item {
             val uriHandler = LocalUriHandler.current
@@ -850,11 +859,13 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
 }
 
 @Composable
-fun JwstTransmissionModelsSection(spectra: List<JwstTransmissionSpectrumResult>) {
+fun JwstTransmissionModelsSection(spectra: List<JwstTransmissionSpectrumResult>, inputProvenance: String? = null) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        inputProvenance?.let { note -> item { Text(note, color = TextSecondary, style = MaterialTheme.typography.bodySmall) } }
         item {
             val uriHandler = LocalUriHandler.current
             Card(

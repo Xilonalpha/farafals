@@ -29,6 +29,7 @@ jobs:
           - { width: 600, api: 32, scale: '1.0', layout: portrait }
           - { width: 393, api: 33, scale: '1.0', layout: portrait }
           - { width: 360, api: 35, scale: '1.0', layout: portrait }
+          - { width: 360, api: 35, scale: '1.0', layout: landscape }
           - { width: 393, api: 35, scale: '1.0', layout: portrait }
           - { width: 412, api: 35, scale: '1.0', layout: portrait }
           - { width: 480, api: 35, scale: '1.0', layout: portrait }
@@ -72,7 +73,7 @@ jobs:
           python3 repair_audit/ui_visual/check-localization.py > repair_audit/ui_visual/evidence/static/localization-inventory.json
       - name: Prepare immutable before checkout
         run: |
-          git worktree add --detach "$RUNNER_TEMP/visual-before" 883a64ff8085d9693490644bfa1dcf59f64856e0
+          git worktree add --detach "$RUNNER_TEMP/visual-before" 82ef92875ac1df5d4ee2f9567cb846364e2cd4b1
           cp app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt "$RUNNER_TEMP/visual-before/app/src/androidTest/java/com/synthesis/"
       - uses: reactivecircus/android-emulator-runner@v2
         env:

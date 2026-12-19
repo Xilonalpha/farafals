@@ -87,16 +87,31 @@ class VisualAuditCaptureTest {
             }
         } finally { image.recycle() }
     }
+    private fun recordErgonomics(captureId: String, vararg anchors: String) {
+        val density = instrumentation.targetContext.resources.displayMetrics.density
+        val rows = anchors.joinToString(separator = "", transform = { anchor ->
+            val bounds = tag(anchor).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+            check(bounds.width > 0f && bounds.height > 0f)
+            "$captureId\t$anchor\t${bounds.left / density}\t${bounds.top / density}\t" +
+                "${bounds.width / density}\t${bounds.height / density}\n"
+        })
+        File(root, "ergonomic-visible-bounds.tsv").appendText(rows)
+    }
     private fun department(id: String) {
         home().performScrollToKey("home_department_selector")
         tag("home_departments").performScrollToNode(hasTestTag("home_department_$id"))
         tap("home_department_$id")
         tag("home_department_$id").assertIsSelected()
     }
-    private fun openCatalog(id: String, dept: String) {
+    private fun openCatalog(id: String, dept: String, catalogCapture: String? = null) {
         if (dept != "EXOPLANETS") department(dept)
-        home().performScrollToKey("catalog_item_$id")
-        tap("catalog_item_$id")
+        val card = "catalog_item_$id"
+        home().performScrollToKey(card)
+        if (catalogCapture != null) {
+            capture(catalogCapture)
+            recordErgonomics(catalogCapture, "home_content", card)
+        }
+        tap(card)
     }
 
     @Test fun physicalTapCosmologyFromRawScrollAndCheckBounds() {
@@ -110,10 +125,8 @@ class VisualAuditCaptureTest {
         val physical = runCatching { tap("home_department_COSMOLOGY"); tag("home_department_COSMOLOGY").assertIsSelected() }
         capture("home-cosmology-after-tap")
         File(root, "home-hit-test.txt").writeText("stage=$stage\nchip=$chip\nfab=$fab\noverlap=$intersects\nphysicalTapSelected=${physical.isSuccess}\n")
-        if (stage == "after") {
-            assertFalse("FAB intersects the visible department chip", intersects)
-            physical.getOrThrow()
-        }
+        assertFalse("FAB intersects the visible department chip", intersects)
+        physical.getOrThrow()
     }
 
     @Test fun terraAndItsNewExplorers() {
@@ -192,8 +205,11 @@ class VisualAuditCaptureTest {
 
     @Test fun archives() {
         tap("home_nav_exoplanets")
-        tag("archive_fetch_scope").assertExists()
         capture("exoplanet-archive")
+        if (stage == "after") {
+            tag("archive_scroll_content").performScrollToNode(hasTestTag("archive_fetch_scope"))
+        }
+        tag("archive_fetch_scope").assertIsDisplayed()
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
         val dashboardOwner = ui.activity
@@ -237,6 +253,7 @@ class VisualAuditCaptureTest {
         openCatalog("jwst_spectroscopy", "LABORATORY")
         tag("advanced_modules_open").assertExists()
         capture("jwst-spectroscopy-entry")
+        recordErgonomics("jwst-spectroscopy-entry", "advanced_modules_open")
         tap("advanced_modules_open")
         tag("advanced_modules_list").assertExists()
         capture("advanced-discovery-modules")
@@ -269,7 +286,7 @@ class VisualAuditCaptureTest {
 
     @Test fun deepHuntEntry() {
         logDeepHuntMemory("before-route")
-        openCatalog("deep_hunt", "EXOPLANETS")
+        openCatalog("deep_hunt", "EXOPLANETS", catalogCapture = "home-catalog-deep-hunt")
         ui.waitForIdle()
         logDeepHuntMemory("before-mono-screenshot")
         capture("deep-hunt-entry")
@@ -290,7 +307,9 @@ class VisualAuditCaptureTest {
             tap(selector)
             tag(selector).assertIsSelected()
             tag("deep_hunt_pane_${tab.name}").assertIsDisplayed()
-            capture("deep-hunt-tab-${tab.name.lowercase(java.util.Locale.ROOT)}")
+            val captureId = "deep-hunt-tab-${tab.name.lowercase(java.util.Locale.ROOT)}"
+            capture(captureId)
+            recordErgonomics(captureId, selector, "deep_hunt_pane_${tab.name}")
         }
     }
 
@@ -385,14 +404,12 @@ class VisualAuditCaptureTest {
             }
             check(hasCamera()) { "Camera permission did not follow the real permission taps ($permissionTaps)" }
         }
-        if (stage == "after") {
-            val locationGranted = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION,
-                android.Manifest.permission.ACCESS_COARSE_LOCATION).any { permission ->
-                androidx.core.content.ContextCompat.checkSelfPermission(activity, permission) ==
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-            }
-            check(!locationGranted) { "Camera-only audit unexpectedly granted location permission" }
+        val locationGranted = listOf(android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION).any { permission ->
+            androidx.core.content.ContextCompat.checkSelfPermission(activity, permission) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
         }
+        check(!locationGranted) { "Camera-only audit unexpectedly granted location permission" }
         var texturesSeen = 0
         var availableTexturesSeen = 0
         fun timestamp(view: android.view.View): Long {

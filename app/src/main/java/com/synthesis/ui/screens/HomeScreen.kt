@@ -101,6 +101,7 @@ fun HomeScreen(
     var showLanguagePicker by remember { mutableStateOf(false) }
     val selectedLanguage by AppLanguageManager.selectedLanguage.collectAsState()
     val effectiveLanguage = LocalAppLanguage.current
+    val compactHome = LocalDensity.current.fontScale <= 1.15f
 
     if (showLanguagePicker) {
         LanguagePickerDialog(
@@ -558,9 +559,9 @@ fun HomeScreen(
                 .clipToBounds()
                 .padding(horizontal = 16.dp)
                 .testTag("home_content"),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(top = if (compactHome) 8.dp else 12.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compactHome) 10.dp else 14.dp)
         ) {
-            item { Spacer(modifier = Modifier.height(2.dp)) }
 
             // =========================================================================
             // 1. PANOU TELEMETRIE & STATUS EXECUTIV (Simplificat, Elegant, Fără Haos)
@@ -767,7 +768,6 @@ fun HomeScreen(
                 )
             }
 
-            item { Spacer(modifier = Modifier.height(32.dp)) }
         }
     }
 }
@@ -986,9 +986,11 @@ private fun HeroQuickActionCard(
  */
 @Composable
 private fun DepartmentModuleCard(module: AppModuleItem) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clickable(onClick = module.onClick)
             .testTag("catalog_item_${module.id}"),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -998,13 +1000,13 @@ private fun DepartmentModuleCard(module: AppModuleItem) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 shape = RoundedCornerShape(10.dp),
                 color = Color(0xFF1E293B),
-                modifier = Modifier.size(42.dp)
+                modifier = Modifier.size(if (compact) 36.dp else 42.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(module.icon, fontSize = 20.sp)
@@ -1031,7 +1033,7 @@ private fun DepartmentModuleCard(module: AppModuleItem) {
                             color = AccentCyan,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 8.5.sp,
+                            fontSize = 10.sp,
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.5.dp)
                         )
                     }

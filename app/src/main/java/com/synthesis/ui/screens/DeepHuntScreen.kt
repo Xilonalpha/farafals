@@ -269,9 +269,12 @@ private fun MonoTransitsView(
     onOpenSolver: () -> Unit,
     onSaveCandidate: (MonoTransitCandidate) -> Unit = {}
 ) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
+    val cardPadding = if (compact) 12.dp else 16.dp
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = cardPadding, vertical = if (compact) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)
     ) {
         item {
             Card(
@@ -279,7 +282,7 @@ private fun MonoTransitsView(
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentAmber.copy(alpha = 0.5f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Warning, contentDescription = null, tint = AccentAmber)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -318,7 +321,7 @@ private fun MonoTransitsView(
                     if (candidate.isHabitableZone) AccentGreen.copy(alpha = 0.7f) else DarkBorder
                 )
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -407,9 +410,12 @@ private fun MonoTransitsView(
 
 @Composable
 private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
+    val cardPadding = if (compact) 12.dp else 16.dp
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = cardPadding, vertical = if (compact) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)
     ) {
         item { PublishedKepler9TimingCard() }
 
@@ -419,7 +425,7 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentCyan.copy(alpha = 0.5f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.AllInclusive, contentDescription = null, tint = AccentCyan)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -445,7 +451,7 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentCyan.copy(alpha = 0.4f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -547,9 +553,12 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
 
 @Composable
 private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
+    val cardPadding = if (compact) 12.dp else 16.dp
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = cardPadding, vertical = if (compact) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)
     ) {
         item {
             Card(
@@ -557,7 +566,7 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentAmber.copy(alpha = 0.5f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.History, contentDescription = null, tint = AccentAmber)
                         Spacer(modifier = Modifier.width(8.dp))
@@ -583,7 +592,7 @@ private fun NeglectedJewelsView(jewels: List<NeglectedJewelTarget>) {
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
