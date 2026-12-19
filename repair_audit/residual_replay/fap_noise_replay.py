@@ -70,7 +70,7 @@ def main():
             tic=str(row["tic"])
             f=o/f"fits-{a.role}"/row[a.role]
             if sha(f)!=fits[tic]["sha256"]:raise ValueError(f"FITS drift for {tic}")
-            h,(k,y,d),lock=extract(a.role,tic,row["s"+a.role],f,jar,o)
+            h,(k,y,d),lock=extract(a.role,tic,row["s"+a.role.lower()],f,jar,o)
             if a.role=="A":
                 if row["role"]=="ENGINEERING_POSITIVE":
                     mask=exclude(k,CATALOG_WASP) & exclude(k,lock)
