@@ -28,6 +28,36 @@ XML = re.compile(r'<(button|select|option|input|label|canvas|svg|dialog|form|det
 LAYOUT = {"Box","BoxWithConstraints","Row","FlowRow","Column","FlowColumn","LazyRow","LazyColumn","LazyVerticalGrid","LazyHorizontalGrid","Layout","Scaffold","HorizontalPager","VerticalPager","NavigationRail","NavigationBar","AnimatedVisibility","AnimatedContent"}
 CONTROLS = {"Button","TextButton","IconButton","IconToggleButton","OutlinedButton","FilledTonalButton","ElevatedButton","FloatingActionButton","ExtendedFloatingActionButton","Checkbox","Switch","Slider","RangeSlider","RadioButton","FilterChip","InputChip","AssistChip","SuggestionChip","Icon","Text","BasicText","TextField","OutlinedTextField","BasicTextField","DropdownMenu","DropdownMenuItem","ExposedDropdownMenuBox","DatePicker","TimePicker","SearchBar","LinearProgressIndicator","CircularProgressIndicator","Snackbar","SnackbarHost","NavigationBarItem","BackHandler"}
 BRANCH = {"NavHost","composable","dialog","navigation","item","items","itemsIndexed","stickyHeader","testTag","clickable","combinedClickable","selectable","toggleable","pointerInput","semantics","clearAndSetSemantics","contentDescription","mergeDescendants"}
+SELECTOR = re.compile(r'\b([a-z]\w*(?:Tab|Pane|Page|Section))\s*==\s*(\d+|[A-Z]\w*\.[A-Z][A-Z_0-9]*)\b')
+SELECTOR_WHEN = re.compile(r'\bwhen\s*\(\s*([a-z]\w*(?:Tab|Pane|Page|Section))\s*\)\s*\{')
+CASE = re.compile(r'(?m)^[ \t]*([A-Z]\w*\.[A-Z][A-Z_0-9]*|\d+)[ \t]*(?=->|,)') 
+TAG_LITERAL = re.compile(r'\btestTag\(\s*"([^"\\$\r\n]+)"')
+
+def tab_states(masked):
+    for m in SELECTOR.finditer(masked):
+        yield m.start(2), f"{m[1]}={m[2]}"
+    for scope in SELECTOR_WHEN.finditer(masked):
+        start=scope.end()
+        braces=re.finditer(r'[{}]', masked[start:])
+        depth=1
+        boundary=None
+        for brace in braces:
+            depth += 1 if brace.group()=="{" else -1
+            if depth==0:
+                boundary=start+brace.start()
+                break
+        if boundary is None:
+            continue
+        body=masked[start:boundary]
+        last=0
+        depth=0
+        for case in CASE.finditer(body):
+            consumed=body[last:case.start()]
+            depth+=consumed.count("{")-consumed.count("}")
+            last=case.start()
+            if depth==0:
+                yield start+case.start(1), f"{scope[1]}={case[1]}"
+
 
 def classify(name, local):
     if name in local: return "compose-call"
@@ -67,6 +97,11 @@ def present(sources):
                 continue
             category = classify(m.group(1),local)
             if category: yield row(m.start(), category, m.group(1))
+        for at, identity in tab_states(masked):
+            yield row(at, "tab-or-pane-source-state", identity)
+        for tag in TAG_LITERAL.finditer(src):
+            if masked[tag.start():].startswith("testTag("):
+                yield row(tag.start(), "navigation-anchor", tag.group(1))
         for m in layout.CALL.finditer(masked):
             keyword = re.sub(r'\s+','',m.group(1))
             if keyword in {"maxLines","TextOverflow.Ellipsis"} and not src[src.rfind("\n",0,m.start())+1:m.start()].lstrip().startswith("import "):
@@ -110,6 +145,22 @@ def self_test():
     assert ("compose-call","Demo") in [r[5:7] for r in rows]
     assert not any(r[6] in {"Button","Card"} for r in rows),rows
     assert len(CONFIGS)==32 and len({r[0] for r in rows})==len(rows)
+    states = """
+        if (targetListTab == 2) { Text("planner") }
+        when (selectedTab) {
+            DeepHuntTab.ONE,
+            DeepHuntTab.TWO -> Pane {
+                when (foo) {
+                    State.OTHER -> Label()
+                }
+            }
+            DeepHuntTab.THREE -> Pane()
+        }"""
+    assert {name for _,name in tab_states(layout.mask(states))} == {
+        "targetListTab=2", "selectedTab=DeepHuntTab.ONE",
+        "selectedTab=DeepHuntTab.TWO", "selectedTab=DeepHuntTab.THREE"
+    }
+
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
