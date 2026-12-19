@@ -47,9 +47,14 @@ phase() {
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -c </dev/null
       fi
-      adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" \
+      timeout --signal=TERM --kill-after=10s 100s adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
+      if [[ "$rc_one" == 124 || "$rc_one" == 137 ]]; then
+        printf '\nRoute exceeded the 100-second host deadline; no passing verdict.\n' >> "$out/$stage/route-${method}.log"
+        adb shell -n am force-stop com.syntesys.debug.test </dev/null || true
+        adb shell -n am force-stop com.syntesys.debug </dev/null || true
+      fi
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I ArSkyCamera2:D \
@@ -80,10 +85,19 @@ phase() {
     # Download only the test artifact directory from the debuggable app.
     # Android 11 can deny the emulator shell access under /sdcard/Android/data.
     loc="files/visual-audit/$stage"
-    if adb exec-out run-as com.syntesys.debug tar -C "$loc" -cf - . > "$out/$stage/screenshots.tar" 2> "$out/$stage/adb-pull.log" &&
-        tar -xf "$out/$stage/screenshots.tar" -C "$out/$stage" >> "$out/$stage/adb-pull.log" 2>&1; then
-      rm "$out/$stage/screenshots.tar"
-    else
+    local attempt transfer_ok=0 archive="$out/$stage/screenshots.tar"
+    : > "$out/$stage/adb-pull.log"
+    for attempt in 1 2 3; do
+      printf 'Screenshot transfer attempt %s\n' "$attempt" >> "$out/$stage/adb-pull.log"
+      if timeout 60s adb exec-out run-as com.syntesys.debug tar -C "$loc" -cf - . > "$archive" 2>> "$out/$stage/adb-pull.log" &&
+          tar -tf "$archive" >/dev/null 2>> "$out/$stage/adb-pull.log" &&
+          tar -xf "$archive" -C "$out/$stage" >> "$out/$stage/adb-pull.log" 2>&1; then
+        rm "$archive"
+        transfer_ok=1
+        break
+      fi
+    done
+    if [[ "$transfer_ok" == 0 ]]; then
       cat "$out/$stage/adb-pull.log"
       rc=1
     fi
