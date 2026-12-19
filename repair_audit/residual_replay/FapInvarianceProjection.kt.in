@@ -1,0 +1,13 @@
+// Production FITS parser; actual contrast is an offline reference, no production probability.
+fun main(args:Array<String>){
+    require(args.size==3)
+    val engine=Engine()
+    val f=java.io.File(args[0]); val tic=args[1].toLong(); val sector=args[2].toInt()
+    val lc=requireNotNull(engine.parseTessFitsLightCurve(f.readBytes()))
+    require(lc.headerTicId?.toLongOrNull()==tic && lc.sector==sector &&
+        lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+        lc.nativeCadenceSeconds?.let{abs(it-120.0)<1.0}==true)
+    val err=requireNotNull(lc.fluxErrors)
+    println(listOf("PARSED",tic,sector,lc.times.size).joinToString("\t"))
+    for(i in lc.times.indices)println(listOf(lc.times[i],lc.fluxes[i],err[i]).joinToString("\t"))
+}
