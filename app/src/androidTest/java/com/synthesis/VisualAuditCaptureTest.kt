@@ -30,7 +30,7 @@ class VisualAuditCaptureTest {
     @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
-    private val root by lazy { File(requireNotNull(instrumentation.targetContext.getExternalFilesDir(null)), "visual-audit/$stage").apply { mkdirs() } }
+    private val root by lazy { File(instrumentation.targetContext.filesDir, "visual-audit/$stage").apply { mkdirs() } }
     @Before fun visualWorkflowOnly() {
         assumeTrue("Requires explicitly configured screenshot stage", InstrumentationRegistry.getArguments().containsKey("visualStage"))
         val vm = Runtime.getRuntime()
@@ -269,12 +269,19 @@ class VisualAuditCaptureTest {
             capture("ar-camera-app-permission")
             appConsent.assertIsDisplayed().performTouchInput { click() }
             val automation = instrumentation.uiAutomation
+            val serviceInfo = automation.serviceInfo
+            val savedFlags = serviceInfo.flags
+            serviceInfo.flags = savedFlags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            automation.serviceInfo = serviceInfo
             fun clickPermissionButton(): Boolean {
-                val tree = automation.rootInActiveWindow ?: return false
+                val roots = sequenceOf(automation.rootInActiveWindow) +
+                    automation.windows.asSequence().map { it.root }
                 val packages = listOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
-                val button = packages.asSequence().flatMap { pkg ->
-                    sequenceOf("permission_allow_foreground_only_button", "permission_allow_button").flatMap { id ->
-                        tree.findAccessibilityNodeInfosByViewId("$pkg:id/$id").asSequence()
+                val button = roots.filterNotNull().flatMap { tree ->
+                    packages.asSequence().flatMap { pkg ->
+                        sequenceOf("permission_allow_foreground_only_button", "permission_allow_button").flatMap { id ->
+                            tree.findAccessibilityNodeInfosByViewId("$pkg:id/$id").asSequence()
+                        }
                     }
                 }.firstOrNull { it.isVisibleToUser && it.isEnabled } ?: return false
                 val bounds = android.graphics.Rect().also(button::getBoundsInScreen)
@@ -288,17 +295,27 @@ class VisualAuditCaptureTest {
                 }
                 return true
             }
-            val permitBy = android.os.SystemClock.uptimeMillis() + 18_000
             var permissionTaps = 0
-            while (android.os.SystemClock.uptimeMillis() < permitBy && permissionTaps < 4) {
-                if (clickPermissionButton()) {
-                    permissionTaps++
-                    android.os.SystemClock.sleep(500)
-                } else {
-                    val loc = androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_COARSE_LOCATION)
-                    if (hasCamera() && loc == android.content.pm.PackageManager.PERMISSION_GRANTED) break
-                    android.os.SystemClock.sleep(150)
+            var nextTap = 0L
+            val hasLocation = {
+                androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            try {
+                ui.waitUntil(timeoutMillis = 18_000) {
+                    if (hasCamera() && hasLocation()) return@waitUntil true
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (permissionTaps < 4 && now >= nextTap && clickPermissionButton()) {
+                        permissionTaps++
+                        nextTap = now + 500
+                    }
+                    false
                 }
+            } catch (_: ComposeTimeoutException) {
+                if (!hasCamera()) capture("ar-camera-native-permission-timeout", waitForComposeIdle = false)
+            } finally {
+                serviceInfo.flags = savedFlags
+                automation.serviceInfo = serviceInfo
             }
             check(hasCamera()) { "Camera permission did not follow the real permission taps ($permissionTaps)" }
         }

@@ -74,8 +74,16 @@ phase() {
     done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$')
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 30 ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
-    loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
-    adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || { cat "$out/$stage/adb-pull.log"; rc=1; }
+    # Download only the test artifact directory from the debuggable app.
+    # Android 11 can deny the emulator shell access under /sdcard/Android/data.
+    loc="files/visual-audit/$stage"
+    if adb exec-out run-as com.syntesys.debug tar -C "$loc" -cf - . > "$out/$stage/screenshots.tar" 2> "$out/$stage/adb-pull.log" &&
+        tar -xf "$out/$stage/screenshots.tar" -C "$out/$stage" >> "$out/$stage/adb-pull.log" 2>&1; then
+      rm "$out/$stage/screenshots.tar"
+    else
+      cat "$out/$stage/adb-pull.log"
+      rc=1
+    fi
     find "$out/$stage" -name '*.png' -printf '%f %s\n' | sort > "$out/$stage/screenshot-index.txt"
     wc -l "$out/$stage/screenshot-index.txt"
   fi
