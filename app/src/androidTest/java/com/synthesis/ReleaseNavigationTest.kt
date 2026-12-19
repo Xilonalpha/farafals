@@ -20,6 +20,20 @@ import org.junit.runner.RunWith
 class ReleaseNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun officialSpocArchiveEntryRejectsAnUnspecifiedEventBeforeNetwork() {
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+        ui.onNodeWithTag("catalog_item_xilon_ai").performClick()
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("spoc_dv_open"))
+        ui.onNodeWithTag("spoc_dv_open").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("spoc_dv_dialog").assertExists()
+        ui.onNodeWithTag("spoc_dv_fetch").assertIsDisplayed().performClick()
+        ui.onNodeWithTag("spoc_dv_status", useUnmergedTree = true).assertExists()
+        ui.onNodeWithTag("spoc_dv_probability", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("spoc_dv_close").performClick()
+        ui.onNodeWithTag("spoc_dv_dialog").assertDoesNotExist()
+        ui.onNodeWithTag("xilon_tic_input").assertExists()
+    }
+
     @Test fun dismissSettingsAndLanguageDialogs() {
         ui.onNodeWithTag("top_language_button").assertIsDisplayed().performClick()
         ui.onNodeWithTag("language_option_en").assertIsDisplayed()

@@ -1,0 +1,52 @@
+name: SINTESYS official SPOC DVR bootstrap import
+on:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/research-spoc-dvr-bootstrap.yml'
+      - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt'
+      - 'repair_audit/dv_archive/OfficialDvrReplay.kt'
+      - 'repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md'
+      - 'app/src/main/java/com/synthesis/ui/screens/xilon/OfficialSpocDvCard.kt'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/integration-rc123'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile the real Android Kotlin importer and exercise failure boundaries
+        run: |
+          set -o pipefail
+          mkdir -p dvr-evidence
+          curl --proto '=https' -fLsS --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt repair_audit/dv_archive/OfficialDvrReplay.kt -include-runtime -d "$RUNNER_TEMP/dvr.jar"
+          java -jar "$RUNNER_TEMP/dvr.jar" | tee dvr-evidence/negative-checks.log
+      - name: Import published MAST DVR values without computing a replacement FAP
+        run: |
+          set -o pipefail
+          for n in tess2019141104532-s0012-s0012-0000000307210830-00219_dvr.xml tess2018206190142-s0001-s0013-0000000307210830-00226_dvr.xml; do
+            curl --proto '=https' --proto-redir '=https' -fLsS --max-time 120 --retry 3 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F$n" -o "dvr-evidence/$n"
+          done
+          java -jar "$RUNNER_TEMP/dvr.jar" dvr-evidence | tee dvr-evidence/archive-checks.log
+      - name: Package exact source and public archive fixtures
+        run: |
+          cp repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md dvr-evidence/README.md
+          echo "$GITHUB_SHA" > dvr-evidence/source-commit.txt
+          git archive --format=zip --prefix=SINTESYS/ --output=dvr-evidence/SINTESYS-source.zip "$GITHUB_SHA"
+          (cd dvr-evidence && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/SINTESYS-DVR-MANIFEST && cp /tmp/SINTESYS-DVR-MANIFEST SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SINTESYS-official-SPOC-DVR-bootstrap-cumulativ
+          path: dvr-evidence
+          if-no-files-found: error

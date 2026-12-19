@@ -1,0 +1,158 @@
+package com.synthesis.engine.validation
+
+import java.io.StringReader
+import java.math.BigDecimal
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.security.MessageDigest
+import javax.xml.parsers.SAXParserFactory
+import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
+import org.xml.sax.helpers.DefaultHandler
+
+/** Archival SPOC bootstrap result for one exact official TPS TCE. Never a local BLS FAP. */
+object TessSpocDvBootstrapImporter {
+    private const val NS = "http://www.nasa.gov/2018/TESS/DV"
+    private const val DOWNLOAD = "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F"
+    const val MAX_XML_BYTES = 20 * 1024 * 1024
+    private val filename = Regex("tess[0-9]{13}-s([0-9]{4})-s([0-9]{4})-([0-9]{16})-[0-9]{5}_dvr[.]xml")
+    private val number = Regex("[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:[eE][+-]?[0-9]{1,4})?")
+
+    /** Use only explicit official DVR TCE identity, not a local detection or TOI/name match. */
+    data class ArchiveKey(
+        val productFilename: String, val ticId: Long, val firstSector: Int, val lastSector: Int,
+        val tce: Int, val periodDays: String, val epochBtjd: String,
+    )
+
+    enum class Reason {
+        INVALID_KEY, INVALID_XML, ARCHIVE_IDENTITY_MISMATCH, MISSING_TCE, AMBIGUOUS_TCE,
+        EPHEMERIS_MISMATCH, MISSING_BOOTSTRAP, INVALID_BOOTSTRAP, ARCHIVE_REPORTED_ZERO,
+    }
+
+    sealed interface Evidence {
+        class Numeric internal constructor(
+            val probabilityText: String, val sourceUrl: String, val key: ArchiveKey,
+            val xmlSha256: String, val pipelineTaskId: Long, val bootstrapTransitCount: String?,
+        ) : Evidence
+        data class Unavailable(val reason: Reason) : Evidence
+    }
+
+    private fun decimal(s: String?): BigDecimal? =
+        if (s == null || s.length > 80 || !number.matches(s)) null
+        else s.toBigDecimalOrNull()?.takeIf { it.scale() in -2000..2000 }
+
+    fun verifiedSourceUrl(key: ArchiveKey): String? {
+        val m = filename.matchEntire(key.productFilename) ?: return null
+        val valid = key.ticId > 0 && key.firstSector in 1..9999 &&
+            key.lastSector in key.firstSector..9999 && key.tce in 1..999 &&
+            m.groupValues[1].toInt() == key.firstSector && m.groupValues[2].toInt() == key.lastSector &&
+            m.groupValues[3].toLong() == key.ticId &&
+            (decimal(key.periodDays)?.signum() ?: 0) > 0 && (decimal(key.epochBtjd)?.signum() ?: 0) > 0
+        return if (valid) DOWNLOAD + key.productFilename else null
+    }
+
+    private data class Candidate(
+        val number: Int, var identities: Int = 0, var sameNumber: Boolean = false,
+        var period: BigDecimal? = null, var epoch: BigDecimal? = null, var bootstraps: Int = 0,
+        var significance: String? = null, var transitCount: String? = null,
+    )
+
+    private class DvrHandler(private val key: ArchiveKey) : DefaultHandler() {
+        var depth = 0
+        var rootSeen = false
+        var archiveIdentityMatches = false
+        var taskId: Long? = null
+        var declaredCount: Int? = null
+        val tces = mutableListOf<Candidate>()
+        private var current: Candidate? = null
+
+        override fun resolveEntity(publicId: String?, systemId: String?): InputSource =
+            throw SAXException("External XML entities are not permitted")
+
+        override fun startElement(uri: String, localName: String, qName: String, attrs: Attributes) {
+            depth++
+            if (depth > 64) throw SAXException("DVR nesting exceeds allowed depth")
+            if (depth == 1) {
+                if (uri != NS || localName != "dvTargetResults") throw SAXException("Unexpected DVR root")
+                rootSeen = true
+                taskId = attrs.getValue("pipelineTaskId")?.toLongOrNull()?.takeIf { it > 0 }
+                declaredCount = attrs.getValue("planetCandidateCount")?.toIntOrNull()?.takeIf { it in 0..999 }
+                // ICD: the first character is sector 0. Unobserved gaps in the searched span are allowed.
+                val mask = attrs.getValue("sectorsObserved")
+                val observed = mask?.indices?.filter { mask[it] == '1' }.orEmpty()
+                archiveIdentityMatches = attrs.getValue("ticId")?.toLongOrNull() == key.ticId &&
+                    attrs.getValue("simData") == "false" && taskId != null && mask != null &&
+                    mask.length in 2..10000 && mask.all { it == '0' || it == '1' } &&
+                    observed.isNotEmpty() && observed.all { it in key.firstSector..key.lastSector }
+            }
+            if (uri != NS) return
+            if (depth == 2 && localName == "planetResults") {
+                val n = attrs.getValue("planetNumber")?.toIntOrNull()?.takeIf { it in 1..999 }
+                    ?: throw SAXException("Missing official TCE number")
+                if (tces.size >= 999) throw SAXException("Too many DVR TCEs")
+                current = Candidate(n).also { tces.add(it) }
+            }
+            val c = current ?: return
+            if (depth == 3 && localName == "planetCandidate") {
+                c.identities++
+                c.sameNumber = attrs.getValue("planetNumber")?.toIntOrNull() == c.number
+                c.period = decimal(attrs.getValue("orbitalPeriodInDays"))
+                c.epoch = decimal(attrs.getValue("epochTjd"))
+            }
+            if (depth == 3 && localName == "bootstrapResults") {
+                c.bootstraps++
+                c.significance = attrs.getValue("significance")
+                c.transitCount = attrs.getValue("transitCount")
+            }
+        }
+
+        override fun endElement(uri: String, localName: String, qName: String) {
+            if (depth == 2) current = null
+            depth--
+        }
+    }
+
+    /**
+     * Caller fetches only [verifiedSourceUrl] over authenticated HTTPS and must not supply
+     * unrelated/user XML as official archive content. This parser verifies document identity,
+     * not the network chain; it never substitutes a threshold, SDE, MES, or local estimate.
+     */
+    fun readVerifiedDvr(xml: ByteArray, key: ArchiveKey): Evidence {
+        val source = verifiedSourceUrl(key) ?: return Evidence.Unavailable(Reason.INVALID_KEY)
+        if (xml.isEmpty() || xml.size > MAX_XML_BYTES) return Evidence.Unavailable(Reason.INVALID_XML)
+        val h = try {
+            val text = Charsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(xml)).toString().removePrefix("\uFEFF")
+            // No external or internal entity declarations. A Reader also prevents re-decoding XML bytes
+            // under a user-supplied character encoding that could bypass this scan.
+            if (text.contains("<!DOCTYPE") || text.contains("<!ENTITY"))
+                return Evidence.Unavailable(Reason.INVALID_XML)
+            DvrHandler(key).apply {
+                val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = true; isValidating = false }
+                factory.newSAXParser().parse(InputSource(StringReader(text)), this)
+            }
+        } catch (_: Exception) {
+            return Evidence.Unavailable(Reason.INVALID_XML)
+        }
+        if (!h.rootSeen || !h.archiveIdentityMatches) return Evidence.Unavailable(Reason.ARCHIVE_IDENTITY_MISMATCH)
+        if (h.declaredCount != h.tces.size) return Evidence.Unavailable(Reason.INVALID_XML)
+        val matches = h.tces.filter { it.number == key.tce }
+        if (matches.isEmpty()) return Evidence.Unavailable(Reason.MISSING_TCE)
+        if (matches.size != 1 || h.tces.map { it.number }.distinct().size != h.tces.size)
+            return Evidence.Unavailable(Reason.AMBIGUOUS_TCE)
+        val c = matches.single()
+        if (c.identities != 1 || !c.sameNumber || c.period?.compareTo(decimal(key.periodDays)!!) != 0 ||
+            c.epoch?.compareTo(decimal(key.epochBtjd)!!) != 0)
+            return Evidence.Unavailable(Reason.EPHEMERIS_MISMATCH)
+        if (c.bootstraps == 0 || c.significance == null) return Evidence.Unavailable(Reason.MISSING_BOOTSTRAP)
+        val p = decimal(c.significance)
+        if (c.bootstraps != 1 || p == null || p.signum() < 0 || p.compareTo(BigDecimal.ONE) > 0)
+            return Evidence.Unavailable(Reason.INVALID_BOOTSTRAP)
+        // The archive stores rounded finite numeric output. A literal zero is not proof of no risk.
+        if (p.signum() == 0) return Evidence.Unavailable(Reason.ARCHIVE_REPORTED_ZERO)
+        val digest = MessageDigest.getInstance("SHA-256").digest(xml).joinToString("") { "%02x".format(it) }
+        return Evidence.Numeric(c.significance!!, source, key, digest, h.taskId!!, c.transitCount)
+    }
+}

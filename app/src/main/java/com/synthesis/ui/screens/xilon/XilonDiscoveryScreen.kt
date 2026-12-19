@@ -372,6 +372,8 @@ fun XilonDiscoveryScreen(
                 }
             }
 
+            item(key = "official_spoc_dv") { OfficialSpocDvCard() }
+
             // Target Star Input & Mode Selection Card
             item {
                 Card(
