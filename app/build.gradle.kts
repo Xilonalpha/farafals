@@ -85,6 +85,9 @@ android {
                 if (preCachedSdkDir.exists()) {
                     it.systemProperty("robolectric.offline", "true")
                     it.systemProperty("robolectric.dependency.dir", preCachedSdkDir.absolutePath)
+                } else if (System.getenv("GITHUB_ACTIONS") == "true") {
+                    // Robolectric resolves its pinned runtime outside Gradle repositories.
+                    it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
                 }
             }
         }

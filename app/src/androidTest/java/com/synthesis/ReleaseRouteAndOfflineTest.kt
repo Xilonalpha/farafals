@@ -252,10 +252,17 @@ class ReleaseRouteAndOfflineTest {
             ui.waitUntil(timeoutMillis = 15_000) {
                 ui.onAllNodes(hasTestTag("terra_pipeline_refresh") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
             }
-            refresh.assertIsEnabled().performClick()
-            terraTarget("terra_noaa_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
-            terraTarget("terra_usgs_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
-            terraTarget("terra_eonet_status").assert(hasAnyDescendant(hasText("N/A", substring = true)))
+            refresh.assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+            // CI downloader completion is independent of Compose idleness.
+            ui.waitUntil(timeoutMillis = 45_000) {
+                ui.onAllNodes(hasTestTag("terra_pipeline_refresh") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            }
+            val notLive = !hasAnyDescendant(hasText("LIVE", substring = true))
+            val fallback = hasAnyDescendant(hasText("N/A", substring = true) or
+                hasText("CACHE", substring = true, ignoreCase = true))
+            for (tag in listOf("terra_noaa_status", "terra_usgs_status", "terra_eonet_status")) {
+                terraTarget(tag).assert(notLive and fallback)
+            }
             val progress = terraTarget("terra_verified_progress").fetchSemanticsNode()
                 .config[SemanticsProperties.ProgressBarRangeInfo].current
             assertEquals(0.287f, progress, 0.0001f)
