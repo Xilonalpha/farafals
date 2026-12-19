@@ -8,6 +8,11 @@ from fap_noise_models import (W, STEP, carma_term, compare, covariance, fixed_gl
                               fit_models, grid, matrix, windows)
 
 class NoiseChecks(unittest.TestCase):
+    def test_published_bjd_to_btjd_anchor(self):
+        from fap_noise_replay import CATALOG_WASP, TESS_BTJD_ZERO
+        self.assertAlmostEqual(CATALOG_WASP[1]+TESS_BTJD_ZERO,2458827.416215,places=8)
+        self.assertAlmostEqual(CATALOG_WASP[1],1827.416215,places=8)
+
     def test_carma_against_continuous_state(self):
         for v in ([.7,.3,2.,.4,.2],[1,4,10,.05,.1],[.9,9,1.4,.8,.15]):
             signal, decay, freq, b, extra=v

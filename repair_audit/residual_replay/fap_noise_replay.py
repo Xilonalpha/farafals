@@ -13,7 +13,8 @@ from fap_noise_inputs import sha, write
 from fap_noise_models import grid, box, covariance, fixed_gls, compare, fit_models
 
 ROOT=Path(__file__).resolve().parent
-CATALOG_WASP=(3.28878703,8827.416215,3.420)
+TESS_BTJD_ZERO=2457000.0
+CATALOG_WASP=(3.28878703,2458827.416215-TESS_BTJD_ZERO,3.420)
 def extract(role,tic,sector,f,jar,out):
     r=subprocess.run(["java","-Xmx850m","-jar",str(jar),role,str(tic),str(sector),str(f)],
                      text=True,capture_output=True,check=True)
