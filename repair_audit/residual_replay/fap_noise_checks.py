@@ -10,6 +10,9 @@ from fap_noise_models import (W, STEP, carma_term, compare, covariance, fixed_gl
 class NoiseChecks(unittest.TestCase):
     def test_published_bjd_to_btjd_anchor(self):
         from fap_noise_replay import CATALOG_WASP, TESS_BTJD_ZERO
+        from fap_noise_inputs import PLAN
+        self.assertEqual(PLAN['known'][0],25155310)
+        self.assertEqual(PLAN['known'][2],98)
         self.assertAlmostEqual(CATALOG_WASP[1]+TESS_BTJD_ZERO,2458827.416215,places=8)
         self.assertAlmostEqual(CATALOG_WASP[1],1827.416215,places=8)
 
