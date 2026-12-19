@@ -240,10 +240,17 @@ class VisualAuditCaptureTest {
         tap("advanced_modules_open")
         tag("advanced_modules_list").assertExists()
         capture("advanced-discovery-modules")
+        android.util.Log.i("VisualAuditRoute", "advanced: catalog photographed; invoking system Back")
         visualShell("input keyevent 4")
+        ui.waitUntil(timeoutMillis = 5_000) {
+            ui.onAllNodesWithTag("advanced_modules_list", useUnmergedTree = true)
+                .fetchSemanticsNodes().isEmpty()
+        }
         tag("advanced_modules_list").assertDoesNotExist()
+        android.util.Log.i("VisualAuditRoute", "advanced: catalog closed; scrolling to atmosphere card")
         val jwst = ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
         jwst.performScrollToNode(hasTestTag("atmosphere_decoder"))
+        android.util.Log.i("VisualAuditRoute", "advanced: atmosphere card reached; scrolling to real spectrum bin")
         jwst.performScrollToNode(hasTestTag("atmosphere_decoder_bin"))
         ui.onAllNodesWithTag("atmosphere_decoder_bin", useUnmergedTree = true).onFirst().assertExists()
         capture("atmosphere-decoder-populated")
@@ -547,9 +554,16 @@ class VisualAuditCaptureTest {
     }
 
     @Test fun investigationRoutesWithLocalRoomFixture() {
-        home().performScrollToNode(hasText(visualFixtureTitle))
+        home().performScrollToKey("home_research_overview")
+        val visibleTitle = ui.onAllNodesWithText(visualFixtureTitle, useUnmergedTree = true)
+        // The Home StateFlow starts empty while Room loads the seeded row.
+        ui.waitUntil(timeoutMillis = 8_000) { visibleTitle.fetchSemanticsNodes().isNotEmpty() }
         ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true)
             .performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        ui.waitUntil(timeoutMillis = 8_000) {
+            ui.onAllNodesWithTag("home_content", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+                && visibleTitle.fetchSemanticsNodes().isNotEmpty()
+        }
         ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
         capture("investigation-detail")
         val routes = listOf(

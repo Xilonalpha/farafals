@@ -364,7 +364,7 @@ fun AdvancedDiscoveryScreen(
                             onDismissRequest = { showTopMenu = false }
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Catalog Toate Modulele (22)", color = AccentCyan) },
+                                text = { Text("Catalog Toate Modulele (${AdvancedTab.catalogModules.size})", color = AccentCyan) },
                                 leadingIcon = { Icon(Icons.Default.GridView, contentDescription = null, tint = AccentCyan) },
                                 onClick = {
                                     showTopMenu = false

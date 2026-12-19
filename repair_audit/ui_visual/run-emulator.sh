@@ -55,7 +55,7 @@ phase() {
         adb shell -n am force-stop com.syntesys.debug.test </dev/null || true
         adb shell -n am force-stop com.syntesys.debug </dev/null || true
       fi
-      if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
+      if [[ "$rc_one" == 0 ]] && ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I ArSkyCamera2:D \
           > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
@@ -70,11 +70,11 @@ phase() {
       fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
-        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W > "$out/$stage/failure-runtime-${method}.log" 2>&1 </dev/null || true
+        adb logcat -d -s VisualAuditMemory:I VisualAuditRoute:I AndroidRuntime:E art:W > "$out/$stage/failure-runtime-${method}.log" 2>&1 </dev/null || true
         rc=1
-        grep 'VisualAuditMemory.*startup' "$out/$stage/failure-runtime-${method}.log" | tail -n 2 || true
+        grep -E 'VisualAuditMemory.*startup|VisualAuditRoute' "$out/$stage/failure-runtime-${method}.log" | tail -n 8 || true
         printf '\n::group::%s/%s (exit %s)\n' "$stage" "$method" "$rc_one"
-        awk '/stack=|^[[:space:]]+at |Caused by:|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED/ {
+        awk '/stack=|^[[:space:]]+at |Caused by:|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED|Route exceeded the/ {
           print; if (++matched == 48) exit
         }' "$out/$stage/route-${method}.log"
         printf '::endgroup::\n'

@@ -757,7 +757,7 @@ fun HomeScreen(
             // =========================================================================
             // 5. SECȚIUNE CERCETĂRI & SARCINI ACTIVE (Sintetică, Elegantă)
             // =========================================================================
-            item {
+            item(key = "home_research_overview") {
                 ResearchOverviewSection(
                     activeTasks = activeTasks,
                     discoveriesCount = discoveries.size,

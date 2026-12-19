@@ -773,6 +773,15 @@ internal object SynthesisDynamicRulesCoreAndExo {
                     else -> "Module '$mod' refreshed!"
                 }
             },
+            DynamicRule(Regex("^Catalog Toate Modulele \\((\\d+)\\)$")) { m, l ->
+                val n = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> m.value
+                    AppLanguage.ITALIAN -> "Catalogo Tutti i Moduli ($n)"
+                    AppLanguage.GERMAN -> "Alle-Module-Katalog ($n)"
+                    else -> "All Modules Catalog ($n)"
+                }
+            },
             DynamicRule(Regex("^MENIU TOATE MODULELE \\((\\d+)\\)$")) { m, l ->
                 val n = m.groupValues[1]
                 when (l) {
