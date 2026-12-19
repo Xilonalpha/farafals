@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 import re
 import sys
+import subprocess
 import urllib.parse
+import urllib.request
+import time
 import numpy as np
 from astropy.io import fits
 from fap_noise_inputs import INDEX, MAST, PAT, ROOT, download, sha, write
@@ -38,6 +41,48 @@ def target_meta(path):
         if all(x in [1,2,3,4] for x in det):known[key]=det
     if len(known)<300:raise ValueError(f"unexpected planned list coverage: {path}")
     return known
+def bounded_mit(s,path):
+    url=f"https://tess.mit.edu/public/target_lists/2m/all_targets_S{s:03d}_v1.csv"
+    try:
+        subprocess.run(["curl","-fLsS","--proto","=https","--connect-timeout","8","--max-time","18",url,"-o",str(path)],check=True)
+        return target_meta(path)
+    except (subprocess.CalledProcessError,ValueError,KeyError,StopIteration) as e:
+        print("MIT index unavailable/unusable; use exact SPOC headers",s,type(e).__name__,flush=True)
+        return None
+
+def remote_header(name):
+    url=MAST+urllib.parse.quote("mast:TESS/product/"+name,safe="")
+    req=urllib.request.Request(url,headers={"Range":"bytes=0-2879","Accept-Encoding":"identity"})
+    for trial in range(2):
+        try:
+            with urllib.request.urlopen(req,timeout=10) as r:
+                raw=r.read(2880)
+            if len(raw)!=2880 or not raw.startswith(b"SIMPLE  ="):raise ValueError("not a FITS primary header")
+            h=fits.Header.fromstring(raw.decode("ascii"))
+            return tuple(int(h[k]) for k in ("SECTOR","TICID","CAMERA","CCD"))
+        except (OSError,ValueError,KeyError) as e:
+            if trial:
+                raise RuntimeError(f"official FITS primary header unavailable for {name}: {e}") from e
+    raise AssertionError("unreachable")
+
+def header_group(s,tic,p,excluded,out):
+    got={}
+    _,_,ca,cc=remote_header(p[tic])
+    got[tic]=(ca,cc)
+    names=by_hash(f"header-peer:{s}",p.keys()-excluded-{tic})
+    same=other=0
+    with cf.ThreadPoolExecutor(12) as pool:
+        for i in range(0,288,24):
+            for k,result in zip(names[i:i+24],pool.map(remote_header,[p[j] for j in names[i:i+24]])):
+                sec,t,cam,ccd=result
+                if sec!=s or t!=k or not (1<=cam<=4 and 1<=ccd<=4):raise ValueError("authoritative header identity mismatch")
+                got[k]=(cam,ccd)
+                if cam==ca and ccd==cc:same+=1
+                elif cam==ca:other+=1
+            if same>=PLAN["same"] and other>=PLAN["other"]:break
+        else:raise ValueError(f"SPOC header fallback did not find verified peers {s}, {same}/{other}")
+    write(out/"indices"/f"header-cohort-{s}.json",got)
+    return got
 def days_from_header(p):
     with fits.open(p,memmap=False) as ff:
         h=ff[0].header
@@ -71,13 +116,15 @@ def prep(out):
         download(INDEX.format(s),f)
         p[s]=read_products(f,s)
         f=out/"indices"/f"targets-{s}.csv"
-        download(f"https://tess.mit.edu/public/target_lists/2m/all_targets_S{s:03d}_v1.csv",f)
-        t[s]=target_meta(f)
+        t[s]=bounded_mit(s,f)
         q[s]=get_index(out,s)
+        print("INDEX",s,len(p[s]),len(t[s]) if t[s] is not None else "SPOC-header fallback",len(q[s]),flush=True)
     dests=[]
     eligible_tics=set()
     for a,b in PLAN["pairs"]:
-        eligible=(p[a].keys() & p[b].keys() & t[a].keys() & t[b].keys())-exclusions-eligible_tics
+        eligible=(p[a].keys() & p[b].keys())-exclusions-eligible_tics
+        if t[a] is not None:eligible &= t[a].keys()
+        if t[b] is not None:eligible &= t[b].keys()
         tic=by_hash(f"primary:{a}:{b}",eligible)[0]
         eligible_tics.add(tic)
         dests.append(dict(tic=tic,a=a,b=b,eligible=len(eligible)))
@@ -85,6 +132,7 @@ def prep(out):
     for r in dests:
         tic=r["tic"]
         for role,s in (("A",r["a"]),("B",r["b"])):
+            if t[s] is None:t[s]=header_group(s,tic,p[s],exclusions|eligible_tics,out)
             cam,ccd=t[s][tic]
             eligible=(p[s].keys() & t[s].keys())-exclusions-eligible_tics
             same=by_hash(f"same:{s}",[v for v in eligible if t[s][v]==(cam,ccd)])[:PLAN["same"]]
