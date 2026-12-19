@@ -1,0 +1,53 @@
+// Production FITS parser, detrend and BLS; external instrument correction only supplies alternative flux.
+fun main(args:Array<String>){
+    require(args.size==4)
+    val engine=Engine()
+    val lc=requireNotNull(engine.parseTessFitsLightCurve(java.io.File(args[0]).readBytes()))
+    require(lc.headerTicId?.toLongOrNull() == args[1].toLong() && lc.sector==args[2].toInt() &&
+        lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+        lc.nativeCadenceSeconds?.let{abs(it-120.0)<1.0}==true)
+    if(args[3]=="FIXED_ONLY"){
+        // Explicitly no period search on the external ephemeris control.
+        val rows=generateSequence(::readLine).map{s->s.split('\t').map(String::toDouble)}.toList()
+        val t=rows.map{it[0]}.toDoubleArray()
+        val y=rows.map{it[1]}.toDoubleArray()
+        val er=rows.map{it[2]}.toDoubleArray()
+        require(t.size>=20)
+        for(i in t.indices){
+            val j=lc.times.binarySearch(t[i])
+            require(j>=0 && abs(y[i]-lc.fluxes[j])<=1e-7*maxOf(abs(lc.fluxes[j]),1.0))
+        }
+        for(r in engine.detrendLightCurve(t,y,er))
+            println(listOf(r.btjd,r.detrendedFlux,r.fluxError?:Double.NaN).joinToString("\t"))
+        return
+    }
+    val out=java.io.File(args[3])
+    require(out.isDirectory)
+    for (line in generateSequence(::readLine)){
+        val (tag,path)=line.split('\t',limit=2)
+        require(Regex("^[a-z0-9_]+$").matches(tag))
+        val data=java.io.File(path).readLines().map{s->s.split('\t').map(String::toDouble)}
+        require(data.size>=20 && data.all{it.size==3 && it.all(Double::isFinite) && it[1]>0.0 && it[2]>0.0})
+        val t=data.map{it[0]}.toDoubleArray()
+        require((1 until t.size).all{t[it]>t[it-1]})
+        for((i,ti) in t.withIndex()){
+            val j=lc.times.binarySearch(ti)
+            val a=if(j<0) -j-1 else j
+            require((maxOf(0,a-1)..minOf(lc.times.lastIndex,a)).any{abs(lc.times[it]-ti)<1e-9})
+            if(tag=="pdcsap_observed") {
+                val idx=(maxOf(0,a-1)..minOf(lc.times.lastIndex,a)).minBy{abs(lc.times[it]-ti)}
+                require(abs(data[i][1]-lc.fluxes[idx])<=1e-7*maxOf(abs(lc.fluxes[idx]),1.0))
+            }
+        }
+        val flux=data.map{it[1]}.toDoubleArray()
+        val err=data.map{it[2]}.toDoubleArray()
+        val rows=engine.detrendLightCurve(t,flux,err)
+        require(rows.size>=20)
+        val f=engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+        println(listOf(tag,f.detectionStatus,f.bestPeriodDays,f.bestEpochBtjd,
+            f.transitDurationHours,f.uncensoredSde,rows.size).joinToString("\t"))
+        java.io.File(out,"$tag.tsv").bufferedWriter().use{w->
+            for(r in rows) w.appendLine(listOf(r.btjd,r.detrendedFlux,r.fluxError?:Double.NaN).joinToString("\t"))
+        }
+    }
+}
