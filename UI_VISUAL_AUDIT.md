@@ -302,3 +302,9 @@ La 200%, cazul investigației nu a găsit rândul complet vizibil după ce lista
 ### Noul prag Android și păstrarea probelor de memorie
 
 `minSdk` este 30 (Android 11); `compileSdk` și `targetSdk` rămân 36. Instrumentarea rulează API 30–36, inclusiv 12L, iar matricea vizuală păstrează lățimile și cazurile de pe Android 15 și adaugă probe pe Android 11–14 și 16, inclusiv la font 200% în portret și peisaj pentru Android 14–16. Cazurile API 29 și erorile de heap rămân documentate în probele istorice de mai sus. Încetarea compatibilității cu Android 10 nu constituie remediere a memoriei. Rapoartele de execuție per rută și limitele heap trebuie citite separat pentru fiecare API înaintea oricărui verdict.
+
+### Încărcarea dashboardului în timpul importului
+
+În implementarea anterioară, atât cititorii catalogului, cât și importul paginat NASA foloseau același mutex. Un Dashboard deschis în timpul importului putea rămâne în încărcare până la terminarea tuturor cererilor. Inițializarea cache-ului are acum un mutex separat; importurile și scrierile rămân serializate. Datele existente păstrează proveniența și starea offline; testul cere în continuare puncte reale în SVG. Proba vizuală rămâne necesară.
+
+Pentru camera AR, șase configurații din rularea 50517621026 au raportat permisiune acordată fără acces la un TextureView. Diagnosticul actual consemnează callbackul de permisiune, montarea suprafeței, motivul exact de eșec din Camera2 și caută cadrul în activitatea reluată. Nu atribuie emulatorului o cauză neconfirmată și nu acceptă Planetariul drept previzualizare live.

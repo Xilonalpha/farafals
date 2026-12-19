@@ -111,6 +111,7 @@ fun ArSkyCameraScreen(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { granted ->
         synchronizeHardwarePermissions(granted[Manifest.permission.CAMERA] == true)
+        android.util.Log.d("ArSkyCamera2", "Permission result camera=$hasCameraPermission location=$hasLocationPermission")
         if (hasLocationPermission) {
             val immediateFix = arService.refreshObserverLocationFromGps()
             if (!immediateFix && !arService.deviceOrientation.value.hasObserverLocation) {

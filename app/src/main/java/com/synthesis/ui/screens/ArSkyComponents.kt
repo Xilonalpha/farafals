@@ -169,6 +169,7 @@ internal fun CameraHardwarePreview(
                 }
 
                 fun reportUnavailable(view: TextureView, message: String) {
+                    android.util.Log.w("ArSkyCamera2", message)
                     // The Camera2 listener is on its own thread; Compose state is delivered on UI.
                     view.post {
                         if (!isClosed.get() && view.isAttachedToWindow) {
@@ -341,6 +342,7 @@ internal fun CameraHardwarePreview(
                     surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                         override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
                             tag = null
+                            android.util.Log.d("ArSkyCamera2", "Surface ready: ${width}x$height")
                             openCameraForTexture(this@apply, surfaceTexture, width, height)
                         }
 

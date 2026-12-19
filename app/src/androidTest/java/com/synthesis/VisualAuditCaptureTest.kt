@@ -174,9 +174,12 @@ class VisualAuditCaptureTest {
         try {
             ui.waitUntil(timeoutMillis = 18_000) {
                 instrumentation.runOnMainSync {
-                    webView(dashboardOwner.window.decorView)?.evaluateJavascript(
-                        "(typeof TOTAL_CHART_ELIGIBLE === 'undefined' ? 'unknown' : String(TOTAL_CHART_ELIGIBLE)) + ':' + document.querySelectorAll('svg circle[data-idx]').length + ':' + document.readyState"
-                    ) { dashboardProbe.set(it.trim('"')) }
+                    webView(dashboardOwner.window.decorView)?.let { view ->
+                        dashboardProbe.compareAndSet("webview_absent", "webview_waiting_for_javascript")
+                        view.evaluateJavascript(
+                            "(typeof TOTAL_CHART_ELIGIBLE === 'undefined' ? 'unknown' : String(TOTAL_CHART_ELIGIBLE)) + ':' + document.querySelectorAll('svg circle[data-idx]').length + ':' + document.readyState"
+                        ) { dashboardProbe.set(it.trim('"')) }
+                    }
                 }
                 val fields = dashboardProbe.get().split(':')
                 (fields.getOrNull(0)?.toIntOrNull() ?: 0) > 0 &&
@@ -327,7 +330,10 @@ class VisualAuditCaptureTest {
             instrumentation.runOnMainSync {
                 texturesSeen = 0
                 availableTexturesSeen = 0
-                last = timestamp(activity.window.decorView)
+                val resumed = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    .filterIsInstance<MainActivity>().lastOrNull()
+                last = timestamp((resumed ?: activity).window.decorView)
             }
             if (first == 0L && last > 0L) first = last
             else if (first > 0L && last > first) break

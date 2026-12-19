@@ -267,6 +267,7 @@ class ExoplanetCatalogRepository internal constructor(
     private val remote = MutableStateFlow(Population())
     private val state = MutableStateFlow(CatalogRefreshState())
     val refreshState: kotlinx.coroutines.flow.StateFlow<CatalogRefreshState> = state
+    private val cacheLoadLock = Mutex()
     private val updateLock = Mutex()
     private var didLoadCache = false
     private val offlineReference by lazy {
@@ -338,7 +339,8 @@ class ExoplanetCatalogRepository internal constructor(
     }
 
     fun getCandidatesFlow(): Flow<List<ExoplanetCandidate>> = flow {
-        withContext(Dispatchers.IO) { updateLock.withLock { loadCacheLocked() } }
+        // A new reader can use the disk snapshot while the NASA import runs.
+        withContext(Dispatchers.IO) { cacheLoadLock.withLock { loadCacheLocked() } }
         emitAll(combine(pureTicCatalogRepo.dynamicCatalogFlow, remote) { pureList, population ->
             val official = population.rows
             val coveredTois = population.allToiIds
@@ -361,8 +363,8 @@ class ExoplanetCatalogRepository internal constructor(
     }
 
     suspend fun refreshAllData(): Boolean = withContext(Dispatchers.IO) {
+        cacheLoadLock.withLock { loadCacheLocked() }
         updateLock.withLock {
-            loadCacheLocked()
             try {
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
                 val data = coroutineScope {

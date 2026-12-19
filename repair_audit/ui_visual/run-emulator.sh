@@ -49,11 +49,11 @@ phase() {
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
-        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I \
+        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I ArSkyCamera2:D \
           > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
 # Only logs from this disposable emulator, never external diagnostics.
         if [[ "$method" == cameraFramesFromEmulator ]]; then adb shell -n dumpsys media.camera > "$out/$stage/camera-service-dump.txt" </dev/null || true; fi
-        grep -m 18 -Ei 'VisualAuditMemory|OutOfMemoryError|CameraDevice' "$out/$stage/diagnostic-${method}.log" || true
+        grep -m 18 -Ei 'VisualAuditMemory|OutOfMemoryError|CameraDevice|ArSkyCamera2' "$out/$stage/diagnostic-${method}.log" || true
       fi
       if [[ "$method" == cameraFramesFromEmulator ]]; then
         for perm in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA; do
