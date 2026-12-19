@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.synthesis.ui.components.exoplanet
 
 import androidx.compose.animation.AnimatedVisibility
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,11 +63,11 @@ fun AtmosphericTsmEnhancedView(
         }
     }
 
+    val compact = LocalDensity.current.fontScale <= 1.15f
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)
     ) {
         // 1. Educational scientific guide card
         item {
@@ -120,10 +123,10 @@ fun AtmosphericTsmEnhancedView(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Chips for data sources
-                    Row(
+                    // Wrap whole labels rather than clipping the final option.
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         TsmDataSource.values().forEach { src ->
                             FilterChip(
@@ -200,8 +203,8 @@ fun AtmosphericTsmEnhancedView(
                     shape = RoundedCornerShape(8.dp)
                 )
 
-                // Tier filter chips
-                Row(
+                // Tier options can wrap independently of their label language.
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -246,7 +249,7 @@ fun AtmosphericTsmEnhancedView(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
-                        modifier = Modifier.padding(24.dp),
+                        modifier = Modifier.padding(if (compact) 14.dp else 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(Icons.Default.SearchOff, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(36.dp))

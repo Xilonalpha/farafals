@@ -79,8 +79,8 @@ phase() {
         }' "$out/$stage/route-${method}.log"
         printf '::endgroup::\n'
       fi
-    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^deepHuntEveryTab$|^xilonTargetPanes$')
-    local expected=32
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^physicalAdvancedCatalogSelection$|^deepHuntEveryTab$|^xilonTargetPanes$')
+    local expected=33
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq "$expected" ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     # Download only the test artifact directory from the debuggable app.

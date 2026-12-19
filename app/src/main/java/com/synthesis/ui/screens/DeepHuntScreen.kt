@@ -788,10 +788,12 @@ fun TessSurveyScoutView(
     onOpenCriteria: () -> Unit,
     onTogglePeriodic: (Boolean) -> Unit
 ) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
+    val cardPadding = if (compact) 12.dp else 16.dp
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(horizontal = cardPadding, vertical = if (compact) 8.dp else 12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp)
     ) {
         item {
             Card(
@@ -799,7 +801,7 @@ fun TessSurveyScoutView(
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentCyan.copy(alpha = 0.5f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -899,7 +901,7 @@ fun TessSurveyScoutView(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Text("TELEMETRIE SONDAJ WORKMANAGER", style = MaterialTheme.typography.labelMedium, color = AccentCyan)
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -1009,7 +1011,7 @@ fun TessSurveyScoutView(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(cardPadding)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

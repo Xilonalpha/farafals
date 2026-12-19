@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -77,6 +78,7 @@ fun XilonDiscoveryScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
+    val compactInput = LocalDensity.current.fontScale <= 1.15f
 
     val uiState by viewModel.uiState.collectAsState()
     val savedDiscoveries by viewModel.savedDiscoveries.collectAsState()
@@ -375,9 +377,6 @@ fun XilonDiscoveryScreen(
                 }
             }
 
-            item(key = "official_spoc_dv") { OfficialSpocDvCard() }
-            item(key = "autonomous_planet_hunter") { AutonomousPlanetHunterCard() }
-
             // Target Star Input & Mode Selection Card
             item {
                 Card(
@@ -418,8 +417,9 @@ fun XilonDiscoveryScreen(
                                     contentColor = Color.Black
                                 ),
                                 shape = RoundedCornerShape(8.dp),
+                                contentPadding = PaddingValues(horizontal = if (compactInput) 12.dp else 16.dp, vertical = 6.dp),
                                 modifier = Modifier
-                                    .height(54.dp)
+                                    .heightIn(min = 48.dp)
                                     .testTag("xilon_scan_button")
                             ) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null)
@@ -799,6 +799,9 @@ fun XilonDiscoveryScreen(
                     }
                 }
             }
+
+            item(key = "official_spoc_dv") { OfficialSpocDvCard() }
+            item(key = "autonomous_planet_hunter") { AutonomousPlanetHunterCard() }
 
             // Tab 0: Dynamic Pure TIC Catalog & Live Stream
             if (targetListTab == 0) {
@@ -1278,8 +1281,9 @@ private fun LiveStreamMetricBox(
     valueColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val compact = LocalDensity.current.fontScale <= 1.15f
     Surface(
-        modifier = modifier.heightIn(min = 78.dp),
+        modifier = modifier.heightIn(min = if (compact) 62.dp else 78.dp),
         color = Color(0xFF161F30),
         shape = RoundedCornerShape(8.dp)
     ) {
@@ -1293,14 +1297,14 @@ private fun LiveStreamMetricBox(
                 Text(
                     topLabel,
                     color = TextSecondary,
-                    fontSize = 9.sp,
+                    fontSize = 10.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (bottomLabel.isNotBlank()) {
                     Text(
                         bottomLabel,
                         color = TextSecondary,
-                        fontSize = 9.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }

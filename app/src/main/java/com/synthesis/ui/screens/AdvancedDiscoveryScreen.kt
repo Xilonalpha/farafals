@@ -50,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import com.synthesis.R
 import com.synthesis.ui.components.exoplanet.ExtraterrestrialLifeView
@@ -2129,122 +2131,128 @@ fun AllModulesCatalogDialog(
     val cosmoTabs = registry.filter { it.catalogGroup == AdvancedModuleGroup.COSMOLOGY }
     val totalModules = registry.size
 
-    AlertDialog(
+    Dialog(
         onDismissRequest = onDismiss,
-        title = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.GridView, contentDescription = null, tint = AccentCyan)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        "CATALOG MODULE LABORATOARE",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-                Surface(
-                    color = AccentCyan.copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(4.dp)
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                .widthIn(max = 520.dp).fillMaxWidth().heightIn(max = 520.dp),
+            color = DarkSurface,
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                // All catalog content scrolls together. At 200% in a short
+                // viewport the title and description cannot collapse the list.
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                        .testTag("advanced_modules_list"),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text(
-                        "$totalModules MODULE",
-                        modifier = Modifier.testTag("advanced_modules_count").padding(horizontal = 6.dp, vertical = 2.dp),
-                        color = AccentCyan,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    item(key = "catalog_heading") {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Default.GridView, contentDescription = null, tint = AccentCyan)
+                            Text(
+                                "CATALOG MODULE LABORATOARE",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                    item(key = "catalog_count") {
+                        Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text(
+                                "$totalModules MODULE",
+                                modifier = Modifier.testTag("advanced_modules_count").padding(horizontal = 6.dp, vertical = 2.dp),
+                                color = AccentCyan,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    // Group 1: Observații & Hardware
+                    item {
+                        Text(
+                            "🔭 OBSERVAȚII & HARDWARE TELESCOP",
+                            color = AccentGreen,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                        )
+                    }
+                    items(obsTabs, key = { it.name }) { tab ->
+                        ModuleItemRow(
+                            tab = tab,
+                            isSelected = tab == currentTab,
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+
+                    // Group 2: Spectroscopie & Laborator
+                    item {
+                        Text(
+                            "🔬 SPECTROSCOPIE & ASTROFIZICĂ PLANETARĂ",
+                            color = AccentCyan,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                        )
+                    }
+                    items(specTabs, key = { it.name }) { tab ->
+                        ModuleItemRow(
+                            tab = tab,
+                            isSelected = tab == currentTab,
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+
+                    // Group 3: Cosmologie & Relativitate
+                    item {
+                        Text(
+                            "🌌 COSMOLOGIE & FIZICĂ RELATIVISTĂ",
+                            color = AccentMagenta,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+                        )
+                    }
+                    items(cosmoTabs, key = { it.name }) { tab ->
+                        ModuleItemRow(
+                            tab = tab,
+                            isSelected = tab == currentTab,
+                            onClick = { onSelectTab(tab) }
+                        )
+                    }
+                    item(key = "catalog_guide") {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(
+                                "Selectează direct oricare dintre cele $totalModules instrumente științifice fără a mai naviga orizontal prin tab-uri:",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                            Text(
+                                "Biosignatures, De-blender, GPS Radar & Physical Telescope GoTo",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextSecondary
+                            )
+                        }
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)
+                ) {
+                    Text("ÎNCHIDE", color = AccentCyan)
                 }
             }
-        },
-        text = {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 500.dp)
-                    .testTag("advanced_modules_list"),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    Text(
-                        "Selectează direct oricare dintre cele $totalModules instrumente științifice fără a mai naviga orizontal prin tab-uri:",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        "Biosignatures, De-blender, GPS Radar & Physical Telescope GoTo",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-
-                // Group 1: Observații & Hardware
-                item {
-                    Text(
-                        "🔭 OBSERVAȚII & HARDWARE TELESCOP",
-                        color = AccentGreen,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                    )
-                }
-                items(obsTabs, key = { it.name }) { tab ->
-                    ModuleItemRow(
-                        tab = tab,
-                        isSelected = tab == currentTab,
-                        onClick = { onSelectTab(tab) }
-                    )
-                }
-
-                // Group 2: Spectroscopie & Laborator
-                item {
-                    Text(
-                        "🔬 SPECTROSCOPIE & ASTROFIZICĂ PLANETARĂ",
-                        color = AccentCyan,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-                    )
-                }
-                items(specTabs, key = { it.name }) { tab ->
-                    ModuleItemRow(
-                        tab = tab,
-                        isSelected = tab == currentTab,
-                        onClick = { onSelectTab(tab) }
-                    )
-                }
-
-                // Group 3: Cosmologie & Relativitate
-                item {
-                    Text(
-                        "🌌 COSMOLOGIE & FIZICĂ RELATIVISTĂ",
-                        color = AccentMagenta,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-                    )
-                }
-                items(cosmoTabs, key = { it.name }) { tab ->
-                    ModuleItemRow(
-                        tab = tab,
-                        isSelected = tab == currentTab,
-                        onClick = { onSelectTab(tab) }
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("ÎNCHIDE", color = AccentCyan)
-            }
-        },
-        containerColor = DarkSurface
-    )
+        }
+    }
 }
 
 @Composable
@@ -2261,7 +2269,7 @@ private fun ModuleItemRow(
             1.dp,
             if (isSelected) AccentCyan else Color(0xFF334155)
         ),
-        modifier = Modifier.fillMaxWidth().testTag("advanced_module_${tab.name}")
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("advanced_module_${tab.name}")
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

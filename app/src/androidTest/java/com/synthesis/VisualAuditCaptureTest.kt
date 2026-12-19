@@ -251,7 +251,10 @@ class VisualAuditCaptureTest {
 
     @Test fun advancedMenuAndJwstEntry() {
         openCatalog("jwst_spectroscopy", "LABORATORY")
-        tag("advanced_modules_open").assertExists()
+        ui.waitUntil(timeoutMillis = 5_000) {
+            ui.onAllNodesWithTag("home_content", useUnmergedTree = true).fetchSemanticsNodes().isEmpty()
+        }
+        tag("advanced_modules_open").assertIsDisplayed()
         capture("jwst-spectroscopy-entry")
         recordErgonomics("jwst-spectroscopy-entry", "advanced_modules_open")
         tap("advanced_modules_open")
@@ -271,6 +274,23 @@ class VisualAuditCaptureTest {
         jwst.performScrollToNode(hasTestTag("atmosphere_decoder_bin"))
         ui.onAllNodesWithTag("atmosphere_decoder_bin", useUnmergedTree = true).onFirst().assertExists()
         capture("atmosphere-decoder-populated")
+    }
+
+    @Test fun physicalAdvancedCatalogSelection() {
+        openCatalog("plato_astero", "LABORATORY")
+        tap("advanced_modules_open")
+        val catalog = tag("advanced_modules_list").assertIsDisplayed()
+        val jwst = "advanced_module_JWST_SPECTROSCOPY"
+        catalog.performScrollToNode(hasTestTag(jwst))
+        tag(jwst).performScrollTo().assertIsDisplayed()
+        capture("advanced-catalog-physical-selection")
+        recordErgonomics("advanced-catalog-physical-selection", "advanced_modules_list", jwst)
+        tap(jwst)
+        tag("advanced_modules_list").assertDoesNotExist()
+        ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true)
+            .performScrollToNode(hasTestTag("atmosphere_decoder"))
+        tag("atmosphere_decoder").assertIsDisplayed()
+        capture("advanced-catalog-jwst-selected")
     }
 
     private fun logDeepHuntMemory(step: String) {
