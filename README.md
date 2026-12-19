@@ -4,6 +4,8 @@ Developed by **XilonDev**. Current status: **integration release candidate, not 
 
 SINTESYS is an Android application for astronomical data exploration, photometric transit searches, catalog cross-matching and evidence-based candidate review. Its purpose is to support research, not to automatically certify new planets.
 
+**Android requirement:** Android 11 or later (`minSdk 30`). The app compiles against and targets API 36. Instrumentation covers APIs 30–36, with focused visual runs on Android 14–16. Earlier Android 10 evidence is historical and does not establish that the memory issue was fixed.
+
 ## Integration evidence and reproduction
 
 **Final cumulative lot:** [scientific and UI scope](repair_audit/final_release/lot2/REVIEW.md) · [exoplanet archive and dashboard validation](repair_audit/EXOPLANET_ARCHIVE_VALIDATION.md) · [Terra data feeds](repair_audit/TERRA_TELEMETRY_VALIDATION.md) · [Terra model limits](repair_audit/TERRA_MODEL_AUDIT.md). No false-alarm probability is shipped without an independently adjudicated control cohort.

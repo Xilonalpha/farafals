@@ -298,3 +298,7 @@ La 200% în peisaj, testul JWST nu a putut derula la selectorul de bin din cardu
 ### Investigații de pe Home, la font mărit
 
 La 200%, cazul investigației nu a găsit rândul complet vizibil după ce lista a compus cardul părinte. Titlul proiectului nu mai este limitat la o singură linie, iar antetul cardului rezervă lățime acțiunii Arhivă. Testul continuă derularea până la rând și cere vizibilitate înainte de apăsarea tactilă; nu trece direct pe ruta destinație. Validarea pe emulator rămâne obligatorie.
+
+### Noul prag Android și păstrarea probelor de memorie
+
+`minSdk` este 30 (Android 11); `compileSdk` și `targetSdk` rămân 36. Instrumentarea rulează API 30–36, inclusiv 12L, iar matricea vizuală păstrează lățimile și cazurile de pe Android 15 și adaugă probe pe Android 11–14 și 16, inclusiv la font 200% în portret și peisaj pentru Android 14–16. Cazurile API 29 și erorile de heap rămân documentate în probele istorice de mai sus. Încetarea compatibilității cu Android 10 nu constituie remediere a memoriei. Rapoartele de execuție per rută și limitele heap trebuie citite separat pentru fiecare API înaintea oricărui verdict.

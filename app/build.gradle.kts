@@ -30,7 +30,7 @@ android {
 
     defaultConfig {
         applicationId = "com.syntesys"
-        minSdk = 26
+        minSdk = 30
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").orNull?.toInt() ?: 71
         versionName = "7.1"

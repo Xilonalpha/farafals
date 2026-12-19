@@ -4,6 +4,7 @@ on:
     branches: [integration-rc123]
     paths:
       - '.github/workflows/rc123-visual-audit.yml'
+      - 'app/build.gradle.kts'
       - 'app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt'
       - 'repair_audit/ui_visual/run-emulator.sh'
       - 'app/src/main/java/com/synthesis/ui/**'
@@ -18,7 +19,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { width: 320, api: 29, scale: '1.0', layout: portrait }
+          - { width: 320, api: 34, scale: '2.0', layout: portrait }
+          - { width: 360, api: 34, scale: '2.0', layout: landscape }
+          - { width: 412, api: 36, scale: '1.0', layout: portrait }
+          - { width: 393, api: 36, scale: '2.0', layout: portrait }
+          - { width: 360, api: 36, scale: '2.0', layout: landscape }
+          - { width: 320, api: 30, scale: '1.0', layout: portrait }
+          - { width: 360, api: 31, scale: '1.0', layout: portrait }
+          - { width: 600, api: 32, scale: '1.0', layout: portrait }
+          - { width: 393, api: 33, scale: '1.0', layout: portrait }
           - { width: 360, api: 35, scale: '1.0', layout: portrait }
           - { width: 393, api: 35, scale: '1.0', layout: portrait }
           - { width: 412, api: 35, scale: '1.0', layout: portrait }

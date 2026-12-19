@@ -5,6 +5,7 @@ on:
     branches: [integration-rc123]
     paths:
       - '.github/workflows/rc123-device.yml'
+      - 'app/build.gradle.kts'
       - 'app/src/androidTest/**'
       - 'app/src/test/java/com/synthesis/AlpacaTransportLoopbackTest.kt'
       - 'app/src/main/**'
@@ -17,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [29, 35]
+        api: [34, 35, 36, 30, 31, 32, 33]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
