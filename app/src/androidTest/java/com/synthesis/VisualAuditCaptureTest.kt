@@ -455,7 +455,7 @@ class VisualAuditCaptureTest {
     @Test fun investigationRoutesWithLocalRoomFixture() {
         home().performScrollToNode(hasText(visualFixtureTitle))
         ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true)
-            .assertIsDisplayed().performTouchInput { click() }
+            .performScrollTo().assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
         capture("investigation-detail")
         val routes = listOf(
