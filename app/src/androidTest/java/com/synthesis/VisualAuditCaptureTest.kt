@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import com.synthesis.ui.i18n.AppLanguageManager
 import com.synthesis.ui.i18n.trNow
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -32,9 +33,14 @@ class VisualAuditCaptureTest {
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
     private val expectedLayout = InstrumentationRegistry.getArguments().getString("visualLayout", "portrait")
     private val expectedFont = InstrumentationRegistry.getArguments().getString("visualFont", "1.0").toFloat()
+    private val expectedLocale = InstrumentationRegistry.getArguments().getString("visualLocale", "en")
     private val root by lazy { File(instrumentation.targetContext.filesDir, "visual-audit/$stage").apply { mkdirs() } }
     @Before fun visualWorkflowOnly() {
         assumeTrue("Requires explicitly configured screenshot stage", InstrumentationRegistry.getArguments().containsKey("visualStage"))
+        require(expectedLocale in setOf("ro", "en", "it", "de")) { "Unexpected audit locale: $expectedLocale" }
+        if (AppLanguageManager.getCurrentEffectiveLanguage().code != expectedLocale) {
+            selectAppLanguage(expectedLocale)
+        }
         val vm = Runtime.getRuntime()
         val manager = instrumentation.targetContext.getSystemService(android.app.ActivityManager::class.java)
         android.util.Log.i(
@@ -45,7 +51,17 @@ class VisualAuditCaptureTest {
     private fun tag(value: String) = ui.onNodeWithTag(value, useUnmergedTree = true)
     private fun home() = tag("home_content")
     private fun tap(value: String) { tag(value).assertIsDisplayed().performTouchInput { click() } }
-    private fun capture(id: String, waitForComposeIdle: Boolean = true) {
+    private fun selectAppLanguage(locale: String) {
+        tap("top_language_button")
+        tag("language_option_$locale").performScrollTo()
+        tap("language_option_$locale")
+        ui.waitUntil(timeoutMillis = 8_000) {
+            AppLanguageManager.selectedLanguage.value.code == locale &&
+                (locale == "system" || AppLanguageManager.getCurrentEffectiveLanguage().code == locale)
+        }
+        tag("top_language_button").assertIsDisplayed()
+    }
+    private fun capture(id: String, waitForComposeIdle: Boolean = true, locale: String = expectedLocale) {
         if (waitForComposeIdle) ui.waitForIdle()
         val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         try {
@@ -59,9 +75,11 @@ class VisualAuditCaptureTest {
                 android.content.res.Configuration.ORIENTATION_PORTRAIT -> "portrait"
                 else -> "unknown"
             }
+            val appLocale = AppLanguageManager.getCurrentEffectiveLanguage().code
             File(root, "capture-geometry.tsv").appendText(
-                "$id\t${image.width}\t${image.height}\t$orientation\t${configuration.fontScale}\t${configuration.locales[0].toLanguageTag()}\n"
+                "$id\t${image.width}\t${image.height}\t$orientation\t${configuration.fontScale}\t${configuration.locales[0].toLanguageTag()}\t$appLocale\n"
             )
+            check(appLocale == locale) { "$id: expected app locale $locale, got $appLocale" }
             check((wide == (expectedLayout == "landscape")) && orientation == expectedLayout &&
                 kotlin.math.abs(configuration.fontScale - expectedFont) < 0.02f) {
                 "$id: expected $expectedLayout at $expectedFont; actual ${image.width}x${image.height}, $orientation at ${configuration.fontScale}"
@@ -160,16 +178,15 @@ class VisualAuditCaptureTest {
 
     @Test fun supportedLanguagePickerAndHome() {
         for (locale in listOf("ro","it","de","en","system")) {
+            selectAppLanguage(locale)
+            val actual = AppLanguageManager.getCurrentEffectiveLanguage().code
+            capture("home-locale-$locale", locale = actual)
             tap("top_language_button")
-            tag("language_option_$locale").performScrollTo()
-            tap("language_option_$locale")
-            tag("top_language_button").assertIsDisplayed()
-            capture("home-locale-$locale")
-            tap("top_language_button")
-            capture("language-dialog-$locale")
+            capture("language-dialog-$locale", locale = actual)
             tag("language_dialog_close").assertIsDisplayed()
             tap("language_dialog_close")
         }
+        selectAppLanguage(expectedLocale)
     }
 
     @Test fun archives() {
@@ -272,15 +289,14 @@ class VisualAuditCaptureTest {
             tap("catalog_item_ar_sky_camera")
         }
         boundsBeforeTap()
-        val cameraLabel = activity.getString(R.string.perm_btn_grant_camera)
-        val appConsent = ui.onNodeWithText(cameraLabel, useUnmergedTree = true)
+        val appConsent = tag("grant_camera_permission_button")
         val hasCamera = {
             androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.CAMERA) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
         }
         if (!hasCamera()) {
             ui.waitUntil(timeoutMillis = 6_000) {
-                ui.onAllNodesWithText(cameraLabel, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+                ui.onAllNodesWithTag("grant_camera_permission_button", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             capture("ar-camera-app-permission")
             appConsent.assertIsDisplayed().performTouchInput { click() }

@@ -340,3 +340,7 @@ Nu deducem orientarea din numele jobului. [Captura brută API34 cu font 200%](ht
 ### Cauza observată a blocării AR în peisaj
 
 Capturile la [130%](https://github.com/Xilonalpha/farafals/actions/runs/50536172219/artifacts/17329637515) și [150%](https://github.com/Xilonalpha/farafals/actions/runs/50536172219/artifacts/17329302679) sunt confirmate la 800×360, iar dialogul Android pentru locație rămâne deasupra aplicației după acordarea camerei; butoanele nu apar în viewportul capturat. Aceasta explică blocajul acestor două configurații, nu toate eșecurile istorice. Previzualizarea nu mai cere locația implicit. Locația GPS rămâne disponibilă prin controlul dedicat, iar locația manuală rămâne disponibilă fără permisiune GPS. Panoul nu declară coordonate Alt/Az locale fără poziția observatorului. Proba după corecție verifică explicit că locația nu a fost acordată și cere în continuare timestampuri Camera2 reale, crescătoare. Rerularea rămâne necesară.
+
+### Rute la font 200% în cele patru limbi
+
+Fluxurile existente rulează și cu română, italiană și germană pe Android 15, la font 200% în portret și peisaj, pe lângă configurațiile în engleză. Testul schimbă limba prin selectorul aplicației și verifică limba efectivă la fiecare captură; limba sistemului rămâne un câmp distinct. Probe de navigare, nu certificat de traducere pentru fiecare text sau toate componentele din inventar. Configurațiile adăugate așteaptă CI.

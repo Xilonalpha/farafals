@@ -47,7 +47,7 @@ phase() {
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -c </dev/null
       fi
-      timeout --signal=TERM --kill-after=10s 100s adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" \
+      timeout --signal=TERM --kill-after=10s 100s adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" -e visualLocale "${AUDIT_LOCALE:-en}" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if [[ "$rc_one" == 124 || "$rc_one" == 137 ]]; then

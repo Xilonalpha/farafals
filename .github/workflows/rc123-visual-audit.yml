@@ -40,6 +40,12 @@ jobs:
           - { width: 360, api: 35, scale: '1.3', layout: landscape }
           - { width: 360, api: 35, scale: '1.5', layout: landscape }
           - { width: 360, api: 35, scale: '2.0', layout: landscape }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: ro }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: ro }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: it }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: it }
+          - { width: 320, api: 35, scale: '2.0', layout: portrait, locale: de }
+          - { width: 360, api: 35, scale: '2.0', layout: landscape, locale: de }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,6 +79,7 @@ jobs:
           AUDIT_WIDTH: ${{ matrix.width }}
           AUDIT_FONT: ${{ matrix.scale }}
           AUDIT_LAYOUT: ${{ matrix.layout }}
+          AUDIT_LOCALE: ${{ matrix.locale || 'en' }}
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -85,6 +92,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}-${{ matrix.layout }}
+          name: visual-api${{ matrix.api }}-w${{ matrix.width }}-font${{ matrix.scale }}-${{ matrix.layout }}-${{ matrix.locale || 'en' }}
           path: repair_audit/ui_visual/evidence/
           if-no-files-found: error
