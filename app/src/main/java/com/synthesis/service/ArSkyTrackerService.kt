@@ -645,7 +645,8 @@ class ArSkyTrackerService @Inject constructor(
                 if (altDiff > 0.10) {
                     smoothedAltitude = smoothedAltitude + (rawAltitudePitchDeg - smoothedAltitude) * smoothingFactor
                 }
-                smoothedRoll = smoothedRoll + (rawRollDeg - smoothedRoll) * smoothingFactor
+                val rollDiff = shortestAngleDelta(smoothedRoll, rawRollDeg)
+                if (abs(rollDiff) > 0.10) smoothedRoll += rollDiff * smoothingFactor
             }
 
             _deviceOrientation.value = currentState.copy(

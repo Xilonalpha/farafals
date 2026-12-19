@@ -57,7 +57,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           disk-size: 2048M
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back virtualscene
           script: bash repair_audit/ui_visual/run-emulator.sh
       - name: Publish screenshots and exact per-stage test reports
         if: always()

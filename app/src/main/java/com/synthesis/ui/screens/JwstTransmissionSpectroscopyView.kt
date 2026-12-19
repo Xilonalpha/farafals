@@ -211,7 +211,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                     if (unavailable) Text("Tabelul observațional local nu a putut fi verificat.", color = AccentAmber)
                     val rows = bins
                     if (rows != null) {
-                        Text("${rows.size} benzi măsurate • adâncime (Rp/R*)² în ppm", color = Color.White)
+                        Text(tr("%1\$s benzi măsurate • adâncime (Rp/R*)² în ppm").format(java.util.Locale.US,rows.size), color = Color.White)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { expanded = !expanded; page = 0 }) {
                                 Text(if (expanded) "Ascunde punctele" else "Arată punctele")
@@ -410,9 +410,9 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                 val radStr = selectedSpectrum?.planetRadiusEarth?.takeIf { it > 0.0 }?.let { "$it R_⊕" } ?: "N/A"
                                 val hStr = selectedSpectrum?.scaleHeightKm?.takeIf { it > 0.0 }?.let { "${it.toInt()} km" } ?: "N/A"
                                 Text("T_eq: $teqStr", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                                Text("Raza: $radStr", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                                Text("Scară H: $hStr", style = MaterialTheme.typography.labelSmall, color = AccentCyan)
-                                Text("Canale: ${selectedSpectrum?.spectralPoints?.size ?: 0} puncte", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                                Text(tr("Raza: %1\$s").format(java.util.Locale.US,radStr), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                                Text(tr("Scară H: %1\$s").format(java.util.Locale.US,hStr), style = MaterialTheme.typography.labelSmall, color = AccentCyan)
+                                Text(tr("Canale: %1\$s puncte").format(java.util.Locale.US,selectedSpectrum?.spectralPoints?.size ?: 0), style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                             }
                         }
                     }
@@ -547,7 +547,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                         if (facility != null) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                "Facilitate înregistrată: $facility",
+                                tr("Facilitate înregistrată: %1\$s").format(java.util.Locale.US,facility),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = AccentCyan
                             )
@@ -675,7 +675,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                     Icon(Icons.Default.WarningAmber, contentDescription = null, tint = AccentAmber, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        "Reziduuri Spectrale Exploratorii (${res.identifiedAnomalies.size}):",
+                        tr("Reziduuri Spectrale Exploratorii (%1\$s):").format(java.util.Locale.US,res.identifiedAnomalies.size),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = Color.White
@@ -762,8 +762,8 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                     .padding(8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Observat: ${anomaly.observedValuePpm.toInt()} ppm", color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
-                                Text("Așteptat: ${anomaly.registryExpectedValuePpm.toInt()} ppm", color = TextSecondary, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text(tr("Observat: %1\$s ppm").format(java.util.Locale.US,anomaly.observedValuePpm.toInt()), color = Color.White, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+                                Text(tr("Așteptat: %1\$s ppm").format(java.util.Locale.US,anomaly.registryExpectedValuePpm.toInt()), color = TextSecondary, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                                 Text("Reziduu: ${if (anomaly.residualDeviationPpm > 0) "+" else ""}${anomaly.residualDeviationPpm.toInt()} ppm", color = AccentAmber, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                             }
 

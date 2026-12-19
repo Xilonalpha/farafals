@@ -32,6 +32,7 @@ import com.synthesis.engine.xilon.HunterSectorPair
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.PlanetHunterEvidenceExport as Export
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.tr
 import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.delay
 import org.json.JSONObject
@@ -110,13 +111,13 @@ internal fun AutonomousPlanetHunterCard() {
                     Export.json(frozen).toByteArray(Charsets.UTF_8)
                 }
             }
-            Text(status,modifier=Modifier.testTag("planet_hunter_status"))
-            Text("Ținte tratate: $processed · semnale pentru revizie: $reviews")
+            Text(status.split(" • ", limit=2).map { tr(it) }.joinToString(" • "),modifier=Modifier.testTag("planet_hunter_status"))
+            Text(tr("Ținte tratate: %1\$s · semnale pentru revizie: %2\$s").format(java.util.Locale.US,processed,reviews))
             receipt?.let {
-                Text("Ultimul lot: ${it.optString("pair")} · ${it.optInt("indexIntersection")} TIC comune · ${it.optInt("ebExcluded")} excluse prin TESS-EBs.")
+                Text(tr("Ultimul lot: %1\$s · %2\$s TIC comune · %3\$s excluse prin TESS-EBs.").format(java.util.Locale.US,it.optString("pair"),it.optInt("indexIntersection"),it.optInt("ebExcluded")))
             }
             last?.let {
-                Text("Ultimul semnal pentru revizie: TIC ${it.optLong("tic")}, ${it.optInt("sectorA")} → ${it.optInt("sectorB")}; perioadă ${it.optString("period")} zile. În B: ${it.optInt("B_supported")}/${it.optInt("B_covered")} ferestre.")
+                Text(tr("Ultimul semnal pentru revizie: TIC %1\$s, %2\$s → %3\$s; perioadă %4\$s zile. În B: %5\$s/%6\$s ferestre.").format(java.util.Locale.US,it.optLong("tic"),it.optInt("sectorA"),it.optInt("sectorB"),it.optString("period"),it.optInt("B_supported"),it.optInt("B_covered")))
                 Text("FITS A: ${it.optString("fileA")}\nFITS B: ${it.optString("fileB")}")
             }
             Text("Este un filtru de revizie, nu confirmare de planetă sau probabilitate de alarmă falsă. Veto-ul utilizează NASA TOI, pscomppars și catalogul TESS-EBs v1, a cărui acoperire este limitată.")

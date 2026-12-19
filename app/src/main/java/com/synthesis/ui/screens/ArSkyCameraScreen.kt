@@ -43,6 +43,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.synthesis.R
 import java.util.Locale
 import com.synthesis.service.*
@@ -110,16 +113,40 @@ fun ArSkyCameraScreen(
         showPermissionDialog = false
     }
 
-    LaunchedEffect(Unit) {
-        arService.startTracking()
-        val hasSensors = arService.deviceOrientation.value.hasHardwareSensors
-        if (!hasSensors) {
-            manualMode = true
-            arService.setManualMode(true)
-        } else {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var lifecycleStarted by remember(lifecycle) { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
+    val blockingCameraConsent = showPermissionDialog && !hasCameraPermission
+    DisposableEffect(arService, lifecycle, blockingCameraConsent) {
+        var tracking = false
+        fun startTracking() {
+            if (tracking || blockingCameraConsent) return
+            tracking = true
+            arService.startTracking()
+            if (!arService.deviceOrientation.value.hasHardwareSensors) manualMode = true
             arService.setManualMode(manualMode)
         }
-        // If camera was already granted earlier, request location automatically when missing
+        fun stopTracking() {
+            if (!tracking) return
+            tracking = false
+            arService.stopTracking()
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> { lifecycleStarted = true; startTracking() }
+                Lifecycle.Event.ON_STOP, Lifecycle.Event.ON_DESTROY -> { lifecycleStarted = false; stopTracking() }
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) startTracking()
+        onDispose {
+            lifecycle.removeObserver(observer)
+            stopTracking()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        // If camera was already granted earlier, request location automatically when missing.
         if (hasCameraPermission && !hasLocationPermission && !arService.deviceOrientation.value.hasObserverLocation) {
             permissionLauncher.launch(
                 arrayOf(
@@ -127,12 +154,6 @@ fun ArSkyCameraScreen(
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             )
-        }
-    }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            arService.stopTracking()
         }
     }
 
@@ -382,7 +403,7 @@ fun ArSkyCameraScreen(
             }
     ) {
         // LAYER 1: Live Camera2 Preview OR Real Hipparcos Planetarium Canvas
-        if (useLiveCameraFeed && hasCameraPermission) {
+        if (useLiveCameraFeed && hasCameraPermission && lifecycleStarted) {
             CameraHardwarePreview(
                 modifier = Modifier.fillMaxSize(),
                 onCameraCalibrationChanged = { cal -> cameraCalibration = cal },

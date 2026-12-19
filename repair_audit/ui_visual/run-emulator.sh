@@ -9,7 +9,7 @@ adb shell wm density 160
 adb shell wm size "${AUDIT_WIDTH}x${height}"
 adb shell settings put system font_scale "$AUDIT_FONT"
 adb shell input keyevent 82
-{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; df -h "$HOME"; } > "$out/device.txt"
+{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
 
 phase() {
   local stage="$1" dir="$2" rc=0 appapk testapk loc
@@ -35,18 +35,35 @@ phase() {
       # Real taps and captures are isolated to one Android process per route.
       adb shell -n am force-stop com.syntesys.debug </dev/null
       rc_one=0
+      if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
+        adb logcat -c </dev/null
+      fi
+      if [[ "$method" == cameraFramesFromEmulator ]]; then
+        for perm in CAMERA ACCESS_COARSE_LOCATION ACCESS_FINE_LOCATION; do
+          adb shell -n pm grant com.syntesys.debug android.permission."$perm" </dev/null || rc_one=1
+        done
+      fi
       adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
+      if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
+        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraDevice-JV-0:W \
+          > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
+        grep -m 18 -Ei 'VisualAuditMemory|OutOfMemoryError|CameraDevice' "$out/$stage/diagnostic-${method}.log" || true
+      fi
+      if [[ "$method" == cameraFramesFromEmulator ]]; then
+        for perm in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION CAMERA; do
+          adb shell -n pm revoke com.syntesys.debug android.permission."$perm" </dev/null || rc_one=1
+        done
+      fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
         rc=1
         grep -m 5 -Ei 'stack=|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED' "$out/$stage/route-${method}.log" || true
       fi
-    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$')
-    # Reject a silently truncated route matrix as well as an empty one.
-    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 27 ]] || rc=1
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$')
+    [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq 28 ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
     adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || { cat "$out/$stage/adb-pull.log"; rc=1; }

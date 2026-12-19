@@ -25,8 +25,8 @@ class VisualAuditCaptureTest {
     private fun tag(value: String) = ui.onNodeWithTag(value, useUnmergedTree = true)
     private fun home() = tag("home_content")
     private fun tap(value: String) { tag(value).assertIsDisplayed().performTouchInput { click() } }
-    private fun capture(id: String) {
-        ui.waitForIdle()
+    private fun capture(id: String, waitForComposeIdle: Boolean = true) {
+        if (waitForComposeIdle) ui.waitForIdle()
         val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         try {
             File(root, "$id.png").outputStream().use {
@@ -149,13 +149,70 @@ class VisualAuditCaptureTest {
         capture("advanced-discovery-modules")
     }
 
+    private fun logDeepHuntMemory(step: String) {
+        val runtime = Runtime.getRuntime()
+        val values = android.os.Debug.MemoryInfo().also { android.os.Debug.getMemoryInfo(it) }
+        android.util.Log.i(
+            "VisualAuditMemory",
+            "$step javaUsed=${runtime.totalMemory() - runtime.freeMemory()} " +
+                "javaMax=${runtime.maxMemory()} pssKb=${values.totalPss} " +
+                "nativeAllocated=${android.os.Debug.getNativeHeapAllocatedSize()}"
+        )
+    }
+
     @Test fun deepHuntEntry() {
+        logDeepHuntMemory("before-route")
         openCatalog("deep_hunt", "EXOPLANETS")
+        ui.waitForIdle()
+        logDeepHuntMemory("before-mono-screenshot")
         capture("deep-hunt-entry")
+        logDeepHuntMemory("after-mono-screenshot")
         ui.onNodeWithText(trNow("TTV Gravitational Inversion"), useUnmergedTree = true)
             .performScrollTo().assertIsDisplayed().performTouchInput { click() }
+        ui.waitForIdle()
+        logDeepHuntMemory("before-ttv-screenshot")
         capture("hidden-planet-hunter-ttv")
+        logDeepHuntMemory("after-ttv-screenshot")
     }
+
+    @Test fun cameraFramesFromEmulator() {
+        // This is a separate permission-granted path. The default ungranted route
+        // still checks normal Compose synchronization and captures its dialog.
+        openCatalog("ar_sky_camera", "TELESCOPES")
+        val activity = ui.activityRule.scenario.let { scenario ->
+            var current: MainActivity? = null
+            scenario.onActivity { current = it }
+            checkNotNull(current)
+        }
+        fun timestamp(view: android.view.View): Long {
+            if (view is android.view.TextureView && view.isAvailable) {
+                val value = view.surfaceTexture?.timestamp ?: 0L
+                if (value > 0L) return value
+            }
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) {
+                    val value = timestamp(view.getChildAt(i))
+                    if (value > 0L) return value
+                }
+            }
+            return 0L
+        }
+        // A live preview is expected to draw continuously; check actual consumed
+        // frame timestamps without requiring the continuously moving image to stop.
+        val deadline = android.os.SystemClock.uptimeMillis() + 15_000
+        var first = 0L
+        var last = 0L
+        while (android.os.SystemClock.uptimeMillis() < deadline) {
+            instrumentation.runOnMainSync { last = timestamp(activity.window.decorView) }
+            if (first == 0L && last > 0L) first = last
+            else if (first > 0L && last > first) break
+            android.os.SystemClock.sleep(120)
+        }
+        File(root, "camera-preview-frame-receipt.txt").writeText("first=$first\\nlast=$last\\n")
+        capture("ar-camera-live-frame", waitForComposeIdle = false)
+        check(first > 0 && last > first) { "No progressing Camera2 frame reached TextureView: first=$first last=$last" }
+    }
+
     private fun catalogEvidence(id: String, dept: String) {
         openCatalog(id, dept)
         home().assertDoesNotExist()

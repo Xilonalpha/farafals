@@ -141,6 +141,8 @@ internal fun CameraHardwarePreview(
                 val isClosed = AtomicBoolean(false)
                 var cameraDevice: CameraDevice? = null
                 var captureSession: CameraCaptureSession? = null
+                var previewSurface: Surface? = null
+                val resourceLock = Any()
                 var bgThread: HandlerThread? = null
                 var bgHandler: Handler? = null
                 var chosenPreviewSize = Size(1280, 720)
@@ -151,14 +153,29 @@ internal fun CameraHardwarePreview(
                 var lastIsFrontFacing = false
 
                 fun closeCameraResources() {
-                    if (isClosed.compareAndSet(false, true)) {
-                        runCatching { captureSession?.close() }
-                        runCatching { cameraDevice?.close() }
-                        runCatching { bgThread?.quitSafely() }
-                        captureSession = null
-                        cameraDevice = null
-                        bgThread = null
-                        bgHandler = null
+                    synchronized(resourceLock) {
+                        if (isClosed.compareAndSet(false, true)) {
+                            runCatching { captureSession?.close() }
+                            runCatching { cameraDevice?.close() }
+                            previewSurface?.release()
+                            bgThread?.quitSafely()
+                            captureSession = null
+                            cameraDevice = null
+                            previewSurface = null
+                            bgThread = null
+                            bgHandler = null
+                        }
+                    }
+                }
+
+                fun reportUnavailable(view: TextureView, message: String) {
+                    // The Camera2 listener is on its own thread; Compose state is delivered on UI.
+                    view.post {
+                        if (!isClosed.get() && view.isAttachedToWindow) {
+                            closeCameraResources()
+                            cameraError = message
+                            onCameraUnavailable(message)
+                        }
                     }
                 }
 
@@ -197,8 +214,10 @@ internal fun CameraHardwarePreview(
                         isFrontFacing = lastIsFrontFacing
                     )
                     view.post {
-                        view.setTransform(matrix)
-                        onCameraCalibrationChanged(calibration)
+                        if (!isClosed.get() && view.isAttachedToWindow) {
+                            view.setTransform(matrix)
+                            onCameraCalibrationChanged(calibration)
+                        }
                     }
                 }
 
@@ -217,8 +236,7 @@ internal fun CameraHardwarePreview(
 
                         if (cameraId == null) {
                             val msg = "Nicio cameră hardware detectată pe dispozitiv."
-                            cameraError = msg
-                            onCameraUnavailable(msg)
+                            reportUnavailable(view, msg)
                             return
                         }
 
@@ -248,8 +266,7 @@ internal fun CameraHardwarePreview(
 
                         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
                             val msg = "Permisiunea CAMERA nu este acordată."
-                            cameraError = msg
-                            onCameraUnavailable(msg)
+                            reportUnavailable(view, msg)
                             return
                         }
 
@@ -257,12 +274,14 @@ internal fun CameraHardwarePreview(
                             cameraId,
                             object : CameraDevice.StateCallback() {
                                 override fun onOpened(camera: CameraDevice) {
-                                    if (isClosed.get()) {
-                                        runCatching { camera.close() }
-                                        return
+                                    val surface = synchronized(resourceLock) {
+                                        if (isClosed.get()) {
+                                            camera.close()
+                                            return
+                                        }
+                                        cameraDevice = camera
+                                        Surface(surfaceTexture).also { previewSurface = it }
                                     }
-                                    cameraDevice = camera
-                                    val surface = Surface(surfaceTexture)
                                     try {
                                         val requestBuilder = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
                                             addTarget(surface)
@@ -274,54 +293,54 @@ internal fun CameraHardwarePreview(
                                             listOf(surface),
                                             object : CameraCaptureSession.StateCallback() {
                                                 override fun onConfigured(session: CameraCaptureSession) {
-                                                    if (isClosed.get()) {
-                                                        runCatching { session.close() }
-                                                        return
-                                                    }
-                                                    captureSession = session
-                                                    runCatching {
-                                                        session.setRepeatingRequest(requestBuilder.build(), null, bgHandler)
+                                                    synchronized(resourceLock) {
+                                                        if (isClosed.get()) {
+                                                            session.close()
+                                                            return
+                                                        }
+                                                        captureSession = session
+                                                        try {
+                                                            session.setRepeatingRequest(requestBuilder.build(), null, bgHandler)
+                                                        } catch (e: Exception) {
+                                                            reportUnavailable(view, "Fluxul camerei nu a pornit: ${e.localizedMessage ?: "indisponibil"}")
+                                                        }
                                                     }
                                                 }
 
                                                 override fun onConfigureFailed(session: CameraCaptureSession) {
-                                                    cameraError = "Sesiunea camerei nu a putut fi configurată."
-                                                    onCameraUnavailable(cameraError!!)
+                                                    session.close()
+                                                    reportUnavailable(view, "Sesiunea camerei nu a putut fi configurată.")
                                                 }
                                             },
                                             bgHandler
                                         )
                                     } catch (e: Exception) {
-                                        cameraError = "Eroare cameră: ${e.localizedMessage ?: "indisponibilă"}"
-                                        onCameraUnavailable(cameraError!!)
+                                        reportUnavailable(view, "Eroare cameră: ${e.localizedMessage ?: "indisponibilă"}")
                                     }
                                 }
 
                                 override fun onDisconnected(camera: CameraDevice) {
-                                    runCatching { camera.close() }
-                                    cameraDevice = null
+                                    camera.close()
+                                    reportUnavailable(view, "Camera s-a deconectat.")
                                 }
 
                                 override fun onError(camera: CameraDevice, error: Int) {
-                                    runCatching { camera.close() }
-                                    cameraDevice = null
-                                    val msg = "Camera ocupată sau indisponibilă (cod $error)."
-                                    cameraError = msg
-                                    onCameraUnavailable(msg)
+                                    camera.close()
+                                    reportUnavailable(view, "Camera ocupată sau indisponibilă (cod $error).")
                                 }
                             },
                             bgHandler
                         )
                     } catch (e: Exception) {
                         val msg = "Nu s-a putut porni camera: ${e.localizedMessage ?: "eroare"}"
-                        cameraError = msg
-                        onCameraUnavailable(msg)
+                        reportUnavailable(view, msg)
                     }
                 }
 
                 TextureView(ctx).apply {
                     surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                         override fun onSurfaceTextureAvailable(surfaceTexture: SurfaceTexture, width: Int, height: Int) {
+                            tag = null
                             openCameraForTexture(this@apply, surfaceTexture, width, height)
                         }
 
@@ -334,7 +353,10 @@ internal fun CameraHardwarePreview(
                             return true
                         }
 
-                        override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) {}
+                        override fun onSurfaceTextureUpdated(surfaceTexture: SurfaceTexture) {
+                            // A consumed frame, not camera open/session request, proves preview delivery.
+                            if (!isClosed.get() && tag != "ar-camera-frame-ready") tag = "ar-camera-frame-ready"
+                        }
                     }
                 }
             }

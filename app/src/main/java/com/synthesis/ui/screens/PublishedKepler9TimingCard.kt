@@ -29,7 +29,7 @@ internal fun PublishedKepler9TimingCard() {
     var index by remember { mutableIntStateOf(0) }
     Card(modifier=Modifier.testTag("hidden_planet_hunter"), colors=CardDefaults.cardColors(containerColor=DarkSurface)) {
         Column(Modifier.padding(16.dp), verticalArrangement=Arrangement.spacedBy(7.dp)) {
-            Text("Hidden Planet Hunter • TTV observate • Kepler-9 b", color=AccentCyan)
+            Text("Hidden Planet Hunter • " + tr("TTV observate • Kepler-9 b"), color=AccentCyan)
             Text("Holczer et al. (2016), CDS J/ApJS/225/9, tabelul 3 • BJD_TDB, offset 2454900. Sistem cunoscut; abaterea de la o efemeridă liniară nu identifică o planetă nouă.",color=TextSecondary)
             Button(enabled=!busy, onClick={
                 busy=true
