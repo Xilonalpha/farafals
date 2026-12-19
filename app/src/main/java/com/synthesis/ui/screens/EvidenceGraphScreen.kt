@@ -11,6 +11,7 @@ import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,7 +62,7 @@ fun EvidenceGraphScreen(
                 }
         ) {
             val textMeasurer = rememberTextMeasurer()
-            Canvas(modifier = Modifier.fillMaxSize()) {
+            Canvas(modifier = Modifier.fillMaxSize().clipToBounds()) {
                 val centerX = size.width / 2
                 val centerY = size.height / 2
                 drawCircle(color = AccentCyan, radius = 40f * scale, center = Offset(centerX, centerY))
@@ -72,10 +73,8 @@ fun EvidenceGraphScreen(
                 )
                 val pMeasured = textMeasurer.measure("PHENOMENON", phenomenonStyle)
                 drawText(
-                    textMeasurer = textMeasurer,
-                    text = "PHENOMENON",
-                    topLeft = Offset(centerX - pMeasured.size.width / 2f, centerY - pMeasured.size.height / 2f),
-                    style = phenomenonStyle
+                    textLayoutResult = pMeasured,
+                    topLeft = Offset(centerX - pMeasured.size.width / 2f, centerY - pMeasured.size.height / 2f)
                 )
 
                 nodes.forEach { node ->
@@ -96,12 +95,12 @@ fun EvidenceGraphScreen(
                         fontSize = (11 * scale).coerceIn(9f, 15f).sp,
                         fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
                     )
+                    // Reuse the measured layout. Measuring at draw time would derive a negative
+                    // constraint when pan/font size puts a label below the viewport.
                     val nodeMeasured = textMeasurer.measure(node.label, nodeTextStyle)
                     drawText(
-                        textMeasurer = textMeasurer,
-                        text = node.label,
-                        topLeft = Offset(nodeX - nodeMeasured.size.width / 2f, nodeY + 28f * scale),
-                        style = nodeTextStyle
+                        textLayoutResult = nodeMeasured,
+                        topLeft = Offset(nodeX - nodeMeasured.size.width / 2f, nodeY + 28f * scale)
                     )
                 }
             }

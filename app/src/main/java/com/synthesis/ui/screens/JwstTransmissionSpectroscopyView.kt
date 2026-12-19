@@ -131,6 +131,24 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
     val nasaDisposition by viewModel.nasaArchiveDisposition.collectAsState()
     val isQueryingArchive by viewModel.isQueryingNasaArchive.collectAsState()
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var decoder by remember { mutableStateOf<List<com.synthesis.data.repository.exoplanet.AtmosphereDecoderBin>?>(null) }
+    var invalid by remember { mutableStateOf(false) }
+    var selectedOrder by remember { mutableIntStateOf(1) }
+    var picked by remember { mutableIntStateOf(0) }
+    LaunchedEffect(context) {
+        try {
+            decoder = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val catalog = com.synthesis.data.repository.exoplanet.AtmosphereDecoderCatalog
+                context.assets.open(catalog.asset).use { catalog.readPinned(it.readBytes()) }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            invalid = true
+        }
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -240,24 +258,7 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
             }
         }
 
-        item {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            var decoder by remember { mutableStateOf<List<com.synthesis.data.repository.exoplanet.AtmosphereDecoderBin>?>(null) }
-            var invalid by remember { mutableStateOf(false) }
-            var selectedOrder by remember { mutableIntStateOf(1) }
-            var picked by remember { mutableIntStateOf(0) }
-            LaunchedEffect(context) {
-                try {
-                    decoder = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                        val catalog = com.synthesis.data.repository.exoplanet.AtmosphereDecoderCatalog
-                        context.assets.open(catalog.asset).use { catalog.readPinned(it.readBytes()) }
-                    }
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    invalid = true
-                }
-            }
+        item(key = "atmosphere-decoder-provenance") {
             Card(
                 modifier = Modifier.testTag("atmosphere_decoder"),
                 colors = CardDefaults.cardColors(containerColor = DarkSurface)
@@ -271,8 +272,6 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                     } else if (decoder == null) {
                         Text("Se verifică datele și modelele publicate…", color = TextSecondary)
                     } else {
-                        val bins = decoder.orEmpty().filter { it.order == selectedOrder }
-                        val bin = bins.getOrNull(picked)
                         Text("327 binuri măsurate utilizabile • calitate 0", color = Color.White)
                         val exportRows = decoder.orEmpty()
                         ScientificExportButton(
@@ -294,7 +293,18 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                 }, label = { Text(tr("Ordin %1\$s").format(java.util.Locale.US,order)) })
                             }
                         }
-                        if (bin != null) {
+                    }
+                }
+            }
+        }
+
+        if (decoder != null) {
+            item(key = "atmosphere-decoder-measurement") {
+                val bins = decoder.orEmpty().filter { it.order == selectedOrder }
+                val bin = bins.getOrNull(picked)
+                if (bin != null) {
+                    Card(colors = CardDefaults.cardColors(containerColor = DarkSurface)) {
+                        Column(modifier = Modifier.padding(14.dp)) {
                             Slider(
                                 value = picked.toFloat(),
                                 onValueChange = { picked = kotlin.math.round(it).toInt() },

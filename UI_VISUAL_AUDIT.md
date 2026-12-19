@@ -286,3 +286,9 @@ La 320 dp / API 29, reluarea izolată a Deep Hunt a trecut în ambele variante. 
 | 360 | 35 | 200% | peisaj | 25 → 26 / 30 | 54 → 55 | [artefact](https://github.com/Xilonalpha/farafals/actions/runs/50509143358/artifacts/17318149748) |
 
 Un caz în peisaj a raportat `maxHeight(-54)` atât înainte, cât și după, iar proba Camera2 nu a demonstrat creșterea timestampurilor de previzualizare. CI standard și APK-ul debug au trecut, dar rezultatul nu închide auditul vizual și nu validează camera unui telefon fizic. Inspecția individuală a celor 22 de module rămâne separată.
+
+## Cauze confirmate de stivele complete
+
+[Execuția pe ed71c81](https://github.com/Xilonalpha/farafals/actions/runs/50511825134) identifică în peisaj la 130% `EvidenceGraphScreen.kt:100`, nu ecranul Pro. Când o etichetă a grafului este sub viewport, apelul care măsoară implicit textul la desenare poate construi `maxHeight` negativ. Acum desenul folosește dimensiunile măsurate explicit și graful rămâne decupat la marginea canvasului; zoomul, deplasarea și semnificația culorilor nu se schimbă.
+
+La 200% în peisaj, testul JWST nu a putut derula la selectorul de bin din cardul înalt. Selectorul și măsurătorile au acum un element derulabil separat; proveniența și exportul nu se schimbă. Cele două corecții trebuie verificate pe emulator. În aceeași rulare au rămas fără confirmare graficele populate din dashboard (date sau randare), traseul investigației la 200% și cadrele Camera2. Erorile nu sunt mascate.
