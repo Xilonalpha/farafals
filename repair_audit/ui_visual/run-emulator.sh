@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Real emulator screen captures; each stage keeps its own raw runner verdict.
+# Real emulator screen captures; pull while APK is still installed.
 set -euo pipefail
 out="$PWD/repair_audit/ui_visual/evidence"
 mkdir -p "$out"
@@ -9,30 +9,39 @@ adb shell wm density 160
 adb shell wm size "${AUDIT_WIDTH}x${height}"
 adb shell settings put system font_scale "$AUDIT_FONT"
 adb shell input keyevent 82
-{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; } > "$out/device.txt"
+{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; df -h "$HOME"; } > "$out/device.txt"
 
 phase() {
-  local stage="$1" dir="$2" rc=0
+  local stage="$1" dir="$2" rc=0 appapk testapk loc
   mkdir -p "$out/$stage"
   git -C "$dir" rev-parse HEAD > "$out/$stage/commit.txt"
-  (cd "$dir"; bash ./gradlew :app:connectedDebugAndroidTest \
-    -Pandroid.testInstrumentationRunnerArguments.class=com.synthesis.VisualAuditCaptureTest \
-    -Pandroid.testInstrumentationRunnerArguments.visualStage="$stage" --stacktrace) \
+  (cd "$dir"; bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace) \
     > "$out/$stage/gradle.log" 2>&1 || rc=$?
-  printf '%s\n' "$rc" > "$out/$stage/exit-code.txt"
-  local loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
-  adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || true
-  if [[ -d "$dir/app/build/outputs/androidTest-results/connected" ]]; then
-    cp -a "$dir/app/build/outputs/androidTest-results/connected" "$out/$stage/junit"
+  grep -m 18 -Ei '^e:|\* What went wrong|> Task .*FAILED|^> .*error|no space left|BUILD (FAILED|SUCCESSFUL)' "$out/$stage/gradle.log" || true
+  if [[ "$rc" == 0 ]]; then
+    appapk=$(find "$dir/app/build/outputs/apk/debug" -name '*.apk' -print -quit)
+    testapk=$(find "$dir/app/build/outputs/apk/androidTest/debug" -name '*.apk' -print -quit)
+    if [[ -z "$appapk" || -z "$testapk" ]]; then rc=1
+    else
+      { adb install -r -t "$appapk" && adb install -r -t "$testapk"; } > "$out/$stage/install.log" 2>&1 || rc=$?
+    fi
   fi
-  tail -n 40 "$out/$stage/gradle.log"
+  if [[ "$rc" == 0 ]]; then
+    adb shell am instrument -w -r -e class com.synthesis.VisualAuditCaptureTest -e visualStage "$stage" \
+      com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner > "$out/$stage/instrumentation.log" 2>&1 || rc=$?
+    tr -d '\r' < "$out/$stage/instrumentation.log" > "$out/$stage/instrumentation-unix.log"
+    grep -Eq '^OK \([1-9][0-9]* tests?\)$' "$out/$stage/instrumentation-unix.log" || rc=1
+    grep -E '^OK |^FAILURES|^Tests run:|^INSTRUMENTATION_STATUS: (test|stack)=' "$out/$stage/instrumentation-unix.log" | tail -n 40 || true
+    loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
+    adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || rc=1
+  fi
+  printf '%s\n' "$rc" > "$out/$stage/exit-code.txt"
   return "$rc"
 }
 
-# The baseline may reveal genuine defects. Preserve its failure and evidence, then capture the candidate.
 phase before "$RUNNER_TEMP/visual-before" || echo "::warning::Baseline failed one or more instrumented checks; consult the preserved report."
-adb uninstall com.syntesys.debug || true
 adb uninstall com.syntesys.debug.test || true
+adb uninstall com.syntesys.debug || true
 phase after "$GITHUB_WORKSPACE"
 test -s "$out/after/home-cosmology-before-tap.png"
 test -s "$out/after/home-hit-test.txt"
