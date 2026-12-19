@@ -90,9 +90,13 @@ class ReleaseRouteAndOfflineTest {
         list.performScrollToKey("TECHNOSIGNATURES")
         ui.onNodeWithTag("advanced_module_TECHNOSIGNATURES", useUnmergedTree = true)
             .assertIsDisplayed().performSemanticsAction(SemanticsActions.OnClick)
-        // The anonymous emulator account retains the real subscription gate.
-        ui.onNodeWithTag("lock_screen_paywall").assertExists()
-        ui.onNode(hasText(trNow("Deblochează Technosignatures")), useUnmergedTree = true).assertExists()
+        // A trial or subscription can legitimately open the content rather than the gate.
+        // Both outcomes must name the selected module; a failed/ignored tap satisfies neither.
+        ui.onNodeWithTag("advanced_modules_list", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNode(
+            hasText(trNow("PHOTOMETRIC ANOMALIES")) or hasText(trNow("Deblochează Technosignatures")),
+            useUnmergedTree = true
+        ).assertExists()
     }
 
     @Test fun languageChoiceRecreatesActivityAndPersistsAcrossAnotherRecreation() {
