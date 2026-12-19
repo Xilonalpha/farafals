@@ -44,6 +44,12 @@ fun main(args: Array<String>) {
     checkReason(Importer.readVerifiedDvr(byteArrayOf(-1,-1),baseline),Reason.INVALID_XML)
     val raw = (read(testXml("1E-800")) as Evidence.Numeric).probabilityText
     check(raw == "1E-800")
+    val bucket = "https://stpubdata.s3.us-east-1.amazonaws.com/tess/public/tid/s0012/0000/0003/0721/0830/$SINGLE"
+    check(Importer.officialRedirect(302,bucket,SINGLE) == bucket)
+    check(Importer.officialRedirect(307,bucket,SINGLE) == bucket)
+    check(Importer.officialRedirect(301,bucket,SINGLE) == null)
+    check(Importer.officialRedirect(302,bucket,MULTI) == null)
+    check(Importer.officialRedirect(302,"https://example.invalid/$SINGLE",SINGLE) == null)
     println("Edge checks complete: invalid/sentinel/mismatch/XXE and exact tiny decimals.")
     if (args.isEmpty()) return
     check(args.size == 1)

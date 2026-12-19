@@ -28,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.URI
 import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 
@@ -145,23 +144,9 @@ private fun fetchDvr(verifiedUrl: String, filename: String, allowMastRedirect: B
         connection.readTimeout = 12_000
         connection.setRequestProperty("Accept", "application/xml, text/xml")
         val status = connection.responseCode
-        if (status == 307 && allowMastRedirect) {
-            val location = connection.getHeaderField("Location")
-                ?: throw IOException("MAST redirect without location")
-            val target = try { URI(location) } catch (_: java.net.URISyntaxException) {
-                throw IOException("Invalid MAST redirect")
-            }
-            // Official MAST uses one temporary redirect to the STScI public data bucket.
-            // Never follow a different host, basename, credential, port, or second hop.
-            val safePath = target.rawPath.orEmpty()
-            if (target.scheme != "https" || target.host != "stpubdata.s3.us-east-1.amazonaws.com" ||
-                target.port != -1 || target.rawUserInfo != null || target.rawQuery != null ||
-                target.rawFragment != null || !safePath.startsWith("/tess/public/tid/") ||
-                safePath.substringAfterLast('/') != filename ||
-                !safePath.split('/').drop(1).all { it.matches(Regex("[A-Za-z0-9._-]+")) && it != "." && it != ".." }) {
-                throw IOException("Unverified MAST redirect")
-            }
-            return fetchDvr(target.toASCIIString(), filename, allowMastRedirect = false)
+        if (allowMastRedirect) {
+            val redirect = TessSpocDvBootstrapImporter.officialRedirect(status, connection.getHeaderField("Location"), filename)
+            if (redirect != null) return fetchDvr(redirect, filename, allowMastRedirect = false)
         }
         if (status != 200) throw IOException("MAST HTTP $status")
         val limit = TessSpocDvBootstrapImporter.MAX_XML_BYTES

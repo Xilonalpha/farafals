@@ -2,6 +2,7 @@ package com.synthesis.engine.validation
 
 import java.io.StringReader
 import java.math.BigDecimal
+import java.net.URI
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
@@ -50,6 +51,19 @@ object TessSpocDvBootstrapImporter {
             m.groupValues[3].toLong() == key.ticId &&
             (decimal(key.periodDays)?.signum() ?: 0) > 0 && (decimal(key.epochBtjd)?.signum() ?: 0) > 0
         return if (valid) DOWNLOAD + key.productFilename else null
+    }
+
+    /** Accept only an observed MAST GET redirect to the official STScI data bucket. */
+    fun officialRedirect(status: Int, location: String?, productFilename: String): String? {
+        if (status !in listOf(302, 307) || location == null || !filename.matches(productFilename)) return null
+        val target = try { URI(location) } catch (_: java.net.URISyntaxException) { return null }
+        val path = target.rawPath.orEmpty()
+        if (target.scheme != "https" || target.host != "stpubdata.s3.us-east-1.amazonaws.com" ||
+            target.port != -1 || target.rawUserInfo != null || target.rawQuery != null ||
+            target.rawFragment != null || !path.startsWith("/tess/public/tid/") ||
+            path.substringAfterLast('/') != productFilename ||
+            !path.split('/').drop(1).all { it.matches(Regex("[A-Za-z0-9._-]+")) && it != "." && it != ".." }) return null
+        return target.toASCIIString()
     }
 
     private data class Candidate(
