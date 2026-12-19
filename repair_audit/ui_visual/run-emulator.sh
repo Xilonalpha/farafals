@@ -27,13 +27,30 @@ phase() {
     fi
   fi
   if [[ "$rc" == 0 ]]; then
-    adb shell am instrument -w -r -e class com.synthesis.VisualAuditCaptureTest -e visualStage "$stage" \
-      com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner > "$out/$stage/instrumentation.log" 2>&1 || rc=$?
-    tr -d '\r' < "$out/$stage/instrumentation.log" > "$out/$stage/instrumentation-unix.log"
-    grep -Eq '^OK \([1-9][0-9]* tests?\)$' "$out/$stage/instrumentation-unix.log" || rc=1
-    grep -E '^OK |^FAILURES|^Tests run:|^INSTRUMENTATION_STATUS: (test|stack)=' "$out/$stage/instrumentation-unix.log" | tail -n 40 || true
+    local class="com.synthesis.VisualAuditCaptureTest"
+    local test_file="$dir/app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt"
+    local rc_one method
+    : > "$out/$stage/test-verdicts.tsv"
+    while IFS= read -r method; do
+      # Real taps and captures are isolated to one Android process per route.
+      adb shell am force-stop com.syntesys.debug
+      rc_one=0
+      adb shell am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" \
+        com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
+        > "$out/$stage/route-${method}.log" 2>&1 || rc_one=$?
+      if ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
+      printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
+      if [[ "$rc_one" != 0 ]]; then
+        rc=1
+        grep -m 5 -Ei 'stack=|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED' "$out/$stage/route-${method}.log" || true
+      fi
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$')
+    [[ -s "$out/$stage/test-verdicts.tsv" ]] || rc=1
+    awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     loc="/sdcard/Android/data/com.syntesys.debug/files/visual-audit/$stage"
-    adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || rc=1
+    adb pull "$loc/." "$out/$stage/" > "$out/$stage/adb-pull.log" 2>&1 || { cat "$out/$stage/adb-pull.log"; rc=1; }
+    find "$out/$stage" -name '*.png' -printf '%f %s\n' | sort > "$out/$stage/screenshot-index.txt"
+    wc -l "$out/$stage/screenshot-index.txt"
   fi
   printf '%s\n' "$rc" > "$out/$stage/exit-code.txt"
   return "$rc"
