@@ -1,0 +1,112 @@
+// Offline-only. Conditional null stress experiment; never updates the application.
+private data class Run(val start:Int,val count:Int,val center:Double,val scale:Double,
+                       val phi:Double,val pool:DoubleArray,val block:Int)
+private fun med(x:DoubleArray):Double {
+    val s=x.sortedArray()
+    return (s[s.size/2]+s[(s.size-1)/2])*0.5
+}
+private fun fit(t:DoubleArray,y:DoubleArray,err:DoubleArray):List<Run> {
+    val cuts=mutableListOf(0)
+    require(t.size>=64 && (1 until t.size).all{t[it]>t[it-1]})
+    for(i in 1 until t.size) if(t[i]-t[i-1]>1.5*120.0/86400.0 ||
+        t[i]-t[cuts.last()]>=2.0) cuts.add(i)
+    cuts.add(t.size)
+    val chunks=cuts.zipWithNext().filter { (a,b)-> b-a>=64 }
+    require(chunks.isNotEmpty())
+    return cuts.zipWithNext().map { (a,b)->
+        // For short runs use nearest qualified donor, never concatenate across a gap.
+        val (d,e) = if (b-a>=64) a to b else chunks.minBy { abs(it.first-a) }
+        val x=DoubleArray(e-d){y[d+it]}
+        val c=med(x)
+        val r=DoubleArray(x.size){(x[it]-c)/err[d+it]}
+        val scale=sqrt(r.sumOf { it*it }/r.size)
+        val z=r.map { if(scale>0.0) it/scale else 0.0 }.toDoubleArray()
+        val den=z.dropLast(1).sumOf { it*it }
+        val sumSq=z.sumOf { it*it }
+        val phi=if(den>0.0) ((1 until z.size).sumOf { z[it]*z[it-1] }/den).coerceIn(-0.98,0.98) else 0.0
+        fun rho(k:Int):Double {
+            if(den==0.0) return 0.0
+            return (k until z.size).sumOf { z[it]*z[it-k] }/sumSq
+        }
+        // Transparent diagnostic heuristic: first 3 small autocorrelations; floor 3h; ceiling half donor.
+        val decay=(1..minOf(397,z.size/4)).firstOrNull{k->(k..k+2).all{abs(rho(it))<0.10}} ?: minOf(400,z.size/4)
+        Run(a,b-a,med(y.copyOfRange(a,b)),scale,phi,z,(2*decay).coerceIn(minOf(90,z.size/2),z.size/2))
+    }
+}
+private fun make(y:DoubleArray,err:DoubleArray,runs:List<Run>,mode:String,seed:Long):DoubleArray {
+    if(mode=="observed")return y.copyOf()
+    val rng=java.util.Random(seed)
+    val f=DoubleArray(y.size){Double.NaN}
+    for(g in runs) {
+        if(mode=="local_ar1" || mode=="local_ar1_t5") {
+            fun innovation():Double {
+                if(mode=="local_ar1")return rng.nextGaussian()
+                val chi=(0..4).sumOf{val x=rng.nextGaussian();x*x}
+                return rng.nextGaussian()*sqrt(3.0/chi) // t5 rescaled to unit variance
+            }
+            val factor=sqrt(1-g.phi*g.phi)
+            var state=0.0
+            repeat(512){state=g.phi*state+factor*innovation()}
+            for(j in 0 until g.count) {
+                state=g.phi*state+factor*innovation()
+                f[g.start+j]=g.center+err[g.start+j]*g.scale*state
+            }
+        } else {
+            var j=0
+            while(j<g.count){
+                val width=minOf(g.count-j,if(mode=="local_adaptive")g.block else minOf(360,g.pool.size/2))
+                val from=rng.nextInt(g.pool.size-width+1)
+                for(k in 0 until width)f[g.start+j+k]=g.center+err[g.start+j+k]*g.scale*g.pool[from+k]
+                j+=width
+            }
+        }
+    }
+    require(f.all{it.isFinite() && it>0.0})
+    return f
+}
+private fun ac(t:DoubleArray,v:DoubleArray,k:Int):Double {
+    val c=med(v)
+    val step=med(DoubleArray(t.size-1){t[it+1]-t[it]})
+    require(step>0.0)
+    var xy=0.0; var xx=0.0; var yy=0.0
+    for(i in k until v.size)if(abs((t[i]-t[i-k])/step-k)<0.30) {
+        val x=v[i]-c; val y=v[i-k]-c
+        xy+=x*y; xx+=x*x; yy+=y*y
+    }
+    return if(xx>0 && yy>0)xy/sqrt(xx*yy) else Double.NaN
+}
+fun main() {
+    val engine=Engine()
+    for(line in generateSequence(::readLine)) {
+        val p=line.split('\t',limit=5)
+        val lc=requireNotNull(engine.parseTessFitsLightCurve(java.io.File(p[4]).readBytes()))
+        require(lc.headerTicId?.toLongOrNull()==p[0].toLong() && lc.sector==p[1].toInt() &&
+            lc.qualityFlagStatus=="FILTERED_QUALITY_ZERO" && lc.fluxColumnName=="PDCSAP_FLUX" &&
+            lc.nativeCadenceSeconds?.let{abs(it-120.0)<1.0}==true)
+        val sourceErr=requireNotNull(lc.fluxErrors)
+        val valid=sourceErr.filter{it.isFinite() && it>0.0}
+        require(sourceErr.size==lc.fluxes.size && valid.isNotEmpty())
+        val substitute=med(valid.toDoubleArray())
+        val err=sourceErr.map{if(it.isFinite() && it>0.0)it else substitute}.toDoubleArray()
+        val fit=fit(lc.times,lc.fluxes,err)
+        for(j in 0 until p[3].toInt()){
+            // Distinct deterministic replicate streams across target, model and index.
+            val seed=(p[0].toLong()*0x100000000L) xor (p[1].toLong() shl 22) xor
+                ((listOf("observed","local_adaptive","local_long","local_ar1","local_ar1_t5").indexOf(p[2])+1L) shl 16) xor j.toLong()
+            val f=make(lc.fluxes,err,p[2],seed)
+            val rows=engine.detrendLightCurve(lc.times,f,lc.fluxErrors)
+            require(rows.size>=20)
+            val first=engine.runBoxLeastSquares(rows,0.5,minOf(30.0,0.9*(rows.last().btjd-rows.first().btjd)))
+            val trials=mutableListOf(first)
+            engine.searchMaskedPeaksAudited(rows,first,0.5,30.0,{trials.add(it)}){}
+            val z=rows.map{it.detrendedFlux}.toDoubleArray()
+            val t=rows.map{it.btjd}.toDoubleArray()
+            val c=med(z); val s=1.4826*med(DoubleArray(z.size){abs(z[it]-c)})
+            val tail=if(s>0.0) z.count{abs(it-c)>3*s}.toDouble()/z.size else Double.NaN
+            val stat=trials.maxOf{requireNotNull(it.uncensoredSde)}
+            val sr=trials.maxOf{requireNotNull(it.maximumSignalResidue)}
+            require(stat.isFinite() && sr.isFinite())
+            println(listOf(p[0],p[1],p[2],j,rows.size,trials.size,stat,sr,ac(t,z,1),ac(t,z,6),ac(t,z,24),tail,fit.size,med(fit.map{it.block.toDouble()}.toDoubleArray()),sourceErr.size-valid.size).joinToString("\t"))
+        }
+    }
+}

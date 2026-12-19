@@ -1,0 +1,20 @@
+{
+  "scope": "Two deterministic legacy TESS probes; earliest sector in each historical split; not fresh or independently adjudicated null observations",
+  "roster_sha256": "0b405f61d624215fc161497b6fd515ccd387e92e4cb2cc5439cff0a0d769a0d2",
+  "runs": [
+    [
+      233155130,
+      20,
+      199
+    ],
+    [
+      160602762,
+      21,
+      199
+    ]
+  ],
+  "fits_files": [
+    "tess2019357164649-s0020-0000000233155130-0165-s_lc.fits",
+    "tess2020020091053-s0021-0000000160602762-0167-s_lc.fits"
+  ]
+}

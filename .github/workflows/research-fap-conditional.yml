@@ -1,0 +1,99 @@
+name: Conditional BLS FAP research replay
+on:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/research-fap-conditional.yml'
+      - 'repair_audit/residual_replay/*conditional*'
+      - 'repair_audit/residual_replay/FapConditional.kt.in'
+      - 'repair_audit/residual_replay/FAP_CONDITIONAL_METHOD.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.ref == 'refs/heads/integration-rc123'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        sector: [20, 21]
+    env:
+      AUDIT: repair_audit/residual_replay
+      SECTOR: ${{ matrix.sector }}
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install isolated scientific test tools
+        shell: bash
+        run: |
+          python -m pip install numpy==2.1.3 scipy==1.14.1
+          curl --proto '=https' -fLsS --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.0.21/kotlin-compiler-2.0.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+      - name: Verify tests and fetch the frozen public target
+        shell: bash
+        run: |
+          python -m unittest discover -s "$AUDIT" -v
+          python "$AUDIT/fap_conditional_fetch.py" "$AUDIT/conditional_2026_12_19_manifest.json" "conditional-data" "$SECTOR"
+      - name: Run production Kotlin search on all synthetic replicates
+        shell: bash
+        run: |
+          p="$AUDIT/conditional_2026_12_19_manifest.json"
+          python "$AUDIT/fap_conditional_replay.py" conditional-data conditional-evidence --jobs 4 --sector "$SECTOR" --manifest "$p" --manifest-sha256 "$(sha256sum "$p" | cut -d' ' -f1)"
+          mv conditional-evidence/conditional.tsv "conditional-evidence/sector-$SECTOR.tsv"
+          echo "$GITHUB_SHA" > conditional-evidence/source-commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: conditional-sector-${{ matrix.sector }}
+          path: |
+            conditional-evidence
+            conditional-data
+          if-no-files-found: error
+  cumulative:
+    needs: replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AUDIT: repair_audit/residual_replay
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: conditional-sector-*
+          path: fap-delivery/evidence
+      - name: Verify the two runs and package source and evidence
+        shell: bash
+        run: |
+          python -m pip install numpy==2.1.3 scipy==1.14.1
+          for n in 20 21; do
+            d="fap-delivery/evidence/conditional-sector-$n"
+            test "$(cat "$d/conditional-evidence/source-commit.txt")" = "$GITHUB_SHA"
+            (cd "$d/conditional-data" && sha256sum -c products-SHA256SUMS.txt)
+            cat "$d/conditional-evidence/sector-$n.tsv"
+          done > /dev/null
+          cat fap-delivery/evidence/conditional-sector-{20,21}/conditional-evidence/sector-*.tsv > fap-delivery/conditional-combined.tsv
+          python "$AUDIT/fap_conditional.py" fap-delivery/conditional-combined.tsv "$AUDIT/conditional_2026_12_19_manifest.json" > fap-delivery/conditional-summary.json
+          cp "$AUDIT/FAP_CONDITIONAL_METHOD.md" fap-delivery/README.md
+          git archive --format=zip --prefix=SINTESYS/ --output=fap-delivery/SINTESYS-source.zip "$GITHUB_SHA"
+          (cd fap-delivery && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/SHA256SUMS.txt && cp /tmp/SHA256SUMS.txt . && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SINTESYS-FAP-conditionata-cumulativ
+          path: fap-delivery
+          if-no-files-found: error
