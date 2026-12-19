@@ -62,7 +62,9 @@ phase() {
       fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
+        adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W > "$out/$stage/failure-runtime-${method}.log" 2>&1 </dev/null || true
         rc=1
+        grep 'VisualAuditMemory.*startup' "$out/$stage/failure-runtime-${method}.log" | tail -n 2 || true
         printf '\n::group::%s/%s (exit %s)\n' "$stage" "$method" "$rc_one"
         awk '/stack=|^[[:space:]]+at |Caused by:|FAILURES|Tests run:|Unable to find|INSTRUMENTATION_FAILED/ {
           print; if (++matched == 48) exit

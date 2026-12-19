@@ -33,6 +33,12 @@ class VisualAuditCaptureTest {
     private val root by lazy { File(requireNotNull(instrumentation.targetContext.getExternalFilesDir(null)), "visual-audit/$stage").apply { mkdirs() } }
     @Before fun visualWorkflowOnly() {
         assumeTrue("Requires explicitly configured screenshot stage", InstrumentationRegistry.getArguments().containsKey("visualStage"))
+        val vm = Runtime.getRuntime()
+        val manager = instrumentation.targetContext.getSystemService(android.app.ActivityManager::class.java)
+        android.util.Log.i(
+            "VisualAuditMemory",
+            "startup pid=${android.os.Process.myPid()} javaMax=${vm.maxMemory()} javaUsed=${vm.totalMemory() - vm.freeMemory()} memoryClass=${manager?.memoryClass} lowRam=${manager?.isLowRamDevice}"
+        )
     }
     private fun tag(value: String) = ui.onNodeWithTag(value, useUnmergedTree = true)
     private fun home() = tag("home_content")
@@ -157,7 +163,7 @@ class VisualAuditCaptureTest {
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
         val dashboardOwner = ui.activity
-        val dashboardReady = java.util.concurrent.atomic.AtomicBoolean(false)
+        val dashboardProbe = java.util.concurrent.atomic.AtomicReference("webview_absent")
         fun webView(v: android.view.View): android.webkit.WebView? {
             if (v is android.webkit.WebView) return v
             if (v is android.view.ViewGroup) {
@@ -165,13 +171,22 @@ class VisualAuditCaptureTest {
             }
             return null
         }
-        ui.waitUntil(timeoutMillis = 18_000) {
-            instrumentation.runOnMainSync {
-                webView(dashboardOwner.window.decorView)?.evaluateJavascript(
-                    "typeof TOTAL_CHART_ELIGIBLE !== 'undefined' && TOTAL_CHART_ELIGIBLE > 0"
-                ) { dashboardReady.set(it == "true") }
+        try {
+            ui.waitUntil(timeoutMillis = 18_000) {
+                instrumentation.runOnMainSync {
+                    webView(dashboardOwner.window.decorView)?.evaluateJavascript(
+                        "(typeof TOTAL_CHART_ELIGIBLE === 'undefined' ? 'unknown' : String(TOTAL_CHART_ELIGIBLE)) + ':' + document.querySelectorAll('svg circle[data-idx]').length + ':' + document.readyState"
+                    ) { dashboardProbe.set(it.trim('"')) }
+                }
+                val fields = dashboardProbe.get().split(':')
+                (fields.getOrNull(0)?.toIntOrNull() ?: 0) > 0 &&
+                    (fields.getOrNull(1)?.toIntOrNull() ?: 0) > 0
             }
-            dashboardReady.get()
+        } catch (failure: ComposeTimeoutException) {
+            capture("exoplanet-dashboard-timeout", waitForComposeIdle = false)
+            throw IllegalStateException("Dashboard did not draw catalog points: ${dashboardProbe.get()}", failure)
+        } finally {
+            File(root, "exoplanet-dashboard-probe.txt").writeText(dashboardProbe.get() + "\n")
         }
         capture("exoplanet-dashboard-populated")
         tap("exoplanet_dashboard_back")
@@ -284,10 +299,16 @@ class VisualAuditCaptureTest {
             }
             check(hasCamera()) { "Camera permission did not follow the real permission taps ($permissionTaps)" }
         }
+        var texturesSeen = 0
+        var availableTexturesSeen = 0
         fun timestamp(view: android.view.View): Long {
-            if (view is android.view.TextureView && view.isAvailable) {
-                val value = view.surfaceTexture?.timestamp ?: 0L
-                if (value > 0L) return value
+            if (view is android.view.TextureView) {
+                texturesSeen++
+                if (view.isAvailable) {
+                    availableTexturesSeen++
+                    val value = view.surfaceTexture?.timestamp ?: 0L
+                    if (value > 0L) return value
+                }
             }
             if (view is android.view.ViewGroup) {
                 for (i in 0 until view.childCount) {
@@ -303,14 +324,19 @@ class VisualAuditCaptureTest {
         var first = 0L
         var last = 0L
         while (android.os.SystemClock.uptimeMillis() < deadline) {
-            instrumentation.runOnMainSync { last = timestamp(activity.window.decorView) }
+            instrumentation.runOnMainSync {
+                texturesSeen = 0
+                availableTexturesSeen = 0
+                last = timestamp(activity.window.decorView)
+            }
             if (first == 0L && last > 0L) first = last
             else if (first > 0L && last > first) break
             android.os.SystemClock.sleep(120)
         }
-        File(root, "camera-preview-frame-receipt.txt").writeText("first=$first\nlast=$last\n")
+        val frameReceipt = "first=$first\nlast=$last\ntextures=$texturesSeen\navailable=$availableTexturesSeen\ngranted=${hasCamera()}\n"
+        File(root, "camera-preview-frame-receipt.txt").writeText(frameReceipt)
         capture("ar-camera-live-frame", waitForComposeIdle = false)
-        check(first > 0 && last > first) { "No progressing Camera2 frame reached TextureView: first=$first last=$last" }
+        check(first > 0 && last > first) { "No progressing Camera2 frame reached TextureView: ${frameReceipt.trim().replace('\n', ' ')}" }
     }
 
     private fun catalogEvidence(id: String, dept: String) {
