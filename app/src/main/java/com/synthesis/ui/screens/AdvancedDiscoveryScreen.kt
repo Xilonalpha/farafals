@@ -41,6 +41,9 @@ import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -272,11 +275,36 @@ fun AdvancedDiscoveryScreen(
         viewModel.selectTab(defaultBackTab)
     }
 
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val scaledNarrowLab = screenWidth <= 420 && LocalDensity.current.fontScale > 1.15f
+    val compactCatalogButton = screenWidth <= 360 || scaledNarrowLab
+    val fullLabTitle = tr("DISCOVERY & GOTO LAB")
+    val accessLabel = if (isPro) tr("PRO") else tr(trialBadgeText)
+    val accessTint = if (isPro) AccentGreen else if (remainingTrialSeconds > 0) AccentAmber else AccentCyan
+
+    val accessBadge: @Composable () -> Unit = {
+        Surface(color = accessTint.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+            Text(
+                if (isPro) "PRO" else trialBadgeText,
+                color = accessTint, style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
+                    if (scaledNarrowLab) {
+                        Text(
+                            "Lab", style = MaterialTheme.typography.titleSmall,
+                            color = AccentCyan, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.testTag("advanced_compact_title")
+                                .semantics { contentDescription = "$fullLabTitle, $accessLabel" }
+                        )
+                    } else {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "DISCOVERY & GOTO LAB",
@@ -285,33 +313,7 @@ fun AdvancedDiscoveryScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            if (isPro) {
-                                Surface(
-                                    color = AccentGreen.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(4.dp)
-                                ) {
-                                    Text(
-                                        "PRO",
-                                        color = AccentGreen,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                            } else {
-                                Surface(
-                                    color = (if (remainingTrialSeconds > 0) AccentAmber else AccentCyan).copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(4.dp)
-                                ) {
-                                    Text(
-                                        trialBadgeText,
-                                        color = if (remainingTrialSeconds > 0) AccentAmber else AccentCyan,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                    )
-                                }
-                            }
+                            accessBadge()
                         }
                     }
                 },
@@ -429,18 +431,28 @@ fun AdvancedDiscoveryScreen(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Button(
-                    onClick = { showAllModulesDialog = true },
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("advanced_modules_open"),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentCyan.copy(alpha = 0.2f),
-                        contentColor = AccentCyan
-                    ),
-                    shape = RoundedCornerShape(8.dp),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
-                ) {
-                    Text("MENIU TOATE MODULELE (${canonicalTabs.size})", fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                val catalogLabel = "MENIU TOATE MODULELE (${canonicalTabs.size})"
+                if (compactCatalogButton) {
+                    IconButton(
+                        onClick = { showAllModulesDialog = true },
+                        modifier = Modifier.size(48.dp).testTag("advanced_modules_open")
+                    ) {
+                        Icon(Icons.Default.GridView, contentDescription = tr(catalogLabel), tint = AccentCyan)
+                    }
+                } else {
+                    Button(
+                        onClick = { showAllModulesDialog = true },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("advanced_modules_open"),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AccentCyan.copy(alpha = 0.2f),
+                            contentColor = AccentCyan
+                        ),
+                        shape = RoundedCornerShape(8.dp),
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                    ) {
+                        Text(catalogLabel, fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    }
                 }
                 ScrollableTabRow(
                     selectedTabIndex = currentTabIndex,
@@ -779,7 +791,15 @@ fun AdvancedDiscoveryScreen(
                 viewModel.selectTab(tab)
                 showAllModulesDialog = false
             },
-            onDismiss = { showAllModulesDialog = false }
+            onDismiss = { showAllModulesDialog = false },
+            contextStatus = if (scaledNarrowLab) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("DISCOVERY & GOTO LAB", color = TextSecondary, style = MaterialTheme.typography.labelMedium)
+                        accessBadge()
+                    }
+                }
+            } else null
         )
     }
 
@@ -2125,7 +2145,8 @@ private fun CustomDeblendDialog(
 fun AllModulesCatalogDialog(
     currentTab: AdvancedTab,
     onSelectTab: (AdvancedTab) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    contextStatus: (@Composable () -> Unit)? = null
 ) {
     val registry = AdvancedTab.catalogModules
     val obsTabs = registry.filter { it.catalogGroup == AdvancedModuleGroup.OBSERVATION }
@@ -2183,6 +2204,9 @@ fun AllModulesCatalogDialog(
                                     fontWeight = FontWeight.Bold
                                 )
                             }
+                        }
+                        if (contextStatus != null) {
+                            item(key = "catalog_lab_context") { contextStatus() }
                         }
                         // Group 1: Observații & Hardware
                         item {

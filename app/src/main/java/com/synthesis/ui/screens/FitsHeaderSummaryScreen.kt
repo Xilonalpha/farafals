@@ -28,6 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -101,6 +104,17 @@ internal fun isValidParsedFitsSummary(summary: String): Boolean {
         trimmed.contains("DATE-OBS", ignoreCase = true)
 }
 
+// Keep meaningful text labels and full touch bounds when the available width shrinks.
+@Composable
+private fun FitsActions(stacked: Boolean, tag: String, actions: @Composable (Modifier) -> Unit) {
+    val layout = Modifier.fillMaxWidth().testTag(tag)
+    if (stacked) {
+        Column(layout, verticalArrangement = Arrangement.spacedBy(4.dp)) { actions(Modifier.fillMaxWidth()) }
+    } else {
+        Row(layout, horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions(Modifier.weight(1f)) }
+    }
+}
+
 @Composable
 fun FitsHeaderSummaryScreen(
     modifier: Modifier = Modifier,
@@ -117,6 +131,9 @@ fun FitsHeaderSummaryScreen(
     var isReadingFits by remember { mutableStateOf(false) }
     // SYN-508: Gate PDF export/share/open strictly on a validated parsed FITS header summary
     val hasValidHeader = isValidParsedFitsSummary(headerSummary)
+    val narrowFits = LocalConfiguration.current.screenWidthDp <= 400
+    val stackFitsActions = narrowFits && LocalDensity.current.fontScale > 1.15f
+    val actionPadding = PaddingValues(horizontal = if (narrowFits) 8.dp else 16.dp, vertical = 6.dp)
 
     val fitsPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -271,10 +288,7 @@ fun FitsHeaderSummaryScreen(
 
                 // Direct FITS Import & Telescope Vision Actions
                 if (onLoadFitsBytes != null || onOpenTelescopeVision != null) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    FitsActions(stackFitsActions, "fits_import_actions") { actionWidth ->
                         if (onLoadFitsBytes != null) {
                             Button(
                                 onClick = { fitsPickerLauncher.launch(arrayOf("*/*")) },
@@ -283,7 +297,8 @@ fun FitsHeaderSummaryScreen(
                                     containerColor = AccentCyan,
                                     contentColor = Color.Black
                                 ),
-                                modifier = Modifier.weight(1f)
+                                contentPadding = actionPadding,
+                                modifier = actionWidth.heightIn(min = 48.dp).testTag("fits_load_action")
                             ) {
                                 Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -294,7 +309,8 @@ fun FitsHeaderSummaryScreen(
                             OutlinedButton(
                                 onClick = onOpenTelescopeVision,
                                 border = BorderStroke(1.dp, AccentPurple),
-                                modifier = Modifier.weight(1f)
+                                contentPadding = actionPadding,
+                                modifier = actionWidth.heightIn(min = 48.dp).testTag("fits_vision_action")
                             ) {
                                 Icon(Icons.Default.CameraAlt, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -307,26 +323,29 @@ fun FitsHeaderSummaryScreen(
                 HorizontalDivider(color = DarkBorder)
 
                 // PDF Export / Share / Open Row (enabled ONLY when FITS header is validated)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                FitsActions(stackFitsActions, "fits_pdf_actions") { actionWidth ->
                     OutlinedButton(
                         onClick = onExportPdf,
                         enabled = hasValidHeader,
-                        modifier = Modifier.weight(1f)
+                        contentPadding = actionPadding,
+                        modifier = actionWidth.heightIn(min = 48.dp).testTag("fits_export_action")
                     ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
+                        if (!narrowFits || stackFitsActions) {
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
                         Text("Exportă", fontSize = 12.sp)
                     }
                     OutlinedButton(
                         onClick = onSharePdf,
                         enabled = hasValidHeader,
-                        modifier = Modifier.weight(1f)
+                        contentPadding = actionPadding,
+                        modifier = actionWidth.heightIn(min = 48.dp).testTag("fits_share_action")
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
+                        if (!narrowFits || stackFitsActions) {
+                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
                         Text("Distribuie", fontSize = 12.sp)
                     }
                     Button(
@@ -336,7 +355,8 @@ fun FitsHeaderSummaryScreen(
                             containerColor = AccentGreen,
                             contentColor = Color.Black
                         ),
-                        modifier = Modifier.weight(1f)
+                        contentPadding = actionPadding,
+                        modifier = actionWidth.heightIn(min = 48.dp).testTag("fits_open_action")
                     ) {
                         Text("Deschide", fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }

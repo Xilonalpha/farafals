@@ -354,7 +354,7 @@ class VisualAuditCaptureTest {
             tap("advanced_modules_open")
             val catalog = tag("advanced_modules_list").assertIsDisplayed()
             val row = "advanced_module_${module.name}"
-            catalog.performScrollToNode(hasTestTag(row))
+            catalog.performScrollToKey(module.name)
             tag(row).performScrollTo().assertIsDisplayed()
             val title = "advanced-registry-${module.name.lowercase()}"
             capture("$title-catalog")
@@ -372,6 +372,17 @@ class VisualAuditCaptureTest {
                 ).assertExists()
             }
             capture("$title-panel")
+            if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {
+                tag("fits_import_actions").performScrollTo().assertIsDisplayed()
+                capture("$title-import-actions")
+                recordVisibleErgonomics("$title-import-actions", "fits_load_action", "fits_vision_action")
+                tag("fits_pdf_actions").performScrollTo().assertIsDisplayed()
+                for (id in listOf("fits_export_action", "fits_share_action", "fits_open_action")) {
+                    tag(id).assertIsNotEnabled()
+                }
+                capture("$title-pdf-actions")
+                recordVisibleErgonomics("$title-pdf-actions", "fits_export_action", "fits_share_action", "fits_open_action")
+            }
             File(root, "advanced-module-routes.tsv").appendText(
                 "${module.name}\t${if (module.isFreeTier) "FREE" else "TRIAL_OR_ENTITLED"}\tOPENED\n"
             )
