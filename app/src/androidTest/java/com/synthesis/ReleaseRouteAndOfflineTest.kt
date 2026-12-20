@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -26,6 +27,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollToIndex
@@ -71,7 +74,12 @@ class ReleaseRouteAndOfflineTest {
         selectHomeDepartment(ScientificDepartment.COSMOLOGY)
         homeList().performScrollToKey("catalog_item_black_holes")
         ui.onNodeWithTag("catalog_item_black_holes").assertIsDisplayed().performClick()
-        ui.onNodeWithTag("advanced_modules_open").assertTextContains(trNow("MENIU TOATE MODULELE (22)")).performClick()
+        val catalogLabel = trNow("MENIU TOATE MODULELE (22)")
+        ui.onNodeWithTag("advanced_modules_open")
+            .assertIsDisplayed()
+            .assertHasClickAction()
+            .assert(hasText(catalogLabel) or hasContentDescription(catalogLabel))
+            .performTouchInput { click() }
         ui.onNodeWithTag("advanced_modules_count", useUnmergedTree = true).assertTextContains(trNow("22 MODULE"))
         val list = ui.onNodeWithTag("advanced_modules_list", useUnmergedTree = true)
         val expected = listOf(
