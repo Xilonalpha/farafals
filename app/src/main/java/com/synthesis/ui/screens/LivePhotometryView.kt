@@ -6,6 +6,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -206,7 +208,7 @@ fun LivePhotometryView(
         }
 
         // BUTOANE DE IMPORT ȘI CONFIGURARE REALĂ
-        item {
+        item(key = "photometry-actions") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onOpenVisionEngine,
@@ -598,7 +600,7 @@ private fun RealDataImportDialog(
             modifier = Modifier.fillMaxWidth().heightIn(max = 620.dp)
         ) {
             Column(
-                modifier = Modifier.padding(20.dp),
+                modifier = Modifier.imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
@@ -607,13 +609,24 @@ private fun RealDataImportDialog(
                     color = AccentCyan,
                     fontWeight = FontWeight.Bold
                 )
+                OutlinedButton(
+                    onClick = onLoadVerifiedArchive,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .testTag("photometry_import_wasp12"),
+                    contentPadding = ScientificActionPadding
+                ) {
+                    Text("TESS S20: WASP-12 b", style = MaterialTheme.typography.labelLarge)
+                }
                 Text(
                     "Lipește tabelul fotometric din AstroImageJ, Siril, N.I.N.A. sau CSV (coloane: timp, rel_flux, [flux_err]) și selectează explicit unitatea coloanei de timp.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     ImportTimeUnit.values().forEach { unit ->
                         FilterChip(
                             selected = selectedTimeUnit == unit,
@@ -628,23 +641,23 @@ private fun RealDataImportDialog(
                                     fontSize = 10.sp
                                 )
                             },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }
                 }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScientificActionGroup("photometry_import_identity", minimumInlineWidth = 250.dp) { fieldModifier ->
                     OutlinedTextField(
                         value = targetName,
                         onValueChange = { targetName = it },
                         label = { Text("Nume Țintă") },
-                        modifier = Modifier.weight(1f)
+                        modifier = fieldModifier
                     )
                     OutlinedTextField(
                         value = hostStar,
                         onValueChange = { hostStar = it },
                         label = { Text("Stea Gazdă") },
-                        modifier = Modifier.weight(1f)
+                        modifier = fieldModifier
                     )
                 }
 
@@ -657,29 +670,13 @@ private fun RealDataImportDialog(
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                 )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Button(
+                    onClick = { onImport(rawText, targetName, hostStar, selectedTimeUnit) },
+                    enabled = rawText.isNotBlank(),
+                    colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onLoadVerifiedArchive,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("TESS S20: WASP-12 b", fontSize = 10.sp)
-                    }
-
-                    Button(
-                        onClick = {
-                            if (rawText.isNotBlank()) {
-                                onImport(rawText, targetName, hostStar, selectedTimeUnit)
-                            }
-                        },
-                        enabled = rawText.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("PROCESEAZĂ", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
+                    Text("PROCESEAZĂ", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
         }

@@ -2,6 +2,7 @@ package com.synthesis
 
 import com.synthesis.viewmodel.exoplanet.AdvancedTab
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.core.view.ViewCompat
@@ -359,6 +360,65 @@ class VisualAuditCaptureTest {
         jwstComparatorList().performScrollToKey("atmosphere-decoder-provenance")
         tag("atmosphere_decoder").assertIsDisplayed()
         capture("advanced-catalog-jwst-selected")
+    }
+
+    @Test fun livePhotometryOfficialWasp12() {
+        openCatalog("live_photometry", "EXOPLANETS")
+        val fresh = stage == "after"
+        val emptyLabel = trNow("SESIUNE GOALĂ (FĂRĂ DATE)")
+        val list = if (fresh) tag("live_photometry_list") else ui.onNode(
+            hasScrollToIndexAction() and hasAnyDescendant(hasText(emptyLabel)),
+            useUnmergedTree = true
+        )
+        if (fresh) list.performScrollToKey("photometry-actions") else list.performScrollToIndex(1)
+        val importAction = if (fresh) tag("photometry_import") else
+            ui.onNodeWithText(trNow("ÎNCARCĂ DATE REALE"))
+        importAction.assertIsDisplayed().performTouchInput { click() }
+        val archiveAction = if (fresh) tag("photometry_import_wasp12") else
+            ui.onNodeWithText(trNow("TESS S20: WASP-12 b"))
+        // Keep the before shot even when the baseline clips the import action.
+        capture("photometry-wasp12-archive-dialog")
+        if (fresh) archiveAction.performScrollTo()
+        archiveAction.assertIsDisplayed().performTouchInput { click() }
+        val ok = ui.onNodeWithText(trNow("AM ÎNȚELES"))
+        ui.waitUntil(timeoutMillis = 65_000) { ok.isDisplayed() }
+        capture("photometry-wasp12-import-result")
+        ok.assertIsDisplayed().performTouchInput { click() }
+
+        val archiveBadge = ui.onNodeWithText(trNow("OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"),
+            useUnmergedTree = true)
+        val target = ui.onNodeWithText("TIC 86396382", substring = true, useUnmergedTree = true)
+        if (fresh) {
+            list.performScrollToIndex(0)
+        } else {
+            ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true).performScrollToIndex(0)
+        }
+        archiveBadge.assertIsDisplayed()
+        target.assertIsDisplayed()
+        awaitAdvancedPanelFrames()
+        capture("photometry-wasp12-real-provenance")
+
+        val loadedList = if (fresh) list else ui.onNode(
+            hasScrollToIndexAction() and hasAnyDescendant(hasText(trNow("OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"))),
+            useUnmergedTree = true
+        )
+        if (fresh) loadedList.performScrollToKey("light-curve") else loadedList.performScrollToIndex(2)
+        val countPrefix = trNow("Puncte valide: 0").substringBeforeLast('0')
+        val countNode = ui.onNodeWithText(countPrefix, substring = true, useUnmergedTree = true)
+        val count = countNode.assertExists().fetchSemanticsNode().config[SemanticsProperties.Text]
+            .firstNotNullOfOrNull { it.text.removePrefix(countPrefix).trim().toIntOrNull() }
+        check(count != null && count >= 40) { "Expected ≥40 valid WASP-12 archive measurements, got $count" }
+        if (fresh) {
+            tag("live_photometry_empty_plot").assertDoesNotExist()
+            tag("live_photometry_populated_plot").performScrollTo().assertIsDisplayed()
+            recordErgonomics("photometry-wasp12-populated", "live_photometry_populated_plot")
+        }
+        awaitAdvancedPanelFrames()
+        capture("photometry-wasp12-populated")
+        File(root, "photometry-wasp12-receipt.txt").writeText(
+            "tic=86396382\nproduct=tess2019357164649-s0020-0000000086396382-0165-s_lc.fits\n" +
+                "sector=20\nflux=PDCSAP_FLUX\ncadenceSeconds=120\nvalidPoints=$count\n"
+        )
     }
 
     private fun auditAdvancedCatalogPartition(part: Int) {

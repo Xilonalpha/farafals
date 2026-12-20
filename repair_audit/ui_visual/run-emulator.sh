@@ -38,20 +38,29 @@ phase() {
   if [[ "$rc" == 0 ]]; then
     local class="com.synthesis.VisualAuditCaptureTest"
     local test_file="$dir/app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt"
-    local rc_one method
+    local rc_one method route_deadline expected=36 photo=0
+    local emulator_api
+    emulator_api="$(adb shell -n getprop ro.build.version.sdk </dev/null | tr -d '\r\n')"
+    if [[ "${AUDIT_LOCALE:-en}" == ro && "$AUDIT_FONT" == 2.0 ]] ||
+       [[ "$emulator_api" == 36 && "$AUDIT_WIDTH" == 412 && "$AUDIT_FONT" == 1.0 ]]; then
+      photo=1
+      expected=37
+    fi
     : > "$out/$stage/test-verdicts.tsv"
     while IFS= read -r method; do
       # Real taps and captures are isolated to one Android process per route.
       adb shell -n am force-stop com.syntesys.debug </dev/null
       rc_one=0
+      route_deadline=100
+      if [[ "$method" == livePhotometryOfficialWasp12 ]]; then route_deadline=115; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -c </dev/null
       fi
-      timeout --signal=TERM --kill-after=10s 100s adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" -e visualLocale "${AUDIT_LOCALE:-en}" \
+      timeout --signal=TERM --kill-after=10s "${route_deadline}s" adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" -e visualLocale "${AUDIT_LOCALE:-en}" \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner \
         > "$out/$stage/route-${method}.log" 2>&1 </dev/null || rc_one=$?
       if [[ "$rc_one" == 124 || "$rc_one" == 137 ]]; then
-        printf '\nRoute exceeded the 100-second host deadline; no passing verdict.\n' >> "$out/$stage/route-${method}.log"
+        printf '\nRoute exceeded the %s-second host deadline; no passing verdict.\n' "$route_deadline" >> "$out/$stage/route-${method}.log"
         adb shell -n am force-stop com.syntesys.debug.test </dev/null || true
         adb shell -n am force-stop com.syntesys.debug </dev/null || true
       fi
@@ -84,8 +93,9 @@ phase() {
         }' "$out/$stage/route-${method}.log"
         printf '::endgroup::\n'
       fi
-    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^physicalAdvancedCatalogSelection$|^advancedCatalogPartition[012]$|^deepHuntEveryTab$|^xilonTargetPanes$')
-    local expected=36
+    done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^physicalAdvancedCatalogSelection$|^advancedCatalogPartition[012]$|^deepHuntEveryTab$|^xilonTargetPanes$'
+      if [[ "$photo" == 1 ]]; then printf '%s\n' livePhotometryOfficialWasp12; fi
+    )
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq "$expected" ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     # Download only the test artifact directory from the debuggable app.
