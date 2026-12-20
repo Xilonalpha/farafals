@@ -26,8 +26,12 @@ fun main() = runBlocking {
             if (sawFailure && acceptedRange == null) acceptedRange = got
             latestProgress = got
         }, failure = {
-            if (!sawFailure) verifiedPartial = latestProgress
-            sawFailure = true
+            // The archive may have an unrelated timeout before the planned interruption.
+            // Only observations after the deliberate cut can prove that recovery.
+            if (cut > 0L && !sawFailure) {
+                verifiedPartial = latestProgress
+                sawFailure = true
+            }
             println("LIVE_IO_EXCEPTION " + generateSequence<Throwable>(it) { cause -> cause.cause }.joinToString("/") { cause -> cause.javaClass.simpleName })
         }, afterChunk = { call, got, total ->
             if (cut == 0L && got >= 1_475_981L && got < (total ?: 0L)) {
