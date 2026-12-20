@@ -406,11 +406,29 @@ class VisualAuditCaptureTest {
                 val results = tag("technosignature_results")
                 if (results.isDisplayed()) {
                     results.performScrollToKey("technosignature_0")
-                    tag("technosignature_heading_0").assertIsDisplayed()
-                    tag("technosignature_badge_0").assertIsDisplayed()
+                    val heading = "technosignature_heading_0"
+                    val badge = "technosignature_badge_0"
+                    tag(heading).assertIsDisplayed()
                     awaitAdvancedPanelFrames()
                     capture("$title-first-result")
-                    recordErgonomics("$title-first-result", "technosignature_heading_0", "technosignature_badge_0")
+                    recordErgonomics("$title-first-result", heading)
+                    if (tag(badge).isDisplayed()) {
+                        recordErgonomics("$title-first-result", badge)
+                    } else {
+                        // A short viewport can require scrolling to the status below the title.
+                        // Preserve the original viewport evidence; verify the badge after a real swipe.
+                        repeat(3) {
+                            if (!tag(badge).isDisplayed()) {
+                                results.performTouchInput {
+                                    swipeUp(startY = height * 0.80f, endY = height * 0.30f, durationMillis = 350)
+                                }
+                            }
+                        }
+                        tag(badge).assertIsDisplayed()
+                        awaitAdvancedPanelFrames()
+                        capture("$title-first-result-scrolled")
+                        recordErgonomics("$title-first-result-scrolled", badge)
+                    }
                 }
             }
             File(root, "advanced-module-routes.tsv").appendText(

@@ -37,12 +37,13 @@ internal val ScientificActionPadding
 @Composable
 internal fun ScientificResultHeading(
     tag: String,
+    minimumInlineWidth: Dp = 420.dp,
     title: @Composable (Modifier) -> Unit,
     badge: @Composable () -> Unit
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth < 420.dp * scale) {
+        if (maxWidth < minimumInlineWidth * scale) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 title(Modifier.fillMaxWidth())
                 badge()

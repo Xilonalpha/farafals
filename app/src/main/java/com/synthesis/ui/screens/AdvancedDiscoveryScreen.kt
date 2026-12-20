@@ -1376,6 +1376,8 @@ private fun AstrobiologyView(
     technosignatures: List<TechnosignatureCandidate>,
     showTechnosignatures: Boolean
 ) {
+    val window = LocalConfiguration.current
+    val shortWideViewport = window.screenWidthDp >= 600 && window.screenHeightDp <= 420
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(16.dp)
             .testTag(if (showTechnosignatures) "technosignature_results" else "biosignature_results"),
@@ -1509,7 +1511,9 @@ private fun AstrobiologyView(
                     border = BorderStroke(1.dp, DarkBorder)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        ScientificResultHeading("technosignature_heading_$index", title = { titleModifier ->
+                        ScientificResultHeading("technosignature_heading_$index",
+                            minimumInlineWidth = if (shortWideViewport) 340.dp else 420.dp,
+                            title = { titleModifier ->
                             Column(modifier = titleModifier) {
                                 Text(tech.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
                                 Text("Host Star: ${tech.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
