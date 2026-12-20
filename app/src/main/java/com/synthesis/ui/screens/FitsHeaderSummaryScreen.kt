@@ -276,12 +276,7 @@ fun FitsHeaderSummaryScreen(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
-                            Text(
-                                "Selectează un fișier .fits / .fit provenit de la TESS, Kepler, Seestar, ZWO ASIAIR sau N.I.N.A. pentru a extrage automat metadata (OBJECT, DATE-OBS, NAXIS, BITPIX, EXPTIME, GAIN, RDNOISE) și a genera raportul PDF.",
-                                color = TextSecondary,
-                                fontSize = 12.sp,
-                                lineHeight = 17.sp
-                            )
+
                         }
                     }
                 }
@@ -318,6 +313,15 @@ fun FitsHeaderSummaryScreen(
                             }
                         }
                     }
+                }
+
+                if (!hasValidHeader) {
+                    Text(
+                        "Selectează un fișier .fits / .fit provenit de la TESS, Kepler, Seestar, ZWO ASIAIR sau N.I.N.A. pentru a extrage automat metadata (OBJECT, DATE-OBS, NAXIS, BITPIX, EXPTIME, GAIN, RDNOISE) și a genera raportul PDF.",
+                        color = TextSecondary,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("fits_supported_formats")
+                    )
                 }
 
                 HorizontalDivider(color = DarkBorder)

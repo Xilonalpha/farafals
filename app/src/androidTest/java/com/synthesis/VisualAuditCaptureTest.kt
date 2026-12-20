@@ -489,7 +489,15 @@ class VisualAuditCaptureTest {
                 }
                 if (module == AdvancedTab.PLATO_ASTEROSEISMOLOGY) {
                     tag("plato_panel_title").assertIsDisplayed()
-                    recordErgonomics("$title-panel", "plato_panel_title")
+                    recordErgonomics("$title-panel", "plato_panel_title", "advanced_selected_tab_${module.name}")
+                    if (expectedLayout == "portrait" && expectedFont >= 1.3f &&
+                        instrumentation.targetContext.resources.configuration.screenWidthDp <= 420) {
+                        tag("advanced_selected_tab_${module.name}").assertContentDescriptionEquals(trNow(module.title))
+                    }
+                }
+                if (module == AdvancedTab.SKY_RADAR) {
+                    tag("sky_radar_heading").assertIsDisplayed()
+                    recordErgonomics("$title-panel", "sky_radar_heading")
                 }
                 if (module == AdvancedTab.MAST_SYNC) {
                     tag("mast_sync_target").performScrollTo().assertIsDisplayed()
@@ -540,6 +548,8 @@ class VisualAuditCaptureTest {
                 }
             }
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {
+                recordVisibleErgonomics("$title-panel", "fits_load_action")
+                tag("fits_supported_formats").assertExists()
                 tag("fits_import_actions").performScrollTo().assertIsDisplayed()
                 capture("$title-import-actions")
                 recordVisibleErgonomics("$title-import-actions", "fits_load_action", "fits_vision_action")

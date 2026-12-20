@@ -491,10 +491,19 @@ fun AdvancedDiscoveryScreen(
                 ) {
                     displayedTabs.forEach { tab ->
                         val requiresPro = !hasProAccess && !tab.isFreeTier
+                        val title = if (scaledNarrowLab) when (tab) {
+                            AdvancedTab.PLATO_SEISMOLOGY, AdvancedTab.PLATO_ASTEROSEISMOLOGY -> "Asteroseismology"
+                            AdvancedTab.ROMAN_MICROLENSING -> "Microlensing"
+                            AdvancedTab.SPACE_WEATHER -> "Magnetosphere"
+                            else -> tab.title
+                        } else tab.title
+                        val fullTitle = tr(tab.title)
                         Tab(
                             selected = activeTab == tab,
                             onClick = { viewModel.selectTab(tab) },
-                            modifier = Modifier.testTag("advanced_selected_tab_${tab.name}"),
+                            modifier = Modifier.testTag("advanced_selected_tab_${tab.name}")
+                                .then(if (title != tab.title) Modifier.semantics { contentDescription = fullTitle }
+                                    else Modifier),
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -509,7 +518,7 @@ fun AdvancedDiscoveryScreen(
                                         )
                                     }
                                     Text(
-                                        tab.title,
+                                        title,
                                         color = if (activeTab == tab) AccentCyan else TextSecondary,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = if (activeTab == tab) FontWeight.Bold else FontWeight.Normal
@@ -1931,19 +1940,21 @@ private fun SkyRadarView(
                 border = BorderStroke(1.dp, AccentAmber.copy(alpha = 0.5f))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Radar, contentDescription = null, tint = AccentAmber)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "LIVE TRANSIT SKY RADAR & ALERTE GPS",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = AccentAmber
-                        )
-                    }
+                    Text(
+                        "Transit radar and GPS alerts",
+                        modifier = Modifier.fillMaxWidth().testTag("sky_radar_heading"),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AccentAmber
+                    )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "Propagare orbitală în timp real cu predicția ferestrelor de tranzit deasupra coordonatelor tale GPS. " +
-                                "Apasă pe butonul de alertă pentru notificare pe telefon sau pe butonul de orientare fizică pentru a roti telescopul la țintă.",
+                        "Propagare orbitală în timp real cu predicția ferestrelor de tranzit deasupra coordonatelor tale GPS.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        "Apasă pe butonul de alertă pentru notificare pe telefon sau pe butonul de orientare fizică pentru a roti telescopul la țintă.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1951,34 +1962,33 @@ private fun SkyRadarView(
             }
         }
 
-        items(transits) { t ->
+        itemsIndexed(transits) { index, t ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(t.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                            Text("Constelație: ${t.constellation} • V = ${t.apparentVisualMag} mag", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    ScientificResultHeading("sky_radar_target_$index", minimumInlineWidth = 315.dp,
+                        title = { titleModifier ->
+                            Column(modifier = titleModifier) {
+                                Text(t.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
+                                Text("Constelație: ${t.constellation} • V = ${t.apparentVisualMag} mag", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                        }, badge = {
+                            Surface(
+                                color = AccentAmber.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    t.hoursUntilIngress.takeIf { it.isFinite() }?.let { "IN ~${it.roundToInt()}h" } ?: "N/A",
+                                    color = AccentAmber,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
                         }
-                        Surface(
-                            color = AccentAmber.copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                t.hoursUntilIngress.takeIf { it.isFinite() }?.let { "IN ~${it.roundToInt()}h" } ?: "N/A",
-                                color = AccentAmber,
-                                style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
+                    )
 
                     Spacer(modifier = Modifier.height(10.dp))
 
