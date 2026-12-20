@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.components.ScientificMetricGrid
+import com.synthesis.ui.components.ScientificMetricContent
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -73,10 +74,10 @@ fun SpaceWeatherMagnetosphereView(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    ScientificMetricGrid("noaa_solar_metrics", count = 3) { index, cell ->
+                    ScientificMetricGrid("noaa_solar_metrics", count = 3) { index, cell, compact ->
                         when (index) {
                             0 -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
-                                Column(modifier = Modifier.padding(8.dp)) {
+                                ScientificMetricContent(compact, Modifier.padding(8.dp)) {
                                     Text("INDICE Kp", color = TextSecondary, fontSize = 9.sp)
                                     Text(
                                         liveSwpc.kpIndex?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
@@ -87,7 +88,7 @@ fun SpaceWeatherMagnetosphereView(
                                 }
                             }
                             1 -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
-                                Column(modifier = Modifier.padding(8.dp)) {
+                                ScientificMetricContent(compact, Modifier.padding(8.dp)) {
                                     Text("VÂNT SOLAR", color = TextSecondary, fontSize = 9.sp)
                                     Text(
                                         liveSwpc.solarWindSpeedKms?.let { "${it.toInt()} km/s" } ?: "N/A",
@@ -98,7 +99,7 @@ fun SpaceWeatherMagnetosphereView(
                                 }
                             }
                             else -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
-                                Column(modifier = Modifier.padding(8.dp)) {
+                                ScientificMetricContent(compact, Modifier.padding(8.dp)) {
                                     Text("FLUX X GOES", color = TextSecondary, fontSize = 9.sp)
                                     Text(
                                         liveSwpc.goesXrayFluxWm2 ?: "N/A",

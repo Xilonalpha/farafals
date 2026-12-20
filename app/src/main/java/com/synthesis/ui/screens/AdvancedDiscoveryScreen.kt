@@ -2410,9 +2410,9 @@ private fun MastSyncView(
                     OutlinedTextField(
                         value = customTarget,
                         onValueChange = { customTarget = it },
-                        label = { Text("Țintă (ex: TOI-700, WASP-39 b, K2-18 b)") },
+                        label = { Text("Archive target") },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().testTag("mast_sync_target")
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),

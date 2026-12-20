@@ -487,6 +487,16 @@ class VisualAuditCaptureTest {
                     recordVisibleErgonomics("$title-metric-grid", metricGrid,
                         *List(3) { "${metricGrid}_$it" }.toTypedArray())
                 }
+                if (module == AdvancedTab.PLATO_ASTEROSEISMOLOGY) {
+                    tag("plato_panel_title").assertIsDisplayed()
+                    recordErgonomics("$title-panel", "plato_panel_title")
+                }
+                if (module == AdvancedTab.MAST_SYNC) {
+                    tag("mast_sync_target").performScrollTo().assertIsDisplayed()
+                    awaitAdvancedPanelFrames()
+                    capture("$title-target")
+                    recordErgonomics("$title-target", "mast_sync_target")
+                }
                 if (module == AdvancedTab.SMART_SCOPE) {
                     tag("smart_scope_endpoints").performScrollTo().assertIsDisplayed()
                     awaitAdvancedPanelFrames()

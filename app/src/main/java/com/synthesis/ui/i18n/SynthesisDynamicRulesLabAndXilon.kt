@@ -9,6 +9,15 @@ internal object SynthesisDynamicRulesLabAndXilon {
 
     val rules: List<DynamicRule> by lazy {
         listOf(
+            DynamicRule(Regex("^Buletine listate NOAA SWPC: (\\d+|N/A)$")) { m, l ->
+                val count = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> m.value
+                    AppLanguage.ITALIAN -> "Bollettini elencati NOAA SWPC: $count"
+                    AppLanguage.GERMAN -> "Gelistete NOAA-SWPC-Meldungen: $count"
+                    else -> "Listed NOAA SWPC bulletins: $count"
+                }
+            },
             // JWST Transmission Spectroscopy, Exomoon, PLATO, Live Photometry, FITS, Research Archive
             DynamicRule(Regex("^Instrument: (.+?) \\| Gazdă: (.+)$")) { m, l ->
                 val inst = m.groupValues[1]

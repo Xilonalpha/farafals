@@ -17,7 +17,7 @@
     <!-- Runtime Permissions Dialogs -->
     <string name="perm_camera_title">Camera Permission Required for AR</string>
     <string name="perm_camera_desc">Synthesis uses the camera and orientation sensors to project exoplanets and host stars directly onto the visible night sky. If you decline, you can still explore using the Stellar Simulator.</string>
-    <string name="perm_btn_grant_camera">GRANT CAMERA ACCESS</string>
+    <string name="perm_btn_grant_camera">Allow camera</string>
     <string name="perm_btn_stellar_sim">STELLAR SIMULATOR</string>
     <string name="perm_gps_notif_title">Real-Time GPS Transit Alerts</string>
     <string name="perm_gps_notif_desc">To calculate the exact visibility window when an exoplanet transits above your location and send sound alerts at transit Ingress, Synthesis needs Notification and GPS Location permissions.</string>

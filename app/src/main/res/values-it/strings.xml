@@ -17,7 +17,7 @@
     <!-- Finestre Permessi Runtime -->
     <string name="perm_camera_title">Autorizzazione Fotocamera Richiesta per AR</string>
     <string name="perm_camera_desc">Synthesis utilizza la fotocamera e i sensori di orientamento per proiettare esopianeti e stelle ospiti direttamente sulla volta celeste visibile. Se rifiuti, puoi comunque esplorare usando il Simulatore Stellare.</string>
-    <string name="perm_btn_grant_camera">CONCEDI ACCESSO FOTOCAMERA</string>
+    <string name="perm_btn_grant_camera">Consenti fotocamera</string>
     <string name="perm_btn_stellar_sim">SIMULATORE STELLARE</string>
     <string name="perm_gps_notif_title">Avvisi Transito GPS in Tempo Reale</string>
     <string name="perm_gps_notif_desc">Per calcolare la finestra esatta di visibilità quando un esopianeta transita sopra la tua posizione e inviare avvisi sonori all\'inizio del transito (Ingress), Synthesis richiede le autorizzazioni per Notifiche e Posizione GPS.</string>

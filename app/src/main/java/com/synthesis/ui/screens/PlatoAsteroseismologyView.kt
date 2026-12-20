@@ -13,6 +13,7 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -39,15 +40,16 @@ fun PlatoAsteroseismologyView(
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentCyan)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Asteroseismology",
+                        modifier = Modifier.fillMaxWidth().testTag("plato_panel_title"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.Default.GraphicEq, contentDescription = null, tint = AccentCyan)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            "ASTEROSEISMOLOGIE KEPLER & TESS",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
+                        Text("Kepler & TESS", style = MaterialTheme.typography.labelLarge, color = TextSecondary)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(

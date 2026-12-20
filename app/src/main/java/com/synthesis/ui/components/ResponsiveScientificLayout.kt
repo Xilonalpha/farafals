@@ -39,7 +39,7 @@ internal fun ScientificMetricGrid(
     tag: String,
     count: Int,
     minimumCellWidth: Dp = 80.dp,
-    cell: @Composable (index: Int, modifier: Modifier) -> Unit
+    cell: @Composable (index: Int, modifier: Modifier, compactInline: Boolean) -> Unit
 ) {
     if (count <= 0) return
     BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
@@ -49,11 +49,26 @@ internal fun ScientificMetricGrid(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             (0 until count).chunked(columns).forEach { group ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    group.forEach { index -> cell(index, Modifier.weight(1f).testTag("${tag}_$index")) }
+                    group.forEach { index -> cell(index, Modifier.weight(1f).testTag("${tag}_$index"), columns == 1) }
                     repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ScientificMetricContent(
+    compactInline: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    if (compactInline) {
+        FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)) { content() }
+    } else {
+        Column(modifier) { content() }
     }
 }
 

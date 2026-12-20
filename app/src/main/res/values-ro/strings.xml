@@ -17,7 +17,7 @@
     <!-- Dialoguri Permisiuni Runtime -->
     <string name="perm_camera_title">Permisiune Cameră Necesară pentru AR</string>
     <string name="perm_camera_desc">Synthesis utilizează camera foto și senzorii de orientare pentru a proiecta exoplanetele și stelele gazdă direct peste bolta cerească vizibilă. Dacă refuzi permisiunea, poți explora în continuare folosind Simulatorul Stelar.</string>
-    <string name="perm_btn_grant_camera">ACORDĂ ACCES CAMERĂ</string>
+    <string name="perm_btn_grant_camera">Permite camera</string>
     <string name="perm_btn_stellar_sim">SIMULATOR STELAR</string>
     <string name="perm_gps_notif_title">Alerte de Tranzit GPS în Timp Real</string>
     <string name="perm_gps_notif_desc">Pentru a calcula fereastra exactă de vizibilitate când exoplaneta trece deasupra locației tale și pentru a primi alerte sonore la începerea tranzitului (Ingress), Synthesis are nevoie de permisiunile de Notificare și Localizare GPS.</string>

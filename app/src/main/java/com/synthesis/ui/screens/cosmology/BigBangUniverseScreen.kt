@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.components.ScientificMetricGrid
+import com.synthesis.ui.components.ScientificMetricContent
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -86,11 +87,11 @@ fun BigBangUniverseScreen(
                     }
                 }
 
-                ScientificMetricGrid("cosmology_planck_metrics", count = 3) { index, cell ->
+                ScientificMetricGrid("cosmology_planck_metrics", count = 3) { index, cell, compact ->
                     when (index) {
-                        0 -> CosmoParamChip("H₀", "${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc", AccentCyan, cell)
-                        1 -> CosmoParamChip("Ωₘ / Ω_Λ", "0.315 / 0.685", AccentPurple, cell)
-                        else -> CosmoParamChip("VÂRSTĂ t₀", String.format(Locale.US, "%.2f Gyr", solver.currentUniverseAgeGyr), AccentGreen, cell)
+                        0 -> CosmoParamChip("H₀", "${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc", AccentCyan, cell, compact)
+                        1 -> CosmoParamChip("Ωₘ / Ω_Λ", "0.315 / 0.685", AccentPurple, cell, compact)
+                        else -> CosmoParamChip("VÂRSTĂ t₀", String.format(Locale.US, "%.2f Gyr", solver.currentUniverseAgeGyr), AccentGreen, cell, compact)
                     }
                 }
 
@@ -456,13 +457,13 @@ private fun formatCosmicAge(ageGyr: Double): String {
 }
 
 @Composable
-private fun CosmoParamChip(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+private fun CosmoParamChip(label: String, value: String, color: Color, modifier: Modifier, compact: Boolean) {
     Surface(
         color = Color(0xFF0F172A),
         shape = RoundedCornerShape(8.dp),
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
+        ScientificMetricContent(compact, Modifier.padding(8.dp)) {
             Text(label, color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Text(value, color = color, fontWeight = FontWeight.Bold, fontSize = 11.sp)
         }

@@ -17,7 +17,7 @@
     <!-- Laufzeit-Berechtigungsdialoge -->
     <string name="perm_camera_title">Kameraberechtigung für AR erforderlich</string>
     <string name="perm_camera_desc">Synthesis nutzt die Kamera und Orientierungssensoren, um Exoplaneten und Muttersterne direkt über den sichtbaren Nachthimmel zu projizieren. Bei Ablehnung kannst du weiterhin den Sternensimulator nutzen.</string>
-    <string name="perm_btn_grant_camera">KAMERAZUGRIFF ERTEILEN</string>
+    <string name="perm_btn_grant_camera">Kamera erlauben</string>
     <string name="perm_btn_stellar_sim">STERNE SIMULIEREN</string>
     <string name="perm_gps_notif_title">Echtzeit-GPS-Transitalarme</string>
     <string name="perm_gps_notif_desc">Um das genaue Sichtbarkeitsfenster über deinem Standort zu berechnen und akustische Alarme zum Transitbeginn (Ingress) zu senden, benötigt Synthesis Benachrichtigungs- und GPS-Standortberechtigungen.</string>
