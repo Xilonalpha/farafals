@@ -160,6 +160,9 @@ class VisualAuditCaptureTest {
     @Test fun huntAndOfficialImport() {
         openCatalog("xilon_ai", "EXOPLANETS")
         val xilon = tag("xilon_content").assertIsDisplayed()
+        // Compose semantics can switch before the Android window presents the next frame.
+        instrumentation.uiAutomation.waitForIdle(300, 3_000)
+        xilon.assertIsDisplayed()
         capture("xilon-discovery")
         if (stage == "after") {
             tag("xilon_title").assertIsDisplayed()
@@ -628,10 +631,14 @@ class VisualAuditCaptureTest {
 
     private fun waitForInvestigationFixtureTitle(
         surface: String,
-        title: androidx.compose.ui.test.SemanticsNodeInteractionCollection
+        title: String
     ) {
         try {
-            ui.waitUntil(timeoutMillis = 8_000) { title.fetchSemanticsNodes().isNotEmpty() }
+            ui.waitUntil(timeoutMillis = 8_000) {
+                // Node identities from Home are stale after navigation. Query the current tree each time.
+                ui.onAllNodesWithText(title, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            ui.onNodeWithText(title, useUnmergedTree = true).assertIsDisplayed()
         } catch (failure: Throwable) {
             // Preserve the actual failed viewport and the test row's presence without treating either as a pass.
             runCatching { capture("investigation-fixture-$surface-failed", waitForComposeIdle = false) }
@@ -651,9 +658,8 @@ class VisualAuditCaptureTest {
 
     @Test fun investigationRoutesWithLocalRoomFixture() {
         home().performScrollToKey("home_research_overview")
-        val visibleTitle = ui.onAllNodesWithText(visualFixtureTitle, useUnmergedTree = true)
         // The Home StateFlow starts empty while Room loads the seeded row.
-        waitForInvestigationFixtureTitle("home", visibleTitle)
+        waitForInvestigationFixtureTitle("home", visualFixtureTitle)
         val card = ui.onNode(
             hasClickAction() and hasAnyDescendant(hasText(visualFixtureTitle)),
             useUnmergedTree = true
@@ -668,7 +674,7 @@ class VisualAuditCaptureTest {
                     .fetchSemanticsNodes().isEmpty()
             }
         }
-        waitForInvestigationFixtureTitle("detail", visibleTitle)
+        waitForInvestigationFixtureTitle("detail", visualFixtureTitle)
         capture("investigation-detail")
         val routes = listOf(
             Triple("Evidence Graph", "EVIDENCE GRAPH", "investigation-evidence-graph"),

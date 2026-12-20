@@ -287,69 +287,75 @@ fun ArSkyCameraScreen(
         }
         Dialog(
             onDismissRequest = dismissConsent,
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
-            Surface(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                    .widthIn(max = 480.dp).fillMaxWidth().testTag("ar_camera_permission_dialog"),
-                shape = RoundedCornerShape(24.dp),
-                color = Color(0xFF0F172A)
+            Box(
+                modifier = Modifier.fillMaxSize().safeDrawingPadding()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
-                    // The explanation may scroll; neither action can overlap it.
-                    Column(
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                Surface(
+                    modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
+                            .testTag("ar_camera_permission_dialog"),
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color(0xFF0F172A)
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        // The explanation may scroll; neither action can overlap it.
+                        Column(
+                            modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(Icons.Default.Videocam, contentDescription = null, tint = AccentCyan)
+                                Text(
+                                    stringResource(R.string.perm_camera_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                            Text(
+                                stringResource(R.string.perm_camera_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TextSecondary
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.Videocam, contentDescription = null, tint = AccentCyan)
-                            Text(
-                                stringResource(R.string.perm_camera_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                        Text(
-                            stringResource(R.string.perm_camera_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA)) },
-                            colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                .testTag("grant_camera_permission_button")
-                        ) {
-                            Text(
-                                stringResource(R.string.perm_btn_grant_camera),
-                                color = DarkBackground,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        TextButton(
-                            onClick = dismissConsent,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                .testTag("use_stellar_sim_button")
-                        ) {
-                            Text(
-                                stringResource(R.string.perm_btn_stellar_sim),
-                                color = AccentAmber,
-                                fontWeight = FontWeight.SemiBold
-                            )
+                            Button(
+                                onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA)) },
+                                colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .testTag("grant_camera_permission_button")
+                            ) {
+                                Text(
+                                    stringResource(R.string.perm_btn_grant_camera),
+                                    color = DarkBackground,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            TextButton(
+                                onClick = dismissConsent,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .testTag("use_stellar_sim_button")
+                            ) {
+                                Text(
+                                    stringResource(R.string.perm_btn_stellar_sim),
+                                    color = AccentAmber,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }

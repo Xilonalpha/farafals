@@ -63,8 +63,9 @@ fun InvestigationDetailScreen(
         }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
                 InvestigationHeader(
@@ -72,6 +73,17 @@ fun InvestigationDetailScreen(
                     analysisState = analysisState,
                     progress = progress,
                     onStartAnalysis = { viewModel.startAnalysis() }
+                )
+            }
+
+            item {
+                ActionButtons(
+                    onEvidenceGraph = onViewEvidenceGraph,
+                    onAnomalies = onViewAnomalies,
+                    onHypotheses = onViewHypotheses,
+                    onDiscoveries = onViewDiscoveries,
+                    hasData = observations.isNotEmpty(),
+                    hasDiscoveries = discoveries.isNotEmpty()
                 )
             }
 
@@ -100,17 +112,6 @@ fun InvestigationDetailScreen(
                         }
                     }
                 }
-            }
-
-            item {
-                ActionButtons(
-                    onEvidenceGraph = onViewEvidenceGraph,
-                    onAnomalies = onViewAnomalies,
-                    onHypotheses = onViewHypotheses,
-                    onDiscoveries = onViewDiscoveries,
-                    hasData = observations.isNotEmpty(),
-                    hasDiscoveries = discoveries.isNotEmpty()
-                )
             }
 
             if (observations.isNotEmpty()) {
