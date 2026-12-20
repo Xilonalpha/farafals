@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -78,7 +79,11 @@ fun XilonDiscoveryScreen(
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
-    val compactInput = LocalDensity.current.fontScale <= 1.15f
+    val fontScale = LocalDensity.current.fontScale
+    val compactInput = fontScale <= 1.15f
+    // Keep the fixed toolbar to one line on the narrow, enlarged layout.
+    // The full brand remains immediately available in the scrollable details.
+    val shortTitle = fontScale > 1.3f && LocalConfiguration.current.screenWidthDp < 420
 
     val uiState by viewModel.uiState.collectAsState()
     val savedDiscoveries by viewModel.savedDiscoveries.collectAsState()
@@ -246,48 +251,15 @@ fun XilonDiscoveryScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "XILON DISCOVERY",
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold,
-                                color = AccentCyan,
-                                fontSize = 15.sp,
-                                lineHeight = 17.sp,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Surface(
-                                color = Color(0xFF042F1A),
-                                shape = RoundedCornerShape(4.dp),
-                                border = BorderStroke(1.dp, AccentGreen),
-                                modifier = Modifier.clickable { showApiKeyDialog = true }
-                            ) {
-                                Text(
-                                    AstrophysicsAiService.displayLabelFor(activeAiModel).uppercase(Locale.US),
-                                    color = AccentGreen,
-                                    fontSize = 9.sp,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                        Text(
-                            "Transit Detector • MAST Archive & Groq/Mistral",
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            lineHeight = 12.sp,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
-                            fontSize = 11.sp
-                        )
-                    }
+                    Text(
+                        if (shortTitle) "XILON" else "XILON DISCOVERY",
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        color = AccentCyan,
+                        fontSize = 15.sp,
+                        lineHeight = 17.sp,
+                        modifier = Modifier.testTag("xilon_title")
+                    )
                 },
                 navigationIcon = {
                     IconButton(
@@ -795,6 +767,42 @@ fun XilonDiscoveryScreen(
                                     }
                                 )
                             }
+                        }
+                    }
+                }
+            }
+
+            item(key = "xilon_service_information") {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = DarkSurface,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                        if (shortTitle) {
+                            Text(
+                                "XILON DISCOVERY",
+                                fontFamily = FontFamily.Monospace,
+                                style = MaterialTheme.typography.titleSmall,
+                                color = AccentCyan
+                            )
+                        }
+                        Text(
+                            "Transit Detector • MAST Archive & Groq/Mistral",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        TextButton(
+                            onClick = { showApiKeyDialog = true },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("xilon_ai_status"),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                AstrophysicsAiService.displayLabelFor(activeAiModel).uppercase(Locale.US),
+                                color = AccentGreen,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
                 }

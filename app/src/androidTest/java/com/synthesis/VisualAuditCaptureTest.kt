@@ -159,8 +159,16 @@ class VisualAuditCaptureTest {
 
     @Test fun huntAndOfficialImport() {
         openCatalog("xilon_ai", "EXOPLANETS")
+        val xilon = tag("xilon_content").assertIsDisplayed()
         capture("xilon-discovery")
-        val xilon = tag("xilon_content")
+        if (stage == "after") {
+            tag("xilon_title").assertIsDisplayed()
+            tag("xilon_scan_button").assertIsDisplayed()
+            recordErgonomics("xilon-discovery", "xilon_title", "xilon_scan_button")
+            xilon.performScrollToKey("xilon_service_information")
+            tag("xilon_ai_status").performScrollTo().assertIsDisplayed()
+            capture("xilon-service-information")
+        }
         xilon.performScrollToNode(hasTestTag("planet_hunter_card"))
         tag("planet_hunter_periodic").assertExists()
         capture("autonomous-planet-hunter")
