@@ -862,24 +862,42 @@ private fun ExecutiveMissionControlCard(
     syncInfo: CelestialSyncInfo,
     onSyncNow: () -> Unit
 ) {
+    val configuration = LocalConfiguration.current
+    val scale = LocalDensity.current.fontScale
+    val stackedMetrics = configuration.screenWidthDp <= 480 && scale > 1.15f
+    val iconSync = configuration.screenWidthDp <= 360 || stackedMetrics
+    val sourcesText = when {
+        syncInfo.isSnapshotStale -> "Snapshot expirat"
+        syncInfo.totalSourcesCount > 0 && syncInfo.lastHealthCheckMillis > 0L ->
+            "${syncInfo.onlineSourcesCount}/${syncInfo.totalSourcesCount} Online"
+        syncInfo.totalSourcesCount > 0 -> "${syncInfo.totalSourcesCount} Surse API"
+        else -> "Pregătit"
+    }
+    // Zero is a valid sidereal hour.
+    val gmst = if (syncInfo.gmstHours.isFinite() && syncInfo.gmstHours >= 0.0) {
+        String.format(Locale.US, "%.1fh", syncInfo.gmstHours)
+    } else {
+        "N/A"
+    }
+    val sourceColor = if (syncInfo.isOnline && !syncInfo.isSnapshotStale) AccentGreen else AccentAmber
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("executive_mission_control_card"),
+        modifier = Modifier.fillMaxWidth().testTag("executive_mission_control_card"),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            // Header
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("🛰️", fontSize = 16.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
+                Row(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (!stackedMetrics) Text("🛰️", fontSize = 16.sp)
                     Column {
                         Text(
                             "STATUS OBSERVATOR & DATE LIVE",
@@ -892,83 +910,91 @@ private fun ExecutiveMissionControlCard(
                             "WorkManager 1h • JPL, NASA TAP & Gaia DR3",
                             color = TextSecondary,
                             style = MaterialTheme.typography.bodySmall,
-                            fontSize = 11.sp
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp
                         )
                     }
                 }
-
-                FilledTonalButton(
-                    onClick = onSyncNow,
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = AccentCyan.copy(alpha = 0.15f),
-                        contentColor = AccentCyan
-                    ),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier.testTag("sync_now_button")
-                ) {
-                    Icon(Icons.Default.Sync, contentDescription = tr("Sync"), modifier = Modifier.size(13.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                if (iconSync) {
+                    IconButton(onClick = onSyncNow, modifier = Modifier.size(48.dp).testTag("sync_now_button")) {
+                        Icon(Icons.Default.Sync, contentDescription = tr("Sync"), tint = AccentCyan)
+                    }
+                } else {
+                    FilledTonalButton(
+                        onClick = onSyncNow,
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = AccentCyan.copy(alpha = 0.15f),
+                            contentColor = AccentCyan
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("sync_now_button")
+                    ) {
+                        Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(13.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // 3 indicatori calmi și uniformi
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Spacer(modifier = Modifier.height(6.dp))
+            if (stackedMetrics) {
                 Surface(
                     color = Color(0xFF0F172A),
                     shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        Text("SURSE DATE", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        val sourcesText = when {
-                            syncInfo.isSnapshotStale -> "Snapshot expirat"
-                            syncInfo.totalSourcesCount > 0 && syncInfo.lastHealthCheckMillis > 0L ->
-                                "${syncInfo.onlineSourcesCount}/${syncInfo.totalSourcesCount} Online"
-                            syncInfo.totalSourcesCount > 0 ->
-                                "${syncInfo.totalSourcesCount} Surse API"
-                            else -> "Pregătit"
-                        }
-                        Text(sourcesText, color = if (syncInfo.isOnline && !syncInfo.isSnapshotStale) AccentGreen else AccentAmber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        MissionMetric("SURSE DATE", sourcesText, sourceColor, "mission_metric_sources", inline = true)
+                        MissionMetric("GMST (UTC≈UT1)", gmst, AccentCyan, "mission_metric_gmst", inline = true)
+                        MissionMetric("ULTIMA VERIF.", syncInfo.formattedLastSync, TextPrimary, "mission_metric_last", inline = true)
                     }
                 }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    MissionMetric("SURSE DATE", sourcesText, sourceColor, "mission_metric_sources", Modifier.weight(1f))
+                    MissionMetric("GMST (UTC≈UT1)", gmst, AccentCyan, "mission_metric_gmst", Modifier.weight(1f))
+                    MissionMetric("ULTIMA VERIF.", syncInfo.formattedLastSync, TextPrimary, "mission_metric_last", Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
 
-                Surface(
-                    color = Color(0xFF0F172A),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        Text("GMST (UTC≈UT1)", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        // SYN-325: 0.0h GMST is a valid sidereal hour; only non-finite/negative values are unavailable
-                        val gmst = if (syncInfo.gmstHours.isFinite() && syncInfo.gmstHours >= 0.0) {
-                            String.format(Locale.US, "%.1fh", syncInfo.gmstHours)
-                        } else {
-                            "N/A"
-                        }
-                        Text(gmst, color = AccentCyan, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Surface(
-                    color = Color(0xFF0F172A),
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        Text("ULTIMA VERIF.", color = TextSecondary, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(syncInfo.formattedLastSync, color = TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+@Composable
+private fun MissionMetric(
+    label: String,
+    value: String,
+    valueColor: Color,
+    tag: String,
+    modifier: Modifier = Modifier,
+    inline: Boolean = false
+) {
+    val title: @Composable (Modifier) -> Unit = {
+        Text(label, modifier = it, color = TextSecondary, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
+    }
+    val reading: @Composable (Modifier) -> Unit = {
+        Text(value, modifier = it, color = valueColor, fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold)
+    }
+    if (inline) {
+        Row(
+            modifier = modifier.fillMaxWidth().testTag(tag),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            title(Modifier.weight(1f))
+            reading(Modifier.weight(1f))
+        }
+    } else {
+        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = modifier.testTag(tag)) {
+            Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                title(Modifier)
+                reading(Modifier)
             }
         }
     }

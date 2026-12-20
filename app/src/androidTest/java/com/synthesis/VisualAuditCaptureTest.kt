@@ -97,6 +97,10 @@ class VisualAuditCaptureTest {
         })
         File(root, "ergonomic-visible-bounds.tsv").appendText(rows)
     }
+    private fun recordVisibleErgonomics(captureId: String, vararg anchors: String) {
+        val visible = anchors.filter { tag(it).isDisplayed() }
+        if (visible.isNotEmpty()) recordErgonomics(captureId, *visible.toTypedArray())
+    }
     private fun department(id: String) {
         home().performScrollToKey("home_department_selector")
         tag("home_departments").performScrollToNode(hasTestTag("home_department_$id"))
@@ -117,6 +121,8 @@ class VisualAuditCaptureTest {
     @Test fun physicalTapCosmologyFromRawScrollAndCheckBounds() {
         capture("home")
         if (stage == "after") {
+            recordVisibleErgonomics("home", "executive_mission_control_card", "sync_now_button",
+                "mission_metric_sources", "mission_metric_gmst", "mission_metric_last")
             val width = instrumentation.targetContext.resources.configuration.screenWidthDp
             if (width <= 360 || (width < 480 && expectedFont > 1.15f)) {
                 recordErgonomics("home", "home_toolbar_title", "home_identity_and_status")
@@ -232,6 +238,8 @@ class VisualAuditCaptureTest {
             tag("archive_scroll_content").performScrollToNode(hasTestTag("archive_fetch_scope"))
         }
         tag("archive_fetch_scope").assertIsDisplayed()
+        capture("exoplanet-archive-fetch-provenance")
+        recordVisibleErgonomics("exoplanet-archive-fetch-provenance", "archive_fetch_scope", "trigger_ephemeris_sync_button")
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
         val dashboardOwner = ui.activity

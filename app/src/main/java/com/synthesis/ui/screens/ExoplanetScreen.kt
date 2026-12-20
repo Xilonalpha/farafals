@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -246,20 +248,35 @@ fun ExoplanetScreen(
                                     }
                                 }
                             }
-                            FilledTonalButton(
-                                onClick = { viewModel.refreshCandidates() },
-                                enabled = !isRefreshing,
-                                shape = RoundedCornerShape(6.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = AccentCyan.copy(alpha = 0.25f),
-                                    contentColor = AccentCyan
-                                ),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
-                            ) {
-                                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                            val narrowRefresh = LocalConfiguration.current.screenWidthDp <= 400 &&
+                                LocalDensity.current.fontScale > 1.15f
+                            if (narrowRefresh) {
+                                IconButton(
+                                    onClick = { viewModel.refreshCandidates() },
+                                    enabled = !isRefreshing,
+                                    modifier = Modifier.size(48.dp).testTag("trigger_ephemeris_sync_button")
+                                ) {
+                                    Icon(
+                                        Icons.Default.Sync, contentDescription = tr("Sync"),
+                                        tint = if (isRefreshing) TextSecondary else AccentCyan
+                                    )
+                                }
+                            } else {
+                                FilledTonalButton(
+                                    onClick = { viewModel.refreshCandidates() },
+                                    enabled = !isRefreshing,
+                                    shape = RoundedCornerShape(6.dp),
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = AccentCyan.copy(alpha = 0.25f),
+                                        contentColor = AccentCyan
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                    modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
+                                ) {
+                                    Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                }
                             }
                         }
                     }
