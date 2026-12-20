@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Focused replacement receipts; a failure stays a failure. No baseline is rerun.
+set -euo pipefail
+out="$PWD/repair_audit/ui_visual/focused-evidence"
+mkdir -p "$out/after"
+git rev-parse HEAD > "$out/after/commit.txt"
+case "$AUDIT_ROUTE" in
+  applicationDialogsAndForms|cameraFramesFromEmulator|investigationRoutesWithLocalRoomFixture) ;;
+  *) exit 2 ;;
+esac
+test "$AUDIT_WIDTH" = 320 || test "$AUDIT_WIDTH" = 393
+bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace > "$out/gradle.log" 2>&1 || { tail -100 "$out/gradle.log"; exit 1; }
+adb install -t "$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
+adb install -t "$(find app/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
+adb logcat -c
+adb shell input keyevent 82
+# Resize while Android Settings owns the foreground, not while Pixel Launcher
+# is recovering its home window. Do not dismiss or suppress any system dialog.
+adb shell am start -W -a android.settings.SETTINGS
+adb shell wm density 160
+adb shell wm size "${AUDIT_WIDTH}x800"
+adb shell settings put system font_scale 2.0
+adb shell settings put secure show_ime_with_hard_keyboard 1
+{ adb shell wm size; adb shell wm density; adb shell settings get system font_scale; adb shell settings get secure default_input_method; } > "$out/device.txt"
+rc=0
+timeout --signal=TERM --kill-after=10s 120s adb shell -n am instrument -w -r \
+  -e class "com.synthesis.VisualAuditCaptureTest#$AUDIT_ROUTE" -e visualFocused true \
+  -e visualStage after -e visualLayout portrait -e visualFont 2.0 -e visualLocale en \
+  com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner > "$out/route.log" 2>&1 || rc=$?
+adb shell dumpsys window windows > "$out/windows.log" || true
+adb shell dumpsys activity lastanr > "$out/last-anr.log" || true
+adb logcat -d -b events -s am_anr:I am_crash:I > "$out/events.log" || true
+adb logcat -d -s ArSkyCamera2:D VisualAuditRoute:I AndroidRuntime:E > "$out/runtime.log" || true
+if timeout 60s adb exec-out run-as com.syntesys.debug tar -C files/visual-audit/after -cf - . > "$out/after.tar" 2>> "$out/route.log" &&
+    tar -tf "$out/after.tar" >/dev/null && tar -xf "$out/after.tar" -C "$out/after"; then
+  rm "$out/after.tar"
+else
+  rc=1
+fi
+if ! tr -d '\r' < "$out/route.log" | grep -Eq '^OK \(1 test\)$'; then rc=1; fi
+if grep -q 'am_anr\|am_crash' "$out/events.log"; then rc=1; fi
+printf '%s\t%s\n' "$AUDIT_ROUTE" "$rc" > "$out/after/test-verdicts.tsv"
+tail -60 "$out/route.log"
+exit "$rc"

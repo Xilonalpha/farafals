@@ -2,6 +2,8 @@ package com.synthesis.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -47,10 +49,11 @@ fun NewInvestigationScreen(
         }
     ) { padding ->
         Column(
-            modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxSize().background(DarkBackground).padding(padding).consumeWindowInsets(padding)
+                .imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("WHAT DO YOU WANT TO INVESTIGATE?", style = MaterialTheme.typography.headlineLarge, color = AccentCyan)
+            Text("WHAT DO YOU WANT TO INVESTIGATE?", style = MaterialTheme.typography.titleLarge, color = AccentCyan)
 
             OutlinedTextField(
                 value = title,
@@ -77,8 +80,9 @@ fun NewInvestigationScreen(
                 },
                 enabled = !isSubmitting,
                 label = { Text("Scientific Question / Query") },
-                modifier = Modifier.fillMaxWidth().weight(1f).testTag("investigation_query"),
-                minLines = 4,
+                modifier = Modifier.fillMaxWidth().testTag("investigation_query"),
+                minLines = 3,
+                maxLines = 6,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = TextPrimary,
                     unfocusedTextColor = TextPrimary,

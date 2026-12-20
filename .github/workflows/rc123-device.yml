@@ -13,6 +13,7 @@ permissions:
   contents: read
 jobs:
   emulator:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[focused-ui]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

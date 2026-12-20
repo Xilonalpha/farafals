@@ -36,6 +36,7 @@ class VisualAuditCaptureTest {
     @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val stage = InstrumentationRegistry.getArguments().getString("visualStage", "after")
+    private val focused = InstrumentationRegistry.getArguments().getString("visualFocused") == "true"
     private val expectedLayout = InstrumentationRegistry.getArguments().getString("visualLayout", "portrait")
     private val expectedFont = InstrumentationRegistry.getArguments().getString("visualFont", "1.0").toFloat()
     private val expectedLocale = InstrumentationRegistry.getArguments().getString("visualLocale", "en")
@@ -225,6 +226,7 @@ class VisualAuditCaptureTest {
         tag("investigation_title").assertExists()
         capture("new-investigation-form")
         tap("investigation_title")
+        if (focused) tag("investigation_title").assertIsFocused()
         tag("investigation_title").performTextInput("Visual audit, not a saved investigation")
         val keyboardOwner = ui.activity
         ui.waitUntil(timeoutMillis = 8_000) {
@@ -236,6 +238,13 @@ class VisualAuditCaptureTest {
             visible
         }
         capture("new-investigation-keyboard")
+        if (focused) {
+            tag("investigation_query").performScrollTo().assertIsDisplayed()
+            tag("investigation_query").performTouchInput { click() }
+            tag("investigation_query").assertIsFocused().performTextInput("Synthetic interface check")
+            tag("investigation_submit").performScrollTo().assertIsDisplayed().assertIsEnabled()
+            capture("new-investigation-submit-with-keyboard")
+        }
     }
 
     @Test fun supportedLanguagePickerAndHome() {
@@ -680,6 +689,7 @@ class VisualAuditCaptureTest {
             androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.CAMERA) ==
                 android.content.pm.PackageManager.PERMISSION_GRANTED
         }
+        if (focused) check(!hasCamera()) { "Focused camera test must start without a permission grant" }
         if (!hasCamera()) {
             ui.waitUntil(timeoutMillis = 6_000) {
                 ui.onAllNodesWithTag("grant_camera_permission_button", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -994,7 +1004,12 @@ class VisualAuditCaptureTest {
                 .performTouchInput { click() }
             ui.onNodeWithText(trNow(title), useUnmergedTree = true).assertIsDisplayed()
             capture(screen)
-            visualShell("input keyevent 4")
+            if (focused) {
+                ui.onNode(hasContentDescription(trNow("Back")) and hasClickAction())
+                    .assertIsDisplayed().performTouchInput { click() }
+            } else {
+                visualShell("input keyevent 4")
+            }
             waitForInvestigationFixtureTitle("return-$screen", expectedTitle)
         }
     }

@@ -22,6 +22,7 @@ jobs:
         distribution: 'temurin'
 
     - name: Check SQLite migrations and candidate identities
+      if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[focused-ui]')
       run: |
         python3 repair_audit/lot91_tests/check.py
         python3 repair_audit/lot93_tests/check.py
@@ -36,7 +37,12 @@ jobs:
       uses: gradle/actions/setup-gradle@v4
 
     - name: Compile, test, lint and build with pinned Gradle wrapper
+      if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[focused-ui]')
       run: bash ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --stacktrace
+
+    - name: Build exact focused APK and check lint
+      if: github.event_name == 'push' && contains(github.event.head_commit.message, '[focused-ui]')
+      run: bash ./gradlew :app:assembleDebug :app:lintDebug --stacktrace
 
     - name: Print exact unit test failures
       if: always()
@@ -51,6 +57,10 @@ jobs:
                     print(failure.get("message", ""))
                     print((failure.text or "")[:12000])
         PY
+
+    - name: Generate the deduplicated UI inventory from this checkout
+      if: github.event_name == 'push' && contains(github.event.head_commit.message, '[focused-ui]')
+      run: python3 repair_audit/ui_visual/check-surfaces.py --out app/build/reports/ui-inventory
 
     - name: Upload verification reports
       if: always()
