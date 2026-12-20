@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.synthesis.ui.screens
 
 import androidx.compose.foundation.BorderStroke
@@ -83,10 +85,9 @@ fun LivePhotometryView(
     var showConfigDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // HEADER STATUS OBSERVATOR & APARATURĂ
         item {
@@ -95,11 +96,11 @@ fun LivePhotometryView(
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, if (session.isRealImportedData) AccentGreen else AccentCyan.copy(alpha = 0.5f))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                Column(modifier = Modifier.padding(12.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().testTag("live_photometry_status"),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Surface(
                             color = if (session.isRealImportedData) AccentGreen.copy(alpha = 0.2f) else AccentCyan.copy(alpha = 0.2f),
@@ -144,7 +145,7 @@ fun LivePhotometryView(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         "${session.candidateName} • ${session.hostStar}",
                         style = MaterialTheme.typography.titleMedium,

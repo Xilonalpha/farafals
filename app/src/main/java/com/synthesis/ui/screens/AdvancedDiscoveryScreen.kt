@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -286,13 +287,21 @@ fun AdvancedDiscoveryScreen(
     val accessLabel = if (isPro) tr("PRO") else tr(trialBadgeText)
     val accessTint = if (isPro) AccentGreen else if (remainingTrialSeconds > 0) AccentAmber else AccentCyan
 
+    val titleMeasurer = rememberTextMeasurer()
+    val fullTitleStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+    val compactTitleStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+    val badgeTextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+    val compactLabTitle = tr("Lab")
+
     val accessBadge: @Composable () -> Unit = {
         Surface(color = accessTint.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
             Text(
                 if (isPro) "PRO" else trialBadgeText,
-                color = accessTint, style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
+                color = accessTint, style = badgeTextStyle,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    .testTag("advanced_access_badge")
             )
         }
     }
@@ -301,23 +310,32 @@ fun AdvancedDiscoveryScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    if (scaledNarrowLab) {
-                        Text(
-                            "Lab", style = MaterialTheme.typography.titleSmall,
-                            color = AccentCyan, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.testTag("advanced_compact_title")
-                                .semantics { contentDescription = "$fullLabTitle, $accessLabel" }
-                        )
-                    } else {
+                    // Material's title slot is narrower than the window: the four controls
+                    // reserve space first. Compare actual translated labels at the active font scale.
+                    BoxWithConstraints(Modifier.fillMaxWidth().testTag("advanced_lab_header")) {
+                        val density = LocalDensity.current
+                        val availablePx = constraints.maxWidth
+                        val badgePx = titleMeasurer.measure(accessLabel, badgeTextStyle, softWrap = false, maxLines = 1).size.width +
+                            with(density) { 14.dp.roundToPx() }
+                        val gapPx = with(density) { 8.dp.roundToPx() }
+                        val fullPx = titleMeasurer.measure(fullLabTitle, fullTitleStyle, softWrap = false, maxLines = 1).size.width
+                        val compactPx = titleMeasurer.measure(compactLabTitle, compactTitleStyle, softWrap = false, maxLines = 1).size.width
+                        val full = fullPx + gapPx + badgePx <= availablePx
+                        val showBadge = full || compactPx + gapPx + badgePx <= availablePx
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                "DISCOVERY & GOTO LAB",
-                                style = MaterialTheme.typography.titleMedium,
+                                if (full) "DISCOVERY & GOTO LAB" else "Lab",
+                                style = if (full) fullTitleStyle else compactTitleStyle,
                                 color = AccentCyan,
-                                fontWeight = FontWeight.Bold
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = if (full) Modifier else Modifier.testTag("advanced_compact_title")
+                                    .semantics { contentDescription = if (showBadge) fullLabTitle else "$fullLabTitle, $accessLabel" }
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            accessBadge()
+                            if (showBadge) {
+                                Spacer(Modifier.width(8.dp))
+                                accessBadge()
+                            }
                         }
                     }
                 },
@@ -366,6 +384,12 @@ fun AdvancedDiscoveryScreen(
                             expanded = showTopMenu,
                             onDismissRequest = { showTopMenu = false }
                         ) {
+                            Text(
+                                if (isPro) "PRO" else trialBadgeText,
+                                color = accessTint,
+                                style = badgeTextStyle,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
                             DropdownMenuItem(
                                 text = { Text("Catalog Toate Modulele (${AdvancedTab.catalogModules.size})", color = AccentCyan) },
                                 leadingIcon = { Icon(Icons.Default.GridView, contentDescription = null, tint = AccentCyan) },

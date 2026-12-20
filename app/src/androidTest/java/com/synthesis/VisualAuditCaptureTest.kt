@@ -391,6 +391,13 @@ class VisualAuditCaptureTest {
             }
             awaitAdvancedPanelFrames()
             capture("$title-panel")
+            if (stage == "after" && module != AdvancedTab.AR_SKY_CAMERA) {
+                recordErgonomics("$title-panel", "advanced_lab_header")
+                recordVisibleErgonomics("$title-panel", "advanced_access_badge")
+                if (module == AdvancedTab.LIVE_PHOTOMETRY) {
+                    recordVisibleErgonomics("$title-panel", "live_photometry_status")
+                }
+            }
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {
                 tag("fits_import_actions").performScrollTo().assertIsDisplayed()
                 capture("$title-import-actions")
