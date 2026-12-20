@@ -196,7 +196,7 @@ internal object AutonomousPlanetHunterSettings {
         val req = OneTimeWorkRequestBuilder<AutonomousPlanetHunterWorker>()
             .setInputData(workDataOf(TOKEN to session.token, ONCE_PAIR to session.pair.name))
             .setConstraints(constraints()).setInitialDelay(delaySeconds, TimeUnit.SECONDS)
-            .setBackoffCriteria(BackoffPolicy.LINEAR, 30, TimeUnit.SECONDS).addTag(NOW_TAG).build()
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS).addTag(NOW_TAG).build()
         check(p.edit().putString(MANUAL_WORK_ID, req.id.toString()).commit())
         WorkManager.getInstance(c).enqueueUniqueWork(IMMEDIATE,
             if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE, req)
@@ -236,6 +236,7 @@ internal object AutonomousPlanetHunterSettings {
             .putString(PROGRESS + "error", value.errorCode?.name).putString(PROGRESS + "product", value.product?.name)
             .putString(PROGRESS + "source", value.source?.name).putInt(PROGRESS + "stop", value.stopReason ?: Int.MIN_VALUE)
             .putLong(PROGRESS + "ts", value.updatedAtMillis)
+            .putString(PROGRESS + "diagnostic", value.transportDiagnostic)
     }
 
     fun snapshot(prefs: SharedPreferences): HunterExecutionSnapshot {
@@ -254,6 +255,7 @@ internal object AutonomousPlanetHunterSettings {
             source = HunterRunSource.entries.firstOrNull { it.name == text("source") },
             stopReason = int("stop")?.takeIf { it != Int.MIN_VALUE },
             updatedAtMillis = long("ts") ?: 0,
+            transportDiagnostic = text("diagnostic"),
         )
     }
 

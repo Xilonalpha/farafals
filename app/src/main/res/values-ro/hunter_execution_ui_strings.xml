@@ -58,4 +58,5 @@
     <string name="hunter_exec_error_internal">O eroare internă a întrerupt analiza.</string>
     <string name="hunter_exec_validate_index_a">Validez indexul MAST A</string>
     <string name="hunter_exec_validate_index_b">Validez indexul MAST B</string>
+    <string name="hunter_exec_transport_cause">Diagnostic conexiune: %1$s</string>
 </resources>

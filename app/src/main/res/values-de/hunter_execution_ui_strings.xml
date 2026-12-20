@@ -58,4 +58,5 @@
     <string name="hunter_exec_error_internal">Ein interner Fehler hat die Analyse unterbrochen.</string>
     <string name="hunter_exec_validate_index_a">MAST-Index A wird geprüft</string>
     <string name="hunter_exec_validate_index_b">MAST-Index B wird geprüft</string>
+    <string name="hunter_exec_transport_cause">Verbindungsdiagnose: %1$s</string>
 </resources>

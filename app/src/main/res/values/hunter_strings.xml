@@ -39,7 +39,7 @@
     <string name="hunter_last_batch">Last batch: %1$s · %2$d shared TIC IDs · %3$d excluded by TESS-EBs.</string>
     <string name="hunter_unknown_pair">unknown sector pair</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
-    <string name="hunter_search_explanation">Analyze real two-minute SPOC light curves. Search the first sector and check the same signal in the second without a new search. Up to two stars per batch.</string>
+    <string name="hunter_search_explanation">Analyze real two-minute SPOC light curves. Search the first sector and check the same signal in the second without a new search. The analysis resumes automatically from the last checkpoint after an interruption.</string>
     <string name="hunter_periodic_toggle">Every 12 hours when Android allows</string>
     <string name="hunter_alerts_toggle">Optional local alerts</string>
     <string name="hunter_alerts_blocked">Android blocked notifications. Eligible signals are still saved locally.</string>

@@ -58,4 +58,5 @@
     <string name="hunter_exec_error_internal">An internal error interrupted the analysis.</string>
     <string name="hunter_exec_validate_index_a">Validating MAST index A</string>
     <string name="hunter_exec_validate_index_b">Validating MAST index B</string>
+    <string name="hunter_exec_transport_cause">Transport diagnostic: %1$s</string>
 </resources>

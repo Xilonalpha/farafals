@@ -39,7 +39,7 @@
     <string name="hunter_last_batch">Ultimo lotto: %1$s · %2$d TIC in comune · %3$d esclusi da TESS-EBs.</string>
     <string name="hunter_unknown_pair">coppia di settori sconosciuta</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
-    <string name="hunter_search_explanation">Analizza curve di luce SPOC reali a 2 minuti. Cerca nel primo settore e verifica lo stesso segnale nel secondo senza una nuova ricerca. Fino a due stelle per lotto.</string>
+    <string name="hunter_search_explanation">Analizza curve di luce SPOC reali a 2 minuti. Cerca nel primo settore e verifica lo stesso segnale nel secondo senza una nuova ricerca. Dopo un\'interruzione, l\'analisi riprende automaticamente dall\'ultimo punto salvato.</string>
     <string name="hunter_periodic_toggle">Ogni 12 ore quando Android lo consente</string>
     <string name="hunter_alerts_toggle">Avvisi locali facoltativi</string>
     <string name="hunter_alerts_blocked">Android ha bloccato le notifiche; i segnali idonei vengono comunque salvati in locale.</string>

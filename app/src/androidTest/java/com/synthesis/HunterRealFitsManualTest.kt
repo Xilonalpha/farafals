@@ -13,6 +13,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
+import com.synthesis.service.worker.HunterDownloadProduct
+import com.synthesis.service.worker.HunterTransportAcceptance
+import java.util.concurrent.atomic.AtomicLong
 import com.synthesis.service.worker.HunterRunPhase
 import com.synthesis.service.worker.HunterRunSource
 import org.json.JSONObject
@@ -41,10 +44,23 @@ class HunterRealFitsManualTest {
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
         ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+        val forceDrop = InstrumentationRegistry.getArguments().getString("hunterDropIndexA") == "true"
+        val interruptedOffset = AtomicLong(0)
+        if (forceDrop) {
+            // The test uses the real STScI socket. Close it once mid-body, not via a mocked
+            // error/response. End-to-end evidence must still come from the original session.
+            java.io.File(ui.activity.noBackupFilesDir, "hunter-index-v1").deleteRecursively()
+            java.io.File(ui.activity.noBackupFilesDir, "hunter-partial-v1").deleteRecursively()
+            HunterTransportAcceptance.afterChunk = { product, call, bytes, total ->
+                if (product == HunterDownloadProduct.INDEX_A && total != null &&
+                    bytes in 1_475_981L until total && interruptedOffset.compareAndSet(0, bytes)) {
+                    call.cancel()
+                    Log.i("HunterRealFitsAcceptance", "LIVE_INDEX_CONNECTION_CUT offset=$bytes total=$total")
+                }
+            }
+        }
         val requestedAt = System.currentTimeMillis()
         val tapUptime = SystemClock.elapsedRealtime()
-        ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
-
         var safeStopped = false
         var previousPhase = ""
         fun captureProgress(event: String, force: Boolean = false) {
@@ -67,6 +83,7 @@ class HunterRealFitsManualTest {
                 "lastProduct=${failedAttempt?.opt("product")} lastTIC=${failedAttempt?.opt("tic")}")
         }
         try {
+            ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
             ui.waitUntil(25_000) {
                 captureProgress("manual_start")
                 val s = Settings.snapshot(prefs)
@@ -93,6 +110,16 @@ class HunterRealFitsManualTest {
                 evidence != null
             }
             val data = checkNotNull(evidence)
+            if (forceDrop) {
+                val cut = interruptedOffset.get()
+                assertTrue("The real transfer was never interrupted mid-index", cut >= 1_475_981)
+                val failure = JSONObject(checkNotNull(prefs.getString(Settings.LAST_FAILURE, null)))
+                assertEquals("INDEX_A", failure.getString("product"))
+                assertTrue("No fresh transport exception", failure.getLong("at") >= requestedAt)
+                assertFalse("No exact exception type", failure.optString("exceptionTypes").isBlank())
+                assertTrue("Partial transfer progress was lost", failure.getLong("bytesDownloaded") >= cut)
+                Log.i("HunterRealFitsAcceptance", "LIVE_INDEX_AUTOMATIC_RECOVERY cut=$cut type=${failure.getString("exceptionTypes")} sameSession=true")
+            }
             val tic = data.getLong("tic")
             val sector = data.getInt("sector")
             val file = data.getString("filename")
@@ -121,6 +148,7 @@ class HunterRealFitsManualTest {
             assertTrue(retainedEvidence.getString("sha256").matches(Regex("[0-9a-f]{64}")))
             Log.i("HunterRealFitsAcceptance", "MANUAL_STOP_CONFIRMED periodicSettingUnchanged=$previousPeriodic")
         } finally {
+            HunterTransportAcceptance.afterChunk = null
             if (!safeStopped) {
                 captureProgress("failure_before_cleanup", force = true)
                 ui.runOnUiThread { Settings.stopOnce(ui.activity) }

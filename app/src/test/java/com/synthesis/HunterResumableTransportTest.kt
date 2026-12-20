@@ -1,0 +1,220 @@
+package com.synthesis
+
+import com.synthesis.service.worker.HunterMastIndexCache
+import com.synthesis.service.worker.HunterResumableTransport
+import java.io.File
+import java.io.IOException
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class HunterResumableTransportTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    // Arbitrary bytes for HTTP protocol tests, not photometry or simulated observations.
+    private val payload = ByteArray(150_000) { (it % 251).toByte() }
+    private val split = 33_019
+    private val etag = "\"index-v1\""
+
+    private fun Socket.headers(): Map<String, String> =
+        getInputStream().bufferedReader(Charsets.US_ASCII).let { reader ->
+            check(reader.readLine().startsWith("GET "))
+            generateSequence { reader.readLine()?.takeUnless(String::isEmpty) }.associate {
+                it.substringBefore(':').lowercase(java.util.Locale.US) to it.substringAfter(':').trim()
+            }
+        }
+
+    private fun Socket.send(status: String, length: Int, bytes: ByteArray, extras: String = "") {
+        getOutputStream().apply {
+            write(("HTTP/1.1 $status\r\nContent-Length: $length\r\nConnection: close\r\n$extras\r\n").toByteArray(Charsets.US_ASCII))
+            write(bytes)
+            flush()
+        }
+    }
+
+    private fun server(handler: (ServerSocket, String) -> Unit, test: (String) -> Unit) {
+        ServerSocket(0, 8, java.net.InetAddress.getByName("127.0.0.1")).use { socket ->
+            socket.soTimeout = 12_000
+            val url = "http://127.0.0.1:${socket.localPort}/index"
+            var backgroundError: Throwable? = null
+            val job = thread(isDaemon = true) { try { handler(socket, url) } catch (e: Throwable) { backgroundError = e } }
+            try { test(url) } finally { job.join(13_000) }
+            assertFalse("test server did not finish", job.isAlive)
+            backgroundError?.let { throw AssertionError("scripted HTTP peer failed", it) }
+        }
+    }
+
+    private fun transport(dir: File = folder.newFolder()) = HunterResumableTransport(
+        OkHttpClient.Builder().retryOnConnectionFailure(false).followRedirects(false)
+            .connectTimeout(2, TimeUnit.SECONDS).readTimeout(2, TimeUnit.SECONDS)
+            .callTimeout(4, TimeUnit.SECONDS).build(), dir,
+    )
+
+    @Test fun brokenSocketResumesOnlyMissingBytes() {
+        server({ peer, _ ->
+            peer.accept().use { connection ->
+                assertNull(connection.headers()["range"])
+                // Deliberately close the actual TCP connection before the advertised body ends.
+                connection.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n")
+            }
+            peer.accept().use { connection ->
+                val headers = connection.headers()
+                assertEquals("bytes=$split-", headers["range"])
+                assertEquals(etag, headers["if-range"])
+                assertEquals("identity", headers["accept-encoding"])
+                connection.send("206 Partial Content", payload.size - split, payload.copyOfRange(split, payload.size),
+                    "ETag: $etag\r\nContent-Range: bytes $split-${payload.lastIndex}/${payload.size}\r\n")
+            }
+        }) { url ->
+            val t = transport()
+            val progress = mutableListOf<Long>()
+            val errors = mutableListOf<IOException>()
+            val start = System.nanoTime()
+            val data = runBlocking {
+                t.download(url, payload.size, { got, _ -> progress.add(got) }, { errors.add(it) })
+            } as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+            assertEquals(1, errors.size)
+            assertTrue(errors.single() is java.net.ProtocolException || errors.single() is java.io.EOFException)
+            assertTrue(progress.count { it == split.toLong() } >= 2)
+            assertTrue("backoff was skipped", System.nanoTime() - start >= 900_000_000L)
+        }
+    }
+
+    @Test fun changedRepresentationRestartsInsteadOfAppending() {
+        val replacement = payload.reversedArray()
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n") }
+            peer.accept().use { c ->
+                assertEquals("bytes=$split-", c.headers()["range"])
+                c.send("200 OK", replacement.size, replacement, "ETag: \"index-v2\"\r\n")
+            }
+        }) { url ->
+            val data = runBlocking { transport().download(url, payload.size, { _, _ -> }) } as HunterResumableTransport.Result.Data
+            assertArrayEquals(replacement, data.body)
+        }
+    }
+
+    @Test fun inconsistentRangeIsNeverUsedAndRetriesFromZero() {
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n") }
+            peer.accept().use { c ->
+                assertEquals("bytes=$split-", c.headers()["range"])
+                c.send("206 Partial Content", 1, byteArrayOf(42),
+                    "ETag: \"different\"\r\nContent-Range: bytes ${split+1}-${split+1}/${payload.size}\r\n")
+            }
+            peer.accept().use { c ->
+                assertNull(c.headers()["range"])
+                c.send("200 OK", payload.size, payload, "ETag: $etag\r\n")
+            }
+        }) { url ->
+            val issues = mutableListOf<IOException>()
+            val data = runBlocking { transport().download(url, payload.size, { _, _ -> }, { issues.add(it) }) }
+                as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+            assertTrue(issues.any { it is HunterResumableTransport.RangeMismatch })
+        }
+    }
+
+    @Test fun interruptedResponseWithoutStrongValidatorRestartsFromZero() {
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: W/$etag\r\n") }
+            peer.accept().use { c ->
+                assertNull(c.headers()["range"])
+                c.send("200 OK", payload.size, payload)
+            }
+        }) { url ->
+            val data = runBlocking { transport().download(url, payload.size, { _, _ -> }) } as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+        }
+    }
+
+    @Test fun interruptedProcessCanResumeFromOnDiskValidator() {
+        val dir = folder.newFolder()
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n") }
+            peer.accept().use { c ->
+                val h = c.headers()
+                assertEquals("bytes=$split-", h["range"])
+                assertEquals(etag, h["if-range"])
+                c.send("206 Partial Content", payload.size - split, payload.copyOfRange(split, payload.size),
+                    "ETag: $etag\r\nContent-Range: bytes $split-${payload.lastIndex}/${payload.size}\r\n")
+            }
+        }) { url ->
+            assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+                runBlocking {
+                    transport(dir).download(url, payload.size, { _, _ -> },
+                        failure = { throw kotlinx.coroutines.CancellationException("End first execution") })
+                }
+            }
+            val data = runBlocking { transport(dir).download(url, payload.size, { _, _ -> }) } as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+        }
+    }
+
+    @Test fun rejectedRangeCannotProduceAFalseSuccess() {
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n") }
+            peer.accept().use { c ->
+                assertEquals("bytes=$split-", c.headers()["range"])
+                c.send("416 Range Not Satisfiable", 0, byteArrayOf(), "Content-Range: bytes */${payload.size}\r\n")
+            }
+            peer.accept().use { c ->
+                assertNull(c.headers()["range"])
+                c.send("200 OK", payload.size, payload, "ETag: $etag\r\n")
+            }
+        }) { url ->
+            val failures = mutableListOf<IOException>()
+            val data = runBlocking { transport().download(url, payload.size, { _, _ -> }, { failures.add(it) }) }
+                as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+            assertTrue(failures.any { (it as? HunterResumableTransport.Http)?.status == 416 })
+        }
+    }
+
+    @Test fun serverAvailabilityReturnsWithoutAnotherStart() {
+        server({ peer, _ ->
+            peer.accept().use { c ->
+                c.headers()
+                c.send("503 Service Unavailable", 0, byteArrayOf(), "Retry-After: 1\r\n")
+            }
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload) }
+        }) { url ->
+            val calls = mutableListOf<IOException>()
+            val data = runBlocking { transport().download(url, payload.size, { _, _ -> }, { calls.add(it) }) }
+                as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, data.body)
+            assertEquals(503, (calls.single() as HunterResumableTransport.Http).status)
+        }
+    }
+
+    @Test fun excessDeclaredBytesAreRefused() {
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size + 1, byteArrayOf(), "ETag: $etag\r\n") }
+        }) { url ->
+            assertThrows(HunterResumableTransport.TooLarge::class.java) {
+                runBlocking { transport().download(url, payload.size, { _, _ -> }) }
+            }
+        }
+    }
+
+    @Test fun validatedCacheSurvivesReopeningRejectsCorruptionAndExpires() {
+        val dir = folder.newFolder()
+        val firstStore = HunterMastIndexCache(dir)
+        firstStore.writeValidated(97, payload, HunterResumableTransport.sha(payload))
+        val nextStore = HunterMastIndexCache(dir)
+        assertArrayEquals(payload, nextStore.read(97, payload.size))
+        assertNull(nextStore.read(98, payload.size))
+        val entry = dir.listFiles()!!.single()
+        assertNull(HunterMastIndexCache(dir) { entry.lastModified() + 86_400_001 }.read(97, payload.size))
+        java.io.RandomAccessFile(entry, "rw").use { it.seek(entry.length() - 1); it.write(255) }
+        assertNull(nextStore.read(97, payload.size))
+    }
+}

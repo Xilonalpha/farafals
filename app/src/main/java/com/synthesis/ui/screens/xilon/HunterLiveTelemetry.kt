@@ -91,7 +91,8 @@ internal fun HunterLiveTelemetry(
     }
     data.tic?.let { Text(strings.getString(R.string.hunter_exec_current_tic, it),
         modifier = Modifier.testTag("planet_hunter_current_tic")) }
-    if (data.phase == HunterRunPhase.DOWNLOADING) {
+    if (data.phase == HunterRunPhase.DOWNLOADING ||
+        (data.phase == HunterRunPhase.PAUSED && data.product != null && data.bytesDownloaded > 0)) {
         val resource = when (data.product) {
             HunterDownloadProduct.INDEX_A -> R.string.hunter_exec_product_index_a
             HunterDownloadProduct.INDEX_B -> R.string.hunter_exec_product_index_b
@@ -139,6 +140,8 @@ internal fun HunterLiveTelemetry(
         Text(strings.getString(R.string.hunter_exec_detail, it.name),
             modifier = Modifier.testTag("planet_hunter_execution_error"))
     }
+    data.transportDiagnostic?.let { Text(strings.getString(R.string.hunter_exec_transport_cause, it),
+        modifier = Modifier.testTag("planet_hunter_transport_cause")) }
     if (data.updatedAtMillis > 0L) {
         val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM,
             strings.resources.configuration.locales[0]).format(Date(data.updatedAtMillis))

@@ -39,7 +39,7 @@
     <string name="hunter_last_batch">Ultimul lot: %1$s · %2$d TIC comune · %3$d excluse prin TESS-EBs.</string>
     <string name="hunter_unknown_pair">pereche de sectoare necunoscută</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
-    <string name="hunter_search_explanation">Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. Maximum două stele pe lot.</string>
+    <string name="hunter_search_explanation">Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. După o întrerupere, analiza se reia automat de la ultimul punct salvat.</string>
     <string name="hunter_periodic_toggle">Fundal la 12 ore, când permite Android</string>
     <string name="hunter_alerts_toggle">Alerte locale opționale</string>
     <string name="hunter_alerts_blocked">Android a blocat alertele; semnalele eligibile tot se salvează local.</string>

@@ -25,6 +25,7 @@ internal data class HunterExecutionSnapshot(
     val source: HunterRunSource? = null,
     val stopReason: Int? = null,
     val updatedAtMillis: Long = 0,
+    val transportDiagnostic: String? = null,
 )
 
 internal object HunterExecutionPolicy {

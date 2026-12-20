@@ -27,9 +27,8 @@ import com.synthesis.engine.xilon.RawFitsCadence
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
 import com.synthesis.engine.xilon.matchesTessCadence
 import com.synthesis.engine.xilon.predictSector
-import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +40,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.json.JSONObject
 
 import android.app.ActivityManager
@@ -51,11 +49,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.net.SocketTimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resumeWithException
-import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.Response
 import retrofit2.HttpException
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings.Session
@@ -68,10 +62,17 @@ internal class HunterSurveyRunner @Inject constructor(
     http: OkHttpClient,
 ) {
     private val client = http.newBuilder().followRedirects(false).followSslRedirects(false)
-        .connectTimeout(12, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(35, TimeUnit.SECONDS).build()
+        .connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(90, TimeUnit.SECONDS).cache(null).retryOnConnectionFailure(false).build()
+    private val download = HunterResumableTransport(client, File(context.noBackupFilesDir, "hunter-partial-v1"))
+    private val indexes = HunterMastIndexCache(File(context.noBackupFilesDir, "hunter-index-v1"))
 
     private val mutex = Mutex()
+
+    /** Type codes only, not raw server messages, URLs, credentials or response bodies. */
+    private fun diagnostic(e: Throwable) = generateSequence(e) { it.cause }
+        .take(6).joinToString("/") { it.javaClass.simpleName }
+
 
     enum class Outcome { BUSY, YIELDED, COMPLETE, ABORTED, RETRYABLE, FAILED }
 
@@ -119,13 +120,29 @@ internal class HunterSurveyRunner @Inject constructor(
                 throw CancellationException("Hunter scope no longer active")
         }
 
+        fun retrying(code: HunterErrorCode, http: Int?, types: String) {
+            checkActive()
+            current = current.copy(phase = HunterRunPhase.PAUSED, errorCode = code, httpCode = http,
+                transportDiagnostic = types)
+            Settings.update(prefs, session, current)
+            Settings.commitWhileCurrent(prefs, session) { tx ->
+                tx.putString(Settings.LAST_FAILURE, JSONObject().put("errorCode", code.name)
+                    .put("httpCode", http ?: JSONObject.NULL).put("product", current.product?.name)
+                    .put("tic", current.tic ?: JSONObject.NULL).put("bytesDownloaded", current.bytesDownloaded)
+                    .put("bytesTotal", current.bytesTotal ?: JSONObject.NULL)
+                    .put("exceptionTypes", types).put("at", System.currentTimeMillis()).toString())
+            }
+            if (BuildConfig.DEBUG) Log.w("HunterTransport", "RETRY product=${current.product} bytes=${current.bytesDownloaded} total=${current.bytesTotal} type=$types")
+        }
+
         // Download thread only. Persist throttled bytes but don't block a socket on WM database progress.
         fun bytes(count: Long, total: Long?, force: Boolean = false) {
             checkActive()
             val now = SystemClock.elapsedRealtime()
             if (!force && now - lastBytesMs < 350) return
             lastBytesMs = now
-            current = current.copy(bytesDownloaded = count, bytesTotal = total)
+            current = current.copy(phase = HunterRunPhase.DOWNLOADING, bytesDownloaded = count,
+                bytesTotal = total, errorCode = null, httpCode = null, transportDiagnostic = null)
             Settings.update(prefs, session, current)
         }
     }
@@ -151,17 +168,16 @@ internal class HunterSurveyRunner @Inject constructor(
                 failed(prefs, state, e.code, e.http)
             } catch (e: HttpException) {
                 failed(prefs, state, HunterErrorCode.HTTP, e.code())
-            } catch (_: SocketTimeoutException) {
-                failed(prefs, state, HunterErrorCode.TIMEOUT)
+            } catch (e: HunterResumableTransport.Http) {
+                failed(prefs, state, HunterErrorCode.HTTP, e.status, diagnostic(e))
+            } catch (e: HunterResumableTransport.LocalStorage) {
+                failed(prefs, state, HunterErrorCode.STORAGE_LOW, types = diagnostic(e))
+            } catch (_: HunterResumableTransport.TooLarge) {
+                failed(prefs, state, HunterErrorCode.PRODUCT_TOO_LARGE)
             } catch (e: IOException) {
-                if (BuildConfig.DEBUG) {
-                    // Error types distinguish DNS, protocol and TLS without including
-                    // URLs, tokens, response bodies, or untrusted exception messages.
-                    val types = generateSequence<Throwable>(e) { it.cause }
-                        .take(4).joinToString("/") { it.javaClass.simpleName }
-                    Log.w("HunterTransport", "NETWORK product=${state.current.product} type=$types")
-                }
-                failed(prefs, state, HunterErrorCode.NETWORK)
+                val types = diagnostic(e)
+                if (BuildConfig.DEBUG) Log.w("HunterTransport", "TERMINAL_ATTEMPT product=${state.current.product} type=$types")
+                failed(prefs, state, networkCode(e), types = types)
             } catch (_: IllegalArgumentException) {
                 failed(prefs, state, HunterErrorCode.INVALID_DATA)
             } catch (_: Exception) {
@@ -172,18 +188,27 @@ internal class HunterSurveyRunner @Inject constructor(
         }
     }
 
-    private fun failed(prefs: SharedPreferences, state: State, code: HunterErrorCode, http: Int? = null): Outcome {
+    private fun networkCode(e: IOException) = when (e) {
+        is HunterResumableTransport.Http -> HunterErrorCode.HTTP
+        is SocketTimeoutException -> HunterErrorCode.TIMEOUT
+        else -> HunterErrorCode.NETWORK
+    }
+
+    private fun failed(
+        prefs: SharedPreferences, state: State, code: HunterErrorCode, http: Int? = null, types: String? = null
+    ): Outcome {
         val transient = when (code) {
             HunterErrorCode.NETWORK, HunterErrorCode.TIMEOUT, HunterErrorCode.MEMORY_LOW, HunterErrorCode.STORAGE_LOW -> true
             HunterErrorCode.HTTP -> http == 408 || http == 429 || (http != null && http in 500..599)
             else -> false
         }
         val value = state.current.copy(phase = if (transient) HunterRunPhase.PAUSED else HunterRunPhase.FAILED,
-            errorCode = code, httpCode = http)
+            errorCode = code, httpCode = http, transportDiagnostic = types)
         Settings.commitWhileCurrent(prefs, state.session) { tx ->
             val failure = JSONObject().put("errorCode", code.name).put("httpCode", http ?: JSONObject.NULL)
                 .put("product", state.current.product?.name ?: JSONObject.NULL)
-                .put("tic", state.current.tic ?: JSONObject.NULL)
+                .put("tic", state.current.tic ?: JSONObject.NULL).put("exceptionTypes", types ?: JSONObject.NULL)
+                .put("bytesDownloaded", state.current.bytesDownloaded).put("bytesTotal", state.current.bytesTotal ?: JSONObject.NULL)
                 .put("at", System.currentTimeMillis())
             tx.putString(Settings.STATUS, HunterStatus.of(if (code == HunterErrorCode.TIMEOUT) Kind.TIMEOUT else Kind.SOURCE_FAILED).encode())
                 .putString(Settings.LAST_FAILURE, failure.toString())
@@ -192,9 +217,9 @@ internal class HunterSurveyRunner @Inject constructor(
         return if (transient) Outcome.RETRYABLE else Outcome.FAILED
     }
 
-    private fun checkResources() {
+    private fun checkResources(transferCap: Int = 0) {
         // Downloads are streamed into bounded buffers. Preserve storage for durable cursors/evidence.
-        if (StatFs(context.filesDir.absolutePath).availableBytes < 32L * 1024 * 1024)
+        if (StatFs(context.filesDir.absolutePath).availableBytes < 32L * 1024 * 1024 + transferCap)
             throw Unavailable(HunterErrorCode.STORAGE_LOW)
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo()
@@ -204,58 +229,7 @@ internal class HunterSurveyRunner @Inject constructor(
         }
     }
 
-    private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
-        .joinToString("") { "%02x".format(it) }
-
-    private sealed interface Fetch {
-        data class Data(val body: ByteArray) : Fetch
-        data class Redirect(val location: String?) : Fetch
-    }
-
-    private suspend fun fetch(url: String, max: Int, filename: String?, allowRedirect: Boolean, state: State): Fetch =
-        suspendCancellableCoroutine { continuation ->
-            val call = client.newCall(Request.Builder().url(url).get().build())
-            continuation.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {
-                    if (continuation.isActive) continuation.resumeWithException(e)
-                }
-
-                override fun onResponse(call: Call, response: Response) {
-                    val result = runCatching {
-                        response.use {
-                            if (it.code in setOf(302, 307) && filename != null) {
-                                if (!allowRedirect) throw Unavailable(HunterErrorCode.TOO_MANY_REDIRECTS, it.code)
-                                return@use Fetch.Redirect(it.header("Location"))
-                            }
-                            if (!it.isSuccessful) {
-                                if (filename != null && it.code in setOf(404, 410))
-                                    throw UnusableCurve(HunterStatus.of(Kind.FITS_GONE, it.code.toLong()))
-                                throw Unavailable(HunterErrorCode.HTTP, it.code)
-                            }
-                            val body = it.body ?: throw Unavailable(HunterErrorCode.EMPTY_BODY)
-                            val total = body.contentLength().takeIf { length -> length >= 0 }
-                            if (total != null && total > max) throw Unavailable(HunterErrorCode.PRODUCT_TOO_LARGE)
-                            val output = ByteArrayOutputStream()
-                            val buffer = ByteArray(16384)
-                            state.bytes(0, total, true)
-                            body.byteStream().use { input ->
-                                while (continuation.isActive) {
-                                    val n = input.read(buffer)
-                                    if (n < 0) break
-                                    if (n > max - output.size()) throw Unavailable(HunterErrorCode.PRODUCT_TOO_LARGE)
-                                    output.write(buffer, 0, n)
-                                    state.bytes(output.size().toLong(), total)
-                                }
-                            }
-                            state.bytes(output.size().toLong(), total, true)
-                            Fetch.Data(output.toByteArray())
-                        }
-                    }
-                    if (continuation.isActive) continuation.resumeWith(result)
-                }
-            })
-        }
+    private fun sha(bytes: ByteArray) = HunterResumableTransport.sha(bytes)
 
     private suspend fun bytes(
         url: String, max: Int, state: State, product: HunterDownloadProduct,
@@ -267,12 +241,45 @@ internal class HunterSurveyRunner @Inject constructor(
         var next = url
         repeat(2) { hop ->
             currentCoroutineContext().ensureActive()
-            when (val result = fetch(next, max, filename, hop == 0, state)) {
-                is Fetch.Data -> {
+            var firstProgress = true
+            var latestCount: Long? = null
+            var latestTotal: Long? = null
+            val result = try {
+                download.download(next, max, progress = { count, total ->
+                    // First callback for each request reports the actual resume offset.
+                    if (firstProgress && BuildConfig.DEBUG && count > 0) {
+                        Log.i("HunterTransport", "RANGE_ACCEPTED product=$product offset=$count total=$total")
+                    }
+                    val end = count == total
+                    latestCount = count
+                    latestTotal = total
+                    state.bytes(count, total, firstProgress || end)
+                    firstProgress = false
+                }, failure = { e ->
+                    latestCount?.let { state.bytes(it, latestTotal, force = true) }
+                    state.retrying(networkCode(e), (e as? HunterResumableTransport.Http)?.status, diagnostic(e))
+                }, onAttempt = {
+                    state.checkActive()
+                    checkResources(max)
+                    firstProgress = true
+                    latestCount = null
+                    latestTotal = null
+                }, afterChunk = { call, count, total ->
+                    if (BuildConfig.DEBUG) HunterTransportAcceptance.afterChunk?.invoke(product, call, count, total)
+                })
+            } catch (e: HunterResumableTransport.Http) {
+                if (filename != null && e.status in setOf(404, 410))
+                    throw UnusableCurve(HunterStatus.of(Kind.FITS_GONE, e.status.toLong()))
+                throw e
+            }
+            when (result) {
+                is HunterResumableTransport.Result.Data -> {
                     state.publish(state.current)
                     return result.body
                 }
-                is Fetch.Redirect -> {
+                is HunterResumableTransport.Result.Redirect -> {
+                    if (filename == null) throw Unavailable(HunterErrorCode.HTTP, result.status)
+                    if (hop != 0) throw Unavailable(HunterErrorCode.TOO_MANY_REDIRECTS, result.status)
                     val u = result.location?.toHttpUrlOrNull()
                         ?: throw Unavailable(HunterErrorCode.UNAUTHORIZED_REDIRECT)
                     if (!u.isHttps || u.host != "stpubdata.s3.us-east-1.amazonaws.com" ||
@@ -291,7 +298,7 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private suspend fun loadIndex(sector: Int, state: State, product: HunterDownloadProduct) = bytes(
         "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_${sector}_lc.sh",
-        10 * 1024 * 1024, state, product,
+        INDEX_MAX, state, product,
     )
 
     private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
@@ -371,11 +378,27 @@ internal class HunterSurveyRunner @Inject constructor(
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
         }
         suspend fun loadAndReadIndex(sector: Int, product: HunterDownloadProduct): Pair<Map<Long, HunterProduct>, String> {
+            checkResources()
+            indexes.read(sector, INDEX_MAX)?.let { cached ->
+                val parsed = runCatching { PlanetHunterPolicy.index(cached.toString(Charsets.UTF_8), sector) }.getOrNull()
+                if (parsed != null) {
+                    state.analyze(tic = null, product = product)
+                    if (BuildConfig.DEBUG) Log.i("HunterTransport", "VALIDATED_INDEX_CACHE_HIT sector=$sector bytes=${cached.size}")
+                    return parsed to sha(cached)
+                }
+                indexes.invalidate(sector)
+            }
             val body = loadIndex(sector, state, product)
             state.analyze(tic = null, product = product)
             val index = PlanetHunterPolicy.index(body.toString(Charsets.UTF_8), sector)
             state.checkActive()
-            return index to sha(body)
+            val hash = sha(body)
+            try {
+                indexes.writeValidated(sector, body, hash)
+            } catch (e: IOException) {
+                if (BuildConfig.DEBUG) Log.w("HunterTransport", "INDEX_CACHE_WRITE_FAILED type=${diagnostic(e)}")
+            }
+            return index to hash
         }
         val (ixA, shaA) = loadAndReadIndex(pair.a, HunterDownloadProduct.INDEX_A)
         val (ixB, shaB) = loadAndReadIndex(pair.b, HunterDownloadProduct.INDEX_B)
@@ -481,6 +504,7 @@ internal class HunterSurveyRunner @Inject constructor(
     }
 
     companion object {
+        private const val INDEX_MAX = 10 * 1024 * 1024
         private const val CHANNEL="synthesis_hunter_local_review_v1"
         const val EB_CSV="https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv"
     }
