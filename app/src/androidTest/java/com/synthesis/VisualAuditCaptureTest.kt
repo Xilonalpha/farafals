@@ -626,11 +626,34 @@ class VisualAuditCaptureTest {
         }
     }
 
+    private fun waitForInvestigationFixtureTitle(
+        surface: String,
+        title: androidx.compose.ui.test.SemanticsNodeInteractionCollection
+    ) {
+        try {
+            ui.waitUntil(timeoutMillis = 8_000) { title.fetchSemanticsNodes().isNotEmpty() }
+        } catch (failure: Throwable) {
+            // Preserve the actual failed viewport and the test row's presence without treating either as a pass.
+            runCatching { capture("investigation-fixture-$surface-failed", waitForComposeIdle = false) }
+                .exceptionOrNull()?.let { failure.addSuppressed(it) }
+            runCatching {
+                val rowExists = withVisualDatabase { db ->
+                    db.openHelper.readableDatabase.query(
+                        "SELECT 1 FROM investigations WHERE id = ?", arrayOf(visualFixtureId)
+                    ).use { it.moveToFirst() }
+                }
+                File(root, "investigation-fixture-diagnostics.tsv")
+                    .appendText("$stage\t$surface\tfixturePresent=$rowExists\n")
+            }.exceptionOrNull()?.let { failure.addSuppressed(it) }
+            throw failure
+        }
+    }
+
     @Test fun investigationRoutesWithLocalRoomFixture() {
         home().performScrollToKey("home_research_overview")
         val visibleTitle = ui.onAllNodesWithText(visualFixtureTitle, useUnmergedTree = true)
         // The Home StateFlow starts empty while Room loads the seeded row.
-        ui.waitUntil(timeoutMillis = 8_000) { visibleTitle.fetchSemanticsNodes().isNotEmpty() }
+        waitForInvestigationFixtureTitle("home", visibleTitle)
         val card = ui.onNode(
             hasClickAction() and hasAnyDescendant(hasText(visualFixtureTitle)),
             useUnmergedTree = true
@@ -645,7 +668,7 @@ class VisualAuditCaptureTest {
                     .fetchSemanticsNodes().isEmpty()
             }
         }
-        ui.waitUntil(timeoutMillis = 8_000) { visibleTitle.fetchSemanticsNodes().isNotEmpty() }
+        waitForInvestigationFixtureTitle("detail", visibleTitle)
         capture("investigation-detail")
         val routes = listOf(
             Triple("Evidence Graph", "EVIDENCE GRAPH", "investigation-evidence-graph"),
