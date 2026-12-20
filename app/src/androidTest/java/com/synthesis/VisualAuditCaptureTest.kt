@@ -401,6 +401,12 @@ class VisualAuditCaptureTest {
                     ui.onNodeWithText(trNow("No photometry session loaded"), substring = true,
                         useUnmergedTree = true).assertExists()
                     tag("live_photometry_metadata").assertDoesNotExist()
+                    tag("live_photometry_list").performScrollToKey("light-curve")
+                    tag("live_photometry_empty_plot").performScrollTo().assertIsDisplayed()
+                    tag("live_photometry_populated_plot").assertDoesNotExist()
+                    awaitAdvancedPanelFrames()
+                    capture("$title-empty-light-curve")
+                    recordErgonomics("$title-empty-light-curve", "live_photometry_empty_plot")
                 }
             }
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {

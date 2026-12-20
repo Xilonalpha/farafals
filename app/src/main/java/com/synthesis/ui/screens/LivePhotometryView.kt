@@ -86,7 +86,7 @@ fun LivePhotometryView(
     var showConfigDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("live_photometry_list"),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -148,7 +148,7 @@ fun LivePhotometryView(
 
                     val target = listOf(session.candidateName, session.hostStar)
                         .filter { it.isNotBlank() }.joinToString(" • ")
-                    val observerLabel = tr("Observer")
+                    val observerLabel = tr("Observer Name")
                     val observatoryLabel = tr("Observing site")
                     val opticsLabel = tr("Optics")
                     val cameraLabel = tr("Camera model")
@@ -215,7 +215,7 @@ fun LivePhotometryView(
                 ) {
                     Icon(Icons.Default.Videocam, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("DESCHIDE CAMERA TELESCOP & ANALIZĂ FITS LIVE", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("Telescope camera / live FITS analysis", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
 
                 ScientificActionGroup("photometry_actions", minimumInlineWidth = 340.dp) { actionModifier ->
@@ -246,20 +246,22 @@ fun LivePhotometryView(
         }
 
         // GRAFIC NATIV CANVAS: CURBA DE LUMINĂ A TRANZITULUI
-        item {
+        item(key = "light-curve") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "CURBA DE LUMINĂ MĂSURATĂ (FLUX RELATIV)",
+                            if (session.dataPoints.isEmpty()) "Light curve"
+                            else if (session.isRealImportedData) "CURBA DE LUMINĂ MĂSURATĂ (FLUX RELATIV)"
+                            else "Modelled light curve (relative flux)",
                             style = MaterialTheme.typography.labelSmall,
                             color = AccentCyan
                         )
@@ -269,6 +271,23 @@ fun LivePhotometryView(
                             color = TextSecondary
                         )
                     }
+                    if (session.dataPoints.isEmpty()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            "No photometric measurements to plot.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary,
+                            modifier = Modifier.testTag("live_photometry_empty_plot")
+                        )
+                        if (session.calculatedMidTransitBjd > 0.0) {
+                            Text(
+                                "Mid-Transit BJD: ${String.format(java.util.Locale.US, "%.4f", session.calculatedMidTransitBjd)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = AccentGreen
+                            )
+                        }
+                        return@Column
+                    }
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -277,6 +296,7 @@ fun LivePhotometryView(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(210.dp)
+                            .testTag("live_photometry_populated_plot")
                             .background(Color(0xFF020408), RoundedCornerShape(8.dp))
                             .padding(8.dp)
                     ) {
