@@ -1,5 +1,6 @@
 package com.synthesis
 
+import com.synthesis.viewmodel.exoplanet.AdvancedTab
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -301,8 +302,12 @@ class VisualAuditCaptureTest {
         tap("advanced_modules_open")
         tag("advanced_modules_list").assertExists()
         capture("advanced-discovery-modules")
-        android.util.Log.i("VisualAuditRoute", "advanced: catalog photographed; invoking system Back")
-        visualShell("input keyevent 4")
+        if (stage == "after") {
+            recordErgonomics("advanced-discovery-modules", "advanced_modules_close")
+            tap("advanced_modules_close")
+        } else {
+            visualShell("input keyevent 4")
+        }
         ui.waitUntil(timeoutMillis = 5_000) {
             ui.onAllNodesWithTag("advanced_modules_list", useUnmergedTree = true)
                 .fetchSemanticsNodes().isEmpty()
@@ -337,6 +342,45 @@ class VisualAuditCaptureTest {
         tag("atmosphere_decoder").assertIsDisplayed()
         capture("advanced-catalog-jwst-selected")
     }
+
+    private fun auditAdvancedCatalogPartition(part: Int) {
+        openCatalog("plato_astero", "LABORATORY")
+        val registry = AdvancedTab.catalogModules
+        check(registry.isNotEmpty())
+        val modules = registry.filterIndexed { index, _ -> index % 3 == part }
+            .sortedBy { it == AdvancedTab.AR_SKY_CAMERA }
+        check(modules.isNotEmpty())
+        for (module in modules) {
+            tap("advanced_modules_open")
+            val catalog = tag("advanced_modules_list").assertIsDisplayed()
+            val row = "advanced_module_${module.name}"
+            catalog.performScrollToNode(hasTestTag(row))
+            tag(row).performScrollTo().assertIsDisplayed()
+            val title = "advanced-registry-${module.name.lowercase()}"
+            capture("$title-catalog")
+            recordErgonomics("$title-catalog", "advanced_modules_list", row)
+            tap(row)
+            tag("advanced_modules_list").assertDoesNotExist()
+            if (module == AdvancedTab.AR_SKY_CAMERA) {
+                tag("skyar_back_button").assertExists()
+            } else if (stage == "after") {
+                tag("advanced_panel_${module.name}").assertIsDisplayed()
+                tag("advanced_selected_tab_${module.name}").assertIsSelected()
+            } else {
+                ui.onNode(isSelected() and hasAnyDescendant(hasText(trNow(module.title))),
+                    useUnmergedTree = true
+                ).assertExists()
+            }
+            capture("$title-panel")
+            File(root, "advanced-module-routes.tsv").appendText(
+                "${module.name}\t${if (module.isFreeTier) "FREE" else "TRIAL_OR_ENTITLED"}\tOPENED\n"
+            )
+        }
+    }
+
+    @Test fun advancedCatalogPartition0() = auditAdvancedCatalogPartition(0)
+    @Test fun advancedCatalogPartition1() = auditAdvancedCatalogPartition(1)
+    @Test fun advancedCatalogPartition2() = auditAdvancedCatalogPartition(2)
 
     private fun jwstComparatorList(): SemanticsNodeInteraction =
         if (stage == "after") tag("jwst_comparator_content")
