@@ -1,0 +1,105 @@
+package com.synthesis
+
+import android.os.SystemClock
+import android.util.Log
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
+import com.synthesis.service.worker.HunterRunPhase
+import com.synthesis.service.worker.HunterRunSource
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Runs in the dedicated network-enabled Android acceptance workflow. No local FITS
+ * fixture, substituted gateway, synthesized candidate, or fake ViewModel is used.
+ */
+@RunWith(AndroidJUnit4::class)
+class HunterRealFitsManualTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun manualTapStartsAndVerifiesARealSPOCFitsBeforeStop() {
+        assumeTrue(
+            "Real MAST acceptance is invoked explicitly by the dedicated Android workflow",
+            InstrumentationRegistry.getArguments().getString("hunterLive") == "true",
+        )
+        val prefs = Settings.prefs(ui.activity)
+        val previousPeriodic = prefs.getBoolean(Settings.ENABLED, false)
+        ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+        ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
+        ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+        val requestedAt = System.currentTimeMillis()
+        val tapUptime = SystemClock.elapsedRealtime()
+        ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+
+        var safeStopped = false
+        try {
+            ui.waitUntil(25_000) {
+                val s = Settings.snapshot(prefs)
+                s.updatedAtMillis >= requestedAt &&
+                    (s.source == HunterRunSource.MANUAL_FOREGROUND || s.source == HunterRunSource.MANUAL_WORK) &&
+                    s.phase in setOf(HunterRunPhase.DOWNLOADING, HunterRunPhase.ANALYZING)
+            }
+            val startedAfterMs = SystemClock.elapsedRealtime() - tapUptime
+            val activeToken = checkNotNull(Settings.activeSession(prefs)).token
+            var evidence: JSONObject? = null
+            ui.waitUntil(360_000) {
+                val s = Settings.snapshot(prefs)
+                if (s.updatedAtMillis >= requestedAt && s.phase == HunterRunPhase.FAILED) {
+                    throw AssertionError("Live Hunter failed: ${s.errorCode}, HTTP ${s.httpCode}, product ${s.product}")
+                }
+                evidence = prefs.getString(Settings.LAST_VERIFIED_FITS, null)?.let {
+                    runCatching { JSONObject(it) }.getOrNull()
+                }?.takeIf {
+                    it.optLong("verifiedAt") >= requestedAt &&
+                        it.optString("sessionToken") == activeToken &&
+                        it.optString("source") in setOf("MANUAL_FOREGROUND", "MANUAL_WORK")
+                }
+                evidence != null
+            }
+            val data = checkNotNull(evidence)
+            val tic = data.getLong("tic")
+            val sector = data.getInt("sector")
+            val file = data.getString("filename")
+            val hash = data.getString("sha256")
+            val source = data.getString("source")
+            val bytes = data.getLong("downloadBytes")
+            val raw = data.getInt("rawCadences")
+            val retained = data.getInt("retainedCadences")
+            assertTrue(tic > 0)
+            assertTrue("Unexpected FITS sector: $sector", sector in setOf(1, 2, 64, 69, 97, 98))
+            assertTrue(file.matches(Regex("tess[0-9]{13}-s[0-9]{4}-[0-9]{16}-[0-9]{4}-s_lc\\.fits")))
+            assertTrue(file.contains("-s%04d-%016d-".format(java.util.Locale.US, sector, tic)))
+            assertTrue(hash.matches(Regex("[0-9a-f]{64}")))
+            assertTrue(bytes in 1L..(18L * 1024L * 1024L))
+            assertTrue(raw in 1200..50_000)
+            assertTrue(retained in 200..3800)
+            Log.i("HunterRealFitsAcceptance",
+                "REAL_FITS_VERIFIED source=$source startMs=$startedAfterMs TIC=$tic sector=$sector bytes=$bytes raw=$raw retained=$retained sha256=$hash file=$file")
+
+            ui.onNodeWithTag("planet_hunter_stop").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(15_000) { Settings.snapshot(prefs).phase == HunterRunPhase.STOPPED }
+            safeStopped = true
+            assertEquals(previousPeriodic, prefs.getBoolean(Settings.ENABLED, false))
+            val retainedEvidence = JSONObject(checkNotNull(prefs.getString(Settings.LAST_VERIFIED_FITS, null)))
+            assertTrue(retainedEvidence.optLong("verifiedAt") >= data.getLong("verifiedAt"))
+            assertTrue(retainedEvidence.getString("sha256").matches(Regex("[0-9a-f]{64}")))
+            Log.i("HunterRealFitsAcceptance", "MANUAL_STOP_CONFIRMED periodicSettingUnchanged=$previousPeriodic")
+        } finally {
+            if (!safeStopped) ui.runOnUiThread { Settings.stopOnce(ui.activity) }
+        }
+    }
+}

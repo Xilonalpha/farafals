@@ -1,0 +1,55 @@
+name: Hunter real FITS on Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/rc123-hunter-device.yml'
+      - 'app/src/androidTest/java/com/synthesis/HunterRealFitsManualTest.kt'
+      - 'app/src/main/java/com/synthesis/service/worker/*Hunter*.kt'
+      - 'app/src/main/java/com/synthesis/ui/screens/xilon/*Hunter*.kt'
+      - 'app/src/main/AndroidManifest.xml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable the Android emulator on the CI runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/ghcup /opt/ghc /usr/local/share/boost
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          mkdir -p hunter-device-evidence
+          printf '%s\n' "$GITHUB_SHA" > hunter-device-evidence/source-commit.txt
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          disk-size: 2048M
+          target: google_apis
+          disable-animations: true
+          script: bash repair_audit/planet_hunter/verify-android-live.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hunter-real-fits-android-${{ matrix.api }}
+          path: |
+            hunter-device-evidence/
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/research-planet-hunter.yml'
       - 'app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt'
       - 'app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterWorker.kt'
+      - 'app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt'
       - 'repair_audit/planet_hunter/**'
   workflow_dispatch:
 permissions:

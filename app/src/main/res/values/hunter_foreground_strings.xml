@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_foreground_channel">Planet Hunter analysis</string>
+    <string name="hunter_foreground_title">Planet Hunter is processing observations</string>
+    <string name="hunter_foreground_body">Continues from the last saved target when Android allows.</string>
+    <string name="hunter_foreground_stop">Stop manual scan</string>
+</resources>

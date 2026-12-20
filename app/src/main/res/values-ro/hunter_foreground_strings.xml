@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_foreground_channel">Analiză Planet Hunter</string>
+    <string name="hunter_foreground_title">Planet Hunter procesează observațiile</string>
+    <string name="hunter_foreground_body">Continuă de la ultima țintă salvată când Android permite.</string>
+    <string name="hunter_foreground_stop">Oprește căutarea manuală</string>
+</resources>

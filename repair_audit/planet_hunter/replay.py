@@ -19,6 +19,7 @@ from fap_noise_inputs import download,write,sha
 POLICY=ENGINE.with_name("PlanetHunterPolicy.kt")
 SHAPE=ENGINE.with_name("TransitShape.kt")
 WORKER=Path("app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterWorker.kt")
+RUNNER=WORKER.with_name("HunterSurveyRunner.kt")
 EB="https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv"
 
 def main():
@@ -33,7 +34,7 @@ def main():
         list(pool.map(lambda s:path_index(out,s),(97,98)))
     fits=[materialize(out,WASP,s) for s in (97,98)]
     write(out/"replay-manifest.json",dict(source=[p[1] for p in fits],label="KNOWN_PLANET_CONTROL_NEVER_A_NEW_CANDIDATE",
-        exact_engine_sha256=sha(ENGINE),policy_sha256=sha(POLICY),worker_sha256=sha(WORKER),
+        exact_engine_sha256=sha(ENGINE),policy_sha256=sha(POLICY),worker_sha256=sha(WORKER),runner_sha256=sha(RUNNER),
         official_index_files=[str(out/"indexes"/f"s{s}.sh") for s in (97,98)],no_FAP_activated=True))
     download(EB,out/"published-EBS.csv")
     tap="https://exoplanetarchive.ipac.caltech.edu/TAP/sync?"+urlencode(dict(

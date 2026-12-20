@@ -19,6 +19,7 @@ import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -49,6 +50,10 @@ internal fun AutonomousPlanetHunterCard() {
     val language = LocalAppLanguage.current
     val localized = remember(context, language) { localizedAppContext(context) }
     val p=remember(context) { Settings.prefs(context) }
+    var execution by remember(p) { mutableStateOf(Settings.snapshot(p)) }
+    val manual by remember(context) { Settings.manualWorkInfo(context) }.collectAsState(initial = null)
+    val periodic by remember(context) { Settings.periodicWorkInfo(context) }.collectAsState(initial = null)
+
     var selected by remember(p) { mutableStateOf(Settings.selected(p)) }
     var enabled by remember(p) { mutableStateOf(p.getBoolean(Settings.ENABLED,false)) }
     var alerts by remember(p) { mutableStateOf(p.getBoolean(Settings.ALERTS,false)) }
@@ -70,6 +75,7 @@ internal fun AutonomousPlanetHunterCard() {
     LaunchedEffect(p) {
         while (true) {
             status=HunterStatus.decode(p.getString(Settings.STATUS, null))
+            execution=Settings.snapshot(p)
             processed=p.getLong(Settings.PROCESSED,0)
             reviews=p.getLong(Settings.REVIEWS,0)
             last=p.getString(Settings.LATEST,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -102,9 +108,11 @@ internal fun AutonomousPlanetHunterCard() {
             if (permissionDenied) Text(localized.getString(R.string.hunter_alerts_blocked))
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick={ Settings.runOnce(context) },modifier=Modifier.testTag("planet_hunter_run")) {
-                    Text(localized.getString(R.string.hunter_run_once))
+                    Text(localized.getString(R.string.hunter_exec_start))
                 }
-                OutlinedButton(onClick={ Settings.stopOnce(context) }) { Text(localized.getString(R.string.hunter_stop_once)) }
+                OutlinedButton(onClick={ Settings.stopOnce(context) },modifier=Modifier.testTag("planet_hunter_stop")) {
+                    Text(localized.getString(R.string.hunter_exec_stop))
+                }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 ScientificExportButton(label=localized.getString(R.string.hunter_export_csv),suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
@@ -118,6 +126,7 @@ internal fun AutonomousPlanetHunterCard() {
                     Export.json(frozen).toByteArray(Charsets.UTF_8)
                 }
             }
+            HunterLiveTelemetry(localized, execution, manual, periodic.takeIf { enabled })
             Text(status.localizedText(localized), modifier=Modifier.testTag("planet_hunter_status"))
             Text(localized.getString(R.string.hunter_counter, processed, reviews))
             receipt?.let {
