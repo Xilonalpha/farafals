@@ -1077,41 +1077,54 @@ private fun ResearchOverviewSection(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(AccentGreen, CircleShape)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        "PROIECTE & INVESTIGAȚII (${activeTasks.size})",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp
-                    )
+        Column(modifier = Modifier.padding(12.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = maxWidth < 280.dp && LocalDensity.current.fontScale > 1.15f
+                val heading: @Composable (Modifier) -> Unit = { headingModifier ->
+                    Row(
+                        modifier = headingModifier,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.size(8.dp).background(AccentGreen, CircleShape))
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "PROIECTE & INVESTIGAȚII (${activeTasks.size})",
+                            modifier = Modifier.testTag("home_research_heading"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                    }
                 }
-
-                TextButton(
-                    onClick = onViewArchive,
-                    contentPadding = PaddingValues(0.dp)
-                ) {
-                    Text(
-                        "Arhivă ($discoveriesCount) →",
-                        color = AccentCyan,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                val archive: @Composable () -> Unit = {
+                    TextButton(
+                        onClick = onViewArchive,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .testTag("home_research_archive"),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(
+                            "Arhivă ($discoveriesCount) →",
+                            color = AccentCyan,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                if (stacked) {
+                    Column {
+                        heading(Modifier.fillMaxWidth())
+                        archive()
+                    }
+                } else {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        heading(Modifier.weight(1f))
+                        archive()
+                    }
                 }
             }
 

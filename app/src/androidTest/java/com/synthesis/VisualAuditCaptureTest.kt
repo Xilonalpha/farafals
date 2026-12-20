@@ -658,12 +658,15 @@ class VisualAuditCaptureTest {
 
     @Test fun investigationRoutesWithLocalRoomFixture() {
         home().performScrollToKey("home_research_overview")
+        // The title is rendered by the same localization wrapper on both surfaces.
+        val expectedTitle = trNow(visualFixtureTitle)
         // The Home StateFlow starts empty while Room loads the seeded row.
-        waitForInvestigationFixtureTitle("home", visualFixtureTitle)
+        waitForInvestigationFixtureTitle("home", expectedTitle)
         val card = ui.onNode(
-            hasClickAction() and hasAnyDescendant(hasText(visualFixtureTitle)),
+            hasClickAction() and hasAnyDescendant(hasText(expectedTitle)),
             useUnmergedTree = true
         )
+        capture("home-investigations-populated")
         card.performScrollTo().assertIsDisplayed().assertIsEnabled().performTouchInput { click() }
         ui.waitUntil(timeoutMillis = 8_000) {
             if (stage == "after") {
@@ -674,7 +677,7 @@ class VisualAuditCaptureTest {
                     .fetchSemanticsNodes().isEmpty()
             }
         }
-        waitForInvestigationFixtureTitle("detail", visualFixtureTitle)
+        waitForInvestigationFixtureTitle("detail", expectedTitle)
         capture("investigation-detail")
         val routes = listOf(
             Triple("Evidence Graph", "EVIDENCE GRAPH", "investigation-evidence-graph"),
@@ -690,7 +693,7 @@ class VisualAuditCaptureTest {
             ui.onNodeWithText(trNow(title), useUnmergedTree = true).assertIsDisplayed()
             capture(screen)
             visualShell("input keyevent 4")
-            ui.onNodeWithText(visualFixtureTitle, useUnmergedTree = true).assertExists()
+            ui.onNodeWithText(expectedTitle, useUnmergedTree = true).assertExists()
         }
     }
 

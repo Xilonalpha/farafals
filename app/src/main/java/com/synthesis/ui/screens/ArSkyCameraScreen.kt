@@ -290,8 +290,11 @@ fun ArSkyCameraScreen(
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
             Box(
-                modifier = Modifier.fillMaxSize().safeDrawingPadding()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxSize().windowInsetsPadding(
+                    // Some edge-to-edge dialog windows briefly deliver no navigation-bar inset.
+                    // Reserve a small floor and use the actual inset whenever it is larger.
+                    WindowInsets.safeDrawing.union(WindowInsets(top = 24.dp, bottom = 32.dp))
+                ).padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Surface(
