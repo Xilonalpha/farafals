@@ -125,11 +125,11 @@ class GpsTransitNotifier @Inject constructor(
             isPastEgress -> strings.getString(R.string.notif_transit_ended, targetName, visibilityNote)
             isInPredictedWindow -> strings.getString(
                 R.string.notif_transit_in_window, targetName, constellation, ra, dec,
-                target.apparentVisualMag, target.transitDurationHours, visibilityNote,
+                target.apparentVisualMag.toString(), target.transitDurationHours.toString(), visibilityNote,
             )
             else -> strings.getString(
                 R.string.notif_transit_upcoming, countdownStr, localClockTime, targetName,
-                constellation, ra, dec, target.apparentVisualMag,
+                constellation, ra, dec, target.apparentVisualMag.toString(),
                 SynthesisTranslator.translate(
                     target.amateurTelescopeFeasibility,
                     AppLanguageManager.readEffectiveLanguage(context),
