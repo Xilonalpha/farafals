@@ -105,7 +105,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [320, 393]
+        width: ${{ fromJSON(contains(github.event.head_commit.message, '[ro-only]') && '[320]' || '[320,393]') }}
+        locale: ${{ fromJSON(contains(github.event.head_commit.message, '[ro-only]') && '["ro"]' || '["en"]') }}
         route: [applicationDialogsAndForms, cameraFramesFromEmulator, investigationRoutesWithLocalRoomFixture]
     steps:
       - uses: actions/checkout@v4
@@ -123,6 +124,7 @@ jobs:
         env:
           AUDIT_WIDTH: ${{ matrix.width }}
           AUDIT_ROUTE: ${{ matrix.route }}
+          AUDIT_LOCALE: ${{ matrix.locale }}
         with:
           api-level: 35
           target: google_apis
@@ -134,6 +136,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: residual-api35-w${{ matrix.width }}-${{ matrix.route }}
+          name: residual-api35-w${{ matrix.width }}-${{ matrix.locale }}-${{ matrix.route }}
           path: repair_audit/ui_visual/focused-evidence/
           if-no-files-found: error

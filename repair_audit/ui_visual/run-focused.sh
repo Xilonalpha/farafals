@@ -9,6 +9,7 @@ case "$AUDIT_ROUTE" in
   *) exit 2 ;;
 esac
 test "$AUDIT_WIDTH" = 320 || test "$AUDIT_WIDTH" = 393
+case "$AUDIT_LOCALE" in en|ro) ;; *) exit 2 ;; esac
 bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace > "$out/gradle.log" 2>&1 || { tail -100 "$out/gradle.log"; exit 1; }
 adb install -t "$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)"
 adb install -t "$(find app/build/outputs/apk/androidTest/debug -name '*.apk' -print -quit)"
@@ -25,7 +26,7 @@ adb shell settings put secure show_ime_with_hard_keyboard 1
 rc=0
 timeout --signal=TERM --kill-after=10s 120s adb shell -n am instrument -w -r \
   -e class "com.synthesis.VisualAuditCaptureTest#$AUDIT_ROUTE" -e visualFocused true \
-  -e visualStage after -e visualLayout portrait -e visualFont 2.0 -e visualLocale en \
+  -e visualStage after -e visualLayout portrait -e visualFont 2.0 -e visualLocale "$AUDIT_LOCALE" \
   com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner > "$out/route.log" 2>&1 || rc=$?
 adb shell dumpsys window windows > "$out/windows.log" || true
 adb shell dumpsys activity lastanr > "$out/last-anr.log" || true
