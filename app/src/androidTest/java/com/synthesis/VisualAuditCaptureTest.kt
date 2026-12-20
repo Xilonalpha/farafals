@@ -407,6 +407,26 @@ class VisualAuditCaptureTest {
                     awaitAdvancedPanelFrames()
                     capture("$title-empty-light-curve")
                     recordErgonomics("$title-empty-light-curve", "live_photometry_empty_plot")
+                    tag("live_photometry_list").performScrollToKey("measured-metrics")
+                    tag("live_photometry_measured_metrics").assertIsDisplayed()
+                    val firstMetric = tag("live_photometry_metric_0").assertIsDisplayed()
+                        .fetchSemanticsNode().boundsInRoot
+                    val secondMetric = tag("live_photometry_metric_1").assertIsDisplayed()
+                        .fetchSemanticsNode().boundsInRoot
+                    if (expectedLayout == "portrait" && expectedFont >= 1.95f &&
+                        instrumentation.targetContext.resources.configuration.screenWidthDp <= 330) {
+                        val thirdMetric = tag("live_photometry_metric_2").assertIsDisplayed()
+                            .fetchSemanticsNode().boundsInRoot
+                        check(firstMetric.top == secondMetric.top && secondMetric.left > firstMetric.right &&
+                            thirdMetric.top > firstMetric.top && thirdMetric.left == firstMetric.left) {
+                            "The narrow, large-font photometry grid did not reflow to two readable columns"
+                        }
+                    }
+                    awaitAdvancedPanelFrames()
+                    capture("$title-measured-metrics")
+                    recordVisibleErgonomics("$title-measured-metrics", "live_photometry_measured_metrics",
+                        *(0..5).map { "live_photometry_metric_$it" }.toTypedArray())
+
                 }
             }
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {

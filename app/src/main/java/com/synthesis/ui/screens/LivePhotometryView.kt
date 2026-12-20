@@ -17,6 +17,7 @@ import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import com.synthesis.ui.components.ScientificActionPadding
 import com.synthesis.ui.components.ScientificActionGroup
@@ -389,64 +390,51 @@ fun LivePhotometryView(
             }
         }
 
-        // METRICI DERIVATE DIRECTE DIN ANALIZA CURBEI
-        item {
+        // The labels and their measured values stay paired as the grid reflows.
+        item(key = "measured-metrics") {
+            val depth = session.measuredDepthPpm
+            val radius = session.measuredRadiusEarth
+            val metrics = listOf(
+                PhotometryMetric("Adâncime (δ)", if (depth > 0.0) "${depth.roundToInt()} ppm" else "N/A",
+                    if (depth > 0.0) AccentGreen else TextSecondary),
+                PhotometryMetric("Scădere Mag", if (depth > 0.0) {
+                    val depthFrac = (depth / 1_000_000.0).coerceIn(0.0, 0.99999)
+                    String.format(java.util.Locale.US, "%.4f mag", -2.5 * kotlin.math.log10(1.0 - depthFrac))
+                } else "N/A", if (depth > 0.0) AccentAmber else TextSecondary),
+                PhotometryMetric("Rază Planetă",
+                    radius?.takeIf { it > 0.0 }?.let { String.format(java.util.Locale.US, "%.2f R⊕", it) } ?: "N/A",
+                    if ((radius ?: 0.0) > 0.0) AccentCyan else TextSecondary),
+                PhotometryMetric("T0 Mid-Transit",
+                    if (session.calculatedMidTransitBjd > 0.0) String.format(java.util.Locale.US, "%.4f", session.calculatedMidTransitBjd) else "N/A"),
+                PhotometryMetric("Durată Tranzit",
+                    if (session.expectedDurationMinutes > 0.0) "${session.expectedDurationMinutes.roundToInt()} min" else "N/A"),
+                PhotometryMetric("Calitate Fit",
+                    session.chiSquaredPerDofNullable?.takeIf { it.isFinite() && it >= 0.0 }?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A")
+            )
             Card(
+                modifier = Modifier.fillMaxWidth().testTag("live_photometry_measured_metrics"),
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp),
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        "PARAMETRI PLANETARI MĂSURAȚI DIRECT:",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = AccentGreen
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PhotometryMetricItem(
-                            "Adâncime (δ)",
-                            if (session.measuredDepthPpm > 0.0) "${session.measuredDepthPpm.roundToInt()} ppm" else "N/A",
-                            highlightColor = if (session.measuredDepthPpm > 0.0) AccentGreen else TextSecondary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        PhotometryMetricItem(
-                            "Scădere Mag",
-                            if (session.measuredDepthPpm > 0.0) {
-                                val depthFrac = (session.measuredDepthPpm / 1_000_000.0).coerceIn(0.0, 0.99999)
-                                val deltaMag = -2.5 * kotlin.math.log10(1.0 - depthFrac)
-                                String.format(java.util.Locale.US, "%.4f mag", deltaMag)
-                            } else "N/A",
-                            highlightColor = if (session.measuredDepthPpm > 0.0) AccentAmber else TextSecondary,
-                            modifier = Modifier.weight(1f)
-                        )
-                        PhotometryMetricItem(
-                            "Rază Planetă",
-                            session.measuredRadiusEarth?.takeIf { it > 0.0 }?.let { String.format(java.util.Locale.US, "%.2f R⊕", it) } ?: "N/A",
-                            highlightColor = if ((session.measuredRadiusEarth ?: 0.0) > 0.0) AccentCyan else TextSecondary,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PhotometryMetricItem(
-                            "T0 Mid-Transit",
-                            if (session.calculatedMidTransitBjd > 0.0) String.format(java.util.Locale.US, "%.4f", session.calculatedMidTransitBjd) else "N/A",
-                            modifier = Modifier.weight(1f)
-                        )
-                        PhotometryMetricItem(
-                            "Durată Tranzit",
-                            if (session.expectedDurationMinutes > 0.0) "${session.expectedDurationMinutes.roundToInt()} min" else "N/A",
-                            modifier = Modifier.weight(1f)
-                        )
-                        PhotometryMetricItem(
-                            "Calitate Fit",
-                            session.chiSquaredPerDofNullable?.takeIf { it.isFinite() && it >= 0.0 }?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A",
-                            modifier = Modifier.weight(1f)
-                        )
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("PARAMETRI PLANETARI MĂSURAȚI DIRECT:",
+                        style = MaterialTheme.typography.labelSmall, color = AccentGreen)
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        val cellMin = (80f + 40f * (scale - 1f)).dp
+                        val columns = ((maxWidth.value + 8f) / (cellMin.value + 8f)).toInt().coerceIn(1, 3)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            metrics.chunked(columns).forEachIndexed { rowIndex, row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    row.forEachIndexed { columnIndex, metric ->
+                                        PhotometryMetricItem(metric.label, metric.value, metric.color,
+                                            Modifier.weight(1f).testTag("live_photometry_metric_${rowIndex * columns + columnIndex}"))
+                                    }
+                                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -848,6 +836,8 @@ private fun RealObserverConfigDialog(
         }
     }
 }
+
+private data class PhotometryMetric(val label: String, val value: String, val color: Color = Color.White)
 
 @Composable
 private fun PhotometryMetricItem(
