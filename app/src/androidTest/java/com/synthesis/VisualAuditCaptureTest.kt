@@ -512,7 +512,22 @@ class VisualAuditCaptureTest {
     @Test fun catalog_smart_scope() = catalogEvidence("smart_scope", "TELESCOPES")
     @Test fun catalog_telescope_goto() = catalogEvidence("telescope_goto", "TELESCOPES")
     @Test fun catalog_sky_radar() = catalogEvidence("sky_radar", "TELESCOPES")
-    @Test fun catalog_ar_sky_camera() = catalogEvidence("ar_sky_camera", "TELESCOPES")
+    @Test fun catalog_ar_sky_camera() {
+        catalogEvidence("ar_sky_camera", "TELESCOPES")
+        if (stage == "after") {
+            val simulate = tag("use_stellar_sim_button")
+            simulate.assertIsDisplayed().performTouchInput { click() }
+            tag("ar_camera_permission_dialog").assertDoesNotExist()
+            val action = tag("skyar_goto_button").assertIsDisplayed().fetchSemanticsNode()
+            val density = instrumentation.targetContext.resources.displayMetrics.density
+            check(action.boundsInRoot.height + 1f >= action.size.height &&
+                action.boundsInRoot.height + 1f >= 48f * density) {
+                "Target action is vertically clipped or smaller than its 48 dp touch target"
+            }
+            capture("ar-target-controls")
+            recordErgonomics("ar-target-controls", "skyar_goto_button")
+        }
+    }
     @Test fun catalog_telescope_vision() = catalogEvidence("telescope_vision", "TELESCOPES")
     @Test fun catalog_plato_astero() = catalogEvidence("plato_astero", "LABORATORY")
     @Test fun catalog_roman_microlensing() = catalogEvidence("roman_microlensing", "LABORATORY")

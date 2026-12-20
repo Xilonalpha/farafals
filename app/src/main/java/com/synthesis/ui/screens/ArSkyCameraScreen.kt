@@ -42,6 +42,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -279,64 +281,80 @@ fun ArSkyCameraScreen(
 
     // Camera + Location Permission Dialog
     if (showPermissionDialog && !hasCameraPermission) {
-        AlertDialog(
-            onDismissRequest = {
-                showPermissionDialog = false
-                useLiveCameraFeed = false
-            },
-            icon = {
-                Icon(Icons.Default.Videocam, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(34.dp))
-            },
-            title = {
-                Text(
-                    stringResource(R.string.perm_camera_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-            },
-            text = {
-                Text(
-                    stringResource(R.string.perm_camera_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        permissionLauncher.launch(
-                            arrayOf(Manifest.permission.CAMERA)
+        val dismissConsent = {
+            showPermissionDialog = false
+            useLiveCameraFeed = false
+        }
+        Dialog(
+            onDismissRequest = dismissConsent,
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                    .widthIn(max = 480.dp).fillMaxWidth().testTag("ar_camera_permission_dialog"),
+                shape = RoundedCornerShape(24.dp),
+                color = Color(0xFF0F172A)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    // The explanation may scroll; neither action can overlap it.
+                    Column(
+                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Videocam, contentDescription = null, tint = AccentCyan)
+                            Text(
+                                stringResource(R.string.perm_camera_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                        Text(
+                            stringResource(R.string.perm_camera_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
                         )
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
-                    modifier = Modifier.testTag("grant_camera_permission_button")
-                ) {
-                    Text(
-                        stringResource(R.string.perm_btn_grant_camera),
-                        color = DarkBackground,
-                        fontWeight = FontWeight.Bold
-                    )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(
+                            onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA)) },
+                            colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                .testTag("grant_camera_permission_button")
+                        ) {
+                            Text(
+                                stringResource(R.string.perm_btn_grant_camera),
+                                color = DarkBackground,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        TextButton(
+                            onClick = dismissConsent,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                .testTag("use_stellar_sim_button")
+                        ) {
+                            Text(
+                                stringResource(R.string.perm_btn_stellar_sim),
+                                color = AccentAmber,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
                 }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showPermissionDialog = false
-                        useLiveCameraFeed = false
-                    },
-                    modifier = Modifier.testTag("use_stellar_sim_button")
-                ) {
-                    Text(
-                        stringResource(R.string.perm_btn_stellar_sim),
-                        color = AccentAmber,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            },
-            containerColor = Color(0xFF0F172A),
-            modifier = Modifier.testTag("ar_camera_permission_dialog")
-        )
+            }
+        }
     }
 
     // Observer Location / GPS Dialog
@@ -945,143 +963,149 @@ fun ArSkyCameraScreen(
                 ) {
                     Column(
                         modifier = Modifier
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                            .heightIn(max = if (isTargetDossierExpanded) 340.dp else 130.dp)
-                            .verticalScroll(rememberScrollState())
+                            .heightIn(max = if (isTargetDossierExpanded) minOf(340.dp, boxHeight * 0.72f)
+                                else minOf(152.dp, boxHeight * 0.48f))
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        // Compact Header Row (tap to expand/collapse full scientific dossier)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { isTargetDossierExpanded = !isTargetDossierExpanded },
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                        Column(
+                            modifier = Modifier.weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState())
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    target.name,
-                                    color = AccentCyan,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    if (target.hasHorizontalCoords) {
-                                        "Az ${target.azimuthDeg.toInt()}° (${compassHeading(target.azimuthDeg)}) • Alt ${target.altitudeDeg.toInt()}° (${if (target.isVisibleAboveHorizon) "Vizibil" else "Sub Orizont"}) • ${target.constellation}"
-                                    } else {
-                                        "Constelația ${target.constellation} • Setează locația 📍 pentru Alt/Az"
-                                    },
-                                    color = if (target.hasHorizontalCoords && target.isVisibleAboveHorizon) AccentGreen else TextSecondary,
-                                    fontSize = 11.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            IconButton(
-                                onClick = { isTargetDossierExpanded = !isTargetDossierExpanded }
+                            // Compact Header Row (tap to expand/collapse full scientific dossier)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { isTargetDossierExpanded = !isTargetDossierExpanded },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    if (isTargetDossierExpanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
-                                    contentDescription = tr(if (isTargetDossierExpanded) "Restrânge detalii" else "Extinde detalii"),
-                                    tint = AccentCyan
-                                )
-                            }
-                        }
-
-                        AnimatedVisibility(visible = isTargetDossierExpanded) {
-                            Column {
-                                val host = GaiaHost.catalog[target.id]
-                                val lat = deviceOrientation.observerLatitude
-                                val lon = deviceOrientation.observerLongitude
-                                if (host != null && lat != null && lon != null) {
-                                    val transit = remember(host, lat, lon, skyEpochMillis) {
-                                        host.nextMeridian(skyEpochMillis, lat, lon)
-                                    }
-                                    val utc = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
-                                        timeZone = java.util.TimeZone.getTimeZone("UTC")
-                                    }.format(java.util.Date(transit.first))
-                                    Text("Gaia DR3 ${host.source}", color = AccentCyan, fontSize = 11.sp)
-                                    Text(String.format(Locale.US, "RA %.5f° • Dec %+.5f°", target.raDeg, target.decDeg),
-                                        color = Color.White, fontSize = 11.sp)
-                                    Text(String.format(Locale.US, "HA = 0 • %s UTC • Alt %+.1f°", utc, transit.second),
-                                        color = if (transit.second > 0) AccentGreen else AccentAmber, fontSize = 11.sp)
-                                }
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    TargetStatCard(
-                                        label = "DISTANȚĂ",
-                                        value = if (target.distanceLightYears < 0.001) {
-                                            "${String.format(Locale.US, "%.1f", target.distanceLightYears * 525600.0)} min-lum."
-                                        } else {
-                                            "${String.format(Locale.US, "%.1f", target.distanceLightYears)} ani-lumină"
-                                        },
-                                        color = AccentAmber,
-                                        modifier = Modifier.weight(1f)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        target.name,
+                                        color = AccentCyan,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    TargetStatCard(
-                                        label = "ALTITUDINE CER",
-                                        value = if (target.hasHorizontalCoords) {
-                                            "${target.altitudeDeg.toInt()}° (${if (target.isVisibleAboveHorizon) "Vizibil" else "Sub Orizont"})"
+                                    Text(
+                                        if (target.hasHorizontalCoords) {
+                                            "Az ${target.azimuthDeg.toInt()}° (${compassHeading(target.azimuthDeg)}) • Alt ${target.altitudeDeg.toInt()}° (${if (target.isVisibleAboveHorizon) "Vizibil" else "Sub Orizont"}) • ${target.constellation}"
                                         } else {
-                                            "Setează locația 📍"
+                                            "Constelația ${target.constellation} • Setează locația 📍 pentru Alt/Az"
                                         },
                                         color = if (target.hasHorizontalCoords && target.isVisibleAboveHorizon) AccentGreen else TextSecondary,
-                                        modifier = Modifier.weight(1f)
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
-
-                                Spacer(modifier = Modifier.height(6.dp))
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                IconButton(
+                                    onClick = { isTargetDossierExpanded = !isTargetDossierExpanded }
                                 ) {
-                                    TargetStatCard(
-                                        label = "AZIMUT",
-                                        value = if (target.hasHorizontalCoords) {
-                                            "${target.azimuthDeg.toInt()}° (${compassHeading(target.azimuthDeg)})"
-                                        } else {
-                                            "N/A"
-                                        },
-                                        color = AccentCyan,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    TargetStatCard(
-                                        label = "SEPARARE RETICUL",
-                                        value = if (target.hasHorizontalCoords) "${target.angularSeparationFromCrosshairDeg}°" else "N/A",
-                                        color = if (target.hasHorizontalCoords && target.angularSeparationFromCrosshairDeg <= 3.5) AccentGreen else AccentAmber,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                }
-
-                                if (target.keyBiomarkers.isNotEmpty()) {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        "Biomarkeri: ${target.keyBiomarkers.joinToString(" • ")}",
-                                        color = Color.White,
-                                        fontSize = 11.sp
-                                    )
-                                }
-
-                                if (target.abioticCounterExplanation.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        "Alternativă Abiotică: ${target.abioticCounterExplanation}",
-                                        color = TextSecondary,
-                                        fontSize = 10.sp,
-                                        fontStyle = FontStyle.Italic
+                                    Icon(
+                                        if (isTargetDossierExpanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp,
+                                        contentDescription = tr(if (isTargetDossierExpanded) "Restrânge detalii" else "Extinde detalii"),
+                                        tint = AccentCyan
                                     )
                                 }
                             }
+
+                            AnimatedVisibility(visible = isTargetDossierExpanded) {
+                                Column {
+                                    val host = GaiaHost.catalog[target.id]
+                                    val lat = deviceOrientation.observerLatitude
+                                    val lon = deviceOrientation.observerLongitude
+                                    if (host != null && lat != null && lon != null) {
+                                        val transit = remember(host, lat, lon, skyEpochMillis) {
+                                            host.nextMeridian(skyEpochMillis, lat, lon)
+                                        }
+                                        val utc = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
+                                            timeZone = java.util.TimeZone.getTimeZone("UTC")
+                                        }.format(java.util.Date(transit.first))
+                                        Text("Gaia DR3 ${host.source}", color = AccentCyan, fontSize = 11.sp)
+                                        Text(String.format(Locale.US, "RA %.5f° • Dec %+.5f°", target.raDeg, target.decDeg),
+                                            color = Color.White, fontSize = 11.sp)
+                                        Text(String.format(Locale.US, "HA = 0 • %s UTC • Alt %+.1f°", utc, transit.second),
+                                            color = if (transit.second > 0) AccentGreen else AccentAmber, fontSize = 11.sp)
+                                    }
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        TargetStatCard(
+                                            label = "DISTANȚĂ",
+                                            value = if (target.distanceLightYears < 0.001) {
+                                                "${String.format(Locale.US, "%.1f", target.distanceLightYears * 525600.0)} min-lum."
+                                            } else {
+                                                "${String.format(Locale.US, "%.1f", target.distanceLightYears)} ani-lumină"
+                                            },
+                                            color = AccentAmber,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TargetStatCard(
+                                            label = "ALTITUDINE CER",
+                                            value = if (target.hasHorizontalCoords) {
+                                                "${target.altitudeDeg.toInt()}° (${if (target.isVisibleAboveHorizon) "Vizibil" else "Sub Orizont"})"
+                                            } else {
+                                                "Setează locația 📍"
+                                            },
+                                            color = if (target.hasHorizontalCoords && target.isVisibleAboveHorizon) AccentGreen else TextSecondary,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+
+                                    Spacer(modifier = Modifier.height(6.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        TargetStatCard(
+                                            label = "AZIMUT",
+                                            value = if (target.hasHorizontalCoords) {
+                                                "${target.azimuthDeg.toInt()}° (${compassHeading(target.azimuthDeg)})"
+                                            } else {
+                                                "N/A"
+                                            },
+                                            color = AccentCyan,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TargetStatCard(
+                                            label = "SEPARARE RETICUL",
+                                            value = if (target.hasHorizontalCoords) "${target.angularSeparationFromCrosshairDeg}°" else "N/A",
+                                            color = if (target.hasHorizontalCoords && target.angularSeparationFromCrosshairDeg <= 3.5) AccentGreen else AccentAmber,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+
+                                    if (target.keyBiomarkers.isNotEmpty()) {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            "Biomarkeri: ${target.keyBiomarkers.joinToString(" • ")}",
+                                            color = Color.White,
+                                            fontSize = 11.sp
+                                        )
+                                    }
+
+                                    if (target.abioticCounterExplanation.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            "Alternativă Abiotică: ${target.abioticCounterExplanation}",
+                                            color = TextSecondary,
+                                            fontSize = 10.sp,
+                                            fontStyle = FontStyle.Italic
+                                        )
+                                    }
+                                }
+                            }
+
                         }
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
 
-                        // Action Buttons Row (Prev / GoTo / Next)
+                        // Keep the action row outside the target details scroll.
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1093,7 +1117,8 @@ fun ArSkyCameraScreen(
                                     val prevTarget = if (idx > 0) targets[idx - 1] else targets.lastOrNull()
                                     if (prevTarget != null) triggerSlewTo(prevTarget)
                                 },
-                                modifier = Modifier.weight(0.24f),
+                                modifier = Modifier.size(48.dp),
+                                contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
                                 border = BorderStroke(1.dp, DarkBorder)
                             ) {
@@ -1107,6 +1132,7 @@ fun ArSkyCameraScreen(
                                 ),
                                 modifier = Modifier
                                     .weight(1f)
+                                    .heightIn(min = 48.dp)
                                     .testTag("skyar_goto_button")
                             ) {
                                 Icon(
@@ -1130,7 +1156,8 @@ fun ArSkyCameraScreen(
                                     val nextTarget = if (idx in 0 until targets.lastIndex) targets[idx + 1] else targets.firstOrNull()
                                     if (nextTarget != null) triggerSlewTo(nextTarget)
                                 },
-                                modifier = Modifier.weight(0.24f),
+                                modifier = Modifier.size(48.dp),
+                                contentPadding = PaddingValues(0.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
                                 border = BorderStroke(1.dp, DarkBorder)
                             ) {
