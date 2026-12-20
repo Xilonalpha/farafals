@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,25 +146,39 @@ fun LivePhotometryView(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        "${session.candidateName} • ${session.hostStar}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        "Observator: ${session.observerName} (AAVSO: ${session.aavsoObserverCode}) • ${session.observatoryLocation}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-                    Text(
-                        "Optică: ${session.telescopeSpecs} • Cameră: ${session.cameraModel} • Filtru: ${session.filterBand}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
+                    val target = listOf(session.candidateName, session.hostStar)
+                        .filter { it.isNotBlank() }.joinToString(" • ")
+                    val observerLabel = tr("Observer")
+                    val observatoryLabel = tr("Observing site")
+                    val opticsLabel = tr("Optics")
+                    val cameraLabel = tr("Camera model")
+                    val filterLabel = tr("Filter band")
+                    val observerFields = listOf(
+                        session.observerName.takeIf { it.isNotBlank() }?.let { "$observerLabel: $it" },
+                        session.aavsoObserverCode.takeIf { it.isNotBlank() }?.let { "AAVSO: $it" },
+                        session.observatoryLocation.takeIf { it.isNotBlank() }?.let { "$observatoryLabel: $it" }
+                    ).filterNotNull()
+                    val instrumentFields = listOf(
+                        session.telescopeSpecs.takeIf { it.isNotBlank() }?.let { "$opticsLabel: $it" },
+                        session.cameraModel.takeIf { it.isNotBlank() }?.let { "$cameraLabel: $it" },
+                        session.filterBand.takeIf { it.isNotBlank() }?.let { "$filterLabel: $it" }
+                    ).filterNotNull()
+                    if (target.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(target, style = MaterialTheme.typography.titleMedium,
+                            color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                    val metadata = listOf(observerFields, instrumentFields).filter { it.isNotEmpty() }
+                    if (metadata.isNotEmpty()) {
+                        Column(Modifier.testTag("live_photometry_metadata"),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            for (fields in metadata) {
+                                Text(fields.joinToString(" • "), style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
 
                     Surface(
                         color = Color(0xFF0F172A),

@@ -174,6 +174,34 @@ internal object SynthesisDynamicRulesLabAndXilon {
                     else -> "Optics: $o • Camera: $c • Filter: $f"
                 }
             },
+            DynamicRule(Regex("^Observații de arhivă TESS \\((\\d+) puncte\\)$")) { m, l ->
+                val n = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> "Observații de arhivă TESS ($n puncte)"
+                    AppLanguage.ITALIAN -> "Osservazioni d'archivio TESS ($n punti)"
+                    AppLanguage.GERMAN -> "TESS-Archivbeobachtungen ($n Punkte)"
+                    else -> "TESS archive observations ($n points)"
+                }
+            },
+            DynamicRule(Regex("^Date reale importate \\((\\d+) puncte, (.+)\\)$")) { m, l ->
+                val n = m.groupValues[1]
+                val scale = m.groupValues[2]
+                when (l) {
+                    AppLanguage.ROMANIAN -> "Date reale importate ($n puncte, $scale)"
+                    AppLanguage.ITALIAN -> "Dati reali importati ($n punti, $scale)"
+                    AppLanguage.GERMAN -> "Importierte Messdaten ($n Punkte, $scale)"
+                    else -> "Imported real data ($n points, $scale)"
+                }
+            },
+            DynamicRule(Regex("^Model sintetic neobservațional \\((\\d+) puncte — nu se exportă\\)$")) { m, l ->
+                val n = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> "Model sintetic neobservațional ($n puncte — nu se exportă)"
+                    AppLanguage.ITALIAN -> "Modello sintetico non osservativo ($n punti, non esportabile)"
+                    AppLanguage.GERMAN -> "Synthetisches Modell, keine Beobachtung ($n Punkte, kein Export)"
+                    else -> "Synthetic model, not an observation ($n points, no export)"
+                }
+            },
             DynamicRule(Regex("^Stare: (.+)$")) { m, l ->
                 val st = tr(m.groupValues[1], l)
                 when (l) {

@@ -396,6 +396,11 @@ class VisualAuditCaptureTest {
                 recordVisibleErgonomics("$title-panel", "advanced_access_badge")
                 if (module == AdvancedTab.LIVE_PHOTOMETRY) {
                     recordVisibleErgonomics("$title-panel", "live_photometry_status")
+                    // The clean emulator enters an empty session. Do not render punctuation
+                    // or label-only rows as if the observer and instrument were configured.
+                    ui.onNodeWithText(trNow("No photometry session loaded"), substring = true,
+                        useUnmergedTree = true).assertExists()
+                    tag("live_photometry_metadata").assertDoesNotExist()
                 }
             }
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {
