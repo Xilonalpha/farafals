@@ -33,7 +33,9 @@ import com.synthesis.data.gwosc.GwoscExplorer
 import com.synthesis.data.gwosc.GwoscExplorer.Catalog
 import com.synthesis.data.gwosc.GwoscExplorer.Strain
 import com.synthesis.ui.components.ScientificStreamExportButton
+import androidx.compose.material3.Text as MaterialText
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.localizedModuleFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -81,7 +83,7 @@ private fun GwoscDialog(close: () -> Unit) {
                     val event = data.event
                     Text("${event.id} · ${event.catalog} · GPS ${event.gps}",
                         modifier = Modifier.testTag("gwosc_event_confirmed"))
-                    Text("Detectoare publicate: ${event.detectors.joinToString()}")
+                    MaterialText(localizedModuleFormat("Published detectors: %1\$s", event.detectors.joinToString()))
                     if (data.estimatesUnavailable || data.estimates.isEmpty()) {
                         Text("Estimări preferate indisponibile.")
                     } else {
@@ -92,9 +94,11 @@ private fun GwoscDialog(close: () -> Unit) {
                                 p.isLowerLimit -> "> "
                                 else -> ""
                             }
-                            val errors = listOfNotNull(p.low?.let { "inferior: $it" },
-                                p.high?.let { "superior: $it" }).joinToString(", ")
-                            Text("${p.name}: $limit${p.value} ${p.unit} ${if (errors.isBlank()) "" else "($errors)"} · ${p.pipeline}")
+                            val errors = listOfNotNull(
+                                p.low?.let { localizedModuleFormat("lower: %1\$s", it) },
+                                p.high?.let { localizedModuleFormat("upper: %1\$s", it) }
+                            ).joinToString(", ")
+                            MaterialText("${p.name}: $limit${p.value} ${p.unit} ${if (errors.isBlank()) "" else "($errors)"} · ${p.pipeline}")
                         }
                     }
                     TextButton(onClick = { try { uri.openUri(event.doi ?: event.source) }
@@ -123,7 +127,8 @@ private fun GwoscDialog(close: () -> Unit) {
                         }) { Text("Preia seria de deformare h(t)") }
                 }
                 strain?.let { record ->
-                    Text("${record.product.detector} · 4096 Hz · GPS start ${record.product.startGps} · ${record.samples.size} eșantioane")
+                    MaterialText(localizedModuleFormat("%1\$s · 4096 Hz · GPS start %2\$s · %3\$s samples",
+                        record.product.detector, record.product.startGps, record.samples.size))
                     Text("Deformare calibrată publicată, fără filtru aplicat de SINTESYS. Mai jos: ±0,5 s față de GPS-ul evenimentului, scară verticală automată. Nu este dovada vizuală a unui semnal.")
                     StrainPreview(record)
                     Text("${record.product.source}\nSHA-256: ${record.sha256}")

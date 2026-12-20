@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_mount_channel">Hardwarewarnungen der Teleskopmontierung</string>
+    <string name="notif_mount_channel_description">Sicherheitswarnungen bei USB-Trennung oder Ausfall der seriellen Verbindung zur Montierung.</string>
+    <string name="notif_mast_channel">TESS-MAST-Synchronisierung</string>
+    <string name="notif_mast_channel_description">Meldungen zu neuen TESS-Kandidaten aus MAST oder NASA TAP.</string>
+    <string name="notif_mast_title">TESS MAST: synchronisierte Kandidaten (%1$d)</string>
+    <string name="notif_mast_added">Zum lokalen Katalog hinzugefügt: %1$s (%2$d ppm).</string>
+    <string name="notif_mast_catalog_updated">Der lokale Katalog wurde aktualisiert.</string>
+    <string name="notif_toi_channel">Hinweise zur Auswahl aus dem TESS-Katalog</string>
+    <string name="notif_toi_channel_description">Hinweise zu Kandidaten aus dem NASA-TOI-Katalog.</string>
+    <string name="notif_toi_title">🔭 Auswahl aus dem NASA-TOI-Katalog: TIC %1$s</string>
+    <string name="notif_toi_summary">Kandidat aus dem NASA-TOI-Katalog (%1$d ppm, modelliertes SNR %2$.1fσ). Kein neuer photometrischer Nachweis.</string>
+    <string name="notif_toi_depth">Katalog-Transittiefe: %1$d ppm (Δm: %2$.4f mag)</string>
+    <string name="notif_toi_period">Katalog-Umlaufzeit: %1$.3f Tage</string>
+    <string name="notif_toi_duration">Katalog-Transitdauer: %1$.1f h</string>
+    <string name="notif_toi_snr">Modelliertes SNR: %1$.1fσ (TESS-Photometriemodell, nicht aus der Lichtkurve gemessen)</string>
+    <string name="notif_toi_diagnostic">Bewertung: %1$s</string>
+    <string name="notif_toi_more">Weitere in diesem Durchlauf ausgewählte Katalogeinträge: %1$d</string>
+    <string name="notif_toi_source">Quelle: NASA-TOI-Katalog. Öffne Deep Hunt für die FITS-Analyse und Prüfung.</string>
+    <string name="notif_transit_channel">Hinweise zu vorhergesagten Transits</string>
+    <string name="notif_transit_channel_description">Hinweise zu vorhergesagten Exoplaneten-Transitfenstern am GPS-Standort.</string>
+    <string name="notif_transit_title">⏱️ Vorhergesagtes Transitfenster · GPS Sky Radar</string>
+    <string name="notif_transit_no_target">Für den Hinweis wurde kein Transitziel ausgewählt.</string>
+    <string name="notif_transit_invalid_ephemeris">Nicht validierte Ephemeride oder Dauer für %1$s.</string>
+    <string name="notif_transit_invalid_coordinates">Ungültige ICRS-Koordinaten für %1$s.</string>
+    <string name="notif_transit_missing_ingress">Ephemeride für %1$s nicht verfügbar: ungültige Zeit bis zum Eintritt.</string>
+    <string name="notif_transit_above">Über dem geometrischen Horizont: Höhe %1$.1f°, Azimut %2$.1f°.</string>
+    <string name="notif_transit_below">Unter dem Horizont am Beobachtungsort: Höhe %1$.1f°, Azimut %2$.1f°.</string>
+    <string name="notif_transit_no_altitude">Beobachter- oder Zielkoordinaten fehlen; die lokale Höhe wurde nicht berechnet.</string>
+    <string name="notif_transit_countdown_hours">%1$d h %2$d min</string>
+    <string name="notif_transit_countdown_minutes">%1$d min</string>
+    <string name="notif_transit_imminent">unmittelbar bevorstehend</string>
+    <string name="notif_transit_ended">Das vorhergesagte Transitfenster für %1$s ist beendet: Der Austritt ist laut Ephemeride vorbei. %2$s</string>
+    <string name="notif_transit_in_window">Vorhergesagtes Transitfenster für %1$s in %2$s läuft (RA %3$s, Dekl. %4$s, V_mag %5$s, Dauer %6$s h). Nicht durch Live-Photometrie bestätigt. %7$s</string>
+    <string name="notif_transit_upcoming">Vorhergesagter Beginn: %1$s (%2$s). Ziel: %3$s in %4$s (RA %5$s, Dekl. %6$s, V_mag %7$s, Machbarkeit: %8$s). %9$s</string>
+</resources>

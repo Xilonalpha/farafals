@@ -16,6 +16,9 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.synthesis.MainActivity
+import com.synthesis.R
+import com.synthesis.service.worker.HunterStatus.Kind
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.engine.xilon.HunterPair
 import com.synthesis.engine.xilon.HunterProduct
@@ -67,13 +70,13 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             withTimeout(6 * 60 * 1000L) { withContext(Dispatchers.IO) { runBatch(prefs,immediate) } }
             Result.success()
         } catch (_: TimeoutCancellationException) {
-            prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,"LIMITĂ DE TIMP • reia de la cursor").apply()
+            prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,HunterStatus.of(Kind.TIMEOUT).encode()).apply()
             if (runAttemptCount < 1) Result.retry() else Result.failure()
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,
-                "SURSĂ INDISPONIBILĂ SAU DATE INVALIDATE • lot incomplet, fără alertă nevalidată").apply()
+                HunterStatus.of(Kind.SOURCE_FAILED).encode()).apply()
             if (runAttemptCount < 1) Result.retry() else Result.failure()
         }
     }
@@ -99,7 +102,7 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
                 } else {
                     if (!response.isSuccessful) {
                         if (filename != null && response.code in setOf(404,410))
-                            throw UnusableCurve("Produsul FITS enumerat nu mai este disponibil (HTTP ${response.code})")
+                            throw UnusableCurve(HunterStatus.of(Kind.FITS_GONE, response.code.toLong()))
                         throw IOException("Arhivă HTTP ${response.code}")
                     }
                     val body=response.body ?: throw IOException("Fără răspuns.")
@@ -127,23 +130,23 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
         10 * 1024 * 1024
     )
 
-    private class UnusableCurve(message: String): Exception(message)
+    private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
     private data class Observed(val data: List<RawFitsCadence>,val digest: String,val rawCadences: Int)
 
     private suspend fun photometry(p: HunterProduct): Observed {
         val file=bytes(p.url,18*1024*1024,p.filename)
-        val table=engine.parseTessFitsLightCurve(file) ?: throw UnusableCurve("FITS invalid sau incomplet")
+        val table=engine.parseTessFitsLightCurve(file) ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
         if (!(table.sector == p.sector && table.headerTicId?.trim()?.toLongOrNull() == p.tic &&
             table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
             matchesTessCadence(table.nativeCadenceSeconds,120) && table.times.size in 1200..50_000 &&
-            table.fluxErrors != null && table.fluxErrors.all { it.isFinite() && it > 0.0 })) throw UnusableCurve("Identitate, cadență, QUALITY sau erori FITS nevalidate")
+            table.fluxErrors != null && table.fluxErrors.all { it.isFinite() && it > 0.0 })) throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
         val points=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors)
         if (points.size !in 200..3800 || points.first().btjd >= points.last().btjd)
-            throw UnusableCurve("Acoperire insuficientă după preprocesare")
+            throw UnusableCurve(HunterStatus.of(Kind.FITS_TOO_FEW))
         return Observed(points,sha(file),table.times.size)
     }
 
-    private suspend fun classify(p: HunterPair): Pair<String,JSONObject?> {
+    private suspend fun classify(p: HunterPair): Pair<HunterStatus,JSONObject?> {
         val a=photometry(p.a)
         val baseline=a.data.last().btjd-a.data.first().btjd
         val bls=engine.runBoxLeastSquares(a.data,.6,minOf(8.0,baseline*.9))
@@ -154,29 +157,29 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in .6..8.0 ||
             !bls.bestEpochBtjd.isFinite() || !bls.transitDurationHours.isFinite() ||
             bls.transitDurationHours <= 0.0 || bls.transitDurationHours >= 6*bls.bestPeriodDays) {
-            return "A • semnal sub pragurile documentate ale sondajului" to null
+            return HunterStatus.of(Kind.A_BELOW_THRESHOLD) to null
         }
         val af=engine.computeOddEvenAndSecondary(a.data,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
         if (!PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff,af.secondarySnr))
-            return "A • diagnosticul eclipselor este neconcludent sau ridică un avertisment" to null
+            return HunterStatus.of(Kind.A_ECLIPSE_WARNING) to null
         val b=photometry(p.b)
         if (b.data.first().btjd <= a.data.last().btjd || a.digest == b.digest)
-            return "A/B • observații suprapuse sau produs repetat" to null
+            return HunterStatus.of(Kind.OVERLAPPING) to null
         val held=predictSector(b.data,bls.bestEpochBtjd,bls.bestPeriodDays,
             bls.transitDurationHours,bls.transitDepthPpm/1e6)
         if (!PlanetHunterPolicy.repeatPass(held.status,held.covered,held.supported,held.hasControlCoverage,held.control))
-            return "B • repetarea nu trece verificarea fixă: ${held.status}" to null
+            return HunterStatus.repeatFailure(held.status) to null
         val bf=engine.computeOddEvenAndSecondary(b.data,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
         if (!PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff,bf.secondarySnr))
-            return "B • diagnosticul eclipselor este neconcludent sau ridică un avertisment" to null
+            return HunterStatus.of(Kind.B_ECLIPSE_WARNING) to null
         val expected=p.tic
         val toi=archiveApi.queryToiTable("SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected")
         val hosts=archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'")
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
-        if (toi.isNotEmpty() || hosts.isNotEmpty()) return "Țintă deja asociată unui catalog NASA" to null
-        return "Semnal repetat, salvat pentru verificare manuală" to JSONObject()
+        if (toi.isNotEmpty() || hosts.isNotEmpty()) return HunterStatus.of(Kind.KNOWN_TARGET) to null
+        return HunterStatus.of(Kind.REVIEW_SAVED) to JSONObject()
             .put("tic",p.tic).put("sectorA",p.a.sector).put("sectorB",p.b.sector)
             .put("fileA",p.a.filename).put("fileB",p.b.filename).put("shaA",a.digest).put("shaB",b.digest)
             .put("nA",a.rawCadences).put("nB",b.rawCadences).put("period",bls.bestPeriodDays)
@@ -205,7 +208,7 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
         if (used>=PlanetHunterPolicy.BATCH_SIZE) {
             check(prefs.edit().putLong(workKey+"done",System.currentTimeMillis()).commit()); return
         }
-        prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,"INDEX MAST • sectoarele ${pair.a}, ${pair.b}").apply()
+        prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode()).apply()
         val a=loadIndex(pair.a); val b=loadIndex(pair.b)
         val ixA=PlanetHunterPolicy.index(a.toString(Charsets.UTF_8),pair.a)
         val ixB=PlanetHunterPolicy.index(b.toString(Charsets.UTF_8),pair.b)
@@ -217,7 +220,7 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
         val previousWorkDigest=prefs.getString(workKey+"digest",null)
         if (previousWorkDigest!=null && previousWorkDigest!=digest && used>0) {
             check(prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,
-                "SURSA S-A SCHIMBAT • lotul parțial a fost păstrat; următorul lot va folosi noul index")
+                HunterStatus.of(Kind.SOURCE_CHANGED).encode())
                 .putLong(workKey+"done",System.currentTimeMillis()).commit())
             return
         }
@@ -232,25 +235,25 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             .put("indexIntersection",ixA.keys.count { it in ixB }).put("ebExcluded",ixA.keys.count { it in ixB && it in bad })
         if (picks.isEmpty()) {
             check(prefs.edit().putString(prefix+"digest",digest).putLong(workKey+"done",System.currentTimeMillis())
-                .putString(AutonomousPlanetHunterSettings.STATUS,"LOT EPUIZAT • nicio țintă nouă până la o actualizare a indexului")
+                .putString(AutonomousPlanetHunterSettings.STATUS,HunterStatus.of(Kind.EXHAUSTED).encode())
                 .putString(AutonomousPlanetHunterSettings.INDEX,snapshot.toString()).commit())
             return
         }
         for (p in picks) {
             currentCoroutineContext().ensureActive()
-            prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,"ANALIZĂ FITS • TIC ${p.tic}").apply()
+            prefs.edit().putString(AutonomousPlanetHunterSettings.STATUS,HunterStatus.of(Kind.ANALYZING, p.tic).encode()).apply()
             val flag="seen_review_${p.tic}"
-            val (reason,row)=if (prefs.getBoolean(flag,false)) "Semnal deja salvat pentru acest TIC" to null
-                else try { classify(p) } catch (e: UnusableCurve) { "FITS RESPINS • ${e.message}" to null }
+            val (reason,row)=if (prefs.getBoolean(flag,false)) HunterStatus.of(Kind.DUPLICATE_REVIEW) to null
+                else try { classify(p) } catch (e: UnusableCurve) { e.status to null }
             currentCoroutineContext().ensureActive()
             val processed=prefs.getLong(AutonomousPlanetHunterSettings.PROCESSED,0L)
-            val summary=snapshot.put("lastTic",p.tic).put("decision",reason)
+            val summary=snapshot.put("lastTic",p.tic).put("decision",reason.encode())
             used++
             val transaction=prefs.edit().putString(prefix+"digest",digest).putLong(prefix+"cursor",p.tic)
                 .putInt(workKey+"resolved",used)
                 .putLong(AutonomousPlanetHunterSettings.PROCESSED,processed+1)
                 .putString(AutonomousPlanetHunterSettings.INDEX,summary.toString())
-                .putString(AutonomousPlanetHunterSettings.STATUS,reason)
+                .putString(AutonomousPlanetHunterSettings.STATUS,reason.encode())
             if (row!=null) {
                 val count=prefs.getLong(AutonomousPlanetHunterSettings.REVIEWS,0L)
                 row.put("roster",snapshot).put("ebSha",ebSha)
@@ -272,15 +275,18 @@ class AutonomousPlanetHunterWorker @AssistedInject constructor(
             Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val manager=context.getSystemService(NotificationManager::class.java) ?: return
-        manager.createNotificationChannel(NotificationChannel(CHANNEL,"Semnale TESS pentru verificare",NotificationManager.IMPORTANCE_DEFAULT))
+        val localized = localizedAppContext(context)
+        // Recreate with the same ID to update its localized name while preserving user settings.
+        manager.createNotificationChannel(NotificationChannel(CHANNEL,
+            localized.getString(R.string.hunter_notification_channel), NotificationManager.IMPORTANCE_DEFAULT))
         if (manager.getNotificationChannel(CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return
         val intent=PendingIntent.getActivity(context,98218,Intent(context,MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         try {
             NotificationManagerCompat.from(context).notify(98218,NotificationCompat.Builder(context,CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info).setOnlyAlertOnce(false).setAutoCancel(true)
-                .setContentTitle("Semnal repetat TESS · TIC $tic")
-                .setContentText("Salvat în Autonomous Planet Hunter pentru verificare manuală. Nu este o planetă confirmată.")
+                .setContentTitle(localized.getString(R.string.hunter_notification_title, tic))
+                .setContentText(localized.getString(R.string.hunter_notification_body))
                 .setContentIntent(intent).build())
         } catch (_: SecurityException) {
             // Local result remains available after a platform permission race.

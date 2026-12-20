@@ -9,6 +9,10 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.synthesis.MainActivity
+import com.synthesis.ui.i18n.localizedAppContext
+import com.synthesis.ui.i18n.AppLanguageManager
+import com.synthesis.ui.i18n.SynthesisTranslator
+import com.synthesis.R
 import com.synthesis.domain.model.exoplanet.LiveTransitTarget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -29,9 +33,9 @@ class GpsTransitNotifier @Inject constructor(
         createNotificationChannel()
     }
 
-    private fun createNotificationChannel() {
-        val name = "SYNTHESIS Live Transit Alerts"
-        val descriptionText = "High-priority alerts when exoplanet transits pass above your GPS coordinates."
+    private fun createNotificationChannel(strings: Context = localizedAppContext(context)) {
+        val name = strings.getString(R.string.notif_transit_channel)
+        val descriptionText = strings.getString(R.string.notif_transit_channel_description)
         val importance = NotificationManager.IMPORTANCE_HIGH
         val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
             description = descriptionText
@@ -52,8 +56,9 @@ class GpsTransitNotifier @Inject constructor(
         userLongitude: Double? = null,
         nowMillis: Long = System.currentTimeMillis()
     ): Pair<Boolean, String> {
+        val strings = localizedAppContext(context)
         if (target == null) {
-            return Pair(false, "Nu există nicio țintă de tranzit selectată pentru alertă.")
+            return Pair(false, strings.getString(R.string.notif_transit_no_target))
         }
         val targetName = target.candidateName
         val constellation = target.constellation
@@ -62,20 +67,20 @@ class GpsTransitNotifier @Inject constructor(
         val durationH = target.transitDurationHours
         if (target.timeScale != "BTJD" || !durationH.isFinite() || durationH <= 0.0 ||
             !target.nextTransitEpochBtjd.isFinite()) {
-            return Pair(false, "Efemeridă sau durată nevalidată pentru $targetName.")
+            return Pair(false, strings.getString(R.string.notif_transit_invalid_ephemeris, targetName))
         }
         val currentBtjd = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
             .computeTargetBtjdOrNull(nowMillis, ra, dec)
-            ?: return Pair(false, "Coordonate ICRS nevalide pentru $targetName.")
+            ?: return Pair(false, strings.getString(R.string.notif_transit_invalid_coordinates, targetName))
         val hours = (target.nextTransitEpochBtjd - durationH / 48.0 - currentBtjd) * 24.0
         if (!hours.isFinite() || kotlin.math.abs(hours) > 24.0 * 36525.0) {
-            return Pair(false, "Efemeridă indisponibilă pentru $targetName (timp până la ingres nevalid).")
+            return Pair(false, strings.getString(R.string.notif_transit_missing_ingress, targetName))
         }
 
         val ingressMillis = nowMillis + kotlin.math.round(hours * 3_600_000.0).toLong()
         val egressMillis = ingressMillis + kotlin.math.round(durationH * 3_600_000.0).toLong()
 
-        val localTimeFormat = java.text.SimpleDateFormat("HH:mm (d MMM)", java.util.Locale.getDefault())
+        val localTimeFormat = java.text.SimpleDateFormat("HH:mm (d MMM)", strings.resources.configuration.locales[0])
         val localClockTime = localTimeFormat.format(java.util.Date(ingressMillis))
 
         // Evaluate observer sky altitude at predicted ingress epoch when valid GPS coords are provided
@@ -94,12 +99,12 @@ class GpsTransitNotifier @Inject constructor(
                 epochMillis = if (nowMillis in ingressMillis..egressMillis) nowMillis else ingressMillis
             )
             if (altDeg >= 0.0) {
-                String.format(java.util.Locale.US, "Deasupra orizontului geometric: Alt %.1f°, Az %.1f°.", altDeg, azDeg)
+                strings.getString(R.string.notif_transit_above, altDeg, azDeg)
             } else {
-                String.format(java.util.Locale.US, "SUB ORIZONT la locația observatorului (Alt %.1f°, Az %.1f°).", altDeg, azDeg)
+                strings.getString(R.string.notif_transit_below, altDeg, azDeg)
             }
         } else {
-            "Coordonate observator/țintă indisponibile — altitudinea locală nu a fost calculată."
+            strings.getString(R.string.notif_transit_no_altitude)
         }
 
         val isPastEgress = durationH > 0.0 && nowMillis > egressMillis
@@ -109,19 +114,28 @@ class GpsTransitNotifier @Inject constructor(
         val hoursInt = totalMinsUntil / 60
         val minsInt = totalMinsUntil % 60
         val countdownStr = when {
-            hoursInt > 0 -> "${hoursInt}h ${minsInt}m"
-            minsInt > 0 -> "$minsInt minute"
-            else -> "imminent"
+            hoursInt > 0 -> strings.getString(R.string.notif_transit_countdown_hours, hoursInt, minsInt)
+            minsInt > 0 -> strings.getString(R.string.notif_transit_countdown_minutes, minsInt)
+            else -> strings.getString(R.string.notif_transit_imminent)
         }
 
-        val title = "⏱️ EFEMERIDĂ TRANZIT PREZIS — GPS SKY RADAR"
+        createNotificationChannel(strings)
+        val title = strings.getString(R.string.notif_transit_title)
         val message = when {
-            isPastEgress ->
-                "Fereastra de tranzit prezisă prin efemeride pentru $targetName s-a încheiat (egres depășit). $visibilityNote"
-            isInPredictedWindow ->
-                "Fereastră de tranzit prezisă prin efemeride ÎN CURS pentru $targetName în $constellation (RA: $ra, Dec: $dec, V_mag: ${target.apparentVisualMag}, durată: ${target.transitDurationHours}h; neconfirmată fotometric live). $visibilityNote"
-            else ->
-                "Peste $countdownStr (la ora $localClockTime), începe fereastra de tranzit prezisă prin efemeride pentru $targetName în $constellation (RA $ra, Dec $dec, V_mag: ${target.apparentVisualMag}, Fezabilitate: ${target.amateurTelescopeFeasibility}). $visibilityNote"
+            isPastEgress -> strings.getString(R.string.notif_transit_ended, targetName, visibilityNote)
+            isInPredictedWindow -> strings.getString(
+                R.string.notif_transit_in_window, targetName, constellation, ra, dec,
+                target.apparentVisualMag, target.transitDurationHours, visibilityNote,
+            )
+            else -> strings.getString(
+                R.string.notif_transit_upcoming, countdownStr, localClockTime, targetName,
+                constellation, ra, dec, target.apparentVisualMag,
+                SynthesisTranslator.translate(
+                    target.amateurTelescopeFeasibility,
+                    AppLanguageManager.readEffectiveLanguage(context),
+                ),
+                visibilityNote,
+            )
         }
 
         val intent = Intent(context, MainActivity::class.java).apply {

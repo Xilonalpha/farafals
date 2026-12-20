@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_mount_channel">Telescope mount hardware alerts</string>
+    <string name="notif_mount_channel_description">Safety alerts for USB disconnection or loss of serial communication with the mount.</string>
+    <string name="notif_mast_channel">TESS MAST synchronization</string>
+    <string name="notif_mast_channel_description">Updates about new TESS candidates downloaded from MAST or NASA TAP.</string>
+    <string name="notif_mast_title">TESS MAST: synchronized candidates (%1$d)</string>
+    <string name="notif_mast_added">Added to the local catalog: %1$s (%2$d ppm).</string>
+    <string name="notif_mast_catalog_updated">The local catalog was updated.</string>
+    <string name="notif_toi_channel">TESS catalog selection alerts</string>
+    <string name="notif_toi_channel_description">Alerts for candidates selected from the NASA TOI catalog.</string>
+    <string name="notif_toi_title">🔭 NASA TOI catalog selection: TIC %1$s</string>
+    <string name="notif_toi_summary">NASA TOI catalog candidate (%1$d ppm, estimated modeled SNR %2$.1fσ). Not a new photometric detection.</string>
+    <string name="notif_toi_depth">Catalog depth: %1$d ppm (Δm: %2$.4f mag)</string>
+    <string name="notif_toi_period">Catalog period: %1$.3f days</string>
+    <string name="notif_toi_duration">Catalog transit duration: %1$.1f h</string>
+    <string name="notif_toi_snr">Estimated modeled SNR: %1$.1fσ (TESS photometric model, not measured on the light curve)</string>
+    <string name="notif_toi_diagnostic">Assessment: %1$s</string>
+    <string name="notif_toi_more">Additional catalog entries selected in this batch: %1$d</string>
+    <string name="notif_toi_source">Source: NASA TOI catalog. Open Deep Hunt for FITS analysis and vetting.</string>
+    <string name="notif_transit_channel">Predicted transit alerts</string>
+    <string name="notif_transit_channel_description">Alerts about predicted exoplanet transit windows at your GPS location.</string>
+    <string name="notif_transit_title">⏱️ Predicted transit window · GPS Sky Radar</string>
+    <string name="notif_transit_no_target">No transit target was selected for the alert.</string>
+    <string name="notif_transit_invalid_ephemeris">Unvalidated ephemeris or duration for %1$s.</string>
+    <string name="notif_transit_invalid_coordinates">Invalid ICRS coordinates for %1$s.</string>
+    <string name="notif_transit_missing_ingress">Ephemeris unavailable for %1$s: time until ingress is invalid.</string>
+    <string name="notif_transit_above">Above the geometric horizon: altitude %1$.1f°, azimuth %2$.1f°.</string>
+    <string name="notif_transit_below">Below the horizon at the observer location: altitude %1$.1f°, azimuth %2$.1f°.</string>
+    <string name="notif_transit_no_altitude">Observer or target coordinates unavailable; local altitude was not calculated.</string>
+    <string name="notif_transit_countdown_hours">%1$d h %2$d min</string>
+    <string name="notif_transit_countdown_minutes">%1$d min</string>
+    <string name="notif_transit_imminent">imminent</string>
+    <string name="notif_transit_ended">The predicted transit window for %1$s ended: egress has passed. %2$s</string>
+    <string name="notif_transit_in_window">Predicted transit window now open for %1$s in %2$s (RA %3$s, Dec %4$s, V_mag %5$s, duration %6$s h). Not confirmed by live photometry. %7$s</string>
+    <string name="notif_transit_upcoming">Predicted start: %1$s (%2$s). Target: %3$s in %4$s (RA %5$s, Dec %6$s, V_mag %7$s, feasibility: %8$s). %9$s</string>
+</resources>

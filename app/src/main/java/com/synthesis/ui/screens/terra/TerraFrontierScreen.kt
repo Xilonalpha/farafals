@@ -747,7 +747,7 @@ fun TerraFrontierScreen(
                                 )
                                 AssistChip(
                                     onClick = { runCatching { uriHandler.openUri("https://www.swpc.noaa.gov/") } },
-                                    label = { Text("NOAA SWPC Live", color = AccentAmber, fontSize = 11.sp) },
+                                    label = { Text("NOAA SWPC live feed", color = AccentAmber, fontSize = 11.sp) },
                                     leadingIcon = { Icon(Icons.Default.OpenInNew, contentDescription = tr("NOAA SWPC"), tint = AccentAmber, modifier = Modifier.size(14.dp)) }
                                 )
                             }

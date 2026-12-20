@@ -11,6 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.synthesis.engine.xilon.HunterSectorPair
+import com.synthesis.service.worker.HunterStatus.Kind
 import java.util.concurrent.TimeUnit
 
 internal object AutonomousPlanetHunterSettings {
@@ -44,7 +45,7 @@ internal object AutonomousPlanetHunterSettings {
     fun repeat(c: Context,enabled: Boolean) {
         val p=prefs(c)
         p.edit().putBoolean(ENABLED,enabled).putString(STATUS,
-            if (enabled) "PROGRAMAT • Android execută atunci când permite sistemul" else "SONDAJ PERIODIC OPRIT").apply()
+            HunterStatus.of(if (enabled) Kind.SCHEDULED else Kind.PERIODIC_OFF).encode()).apply()
         val manager=WorkManager.getInstance(c)
         if (enabled) {
             val request=PeriodicWorkRequestBuilder<AutonomousPlanetHunterWorker>(12,TimeUnit.HOURS)
@@ -54,7 +55,7 @@ internal object AutonomousPlanetHunterSettings {
     }
 
     fun runOnce(c: Context) {
-        prefs(c).edit().putString(STATUS,"LOT ÎN AȘTEPTARE • rețea, baterie și spațiu suficiente").apply()
+        prefs(c).edit().putString(STATUS,HunterStatus.of(Kind.QUEUED).encode()).apply()
         val request=OneTimeWorkRequestBuilder<AutonomousPlanetHunterWorker>()
             .setInputData(workDataOf(ONCE_PAIR to selected(prefs(c)).name))
             .setConstraints(constraints()).addTag(NOW_TAG).build()
@@ -63,6 +64,6 @@ internal object AutonomousPlanetHunterSettings {
 
     fun stopOnce(c: Context) {
         WorkManager.getInstance(c).cancelUniqueWork(IMMEDIATE)
-        prefs(c).edit().putString(STATUS,"LOT MANUAL OPRIT • sondajul periodic nu este modificat").apply()
+        prefs(c).edit().putString(STATUS,HunterStatus.of(Kind.MANUAL_STOPPED).encode()).apply()
     }
 }

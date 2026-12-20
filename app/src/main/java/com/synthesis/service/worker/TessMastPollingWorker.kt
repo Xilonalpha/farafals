@@ -18,6 +18,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.synthesis.MainActivity
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.R
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.data.remote.api.MastExoApi
@@ -250,7 +251,8 @@ class TessMastPollingWorker @AssistedInject constructor(
 
     private fun postNotification(candidates: List<PureTicCandidate>) {
         try {
-            ensureNotificationChannelExists()
+            val strings = localizedAppContext(appContext)
+            ensureNotificationChannelExists(strings)
             val intent = Intent(appContext, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             }
@@ -261,12 +263,12 @@ class TessMastPollingWorker @AssistedInject constructor(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val title = "TESS MAST: ${candidates.size} Noi Candidați Sincronizați"
+            val title = strings.getString(R.string.notif_mast_title, candidates.size)
             val first = candidates.firstOrNull()
             val body = if (first != null) {
-                "S-au adăugat în Room: ${first.name} (${first.transitDepthPpm.toInt()} ppm)."
+                strings.getString(R.string.notif_mast_added, first.name, first.transitDepthPpm.toInt())
             } else {
-                "Catalogul local Room a fost actualizat."
+                strings.getString(R.string.notif_mast_catalog_updated)
             }
 
             val notification = NotificationCompat.Builder(appContext, CHANNEL_ID)
@@ -290,13 +292,13 @@ class TessMastPollingWorker @AssistedInject constructor(
         }
     }
 
-    private fun ensureNotificationChannelExists() {
+    private fun ensureNotificationChannelExists(strings: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Sincronizare MAST TESS",
+            strings.getString(R.string.notif_mast_channel),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Notificări periodice despre candidați TESS noi descărcați din MAST/NASA TAP"
+            description = strings.getString(R.string.notif_mast_channel_description)
         }
         val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(channel)

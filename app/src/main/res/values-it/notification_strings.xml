@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_mount_channel">Avvisi hardware della montatura del telescopio</string>
+    <string name="notif_mount_channel_description">Avvisi di sicurezza in caso di disconnessione USB o perdita della comunicazione seriale con la montatura.</string>
+    <string name="notif_mast_channel">Sincronizzazione TESS MAST</string>
+    <string name="notif_mast_channel_description">Aggiornamenti sui nuovi candidati TESS scaricati da MAST o NASA TAP.</string>
+    <string name="notif_mast_title">TESS MAST: candidati sincronizzati (%1$d)</string>
+    <string name="notif_mast_added">Aggiunto al catalogo locale: %1$s (%2$d ppm).</string>
+    <string name="notif_mast_catalog_updated">Il catalogo locale è stato aggiornato.</string>
+    <string name="notif_toi_channel">Avvisi di selezione dal catalogo TESS</string>
+    <string name="notif_toi_channel_description">Avvisi sui candidati selezionati dal catalogo NASA TOI.</string>
+    <string name="notif_toi_title">🔭 Selezione dal catalogo NASA TOI: TIC %1$s</string>
+    <string name="notif_toi_summary">Candidato del catalogo NASA TOI (%1$d ppm, SNR stimato dal modello %2$.1fσ). Non è una nuova rilevazione fotometrica.</string>
+    <string name="notif_toi_depth">Profondità da catalogo: %1$d ppm (Δm: %2$.4f mag)</string>
+    <string name="notif_toi_period">Periodo da catalogo: %1$.3f giorni</string>
+    <string name="notif_toi_duration">Durata del transito da catalogo: %1$.1f h</string>
+    <string name="notif_toi_snr">SNR stimato dal modello: %1$.1fσ (modello fotometrico TESS, non misurato sulla curva di luce)</string>
+    <string name="notif_toi_diagnostic">Valutazione: %1$s</string>
+    <string name="notif_toi_more">Altre voci del catalogo selezionate in questo lotto: %1$d</string>
+    <string name="notif_toi_source">Fonte: catalogo NASA TOI. Apri Deep Hunt per analizzare e verificare i FITS.</string>
+    <string name="notif_transit_channel">Avvisi sui transiti previsti</string>
+    <string name="notif_transit_channel_description">Avvisi sulle finestre di transito esoplanetario previste alla posizione GPS.</string>
+    <string name="notif_transit_title">⏱️ Finestra di transito prevista · GPS Sky Radar</string>
+    <string name="notif_transit_no_target">Nessun obiettivo di transito selezionato per l’avviso.</string>
+    <string name="notif_transit_invalid_ephemeris">Efemeride o durata non convalidata per %1$s.</string>
+    <string name="notif_transit_invalid_coordinates">Coordinate ICRS non valide per %1$s.</string>
+    <string name="notif_transit_missing_ingress">Efemeride non disponibile per %1$s: tempo all’ingresso non valido.</string>
+    <string name="notif_transit_above">Sopra l’orizzonte geometrico: altezza %1$.1f°, azimut %2$.1f°.</string>
+    <string name="notif_transit_below">Sotto l’orizzonte alla posizione dell’osservatore: altezza %1$.1f°, azimut %2$.1f°.</string>
+    <string name="notif_transit_no_altitude">Coordinate dell’osservatore o dell’obiettivo non disponibili; altezza locale non calcolata.</string>
+    <string name="notif_transit_countdown_hours">%1$d h %2$d min</string>
+    <string name="notif_transit_countdown_minutes">%1$d min</string>
+    <string name="notif_transit_imminent">imminente</string>
+    <string name="notif_transit_ended">La finestra di transito prevista per %1$s è terminata: l’uscita è già avvenuta secondo le effemeridi. %2$s</string>
+    <string name="notif_transit_in_window">Finestra di transito prevista in corso per %1$s in %2$s (RA %3$s, Dec %4$s, V_mag %5$s, durata %6$s h). Non confermata da fotometria in tempo reale. %7$s</string>
+    <string name="notif_transit_upcoming">Inizio previsto: %1$s (%2$s). Obiettivo: %3$s in %4$s (RA %5$s, Dec %6$s, V_mag %7$s, fattibilità: %8$s). %9$s</string>
+</resources>

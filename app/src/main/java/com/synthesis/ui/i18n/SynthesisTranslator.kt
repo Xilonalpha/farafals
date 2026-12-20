@@ -33,6 +33,7 @@ object SynthesisTranslator {
             addAll(TranslationsDiscoveryAndObservatory.entries)
             addAll(TranslationsXilonAndVetting.entries)
             addAll(TranslationsScienceAndTerra.entries)
+            addAll(TranslationsModuleAudit.entries)
         }
     }
 

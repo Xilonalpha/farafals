@@ -17,6 +17,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,24 +29,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.synthesis.R
 import com.synthesis.engine.xilon.HunterSectorPair
+import com.synthesis.service.worker.HunterStatus
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.PlanetHunterEvidenceExport as Export
-import com.synthesis.ui.i18n.Text
-import com.synthesis.ui.i18n.tr
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.delay
 import org.json.JSONObject
+import java.text.DecimalFormatSymbols
+import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AutonomousPlanetHunterCard() {
     val context=LocalContext.current
+    val language = LocalAppLanguage.current
+    val localized = remember(context, language) { localizedAppContext(context) }
     val p=remember(context) { Settings.prefs(context) }
     var selected by remember(p) { mutableStateOf(Settings.selected(p)) }
     var enabled by remember(p) { mutableStateOf(p.getBoolean(Settings.ENABLED,false)) }
     var alerts by remember(p) { mutableStateOf(p.getBoolean(Settings.ALERTS,false)) }
-    var status by remember(p) { mutableStateOf("") }
+    var status by remember(p) { mutableStateOf(HunterStatus.decode(null)) }
     var reviews by remember(p) { mutableLongStateOf(0) }
     var processed by remember(p) { mutableLongStateOf(0) }
     var last by remember(p) { mutableStateOf<JSONObject?>(null) }
@@ -54,7 +61,7 @@ internal fun AutonomousPlanetHunterCard() {
     fun capture(): Export.Snapshot {
         val all=p.all
         return Export.Snapshot(all[Settings.LATEST] as? String,all[Settings.INDEX] as? String,
-            Settings.selected(p).name,all[Settings.STATUS] as? String ?: "OPRIT",
+            Settings.selected(p).name,HunterStatus.decode(all[Settings.STATUS] as? String).encode(),
             all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis())
     }
     val requestPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
@@ -62,7 +69,7 @@ internal fun AutonomousPlanetHunterCard() {
     }
     LaunchedEffect(p) {
         while (true) {
-            status=p.getString(Settings.STATUS,"OPRIT • alege o pereche sau rulează manual").orEmpty()
+            status=HunterStatus.decode(p.getString(Settings.STATUS, null))
             processed=p.getLong(Settings.PROCESSED,0)
             reviews=p.getLong(Settings.REVIEWS,0)
             last=p.getString(Settings.LATEST,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -72,8 +79,8 @@ internal fun AutonomousPlanetHunterCard() {
     }
     OutlinedCard(Modifier.fillMaxWidth().testTag("planet_hunter_card")) {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Autonomous Planet Hunter", modifier=Modifier.semantics { heading() })
-            Text("Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. Maximum două stele pe lot.")
+            Text(localized.getString(R.string.hunter_module_title), modifier=Modifier.semantics { heading() })
+            Text(localized.getString(R.string.hunter_search_explanation))
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 HunterSectorPair.entries.forEach { pair ->
                     FilterChip(selected==pair,onClick={ selected=pair; Settings.select(context,pair) },
@@ -83,44 +90,50 @@ internal fun AutonomousPlanetHunterCard() {
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Switch(checked=enabled,onCheckedChange={ enabled=it; Settings.repeat(context,it) },
                     modifier=Modifier.testTag("planet_hunter_periodic"))
-                Text("Fundal la 12 ore, când permite Android")
+                Text(localized.getString(R.string.hunter_periodic_toggle))
             }
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Switch(checked=alerts,onCheckedChange={
                     alerts=it; Settings.setAlerts(context,it); permissionDenied=false
                     if (it && Build.VERSION.SDK_INT>=33) requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },modifier=Modifier.testTag("planet_hunter_alerts"))
-                Text("Alerte locale opționale")
+                Text(localized.getString(R.string.hunter_alerts_toggle))
             }
-            if (permissionDenied) Text("Android a blocat alertele; semnalele eligibile tot se salvează local.")
+            if (permissionDenied) Text(localized.getString(R.string.hunter_alerts_blocked))
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick={ Settings.runOnce(context) },modifier=Modifier.testTag("planet_hunter_run")) {
-                    Text("Rulează un lot")
+                    Text(localized.getString(R.string.hunter_run_once))
                 }
-                OutlinedButton(onClick={ Settings.stopOnce(context) }) { Text("Oprește lotul manual") }
+                OutlinedButton(onClick={ Settings.stopOnce(context) }) { Text(localized.getString(R.string.hunter_stop_once)) }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                ScientificExportButton(label="Export CSV",suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
+                ScientificExportButton(label=localized.getString(R.string.hunter_export_csv),suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
                     modifier=Modifier.testTag("planet_hunter_export_csv")) {
                     val frozen=capture()
                     Export.csv(frozen).toByteArray(Charsets.UTF_8)
                 }
-                ScientificExportButton(label="Export JSON",suggestedName="SINTESYS-Hunter.json",mimeType="application/json",
+                ScientificExportButton(label=localized.getString(R.string.hunter_export_json),suggestedName="SINTESYS-Hunter.json",mimeType="application/json",
                     modifier=Modifier.testTag("planet_hunter_export_json")) {
                     val frozen=capture()
                     Export.json(frozen).toByteArray(Charsets.UTF_8)
                 }
             }
-            Text(status.split(" • ", limit=2).map { tr(it) }.joinToString(" • "),modifier=Modifier.testTag("planet_hunter_status"))
-            Text(tr("Ținte tratate: %1\$s · semnale pentru revizie: %2\$s").format(java.util.Locale.US,processed,reviews))
+            Text(status.localizedText(localized), modifier=Modifier.testTag("planet_hunter_status"))
+            Text(localized.getString(R.string.hunter_counter, processed, reviews))
             receipt?.let {
-                Text(tr("Ultimul lot: %1\$s · %2\$s TIC comune · %3\$s excluse prin TESS-EBs.").format(java.util.Locale.US,it.optString("pair"),it.optInt("indexIntersection"),it.optInt("ebExcluded")))
+                val ranPair = HunterSectorPair.entries.firstOrNull { pair -> pair.name == it.optString("pair") }
+                val pairText = ranPair?.let { localized.getString(R.string.hunter_sector_pair, it.a, it.b) }
+                    ?: localized.getString(R.string.hunter_unknown_pair)
+                Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
             }
             last?.let {
-                Text(tr("Ultimul semnal pentru revizie: TIC %1\$s, %2\$s → %3\$s; perioadă %4\$s zile. În B: %5\$s/%6\$s ferestre.").format(java.util.Locale.US,it.optLong("tic"),it.optInt("sectorA"),it.optInt("sectorB"),it.optString("period"),it.optInt("B_supported"),it.optInt("B_covered")))
-                Text("FITS A: ${it.optString("fileA")}\nFITS B: ${it.optString("fileB")}")
+                val decimalSeparator = DecimalFormatSymbols.getInstance(Locale.forLanguageTag(language.code)).decimalSeparator
+                val period = it.optString("period").replace('.', decimalSeparator)
+                Text(localized.getString(R.string.hunter_last_signal, it.optLong("tic"), it.optInt("sectorA"),
+                    it.optInt("sectorB"), period, it.optInt("B_supported"), it.optInt("B_covered")))
+                Text(localized.getString(R.string.hunter_fits_files, it.optString("fileA"), it.optString("fileB")))
             }
-            Text("Este un filtru de revizie, nu confirmare de planetă sau probabilitate de alarmă falsă. Veto-ul utilizează NASA TOI, pscomppars și catalogul TESS-EBs v1, a cărui acoperire este limitată.")
+            Text(localized.getString(R.string.hunter_caveat))
         }
     }
 }

@@ -33,6 +33,9 @@ jobs:
         python3 repair_audit/residual_replay/check_index.py
         python3 repair_audit/residual_replay/period_leakage.py
 
+    - name: Check four-language resource and message boundaries
+      run: python3 repair_audit/ui_visual/check-localization-boundaries.py --out app/build/reports/localization/source-inventory.json
+
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 

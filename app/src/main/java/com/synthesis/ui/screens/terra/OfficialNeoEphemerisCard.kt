@@ -1,6 +1,8 @@
 package com.synthesis.ui.screens.terra
 
+import androidx.compose.material3.Text as MaterialText
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.localizedModuleFormat
 import com.synthesis.data.neo.JplRequestGate
 import com.synthesis.ui.components.ScientificExportButton
 import com.google.gson.Gson
@@ -208,7 +210,8 @@ fun OfficialNeoEphemerisCard() {
                 }
             }
             esaRows?.rows?.forEach { row ->
-                Text("${row[0]} 00:00 UTC · MJD ${row[1]}\nRA (h m s): ${row[2]} · Dec (° ′ ″): ${row[3]}\nErori pe planul cerului: ${row[4]}, ${row[5]}; axă ${row[6]}°")
+                val errors = localizedModuleFormat("Sky-plane errors: %1\$s, %2\$s; axis %3\$s°", row[4], row[5], row[6])
+                MaterialText("${row[0]} 00:00 UTC · MJD ${row[1]}\nRA (h m s): ${row[2]} · Dec (° ′ ″): ${row[3]}\n$errors")
             }
             TextButton(onClick = {
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://neo.ssa.esa.int/"))) }

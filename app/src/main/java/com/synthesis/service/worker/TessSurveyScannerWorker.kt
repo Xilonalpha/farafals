@@ -15,6 +15,8 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.synthesis.MainActivity
+import com.synthesis.ui.i18n.localizedAppContext
+import com.synthesis.R
 import com.synthesis.data.repository.exoplanet.TessArchiveSurveyRepository
 import com.synthesis.domain.model.exoplanet.TessSurveyCriteria
 import com.synthesis.domain.model.exoplanet.TessSurveyDiscovery
@@ -27,7 +29,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
-import java.util.Locale
 
 @HiltWorker
 class TessSurveyScannerWorker @AssistedInject constructor(
@@ -141,23 +142,25 @@ class TessSurveyScannerWorker @AssistedInject constructor(
     }
 
     private fun postTransitAlertNotification(discoveries: List<TessSurveyDiscovery>) {
-        ensureNotificationChannelExists()
+        val strings = localizedAppContext(appContext)
+        ensureNotificationChannelExists(strings)
 
         val primary = discoveries.first()
-        val title = "🔭 Selectare Catalog NASA TOI: TIC ${primary.ticId}"
-        val shortContent = "Candidat selectat din catalogul NASA TOI (${primary.depthPpm.toInt()} ppm, SNR modelat estimat ${String.format(Locale.US, "%.1f", primary.snr)}σ — nu detecție fotometrică nouă)."
-
+        val title = strings.getString(R.string.notif_toi_title, primary.ticId)
+        val shortContent = strings.getString(R.string.notif_toi_summary, primary.depthPpm.toInt(), primary.snr)
         val bigText = buildString {
-            append("★ ${primary.starName}\n")
-            append("• Adâncime catalog: ${primary.depthPpm.toInt()} ppm (Δm: ${String.format(Locale.US, "%.4f", primary.depthMagnitudeDelta)} mag)\n")
-            append("• Perioadă orbitală (catalog): ${String.format(Locale.US, "%.3f", primary.orbitalPeriodDays)} zile\n")
-            append("• Durată tranzit (catalog): ${String.format(Locale.US, "%.1f", primary.transitDurationHours)} ore\n")
-            append("• SNR modelat estimat: ${String.format(Locale.US, "%.1f", primary.snr)}σ (model fotometric TESS, nu măsurătoare directă pe curba de lumină)\n")
-            append("• Diagnostic: ${primary.verdictLabel}\n")
+            appendLine("★ ${primary.starName}")
+            appendLine("• " + strings.getString(R.string.notif_toi_depth, primary.depthPpm.toInt(), primary.depthMagnitudeDelta))
+            appendLine("• " + strings.getString(R.string.notif_toi_period, primary.orbitalPeriodDays))
+            appendLine("• " + strings.getString(R.string.notif_toi_duration, primary.transitDurationHours))
+            appendLine("• " + strings.getString(R.string.notif_toi_snr, primary.snr))
+            appendLine("• " + strings.getString(R.string.notif_toi_diagnostic, primary.verdictLabel))
             if (discoveries.size > 1) {
-                append("\n+ încă ${discoveries.size - 1} intrări selectate din catalogul NASA TOI în acest lot.")
+                appendLine()
+                appendLine(strings.getString(R.string.notif_toi_more, discoveries.size - 1))
             }
-            append("\nSursă: catalog NASA TOI. Deschide Deep Hunt pentru evaluare FITS/vetting.")
+            appendLine()
+            append(strings.getString(R.string.notif_toi_source))
         }
 
         val intent = Intent(appContext, MainActivity::class.java).apply {
@@ -192,13 +195,13 @@ class TessSurveyScannerWorker @AssistedInject constructor(
         }
     }
 
-    private fun ensureNotificationChannelExists() {
+    private fun ensureNotificationChannelExists(strings: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "TESS Exoplanet Discovery Alerts",
+            strings.getString(R.string.notif_toi_channel),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Alerte automate pentru tranzite exoplanetare identificate de sondajul de fundal"
+            description = strings.getString(R.string.notif_toi_channel_description)
             enableLights(true)
             enableVibration(true)
         }

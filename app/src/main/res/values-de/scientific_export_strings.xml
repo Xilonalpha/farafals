@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scientific_export_saved">Export gespeichert.</string>
+    <string name="scientific_export_write_failed">Der Export konnte nicht gespeichert werden.</string>
+    <string name="scientific_export_prepare_failed">Die Daten konnten nicht exportiert werden.</string>
+</resources>

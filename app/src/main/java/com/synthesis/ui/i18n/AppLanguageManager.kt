@@ -98,6 +98,14 @@ object AppLanguageManager {
 
     fun getCurrentEffectiveLanguage(): AppLanguage = _effectiveLanguage.value
 
+    /** Workers and services need the saved in-app choice even after a cold process start. */
+    fun readEffectiveLanguage(context: Context): AppLanguage {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = AppLanguage.fromCode(prefs.getString(KEY_LANGUAGE, AppLanguage.SYSTEM.code))
+        return resolveEffective(saved, context)
+    }
+
+
     fun resolveEffective(selection: AppLanguage, context: Context? = null): AppLanguage {
         if (selection != AppLanguage.SYSTEM) return selection
         val systemLocale = resolveSystemLocale(context)

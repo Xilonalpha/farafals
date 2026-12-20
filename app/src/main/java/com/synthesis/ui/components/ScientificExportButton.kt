@@ -3,7 +3,9 @@ package com.synthesis.ui.components
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text as MaterialText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,12 +14,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.synthesis.R
+import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.localizedAppContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
+
+private enum class ExportStatus(@StringRes val resource: Int) {
+    SAVED(R.string.scientific_export_saved),
+    WRITE_FAILED(R.string.scientific_export_write_failed),
+    PREPARE_FAILED(R.string.scientific_export_prepare_failed),
+}
 
 private fun interface ScientificDocumentWriter {
     suspend fun write(output: OutputStream)
@@ -60,10 +71,12 @@ private fun PreparedScientificDocumentButton(
     prepare: suspend () -> ScientificDocumentWriter,
 ) {
     val context = LocalContext.current
+    val language = LocalAppLanguage.current
+    val localized = remember(context, language) { localizedAppContext(context) }
     val scope = rememberCoroutineScope()
     var prepared by remember { mutableStateOf<ScientificDocumentWriter?>(null) }
     var writing by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
+    var status by remember { mutableStateOf<ExportStatus?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) { uri: Uri? ->
         val snapshot = prepared
         prepared = null
@@ -76,11 +89,11 @@ private fun PreparedScientificDocumentButton(
                             ?: error("No export destination")
                         stream.use { snapshot.write(it) }
                     }
-                    status = "Export salvat."
+                    status = ExportStatus.SAVED
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    status = "Exportul nu a putut fi salvat."
+                    status = ExportStatus.WRITE_FAILED
                 } finally {
                     writing = false
                 }
@@ -99,11 +112,11 @@ private fun PreparedScientificDocumentButton(
                 throw e
             } catch (_: Exception) {
                 prepared = null
-                status = "Datele nu au putut fi exportate."
+                status = ExportStatus.PREPARE_FAILED
             } finally {
                 writing = false
             }
         }
     }) { Text(label) }
-    status?.let { Text(it) }
+    status?.let { MaterialText(localized.getString(it.resource)) }
 }

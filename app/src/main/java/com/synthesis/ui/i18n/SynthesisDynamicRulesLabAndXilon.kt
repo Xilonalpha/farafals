@@ -1006,6 +1006,57 @@ internal object SynthesisDynamicRulesLabAndXilon {
                 val c = m.groupValues[1]
                 "GPS ($c)"
             },
+            // Render persisted worker status in the current locale, including runs saved before a language switch.
+            DynamicRule(Regex("""^SUCCESS \(\+(\d+) noi ținte reale\)$""")) { m, l ->
+                val count = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> "Sincronizare reușită · ținte noi: $count"
+                    AppLanguage.ITALIAN -> "Sincronizzazione riuscita · nuovi obiettivi: $count"
+                    AppLanguage.GERMAN -> "Synchronisierung erfolgreich · neue Ziele: $count"
+                    else -> "Synchronization succeeded · new targets: $count"
+                }
+            },
+            DynamicRule(Regex("""^STANDBY \(Programat la (\d+)h\)$""")) { m, l ->
+                val hours = m.groupValues[1]
+                when (l) {
+                    AppLanguage.ROMANIAN -> "În așteptare · programat la fiecare $hours h"
+                    AppLanguage.ITALIAN -> "In attesa · programmato ogni $hours h"
+                    AppLanguage.GERMAN -> "Bereit · alle $hours h geplant"
+                    else -> "Standby · scheduled every $hours h"
+                }
+            },
+            DynamicRule(Regex("""^(ERROR|DEGRADED) \(TAP: (.*?); VizieR: (.*)\)$""", RegexOption.DOT_MATCHES_ALL)) { m, l ->
+                val head = if (m.groupValues[1] == "ERROR") when (l) {
+                    AppLanguage.ROMANIAN -> "Sincronizare nereușită"
+                    AppLanguage.ITALIAN -> "Sincronizzazione non riuscita"
+                    AppLanguage.GERMAN -> "Synchronisierung fehlgeschlagen"
+                    else -> "Synchronization failed"
+                } else when (l) {
+                    AppLanguage.ROMANIAN -> "Sincronizare parțială"
+                    AppLanguage.ITALIAN -> "Sincronizzazione parziale"
+                    AppLanguage.GERMAN -> "Teilweise Synchronisierung"
+                    else -> "Partial synchronization"
+                }
+                // Provider diagnostics are literal evidence; translate our status, not their payload.
+                "$head (TAP: ${m.groupValues[2]}; VizieR: ${m.groupValues[3]})"
+            },
+            DynamicRule(Regex("""^(FAILED|NETWORK_ERROR):\s*(.*)$""", RegexOption.DOT_MATCHES_ALL)) { m, l ->
+                val head = if (m.groupValues[1] == "NETWORK_ERROR") when (l) {
+                    AppLanguage.ROMANIAN -> "Eroare de rețea"
+                    AppLanguage.ITALIAN -> "Errore di rete"
+                    AppLanguage.GERMAN -> "Netzwerkfehler"
+                    else -> "Network error"
+                } else when (l) {
+                    AppLanguage.ROMANIAN -> "Analiză nereușită"
+                    AppLanguage.ITALIAN -> "Analisi non riuscita"
+                    AppLanguage.GERMAN -> "Analyse fehlgeschlagen"
+                    else -> "Analysis failed"
+                }
+                val detail = m.groupValues[2]
+                if (detail.isBlank() || detail == "null") head
+                else if (detail == "Archive unreachable") "$head: ${tr(detail, l)}"
+                else "$head: $detail"
+            },
             DynamicRule(Regex("^Imediat: (.+)$")) { m, l ->
                 val st = tr(m.groupValues[1], l)
                 when (l) {

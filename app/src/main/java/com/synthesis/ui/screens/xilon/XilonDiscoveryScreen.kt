@@ -568,7 +568,7 @@ fun XilonDiscoveryScreen(
                                 OutlinedTextField(
                                     value = sectorInput,
                                     onValueChange = { if (it.isEmpty() || (it.toIntOrNull() ?: 0) > 0) sectorInput = it },
-                                    label = { Text("FITS • SECTOR") },
+                                    label = { Text("FITS · SECTOR") },
                                     placeholder = { Text("AUTO") }, singleLine = true,
                                     enabled = fixedSector == null && !isFitsBlsRunning, modifier = Modifier.weight(1f)
                                 )

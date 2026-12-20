@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scientific_export_saved">Export salvat.</string>
+    <string name="scientific_export_write_failed">Exportul nu a putut fi salvat.</string>
+    <string name="scientific_export_prepare_failed">Datele nu au putut fi exportate.</string>
+</resources>

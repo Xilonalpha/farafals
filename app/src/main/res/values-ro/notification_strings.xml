@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notif_mount_channel">Alerte hardware pentru montura telescopului</string>
+    <string name="notif_mount_channel_description">Alarme de siguranță la deconectarea USB sau pierderea comunicației seriale cu montura.</string>
+    <string name="notif_mast_channel">Sincronizare TESS MAST</string>
+    <string name="notif_mast_channel_description">Actualizări despre candidații TESS noi descărcați din MAST sau NASA TAP.</string>
+    <string name="notif_mast_title">TESS MAST: candidați sincronizați (%1$d)</string>
+    <string name="notif_mast_added">Adăugat în catalogul local: %1$s (%2$d ppm).</string>
+    <string name="notif_mast_catalog_updated">Catalogul local a fost actualizat.</string>
+    <string name="notif_toi_channel">Alerte pentru selecția din catalogul TESS</string>
+    <string name="notif_toi_channel_description">Alerte pentru candidații selectați din catalogul NASA TOI.</string>
+    <string name="notif_toi_title">🔭 Selecție din catalogul NASA TOI: TIC %1$s</string>
+    <string name="notif_toi_summary">Candidat din catalogul NASA TOI (%1$d ppm, SNR estimat prin model %2$.1fσ). Nu este o detecție fotometrică nouă.</string>
+    <string name="notif_toi_depth">Adâncime din catalog: %1$d ppm (Δm: %2$.4f mag)</string>
+    <string name="notif_toi_period">Perioadă din catalog: %1$.3f zile</string>
+    <string name="notif_toi_duration">Durata tranzitului din catalog: %1$.1f h</string>
+    <string name="notif_toi_snr">SNR estimat prin model: %1$.1fσ (model fotometric TESS, nu măsurat pe curba de lumină)</string>
+    <string name="notif_toi_diagnostic">Evaluare: %1$s</string>
+    <string name="notif_toi_more">Alte intrări selectate din catalog în acest lot: %1$d</string>
+    <string name="notif_toi_source">Sursă: catalogul NASA TOI. Deschide Deep Hunt pentru analiza și verificarea FITS.</string>
+    <string name="notif_transit_channel">Alarme pentru tranzite prezise</string>
+    <string name="notif_transit_channel_description">Alerte despre ferestrele de tranzit exoplanetar prezise la locația GPS.</string>
+    <string name="notif_transit_title">⏱️ Fereastră de tranzit prezisă · GPS Sky Radar</string>
+    <string name="notif_transit_no_target">Nu a fost selectată nicio țintă de tranzit pentru alertă.</string>
+    <string name="notif_transit_invalid_ephemeris">Efemeridă sau durată nevalidată pentru %1$s.</string>
+    <string name="notif_transit_invalid_coordinates">Coordonate ICRS nevalide pentru %1$s.</string>
+    <string name="notif_transit_missing_ingress">Efemeridă indisponibilă pentru %1$s: timpul până la ingres nu este valid.</string>
+    <string name="notif_transit_above">Deasupra orizontului geometric: altitudine %1$.1f°, azimut %2$.1f°.</string>
+    <string name="notif_transit_below">Sub orizont la locația observatorului: altitudine %1$.1f°, azimut %2$.1f°.</string>
+    <string name="notif_transit_no_altitude">Coordonatele observatorului sau țintei lipsesc; altitudinea locală nu a fost calculată.</string>
+    <string name="notif_transit_countdown_hours">%1$d h %2$d min</string>
+    <string name="notif_transit_countdown_minutes">%1$d min</string>
+    <string name="notif_transit_imminent">iminent</string>
+    <string name="notif_transit_ended">Fereastra de tranzit prezisă pentru %1$s s-a încheiat: egresul a trecut. %2$s</string>
+    <string name="notif_transit_in_window">Fereastra de tranzit prezisă este în curs pentru %1$s în %2$s (RA %3$s, Dec %4$s, V_mag %5$s, durată %6$s h). Neconfirmată prin fotometrie live. %7$s</string>
+    <string name="notif_transit_upcoming">Început prezis: %1$s (%2$s). Țintă: %3$s în %4$s (RA %5$s, Dec %6$s, V_mag %7$s, fezabilitate: %8$s). %9$s</string>
+</resources>

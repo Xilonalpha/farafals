@@ -1,0 +1,40 @@
+package com.synthesis.ui.i18n
+
+/** Exact, user-facing labels and format templates in existing scientific panels. */
+internal object TranslationsModuleAudit {
+    val entries = listOf(
+        QuadText("Binning (1x1–4x4)", "Grupare pixeli (1x1–4x4)", "Raggruppamento dei pixel (1x1–4x4)", "Pixel-Binning (1x1–4x4)"),
+        QuadText("Antarctica", "Antarctica", "Antartide", "Antarktis"),
+        QuadText("NASA Atmospheres", "Atmosfere planetare NASA", "Atmosfere planetarie NASA", "NASA-Planetenatmosphären"),
+        QuadText("Verified on retrieval", "verificat la preluare", "verificato al recupero", "Beim Abruf geprüft"),
+        QuadText("Unavailable from provider", "indisponibil la furnizor", "non disponibile presso il fornitore", "Beim Anbieter nicht verfügbar"),
+        QuadText("Waiting for provider", "în așteptarea furnizorului", "in attesa del fornitore", "Anbieterantwort ausstehend"),
+        QuadText("Not queried", "neinterogat", "non interrogato", "Nicht abgefragt"),
+        QuadText("Could not open the external link.", "Nu s-a putut deschide legătura externă.", "Impossibile aprire il collegamento esterno.", "Der externe Link konnte nicht geöffnet werden."),
+        QuadText("Export official snapshot", "Exportă instantaneul oficial", "Esporta l’istantanea ufficiale", "Offiziellen Datenstand exportieren"),
+        QuadText("Wait one minute between refreshes.", "Așteaptă un minut între actualizări.", "Attendi un minuto tra gli aggiornamenti.", "Warte zwischen Aktualisierungen eine Minute."),
+        QuadText("Retrieved: %1\$s UTC", "Preluat: %1\$s UTC", "Recuperato: %1\$s UTC", "Abgerufen: %1\$s UTC"),
+        QuadText("Updated by source: %1\$s", "Actualizat la sursă: %1\$s", "Aggiornato alla fonte: %1\$s", "Bei der Quelle aktualisiert: %1\$s"),
+        QuadText("Preview: %1\$s of %2\$s returned entries. Not a hazard ranking.", "Previzualizare: %1\$s din %2\$s intrări primite. Nu este clasament de pericol.", "Anteprima: %1\$s di %2\$s voci ricevute. Non è una classifica di pericolosità.", "Vorschau: %1\$s von %2\$s erhaltenen Einträgen. Keine Rangfolge nach Gefährdung."),
+        QuadText("Published detectors: %1\$s", "Detectoare publicate: %1\$s", "Rivelatori riportati: %1\$s", "Veröffentlichte Detektorangaben: %1\$s"),
+        QuadText("lower: %1\$s", "inferior: %1\$s", "inferiore: %1\$s", "unterer Fehler: %1\$s"),
+        QuadText("upper: %1\$s", "superior: %1\$s", "superiore: %1\$s", "oberer Fehler: %1\$s"),
+        QuadText("%1\$s · 4096 Hz · GPS start %2\$s · %3\$s samples", "%1\$s · 4096 Hz · start GPS %2\$s · %3\$s eșantioane", "%1\$s · 4096 Hz · inizio GPS %2\$s · %3\$s campioni", "%1\$s · 4096 Hz · GPS-Start %2\$s · %3\$s Abtastwerte"),
+        QuadText("Could not open the official link.", "Legătura oficială nu a putut fi deschisă.", "Impossibile aprire il collegamento ufficiale.", "Der offizielle Link konnte nicht geöffnet werden."),
+        QuadText("Enter an official version, for example GW150914-v3.", "Introdu o versiune oficială, de exemplu GW150914-v3.", "Inserisci una versione ufficiale, ad esempio GW150914-v3.", "Gib eine offizielle Version ein, zum Beispiel GW150914-v3."),
+        QuadText("Sky-plane errors: %1\$s, %2\$s; axis %3\$s°", "Erori pe planul cerului: %1\$s, %2\$s; axă %3\$s°", "Errori sul piano del cielo: %1\$s, %2\$s; asse %3\$s°", "Fehler in der Himmelsebene: %1\$s, %2\$s; Achse %3\$s°"),
+        QuadText("Querying ESA…", "Interogare ESA…", "Interrogazione ESA…", "ESA wird abgefragt…"),
+        QuadText("FITS · SECTOR", "FITS · SECTOR", "FITS · SETTORE", "FITS · SEKTOR"),
+        QuadText("Mag (band unknown)", "Mag (bandă necunoscută)", "Mag (banda sconosciuta)", "Mag (Band unbekannt)"),
+        QuadText("SYNTHESIS SPARK • LOCAL", "SYNTHESIS SPARK • LOCAL", "SYNTHESIS SPARK • LOCALE", "SYNTHESIS SPARK • LOKAL"),
+        QuadText("NOAA SWPC live feed", "Flux NOAA SWPC în direct", "Flusso NOAA SWPC in diretta", "NOAA-SWPC-Live-Daten"),
+        QuadText("ESA NEOCC · Close approaches", "ESA NEOCC · Apropieri", "ESA NEOCC · Passaggi ravvicinati", "ESA NEOCC · Nahe Begegnungen"),
+        QuadText("ESA NEOCC · Risk list", "ESA NEOCC · Lista de risc", "ESA NEOCC · Elenco dei rischi", "ESA NEOCC · Risikoliste"),
+        QuadText("Earth · next 30 days · ≤ 0.05 au · %1\$s results", "Pământ · următoarele 30 de zile · ≤ 0,05 au · %1\$s rezultate", "Terra · prossimi 30 giorni · ≤ 0,05 au · %1\$s risultati", "Erde · nächste 30 Tage · ≤ 0,05 au · %1\$s Ergebnisse"),
+        QuadText("Virtual impact solutions published by JPL · %1\$s objects", "Soluții de impact virtuale publicate de JPL · %1\$s obiecte", "Soluzioni di impatto virtuale pubblicate da JPL · %1\$s oggetti", "Von JPL veröffentlichte virtuelle Einschlagslösungen · %1\$s Objekte"),
+        QuadText("ESA standard list · %1\$s objects", "Lista ESA obișnuită · %1\$s obiecte", "Elenco ordinario ESA · %1\$s oggetti", "ESA-Standardliste · %1\$s Objekte"),
+        QuadText("Upcoming close approaches published by ESA · %1\$s entries", "Apropieri viitoare publicate de ESA · %1\$s intrări", "Passaggi ravvicinati futuri pubblicati da ESA · %1\$s voci", "Von der ESA veröffentlichte bevorstehende Annäherungen · %1\$s Einträge"),
+        QuadText("Cumulative IP %1\$s · interval %2\$s · maximum Palermo %3\$s · maximum Torino %4\$s", "IP cumulată %1\$s · interval %2\$s · Palermo max. %3\$s · Torino max. %4\$s", "IP cumulativa %1\$s · intervallo %2\$s · Palermo max %3\$s · Torino max %4\$s", "Kumulative IP %1\$s · Zeitraum %2\$s · Palermo max. %3\$s · Torino max. %4\$s"),
+        QuadText("Cumulative IP %1\$s · interval %2\$s · max. IP %3\$s (%4\$s) · maximum Palermo %5\$s · Torino %6\$s", "IP cumulată %1\$s · interval %2\$s · IP max. %3\$s (%4\$s) · Palermo max. %5\$s · Torino %6\$s", "IP cumulativa %1\$s · intervallo %2\$s · IP max %3\$s (%4\$s) · Palermo max %5\$s · Torino %6\$s", "Kumulative IP %1\$s · Zeitraum %2\$s · IP max. %3\$s (%4\$s) · Palermo max. %5\$s · Torino %6\$s"),
+    )
+}

@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.synthesis.MainActivity
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.R
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
@@ -272,9 +273,9 @@ class TelescopeMotorControlService @Inject constructor(
         } catch (_: Exception) {}
     }
 
-    private fun createNotificationChannel() {
-        val name = "Alerte Hardware Montură Telescop"
-        val descriptionText = "Notificări de siguranță la deconectarea cablului USB sau întreruperea comunicării seriale cu montura."
+    private fun createNotificationChannel(strings: Context = localizedAppContext(context)) {
+        val name = strings.getString(R.string.notif_mount_channel)
+        val descriptionText = strings.getString(R.string.notif_mount_channel_description)
         val importance = NotificationManager.IMPORTANCE_HIGH
         val channel = NotificationChannel(USB_NOTIFICATION_CHANNEL_ID, name, importance).apply {
             description = descriptionText
@@ -286,8 +287,10 @@ class TelescopeMotorControlService @Inject constructor(
 
     private fun triggerUsbDetachedNotification() {
         try {
-            val title = context.getString(R.string.notif_usb_detached_title)
-            val desc = context.getString(R.string.notif_usb_detached_desc)
+            val strings = localizedAppContext(context)
+            createNotificationChannel(strings)
+            val title = strings.getString(R.string.notif_usb_detached_title)
+            val desc = strings.getString(R.string.notif_usb_detached_desc)
 
             val intent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP

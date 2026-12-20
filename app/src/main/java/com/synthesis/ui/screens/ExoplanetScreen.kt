@@ -640,7 +640,7 @@ fun ExoplanetCandidateCard(
 
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     candidate.stellarTessMagnitude?.takeIf { it.isFinite() }?.let {
-                        Text("${if (candidate.photometricBand in setOf("UNKNOWN", "Catalog_Mag")) "Mag (band unknown)" else candidate.photometricBand}: ${String.format(Locale.US, "%.1f", it)}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                        Text("${if (candidate.photometricBand in setOf("UNKNOWN", "Catalog_Mag")) tr("Mag (band unknown)") else candidate.photometricBand}: ${String.format(Locale.US, "%.1f", it)}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
                     }
 
                     val rawTic = candidate.ticId.replace("TIC", "", ignoreCase = true).trim()

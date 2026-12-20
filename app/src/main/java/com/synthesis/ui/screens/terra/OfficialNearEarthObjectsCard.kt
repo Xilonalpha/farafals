@@ -26,7 +26,12 @@ import com.synthesis.BuildConfig
 import com.synthesis.data.neo.OfficialNeoFeeds
 import com.synthesis.data.neo.OfficialNeoFeeds.Feed
 import com.synthesis.data.neo.OfficialNeoFeeds.Snapshot
+import androidx.compose.material3.Text as MaterialText
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.NeoModuleText
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.localizedModuleFormat
+import com.synthesis.ui.i18n.tr
 import com.synthesis.ui.components.ScientificExportButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -63,11 +68,11 @@ internal fun OfficialNearEarthObjectsCard() {
                         .fillMaxWidth().testTag("official_neo_feed_${feed.name}")) {
                         val status = when {
                             results[feed]?.isSuccess == true -> "verificat la preluare"
-                            results[feed]?.isFailure == true -> "indisponibil"
-                            busy -> "în așteptare"
+                            results[feed]?.isFailure == true -> "indisponibil la furnizor"
+                            busy -> "în așteptarea furnizorului"
                             else -> "neinterogat"
                         }
-                        Text("${if (selected == feed) "› " else ""}${feed.title} · $status")
+                        MaterialText("${if (selected == feed) "› " else ""}${tr(feed.title)} · ${tr(status)}")
                     }
                 }
                 TextButton(onClick = {
@@ -85,7 +90,8 @@ internal fun OfficialNearEarthObjectsCard() {
                         modifier = Modifier.testTag("official_neo_unavailable"))
                 }
                 result?.getOrNull()?.let { snap ->
-                    Text(snap.scope)
+                    val language = LocalAppLanguage.current
+                    MaterialText(NeoModuleText.display(snap.scope, language))
                     if (snap.originalText != null) {
                         val exportedFeed = selected
                         ScientificExportButton(
@@ -93,13 +99,14 @@ internal fun OfficialNearEarthObjectsCard() {
                             "application/json", modifier = Modifier.testTag("official_neo_export")
                         ) { OfficialNeoFeeds.export(exportedFeed, snap) }
                     }
-                    Text("Preluat: ${snap.receivedUtc} UTC")
-                    snap.providerUpdated?.let { Text("Actualizat la sursă: $it") }
-                    Text("Previzualizare: ${minOf(12, snap.rows.size)} din ${snap.rows.size} intrări primite. Nu este clasament de pericol.")
+                    MaterialText(localizedModuleFormat("Retrieved: %1\$s UTC", snap.receivedUtc))
+                    snap.providerUpdated?.let { MaterialText(localizedModuleFormat("Updated by source: %1\$s", it)) }
+                    MaterialText(localizedModuleFormat("Preview: %1\$s of %2\$s returned entries. Not a hazard ranking.",
+                        minOf(12, snap.rows.size), snap.rows.size))
                     snap.rows.take(12).forEach { row ->
                         HorizontalDivider()
-                        Text(row.name)
-                        Text(row.text)
+                        MaterialText(row.name)
+                        MaterialText(NeoModuleText.display(row.text, language))
                         TextButton(onClick = {
                             try {
                                 uriHandler.openUri("https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${Uri.encode(row.designation)}")
