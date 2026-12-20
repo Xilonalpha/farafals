@@ -402,6 +402,17 @@ class VisualAuditCaptureTest {
                 capture("$title-pdf-actions")
                 recordVisibleErgonomics("$title-pdf-actions", "fits_export_action", "fits_share_action", "fits_open_action")
             }
+            if (stage == "after" && module == AdvancedTab.TECHNOSIGNATURES) {
+                val results = tag("technosignature_results")
+                if (results.isDisplayed()) {
+                    results.performScrollToKey("technosignature_0")
+                    tag("technosignature_heading_0").assertIsDisplayed()
+                    tag("technosignature_badge_0").assertIsDisplayed()
+                    awaitAdvancedPanelFrames()
+                    capture("$title-first-result")
+                    recordErgonomics("$title-first-result", "technosignature_heading_0", "technosignature_badge_0")
+                }
+            }
             File(root, "advanced-module-routes.tsv").appendText(
                 "${module.name}\t${if (module.isFreeTier) "FREE" else "TRIAL_OR_ENTITLED"}\tOPENED\n"
             )

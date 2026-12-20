@@ -19,6 +19,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.synthesis.ui.components.ScientificActionGroup
 import com.synthesis.ui.components.ScientificActionPadding
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
@@ -1375,7 +1377,8 @@ private fun AstrobiologyView(
     showTechnosignatures: Boolean
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().padding(16.dp)
+            .testTag(if (showTechnosignatures) "technosignature_results" else "biosignature_results"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (!showTechnosignatures) {
@@ -1499,22 +1502,19 @@ private fun AstrobiologyView(
                 }
             }
 
-            items(technosignatures) { tech ->
+            itemsIndexed(technosignatures, key = { index, _ -> "technosignature_$index" }) { index, tech ->
                 Card(
                     colors = CardDefaults.cardColors(containerColor = DarkSurface),
                     shape = RoundedCornerShape(12.dp),
                     border = BorderStroke(1.dp, DarkBorder)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
+                        ScientificResultHeading("technosignature_heading_$index", title = { titleModifier ->
+                            Column(modifier = titleModifier) {
                                 Text(tech.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
                                 Text("Host Star: ${tech.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                             }
+                        }, badge = {
                             Surface(
                                 color = AccentMagenta.copy(alpha = 0.2f),
                                 shape = RoundedCornerShape(4.dp)
@@ -1524,9 +1524,10 @@ private fun AstrobiologyView(
                                     color = AccentMagenta,
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                        .testTag("technosignature_badge_$index")
                                 )
                             }
-                        }
+                        })
 
                         Spacer(modifier = Modifier.height(10.dp))
                         FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
