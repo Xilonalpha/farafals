@@ -3,6 +3,12 @@ package com.synthesis.ui.i18n
 internal object TranslationsCore {
     val entries: List<QuadText> = listOf(
         QuadText("Relative flux (unitless) × time offset (min)", "Flux relativ (fără unitate) × decalaj temporal (min)", "Flusso relativo (adimensionale) × scarto temporale (min)", "Relativer Fluss (einheitenlos) × Zeitversatz (min)"),
+        QuadText("Measured points", "Puncte măsurate", "Punti misurati", "Messpunkte"),
+        QuadText("Modelled points", "Puncte modelate", "Punti modellati", "Modellierte Punkte"),
+        QuadText("Reference flux: 1.0", "Flux de referință: 1.0", "Flusso di riferimento: 1.0", "Referenzfluss: 1.0"),
+        QuadText("Depth guide", "Reper al adâncimii", "Riferimento di profondità", "Markierung der Transittiefe"),
+        QuadText("Flux uncertainty bars", "Bare de incertitudine a fluxului", "Barre d’incertezza del flusso", "Unsicherheitsbalken des Flusses"),
+        QuadText("Mid-Transit BJD:", "Mijlocul tranzitului (BJD):", "Centro del transito (BJD):", "Transitmitte (BJD):"),
         QuadText("Native support for Celestron NexStar 6SE / 8SE / Evolution (hexadecimal r/e/P# commands),", "Compatibil nativ cu Celestron NexStar 6SE / 8SE / Evolution (comenzi hexazecimale r/e/P#),", "Compatibilità nativa con Celestron NexStar 6SE / 8SE / Evolution (comandi esadecimali r/e/P#),", "Native Unterstützung für Celestron NexStar 6SE / 8SE / Evolution (Hexadezimalbefehle r/e/P#),"),
         QuadText("💡 PROLIFIC PL2303 ADAPTER & CELESTRON NEXSTAR GUIDE:", "💡 GHID ADAPTOR PROLIFIC PL2303 & CELESTRON NEXSTAR:", "💡 GUIDA ALL’ADATTATORE PROLIFIC PL2303 E A CELESTRON NEXSTAR:", "💡 ANLEITUNG FÜR PROLIFIC PL2303 UND CELESTRON NEXSTAR:"),
         QuadText("PHOTOMETRIC ANOMALIES", "ANOMALII FOTOMETRICE", "ANOMALIE FOTOMETRICHE", "PHOTOMETRISCHE ANOMALIEN"),

@@ -415,6 +415,18 @@ class VisualAuditCaptureTest {
         }
         awaitAdvancedPanelFrames()
         capture("photometry-wasp12-populated")
+        if (fresh) {
+            for (id in listOf("photometry_flux_axis_max", "photometry_flux_axis_min",
+                "photometry_time_axis_min", "photometry_time_axis_max")) {
+                tag(id).performScrollTo().assertIsDisplayed()
+            }
+            awaitAdvancedPanelFrames()
+            capture("photometry-wasp12-numeric-axes")
+            tag("photometry_plot_legend").performScrollTo().assertIsDisplayed()
+            tag("photometry_mid_bjd").performScrollTo().assertIsDisplayed()
+            awaitAdvancedPanelFrames()
+            capture("photometry-wasp12-legend-and-bjd")
+        }
         File(root, "photometry-wasp12-receipt.txt").writeText(
             "tic=86396382\nproduct=tess2019357164649-s0020-0000000086396382-0165-s_lc.fits\n" +
                 "sector=20\nflux=PDCSAP_FLUX\ncadenceSeconds=120\nvalidPoints=$count\n"

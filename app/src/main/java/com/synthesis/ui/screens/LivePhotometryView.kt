@@ -19,6 +19,7 @@ import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import com.synthesis.ui.components.ScientificActionPadding
@@ -29,6 +30,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -292,101 +296,26 @@ fun LivePhotometryView(
                         return@Column
                     }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text("Relative flux (unitless) × time offset (min)", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(210.dp)
-                            .testTag("live_photometry_populated_plot")
-                            .background(Color(0xFF020408), RoundedCornerShape(8.dp))
-                            .padding(8.dp)
+                    Spacer(Modifier.height(8.dp))
+                    PhotometryMeasuredPlot(session)
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().testTag("live_photometry_transit_labels"),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        val points = session.dataPoints
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val w = size.width
-                            val h = size.height
-                            val padX = 24.dp.toPx().coerceAtMost(w * 0.2f)
-                            val padY = 20.dp.toPx().coerceAtMost(h * 0.2f)
-                            if (w <= 0f || h <= 0f) return@Canvas
-
-                            val chartW = w - padX * 2
-                            val chartH = h - padY * 2
-
-                            val minY = if (points.isNotEmpty()) (points.minOfOrNull { it.relativeFlux } ?: 0.98).coerceAtMost(0.985) - 0.003 else 0.985
-                            val maxY = if (points.isNotEmpty()) (points.maxOfOrNull { it.relativeFlux } ?: 1.005).coerceAtLeast(1.002) + 0.003 else 1.005
-
-                            val minX = if (points.isNotEmpty()) points.minOfOrNull { it.minuteOffset } ?: 0.0 else 0.0
-                            val maxX = if (points.isNotEmpty()) (points.maxOfOrNull { it.minuteOffset } ?: 180.0).coerceAtLeast(minX + 1.0) else 180.0
-
-                            fun mapX(minute: Double): Float =
-                                padX + ((minute - minX) / (maxX - minX)).toFloat() * chartW
-
-                            fun mapY(flux: Double): Float =
-                                padY + ((maxY - flux) / (maxY - minY)).toFloat() * chartH
-
-                            // 1.0000 Baseline line
-                            val baselineY = mapY(1.0000)
-                            drawLine(
-                                color = Color(0xFF334155),
-                                start = Offset(padX, baselineY),
-                                end = Offset(w - padX, baselineY),
-                                strokeWidth = 1.5f
-                            )
-
-                            // Grid line at measured dip
-                            val bottomY = mapY(1.0000 - (session.measuredDepthPpm / 1_000_000.0))
-                            drawLine(
-                                color = AccentGreen.copy(alpha = 0.35f),
-                                start = Offset(padX, bottomY),
-                                end = Offset(w - padX, bottomY),
-                                strokeWidth = 1f
-                            )
-
-                            // Draw Individual Real Photometric Points with Error Bars
-                            points.forEach { pt ->
-                                val px = mapX(pt.minuteOffset)
-                                val py = mapY(pt.relativeFlux)
-                                val errPx = ((pt.fluxError) / (maxY - minY)).toFloat() * chartH
-
-                                // Error bar
-                                drawLine(
-                                    color = AccentCyan.copy(alpha = 0.45f),
-                                    start = Offset(px, py - errPx),
-                                    end = Offset(px, py + errPx),
-                                    strokeWidth = 1.2f
-                                )
-
-                                // Point
-                                drawCircle(
-                                    color = if (session.isRealImportedData) AccentGreen else AccentCyan,
-                                    radius = 3.5f,
-                                    center = Offset(px, py)
-                                )
+                        Text("Pre-Tranzit", fontSize = 10.sp, color = TextSecondary)
+                        if (session.calculatedMidTransitBjd > 0.0) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("Mid-Transit BJD:", fontSize = 10.sp, color = AccentGreen)
+                                Text(formatPhotometry(session.calculatedMidTransitBjd, 4), fontSize = 10.sp,
+                                    color = AccentGreen, fontWeight = FontWeight.Bold,
+                                    maxLines = 1, softWrap = false, modifier = Modifier.testTag("photometry_mid_bjd"))
                             }
+                        } else {
+                            Text("Mid-Transit BJD: N/A", fontSize = 10.sp, color = TextSecondary)
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Pre-Tranzit", modifier = Modifier.weight(1f), fontSize = 10.sp, color = TextSecondary)
-                        Text(
-                            if (session.calculatedMidTransitBjd > 0.0) {
-                                "Mid-Transit BJD: ${String.format(java.util.Locale.US, "%.4f", session.calculatedMidTransitBjd)}"
-                            } else {
-                                "Mid-Transit BJD: N/A"
-                            },
-                            modifier = Modifier.weight(1.7f),
-                            fontSize = 10.sp,
-                            color = if (session.calculatedMidTransitBjd > 0.0) AccentGreen else TextSecondary,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text("Post-Tranzit", modifier = Modifier.weight(1f), fontSize = 10.sp, color = TextSecondary)
+                        Text("Post-Tranzit", fontSize = 10.sp, color = TextSecondary)
                     }
                 }
             }
@@ -831,6 +760,112 @@ private fun RealObserverConfigDialog(
                 }
             }
         }
+    }
+}
+
+private fun formatPhotometry(value: Double, digits: Int): String =
+    String.format(java.util.Locale.US, "%.${digits}f", value)
+
+@Composable
+private fun PhotometryMeasuredPlot(session: LiveObservationSession) {
+    val points = session.dataPoints
+    // Same scientific domain and reference values as the original light-curve renderer.
+    val minY = (points.minOfOrNull { it.relativeFlux } ?: 0.98).coerceAtMost(0.985) - 0.003
+    val maxY = (points.maxOfOrNull { it.relativeFlux } ?: 1.005).coerceAtLeast(1.002) + 0.003
+    val minX = points.minOfOrNull { it.minuteOffset } ?: 0.0
+    val maxX = (points.maxOfOrNull { it.minuteOffset } ?: 180.0).coerceAtLeast(minX + 1.0)
+    val depthGuide = 1.0 - session.measuredDepthPpm / 1_000_000.0
+    val shortViewport = LocalConfiguration.current.screenHeightDp <= 420
+    val plotHeight = if (shortViewport) 146.dp else 210.dp
+    val pointColor = if (session.isRealImportedData) AccentGreen else AccentCyan
+    val baselineColor = Color(0xFF8191A6)
+    val guideColor = AccentGreen.copy(alpha = 0.7f)
+    val uncertaintyColor = AccentCyan.copy(alpha = 0.65f)
+    val depthVisible = session.measuredDepthPpm > 0.0 && depthGuide in minY..maxY
+    val hasErrors = points.any { it.fluxError.isFinite() && it.fluxError > 0.0 }
+    val dotRadius = if (points.size > 2000) 1.5f else 3.5f
+
+    Text("Relative flux (unitless) × time offset (min)",
+        style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    Column(
+        Modifier.fillMaxWidth().testTag("live_photometry_populated_plot")
+            .background(Color(0xFF020408), RoundedCornerShape(8.dp)).padding(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            // Measure the y tick labels with the user's font scale and align their centres
+            // against the same physical padding used by the Canvas.
+            Layout(content = {
+                Text(formatPhotometry(maxY, 4), modifier = Modifier.testTag("photometry_flux_axis_max"),
+                    color = TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                Text(formatPhotometry(minY, 4), modifier = Modifier.testTag("photometry_flux_axis_min"),
+                    color = TextSecondary, style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            }, modifier = Modifier.height(plotHeight)) { measurables, constraints ->
+                val labels = measurables.map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+                val h = constraints.maxHeight
+                val padding = 20.dp.roundToPx().coerceAtMost((h * 0.2f).toInt())
+                val width = constraints.constrainWidth(labels.maxOf { it.width })
+                layout(width, h) {
+                    labels[0].placeRelative(width - labels[0].width, (padding - labels[0].height / 2).coerceAtLeast(0))
+                    labels[1].placeRelative(width - labels[1].width,
+                        (h - padding - labels[1].height / 2).coerceIn(0, (h - labels[1].height).coerceAtLeast(0)))
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Canvas(Modifier.fillMaxWidth().height(plotHeight)) {
+                    val w = size.width
+                    val h = size.height
+                    if (w <= 0f || h <= 0f) return@Canvas
+                    val padX = 4.dp.toPx().coerceAtMost(w * 0.2f)
+                    val padY = 20.dp.toPx().coerceAtMost(h * 0.2f)
+                    val chartW = w - padX * 2
+                    val chartH = h - padY * 2
+                    fun mapX(minute: Double) = padX + ((minute - minX) / (maxX - minX)).toFloat() * chartW
+                    fun mapY(flux: Double) = padY + ((maxY - flux) / (maxY - minY)).toFloat() * chartH
+                    drawLine(baselineColor, Offset(padX, mapY(1.0)), Offset(w - padX, mapY(1.0)), 1.5f)
+                    if (depthVisible) {
+                        drawLine(guideColor, Offset(padX, mapY(depthGuide)), Offset(w - padX, mapY(depthGuide)), 1f)
+                    }
+                    points.forEach { pt ->
+                        val px = mapX(pt.minuteOffset)
+                        val py = mapY(pt.relativeFlux)
+                        if (pt.fluxError.isFinite() && pt.fluxError > 0.0) {
+                            val err = (pt.fluxError / (maxY - minY)).toFloat() * chartH
+                            if (err.isFinite()) {
+                                drawLine(uncertaintyColor, Offset(px, py - err), Offset(px, py + err), 1.2f)
+                            }
+                        }
+                        drawCircle(pointColor, radius = dotRadius, center = Offset(px, py))
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(formatPhotometry(minX, 1), modifier = Modifier.testTag("photometry_time_axis_min"),
+                        color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                    Text(formatPhotometry(maxX, 1), modifier = Modifier.testTag("photometry_time_axis_max"),
+                        color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
+            }
+        }
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(top = 5.dp).testTag("photometry_plot_legend"),
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            PhotometryPlotKey(if (session.isRealImportedData) "Measured points" else "Modelled points", pointColor, dot = true)
+            PhotometryPlotKey("Reference flux: 1.0", baselineColor)
+            if (depthVisible) PhotometryPlotKey("Depth guide", guideColor)
+            if (hasErrors) PhotometryPlotKey("Flux uncertainty bars", uncertaintyColor)
+        }
+    }
+}
+
+@Composable
+private fun PhotometryPlotKey(label: String, color: Color, dot: Boolean = false) {
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Canvas(Modifier.size(12.dp, 12.dp)) {
+            if (dot) drawCircle(color, radius = 3.dp.toPx())
+            else drawLine(color, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), 1.dp.toPx())
+        }
+        Text(label, color = TextSecondary, style = MaterialTheme.typography.labelSmall)
     }
 }
 
