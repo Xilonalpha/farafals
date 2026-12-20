@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.components.ScientificExportButton
+import com.synthesis.ui.components.ScientificActionGroup
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,71 +51,66 @@ fun JwstTransmissionSpectroscopyView(
             .padding(horizontal = 12.dp)
     ) {
         // Top Segmented Mode Selector
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
+        Box(
+            Modifier.fillMaxWidth()
                 .background(Color(0xFF0F131C), RoundedCornerShape(12.dp))
-                .selectableGroup()
-                .padding(horizontal = 2.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .selectableGroup().padding(2.dp)
         ) {
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = activeSubTab == 0, role = Role.Tab, onClick = { activeSubTab = 0 }),
-                shape = RoundedCornerShape(10.dp),
-                color = if (activeSubTab == 0) AccentCyan.copy(alpha = 0.25f) else Color.Transparent,
-                border = if (activeSubTab == 0) BorderStroke(1.dp, AccentCyan) else null
-            ) {
-                Row(
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+            ScientificActionGroup("jwst_segmented_modes", minimumInlineWidth = 328.dp) { action ->
+                Surface(
+                    modifier = action.testTag("jwst_select_comparator")
+                        .selectable(selected = activeSubTab == 0, role = Role.Tab, onClick = { activeSubTab = 0 }),
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (activeSubTab == 0) AccentCyan.copy(alpha = 0.25f) else Color.Transparent,
+                    border = if (activeSubTab == 0) BorderStroke(1.dp, AccentCyan) else null
                 ) {
-                    Icon(
-                        Icons.Default.CompareArrows,
-                        contentDescription = null,
-                        tint = if (activeSubTab == 0) AccentCyan else TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "Comparator Registru & Anomalii",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (activeSubTab == 0) FontWeight.Bold else FontWeight.Normal,
-                        color = if (activeSubTab == 0) Color.White else TextSecondary
-                    )
+                    Row(
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            Icons.Default.CompareArrows,
+                            contentDescription = null,
+                            tint = if (activeSubTab == 0) AccentCyan else TextSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            "Comparator Registru & Anomalii",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (activeSubTab == 0) FontWeight.Bold else FontWeight.Normal,
+                            color = if (activeSubTab == 0) Color.White else TextSecondary
+                        )
+                    }
                 }
-            }
 
-            Surface(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 48.dp)
-                    .selectable(selected = activeSubTab == 1, role = Role.Tab, onClick = { activeSubTab = 1 }),
-                shape = RoundedCornerShape(10.dp),
-                color = if (activeSubTab == 1) AccentAmber.copy(alpha = 0.25f) else Color.Transparent,
-                border = if (activeSubTab == 1) BorderStroke(1.dp, AccentAmber) else null
-            ) {
-                Row(
-                    modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                Surface(
+                    modifier = action.testTag("jwst_select_models")
+                        .selectable(selected = activeSubTab == 1, role = Role.Tab, onClick = { activeSubTab = 1 }),
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (activeSubTab == 1) AccentAmber.copy(alpha = 0.25f) else Color.Transparent,
+                    border = if (activeSubTab == 1) BorderStroke(1.dp, AccentAmber) else null
                 ) {
-                    Icon(
-                        Icons.Default.BlurOn,
-                        contentDescription = null,
-                        tint = if (activeSubTab == 1) AccentAmber else TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        "Modele Transmisie JWST",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (activeSubTab == 1) FontWeight.Bold else FontWeight.Normal,
-                        color = if (activeSubTab == 1) Color.White else TextSecondary
-                    )
+                    Row(
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            Icons.Default.BlurOn,
+                            contentDescription = null,
+                            tint = if (activeSubTab == 1) AccentAmber else TextSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            "Modele Transmisie JWST",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = if (activeSubTab == 1) FontWeight.Bold else FontWeight.Normal,
+                            color = if (activeSubTab == 1) Color.White else TextSecondary
+                        )
+                    }
                 }
             }
         }

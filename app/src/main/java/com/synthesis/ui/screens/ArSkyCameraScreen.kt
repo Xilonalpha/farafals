@@ -36,6 +36,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import com.synthesis.ui.components.ScientificActionGroup
+import com.synthesis.ui.components.ScientificActionPadding
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -329,16 +331,12 @@ fun ArSkyCameraScreen(
                             )
                         }
                         Spacer(Modifier.height(8.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                        ScientificActionGroup("ar_permission_actions", minimumInlineWidth = 250.dp) { action ->
                             Button(
                                 onClick = { permissionLauncher.launch(arrayOf(Manifest.permission.CAMERA)) },
                                 colors = ButtonDefaults.buttonColors(containerColor = AccentCyan),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                contentPadding = ScientificActionPadding,
+                                modifier = action
                                     .testTag("grant_camera_permission_button")
                             ) {
                                 Text(
@@ -349,8 +347,8 @@ fun ArSkyCameraScreen(
                             }
                             TextButton(
                                 onClick = dismissConsent,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                                contentPadding = ScientificActionPadding,
+                                modifier = action
                                     .testTag("use_stellar_sim_button")
                             ) {
                                 Text(

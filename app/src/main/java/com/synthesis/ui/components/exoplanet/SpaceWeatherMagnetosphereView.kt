@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.components.ScientificMetricGrid
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,41 +73,40 @@ fun SpaceWeatherMagnetosphereView(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
-                            Column(modifier = Modifier.padding(8.dp)) {
-                                Text("INDICE Kp", color = TextSecondary, fontSize = 9.sp)
-                                Text(
-                                    liveSwpc.kpIndex?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
-                                    color = AccentCyan,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleSmall
-                                )
+                    ScientificMetricGrid("noaa_solar_metrics", count = 3) { index, cell ->
+                        when (index) {
+                            0 -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
+                                Column(modifier = Modifier.padding(8.dp)) {
+                                    Text("INDICE Kp", color = TextSecondary, fontSize = 9.sp)
+                                    Text(
+                                        liveSwpc.kpIndex?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A",
+                                        color = AccentCyan,
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
                             }
-                        }
-                        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
-                            Column(modifier = Modifier.padding(8.dp)) {
-                                Text("VÂNT SOLAR", color = TextSecondary, fontSize = 9.sp)
-                                Text(
-                                    liveSwpc.solarWindSpeedKms?.let { "${it.toInt()} km/s" } ?: "N/A",
-                                    color = AccentGreen,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.titleSmall
-                                )
+                            1 -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
+                                Column(modifier = Modifier.padding(8.dp)) {
+                                    Text("VÂNT SOLAR", color = TextSecondary, fontSize = 9.sp)
+                                    Text(
+                                        liveSwpc.solarWindSpeedKms?.let { "${it.toInt()} km/s" } ?: "N/A",
+                                        color = AccentGreen,
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
                             }
-                        }
-                        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
-                            Column(modifier = Modifier.padding(8.dp)) {
-                                Text("FLUX X GOES", color = TextSecondary, fontSize = 9.sp)
-                                Text(
-                                    liveSwpc.goesXrayFluxWm2 ?: "N/A",
-                                    color = AccentAmber,
-                                    fontWeight = FontWeight.Bold,
-                                    style = MaterialTheme.typography.labelMedium
-                                )
+                            else -> Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = cell) {
+                                Column(modifier = Modifier.padding(8.dp)) {
+                                    Text("FLUX X GOES", color = TextSecondary, fontSize = 9.sp)
+                                    Text(
+                                        liveSwpc.goesXrayFluxWm2 ?: "N/A",
+                                        color = AccentAmber,
+                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
                             }
                         }
                     }

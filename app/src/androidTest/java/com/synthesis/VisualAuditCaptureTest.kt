@@ -344,6 +344,15 @@ class VisualAuditCaptureTest {
         jwst.performScrollToKey("atmosphere-decoder-measurement")
         tag("atmosphere_decoder_bin").assertIsDisplayed()
         capture("atmosphere-decoder-populated")
+        if (stage == "after") {
+            val modes = listOf("jwst_select_comparator", "jwst_select_models")
+            recordErgonomics("atmosphere-decoder-populated", *modes.toTypedArray())
+            tap(modes[1])
+            tag(modes[1]).assertIsSelected()
+            capture("jwst-models-mode")
+            tap(modes[0])
+            tag(modes[0]).assertIsSelected()
+        }
     }
 
     @Test fun physicalAdvancedCatalogSelection() {
@@ -466,6 +475,25 @@ class VisualAuditCaptureTest {
             if (stage == "after" && module != AdvancedTab.AR_SKY_CAMERA) {
                 recordErgonomics("$title-panel", "advanced_lab_header")
                 recordVisibleErgonomics("$title-panel", "advanced_access_badge")
+                val metricGrid = when (module) {
+                    AdvancedTab.BIG_BANG_COSMOLOGY -> "cosmology_planck_metrics"
+                    AdvancedTab.SPACE_WEATHER -> "noaa_solar_metrics"
+                    else -> null
+                }
+                if (metricGrid != null) {
+                    tag(metricGrid).performScrollTo().assertIsDisplayed()
+                    awaitAdvancedPanelFrames()
+                    capture("$title-metric-grid")
+                    recordVisibleErgonomics("$title-metric-grid", metricGrid,
+                        *List(3) { "${metricGrid}_$it" }.toTypedArray())
+                }
+                if (module == AdvancedTab.SMART_SCOPE) {
+                    tag("smart_scope_endpoints").performScrollTo().assertIsDisplayed()
+                    awaitAdvancedPanelFrames()
+                    capture("$title-endpoints")
+                    recordVisibleErgonomics("$title-endpoints",
+                        "smart_scope_endpoints", "smart_scope_ip", "smart_scope_port")
+                }
                 if (module == AdvancedTab.LIVE_PHOTOMETRY) {
                     recordVisibleErgonomics("$title-panel", "live_photometry_status")
                     // The clean emulator enters an empty session. Do not render punctuation
@@ -637,6 +665,10 @@ class VisualAuditCaptureTest {
                 ui.onAllNodesWithTag("grant_camera_permission_button", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
             capture("ar-camera-app-permission")
+            if (stage == "after") {
+                recordErgonomics("ar-camera-app-permission",
+                    "grant_camera_permission_button", "use_stellar_sim_button")
+            }
             appConsent.assertIsDisplayed().performTouchInput { click() }
             val automation = instrumentation.uiAutomation
             val serviceInfo = automation.serviceInfo

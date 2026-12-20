@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.components.ScientificMetricGrid
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -85,13 +86,12 @@ fun BigBangUniverseScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    CosmoParamChip("H₀", "${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc", AccentCyan, Modifier.weight(1f))
-                    CosmoParamChip("Ωₘ / Ω_Λ", "0.315 / 0.685", AccentPurple, Modifier.weight(1f))
-                    CosmoParamChip("VÂRSTĂ t₀", String.format(Locale.US, "%.2f Gyr", solver.currentUniverseAgeGyr), AccentGreen, Modifier.weight(1f))
+                ScientificMetricGrid("cosmology_planck_metrics", count = 3) { index, cell ->
+                    when (index) {
+                        0 -> CosmoParamChip("H₀", "${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc", AccentCyan, cell)
+                        1 -> CosmoParamChip("Ωₘ / Ω_Λ", "0.315 / 0.685", AccentPurple, cell)
+                        else -> CosmoParamChip("VÂRSTĂ t₀", String.format(Locale.US, "%.2f Gyr", solver.currentUniverseAgeGyr), AccentGreen, cell)
+                    }
                 }
 
                 Surface(

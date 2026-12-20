@@ -33,6 +33,30 @@ internal fun ScientificActionGroup(
 internal val ScientificActionPadding
     get() = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
 
+/** Keep scientific units and complete values from competing in a rigid grid. */
+@Composable
+internal fun ScientificMetricGrid(
+    tag: String,
+    count: Int,
+    minimumCellWidth: Dp = 80.dp,
+    cell: @Composable (index: Int, modifier: Modifier) -> Unit
+) {
+    if (count <= 0) return
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
+        val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val columns = ((maxWidth.value + 8f) / (minimumCellWidth.value * scale + 8f))
+            .toInt().coerceIn(1, count.coerceAtMost(3))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            (0 until count).chunked(columns).forEach { group ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    group.forEach { index -> cell(index, Modifier.weight(1f).testTag("${tag}_$index")) }
+                    repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
 /** A long provenance pill must not steal width from the object name. */
 @Composable
 internal fun ScientificResultHeading(

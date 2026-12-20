@@ -19,6 +19,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
+import com.synthesis.ui.components.ScientificActionGroup
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,33 +65,33 @@ fun SmartScopeView(
                 border = BorderStroke(1.dp, if (telemetry.isConnected) AccentGreen else AccentCyan.copy(alpha = 0.5f))
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                "SMART SCOPE • ASCOM ALPACA / DIRECT LAN",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = AccentCyan,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(telemetry.model.protocol, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    ScientificResultHeading("smart_scope_connection_heading", minimumInlineWidth = 295.dp,
+                        title = { headingModifier ->
+                            Column(modifier = headingModifier.testTag("smart_scope_protocol")) {
+                                Text(
+                                    "SMART SCOPE • ASCOM ALPACA / DIRECT LAN",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = AccentCyan,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(telemetry.model.protocol, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                            }
+                        }, badge = {
+                            Surface(
+                                color = (if (telemetry.isConnected) AccentGreen else AccentRed).copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(6.dp),
+                                modifier = Modifier.testTag("smart_scope_connection_badge")
+                            ) {
+                                Text(
+                                    if (telemetry.isConnected) "CONECTAT" else "DECONECTAT",
+                                    color = if (telemetry.isConnected) AccentGreen else AccentRed,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
                         }
-                        Surface(
-                            color = (if (telemetry.isConnected) AccentGreen else AccentRed).copy(alpha = 0.2f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                if (telemetry.isConnected) "CONECTAT" else "DECONECTAT",
-                                color = if (telemetry.isConnected) AccentGreen else AccentRed,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -103,23 +106,20 @@ fun SmartScopeView(
                         }
                     }
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    ScientificActionGroup("smart_scope_endpoints", minimumInlineWidth = 300.dp) { field ->
                         OutlinedTextField(
                             value = ipInput,
                             onValueChange = { ipInput = it },
                             label = { Text("IP LAN") },
                             singleLine = true,
-                            modifier = Modifier.weight(2f)
+                            modifier = field.testTag("smart_scope_ip")
                         )
                         OutlinedTextField(
                             value = portInput,
                             onValueChange = { portInput = it },
                             label = { Text("Port") },
                             singleLine = true,
-                            modifier = Modifier.weight(1f)
+                            modifier = field.testTag("smart_scope_port")
                         )
                     }
 
