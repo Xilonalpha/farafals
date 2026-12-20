@@ -13,6 +13,7 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -64,29 +65,25 @@ fun PlatoAsteroseismologyView(
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A2E3D))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(result.starName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text("TIC ${result.ticId} | T_eff: ${result.teffK.toInt()} K | [Fe/H]: ${result.metallicityFeH}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (result.isOldEnoughForLife) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
-                        ) {
-                            Text(
-                                if (result.isOldEnoughForLife) "PROXY PESTE PRAGUL DE SCENARIU" else "PRAG DE SCENARIU NEATINS",
-                                color = if (result.isOldEnoughForLife) AccentGreen else AccentAmber,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
+                    ScientificResultHeading("plato_result_heading", title = { titleModifier ->
+                            Column(modifier = titleModifier) {
+                                Text(result.starName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("TIC ${result.ticId} | T_eff: ${result.teffK.toInt()} K | [Fe/H]: ${result.metallicityFeH}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                    }, badge = {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (result.isOldEnoughForLife) AccentGreen.copy(alpha = 0.2f) else AccentAmber.copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    if (result.isOldEnoughForLife) "PROXY PESTE PRAGUL DE SCENARIU" else "PRAG DE SCENARIU NEATINS",
+                                    color = if (result.isOldEnoughForLife) AccentGreen else AccentAmber,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                    })
 
                     Spacer(modifier = Modifier.height(12.dp))
 

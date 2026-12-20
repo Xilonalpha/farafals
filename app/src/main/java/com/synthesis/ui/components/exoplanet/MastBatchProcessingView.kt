@@ -17,6 +17,9 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificActionGroup
+import com.synthesis.ui.components.ScientificActionPadding
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -169,10 +172,7 @@ fun MastBatchProcessingView(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    ScientificActionGroup("mast_batch_primary_actions") { actionModifier ->
                         // Start / Pause Toggle Button
                         Button(
                             onClick = { if (isRunning) onPauseProcessing() else onStartProcessing() },
@@ -180,7 +180,8 @@ fun MastBatchProcessingView(
                                 containerColor = if (isRunning) AccentAmber else AccentGreen
                             ),
                             shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.weight(1f)
+                            modifier = actionModifier.testTag("mast_batch_start"),
+                            contentPadding = ScientificActionPadding
                         ) {
                             Icon(
                                 imageVector = if (isRunning) Icons.Default.Pause else Icons.Default.PlayArrow,
@@ -202,7 +203,8 @@ fun MastBatchProcessingView(
                             onClick = { showCampaignsDialog = true },
                             shape = RoundedCornerShape(8.dp),
                             border = BorderStroke(1.dp, AccentCyan),
-                            modifier = Modifier.weight(1f)
+                            modifier = actionModifier.testTag("mast_batch_campaigns"),
+                            contentPadding = ScientificActionPadding
                         ) {
                             Icon(Icons.Default.Campaign, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -214,7 +216,8 @@ fun MastBatchProcessingView(
                             onClick = { showBulkDialog = true },
                             shape = RoundedCornerShape(8.dp),
                             border = BorderStroke(1.dp, AccentPurple),
-                            modifier = Modifier.weight(1f)
+                            modifier = actionModifier.testTag("mast_batch_bulk"),
+                            contentPadding = ScientificActionPadding
                         ) {
                             Icon(Icons.Default.Queue, contentDescription = null, tint = AccentPurple, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))

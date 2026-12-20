@@ -21,6 +21,8 @@ import kotlinx.coroutines.runBlocking
 import org.junit.rules.TestRule
 import org.junit.runners.model.Statement
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertFalse
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -88,6 +90,22 @@ class VisualAuditCaptureTest {
             }
         } finally { image.recycle() }
     }
+    // Compose semantics can be current while system capture still reads the previous window buffer.
+    private fun awaitAdvancedPanelFrames() {
+        ui.waitForIdle()
+        if (Build.VERSION.SDK_INT < 29) return // Visual workflow starts at API 30.
+        val view = ui.activity.window.decorView
+        repeat(2) {
+            val submitted = CountDownLatch(1)
+            instrumentation.runOnMainSync {
+                check(view.isAttachedToWindow && view.isHardwareAccelerated) { "Panel has no hardware window" }
+                view.viewTreeObserver.registerFrameCommitCallback { submitted.countDown() }
+                view.invalidate()
+            }
+            check(submitted.await(3, TimeUnit.SECONDS)) { "No fresh Advanced Discovery frame was submitted" }
+        }
+    }
+
     private fun recordErgonomics(captureId: String, vararg anchors: String) {
         val density = instrumentation.targetContext.resources.displayMetrics.density
         val rows = anchors.joinToString(separator = "", transform = { anchor ->
@@ -371,6 +389,7 @@ class VisualAuditCaptureTest {
                     useUnmergedTree = true
                 ).assertExists()
             }
+            awaitAdvancedPanelFrames()
             capture("$title-panel")
             if (stage == "after" && module == AdvancedTab.FITS_SUMMARY) {
                 tag("fits_import_actions").performScrollTo().assertIsDisplayed()

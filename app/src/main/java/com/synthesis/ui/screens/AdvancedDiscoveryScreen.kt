@@ -40,6 +40,8 @@ import androidx.compose.runtime.*
 import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificActionGroup
+import com.synthesis.ui.components.ScientificActionPadding
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.contentDescription
@@ -932,14 +934,12 @@ private fun TelescopeControlView(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    ScientificActionGroup("telescope_mount_actions") { actionModifier ->
                         Button(
                             onClick = onConnectUsb,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = actionModifier.testTag("mount_connect_usb"),
+                            contentPadding = ScientificActionPadding,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.Usb, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -958,7 +958,8 @@ private fun TelescopeControlView(
                                 }
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = AccentAmber, contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = actionModifier.testTag("mount_connect_wifi"),
+                            contentPadding = ScientificActionPadding,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.Wifi, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -968,7 +969,8 @@ private fun TelescopeControlView(
 
                         OutlinedButton(
                             onClick = onConnectSim,
-                            modifier = Modifier.weight(1f),
+                            modifier = actionModifier.testTag("mount_connect_sim"),
+                            contentPadding = ScientificActionPadding,
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text("SIMULATOR", fontSize = 11.sp, color = AccentGreen)

@@ -12,6 +12,7 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -64,30 +65,26 @@ fun ExomoonTidalOceanView(
                 border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2A2E3D))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(result.moonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text("Planetă: ${result.hostPlanet} | Stea: ${result.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                        }
-
-                        val (badgeText, badgeColor) = formatTidalOceanRegimeBadge(result.oceanRegime)
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = badgeColor.copy(alpha = 0.2f)
-                        ) {
-                            Text(
-                                badgeText,
-                                color = badgeColor,
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
+                    ScientificResultHeading("exomoon_result_heading", title = { titleModifier ->
+                            Column(modifier = titleModifier) {
+                                Text(result.moonName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                                Text("Planetă: ${result.hostPlanet} | Stea: ${result.hostStar}", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
+                    }, badge = {
+                            val (badgeText, badgeColor) = formatTidalOceanRegimeBadge(result.oceanRegime)
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = badgeColor.copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    badgeText,
+                                    color = badgeColor,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                    })
 
                     Spacer(modifier = Modifier.height(12.dp))
 
