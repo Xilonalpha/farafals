@@ -17,10 +17,16 @@ internal object PlanetHunterPolicy {
     private val lc = Regex("tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-s_lc[.]fits")
 
     fun index(text: String, sector: Int, minimum: Int = 1000): Map<Long,HunterProduct> {
-        val candidates = lc.findAll(text).mapNotNull { m ->
-            val s = m.groupValues[1].toInt()
-            val tic = m.groupValues[2].toLong()
-            if (s != sector || tic <= 0) null else HunterProduct(tic,s,m.value)
+        // A single platform matcher avoids reinitializing Android ICU with the
+        // entire multi-MB index for every FITS identifier. Keep the same pattern
+        // and duplicate/ambiguity rules as the original parser.
+        val candidates = sequence {
+            val m = lc.toPattern().matcher(text)
+            while (m.find()) {
+                val s = m.group(1).toInt()
+                val tic = m.group(2).toLong()
+                if (s == sector && tic > 0) yield(HunterProduct(tic, s, m.group()))
+            }
         }.distinct().groupBy { it.tic }
         val unique = candidates.mapNotNull { (tic,p) -> p.singleOrNull()?.let { tic to it } }.toMap()
         require(unique.size >= minimum) { "Indexul SPOC pentru sectorul $sector este incomplet." }

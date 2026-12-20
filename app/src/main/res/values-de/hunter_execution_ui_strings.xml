@@ -56,4 +56,6 @@
     <string name="hunter_exec_error_work_interrupted">Der aktuelle Ausführungsabschnitt wurde unterbrochen.</string>
     <string name="hunter_exec_error_source_changed">Der Archivindex hat sich geändert; der Fortsetzungspunkt bleibt erhalten.</string>
     <string name="hunter_exec_error_internal">Ein interner Fehler hat die Analyse unterbrochen.</string>
+    <string name="hunter_exec_validate_index_a">MAST-Index A wird geprüft</string>
+    <string name="hunter_exec_validate_index_b">MAST-Index B wird geprüft</string>
 </resources>

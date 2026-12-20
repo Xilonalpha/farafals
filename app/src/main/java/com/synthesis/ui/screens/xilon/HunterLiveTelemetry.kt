@@ -35,7 +35,11 @@ internal fun HunterLiveTelemetry(
         HunterRunPhase.QUEUED -> R.string.hunter_exec_queued
         HunterRunPhase.STARTING -> R.string.hunter_exec_starting
         HunterRunPhase.DOWNLOADING -> R.string.hunter_exec_downloading
-        HunterRunPhase.ANALYZING -> R.string.hunter_exec_analyzing
+        HunterRunPhase.ANALYZING -> when (data.product) {
+            HunterDownloadProduct.INDEX_A -> R.string.hunter_exec_validate_index_a
+            HunterDownloadProduct.INDEX_B -> R.string.hunter_exec_validate_index_b
+            else -> R.string.hunter_exec_analyzing
+        }
         HunterRunPhase.PAUSED -> R.string.hunter_exec_paused
         HunterRunPhase.COMPLETE -> R.string.hunter_exec_complete
         HunterRunPhase.STOPPED -> R.string.hunter_exec_stopped

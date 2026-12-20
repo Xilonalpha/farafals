@@ -56,4 +56,6 @@
     <string name="hunter_exec_error_work_interrupted">The current execution segment was interrupted.</string>
     <string name="hunter_exec_error_source_changed">The archive index changed; the saved checkpoint was kept.</string>
     <string name="hunter_exec_error_internal">An internal error interrupted the analysis.</string>
+    <string name="hunter_exec_validate_index_a">Validating MAST index A</string>
+    <string name="hunter_exec_validate_index_b">Validating MAST index B</string>
 </resources>

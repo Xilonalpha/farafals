@@ -16,6 +16,23 @@ class AutonomousPlanetHunterPolicyTest {
         assertEquals(x,row.getValue(11).filename)
         assertThrows(IllegalArgumentException::class.java) { Policy.index(input,1,2) }
     }
+    @Test fun multiMegabyteIndexKeepsFirstSeenOrderAndRejectsLateAmbiguity() {
+        val n = 13_000L
+        val input = buildString {
+            for (tic in n downTo 1L) {
+                append("curl -C - -L --silent --fail -o ").append(lc(97, tic))
+                    .append(" https://example.invalid/archive/").append(lc(97, tic)).append('\n')
+            }
+            append(lc(97, 9L, "0101")).append('\n')
+            append(lc(98, n + 1)).append('\n')
+        }
+        assertTrue(input.length > 2_000_000)
+        val rows = Policy.index(input, 97)
+        val expected = (n downTo 1L).filterNot { it == 9L }
+        assertEquals(expected, rows.keys.toList())
+        assertEquals(lc(97, n), rows.getValue(n).filename)
+    }
+
     @Test fun batchIsDeterministicBoundedResumableAndSkipsEb() {
         val a=Policy.index(listOf(22L,13L,19L,15L,4L).joinToString("\n") { lc(1,it) },1,1)
         val b=Policy.index(listOf(22L,19L,4L,13L).joinToString("\n") { lc(2,it) },2,1)

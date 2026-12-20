@@ -56,4 +56,6 @@
     <string name="hunter_exec_error_work_interrupted">Segmentul curent de execuție a fost întrerupt.</string>
     <string name="hunter_exec_error_source_changed">Indexul arhivei s-a schimbat; punctul de reluare a fost păstrat.</string>
     <string name="hunter_exec_error_internal">O eroare internă a întrerupt analiza.</string>
+    <string name="hunter_exec_validate_index_a">Validez indexul MAST A</string>
+    <string name="hunter_exec_validate_index_b">Validez indexul MAST B</string>
 </resources>

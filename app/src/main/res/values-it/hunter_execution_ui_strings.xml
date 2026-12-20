@@ -56,4 +56,6 @@
     <string name="hunter_exec_error_work_interrupted">Il segmento di esecuzione attuale è stato interrotto.</string>
     <string name="hunter_exec_error_source_changed">L’indice dell’archivio è cambiato; il punto di ripresa è stato conservato.</string>
     <string name="hunter_exec_error_internal">Un errore interno ha interrotto l’analisi.</string>
+    <string name="hunter_exec_validate_index_a">Convalida dell’indice MAST A</string>
+    <string name="hunter_exec_validate_index_b">Convalida dell’indice MAST B</string>
 </resources>

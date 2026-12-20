@@ -9,9 +9,11 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.synthesis.BuildConfig
 import com.synthesis.MainActivity
 import com.synthesis.R
 import com.synthesis.service.worker.HunterStatus.Kind
@@ -102,7 +104,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 product = product, source = source))
         }
 
-        suspend fun analyze(tic: Long, product: HunterDownloadProduct? = null) =
+        suspend fun analyze(tic: Long?, product: HunterDownloadProduct? = null) =
             publish(HunterExecutionSnapshot(HunterRunPhase.ANALYZING, tic = tic, source = source,
                 product = product, bytesDownloaded = if (product == null) 0 else current.bytesDownloaded,
                 bytesTotal = if (product == null) null else current.bytesTotal))
@@ -151,7 +153,14 @@ internal class HunterSurveyRunner @Inject constructor(
                 failed(prefs, state, HunterErrorCode.HTTP, e.code())
             } catch (_: SocketTimeoutException) {
                 failed(prefs, state, HunterErrorCode.TIMEOUT)
-            } catch (_: IOException) {
+            } catch (e: IOException) {
+                if (BuildConfig.DEBUG) {
+                    // Error types distinguish DNS, protocol and TLS without including
+                    // URLs, tokens, response bodies, or untrusted exception messages.
+                    val types = generateSequence<Throwable>(e) { it.cause }
+                        .take(4).joinToString("/") { it.javaClass.simpleName }
+                    Log.w("HunterTransport", "NETWORK product=${state.current.product} type=$types")
+                }
                 failed(prefs, state, HunterErrorCode.NETWORK)
             } catch (_: IllegalArgumentException) {
                 failed(prefs, state, HunterErrorCode.INVALID_DATA)
@@ -361,16 +370,21 @@ internal class HunterSurveyRunner @Inject constructor(
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
         }
-        val a = loadIndex(pair.a, state, HunterDownloadProduct.INDEX_A)
-        val b = loadIndex(pair.b, state, HunterDownloadProduct.INDEX_B)
-        val ixA = PlanetHunterPolicy.index(a.toString(Charsets.UTF_8), pair.a)
-        val ixB = PlanetHunterPolicy.index(b.toString(Charsets.UTF_8), pair.b)
+        suspend fun loadAndReadIndex(sector: Int, product: HunterDownloadProduct): Pair<Map<Long, HunterProduct>, String> {
+            val body = loadIndex(sector, state, product)
+            state.analyze(tic = null, product = product)
+            val index = PlanetHunterPolicy.index(body.toString(Charsets.UTF_8), sector)
+            state.checkActive()
+            return index to sha(body)
+        }
+        val (ixA, shaA) = loadAndReadIndex(pair.a, HunterDownloadProduct.INDEX_A)
+        val (ixB, shaB) = loadAndReadIndex(pair.b, HunterDownloadProduct.INDEX_B)
         val common = ixA.keys.filter { it in ixB }
         require(common.isNotEmpty())
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
         val bad = PlanetHunterPolicy.ebCatalog(eb.toString(Charsets.UTF_8))
-        val digest = "${sha(a)}:${sha(b)}:$ebSha"
+        val digest = "$shaA:$shaB:$ebSha"
         val pinned = tokenKey?.let { prefs.getString(it, null) }
         if (pinned != null && pinned != digest) {
             Settings.commitWhileCurrent(prefs, state.session) {

@@ -3,7 +3,7 @@
 set -euo pipefail
 mkdir -p hunter-device-evidence
 collect() {
-    adb logcat -d -s 'HunterRealFitsAcceptance:I' '*:S' > hunter-device-evidence/live-fit-and-stop.log || true
+    adb logcat -d -s 'HunterRealFitsAcceptance:I' 'HunterTransport:W' '*:S' > hunter-device-evidence/live-fit-and-stop.log || true
     adb shell getprop ro.build.version.sdk > hunter-device-evidence/android-api.txt || true
 }
 trap collect EXIT
