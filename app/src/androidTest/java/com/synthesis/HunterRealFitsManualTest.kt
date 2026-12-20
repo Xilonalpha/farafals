@@ -46,8 +46,29 @@ class HunterRealFitsManualTest {
         ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
 
         var safeStopped = false
+        var previousPhase = ""
+        fun captureProgress(event: String, force: Boolean = false) {
+            val state = Settings.snapshot(prefs)
+            // Exclude the session token, preferences dump, endpoints and user data.
+            val failedAttempt = prefs.getString(Settings.LAST_FAILURE, null)?.let {
+                runCatching { JSONObject(it) }.getOrNull()
+            }?.takeIf { it.optLong("at") >= requestedAt }
+            val key = "${state.source}/${state.phase}/${state.product}/${state.tic}/" +
+                "${state.errorCode}/${state.httpCode}/${failedAttempt?.optLong("at")}"
+            if (!force && (state.updatedAtMillis < requestedAt || key == previousPhase)) return
+            previousPhase = key
+            val elapsedMs = SystemClock.elapsedRealtime() - tapUptime
+            Log.i("HunterRealFitsAcceptance", "HUNTER_STATE event=$event elapsedMs=$elapsedMs " +
+                "source=${state.source} phase=${state.phase} product=${state.product} TIC=${state.tic} " +
+                "bytes=${state.bytesDownloaded} total=${state.bytesTotal} error=${state.errorCode} " +
+                "http=${state.httpCode} stopReason=${state.stopReason} " +
+                "lastError=${failedAttempt?.optString("errorCode")} " +
+                "lastHttp=${failedAttempt?.opt("httpCode")} " +
+                "lastProduct=${failedAttempt?.opt("product")} lastTIC=${failedAttempt?.opt("tic")}")
+        }
         try {
             ui.waitUntil(25_000) {
+                captureProgress("manual_start")
                 val s = Settings.snapshot(prefs)
                 s.updatedAtMillis >= requestedAt &&
                     (s.source == HunterRunSource.MANUAL_FOREGROUND || s.source == HunterRunSource.MANUAL_WORK) &&
@@ -57,6 +78,7 @@ class HunterRealFitsManualTest {
             val activeToken = checkNotNull(Settings.activeSession(prefs)).token
             var evidence: JSONObject? = null
             ui.waitUntil(360_000) {
+                captureProgress("real_fits")
                 val s = Settings.snapshot(prefs)
                 if (s.updatedAtMillis >= requestedAt && s.phase == HunterRunPhase.FAILED) {
                     throw AssertionError("Live Hunter failed: ${s.errorCode}, HTTP ${s.httpCode}, product ${s.product}")
@@ -99,7 +121,10 @@ class HunterRealFitsManualTest {
             assertTrue(retainedEvidence.getString("sha256").matches(Regex("[0-9a-f]{64}")))
             Log.i("HunterRealFitsAcceptance", "MANUAL_STOP_CONFIRMED periodicSettingUnchanged=$previousPeriodic")
         } finally {
-            if (!safeStopped) ui.runOnUiThread { Settings.stopOnce(ui.activity) }
+            if (!safeStopped) {
+                captureProgress("failure_before_cleanup", force = true)
+                ui.runOnUiThread { Settings.stopOnce(ui.activity) }
+            }
         }
     }
 }
