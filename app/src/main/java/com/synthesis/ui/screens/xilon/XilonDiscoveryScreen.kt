@@ -402,14 +402,18 @@ fun XilonDiscoveryScreen(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
+                        val scrollTabs = LocalDensity.current.fontScale > 1.3f
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().then(
+                                if (scrollTabs) Modifier.horizontalScroll(rememberScrollState()) else Modifier
+                            ),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             val isPureSelected = targetListTab == 0
                             Surface(
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .then(if (scrollTabs) Modifier else Modifier.weight(1f))
+                                    .heightIn(min = 48.dp)
                                     .selectable(selected = isPureSelected, role = Role.Tab, onClick = { targetListTab = 0 })
                                     .testTag("tab_pure_tic"),
                                 color = if (isPureSelected) Color(0xFF3B1219) else DarkBackground,
@@ -436,7 +440,8 @@ fun XilonDiscoveryScreen(
                             val isNasaSelected = targetListTab == 1
                             Surface(
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .then(if (scrollTabs) Modifier else Modifier.weight(1f))
+                                    .heightIn(min = 48.dp)
                                     .selectable(selected = isNasaSelected, role = Role.Tab, onClick = { targetListTab = 1 })
                                     .testTag("tab_nasa_curated"),
                                 color = if (isNasaSelected) AccentCyan.copy(alpha = 0.16f) else DarkBackground,
@@ -452,7 +457,7 @@ fun XilonDiscoveryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "🛰️ Preseturi locale (${viewModel.curatedTargets.size})",
+                                        "🛰️ ${tr("Local presets")} (${viewModel.curatedTargets.size})",
                                         color = if (isNasaSelected) AccentCyan else TextSecondary,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.5.sp
@@ -463,7 +468,8 @@ fun XilonDiscoveryScreen(
                             val isPlannerSelected = targetListTab == 2
                             Surface(
                                 modifier = Modifier
-                                    .weight(1f)
+                                    .then(if (scrollTabs) Modifier else Modifier.weight(1f))
+                                    .heightIn(min = 48.dp)
                                     .selectable(selected = isPlannerSelected, role = Role.Tab, onClick = { targetListTab = 2 })
                                     .testTag("tab_transit_planner"),
                                 color = if (isPlannerSelected) AccentGreen.copy(alpha = 0.18f) else DarkBackground,

@@ -666,8 +666,20 @@ class VisualAuditCaptureTest {
             hasClickAction() and hasAnyDescendant(hasText(expectedTitle)),
             useUnmergedTree = true
         )
+        card.performScrollTo().assertIsDisplayed().assertIsEnabled()
+        instrumentation.uiAutomation.waitForIdle(300, 3_000)
         capture("home-investigations-populated")
-        card.performScrollTo().assertIsDisplayed().assertIsEnabled().performTouchInput { click() }
+        if (stage == "after") {
+            recordErgonomics(
+                "home-investigations-populated",
+                "home_bottom_navigation",
+                "home_nav_label_exoplanets",
+                "home_nav_label_observatory",
+                "home_nav_label_laboratory",
+                "home_nav_label_research"
+            )
+        }
+        card.performTouchInput { click() }
         ui.waitUntil(timeoutMillis = 8_000) {
             if (stage == "after") {
                 ui.onAllNodesWithTag("investigation_detail_$visualFixtureId", useUnmergedTree = true)
@@ -693,7 +705,7 @@ class VisualAuditCaptureTest {
             ui.onNodeWithText(trNow(title), useUnmergedTree = true).assertIsDisplayed()
             capture(screen)
             visualShell("input keyevent 4")
-            ui.onNodeWithText(expectedTitle, useUnmergedTree = true).assertExists()
+            waitForInvestigationFixtureTitle("return-$screen", expectedTitle)
         }
     }
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -494,10 +495,13 @@ fun HomeScreen(
             )
         },
         bottomBar = {
+            val compactLabels = LocalConfiguration.current.screenWidthDp < 400 &&
+                LocalDensity.current.fontScale > 1.3f
+            val archiveShort = if (LocalAppLanguage.current.code == "ro") "Arh." else "Arc."
             NavigationBar(
                 containerColor = DarkSurface,
                 contentColor = AccentCyan,
-                modifier = Modifier.navigationBarsPadding()
+                modifier = Modifier.navigationBarsPadding().testTag("home_bottom_navigation")
             ) {
                 NavigationBarItem(
                     selected = true,
@@ -514,26 +518,54 @@ fun HomeScreen(
                     onClick = onViewExoplanets,
                     modifier = Modifier.testTag("home_nav_exoplanets"),
                     icon = { Icon(Icons.Default.Public, contentDescription = tr("Exoplanete"), tint = TextSecondary) },
-                    label = { Text("Exoplanete", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
+                    label = {
+                        Text(
+                            if (compactLabels) "Exo" else "Exoplanete",
+                            modifier = Modifier.testTag("home_nav_label_exoplanets"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary
+                        )
+                    }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { onViewAdvancedLab("SMART_SCOPE") },
                     icon = { Icon(Icons.Default.Explore, contentDescription = tr("Observator"), tint = TextSecondary) },
-                    label = { Text("Observator", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
+                    label = {
+                        Text(
+                            if (compactLabels) "Obs." else "Observator",
+                            modifier = Modifier.testTag("home_nav_label_observatory"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary
+                        )
+                    }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = { onViewAdvancedLab(null) },
                     icon = { Icon(Icons.Default.Biotech, contentDescription = tr("Laborator"), tint = TextSecondary) },
-                    label = { Text("Laborator", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
+                    label = {
+                        Text(
+                            if (compactLabels) "Lab" else "Laborator",
+                            modifier = Modifier.testTag("home_nav_label_laboratory"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary
+                        )
+                    }
                 )
                 NavigationBarItem(
                     selected = false,
                     onClick = onViewResearchArchive,
                     modifier = Modifier.testTag("home_nav_research"),
                     icon = { Icon(Icons.Default.Inventory2, contentDescription = tr("Arhivă"), tint = TextSecondary) },
-                    label = { Text("Arhivă", style = MaterialTheme.typography.labelSmall, color = TextSecondary) }
+                    label = {
+                        Text(
+                            if (compactLabels) archiveShort else "Arhivă",
+                            modifier = Modifier.testTag("home_nav_label_research"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = TextSecondary
+                        )
+                    }
                 )
             }
         },
