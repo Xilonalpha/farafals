@@ -116,6 +116,12 @@ class VisualAuditCaptureTest {
 
     @Test fun physicalTapCosmologyFromRawScrollAndCheckBounds() {
         capture("home")
+        if (stage == "after") {
+            val width = instrumentation.targetContext.resources.configuration.screenWidthDp
+            if (width <= 360 || (width < 480 && expectedFont > 1.15f)) {
+                recordErgonomics("home", "home_toolbar_title", "home_identity_and_status")
+            }
+        }
         home().performScrollToNode(hasTestTag("home_departments"))
         tag("home_departments").performScrollToNode(hasTestTag("home_department_COSMOLOGY"))
         val chip = tag("home_department_COSMOLOGY").fetchSemanticsNode().boundsInRoot

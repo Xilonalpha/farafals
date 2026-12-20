@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -393,55 +395,74 @@ fun HomeScreen(
     // Keep catalog touch targets outside that overlay, including at a larger font scale.
     var fabHeightPx by remember { mutableIntStateOf(0) }
     val fabClearance = with(LocalDensity.current) { fabHeightPx.toDp() }.coerceAtLeast(56.dp) + 16.dp
+    val screenWidth = LocalConfiguration.current.screenWidthDp
+    val currentFontScale = LocalDensity.current.fontScale
+    val compactToolbar = screenWidth <= 360 || (screenWidth < 480 && currentFontScale > 1.15f)
+    val shortToolbarTitle = currentFontScale > 1.4f && screenWidth < 400
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            shape = CircleShape,
-                            color = AccentCyan.copy(alpha = 0.2f),
-                            modifier = Modifier.size(34.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .background(AccentCyan, CircleShape)
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    "SYNTHESIS",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color.White,
-                                    letterSpacing = 1.2.sp
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Surface(
-                                    color = (if (syncInfo.isOnline) AccentGreen else AccentAmber).copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(4.dp)
-                                ) {
-                                    Text(
-                                        if (syncInfo.isOnline) "ONLINE • v7.0" else "STANDBY • v7.0",
-                                        color = if (syncInfo.isOnline) AccentGreen else AccentAmber,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 9.sp,
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                    if (compactToolbar) {
+                        Text(
+                            if (shortToolbarTitle) "SYN" else "SYNTHESIS",
+                            modifier = Modifier.testTag("home_toolbar_title").then(
+                                if (shortToolbarTitle) Modifier.semantics { contentDescription = "SYNTHESIS" }
+                                else Modifier
+                            ),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = CircleShape,
+                                color = AccentCyan.copy(alpha = 0.2f),
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .background(AccentCyan, CircleShape)
                                     )
                                 }
                             }
-                            Text(
-                                "Observator & Astrofizică Multi-Catalog • v7.0",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary,
-                                fontSize = 11.sp
-                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        "SYNTHESIS",
+                                        modifier = Modifier.testTag("home_toolbar_title"),
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        letterSpacing = 1.2.sp
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Surface(
+                                        color = (if (syncInfo.isOnline) AccentGreen else AccentAmber).copy(alpha = 0.2f),
+                                        shape = RoundedCornerShape(4.dp)
+                                    ) {
+                                        Text(
+                                            if (syncInfo.isOnline) "ONLINE • v7.0" else "STANDBY • v7.0",
+                                            color = if (syncInfo.isOnline) AccentGreen else AccentAmber,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 9.sp,
+                                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                                        )
+                                    }
+                                }
+                                Text(
+                                    "Observator & Astrofizică Multi-Catalog • v7.0",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TextSecondary,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
                     }
                 },
@@ -594,6 +615,35 @@ fun HomeScreen(
             contentPadding = PaddingValues(top = if (compactHome) 8.dp else 12.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(if (compactHome) 10.dp else 14.dp)
         ) {
+
+            if (compactToolbar) {
+                item(key = "home_identity_and_status") {
+                    Column(
+                        Modifier.fillMaxWidth().testTag("home_identity_and_status"),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        if (shortToolbarTitle) {
+                            Text(
+                                "SYNTHESIS",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
+                        Text(
+                            "Observator & Astrofizică Multi-Catalog • v7.0",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        Text(
+                            if (syncInfo.isOnline) "ONLINE • v7.0" else "STANDBY • v7.0",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (syncInfo.isOnline) AccentGreen else AccentAmber,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
 
             // =========================================================================
             // 1. PANOU TELEMETRIE & STATUS EXECUTIV (Simplificat, Elegant, Fără Haos)
