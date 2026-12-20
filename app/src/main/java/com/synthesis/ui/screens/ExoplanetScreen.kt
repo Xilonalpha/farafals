@@ -209,7 +209,7 @@ fun ExoplanetScreen(
                             ExoplanetSyncBadgeState.LOCAL -> AccentAmber
                         }
                         val badgeLabel = when (badgeState) {
-                            ExoplanetSyncBadgeState.LOCAL -> "LOCAL DATA"
+                            ExoplanetSyncBadgeState.LOCAL -> "LOCAL CATALOGUE"
                             ExoplanetSyncBadgeState.SINCRONIZAT -> "SYNCED"
                             ExoplanetSyncBadgeState.EXPIRAT -> "STALE"
                             ExoplanetSyncBadgeState.EROARE_SYNC -> "SYNC ERROR"
@@ -220,7 +220,7 @@ fun ExoplanetScreen(
                                 tr("Local copy") + " • " + syncDetail.removePrefix("Copie locală • ")
                                     .let { if (it == "Nesincronizat") tr("Not synced") else it }
                             syncDetail.startsWith("Eroare sincronizare") ->
-                                tr("Sync error") + syncDetail.removePrefix("Eroare sincronizare")
+                                tr("SYNC ERROR") + syncDetail.removePrefix("Eroare sincronizare")
                                     .replace(" • ultim ok: ", " • ${tr("Last successful sync")}: ")
                             else -> syncDetail
                         }
