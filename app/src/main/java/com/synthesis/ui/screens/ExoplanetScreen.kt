@@ -94,13 +94,22 @@ fun ExoplanetScreen(
         }
     }
 
+    val compactArchive = LocalConfiguration.current.screenWidthDp <= 400 &&
+        LocalDensity.current.fontScale > 1.15f
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("EXOPLANET ARCHIVE", color = AccentCyan, style = MaterialTheme.typography.titleMedium)
-                        Text("NASA Multi-Catalog Explorer", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                    if (compactArchive) {
+                        Text(
+                            "Archive", color = AccentCyan, style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.testTag("archive_compact_toolbar")
+                        )
+                    } else {
+                        Column {
+                            Text("EXOPLANET ARCHIVE", color = AccentCyan, style = MaterialTheme.typography.titleMedium)
+                            Text("NASA Multi-Catalog Explorer", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                        }
                     }
                 },
                 navigationIcon = {
@@ -135,6 +144,17 @@ fun ExoplanetScreen(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 contentPadding = PaddingValues(bottom = 12.dp)
             ) {
+                if (compactArchive) {
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)
+                                .testTag("archive_scroll_identity")
+                        ) {
+                            Text("EXOPLANET ARCHIVE", color = AccentCyan, style = MaterialTheme.typography.titleMedium)
+                            Text("NASA Multi-Catalog Explorer", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
                 item {
                     // Compact Quick-Navigation Row (Scrollable, 5 primary research hubs)
                     Row(
@@ -181,87 +201,85 @@ fun ExoplanetScreen(
                         border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.6f)),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A))
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                                Text("🛰️", fontSize = 18.sp)
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
-                                    val badgeColor = when (badgeState) {
-                                        ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
-                                        ExoplanetSyncBadgeState.EROARE_SYNC -> AccentRed
-                                        ExoplanetSyncBadgeState.EXPIRAT,
-                                        ExoplanetSyncBadgeState.LOCAL -> AccentAmber
-                                    }
-                                    Column {
-                                        Text(
-                                            "LAST CATALOG FETCH",
-                                            color = AccentCyan,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Surface(
-                                            color = badgeColor.copy(alpha = 0.2f),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text(
-                                                badgeState.label,
-                                                color = badgeColor,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                fontSize = 9.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
-                                            )
-                                        }
-                                    }
+                        val (badgeState, syncDetail) = resolveExoplanetSyncBadge(syncInfo, nowMillis = syncClock)
+                        val badgeColor = when (badgeState) {
+                            ExoplanetSyncBadgeState.SINCRONIZAT -> AccentGreen
+                            ExoplanetSyncBadgeState.EROARE_SYNC -> AccentRed
+                            ExoplanetSyncBadgeState.EXPIRAT,
+                            ExoplanetSyncBadgeState.LOCAL -> AccentAmber
+                        }
+                        val title: @Composable (Modifier) -> Unit = {
+                            Column(modifier = it) {
+                                Text(
+                                    "LAST CATALOG FETCH", color = AccentCyan,
+                                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold
+                                )
+                                Surface(
+                                    color = badgeColor.copy(alpha = 0.2f),
+                                    shape = RoundedCornerShape(4.dp)
+                                ) {
                                     Text(
-                                        "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
-                                        color = TextSecondary,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp
+                                        badgeState.label, color = badgeColor,
+                                        style = MaterialTheme.typography.labelSmall, fontSize = 9.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                     )
-                                    val sessionRows = syncInfo?.liveCount ?: 0
-                                    val cachedRows = syncInfo?.cachedCount ?: 0
-                                    val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
-                                    Text(
-                                        "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
-                                        color = TextSecondary,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontSize = 10.sp,
-                                        modifier = Modifier.testTag("archive_fetch_scope")
-                                    )
-                                    if (rawRows.isNotEmpty()) {
-                                        Text(
-                                            "${tr("Source rows before exclusions and merging")}: " +
-                                                rawRows.entries.joinToString(" · ") { (table, count) -> "$table $count" },
-                                            color = TextSecondary,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontSize = 10.sp
-                                        )
-                                    }
                                 }
                             }
-                            val narrowRefresh = LocalConfiguration.current.screenWidthDp <= 400 &&
-                                LocalDensity.current.fontScale > 1.15f
-                            if (narrowRefresh) {
-                                IconButton(
-                                    onClick = { viewModel.refreshCandidates() },
-                                    enabled = !isRefreshing,
-                                    modifier = Modifier.size(48.dp).testTag("trigger_ephemeris_sync_button")
+                        }
+                        val details: @Composable () -> Unit = {
+                            Text(
+                                "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
+                                color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp
+                            )
+                            val sessionRows = syncInfo?.liveCount ?: 0
+                            val cachedRows = syncInfo?.cachedCount ?: 0
+                            val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
+                            Text(
+                                "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
+                                color = TextSecondary, style = MaterialTheme.typography.labelSmall,
+                                fontSize = 10.sp, modifier = Modifier.testTag("archive_fetch_scope")
+                            )
+                            if (rawRows.isNotEmpty()) {
+                                Text(
+                                    "${tr("Source rows before exclusions and merging")}: " +
+                                        rawRows.entries.joinToString(" · ") { (table, count) -> "$table $count" },
+                                    color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp
+                                )
+                            }
+                        }
+                        if (compactArchive) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        Icons.Default.Sync, contentDescription = tr("Sync"),
-                                        tint = if (isRefreshing) TextSecondary else AccentCyan
-                                    )
+                                    title(Modifier.weight(1f))
+                                    IconButton(
+                                        onClick = { viewModel.refreshCandidates() },
+                                        enabled = !isRefreshing,
+                                        modifier = Modifier.size(48.dp).testTag("trigger_ephemeris_sync_button")
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Sync, contentDescription = tr("Sync"),
+                                            tint = if (isRefreshing) TextSecondary else AccentCyan
+                                        )
+                                    }
                                 }
-                            } else {
+                                details()
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("🛰️", fontSize = 18.sp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    title(Modifier)
+                                    details()
+                                }
                                 FilledTonalButton(
                                     onClick = { viewModel.refreshCandidates() },
                                     enabled = !isRefreshing,
@@ -271,7 +289,7 @@ fun ExoplanetScreen(
                                         contentColor = AccentCyan
                                     ),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                    modifier = Modifier.minimumInteractiveComponentSize().testTag("trigger_ephemeris_sync_button")
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("trigger_ephemeris_sync_button")
                                 ) {
                                     Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
                                     Spacer(modifier = Modifier.width(4.dp))

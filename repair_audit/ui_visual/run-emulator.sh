@@ -70,6 +70,11 @@ phase() {
       fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
       if [[ "$rc_one" != 0 ]]; then
+        # Preserve evidence when a system modal covers the app; do not dismiss it or pass the route.
+        { adb shell -n dumpsys activity lastanr; adb shell -n dumpsys window windows |
+            grep -Ei 'mCurrentFocus|mFocusedApp|Application Not Responding|Application Error' || true;
+          adb logcat -d -b events -s am_anr:I am_crash:I; } \
+          > "$out/$stage/failure-system-${method}.log" 2>&1 </dev/null || true
         adb logcat -d -s VisualAuditMemory:I VisualAuditRoute:I AndroidRuntime:E art:W > "$out/$stage/failure-runtime-${method}.log" 2>&1 </dev/null || true
         rc=1
         grep -E 'VisualAuditMemory.*startup|VisualAuditRoute' "$out/$stage/failure-runtime-${method}.log" | tail -n 8 || true

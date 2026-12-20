@@ -234,6 +234,11 @@ class VisualAuditCaptureTest {
     @Test fun archives() {
         tap("home_nav_exoplanets")
         capture("exoplanet-archive")
+        if (stage == "after" && expectedFont > 1.15f &&
+            instrumentation.targetContext.resources.configuration.screenWidthDp <= 400
+        ) {
+            recordErgonomics("exoplanet-archive", "archive_compact_toolbar", "archive_scroll_identity")
+        }
         if (stage == "after") {
             tag("archive_scroll_content").performScrollToNode(hasTestTag("archive_fetch_scope"))
         }
