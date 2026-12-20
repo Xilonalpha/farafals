@@ -10,6 +10,9 @@ on:
       - 'app/src/main/java/com/synthesis/service/worker/*Hunter*.kt'
       - 'app/src/main/java/com/synthesis/ui/screens/xilon/*Hunter*.kt'
       - 'app/src/main/AndroidManifest.xml'
+      - 'app/src/main/java/com/synthesis/ui/i18n/LocalizedAppContext.kt'
+      - 'app/src/main/java/com/synthesis/ui/i18n/AppLanguageManager.kt'
+      - 'app/src/main/res/values*/hunter_*_strings.xml'
 
 permissions:
   contents: read
