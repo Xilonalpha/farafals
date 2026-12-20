@@ -19,7 +19,7 @@ internal object TranslationsEnumsAndDialogs {
         QuadText("Catalog Data TIC v8.2 (JSON)", "Date Catalog TIC v8.2 (JSON)", "Dati Catalogo TIC v8.2 (JSON)", "Katalogdaten TIC v8.2 (JSON)"),
 
         // ExoplanetFilter & ExoplanetCatalogSource & ExoplanetSyncBadgeState
-        QuadText("All Candidates", "Toate Candidates", "Tutti i Candidati", "Alle Kandidaten"),
+        QuadText("All Candidates", "Toți candidații", "Tutti i candidati", "Alle Kandidaten"),
         QuadText("New Unvetted Worlds", "Lumi Noi Nevalidate", "Nuovi Mondi Non Validati", "Neue Ungeprüfte Welten"),
         QuadText("TIC Without TOI", "TIC Fără TOI", "TIC Senza TOI", "TIC Ohne TOI"),
         QuadText("Confirmed Planets", "Confirmate", "Pianeti Confermati", "Bestätigte Planeten"),

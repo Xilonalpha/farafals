@@ -245,6 +245,12 @@ class VisualAuditCaptureTest {
         tag("archive_fetch_scope").assertIsDisplayed()
         capture("exoplanet-archive-fetch-provenance")
         recordVisibleErgonomics("exoplanet-archive-fetch-provenance", "archive_fetch_scope", "trigger_ephemeris_sync_button")
+        if (stage == "after") {
+            val archive = tag("archive_scroll_content")
+            archive.performScrollToNode(hasTestTag("archive_search_scope"))
+            capture("exoplanet-archive-search")
+            recordErgonomics("exoplanet-archive-search", "archive_search_field", "archive_search_scope")
+        }
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
         val dashboardOwner = ui.activity

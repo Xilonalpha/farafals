@@ -208,6 +208,22 @@ fun ExoplanetScreen(
                             ExoplanetSyncBadgeState.EXPIRAT,
                             ExoplanetSyncBadgeState.LOCAL -> AccentAmber
                         }
+                        val badgeLabel = when (badgeState) {
+                            ExoplanetSyncBadgeState.LOCAL -> "LOCAL DATA"
+                            ExoplanetSyncBadgeState.SINCRONIZAT -> "SYNCED"
+                            ExoplanetSyncBadgeState.EXPIRAT -> "STALE"
+                            ExoplanetSyncBadgeState.EROARE_SYNC -> "SYNC ERROR"
+                        }
+                        val syncStatusText = when {
+                            syncDetail == "Nesincronizat" -> tr("Not synced")
+                            syncDetail.startsWith("Copie locală • ") ->
+                                tr("Local copy") + " • " + syncDetail.removePrefix("Copie locală • ")
+                                    .let { if (it == "Nesincronizat") tr("Not synced") else it }
+                            syncDetail.startsWith("Eroare sincronizare") ->
+                                tr("Sync error") + syncDetail.removePrefix("Eroare sincronizare")
+                                    .replace(" • ultim ok: ", " • ${tr("Last successful sync")}: ")
+                            else -> syncDetail
+                        }
                         val title: @Composable (Modifier) -> Unit = {
                             Column(modifier = it) {
                                 Text(
@@ -219,7 +235,7 @@ fun ExoplanetScreen(
                                     shape = RoundedCornerShape(4.dp)
                                 ) {
                                     Text(
-                                        badgeState.label, color = badgeColor,
+                                        badgeLabel, color = badgeColor,
                                         style = MaterialTheme.typography.labelSmall, fontSize = 9.sp,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -229,7 +245,7 @@ fun ExoplanetScreen(
                         }
                         val details: @Composable () -> Unit = {
                             Text(
-                                "${tr("Fetch status")}: $syncDetail • ${tr("Not a freshness check for every row")}",
+                                "${tr("Fetch status")}: $syncStatusText • ${tr("Not a freshness check for every row")}",
                                 color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp
                             )
                             val sessionRows = syncInfo?.liveCount ?: 0
@@ -304,7 +320,14 @@ fun ExoplanetScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { viewModel.setSearchQuery(it) },
-                        placeholder = { Text("Search by name, TIC/KIC, or method...", color = TextSecondary) },
+                        placeholder = { Text("Search", color = TextSecondary) },
+                        supportingText = {
+                            Text(
+                                "Name, TIC/KIC, or method", color = TextSecondary,
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.testTag("archive_search_scope")
+                            )
+                        },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = AccentCyan) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
@@ -316,7 +339,8 @@ fun ExoplanetScreen(
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .testTag("archive_search_field"),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = AccentCyan,
                             unfocusedBorderColor = TextSecondary.copy(alpha = 0.3f),
@@ -343,7 +367,11 @@ fun ExoplanetScreen(
                                 onClick = { viewModel.setFilter(filter) },
                                 label = {
                                     Text(
-                                        if (filter == ExoplanetFilter.PURE_TIC_NO_TOI) "TIC records" else filter.title,
+                                        when (filter) {
+                                            ExoplanetFilter.ALL -> "All Candidates"
+                                            ExoplanetFilter.PURE_TIC_NO_TOI -> "TIC records"
+                                            else -> filter.title
+                                        },
                                         color = if (isSelected) DarkBackground else TextPrimary,
                                         style = MaterialTheme.typography.labelMedium
                                     )
