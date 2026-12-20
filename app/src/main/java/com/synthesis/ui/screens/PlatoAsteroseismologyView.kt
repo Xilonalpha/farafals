@@ -139,13 +139,15 @@ fun PlatoAsteroseismologyView(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("PROXY VÂRSTĂ (NU MĂSURATĂ): ${String.format(Locale.US, "%.2f", result.stellarAgeGyr)} Gyr", color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                            ScientificResultHeading("plato_age_heading", title = { captionModifier ->
+                                Text(modifier = captionModifier, text = "PROXY VÂRSTĂ (NU MĂSURATĂ): ${String.format(Locale.US, "%.2f", result.stellarAgeGyr)} Gyr", color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                            }, badge = {
                                 Text("Durată estimată a secvenței principale: ${String.format(Locale.US, "%.1f", result.mainSequenceLifetimeGyr)} Gyr", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
-                            }
+                            })
                             Spacer(modifier = Modifier.height(8.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Rază Planetă: ${String.format(Locale.US, "%.2f", result.planetRadiusEarth)} R⊕", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            ScientificResultHeading("plato_radius_heading", title = { captionModifier ->
+                                Text(modifier = captionModifier, text = "Rază Planetă: ${String.format(Locale.US, "%.2f", result.planetRadiusEarth)} R⊕", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
+                            }, badge = {
                                 Surface(
                                     shape = RoundedCornerShape(4.dp),
                                     color = if (result.isUncertaintyNominalScenario) AccentAmber.copy(alpha = 0.2f) else AccentCyan.copy(alpha = 0.2f)
@@ -158,7 +160,7 @@ fun PlatoAsteroseismologyView(
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
-                            }
+                            })
                             if (result.uncertaintyProvenanceNote.isNotBlank()) {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(result.uncertaintyProvenanceNote, color = TextSecondary, fontSize = 10.sp)

@@ -6,14 +6,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Reflow the existing controls when equal columns cannot fit readable text. */
 @Composable
-internal fun ScientificActionGroup(tag: String, actions: @Composable (Modifier) -> Unit) {
+internal fun ScientificActionGroup(
+    tag: String,
+    minimumInlineWidth: Dp = 432.dp,
+    actions: @Composable (Modifier) -> Unit
+) {
     BoxWithConstraints(Modifier.fillMaxWidth().testTag(tag)) {
         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-        if (maxWidth < 432.dp * scale) {
+        if (maxWidth < minimumInlineWidth * scale) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 actions(Modifier.fillMaxWidth().heightIn(min = 48.dp))
             }

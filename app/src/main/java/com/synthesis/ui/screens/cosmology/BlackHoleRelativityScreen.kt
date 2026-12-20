@@ -15,6 +15,7 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -57,17 +58,15 @@ fun BlackHoleRelativityScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, AccentMagenta)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    ScientificResultHeading("black_hole_theory_heading", title = { titleModifier ->
                         Text(
-                            "🕳️ " + stringResource(R.string.theory_kerr_title).uppercase(),
+                            modifier = titleModifier,
+                            text = "🕳️ " + stringResource(R.string.theory_kerr_title).uppercase(),
                             color = AccentMagenta,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
+                    }, badge = {
                         Surface(
                             color = AccentMagenta.copy(alpha = 0.2f),
                             shape = RoundedCornerShape(4.dp)
@@ -80,7 +79,7 @@ fun BlackHoleRelativityScreen(
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
-                    }
+                    })
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         stringResource(R.string.theory_kerr_desc),

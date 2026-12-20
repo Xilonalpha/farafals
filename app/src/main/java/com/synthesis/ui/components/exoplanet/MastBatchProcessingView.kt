@@ -17,6 +17,8 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import com.synthesis.ui.components.ScientificResultHeading
 import com.synthesis.ui.components.ScientificActionGroup
 import com.synthesis.ui.components.ScientificActionPadding
 import androidx.compose.ui.platform.testTag
@@ -84,12 +86,8 @@ fun MastBatchProcessingView(
                 border = BorderStroke(1.dp, if (isRunning) AccentCyan else DarkBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
+                    ScientificResultHeading("mast_batch_status", title = { titleModifier ->
+                        Column(modifier = titleModifier) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Surface(
                                     shape = CircleShape,
@@ -99,6 +97,7 @@ fun MastBatchProcessingView(
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     "NASA TAP • MAST TESS FITS + BLS",
+                                    modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White
@@ -111,7 +110,7 @@ fun MastBatchProcessingView(
                                 fontSize = 11.sp
                             )
                         }
-
+                    }, badge = {
                         Surface(
                             shape = RoundedCornerShape(16.dp),
                             color = if (isRunning) AccentGreen.copy(alpha = 0.2f) else DarkBorder,
@@ -126,19 +125,45 @@ fun MastBatchProcessingView(
                                 fontSize = 10.sp
                             )
                         }
-                    }
+                    })
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    // 2. Statistics Grid
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        StatTile(label = "TOTAL ÎN COADĂ", value = "${summary.totalJobs}", color = Color.White)
-                        StatTile(label = "FINALIZATE", value = "${summary.completedCount}", color = AccentCyan)
-                        StatTile(label = "CANDIDAȚI NOI", value = "${summary.candidatesDiscoveredCount}", color = AccentGreen, isHighlighted = true)
-                        StatTile(label = "PUNCTE FOTO", value = "${summary.totalPhotometricPointsAnalyzed}", color = AccentAmber)
+                    // Reserve real column width for translated labels instead of squeezing four tiles.
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                        val twoColumns = maxWidth < 420.dp * scale
+                        val pending: @Composable (Modifier) -> Unit = {
+                            StatTile("TOTAL ÎN COADĂ", "${summary.totalJobs}", Color.White, modifier = it)
+                        }
+                        val completed: @Composable (Modifier) -> Unit = {
+                            StatTile("FINALIZATE", "${summary.completedCount}", AccentCyan, modifier = it)
+                        }
+                        val found: @Composable (Modifier) -> Unit = {
+                            StatTile("CANDIDAȚI NOI", "${summary.candidatesDiscoveredCount}", AccentGreen, true, it)
+                        }
+                        val points: @Composable (Modifier) -> Unit = {
+                            StatTile("PUNCTE FOTO", "${summary.totalPhotometricPointsAnalyzed}", AccentAmber, modifier = it)
+                        }
+                        if (twoColumns) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pending(Modifier.weight(1f))
+                                    completed(Modifier.weight(1f))
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    found(Modifier.weight(1f))
+                                    points(Modifier.weight(1f))
+                                }
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                pending(Modifier.weight(1f))
+                                completed(Modifier.weight(1f))
+                                found(Modifier.weight(1f))
+                                points(Modifier.weight(1f))
+                            }
+                        }
                     }
 
                     if (summary.averageExecutionTimeMs > 0) {
@@ -479,9 +504,10 @@ private fun StatTile(
     label: String,
     value: String,
     color: Color,
-    isHighlighted: Boolean = false
+    isHighlighted: Boolean = false,
+    modifier: Modifier = Modifier
 ) {
-    Column {
+    Column(modifier = modifier) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = TextSecondary, fontSize = 8.sp)
         Text(
             value,

@@ -22,6 +22,7 @@ import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -206,12 +207,8 @@ private fun RealTelescopeFleetHeroBanner(
         border = BorderStroke(1.dp, AccentGreen.copy(alpha = 0.5f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+            ScientificResultHeading("life_references_heading", title = { titleModifier ->
+                Row(modifier = titleModifier, verticalAlignment = Alignment.CenterVertically) {
                     Surface(
                         color = AccentGreen.copy(alpha = 0.2f),
                         shape = CircleShape,
@@ -237,13 +234,13 @@ private fun RealTelescopeFleetHeroBanner(
                         )
                     }
                 }
-
+            }, badge = {
                 Button(
                     onClick = onTriggerLiveNasaSync,
                     enabled = !isSyncing,
                     colors = ButtonDefaults.buttonColors(containerColor = AccentGreen),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.testTag("live_nasa_sync_button")
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("live_nasa_sync_button")
                 ) {
                     if (isSyncing) {
                         CircularProgressIndicator(color = Color.Black, modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -255,7 +252,7 @@ private fun RealTelescopeFleetHeroBanner(
                         Text("Sincronizează NASA TAP", color = Color.Black, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
                     }
                 }
-            }
+            })
 
             Spacer(modifier = Modifier.height(12.dp))
             Text(

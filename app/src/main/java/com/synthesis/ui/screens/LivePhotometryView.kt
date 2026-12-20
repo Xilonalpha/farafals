@@ -14,6 +14,9 @@ import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.synthesis.ui.components.ScientificActionPadding
+import com.synthesis.ui.components.ScientificActionGroup
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -199,14 +202,12 @@ fun LivePhotometryView(
                     Text("DESCHIDE CAMERA TELESCOP & ANALIZĂ FITS LIVE", fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                ScientificActionGroup("photometry_actions", minimumInlineWidth = 340.dp) { actionModifier ->
                     Button(
                         onClick = { showImportDialog = true },
                         colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black),
-                        modifier = Modifier.weight(1.2f),
+                        modifier = actionModifier.testTag("photometry_import"),
+                        contentPadding = ScientificActionPadding,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -216,7 +217,8 @@ fun LivePhotometryView(
 
                     OutlinedButton(
                         onClick = { showConfigDialog = true },
-                        modifier = Modifier.weight(1f),
+                        modifier = actionModifier.testTag("photometry_settings"),
+                        contentPadding = ScientificActionPadding,
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Icon(Icons.Default.Settings, contentDescription = null, modifier = Modifier.size(16.dp))
