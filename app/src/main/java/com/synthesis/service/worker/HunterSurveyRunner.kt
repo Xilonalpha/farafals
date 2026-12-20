@@ -444,7 +444,7 @@ internal class HunterSurveyRunner @Inject constructor(
     }
 
     private fun alert(tic: Long,prefs: SharedPreferences) {
-        if (!prefs.getBoolean(AutonomousPlanetHunterSettings.ALERTS,false) ||
+        if (!prefs.getBoolean(Settings.ALERTS, false) ||
             Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
         val manager=context.getSystemService(NotificationManager::class.java) ?: return
