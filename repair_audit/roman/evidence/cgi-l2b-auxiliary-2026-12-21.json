@@ -1,0 +1,17 @@
+{
+  "product_source": "https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?product_name=cgi_0116302001001001001_20261113t0100303_l2b.fits",
+  "product_sha256": "4c53a81513f93b123277c70a99edb919e8fd8222345770429af9f46f95e9eb78",
+  "product_bytes": 10725120,
+  "scope": "CGI_COMMISSIONING_L2B_DETECTOR_ONLY",
+  "quality_codes": {
+    "0": 1047395,
+    "34": 20,
+    "130": 1000,
+    "162": 161
+  },
+  "finite_science": 1047395,
+  "finite_positive_combined_error": 1048576,
+  "finite_science_zero_dq_and_positive_error": 1047395,
+  "science_quality_disagreements": 0,
+  "finite_bias_entries": 1024
+}

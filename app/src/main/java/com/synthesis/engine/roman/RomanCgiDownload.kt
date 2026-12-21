@@ -43,7 +43,7 @@ internal object RomanCgiDownload {
         val image = RomanCgiFitsPreview.parse(bytes)
         require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&
             image.bitpix == -32 && image.unit == "photoelectron")
-        return image
+        return image.copy(auxiliaryAudit = RomanCgiFitsPreview.auditPinnedL2bAuxiliary(bytes, image))
     }
 
     /** Diagnostic replay keeps the live path; the app can reuse verified bytes offline. */

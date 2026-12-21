@@ -28,6 +28,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--kotlinc", default="kotlinc")
+    parser.add_argument("--correlated", action="store_true", help="pre-detrending fixed-template GLS diagnostic")
     opts = parser.parse_args()
     opts.data.mkdir(parents=True, exist_ok=True)
     inputs = []
@@ -52,8 +53,8 @@ def main():
         engine.write_text(engine_slice(source) + source[i:len(source) if j == -1 else j] +
                           "\ntypealias TessFitsLightCurveEngine = Engine\n")
         jar = dest / "replay.jar"
-        dependencies = ("TransitShape.kt", "PlanetHunterPolicy.kt", "HunterTceMatch.kt", "HunterResiduals.kt", "HunterJointTransitDiagnostic.kt")
-        subprocess.run([opts.kotlinc, engine, HERE / "OverlapReplay.kt",
+        dependencies = ("TransitShape.kt", "PlanetHunterPolicy.kt", "HunterTceMatch.kt", "HunterResiduals.kt", "HunterJointTransitDiagnostic.kt", "HunterCorrelatedTransitDiagnostic.kt")
+        subprocess.run([opts.kotlinc, engine, HERE / ("CorrelatedNoiseReplay.kt" if opts.correlated else "OverlapReplay.kt"),
                         *(ENGINE.with_name(f) for f in dependencies), "-include-runtime", "-d", jar],
                        check=True)
         subprocess.run(["java", "-Xmx1g", "-jar", jar, *inputs], check=True)

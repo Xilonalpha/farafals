@@ -282,6 +282,16 @@ class VisualAuditCaptureTest {
         }
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
+        // When an official disk generation exists, exercise its new native chart
+        // too, then select the combined chart targeted by this existing WebView probe.
+        val combinedScope = hasTestTag("dashboard_combined_scope")
+        if (stage == "after" && ui.onAllNodes(combinedScope).fetchSemanticsNodes().isNotEmpty()) {
+            ui.waitUntil(timeoutMillis = 18_000) {
+                ui.onAllNodes(hasTestTag("dashboard_nasa_radius_distribution")).fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("exoplanet-dashboard-nasa-disk")
+            tap("dashboard_combined_scope")
+        }
         val dashboardOwner = ui.activity
         val dashboardProbe = java.util.concurrent.atomic.AtomicReference("webview_absent")
         fun webView(v: android.view.View): android.webkit.WebView? {

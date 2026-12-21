@@ -102,3 +102,17 @@ and an unavailable-period count summarize **all matching cached rows**.
 Bins describe counts by period in days, not a population density or
 selection-corrected occurrence rate. The chart does not retain every row,
 and is not a replacement for the existing combined-catalogue dashboards.
+
+
+### Disk-backed population dashboard
+
+When a cached NASA generation is available, Dashboard defaults to a separate
+native NASA population graph. It evaluates all merged rows from one pinned
+generation without transferring raw points into the WebView, or subscribing
+to the combined catalogue flow. A bounded sequential scan retains one row
+for the existing browse API, five period bins, five Earth-radius bins, missing
+counts and confirmed/unvetted counts using the same classification as Archive.
+Invalid or missing values have explicit counters, and buckets plus missing
+sum to the matching rows. No per-planet inference, no claim of sample
+representativity, and no implication that all reported radii are measured.
+The prior combined WebView remains selectable with its own existing scope.

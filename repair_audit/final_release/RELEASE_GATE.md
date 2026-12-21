@@ -49,3 +49,9 @@ published or signed by this gate.
 Validate the [sensitivity and segmented-storage candidate](../limitations/DEC21_SENSITIVITY_AND_SEGMENTS.md)
 on the exact same commit, including the native-cadence controls, resumed
 Horizons, process-restarted OGLE and NASA disk browser.
+
+For the ephemeris/correlated-noise candidate, run all nine gates at the same
+commit. The TOI-1338 three-body forecast is a documented out-of-fit negative
+control; the workflow may reproduce that negative result without meaning
+the method has become a validated circumbinary search. See
+[Ephemeris, covariance and archive checks](../limitations/DEC21_EPHEMERIS_AND_CORRELATED.md).

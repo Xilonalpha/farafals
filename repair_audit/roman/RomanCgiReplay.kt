@@ -18,13 +18,24 @@ fun main(args: Array<String>) {
             cgi.hdu == 1 && cgi.unit == "photoelectron")
         val finite = cgi.pixels.count { it.isFinite() }
         check(finite == 1_047_395 && cgi.sha256 == RomanCgiDownload.sha256)
+        val quality = checkNotNull(cgi.auxiliaryAudit)
+        check(quality.qualityCodes == mapOf(0 to 1_047_395, 34 to 20, 130 to 1_000, 162 to 161))
+        check(quality.finiteScience == 1_047_395 && quality.finitePositiveCombinedError == 1_048_576)
+        check(quality.finiteScienceWithZeroQualityAndPositiveError == 1_047_395 &&
+            quality.scienceFinitenessQualityDisagreements == 0 && quality.finiteBiasEntries == 1_024)
+        println("OBSERVED_CGI_L2B_AUXILIARY sha256=${cgi.sha256} dq=${quality.qualityCodes} " +
+            "finitePositiveError=${quality.finitePositiveCombinedError} " +
+            "finiteScienceZeroDqAndPositiveError=${quality.finiteScienceWithZeroQualityAndPositiveError} " +
+            "scienceQualityDisagreements=${quality.scienceFinitenessQualityDisagreements} finiteBias=${quality.finiteBiasEntries} " +
+            "scope=DETECTOR_PLANE_NOT_PSF_OR_CONTRAST")
         val cached = RomanCgiVerifiedCache.load(
             directory, RomanCgiDownload.product, RomanCgiDownload.productBytes,
             { error("Offline replay unexpectedly called the network") },
             RomanCgiDownload::verifiedImage, Instant::now
         )
         check(cached.locality == "CACHE" && cached.retrievedUtc == live.retrievedUtc &&
-            cached.image.sha256 == cgi.sha256 && cached.image.pixels.contentEquals(cgi.pixels))
+            cached.image.sha256 == cgi.sha256 && cached.image.pixels.contentEquals(cgi.pixels) &&
+            cached.image.auxiliaryAudit == quality)
         RandomAccessFile(directory.listFiles()!!.single(), "rw").use { file ->
             val last = file.length() - 1
             file.seek(last)

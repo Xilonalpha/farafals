@@ -105,6 +105,17 @@ class ExoplanetViewModel @Inject constructor(
 
     private val _archiveGeneration = MutableStateFlow<Long?>(null)
     val archiveGeneration = _archiveGeneration.asStateFlow()
+    private val _archiveGenerationChecked = MutableStateFlow(false)
+    val archiveGenerationChecked = _archiveGenerationChecked.asStateFlow()
+
+    internal suspend fun summarizeNasaDashboard(generation: Long): NasaArchiveDiskSnapshot.BrowsePage? =
+        repository.browseArchiveDisk(generation, 0L, 1) { true }
+
+    fun stopCombinedCatalog() {
+        loadJob?.cancel()
+        loadJob = null
+        _uiState.value = ExoplanetUiState.Loading
+    }
     private val _browseOffset = MutableStateFlow<Long?>(null)
     val browseOffset = _browseOffset.asStateFlow()
     private val _browsePage = MutableStateFlow<NasaArchiveDiskSnapshot.BrowsePage?>(null)
@@ -134,6 +145,7 @@ class ExoplanetViewModel @Inject constructor(
                     _browseOffset.value = 0L
                 }
                 _archiveGeneration.value = generation
+                _archiveGenerationChecked.value = true
                 val time = state.lastFetchedMs ?: 0L
                 _syncInfo.value = ExoplanetSyncInfo(
                     lastSyncTimeMillis = time,
@@ -163,7 +175,6 @@ class ExoplanetViewModel @Inject constructor(
                 }
             }
         }
-        loadCandidates()
     }
 
     private fun formatSyncTimestamp(millis: Long): String {

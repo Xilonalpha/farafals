@@ -11,23 +11,27 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** Supports the app's date-only, daily, geocentric OBSERVER request without converting UT to UTC. */
+/** Daily geocentric OBSERVER (UT) or default VECTORS (TDB) without time-system conversions. */
 internal data class HorizonsDailyScope(
     val target: String, val center: String, val start: LocalDate, val stop: LocalDate,
+    val type: String = "OBSERVER",
 ) {
     companion object {
         fun from(target: String, center: String, start: String, stop: String, step: String, type: String): HorizonsDailyScope? {
-            if (type != "OBSERVER" || step != "1d" || !target.matches(Regex("[1-9][0-9]{0,2}")) ||
+            if (type !in setOf("OBSERVER", "VECTORS") || step != "1d" || !target.matches(Regex("[1-9][0-9]{0,2}")) ||
                 center != "500@399" || !start.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) ||
                 !stop.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}"))) return null
             val begin = LocalDate.parse(start)
             val end = LocalDate.parse(stop)
             if (begin < LocalDate.of(1972,1,1) || begin >= end) return null
-            return HorizonsDailyScope(target, center, begin, end)
+            return HorizonsDailyScope(target, center, begin, end, type)
         }
     }
 
-    val key: String get() = "horizons.daily.v1|observer|UT|CAL|minutes|csv|$target|$center|$start|$stop"
+    val timeSystem: String get() = if (type == "VECTORS") "TDB" else "UT"
+    // Preserve previously validated OBSERVER journals exactly. VECTORS form a separate scope.
+    val key: String get() = if (type == "OBSERVER") "horizons.daily.v1|observer|UT|CAL|minutes|csv|$target|$center|$start|$stop"
+        else "horizons.daily.v1|vectors|TDB|default-ECLIPTIC-J2000|default-KM-S|csv|$target|$center|$start|$stop"
 }
 
 private val horizonsDay = DateTimeFormatter.ofPattern("uuuu-MMM-dd", Locale.US)
@@ -48,10 +52,23 @@ private fun parseHorizonsDailySegment(
     val trailers = mutableListOf<String>()
     val rows = mutableListOf<String>()
     val expectedCount = ChronoUnit.DAYS.between(start, stop) + 1
-    val n = walkInvestigationHorizonsTable(text.lineSequence(), "OBSERVER", headers::add, trailers::add) { row ->
+    val n = walkInvestigationHorizonsTable(text.lineSequence(), scope.type, headers::add, trailers::add) { row ->
         check(rows.size < expectedCount)
-        val epoch = start.plusDays(rows.size.toLong()).format(horizonsDay) + " 00:00"
-        check(row.substringBefore(',').trim() == epoch) { "Horizons segment epoch missing, repeated, or shifted" }
+        val day = start.plusDays(rows.size.toLong())
+        val epoch = day.format(horizonsDay) + " 00:00"
+        if (scope.type == "VECTORS") {
+            val jd = row.substringBefore(',').trim().toBigDecimalOrNull()
+            // Scope uses Gregorian dates after 1972. JD 2440587.5 is 1970-01-01 at midnight
+            // in the same time system; this is epoch notation, not a conversion from UTC.
+            val expectedJd = "2440587.5".toBigDecimal().add(day.toEpochDay().toBigDecimal())
+            val calendar = row.substringAfter(',').substringBefore(',').trim()
+            check(jd?.compareTo(expectedJd) == 0 &&
+                calendar.matches(Regex("""A\.D\. ${Regex.escape(epoch)}:00(?:\.0+)?"""))) {
+                "Horizons TDB vector epoch missing, repeated, or shifted"
+            }
+        } else {
+            check(row.substringBefore(',').trim() == epoch) { "Horizons segment epoch missing, repeated, or shifted" }
+        }
         rows.add(row)
     }
     check(n == expectedCount) { "Incomplete Horizons date coverage" }
@@ -62,13 +79,20 @@ private fun parseHorizonsDailySegment(
     val target = one { it.startsWith("Target body name:") }
     val center = one { it.startsWith("Center body name:") }
     val site = one { it.startsWith("Center-site name:") }
-    val heading = one { it.startsWith("Date__(UT)__HR:MN,") }
+    val isVector = scope.type == "VECTORS"
+    val heading = one { it.startsWith(if (isVector) "JDTDB," else "Date__(UT)__HR:MN,") }
     val cadence = one { it.startsWith("Step-size") }
-    check("(${scope.target})" in target && "(399)" in center && site.endsWith("GEOCENTRIC"))
+    check("(${scope.target})" in target && "(399)" in center)
+    check(site.substringAfter(':').trim() == if (isVector) "BODY CENTER" else "GEOCENTRIC")
+    if (isVector) {
+        check("Calendar Date (TDB)" in heading)
+        check(one { it.startsWith("Reference frame") }.substringAfter(':').trim() == "Ecliptic of J2000.0")
+        check(one { it.startsWith("Output units") }.substringAfter(':').trim() == "KM-S")
+    }
     check(cadence.substringAfter(':').trim() == "1440 minutes")
     for ((name, day) in listOf("Start time" to start, "Stop  time" to stop)) {
         val boundary = one { it.startsWith(name) }
-        check(boundary.substringAfter(':').trim() == "A.D. ${day.format(horizonsDay)} 00:00:00.0000 UT")
+        check(boundary.substringAfter(':').trim() == "A.D. ${day.format(horizonsDay)} 00:00:00.0000 ${scope.timeSystem}")
     }
     // Include all static preamble lines after the dynamic window fields, so source model/units/frame
     // changes fail closed. Exact overlap rows are checked independently below.
@@ -138,7 +162,7 @@ internal suspend fun walkResumableHorizonsDaily(
         }
         if (cached != null) reused++ else save(file, body)
         if (prev == null) segment.headers.forEach(saveHeader)
-        saveSource("JPL daily segment $cursor..$end UT (inclusive), response SHA-256 ${archiveFileKey(body)}")
+        saveSource("JPL daily segment $cursor..$end ${scope.timeSystem} (inclusive), response SHA-256 ${archiveFileKey(body)}")
         // Retain provider trailer for each segment; subsequent headers contribute their changing
         // bounds/API retrieval lines as source notes, not additional measurements.
         if (prev != null) segment.headers.forEach(saveSource)

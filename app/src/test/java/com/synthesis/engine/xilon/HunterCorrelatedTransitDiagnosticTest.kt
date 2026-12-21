@@ -1,0 +1,72 @@
+package com.synthesis.engine.xilon
+
+import kotlin.math.exp
+import org.junit.Assert.*
+import org.junit.Test
+
+class HunterCorrelatedTransitDiagnosticTest {
+    private val a = HunterJointTransitDiagnostic.FixedTransit(.81,.25,.10)
+    private val b = HunterJointTransitDiagnostic.FixedTransit(1.62,.26,.08)
+    private val dt = 120.0 / 86400.0
+    private val noise = HunterCorrelatedTransitDiagnostic.Noise(.0004,.02)
+
+    @Test fun noTrendSubtractionLosesAnEmbeddedTemplate() {
+        val rows = (0..10000).asSequence().map {
+            val t = it * dt
+            HunterJointTransitDiagnostic.Sample(t, .003+.002*t -
+                .02*a.exposureProfile(t,dt) - 75e-6*b.exposureProfile(t,dt), 1e6)
+        }
+        val fit = requireNotNull(HunterCorrelatedTransitDiagnostic.fit(rows,a,b,dt,noise))
+        assertEquals(.02,fit.primaryDepth,1e-12)
+        assertEquals(75e-6,fit.secondaryDepth,1e-12)
+        assertEquals(.002,fit.baselineSlopePerDay,1e-12)
+        assertEquals(.003,fit.baseline,1e-12)
+        assertNull(HunterCorrelatedTransitDiagnostic.fit(rows,a,a,dt,noise))
+    }
+
+    @Test fun irregularGapsMatchDenseCovarianceReference() {
+        val rows = (0..100).map {
+            val t = it * .037 + if (it > 55) .53 else 0.0
+            HunterJointTransitDiagnostic.Sample(t, .003+.0004*t -
+                .001*a.exposureProfile(t,dt) - 75e-6*b.exposureProfile(t,dt) +
+                .0001*kotlin.math.sin(it * .58),1e8*(1+it%4))
+        }
+        val v = Array(rows.size) { i -> DoubleArray(rows.size) { j ->
+            noise.amplitude*noise.amplitude*exp(-kotlin.math.abs(rows[i].time-rows[j].time)/noise.correlationDays) +
+                if (i == j) 1.0/rows[i].weight else 0.0
+        } }
+        val inv = Array(rows.size) { DoubleArray(rows.size) }
+        for (i in v.indices) inv[i][i] = 1.0
+        eliminate(v,inv)
+        val x = rows.map { doubleArrayOf(1.0,it.time,-a.exposureProfile(it.time,dt),-b.exposureProfile(it.time,dt)) }
+        val gram = Array(4) { DoubleArray(4) }; val rhs = Array(4) { DoubleArray(5) }
+        for (m in 0..3) {
+            for (n in 0..3) gram[m][n] = rows.indices.sumOf { i ->
+                rows.indices.sumOf { j -> x[i][m] * inv[i][j] * x[j][n] }
+            }
+            rhs[m][0] = rows.indices.sumOf { i ->
+                rows.indices.sumOf { j -> x[i][m] * inv[i][j] * rows[j].relativeFlux }
+            }
+            rhs[m][m+1] = 1.0
+        }
+        eliminate(gram,rhs)
+        val fit = requireNotNull(HunterCorrelatedTransitDiagnostic.fit(rows.asSequence(),a,b,dt,noise))
+        assertEquals(rhs[2][0],fit.primaryDepth,1e-10)
+        assertEquals(rhs[3][0],fit.secondaryDepth,1e-10)
+        assertEquals(kotlin.math.sqrt(rhs[3][4]),fit.secondaryConditionalError,1e-10)
+    }
+
+    private fun eliminate(a: Array<DoubleArray>, x: Array<DoubleArray>) {
+        for (k in a.indices) {
+            val pivot = a[k][k]
+            assertTrue(pivot > 0.0 && pivot.isFinite())
+            for (j in a[k].indices) a[k][j] /= pivot
+            for (j in x[k].indices) x[k][j] /= pivot
+            for (i in a.indices) if (i != k) {
+                val f = a[i][k]
+                for (j in a[i].indices) a[i][j] -= f*a[k][j]
+                for (j in x[i].indices) x[i][j] -= f*x[k][j]
+            }
+        }
+    }
+}

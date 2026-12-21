@@ -140,7 +140,8 @@ class NasaArchiveDiskSnapshotTest {
         val rows = (1..77).map { i ->
             fixture(newest).rows.single().copy(toiId = "Fixture $i", archiveObjectKey = "PS:fixture $i",
                 ticId = "TIC $i", officialToiId = null, isInHabitableZone = i % 2 == 0,
-                orbitalPeriodDays = listOf(null,.25,1.0,10.0,100.0,1000.0)[(i / 2) % 6])
+                orbitalPeriodDays = listOf(null,.25,1.0,10.0,100.0,1000.0)[(i / 2) % 6],
+                planetRadiusEarth = when (i % 6) { 0 -> null; 1 -> 0.1; 2 -> 0.5; 3 -> 1.0; 4 -> 2.0; else -> 4.0 })
         }
         val diskOnly = folder.root.resolve("browse.json.diskverified")
         NasaArchiveDiskSnapshot(diskOnly).write(NasaArchiveSnapshot(newest,
@@ -153,6 +154,12 @@ class NasaArchiveDiskSnapshotTest {
         val last = requireNotNull(disk.browse(newest, 30, 30, filter))
         assertEquals(77L, first.totalRows)
         assertEquals(38L, first.matchingRows)
+        assertEquals(listOf(0L, 13L, 0L, 13L, 0L), first.radiusBins)
+        assertEquals(12L, first.missingRadiusRows)
+        assertEquals(38L, first.confirmedRows)
+        assertEquals(0L, first.unvettedRows)
+        assertEquals(first.radiusBins, last.radiusBins)
+        assertEquals(first.matchingRows, first.radiusBins.sum() + first.missingRadiusRows)
         assertEquals(listOf(7L,7L,6L,6L,6L),first.periodBins)
         assertEquals(6L, first.missingPeriodRows)
         assertEquals(first.periodBins,last.periodBins)

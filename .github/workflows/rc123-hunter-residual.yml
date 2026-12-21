@@ -29,6 +29,9 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Run Hunter JVM unit tests
         run: bash ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.Hunter*Test' --tests 'com.synthesis.engine.xilon.HunterResidualsTest' --tests 'com.synthesis.engine.xilon.HunterBlsCheckpointTest' --tests 'com.synthesis.engine.xilon.HunterSectorPlannerTest' --tests 'com.synthesis.PlanetHunterEvidenceLifecycleTest'
       - name: Run official TCE and multipletarget FITS replays
@@ -48,6 +51,10 @@ jobs:
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --lhs3844 --kotlinc "$compiler" | tee hunter-residual-evidence/native-lhs3844.log
           python3 repair_audit/planet_hunter/replay-population.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/independent-sector-population.log
           python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/overlap.log
+          python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --correlated --kotlinc "$compiler" | tee hunter-residual-evidence/correlated-overlap.log
+          python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --self-test --kotlinc "$compiler"
+          python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --cadence 120 --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-refinement.log
+          python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --cadence 20 --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-refinement-native20.log
           python3 repair_audit/planet_hunter/replay-fixed-ephemerides.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/fixed-ephemerides.log
           python3 repair_audit/planet_hunter/replay-fixed-ephemerides.py "$RUNNER_TEMP/hunter-fits" --parameter-swap --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-component-swap.log
           python3 repair_audit/planet_hunter/replay-gj367.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/gj367.log
@@ -56,6 +63,13 @@ jobs:
           java -jar "$RUNNER_TEMP/hunter-circumbinary.jar" repair_audit/planet_hunter/kepler47-2019-transits.tsv | tee hunter-residual-evidence/circumbinary-timing.log
           python3 repair_audit/planet_hunter/replay-expanded-eligibility.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/eligibility-diagnostic.log
           python3 repair_audit/planet_hunter/replay-sub035.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sub035-diagnostic.log
+      - name: Replay frozen circumbinary timing on real sectors
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --only-binary=:all: 'numpy==2.3.5' 'scipy==1.17.0'
+          compiler="$RUNNER_TEMP/hunter-kotlin/kotlinc/bin/kotlinc"
+          python3 repair_audit/planet_hunter/replay-toi1338-timing.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/toi1338.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

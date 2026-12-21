@@ -176,3 +176,23 @@ uses 5,025 official OGLE rows. A process stopped after 16 coarse candidates;
 fresh-JVM restart and uninterrupted fit yielded the same scientific fields
 and exact residual file. The receipt excludes the raw photometry; recover it
 from the official SHA-verified source.
+
+### Independent CGI commissioning detector-plane verification
+
+The official [CGI calibration-level description](https://roman-docs.ipac.caltech.edu/data-handbook/coronagraph-instrument-data/roman-coronagraph-data-format-and-access)
+distinguishes L2b detector calibration from L3 sky calibration and L4
+PSF processing. The pinned real CGI L2b image has one ERR layer named
+`combined_error` in photoelectrons, unsigned DQ codes recovered with
+FITS `BZERO=32768`, and one finite 1,024-entry BIAS vector. Independent
+Python and Kotlin checks count 1,047,395 finite SCI pixels, 1,048,576
+positive finite ERR cells, and 1,181 nonzero DQ cells. On this exact
+frame the nonzero codes coincide with nonfinite SCI, not a universal
+rule or a statement about the meanings of bits. Nothing here measures
+on-sky PSF, contrast, uncertainty on calibrated astrophysical flux, or
+detections. The independent command is:
+
+```sh
+python3 repair_audit/roman/audit-cgi-auxiliary.py official-pinned-cgi.fits
+```
+
+See the [independent observed receipt](evidence/cgi-l2b-auxiliary-2026-12-21.json).

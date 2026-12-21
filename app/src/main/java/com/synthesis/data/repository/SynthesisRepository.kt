@@ -576,7 +576,7 @@ class SynthesisRepository @Inject constructor(
                 addProperty("step", step)
                 addProperty("type", type)
                 if (resumable != null) {
-                    addProperty("timeSystem", "UT (NASA JPL Horizons)")
+                    addProperty("timeSystem", "${resumable.timeSystem} (NASA JPL Horizons)")
                     addProperty("transport", "Overlapping validated calendar windows; archived assembly time; response segments can be up to 24h old")
                 }
             }
@@ -609,8 +609,9 @@ class SynthesisRepository @Inject constructor(
                     checkActive = { coroutine.ensureActive() }, fetch = { from, to ->
                         jplHorizonsApi.streamEphemeris(
                             checkedParameter(target), checkedParameter(center), type, checkedParameter("$from 00:00"),
-                            checkedParameter("$to 00:00"), checkedParameter(step), timeType = "UT",
-                            calendar = "CAL", timeDigits = "MINUTES",
+                            checkedParameter("$to 00:00"), checkedParameter(step), timeType = resumable.timeSystem,
+                            calendar = "CAL".takeIf { type == "OBSERVER" },
+                            timeDigits = "MINUTES".takeIf { type == "OBSERVER" },
                         ).charStream()
                     }, saveHeader = archive::sourceHeader, saveSource = archive::sourceTrailer, accept = ::accept,
                 ) else null

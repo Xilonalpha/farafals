@@ -16,9 +16,9 @@ class InvestigationHorizonsResumeTest {
     private val last = LocalDate.of(2024, 1, 15)
     private val scope = HorizonsDailyScope.from("499", "500@399", first.toString(), last.toString(), "1d", "OBSERVER")!!
 
-    private fun fixture(from: LocalDate, to: LocalDate): String =
+    private fun fixture(from: LocalDate, to: LocalDate, prefix: String = ""): String =
         java.util.zip.GZIPInputStream(requireNotNull(javaClass.getResourceAsStream(
-            "/investigation_horizons_resume/%02d-%02d.txt.gz".format(java.util.Locale.US, from.dayOfMonth, to.dayOfMonth),
+            "/investigation_horizons_resume/%s%02d-%02d.txt.gz".format(java.util.Locale.US, prefix, from.dayOfMonth, to.dayOfMonth),
         ))).bufferedReader().use { it.readText() }
 
     @Test fun liveJplFixturesResumeWithoutRefetchAndExactlyMatchMonolithicOfficialResponse() = runBlocking {
@@ -62,9 +62,51 @@ class InvestigationHorizonsResumeTest {
         }
     }
 
+    @Test fun liveJplVectorsReuseFirstWindowAndExactlyMatchMonolithicTdbRows() = runBlocking {
+        val vectors = scope.copy(type = "VECTORS")
+        assertNotEquals(vectors.key, scope.key)
+        val root = folder.newFolder()
+        val rows = mutableListOf<String>()
+        val requested = mutableListOf<LocalDate>()
+        var failTransfer = true
+        suspend fun run() = walkResumableHorizonsDaily(root, vectors, fetch = { a,b ->
+            if (a == middle && failTransfer) throw IOException("deliberate interruption")
+            requested += a
+            fixture(a,b,"vector-").reader()
+        }) { rows.add(it) }
+        try {
+            run()
+            fail("Expected interruption")
+        } catch (_: IOException) {}
+        failTransfer = false
+        rows.clear()
+        assertEquals(HorizonsDailyResume(15,1), run())
+        assertEquals(listOf(first,middle), requested)
+        assertEquals(parseInvestigationHorizonsTable(fixture(first,last,"vector-"), "VECTORS"), rows)
+    }
+
+    @Test fun vectorsFailClosedOnEpochFrameUnitsAndSeamMutations() = runBlocking {
+        val vectors = scope.copy(type = "VECTORS")
+        val mutations = listOf<(String) -> String>(
+            { it.replaceFirst("2460317.500000000", "2460317.500001000") },
+            { it.replace("Ecliptic of J2000.0", "ICRF") },
+            { it.replace("KM-S", "AU-D") },
+            { it.lineSequence().joinToString("\n") { row -> if (row.startsWith("2460317.500000000")) "$row extrapolated" else row } },
+        )
+        for (mutate in mutations) {
+            val root = folder.newFolder()
+            try {
+                walkResumableHorizonsDaily(root,vectors,fetch = { a,b ->
+                    fixture(a,b,"vector-").let { if (a == middle) mutate(it) else it }.reader()
+                }) {}
+                fail("Invalid TDB vector segment was accepted")
+            } catch (_: IllegalStateException) {}
+        }
+    }
+
     @Test fun nonDailyUnpinnedAndNonObserverModesRemainOnOriginalPath() {
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1min","OBSERVER"))
-        assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1d","VECTORS"))
+        assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1d","ELEMENTS"))
         assertNull(HorizonsDailyScope.from("Mars","500@399",first.toString(),last.toString(),"1d","OBSERVER"))
     }
 }

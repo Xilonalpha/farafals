@@ -75,6 +75,8 @@ fun ExoplanetScreen(
     }
 
 
+    LaunchedEffect(viewModel) { viewModel.loadCandidates() }
+
     val catalogLoaded = uiState is ExoplanetUiState.Success
     LaunchedEffect(catalogLoaded) {
         if (catalogLoaded) {
@@ -573,7 +575,7 @@ fun ExoplanetScreen(
 }
 
 @Composable
-private fun ArchiveDiskPeriodChart(counts: List<Long>, missing: Long) {
+internal fun ArchiveDiskPeriodChart(counts: List<Long>, missing: Long) {
     val labels = listOf("<1", "1–<10", "10–<100", "100–<1,000", "≥1,000")
     require(counts.size == labels.size)
     val largest = (counts.maxOrNull() ?: 0L).coerceAtLeast(1L).toDouble()

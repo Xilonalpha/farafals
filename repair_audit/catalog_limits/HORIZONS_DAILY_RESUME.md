@@ -34,3 +34,24 @@ Run InvestigationHorizonsResumeTest. It interrupts before the second transfer,
 then compares the resulting 15 scientific rows byte-for-byte against the full
 official 01–15 CSV block and proves the first transfer was not repeated. The
 parser rejects a missing epoch, a changed timescale, and a mismatched seam.
+
+## Daily Cartesian vectors
+
+The daily VECTORS path pins TDB, preserves the upstream default Ecliptic of
+J2000.0 frame and KM-S units, and rejects mismatched output instead of replacing
+it with transformed values. The parser checks both exact midnight Julian day
+and the accompanying TDB calendar epoch. The cache key and metadata are
+distinct from the observer UT path; older observer checkpoints are unchanged.
+Unlike OBSERVER, the geocenter is represented by the provider's BODY CENTER
+site. Updated support is still restricted to date-only daily numeric targets
+at 500@399. Subdaily/non-geocentric vectors and ELEMENTS continue to stream
+without persistent resume.
+
+Source replay: the same query above with EPHEM_TYPE=VECTORS, TIME_TYPE=TDB,
+and no CAL_FORMAT/TIME_DIGITS override. The three vector-* fixtures contain
+the untouched gzip-compressed JPL responses. The complete Mars/Earth one-shot
+response contains 15 rows, exactly equaling the two windows joined at one
+verified shared vector. This is ephemeris product replay, not an observation.
+- 4b3658731c12188abcf8631b6ca561511c6fae2d6fd6b9dff61568f189c5e66d  01-15.txt
+- f4b922a26c17bdc1e9f723f6d6a0b9f00c7409ef787d85f5f3c7c174091140f8  01-08.txt
+- eb7fc37165a68eff6205ead778fec1aff0872e8b218110b40f68ab2a493686ba  08-15.txt

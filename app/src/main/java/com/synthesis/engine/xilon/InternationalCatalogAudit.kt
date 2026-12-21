@@ -3,6 +3,8 @@ package com.synthesis.engine.xilon
 import java.io.File
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.FormBody
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
@@ -366,6 +368,71 @@ internal object InternationalCatalogAudit {
         else -> "RESPONSE_${e.javaClass.simpleName}"
     }
 
+    private const val ESO_TAP_HOST = "archive.eso.org"
+    private const val ESO_UWS_PATH = "/tap_obs/async"
+    private val esoUwsClient = client.newBuilder().followRedirects(false).build()
+
+    internal fun esoJobLocation(request:HttpUrl, location:String?):HttpUrl {
+        val job=requireNotNull(location?.let(request::resolve)) { "ESO UWS missing job location" }
+        require(job.isHttps && job.host == ESO_TAP_HOST && job.port == 443 &&
+            job.username.isEmpty() && job.password.isEmpty() && job.query == null && job.fragment == null &&
+            job.encodedPath.matches(Regex("/tap_obs/async/[a-zA-Z0-9-]{1,128}"))) {
+            "Unexpected ESO UWS job location"
+        }
+        return job
+    }
+
+    /** ESO's documented UWS flow: create, start on the job URL, poll phase, fetch actual CSV.
+     * Each page remains tied to the exact ADQL and cursor; an unfinished job is not an empty page.
+     */
+    internal suspend fun fetchEsoUws(queryUrl:String, transport:OkHttpClient=esoUwsClient):Pair<String,String> {
+        val sync = queryUrl.toHttpUrl()
+        require(sync.isHttps && sync.host == ESO_TAP_HOST && sync.port == 443 && sync.encodedPath == "/tap_obs/sync")
+        val async = "https://$ESO_TAP_HOST$ESO_UWS_PATH".toHttpUrl()
+        val post = FormBody.Builder().add("REQUEST","doQuery").add("LANG","ADQL").add("FORMAT","csv")
+            .add("QUERY",requireNotNull(sync.queryParameter("QUERY"))).build()
+        fun request(url:HttpUrl) = Request.Builder().url(url)
+            .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)")
+        fun execute(request:Request) = transport.newCall(request).execute()
+        val job = execute(request(async).post(post).build()).use {
+            if (it.code != 303) throw CatalogHttpException(it.code)
+            esoJobLocation(async,it.header("Location"))
+        }
+        currentCoroutineContext().ensureActive()
+        execute(request(job).post(FormBody.Builder().add("PHASE","RUN").build()).build()).use {
+            if (it.code != 303) throw CatalogHttpException(it.code)
+            require(esoJobLocation(job,it.header("Location")) == job)
+        }
+        val phaseUrl = job.newBuilder().addPathSegment("phase").build()
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(70)
+        while (System.nanoTime() < deadline) {
+            currentCoroutineContext().ensureActive()
+            val phase = execute(request(phaseUrl).build()).use {
+                if (!it.isSuccessful) throw CatalogHttpException(it.code)
+                requireCompleteResponse(it.code,it.header("Content-Range"))
+                val stream = requireNotNull(it.body).source()
+                require(!stream.request(129)) { "Unexpected ESO UWS phase length" }
+                stream.readUtf8().trim()
+            }
+            when (phase) {
+                "COMPLETED" -> {
+                    val result = job.newBuilder().addPathSegments("results/result").build()
+                    return execute(request(result).build()).use {
+                        if (!it.isSuccessful) throw CatalogHttpException(it.code)
+                        requireCompleteResponse(it.code,it.header("Content-Range"))
+                        require(it.body?.contentType()?.let { type -> type.type=="text" && type.subtype=="csv" } == true)
+                        val stream=requireNotNull(it.body).source()
+                        require(!stream.request(1_048_577L)) { "ESO TAP result exceeds page byte budget" }
+                        stream.readUtf8() to result.toString()
+                    }
+                }
+                "PENDING","QUEUED","EXECUTING" -> delay(1500)
+                else -> throw java.io.IOException("ESO UWS did not complete")
+            }
+        }
+        throw java.net.SocketTimeoutException("ESO UWS phase deadline")
+    }
+
     suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
@@ -409,7 +476,7 @@ internal object InternationalCatalogAudit {
                         try {
                             val result=paged(s,url,ra,dec,checkpointRoot) { query ->
                                 ensureActive()
-                                fetch(query)
+                                if (s.cursorColumn == "obs_publisher_did") fetchEsoUws(query) else fetch(query)
                             }
                             return@async result.copy(providerAttempts=failedAttempts.toList())
                         } catch (e:CancellationException) { throw e }

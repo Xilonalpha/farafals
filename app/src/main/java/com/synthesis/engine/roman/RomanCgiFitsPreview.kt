@@ -7,7 +7,8 @@ import java.security.MessageDigest
 internal data class RomanCgiImagePreview(
     val width: Int, val height: Int, val bitpix: Int, val pixels: DoubleArray,
     val unit: String?, val dateObs: String?, val timeObs: String?, val timeSystem: String?,
-    val hdu: Int, val sha256: String
+    val hdu: Int, val sha256: String,
+    val auxiliaryAudit: RomanCgiFitsPreview.AuxiliaryAudit? = null,
 )
 
 /** Bounded display decoder, not a calibration, classification, or source-detection engine. */
@@ -74,6 +75,83 @@ internal object RomanCgiFitsPreview {
             hdu++
         }
         throw IllegalArgumentException("No supported two-dimensional image HDU")
+    }
+
+    data class AuxiliaryAudit(
+        val qualityCodes: Map<Int, Int>,
+        val finiteScience: Int,
+        val finitePositiveCombinedError: Int,
+        val finiteScienceWithZeroQualityAndPositiveError: Int,
+        val scienceFinitenessQualityDisagreements: Int,
+        val finiteBiasEntries: Int,
+    )
+
+    /** Diagnostic for the pinned, already verified commissioning L2b only.
+     * Raw unsigned DQ codes are not interpreted as universal quality flags. */
+    fun auditPinnedL2bAuxiliary(bytes: ByteArray, image: RomanCgiImagePreview): AuxiliaryAudit {
+        require(bytes.size == RomanCgiDownload.productBytes && image.sha256 == RomanCgiDownload.sha256)
+        require(MessageDigest.isEqual(MessageDigest.getInstance("SHA-256").digest(bytes),
+            RomanCgiDownload.sha256.chunked(2).map { it.toInt(16).toByte() }.toByteArray()))
+        require(image.width == 1024 && image.height == 1024 && image.hdu == 1)
+        data class Hdu(val headers: Map<String, String>, val dataOffset: Int)
+        val hdus = ArrayList<Hdu>(5)
+        var offset = 0
+        while (offset < bytes.size) {
+            require(hdus.size < 5)
+            val (hdr, base) = header(bytes, offset)
+            val axes = hdr.getValue("NAXIS").toInt()
+            require(axes in 0..4 && (hdr["PCOUNT"]?.toInt() ?: 0) == 0 &&
+                (hdr["GCOUNT"]?.toInt() ?: 1) == 1)
+            val elements = (1..axes).fold(if (axes == 0) 0L else 1L) { acc, axis ->
+                val n = hdr.getValue("NAXIS$axis").toLong()
+                require(n in 1..maxPixels && acc <= maxBytes / n)
+                acc * n
+            }
+            val bitpix = hdr.getValue("BITPIX").toInt()
+            require(bitpix in listOf(8, 16, -32))
+            val payload = elements * (kotlin.math.abs(bitpix) / 8)
+            val end = base + (payload + block - 1) / block * block
+            require(end in (offset + 1).toLong()..bytes.size.toLong())
+            hdus.add(Hdu(hdr, base))
+            offset = end.toInt()
+        }
+        require(hdus.size == 5 && offset == bytes.size)
+
+        fun calibrated(index: Int, name: String, bitpix: String, axes: List<Int>,
+                       bscale: Double = 1.0, bzero: Double = 0.0): ByteBuffer {
+            val (h, offset) = hdus[index]
+            require(h["XTENSION"] == "IMAGE" && h["EXTNAME"] == name &&
+                h["BITPIX"] == bitpix && h["NAXIS"]?.toIntOrNull() == axes.size &&
+                axes.withIndex().all { (i, n) -> h["NAXIS${i + 1}"]?.toIntOrNull() == n } &&
+                (h["BSCALE"]?.let(::number) ?: 1.0) == bscale &&
+                (h["BZERO"]?.let(::number) ?: 0.0) == bzero && h["BLANK"] == null && h["ZIMAGE"] != "T")
+            return ByteBuffer.wrap(bytes, offset, axes.reduce(Int::times) *
+                (kotlin.math.abs(bitpix.toInt()) / 8)).order(ByteOrder.BIG_ENDIAN)
+        }
+        val errors = calibrated(2, "ERR", "-32", listOf(1024, 1024, 1))
+        require(hdus[2].headers["LAYER_1"] == "combined_error" &&
+            hdus[2].headers["BUNIT"] == "photoelectron")
+        val quality = calibrated(3, "DQ", "16", listOf(1024, 1024), bzero = 32768.0)
+        val bias = calibrated(4, "BIAS", "-32", listOf(1024))
+        val observed = sortedMapOf<Int, Int>()
+        var finiteScience = 0
+        var validError = 0
+        var coincident = 0
+        var different = 0
+        image.pixels.forEach { sample ->
+            val code = quality.short.toInt() + 32768
+            val err = errors.float
+            val usableError = err.isFinite() && err > 0
+            val finite = sample.isFinite()
+            observed[code] = (observed[code] ?: 0) + 1
+            if (finite) finiteScience++
+            if (usableError) validError++
+            if (finite && usableError && code == 0) coincident++
+            if (finite != (code == 0)) different++
+        }
+        check(!errors.hasRemaining() && !quality.hasRemaining())
+        val finiteBias = (1..1024).count { bias.float.isFinite() }
+        return AuxiliaryAudit(observed, finiteScience, validError, coincident, different, finiteBias)
     }
 
     private fun number(s:String) = s.replace('D','E').replace('d','e').toDouble().also { require(it.isFinite()) }
