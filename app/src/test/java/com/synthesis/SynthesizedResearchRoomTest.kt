@@ -111,4 +111,26 @@ class SynthesizedResearchRoomTest {
             } finally { watcher.cancelAndJoin() }
         }
     } }
+    @Test fun legacyFabricatedSeedsStayHiddenBeforeBackgroundCleanup() { runBlocking {
+        withDatabase { database ->
+            val dao = database.synthesizedResearchDao()
+            val fake = com.synthesis.data.local.dao.legacyFabricatedResearchIds
+            assertEquals(4, fake.distinct().size)
+            val legitimate = "synth_roman_rl2026_extra"
+            dao.insertAll(fake.map { report(it, "kept-out legacy marker", bookmark = true) } +
+                report(legitimate, "kept-out legacy marker", bookmark = true))
+            assertEquals(1L, dao.observeArchiveCount().first())
+            for (id in fake) {
+                assertNull(dao.getResearchById(id).first())
+                assertEquals(0, dao.toggleBookmark(id))
+            }
+            assertEquals(listOf(legitimate), dao.loadSelectedPage(fake + legitimate).map { it.id })
+            for (query in listOf("", "legacy marker")) {
+                val page = dao.readArchivePage(query, null, bookmarkedOnly = true, requestedPage = 0)
+                assertEquals(1L, page.totalMatches)
+                assertEquals(listOf(legitimate), page.rows.map { it.id })
+            }
+        }
+    } }
+
 }

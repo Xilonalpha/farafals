@@ -58,7 +58,8 @@ class AuditV21RegressionTest {
             equilibriumTempK = 500.0,
             stellarRadiusSun = 0.5,
             jMagnitude = 10.0,
-            kMagnitude = 9.5
+            kMagnitude = 9.5,
+            massProvenance = "Mass"
         )
         assertEquals("TSM must match Kempton et al. (2018) analytic value 56.25", 56.25, score.tsmScore, 0.05)
 

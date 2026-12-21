@@ -255,3 +255,5 @@ separate from calibrated BLS false-alarm probabilities and planet claims.
 the Android document picker writes an exactly keyed, byte-verified JSON receipt
 only after successful official archive verification. The host replay and unit
 tests do not substitute for physical Android document-provider validation.
+
+- Cumulative ledger and phone-only boundary: [evidence and census](../audit_registry/lot-census-2026-12-21.md).

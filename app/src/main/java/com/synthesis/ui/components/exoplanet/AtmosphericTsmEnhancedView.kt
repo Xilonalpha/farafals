@@ -400,7 +400,7 @@ fun AtmosphericTsmCard(
                     Text(
                         text = "Proveniență masă: $prov",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (score.isMassEstimated) AccentAmber else AccentGreen
+                        color = if (prov.startsWith("MASURATA")) AccentGreen else AccentAmber
                     )
                 }
                 score.rankingScopeNote?.takeIf { it.isNotBlank() }?.let { note ->
@@ -449,7 +449,7 @@ fun AtmosphericTsmCard(
                             score.kMagnitude?.takeIf { it.isFinite() }?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A",
                             modifier = Modifier.weight(1f)
                         )
-                        TsmMetricChip("Indice TSM Relativ", formatFiniteRoundedInt(score.rankPercentile, "%"), highlightColor = AccentMagenta, modifier = Modifier.weight(1f))
+                        TsmMetricChip("Indice TSM Relativ", formatFiniteRoundedInt(score.thresholdRelativeIndex, "/100"), highlightColor = AccentMagenta, modifier = Modifier.weight(1f))
                         TsmMetricChip(
                             "Sugestie Euristică (ETC)",
                             suggestHeuristicInstrumentLabel(score.tsmScore, score.esmScore, score.planetRadiusEarth),

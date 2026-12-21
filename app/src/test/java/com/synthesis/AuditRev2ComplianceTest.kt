@@ -547,7 +547,8 @@ class AuditRev2ComplianceTest {
             stellarRadiusSun = 1.0,
             jMagnitude = 8.0,
             kMagnitude = 7.8,
-            stellarTeffK = 5800.0
+            stellarTeffK = 5800.0,
+            massProvenance = "Mass"
         )
         assertFalse("TSM must not promise fixed '1–2 tranzite'", score.jwstRecommendation.contains("1–2 tranzite"))
         assertFalse("TSM must not promise fixed '3–5 tranzite'", score.jwstRecommendation.contains("3–5 tranzite"))

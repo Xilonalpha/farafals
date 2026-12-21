@@ -49,12 +49,14 @@ internal object RomanPointLens {
             minDays > 0 && maxDays > minDays)
         var ordered = true
         var previous = Double.NEGATIVE_INFINITY
+        var errorScale = Double.POSITIVE_INFINITY
         points.forEachIndexed { index, sample ->
             if ((index and 1023) == 0) checkActive()
             require(sample.day.isFinite() && sample.flux.isFinite() &&
                 sample.error.isFinite() && sample.error > 0.0)
             if (sample.day <= previous) ordered = false
             previous = sample.day
+            errorScale = min(errorScale, sample.error)
         }
         // Already ordered time series need no copy. Only a reordering of the input
         // is performed otherwise; no decimation or missing data replacement.
@@ -63,7 +65,16 @@ internal object RomanPointLens {
             compareBy<IndexedValue<Sample>> { it.value.flux }.thenByDescending { it.index })
         var sw = 0.0
         var weightedFlux = 0.0
-        fun weight(row: Sample) = 1.0 / row.error.pow(2)
+        // Common positive scaling leaves the weighted linear optimum unchanged.
+        // Using the smallest sigma keeps the largest regression weight exactly one.
+        fun weight(row: Sample): Double {
+            val relative = errorScale / row.error
+            return relative * relative
+        }
+        fun chiTerm(residual: Double, sigma: Double): Double {
+            val standardized = residual / sigma
+            return standardized * standardized
+        }
         previous = Double.NEGATIVE_INFINITY
         rows.forEachIndexed { i, row ->
             if ((i and 1023) == 0) checkActive()
@@ -83,7 +94,7 @@ internal object RomanPointLens {
         var flat = 0.0
         rows.forEachIndexed { i, row ->
             if ((i and 1023) == 0) checkActive()
-            flat += weight(row) * (row.flux - mean).pow(2)
+            flat += chiTerm(row.flux - mean, row.error)
         }
         require(flat.isFinite() && mean.isFinite())
         if (flat == 0.0) return null
@@ -122,7 +133,7 @@ internal object RomanPointLens {
             var chi = 0.0
             rows.forEachIndexed { i, row ->
                 if ((i and 1023) == 0) checkActive()
-                chi += weight(row) * (row.flux - fs * model(row.day) - blend).pow(2)
+                chi += chiTerm(row.flux - (fs * model(row.day) + blend), row.error)
             }
             return if(chi.isFinite() && chi<flat) Fit(t,te,u,fs,blend,chi,flat) else null
         }
@@ -168,7 +179,7 @@ internal object RomanPointLens {
     }
 
     private data class Checkpoint(val coarse: Int, val refinement: Int, val best: Fit?)
-    private const val JOURNAL = "roman-point-lens-pspl-journal-v2"
+    private const val JOURNAL = "roman-point-lens-pspl-journal-v3"
 
     private fun fingerprint(rows: List<Sample>, minDays: Double, maxDays: Double,
                             checkActive: () -> Unit): ByteArray {

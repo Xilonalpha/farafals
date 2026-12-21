@@ -43,3 +43,16 @@ class SynthesizedResearchRepository @Inject constructor(
     suspend fun clearAll() =
         synthesizedResearchDao.clearAllResearch()
 }
+
+/** Validate the envelope of an unverified manual record, not its claims or provenance. */
+internal fun isStrictResearchJsonObject(raw: String): Boolean = try {
+    com.google.gson.stream.JsonReader(java.io.StringReader(raw)).use { reader ->
+        reader.strictness = com.google.gson.Strictness.STRICT
+        val parsed = com.google.gson.JsonParser.parseReader(reader)
+        parsed.isJsonObject && reader.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT
+    }
+} catch (_: com.google.gson.JsonParseException) {
+    false
+} catch (_: java.io.IOException) {
+    false
+}

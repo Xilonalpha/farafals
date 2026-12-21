@@ -24,3 +24,5 @@ Inventarul poate fi regenerat din index cu `python3 repair_audit/audit_registry/
 Lot pe subsisteme: [corecții, surse și limite](lot-subsystems.md).
 
 Lot Hunter: [FITS, ephemeride și exporturi](lot-hunter-evidence.md).
+
+Reconciliere exactă: [recensământ, probe și testele pe telefon](lot-census-2026-12-21.md).

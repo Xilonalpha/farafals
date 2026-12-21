@@ -2,6 +2,8 @@ package com.synthesis.viewmodel
 
 import androidx.lifecycle.ViewModel
 import com.synthesis.data.local.dao.ResearchArchivePage
+import com.synthesis.data.local.dao.legacyFabricatedResearchIds
+import com.synthesis.data.repository.isStrictResearchJsonObject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.viewModelScope
 import com.synthesis.data.local.entity.SynthesizedResearchEntity
@@ -58,15 +60,9 @@ class SynthesizedResearchViewModel @Inject constructor(
     }
 
     internal suspend fun purgeLegacyFabricatedEntries(): Result<Unit> {
-        val legacyFabricatedIds = listOf(
-            "synth_jwst_lhs475b",
-            "synth_roman_rl2026",
-            "synth_plato_hd189",
-            "synth_tess_ocean_koi"
-        )
         val failedIds = mutableListOf<String>()
         var lastError: Throwable? = null
-        legacyFabricatedIds.forEach { id ->
+        legacyFabricatedResearchIds.forEach { id ->
             runCatching {
                 repository.deleteResearchById(id)
             }.onFailure { err ->
@@ -166,6 +162,10 @@ class SynthesizedResearchViewModel @Inject constructor(
         viewModelScope.launch {
             if (!confidenceScore.isFinite() || confidenceScore !in 0f..1f || sourceCount < 0) {
                 _persistenceEvents.tryEmit(ResearchPersistenceEvent.Error("Scor sau număr de surse invalid"))
+                return@launch
+            }
+            if (!isStrictResearchJsonObject(synthesizedDataJson)) {
+                _persistenceEvents.tryEmit(ResearchPersistenceEvent.Error("Datele de sinteză trebuie să fie un obiect JSON valid."))
                 return@launch
             }
             val safeConfidence = confidenceScore

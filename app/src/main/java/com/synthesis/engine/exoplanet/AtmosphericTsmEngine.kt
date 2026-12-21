@@ -46,7 +46,7 @@ class AtmosphericTsmEngine @Inject constructor(
                 esmScore = null,
                 atmosphericScaleHeightKm = Double.NaN,
                 transitFeatureAmplitudePpm = Double.NaN,
-                rankPercentile = Double.NaN,
+                thresholdRelativeIndex = Double.NaN,
                 jwstRecommendation = "INVALID_INPUT: Parametri fizici nevalizi (NaN/Inf/≤0) — calculul TSM/ESM nu poate fi efectuat.",
                 isMassEstimated = false,
                 massProvenance = massProvenance,
@@ -60,28 +60,23 @@ class AtmosphericTsmEngine @Inject constructor(
 
         // SYN-515: Distinguish empirical mass (Mass), minimum mass (Msini), and archive M-R estimate (M-R relationship)
         val rawProv = massProvenance?.trim().orEmpty()
-        val isArchiveEstimatedMass = rawProv.contains("m-r", ignoreCase = true) ||
-            rawProv.contains("relation", ignoreCase = true) ||
-            rawProv.contains("estimat", ignoreCase = true)
+        val isArchiveEstimatedMass = rawProv.equals("M-R relationship", ignoreCase = true)
         val isMinimumMass = measuredMassEarth != null && rawProv.lowercase().filter { it.isLetter() }.contains("msin")
+        val isDirectMass = rawProv.equals("Mass", ignoreCase = true)
+        val manualScenario = measuredMassEarth != null && rawProv == "MANUAL_ASSUMPTION"
+        val canUseMass = measuredMassEarth == null || (!isMinimumMass && (isDirectMass || isArchiveEstimatedMass || manualScenario))
 
-        val isEstimatedMass: Boolean
-        val resolvedMassProvenance: String
-        val massEarth = if (measuredMassEarth != null) {
-            isEstimatedMass = isArchiveEstimatedMass
-            resolvedMassProvenance = when {
-                isArchiveEstimatedMass -> "ESTIMAT_M_R ($rawProv)"
-                isMinimumMass -> "MASA_MINIMA_MSINI ($rawProv)"
-                rawProv.equals("Mass", ignoreCase = true) -> "MASURATA ($rawProv)"
-                rawProv.isNotBlank() -> "PROVENIENTA_NEVERIFICATA ($rawProv)"
-                else -> "PROVENIENTA_NESPECIFICATA"
-            }
-            measuredMassEarth
-        } else {
-            isEstimatedMass = true
-            resolvedMassProvenance = "ESTIMAT_CHEN_KIPPING_2017"
-            AstrophysicsConstants.estimateMassEarthChenKipping2017(planetRadiusEarth)
+        val isEstimatedMass = measuredMassEarth == null || isArchiveEstimatedMass
+        val resolvedMassProvenance = when {
+            measuredMassEarth == null -> "ESTIMAT_CHEN_KIPPING_2017"
+            isMinimumMass -> "MASA_MINIMA_MSINI ($rawProv)"
+            isArchiveEstimatedMass -> "ESTIMAT_M_R ($rawProv)"
+            isDirectMass -> "MASURATA ($rawProv)"
+            manualScenario -> "MANUAL_ASSUMPTION_NOT_A_MEASUREMENT"
+            rawProv.isNotBlank() -> "PROVENIENTA_NEVERIFICATA ($rawProv)"
+            else -> "PROVENIENTA_NESPECIFICATA"
         }
+        val massEarth = measuredMassEarth ?: AstrophysicsConstants.estimateMassEarthChenKipping2017(planetRadiusEarth)
 
         // Kempton et al. (2018, PASP 130:114401) Table 1 scale factor C
         val scaleFactorC = when {
@@ -92,13 +87,13 @@ class AtmosphericTsmEngine @Inject constructor(
         }
 
         // TSM = C * (Rp^3 * Teq) / (Mp * R*^2) * 10^(-m_J / 5)
-        val tsm = if (massEarth.isFinite() && massEarth > 0.0 && !isMinimumMass) {
+        val tsm = if (massEarth.isFinite() && massEarth > 0.0 && canUseMass) {
             kotlin.math.exp(kotlin.math.ln(scaleFactorC) + 3.0 * kotlin.math.ln(planetRadiusEarth) + kotlin.math.ln(equilibriumTempK) - kotlin.math.ln(massEarth) - 2.0 * kotlin.math.ln(stellarRadiusSun) - jMagnitude / 5.0 * kotlin.math.ln(10.0)).takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
         } else Double.NaN
 
         // Exact Kempton et al. (2018) Equation 4 ESM using Planck radiance at 7.5 um
         // Compute ONLY when both real kMagnitude and real stellarTeffK are available
-        val esm: Double? = (if (kMagnitude != null && kMagnitude.isFinite() && stellarTeffK != null && stellarTeffK.isFinite() && stellarTeffK > 2000.0) {
+        val esm: Double? = (if (kMagnitude != null && kMagnitude.isFinite() && stellarTeffK != null && stellarTeffK.isFinite() && stellarTeffK > 0.0) {
             val tDay = 1.10 * equilibriumTempK
             val bPlanet75 = AstrophysicsConstants.planckSpectralRadiance(7.5e-6, tDay)
             val bStar75 = AstrophysicsConstants.planckSpectralRadiance(7.5e-6, stellarTeffK)
@@ -108,10 +103,10 @@ class AtmosphericTsmEngine @Inject constructor(
             } else null
         } else {
             null
-        })?.takeIf { it.isFinite() && it >= 0.0 }
+        })?.takeIf { it.isFinite() && it > 0.0 }
 
         // Physical scale height H = k_B * T / (mu * g)
-        val gSurface = if (isMinimumMass) Double.NaN else AstrophysicsConstants.GM_EARTH_NOMINAL / AstrophysicsConstants.R_EARTH_EQ_M.pow(2) * (massEarth / planetRadiusEarth.pow(2))
+        val gSurface = if (!canUseMass) Double.NaN else AstrophysicsConstants.GM_EARTH_NOMINAL / AstrophysicsConstants.R_EARTH_EQ_M.pow(2) * (massEarth / planetRadiusEarth.pow(2))
         val muAmu = when {
             planetRadiusEarth < 1.5 -> 28.0 // N2/CO2 secondary atmosphere (assumed scenario)
             planetRadiusEarth < 2.75 -> 6.0 // H2/He + volatile envelope (assumed scenario)
@@ -133,7 +128,7 @@ class AtmosphericTsmEngine @Inject constructor(
         val recommendation = tsmScreeningTier(planetRadiusEarth, tsm) +
             ": screening orientativ; necesită ETC/PandExo, nu confirmă detectabilitatea."
         // Relative internal index, not a population percentile; no reference outside sample.
-        val tsmThresholdIndex = if (tsm.isFinite() && tsm > 0.0 && planetRadiusEarth < 10.0)
+        val tsmThresholdIndex = if (tsm.isFinite() && tsm > 0.0 && planetRadiusEarth < 10.0 && !manualScenario)
             (tsm / (if (planetRadiusEarth < 1.5) 10.0 else 90.0) * 100.0).coerceIn(0.0, 100.0)
         else Double.NaN
 
@@ -150,7 +145,7 @@ class AtmosphericTsmEngine @Inject constructor(
             esmScore = esm,
             atmosphericScaleHeightKm = scaleHeightKm,
             transitFeatureAmplitudePpm = featurePpm,
-            rankPercentile = tsmThresholdIndex,
+            thresholdRelativeIndex = tsmThresholdIndex,
             jwstRecommendation = recommendation,
             isMassEstimated = isEstimatedMass,
             massProvenance = resolvedMassProvenance,
@@ -158,7 +153,11 @@ class AtmosphericTsmEngine @Inject constructor(
             massUncertaintyLowerEarth = massUncertaintyLowerEarth?.takeIf { measuredMassEarth != null && it.isFinite() && it <= 0.0 },
             rankingScopeNote = rankingScopeNote,
             isInputValid = tsm.isFinite() && tsm > 0.0,
-            validationError = if (tsm.isFinite() && tsm > 0.0) null else "TSM indisponibil numeric"
+            validationError = when {
+                tsm.isFinite() && tsm > 0.0 -> null
+                !canUseMass -> "TSM indisponibil: masa nu are proveniență acceptată pentru calcul."
+                else -> "TSM indisponibil numeric"
+            }
         )
     }
 }

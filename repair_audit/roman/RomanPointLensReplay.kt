@@ -50,7 +50,8 @@ fun main(args: Array<String>) {
     check(abs(complete.peakDay - 110.0) < 0.002 && abs(complete.einsteinDays - 2.0) < 0.002)
     val weight = 1.0 / 0.02.pow(2)
     val mean = largeSynthetic.sumOf { weight * it.flux } / largeSynthetic.sumOf { weight }
-    check(complete.flatChi2 == largeSynthetic.sumOf { weight * (it.flux - mean).pow(2) })
+    val referenceFlat = largeSynthetic.sumOf { weight * (it.flux - mean).pow(2) }
+    check(abs(complete.flatChi2 - referenceFlat) <= 1e-12 * referenceFlat)
     val invalidTail = largeSynthetic.dropLast(1) + largeSynthetic.last().copy(error = Double.NaN)
     check(runCatching { RomanPointLens.fit(invalidTail, 1.0, 4.0) }.exceptionOrNull() is IllegalArgumentException)
     var checks = 0
@@ -74,7 +75,7 @@ fun main(args: Array<String>) {
               "product_sha256": "$dig",
               "analysis_utc": "${java.time.Instant.now()}",
               "time_coordinate": "Hel.JD as published; not UTC",
-              "algorithm": "point-lens-single-band-fitted-blend/3",
+              "algorithm": "point-lens-single-band-fitted-blend/4",
               "peak_hjd": ${fit.peakDay},
               "einstein_days": ${fit.einsteinDays},
               "impact": ${fit.impact},

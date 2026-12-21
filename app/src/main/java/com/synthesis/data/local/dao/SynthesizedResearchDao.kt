@@ -12,6 +12,11 @@ import kotlinx.coroutines.ensureActive
 import com.synthesis.data.local.entity.SynthesizedResearchEntity
 import kotlinx.coroutines.flow.Flow
 
+// IDs reserved by the removed fabricated seeds; hide them even before legacy cleanup runs.
+internal const val LEGACY_FABRICATED_SQL_IDS =
+    "'synth_jwst_lhs475b','synth_roman_rl2026','synth_plato_hd189','synth_tess_ocean_koi'"
+internal val legacyFabricatedResearchIds = LEGACY_FABRICATED_SQL_IDS.split(',').map { it.trim('\'') }
+
 /**
  * Data Access Object for synthesized astronomical research records.
  * Adheres to reactive Flow streams and non-blocking coroutines.
@@ -20,33 +25,33 @@ import kotlinx.coroutines.flow.Flow
 interface SynthesizedResearchDao {
 
     /** Room invalidates this observable on writes even if the total has not changed. */
-    @Query("SELECT COUNT(*) FROM synthesized_research")
+    @Query("SELECT COUNT(*) FROM synthesized_research WHERE id NOT IN ($LEGACY_FABRICATED_SQL_IDS)")
     fun observeArchiveCount(): Flow<Long>
 
-    @Query("SELECT * FROM synthesized_research WHERE id = :id")
+    @Query("SELECT * FROM synthesized_research WHERE id = :id AND id NOT IN ($LEGACY_FABRICATED_SQL_IDS)")
     fun getResearchById(id: String): Flow<SynthesizedResearchEntity?>
 
     @Query("""SELECT COUNT(*) FROM synthesized_research
-        WHERE (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
+        WHERE id NOT IN ($LEGACY_FABRICATED_SQL_IDS) AND (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
             AND (:bookmarkedOnly = 0 OR isBookmarked = 1)""")
     suspend fun countScope(category: String?, bookmarkedOnly: Boolean): Long
 
     @Query("""SELECT * FROM synthesized_research
-        WHERE (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
+        WHERE id NOT IN ($LEGACY_FABRICATED_SQL_IDS) AND (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
             AND (:bookmarkedOnly = 0 OR isBookmarked = 1)
         ORDER BY timestamp DESC, id DESC LIMIT :limit OFFSET :offset""")
     suspend fun unsearchedPage(category: String?, bookmarkedOnly: Boolean, limit: Int, offset: Long): List<SynthesizedResearchEntity>
 
     // Do not load JSON/notes for candidates during the scan. Use a fixed-size keyset chunk.
     @Query("""SELECT id, timestamp, title, targetName, summary FROM synthesized_research
-        WHERE (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
+        WHERE id NOT IN ($LEGACY_FABRICATED_SQL_IDS) AND (:category IS NULL OR researchCategory = :category COLLATE NOCASE)
             AND (:bookmarkedOnly = 0 OR isBookmarked = 1)
             AND (:lastTime IS NULL OR timestamp < :lastTime OR (timestamp = :lastTime AND id < :lastId))
         ORDER BY timestamp DESC, id DESC LIMIT 96""")
     suspend fun searchChunk(category: String?, bookmarkedOnly: Boolean,
                             lastTime: Long?, lastId: String?): List<ResearchSearchText>
 
-    @Query("SELECT * FROM synthesized_research WHERE id IN (:ids)")
+    @Query("SELECT * FROM synthesized_research WHERE id IN (:ids) AND id NOT IN ($LEGACY_FABRICATED_SQL_IDS)")
     suspend fun loadSelectedPage(ids: List<String>): List<SynthesizedResearchEntity>
 
     /**
@@ -105,7 +110,7 @@ interface SynthesizedResearchDao {
     @Update
     suspend fun updateResearch(research: SynthesizedResearchEntity)
 
-    @Query("UPDATE synthesized_research SET isBookmarked = NOT isBookmarked WHERE id = :id")
+    @Query("UPDATE synthesized_research SET isBookmarked = NOT isBookmarked WHERE id = :id AND id NOT IN ($LEGACY_FABRICATED_SQL_IDS)")
     suspend fun toggleBookmark(id: String): Int
 
     @Delete

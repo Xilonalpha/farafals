@@ -112,7 +112,8 @@ class DeepHuntEnginesTest {
             equilibriumTempK = 330.0,
             stellarRadiusSun = 0.47,
             jMagnitude = 8.88,
-            kMagnitude = 8.07
+            kMagnitude = 8.07,
+            massProvenance = "Mass"
         )
 
         println("Candidate: ${score.candidateName}")

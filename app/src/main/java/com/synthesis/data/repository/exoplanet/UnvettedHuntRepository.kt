@@ -345,7 +345,8 @@ class UnvettedHuntRepository @Inject constructor(
             equilibriumTempK = equilibriumTempK,
             stellarRadiusSun = stellarRadiusSun,
             jMagnitude = jMagnitude,
-            kMagnitude = kMagnitude
+            kMagnitude = kMagnitude,
+            massProvenance = measuredMassEarth?.let { "MANUAL_ASSUMPTION" }
         )
     }
 }

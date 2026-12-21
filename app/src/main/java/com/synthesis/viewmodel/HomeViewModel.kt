@@ -120,12 +120,12 @@ class HomeViewModel @Inject constructor(
     fun createInvestigation(
         title: String,
         query: String,
-        onResult: ((Result<String>) -> Unit)? = null
-    ): String {
+        onResult: (Result<String>) -> Unit
+    ) {
         val id = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
         viewModelScope.launch {
-            try {
+            val result = try {
                 repository.createInvestigation(
                     InvestigationEntity(
                         id = id,
@@ -139,14 +139,14 @@ class HomeViewModel @Inject constructor(
                         confidenceScore = 0.0f
                     )
                 )
-                onResult?.invoke(Result.success(id))
+                Result.success(id)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                onResult?.invoke(Result.failure(e))
+                Result.failure(e)
             }
+            onResult(result)
         }
-        return id
     }
 
     fun triggerLiveSync(context: Context) {

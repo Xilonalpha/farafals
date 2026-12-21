@@ -76,7 +76,7 @@ data class AtmosphericCharacterizationScore(
     val esmScore: Double?,
     val atmosphericScaleHeightKm: Double,
     val transitFeatureAmplitudePpm: Double,
-    val rankPercentile: Double, // Threshold-normalized screening index (0..100%), NOT an empirical population percentile
+    val thresholdRelativeIndex: Double, // Threshold-normalized screening index (0..100%), NOT an empirical population percentile
     val jwstRecommendation: String,
     val isMassEstimated: Boolean = false,
     val massProvenance: String? = null,
