@@ -56,7 +56,20 @@ class Year2026AstroEnginesTest {
         assertEquals(1.0, result.meanStellarDensitySun, 0.02)
         assertEquals(1.0, result.planetRadiusEarth, 0.05)
         assertTrue("PLATO radius error must satisfy ESA <= 3.0% benchmark (got ${result.planetRadiusErrorPercent}%)", result.planetRadiusErrorPercent <= 3.0)
-        assertTrue("Stellar age must be positive", result.stellarAgeGyr > 0.0)
+        assertTrue("Stellar age must be positive", checkNotNull(result.stellarAgeGyr) > 0.0)
+    }
+
+    @Test
+    fun testPlatoAgeOutsideModelDomainIsNotClippedToAStellarAge() {
+        // Constructed input exercises the proxy guard; not an astronomical observation.
+        val result = PlatoAsteroseismologyEngine().solveStellarAndPlanetaryProperties(
+            starName = "guard fixture", ticId = "0", nuMaxMicroHz = 2100.0,
+            deltaNuMicroHz = 140.0, teffK = 5400.0, metallicityFeH = 0.0,
+            observedTransitDepthPpm = 100.0,
+        )
+        assertTrue(result.stellarAgeGyr == null)
+        assertTrue(!result.isOldEnoughForLife)
+        assertEquals("AGE_PROXY_OUTSIDE_REPORTABLE_RANGE", result.habitabilityVerdict)
     }
 
     @Test

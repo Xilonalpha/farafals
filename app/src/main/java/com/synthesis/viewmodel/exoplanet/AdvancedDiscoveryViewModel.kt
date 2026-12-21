@@ -580,7 +580,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> {
                     val primary = _platoTargets.value.firstOrNull()
                     if (primary != null) {
-                        "Asteroseismologie (${_platoTargets.value.size} ținte Kepler/TESS): ${primary.starName} (M=${String.format(Locale.US, "%.2f", primary.stellarMassSun)} M☉, R=${String.format(Locale.US, "%.2f", primary.stellarRadiusSun)} R☉, vârstă ~${String.format(Locale.US, "%.1f", primary.stellarAgeGyr)} Gyr)."
+                        val age = primary.stellarAgeGyr?.let { "~${String.format(Locale.US, "%.1f", it)} Gyr" } ?: "N/A"
+                        "Asteroseismologie (${_platoTargets.value.size} ținte Kepler/TESS): ${primary.starName} (M=${String.format(Locale.US, "%.2f", primary.stellarMassSun)} M☉, R=${String.format(Locale.US, "%.2f", primary.stellarRadiusSun)} R☉, vârstă $age)."
                     } else {
                         "Ținte asteroseismice Kepler/TESS (benchmark PLATO): 0."
                     }
@@ -768,6 +769,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     payloadMap["primary_star"] = p?.starName
                     payloadMap["stellar_mass_sun"] = p?.stellarMassSun?.takeIf { it.isFinite() }
                     payloadMap["stellar_age_gyr"] = p?.stellarAgeGyr?.takeIf { it.isFinite() }
+                    payloadMap["stellar_age_provenance"] = when {
+                        p == null -> null
+                        p.stellarAgeGyr == null -> "ZAMS_PROXY_OUTSIDE_REPORTABLE_RANGE"
+                        else -> "ZAMS_PROXY_NOT_MEASURED"
+                    }
                 }
                 AdvancedTab.CLIMATE_SIMULATOR -> {
                     val c = _climateResult.value

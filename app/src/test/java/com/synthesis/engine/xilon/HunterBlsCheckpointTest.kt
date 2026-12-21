@@ -12,6 +12,73 @@ import org.junit.rules.TemporaryFolder
 class HunterBlsCheckpointTest {
     @get:Rule val temp = TemporaryFolder()
 
+    private fun engine(): TessFitsLightCurveEngine {
+        val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+            arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi
+        return TessFitsLightCurveEngine(api, OkHttpClient())
+    }
+
+    @Test fun fileSpectrumResumesPastFormerCapWithoutTruncatingGlobalStatistics() {
+        // Explicit synthetic control: validates numerical coverage, not an observed planet.
+        val rows = List(48) { i ->
+            val t = i * .29 + i % 3 * .013
+            val flux = if (i % 7 == 0) -.012 else (i % 5) * .0001
+            RawFitsCadence(t, flux + 1, flux, .0005)
+        }
+        val grid = 65_540
+        val e = engine()
+        val key = HunterBlsCheckpoint.identity("synthetic-control", 1, .6, 8.0, grid, rows)
+        val manifest = File(temp.root, "wide.spectrum")
+        HunterFileSpectrum(manifest, key, grid).use { spectrum ->
+            assertNull(e.scanBoxLeastSquares(rows, .6, 8.0, grid, stopExclusive = 65_535, spectrum = spectrum))
+            assertEquals(65_535, spectrum.count)
+            spectrum.append(.1234)  // Simulate an interrupted transaction with a tail on disk below.
+        }
+        File(manifest.path + ".scores").appendBytes(ByteArray(8) { 0x7f })
+        HunterFileSpectrum(manifest, key, grid).use { spectrum ->
+            assertEquals(65_535, spectrum.count)
+            val fit = requireNotNull(e.scanBoxLeastSquares(rows, .6, 8.0, grid, spectrum = spectrum))
+            assertEquals(grid, spectrum.count)
+            val values = ArrayList<Double>()
+            spectrum.replay { values += it }
+            assertEquals(grid, values.size)
+            val mean = values.average()
+            val sd = kotlin.math.sqrt(values.map { (it - mean) * (it - mean) }.average())
+            val best = requireNotNull(values.maxOrNull())
+            assertEquals(best, requireNotNull(fit.maximumSignalResidue), 0.0)
+            assertEquals(if (sd > 1e-12 && best > mean) (best - mean) / sd else 0.0,
+                requireNotNull(fit.uncensoredSde), 0.0)
+            assertEquals(values.sortedDescending().take(12), fit.periodogram.map { it.signalResidue })
+        }
+        val scoreFile = File(manifest.path + ".scores")
+        java.io.RandomAccessFile(scoreFile, "rw").use { out ->
+            val b = out.read()
+            out.seek(0)
+            out.write(b xor 1)
+        }
+        HunterFileSpectrum(manifest, key, grid).use { assertEquals(0, it.count) }
+    }
+
+    @Test fun fileSpectrumMatchesUninterruptedBlsOnRealFits() {
+        val e = engine()
+        val fixture = listOf(".", "..").map { File(it, "repair_audit/lot101/sector3.fits") }.first { it.isFile }
+        val t = requireNotNull(e.parseTessFitsLightCurve(fixture.readBytes()))
+        val rows = e.detrendLightCurve(t.times, t.fluxes, t.fluxErrors)
+        val grid = 617
+        val key = HunterBlsCheckpoint.identity("real-tic-150428135-sector-3", 1, .6, 18.0, grid, rows)
+        val manifest = File(temp.root, "real.spectrum")
+        for (end in listOf(17, 253, 513)) {
+            HunterFileSpectrum(manifest, key, grid).use { spectrum ->
+                assertNull(e.scanBoxLeastSquares(rows, .6, 18.0, grid, stopExclusive = end, spectrum = spectrum))
+                assertEquals(end, spectrum.count)
+            }
+        }
+        HunterFileSpectrum(manifest, key, grid).use {
+            assertEquals(e.runBoxLeastSquares(rows, .6, 18.0, grid),
+                e.scanBoxLeastSquares(rows, .6, 18.0, grid, spectrum = it))
+        }
+    }
+
     @Test fun archivedFitsReplayIsExactlyEqualAcrossRestarts() {
         val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
             arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi

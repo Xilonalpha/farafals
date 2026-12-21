@@ -21,7 +21,7 @@ internal object HunterResiduals {
     private const val SHORT_GRID_STEP_DRIFT_DAYS = .01
 
     data class Window(val minimum: Double, val maximum: Double, val gridPoints: Int,
-        val events: Int, val gridDriftDays: Double) {
+        val events: Int, val gridDriftDays: Double, val requiredGridPoints: Double = gridPoints.toDouble()) {
         fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + 256 * 25)
     }
 
@@ -41,7 +41,7 @@ internal object HunterResiduals {
         val exact = maxOf(standard, required)
         // Reject unrepresentable plans. Never quietly reduce period coverage/resolution.
         val points = exact.coerceAtMost(Int.MAX_VALUE.toDouble()).toInt()
-        return Window(min, max, points, events, spanA * expm1(spanLog / (points - 1)))
+        return Window(min, max, points, events, spanA * expm1(spanLog / (points - 1)), exact)
     }
 
     internal class SearchBudget(private val limit: Long = MAX_GRID_WORK) {

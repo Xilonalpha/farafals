@@ -874,7 +874,8 @@ class XilonViewModel @Inject constructor(
     private var transitPlannerJob: Job? = null
     private val transitPlannerGeneration = java.util.concurrent.atomic.AtomicLong(0L)
 
-    fun computeUpcomingTransits(latDeg: Double, lonDeg: Double, label: String) {
+    fun computeUpcomingTransits(latDeg: Double, lonDeg: Double, label: String,
+        filter: com.synthesis.engine.exoplanet.TransitPlannerFilter = com.synthesis.engine.exoplanet.TransitPlannerFilter()) {
         transitPlannerJob?.cancel()
         val requestGeneration = transitPlannerGeneration.incrementAndGet()
         transitPlannerJob = viewModelScope.launch {
@@ -883,7 +884,8 @@ class XilonViewModel @Inject constructor(
             val res = realTransitPlannerEngine.computeUpcomingObservableTransits(
                 observerLatDeg = latDeg,
                 observerLonDeg = lonDeg,
-                observerLabel = label
+                observerLabel = label,
+                filter = filter
             )
             if (transitPlannerGeneration.get() != requestGeneration) return@launch
             res.fold(

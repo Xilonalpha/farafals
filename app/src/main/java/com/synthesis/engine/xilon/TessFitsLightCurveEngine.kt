@@ -1029,6 +1029,17 @@ class TessFitsLightCurveEngine @Inject constructor(
         val bestStartBin: Int, val bestWidthBins: Int, val bestDepth: Double,
     )
 
+    internal data class BlsPeak(val index: Int, val score: Double, val start: Int, val width: Int, val depth: Double)
+
+    /** Scores are retained in original descending-period index order. */
+    internal interface BlsSpectrum {
+        val count: Int
+        val peak: BlsPeak
+        fun append(score: Double)
+        fun commit(count: Int, peak: BlsPeak)
+        fun replay(accept: (Double) -> Unit)
+    }
+
     internal fun runBoxLeastSquares(
         cadences: List<RawFitsCadence>, minPeriodDays: Double, maxPeriodDays: Double,
         exactGridPoints: Int? = null, checkActive: () -> Unit = {},
@@ -1045,6 +1056,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         prefix: BlsPrefix? = null,
         stopExclusive: Int? = null,
         savePrefix: (BlsPrefix) -> Unit = {},
+        spectrum: BlsSpectrum? = null,
+        onCommit: (Int) -> Unit = {},
         checkActive: () -> Unit = {},
     ): BlsOutput? {
         val n = cadences.size
@@ -1102,32 +1115,33 @@ class TessFitsLightCurveEngine @Inject constructor(
         val minWidthBins = 1
         val maxWidthBins = 25
         val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)
-        val nPeriods = exactGridPoints?.also { require(it in 2..65536) }
+        val nPeriods = exactGridPoints?.also { require(it >= 2 && (spectrum != null || it <= 65536)) }
             ?: (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
         val logStep = logSpan / (nPeriods - 1)
 
         val binWeightSum = DoubleArray(nBins)
         val binWeightedFluxSum = DoubleArray(nBins)
         val binCount = IntArray(nBins)
-        val srValues = DoubleArray(nPeriods)
+        val srValues = DoubleArray(if (spectrum == null) nPeriods else 0)
         fun periodAt(index: Int): Double = when (index) {
             0 -> maxPeriodDays
             nPeriods - 1 -> minPeriodDays
             else -> maxPeriodDays * kotlin.math.exp(-index * logStep)
         }
-        val start = prefix?.count ?: 0
+        require(spectrum == null || prefix == null)
+        val start = spectrum?.count ?: prefix?.count ?: 0
         val stop = stopExclusive ?: nPeriods
         require(start in 0..nPeriods && stop in start..nPeriods)
         if (prefix != null) {
             require(prefix.scores.size >= start && prefix.bestIndex in -1 until start)
             prefix.scores.copyInto(srValues, endIndex = start)
         }
-        var bestIndex = prefix?.bestIndex ?: -1
-        var bestSr = if (bestIndex >= 0) srValues[bestIndex] else 0.0
+        var bestIndex = spectrum?.peak?.index ?: prefix?.bestIndex ?: -1
+        var bestSr = spectrum?.peak?.score ?: if (bestIndex >= 0) srValues[bestIndex] else 0.0
         var bestPeriod = if (bestIndex >= 0) periodAt(bestIndex) else 0.0
-        var bestStartBin = prefix?.bestStartBin ?: 0
-        var bestWidthBins = prefix?.bestWidthBins ?: 1
-        var bestDepthFrac = prefix?.bestDepth ?: 0.0
+        var bestStartBin = spectrum?.peak?.start ?: prefix?.bestStartBin ?: 0
+        var bestWidthBins = spectrum?.peak?.width ?: prefix?.bestWidthBins ?: 1
+        var bestDepthFrac = spectrum?.peak?.depth ?: prefix?.bestDepth ?: 0.0
 
         for (pIdx in start until stop) {
             if ((pIdx and 63) == 0) checkActive()
@@ -1181,7 +1195,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                 }
             }
 
-            srValues[pIdx] = periodBestSr
+            if (spectrum == null) srValues[pIdx] = periodBestSr else spectrum.append(periodBestSr)
             if (periodBestSr > bestSr) {
                 bestSr = periodBestSr
                 bestIndex = pIdx
@@ -1191,15 +1205,44 @@ class TessFitsLightCurveEngine @Inject constructor(
                 bestDepthFrac = periodBestDepth
             }
             if ((pIdx + 1) % 256 == 0 || pIdx + 1 == stop) {
-                if (stopExclusive != null) savePrefix(
+                if (spectrum != null) {
+                    spectrum.commit(pIdx + 1, BlsPeak(bestIndex, bestSr, bestStartBin, bestWidthBins, bestDepthFrac))
+                    onCommit(pIdx + 1)
+                } else if (stopExclusive != null) savePrefix(
                     BlsPrefix(pIdx + 1, srValues, bestIndex, bestStartBin, bestWidthBins, bestDepthFrac)
                 )
             }
         }
         if (stop != nPeriods) return null
 
-        val srMean = srValues.average()
-        val srVar = srValues.map { (it - srMean) * (it - srMean) }.average()
+        if (spectrum != null) check(spectrum.count == nPeriods)
+        fun replay(accept: (Double) -> Unit) {
+            var index = 0
+            val checked: (Double) -> Unit = { score ->
+                if ((index++ and 1023) == 0) checkActive()
+                accept(score)
+            }
+            if (spectrum != null) spectrum.replay(checked) else srValues.forEach(checked)
+            check(index == nPeriods)
+        }
+        // Identical order as DoubleArray.average and the original variance pass.
+        var sum = 0.0
+        replay { sum += it }
+        val srMean = sum / nPeriods
+        var variance = 0.0
+        val top = ArrayList<BlsPeriodogramPoint>(12)
+        var scoreIndex = 0
+        replay { score ->
+            val deviation = score - srMean
+            variance += deviation * deviation
+            val insert = top.indexOfFirst { score > it.signalResidue }.let { if (it < 0) top.size else it }
+            if (insert < 12) {
+                if (top.size == 12) top.removeAt(11)
+                top.add(insert, BlsPeriodogramPoint(periodAt(scoreIndex), score))
+            }
+            scoreIndex++
+        }
+        val srVar = variance / nPeriods
         val srStd = sqrt(srVar)
         val sde = if (srStd > 1e-12 && bestSr > srMean) ((bestSr - srMean) / srStd) else 0.0
 
@@ -1217,17 +1260,13 @@ class TessFitsLightCurveEngine @Inject constructor(
             else -> "NO_SIGNIFICANT_TRANSIT"
         }
 
-        val periodogram = (0 until nPeriods).map { idx ->
-            BlsPeriodogramPoint(periodDays = periodAt(idx), signalResidue = srValues[idx])
-        }.sortedByDescending { it.signalResidue }.take(12)
-
         return BlsOutput(
             bestPeriodDays = if (isSignificant) bestPeriod else 0.0,
             bestEpochBtjd = if (isSignificant) bestEpochBtjd else 0.0,
             transitDepthPpm = if (isSignificant) bestDepthFrac * 1_000_000.0 else 0.0,
             transitDurationHours = if (isSignificant) durationHours else 0.0,
             sde = if (isSignificant) sde else 0.0,
-            periodogram = periodogram,
+            periodogram = top,
             isSignificant = isSignificant,
             detectionStatus = status,
             distinctTransitEpochsCount = distinctEpochs,

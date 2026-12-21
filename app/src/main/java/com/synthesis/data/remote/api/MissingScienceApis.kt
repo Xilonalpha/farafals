@@ -88,7 +88,11 @@ interface GbifApi {
 interface SentinelApi {
     @GET("Products")
     suspend fun getProducts(
-        @Query("\$top") top: Int = 10
+        @Query("\$top") top: Int = 100,
+        @Query("\$filter") filter: String? = null,
+        @Query("\$orderby") orderBy: String? = null,
+        @Query("\$skip") skip: Int? = null,
+        @Query("\$count") count: Boolean? = null
     ): JsonObject
 }
 
@@ -123,6 +127,7 @@ interface JplHorizonsApi {
         @Query("STOP_TIME") stopTime: String? = null,
         @Query("STEP_SIZE") stepSize: String? = null,
         @Query("OBJ_DATA") objData: String = "YES",
+        @Query("CSV_FORMAT") csvFormat: String? = null,
         @Query("format") format: String = "json"
     ): JsonObject
 }

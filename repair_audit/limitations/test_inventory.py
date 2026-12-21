@@ -2,7 +2,7 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
-from inventory import scan
+from inventory import file_review_index, scan
 
 
 class InventoryTest(unittest.TestCase):
@@ -27,6 +27,13 @@ class InventoryTest(unittest.TestCase):
             self.assertIn("LIMIT 5", rows[1]["excerpt"])
             self.assertTrue(all(r["review_state"] == "MACHINE_CANDIDATE_NOT_REVIEWED" for r in rows))
             self.assertEqual(0, manifest["file_manifest"][1]["candidate_lines"])
+            with (output / "reviewed-limits.tsv").open("w", encoding="utf-8") as handle:
+                handle.write("register\tfile\nmanual.tsv\tapp/src/main/java/example/A.kt\n")
+            file_review_index(manifest, output)
+            with (output / "file-review-index.tsv").open(encoding="utf-8") as handle:
+                coverage = list(csv.DictReader(handle, dialect="excel-tab"))
+            self.assertEqual(["REVIEWED_FINDINGS_ONLY", "SOURCE_INVENTORY_ONLY"],
+                             [row["state"] for row in coverage])
 
 
 if __name__ == "__main__":

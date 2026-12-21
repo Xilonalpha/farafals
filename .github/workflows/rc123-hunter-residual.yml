@@ -42,6 +42,8 @@ jobs:
           mkdir -p hunter-residual-evidence
           python3 repair_audit/planet_hunter/replay-residuals.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/replay.log
           python3 repair_audit/planet_hunter/replay-tce231717326.py "$RUNNER_TEMP/hunter-fits" --live-exomast --kotlinc "$compiler" | tee hunter-residual-evidence/tic231717326.log
+          python3 repair_audit/planet_hunter/test-tess-sector-index.py
+          python3 repair_audit/planet_hunter/replay-sub035.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sub035-diagnostic.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

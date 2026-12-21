@@ -41,17 +41,22 @@ class Wasp126Test {
         val b = epochs.single { it.first == 100 }
         val engineH = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine()
         val pair = engineH.stitchHarmonics("TOI-663","54962195",a.second,"89",b.second,"100",
-            Double.NaN,Double.NaN,Double.NaN,
-            maxHarmonicK = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine.OBSERVED_MAX_HARMONIC_K,
-            allowUnknownStellar = true)
-        val scores = pair.candidateHarmonics.associate { h ->
-            val oc = com.synthesis.engine.exoplanet.independentTimingResiduals(a,b,h.periodDays,epochs)
+            Double.NaN,Double.NaN,Double.NaN, maxHarmonicK = 1, allowUnknownStellar = true,
+            observedRecipe = com.synthesis.domain.model.exoplanet.HarmonicObservedRecipe(a,b,epochs))
+        val aliases = (1..200 step 25).flatMap {
+            com.synthesis.engine.exoplanet.observedHarmonicPage(pair, it)
+        }
+        val scores = aliases.associate { h ->
+            val oc = h.timingResidualsMinutes
             assertEquals(setOf(9,35,62),oc.keys)
             h.harmonicIndexK to oc.values.sumOf { it*it }
         }
         assertEquals(200,scores.size)
         assertEquals(137,scores.minByOrNull { it.value }!!.key.toInt())
-        assertTrue(pair.candidateHarmonics.none { it.isRuledOutBySurveyCoverage })
+        assertTrue(aliases.none { it.isRuledOutBySurveyCoverage })
+        val beyond200 = com.synthesis.engine.exoplanet.observedHarmonicPage(pair, 201)
+        assertEquals((201..225).toList(), beyond200.map { it.harmonicIndexK })
+        assertTrue(beyond200.none { it.isRuledOutBySurveyCoverage })
         val repeated = epochs + epochs.single { it.first == 9 }.copy(first = 10)
         val oc = com.synthesis.engine.exoplanet.independentTimingResiduals(a,b,(b.second-a.second)/137,repeated)
         assertEquals(setOf(35,62),oc.keys)

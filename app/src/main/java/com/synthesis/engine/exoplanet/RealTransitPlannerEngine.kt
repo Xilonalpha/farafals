@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.google.gson.JsonParser
@@ -31,7 +32,7 @@ data class ObservableTransitEvent(
     val hostStar: String,
     val raDeg: Double,
     val decDeg: Double,
-    val vMag: Double,
+    val vMag: Double?,
     val depthPpm: Double,
     val depthMmag: Double,
     val durationHours: Double,
@@ -60,12 +61,14 @@ data class TransitPlannerSnapshot(
     val lookaheadDays: Int,
     val planetsEvaluated: Int,
     val events: List<ObservableTransitEvent>,
-    val selectionFilterSummary: String = "Submulțime de screening: TOP 80 ținte luminoase din NASA pscomppars (V<12.8, 0.3<P<15 d, dur>0.4 h, adâncime>0.3%, epocă BJD-TDB explicită, epocă și perioadă din aceeași referință); nu catalog exhaustiv."
+    val selectionFilterSummary: String = "NASA PSCompPars • BJD-TDB • same ephemeris reference",
+    val filter: TransitPlannerFilter = TransitPlannerFilter(),
+    val archiveRowsRead: Int = 0
 )
 
 /**
  * Real Exoplanet Transit Observation Planner:
- * Queries live NASA Exoplanet Archive `pscomppars` for a bright transiting subset (top 80 by Vmag)
+ * Queries live NASA Exoplanet Archive `pscomppars` for transiting planets with compatible published ephemerides
  * with ephemerides and uncertainties (pl_tranmid, pl_tranmiderr1/2, pl_orbper, pl_orbpererr1/2),
  * propagates ephemeris timing uncertainty, and uses spherical astronomy for local visibility.
  */
@@ -85,7 +88,7 @@ class RealTransitPlannerEngine @Inject constructor(
         val t0ErrDays: Double?,
         val durationHours: Double,
         val depthPpm: Double,
-        val vMag: Double
+        val vMag: Double?
     )
 
     suspend fun computeUpcomingObservableTransits(
@@ -93,16 +96,13 @@ class RealTransitPlannerEngine @Inject constructor(
         observerLonDeg: Double,
         observerLabel: String,
         lookaheadDays: Int = 7,
-        minAltitudeDeg: Double = 25.0
+        minAltitudeDeg: Double = 25.0,
+        filter: TransitPlannerFilter = TransitPlannerFilter()
     ): Result<TransitPlannerSnapshot> = withContext(Dispatchers.IO) {
         try {
-            val planets = fetchLiveTransitingEphemerides()
-            if (planets.isEmpty()) {
-                return@withContext Result.failure(
-                    IllegalStateException("NASA Exoplanet Archive TAP nu a returnat efemeride utilizabile cu epocă BJD-TDB și o referință comună pentru epocă și perioadă.")
-                )
-            }
-
+            require(lookaheadDays > 0 && observerLatDeg in -90.0..90.0 && observerLonDeg in -180.0..180.0 &&
+                minAltitudeDeg in 0.0..90.0) { "Invalid observer geometry or planning horizon" }
+            val (planets, archiveRows) = fetchLiveTransitingEphemerides(filter)
             val nowMs = System.currentTimeMillis()
             val events = mutableListOf<ObservableTransitEvent>()
             val timeFmt = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).apply {
@@ -138,7 +138,7 @@ class RealTransitPlannerEngine @Inject constructor(
                     val sunIng = solarAltDeg(ingJd, observerLatDeg, observerLonDeg)
                     val sunEgr = solarAltDeg(egrJd, observerLatDeg, observerLonDeg)
 
-                    if (sunMid <= -12.0) {
+                    if (filter.twilight.accepts(sunMid)) {
                         val (altIng, _) = altAzDeg(p.raDeg, p.decDeg, ingJd, observerLatDeg, observerLonDeg)
                         val (altMid, azMid) = altAzDeg(p.raDeg, p.decDeg, midJd, observerLatDeg, observerLonDeg)
                         val (altEgr, _) = altAzDeg(p.raDeg, p.decDeg, egrJd, observerLatDeg, observerLonDeg)
@@ -146,7 +146,7 @@ class RealTransitPlannerEngine @Inject constructor(
                         if (altMid >= minAltitudeDeg && (altIng >= 15.0 || altEgr >= 15.0)) {
                             val moon = lunarCoordsAndPhase(midJd)
                             val moonSep = angularSeparationDeg(p.raDeg, p.decDeg, moon.raDeg, moon.decDeg)
-                            val fullDark = sunIng <= -12.0 && sunEgr <= -12.0 && altIng >= minAltitudeDeg && altEgr >= minAltitudeDeg
+                            val fullDark = filter.twilight.accepts(sunIng) && filter.twilight.accepts(sunEgr) && altIng >= minAltitudeDeg && altEgr >= minAltitudeDeg
                             val ingMs = jdToUnixMs(ingJd)
                             val midMs = jdToUnixMs(midJd)
                             val egrMs = jdToUnixMs(egrJd)
@@ -190,7 +190,9 @@ class RealTransitPlannerEngine @Inject constructor(
                     computedAtMs = nowMs,
                     lookaheadDays = lookaheadDays,
                     planetsEvaluated = planets.size,
-                    events = events.sortedBy { it.midTransitEpochMs }
+                    events = events.sortedBy { it.midTransitEpochMs },
+                    filter = filter,
+                    archiveRowsRead = archiveRows
                 )
             )
         } catch (e: CancellationException) {
@@ -214,27 +216,32 @@ class RealTransitPlannerEngine @Inject constructor(
         return jdEst
     }
 
-    private fun fetchLiveTransitingEphemerides(): List<EphemerisPlanet> {
-        val adql = "select top 80 pl_name,hostname,ra,dec,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_orbper_reflink,pl_trandur,pl_trandep,sy_vmag " +
-            "from pscomppars " +
-            "where tran_flag=1 and ra >= 0 and dec >= -90 " +
-            "and pl_orbper > 0.3 and pl_orbper < 15.0 " +
-            "and pl_tranmid > 2450000 and pl_tranmid_systemref = 'BJD-TDB' " +
-            "and pl_tranmid_reflink = pl_orbper_reflink " +
-            "and pl_trandur > 0.4 " +
-            "and pl_trandep > 0.3 " +
-            "and sy_vmag < 12.8 " +
-            "order by sy_vmag asc"
-        val encoded = URLEncoder.encode(adql, "UTF-8")
-        val url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=$encoded&format=json"
-        val req = Request.Builder().url(url).get().build()
-        val bodyText = okHttpClient.newCall(req).execute().use { resp ->
-            if (!resp.isSuccessful) return emptyList()
-            resp.body?.string() ?: return emptyList()
-        }
-
-        val arr: JsonArray = JsonParser.parseString(bodyText).asJsonArray
+    private suspend fun fetchLiveTransitingEphemerides(filter: TransitPlannerFilter): Pair<List<EphemerisPlanet>, Int> {
         val out = mutableListOf<EphemerisPlanet>()
+        val seen = hashSetOf<String>()
+        var after: String? = null
+        while (true) {
+            currentCoroutineContext().ensureActive()
+            val encoded = URLEncoder.encode(transitPlannerArchiveQuery(after), "UTF-8")
+            val url = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=$encoded&format=json"
+            val req = Request.Builder().url(url).get().build()
+            val bodyText = okHttpClient.newCall(req).execute().use { resp ->
+                check(resp.isSuccessful) { "NASA Exoplanet Archive TAP HTTP ${resp.code}; incomplete scan" }
+                checkNotNull(resp.body?.string()) { "NASA Exoplanet Archive TAP returned no body" }
+            }
+            val arr: JsonArray = JsonParser.parseString(bodyText).asJsonArray
+            if (arr.size() == 0) break
+            for (row in arr) {
+                val name = row.asJsonObject.get("pl_name").asString
+                check(name.isNotBlank() && seen.add(name)) { "NASA TAP repeated a pagination key; incomplete scan" }
+                after = name
+            }
+            parsePage(arr, out, filter)
+        }
+        return out to seen.size
+    }
+
+    private fun parsePage(arr: JsonArray, out: MutableList<EphemerisPlanet>, filter: TransitPlannerFilter) {
         for (elem in arr) {
             if (!elem.isJsonObject) continue
             val o = elem.asJsonObject
@@ -259,10 +266,10 @@ class RealTransitPlannerEngine @Inject constructor(
             if (!astrometryEngine.hasValidIcrsCoordinates(ra, dec) || !per.isFinite() || per <= 0.0 ||
                 !t0.isFinite() || !durH.isFinite() || durH !in 0.0..(24.0 * per)) continue
             val depthPpm = pscompparsDepthPercentToPpm(rawDep) ?: continue
-            val vMag = o.get("sy_vmag")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
+            val vMag = o.get("sy_vmag")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf(Double::isFinite)
+            if (!filter.accepts(per, durH, depthPpm, vMag)) continue
             out.add(EphemerisPlanet(name, host, ra, dec, per, perErr, t0, t0Err, durH, depthPpm, vMag))
         }
-        return out
     }
 
     companion object {

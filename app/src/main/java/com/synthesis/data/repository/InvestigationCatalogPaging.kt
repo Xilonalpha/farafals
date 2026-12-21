@@ -1,0 +1,120 @@
+package com.synthesis.data.repository
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.synthesis.data.remote.api.requireTapRows
+import java.time.Instant
+
+internal const val INVESTIGATION_GAIA_MEMORY_LIMIT = 20_000
+internal const val INVESTIGATION_USGS_SERVICE_LIMIT = 20_000
+
+/** Complete only for the declared request and a stable upstream count. No partial data as success. */
+internal suspend fun <T> readCountedCatalog(
+    count: suspend () -> Int,
+    maxRows: Int,
+    pageSize: Int,
+    read: suspend (received: Int, limit: Int) -> List<T>,
+    key: (T) -> String
+): List<T> {
+    require(maxRows > 0 && pageSize > 0)
+    val expected = count()
+    require(expected >= 0) { "Invalid catalog count" }
+    check(expected <= maxRows) { "Catalog coverage unavailable: $expected rows exceed this investigation's $maxRows-row materialization budget" }
+    val all = ArrayList<T>(expected)
+    val seen = HashSet<String>()
+    while (all.size < expected) {
+        val wanted = minOf(pageSize, expected - all.size)
+        val rows = read(all.size, wanted)
+        check(rows.isNotEmpty() && rows.size <= wanted) { "Catalog returned an empty or oversized page before $expected rows" }
+        for (row in rows) {
+            check(seen.add(key(row))) { "Duplicate catalog identity during pagination" }
+            all.add(row)
+        }
+    }
+    check(count() == expected) { "Catalog count changed during pagination" }
+    return all
+}
+
+internal suspend fun readInvestigationGaiaCone(
+    ra: Double, dec: Double, dr4: Boolean, query: suspend (String) -> JsonObject,
+    pageSize: Int = 500, maxRows: Int = INVESTIGATION_GAIA_MEMORY_LIMIT
+): List<JsonArray> {
+    require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0)
+    val schema = if (dr4) "gaiadr4" else "gaiadr3"
+    val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',$ra,$dec,0.25))"
+    suspend fun count(): Int {
+        val result = query("SELECT COUNT(*) $region").requireTapRows()
+        check(result.size() == 1 && result[0].asJsonArray.size() == 1)
+        return result[0].asJsonArray[0].asString.toInt()
+    }
+    var cursor = 0L // Preserve Gaia's exact signed 64-bit identifier, never through Double.
+    return readCountedCatalog(::count, maxRows, pageSize, read = { _, limit ->
+        query("SELECT TOP $limit source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch $region AND source_id > $cursor ORDER BY source_id ASC")
+            .requireTapRows().map { item ->
+                val row = item.asJsonArray
+                check(row.size() == 7)
+                val id = row[0].asString.toLong()
+                check(id > cursor) { "Non-increasing Gaia source_id" }
+                cursor = id
+                row
+            }
+    }, key = { it[0].asString })
+}
+
+internal suspend fun readInvestigationUsgsWindow(
+    from: Instant, to: Instant, count: suspend () -> Int,
+    query: suspend (oneBasedOffset: Int, limit: Int) -> JsonObject, pageSize: Int = 100
+): List<JsonElement> {
+    require(from < to)
+    var previousTime = to.toEpochMilli()
+    return readCountedCatalog(count, INVESTIGATION_USGS_SERVICE_LIMIT, pageSize, read = { received, limit ->
+        val payload = query(received + 1, limit)
+        check(payload.get("type")?.asString == "FeatureCollection") { "Unexpected USGS envelope" }
+        val rows = requireNotNull(payload.getAsJsonArray("features"))
+        check(rows.size() == limit) { "USGS returned a short page" }
+        rows.map {
+            val obj = it.asJsonObject
+            val epoch = requireNotNull(obj.getAsJsonObject("properties")?.get("time")).asLong
+            check(epoch >= from.toEpochMilli() && epoch <= previousTime) { "USGS event outside requested descending time window" }
+            previousTime = epoch
+            it
+        }
+    }, key = { it.asJsonObject.get("id").asString.also { id -> check(id.isNotBlank()) } })
+}
+
+internal suspend fun readInvestigationSimbadMatches(
+    target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200
+): List<JsonArray> {
+    val term = target.trim()
+    require(term.length in 1..200 && term.none { it.isISOControl() }) { "Invalid SIMBAD target" }
+    val quoted = term.replace("'", "''")
+    val region = "FROM basic WHERE main_id LIKE '%$quoted%'"
+    suspend fun count(): Int {
+        val result = query("SELECT COUNT(*) $region").requireTapRows()
+        check(result.size() == 1 && result[0].asJsonArray.size() == 1)
+        return result[0].asJsonArray[0].asString.toInt()
+    }
+    var cursor = 0L
+    return readCountedCatalog(::count, INVESTIGATION_GAIA_MEMORY_LIMIT, pageSize, read = { _, limit ->
+        query("SELECT TOP $limit oid,main_id,ra,dec,otype_txt,sp_type $region AND oid > $cursor ORDER BY oid ASC")
+            .requireTapRows().map { item ->
+                val row = item.asJsonArray
+                check(row.size() == 6)
+                val oid = row[0].asString.toLong()
+                check(oid > cursor) { "Non-increasing SIMBAD oid" }
+                cursor = oid
+                row
+            }
+    }, key = { it[0].asString })
+}
+
+internal fun exactInvestigationTic(input: String): String? {
+    val value = input.trim()
+    val exact = Regex("^(?:TIC\\s*[-:]?\\s*)?(\\d{1,16})$", RegexOption.IGNORE_CASE)
+    val token = Regex("\\bTIC\\s*[-:]?\\s*(\\d{1,16})\\b", RegexOption.IGNORE_CASE)
+    val ids = exact.matchEntire(value)?.groupValues?.get(1)?.let(::listOf)
+        ?: token.findAll(value).map { it.groupValues[1] }.distinct().toList()
+    require(ids.size <= 1) { "Specify one TIC identity per exact query" }
+    return ids.singleOrNull()?.toLongOrNull()?.also { require(it > 0) { "Invalid TIC identity" } }?.toString()
+}

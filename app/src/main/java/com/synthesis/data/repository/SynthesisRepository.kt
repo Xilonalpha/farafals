@@ -156,8 +156,15 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchUsgsData(minMagnitude: Double): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val json = usgsApi.getEarthquakes(minMagnitude = minMagnitude, limit = 50)
-                val features = json.getAsJsonArray("features") ?: return@runCatchingPreservingCancellation emptyList()
+                require(minMagnitude.isFinite())
+                val to = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+                val from = to.minus(30, java.time.temporal.ChronoUnit.DAYS)
+                val features = readInvestigationUsgsWindow(from, to, count = {
+                    usgsApi.getTerraEarthquakeCount(from.toString(), to.toString(), minMagnitude)
+                        .get("count").asString.toInt()
+                }, query = { offset, limit ->
+                    usgsApi.getTerraEarthquakePage(from.toString(), to.toString(), minMagnitude, limit, offset)
+                })
                 val list = mutableListOf<ObservationEntity>()
                 for ((idx, featureElem) in features.withIndex()) {
                     val f = featureElem.asJsonObject
@@ -167,7 +174,7 @@ class SynthesisRepository @Inject constructor(
                     val lon = coords?.takeIf { it.size() >= 1 && !it[0].isJsonNull }?.get(0)?.asDouble?.takeIf { it.isFinite() && it in -180.0..180.0 }
                     val lat = coords?.takeIf { it.size() >= 2 && !it[1].isJsonNull }?.get(1)?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 }
                     val depthKm = coords?.takeIf { it.size() >= 3 && !it[2].isJsonNull }?.get(2)?.asDouble?.takeIf { it.isFinite() }
-                    val mag = props.get("mag")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: continue
+                    val mag = props.get("mag")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
                     val magType = props.get("magType")?.takeIf { !it.isJsonNull }?.asString?.takeIf { it.isNotBlank() } ?: "mag"
                     val place = props.get("place")?.takeIf { !it.isJsonNull }?.asString ?: "USGS Event"
                     // SYN-056: Preserve missing USGS origin time as 0L + [EVENT_TIME_UNKNOWN] (never System.currentTimeMillis())
@@ -187,12 +194,12 @@ class SynthesisRepository @Inject constructor(
                             latitude = lat,
                             longitude = lon,
                             altitude = depthKm?.let { -it * 1000.0 },
-                            value = mag,
-                            unit = magType,
+                            value = mag ?: Double.NaN,
+                            unit = if (mag == null) "event_unquantified" else magType,
                             expectedValue = null,
                             deviation = null,
                             rawData = "$usgsUrl | ${props.toString().take(350)}",
-                            normalizedData = "M${String.format(Locale.US, "%.1f", mag)} ($magType) earthquake at $place (depth ${depthKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "N/A"})$timeTag",
+                            normalizedData = "M${mag?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"} ($magType) earthquake at $place (depth ${depthKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "N/A"}) | USGS UTC $from – $to, minimum magnitude $minMagnitude$timeTag",
                             uncertainty = Float.NaN, // SYN-061: Do not fabricate 0.1f uncertainty
                             observationType = ObservationType.GEOLOGICAL.name
                         )
@@ -408,20 +415,14 @@ class SynthesisRepository @Inject constructor(
                 val ra = longitude
                 val dec = latitude
                 val release = if (useDr4) "DR4" else "DR3"
-                val schema = if (useDr4) "gaiadr4" else "gaiadr3"
-                val adql = "SELECT TOP 10 source_id, ra, dec, phot_g_mean_mag, parallax, parallax_error, ref_epoch FROM $schema.gaia_source " +
-                    "WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $ra, $dec, 0.25))"
-                val json = gaiaApi.queryGaiaTap(query = adql)
-                val rows = requireNotNull(json.getAsJsonArray("data")) { "Gaia TAP data missing" }
+                val rows = readInvestigationGaiaCone(ra, dec, useDr4, query = { gaiaApi.queryGaiaTap(query = it) })
                 // Reference epoch is supplied by the selected catalogue.
                 val gaiaEpochMs = 0L // Reference epoch is not an observation event timestamp.
-                rows.mapNotNull { rowElem ->
-                    val arr = rowElem.asJsonArray
-                    if (arr.size() < 7) return@mapNotNull null
-                    val sourceId = arr[0].takeIf { !it.isJsonNull }?.asString?.takeIf { it.toLongOrNull()?.let { id -> id > 0 } == true } ?: return@mapNotNull null
-                    val starRa = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: return@mapNotNull null
-                    val starDec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: return@mapNotNull null
-                    val gMag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: return@mapNotNull null
+                rows.map { arr ->
+                    val sourceId = arr[0].takeIf { !it.isJsonNull }?.asString?.takeIf { it.toLongOrNull()?.let { id -> id > 0 } == true } ?: error("Invalid Gaia sourceId")
+                    val starRa = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: error("Invalid Gaia starRa")
+                    val starDec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: error("Invalid Gaia starDec")
+                    val gMag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
                     val plx = if (arr.size() >= 5 && !arr[4].isJsonNull) arr[4].asDouble.takeIf { it.isFinite() } else null
                     val plxErr = if (arr.size() >= 6 && !arr[5].isJsonNull) arr[5].asDouble.takeIf { it.isFinite() } else null
                     ObservationEntity(
@@ -435,12 +436,12 @@ class SynthesisRepository @Inject constructor(
                         latitude = starDec,
                         longitude = starRa,
                         altitude = null,
-                        value = gMag,
-                        unit = "G_mag",
+                        value = gMag ?: Double.NaN,
+                        unit = if (gMag == null) "G_mag_unavailable" else "G_mag",
                         expectedValue = null,
                         deviation = null,
                         rawData = arr.toString(),
-                        normalizedData = "[ICRS] Gaia $release $sourceId | RA=${String.format(Locale.US, "%.4f", starRa)}° Dec=${String.format(Locale.US, "%.4f", starDec)}° | G=${String.format(Locale.US, "%.2f", gMag)} | plx=${plx?.let { String.format(Locale.US, "%.3f mas", it) } ?: "N/A"}${plxErr?.let { " ± ${String.format(Locale.US, "%.3f mas", it)}" } ?: ""} | epoch=${arr.get(6).takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: "N/A"} TCB [EVENT_TIME_UNKNOWN]",
+                        normalizedData = "[ICRS] Gaia $release $sourceId | RA=${String.format(Locale.US, "%.4f", starRa)}° Dec=${String.format(Locale.US, "%.4f", starDec)}° | G=${gMag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | plx=${plx?.let { String.format(Locale.US, "%.3f mas", it) } ?: "N/A"}${plxErr?.let { " ± ${String.format(Locale.US, "%.3f mas", it)}" } ?: ""} | epoch=${arr.get(6).takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: "N/A"} TCB [EVENT_TIME_UNKNOWN]",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.ASTRONOMICAL.name
                     )
@@ -583,13 +584,16 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchSentinelData(latitude: Double, longitude: Double): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val json = sentinelApi.getProducts(top = 10)
-                val values = json.getAsJsonArray("value") ?: return@runCatchingPreservingCancellation emptyList()
-                values.mapIndexedNotNull { idx, elem ->
-                    val obj = elem.asJsonObject
-                    val id = obj.get("Id")?.takeIf { !it.isJsonNull }?.asString ?: "sent_$idx"
+                val to = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)
+                val from = to.minus(7, java.time.temporal.ChronoUnit.DAYS)
+                val filter = sentinelScope(latitude, longitude, from, to)
+                val values = readInvestigationSentinel(filter, fetch = { skip, limit ->
+                    sentinelApi.getProducts(top = limit, filter = filter, orderBy = SENTINEL_ORDER, skip = skip, count = true)
+                })
+                values.map { obj ->
+                    val id = obj.get("Id").asString
                     val name = obj.get("Name")?.takeIf { !it.isJsonNull }?.asString ?: id
-                    val sizeBytes = obj.get("ContentLength")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: return@mapIndexedNotNull null
+                    val sizeBytes = obj.get("ContentLength")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 }
                     // SYN-057 / SYN-392: Extract actual product GeoFootprint centroid & ContentDate.Start/OriginDate
                     val startDateStr = obj.getAsJsonObject("ContentDate")?.get("Start")?.takeIf { !it.isJsonNull }?.asString
                         ?: obj.get("OriginDate")?.takeIf { !it.isJsonNull }?.asString
@@ -606,12 +610,12 @@ class SynthesisRepository @Inject constructor(
                         latitude = prodLat,
                         longitude = prodLon,
                         altitude = null,
-                        value = sizeBytes / (1024.0 * 1024.0),
-                        unit = "MB",
+                        value = sizeBytes?.div(1024.0 * 1024.0) ?: Double.NaN,
+                        unit = if (sizeBytes == null) "size_unavailable" else "MiB",
                         expectedValue = null,
                         deviation = null,
                         rawData = obj.toString().take(400),
-                        normalizedData = "Sentinel OData product $name (${String.format(Locale.US, "%.1f", sizeBytes / (1024.0 * 1024.0))} MB, acquired=${startDateStr ?: "N/A"})$timeTag",
+                        normalizedData = "Sentinel OData product $name (${sizeBytes?.let { String.format(Locale.US, "%.1f MiB", it / (1024.0 * 1024.0)) } ?: "size N/A"}, acquired=${startDateStr ?: "N/A"}) [Sentinel-2 intersects WGS84 point, UTC $from – $to]$timeTag",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.SATELLITE.name
                     )
@@ -709,14 +713,16 @@ class SynthesisRepository @Inject constructor(
                 val formattedStep = stepSize.trim().takeIf { it.isNotEmpty() }?.let {
                     if (it.startsWith("'")) it else "'$it'"
                 }
-                val cleanEphemType = ephemType.trim().ifEmpty { "OBSERVER" }
+                val cleanEphemType = ephemType.trim().uppercase(Locale.US).ifEmpty { "OBSERVER" }
+                require(cleanEphemType in setOf("OBSERVER", "VECTORS", "ELEMENTS")) { "Unsupported JPL Horizons ephemeris type" }
                 val json = jplHorizonsApi.getEphemeris(
                     command = cmd,
                     center = center,
                     ephemType = cleanEphemType,
                     startTime = formattedStart,
                     stopTime = formattedStop,
-                    stepSize = formattedStep
+                    stepSize = formattedStep,
+                    csvFormat = "YES"
                 )
                 // SYN-057: Reject explicit Horizons error payload or missing $$SOE/$$EOE ephemeris block
                 val apiError = json.get("error")?.takeIf { !it.isJsonNull }?.asString
@@ -725,18 +731,12 @@ class SynthesisRepository @Inject constructor(
                 }
                 val resultText = json.get("result")?.takeIf { !it.isJsonNull }?.asString
                     ?: throw IllegalStateException("JPL Horizons returned empty result")
-                val soeIdx = resultText.indexOf("\$\$SOE")
-                val eoeIdx = resultText.indexOf("\$\$EOE")
-                if (soeIdx < 0 || eoeIdx <= soeIdx) {
-                    throw IllegalStateException("JPL Horizons response missing \$\$SOE/\$\$EOE ephemeris table for target $target")
-                }
+                val lines = parseInvestigationHorizonsTable(resultText, cleanEphemType)
                 val windowTag = if (formattedStart != null && formattedStop != null) {
                     " [WINDOW: $formattedStart..$formattedStop, STEP=${formattedStep ?: "DEFAULT"}, TYPE=$cleanEphemType]"
                 } else {
                     " [WINDOW: UNSPECIFIED_SERVER_DEFAULT, TYPE=$cleanEphemType]"
                 }
-                val body = resultText.substring(soeIdx + 5, eoeIdx).trim()
-                val lines = body.lines().map { it.trim() }.filter { it.isNotEmpty() }.take(10)
                 lines.mapIndexed { idx, line ->
                     val parsedEpochMs: Long? = null // Horizons time scale must be established before UTC conversion.
                     val timeTag = if (parsedEpochMs == null) " [EVENT_TIME_UNKNOWN]" else ""
@@ -754,7 +754,7 @@ class SynthesisRepository @Inject constructor(
                         unit = "ephem_row",
                         expectedValue = null,
                         deviation = null,
-                        rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | ${line.take(350)}",
+                        rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $line",
                         normalizedData = "JPL Horizons [$target]: $line$windowTag$timeTag",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.ASTRONOMICAL.name
@@ -809,19 +809,13 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchSimbadData(query: String): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val target = query.trim().replace("'", "")
-                require(target.isNotBlank()) { "SIMBAD target required" }
-                val adql = "SELECT TOP 8 main_id, ra, dec, otype_txt, sp_type FROM basic WHERE main_id LIKE '%$target%'"
-                val json = simbadTapApi.querySimbadTap(query = adql)
-                val data = json.requireTapRows()
-                data.mapIndexedNotNull { idx, elem ->
-                    val arr = elem.asJsonArray
-                    if (arr.size() < 3) return@mapIndexedNotNull null
-                    val mainId = arr[0].takeIf { !it.isJsonNull }?.asString ?: return@mapIndexedNotNull null
-                    val ra = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: return@mapIndexedNotNull null
-                    val dec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: return@mapIndexedNotNull null
-                    val otype = if (arr.size() > 3 && !arr[3].isJsonNull) arr[3].asString else "UNKNOWN"
-                    val spType = if (arr.size() > 4 && !arr[4].isJsonNull) arr[4].asString else "N/A"
+                val data = readInvestigationSimbadMatches(query, query = { simbadTapApi.querySimbadTap(query = it) })
+                data.mapIndexed { idx, arr ->
+                    val mainId = arr[1].takeIf { !it.isJsonNull }?.asString ?: error("SIMBAD object lacks its main identifier")
+                    val ra = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 }
+                    val dec = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 }
+                    val otype = if (!arr[4].isJsonNull) arr[4].asString else "UNKNOWN"
+                    val spType = if (!arr[5].isJsonNull) arr[5].asString else "N/A"
                     val encoded = java.net.URLEncoder.encode(mainId, "UTF-8")
                     ObservationEntity(
                         id = "simbad_${mainId.replace(" ", "_")}_$idx",
@@ -833,12 +827,12 @@ class SynthesisRepository @Inject constructor(
                         latitude = dec,
                         longitude = ra,
                         altitude = null,
-                        value = ra,
-                        unit = "RA_deg",
+                        value = ra ?: Double.NaN,
+                        unit = if (ra != null) "RA_deg" else "RA_unavailable",
                         expectedValue = null,
                         deviation = null,
                         rawData = "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=$encoded",
-                        normalizedData = "[ICRS] SIMBAD $mainId [$otype, Sp=$spType] | RA=${String.format(Locale.US, "%.4f°", ra)} Dec=${String.format(Locale.US, "%.4f°", dec)} [EVENT_TIME_UNKNOWN]",
+                        normalizedData = "[ICRS] SIMBAD $mainId [$otype, Sp=$spType] | RA=${ra?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} Dec=${dec?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN]",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.ASTRONOMICAL.name
                     )
@@ -849,21 +843,25 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchVizieRData(query: String): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val ticDigits = Regex("\\b(?:TIC\\s*)?(\\d{5,11})\\b", RegexOption.IGNORE_CASE).find(query)?.groupValues?.get(1)
+                val ticDigits = exactInvestigationTic(query)
                 val adql = if (ticDigits != null) {
-                    "SELECT TOP 5 TIC, RAJ2000, DEJ2000, Tmag, Teff, Rad FROM \"IV/39/tic82\" WHERE TIC=$ticDigits"
+                    "SELECT TIC, RAJ2000, DEJ2000, Tmag, Teff, Rad FROM \"IV/39/tic82\" WHERE TIC=$ticDigits"
                 } else {
-                    "SELECT TOP 5 TIC, RAJ2000, DEJ2000, Tmag, Teff, Rad FROM \"IV/39/tic82\" WHERE Tmag BETWEEN 8.0 AND 10.5 AND Teff BETWEEN 2800 AND 4500"
+                    "SELECT TOP 5 TIC, RAJ2000, DEJ2000, Tmag, Teff, Rad FROM \"IV/39/tic82\" WHERE Tmag BETWEEN 8.0 AND 10.5 AND Teff BETWEEN 2800 AND 4500 ORDER BY TIC"
                 }
                 val json = vizieRTapApi.queryVizieRTap(query = adql)
                 val data = json.requireTapRows()
+                if (ticDigits != null) check(data.size() <= 1) { "VizieR exact TIC returned duplicate identity" }
+                val coverage = if (ticDigits != null) "exact TICv8.2 lookup" else
+                    "preview ≤5: 8≤Tmag≤10.5, 2800≤Teff≤4500 K; not a match to the input"
                 data.mapIndexedNotNull { idx, elem ->
                     val arr = elem.asJsonArray
                     if (arr.size() < 4) return@mapIndexedNotNull null
                     val tic = arr[0].takeIf { !it.isJsonNull }?.asString ?: return@mapIndexedNotNull null
+                    if (ticDigits != null) check(tic.toLongOrNull()?.toString() == ticDigits) { "VizieR returned a different TIC" }
                     val ra = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
                     val dec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                    val tmag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: return@mapIndexedNotNull null
+                    val tmag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
                     val teff = if (arr.size() > 4 && !arr[4].isJsonNull) arr[4].asDouble.takeIf { it.isFinite() } else null
                     val rad = if (arr.size() > 5 && !arr[5].isJsonNull) arr[5].asDouble.takeIf { it.isFinite() } else null
                     ObservationEntity(
@@ -876,12 +874,12 @@ class SynthesisRepository @Inject constructor(
                         latitude = dec,
                         longitude = ra,
                         altitude = null,
-                        value = tmag,
-                        unit = "Tmag",
+                        value = tmag ?: Double.NaN,
+                        unit = if (tmag == null) "Tmag_unavailable" else "Tmag",
                         expectedValue = null,
                         deviation = null,
                         rawData = "https://exofop.ipac.caltech.edu/tess/target.php?id=$tic",
-                        normalizedData = "[ICRS] VizieR TIC $tic | Tmag=${String.format(Locale.US, "%.2f", tmag)} | Teff=${teff?.toInt() ?: "N/A"} K | R=${rad?.let { String.format(Locale.US, "%.2f R☉", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN]",
+                        normalizedData = "[ICRS] VizieR TIC $tic | Tmag=${tmag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | Teff=${teff?.toInt() ?: "N/A"} K | R=${rad?.let { String.format(Locale.US, "%.2f R☉", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN] [$coverage]",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.ASTRONOMICAL.name
                     )

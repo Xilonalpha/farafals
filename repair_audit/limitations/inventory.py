@@ -64,6 +64,23 @@ def merge_registers(root: Path, output: Path) -> int:
     return len(result)
 
 
+def file_review_index(manifest: dict, output: Path) -> None:
+    """Map reviewed findings to each file, without promoting a partial review to full."""
+    by_file = {}
+    with (output / "reviewed-limits.tsv").open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, dialect="excel-tab"):
+            by_file.setdefault(row["file"], []).append(row)
+    keys = ("file", "sha256", "lines", "candidate_lines", "reviewed_rows", "evidence_registers", "state")
+    with (output / "file-review-index.tsv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=keys, dialect="excel-tab", lineterminator="\n")
+        writer.writeheader()
+        for item in manifest["file_manifest"]:
+            reviewed = by_file.get(item["file"], [])
+            writer.writerow({**item, "reviewed_rows": len(reviewed),
+                             "evidence_registers": ",".join(sorted({row["register"] for row in reviewed})),
+                             "state": "REVIEWED_FINDINGS_ONLY" if reviewed else "SOURCE_INVENTORY_ONLY"})
+
+
 def scan(root: Path, output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=True)
     stats, counts = [], {key: 0 for key in RULES}
@@ -108,5 +125,6 @@ if __name__ == "__main__":
     root = arguments.root.resolve()
     result = scan(root, arguments.out)
     result["reviewed_rows"] = merge_registers(root, arguments.out)
+    file_review_index(result, arguments.out)
     (arguments.out / "inventory.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in result.items() if key != "file_manifest"}, ensure_ascii=False))

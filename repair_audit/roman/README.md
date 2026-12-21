@@ -121,3 +121,16 @@ retrievable rows and has been removed. Ten rows remain a UI page size;
 the next page advances by returned count, not requested size. A known positive
 remaining count with zero rows is a rejected response. Pages do not represent
 a transactionally frozen census of a changing live archive.
+
+### Point-lens sample cap
+
+The ground-photometry benchmark no longer rejects a series solely for
+exceeding 10,000 rows. It retains all samples in the weighted calculations
+and checks cancellation within each pass. Already ordered inputs are not
+copied; unordered inputs are sorted once. Per-candidate scratch memory is
+constant, at the cost of recomputing magnifications on each pass. The
+fixed-grid plus local refinement is still a heuristic, not exhaustive
+optimization; it is not an autonomous Roman detector. No durable restart or
+file-backed source reader is introduced for this synchronous benchmark.
+The real OGLE baseline and the separately labeled 12,001-row synthetic
+recovery and invalid-tail/cancellation controls are required in the replay.

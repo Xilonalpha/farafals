@@ -27,6 +27,25 @@ fun main(args: Array<String>) {
     check(RomanPointLens.fit(rows.map { it.copy(flux = 1.0) }, 1.0, 200.0) == null)
     check(abs(RomanPointLens.magnification(1.0) - 3.0 / sqrt(5.0)) < 1e-14)
     println("SYNTHETIC_CONSTANT_FLUX_REJECTED")
+    // Synthetic numerical acceptance only: not a Roman observation or detection.
+    val largeSynthetic = List(12_001) { i ->
+        val day = 100.0 + i / 600.0
+        val u = hypot(0.3, (day - 110.0) / 2.0)
+        RomanPointLens.Sample(day, 0.8 * RomanPointLens.magnification(u) + 0.2, 0.02)
+    }
+    val complete = checkNotNull(RomanPointLens.fit(largeSynthetic, 1.0, 4.0))
+    check(abs(complete.peakDay - 110.0) < 0.002 && abs(complete.einsteinDays - 2.0) < 0.002)
+    val weight = 1.0 / 0.02.pow(2)
+    val mean = largeSynthetic.sumOf { weight * it.flux } / largeSynthetic.sumOf { weight }
+    check(complete.flatChi2 == largeSynthetic.sumOf { weight * (it.flux - mean).pow(2) })
+    val invalidTail = largeSynthetic.dropLast(1) + largeSynthetic.last().copy(error = Double.NaN)
+    check(runCatching { RomanPointLens.fit(invalidTail, 1.0, 4.0) }.exceptionOrNull() is IllegalArgumentException)
+    var checks = 0
+    val cancelled = java.util.concurrent.CancellationException("synthetic negative control")
+    check(runCatching {
+        RomanPointLens.fit(largeSynthetic, 1.0, 4.0) { if (++checks == 60) throw cancelled }
+    }.exceptionOrNull() === cancelled)
+    println("SYNTHETIC_LARGE_POINT_LENS n=${largeSynthetic.size} all_rows=true invalid_tail_rejected=true cancelled=true")
     if (args.size == 2) {
         val dest = File(args[1]).also { require(it.isDirectory || it.mkdirs()) }
         val dig = java.security.MessageDigest.getInstance("SHA-256").digest(source.readBytes())
@@ -39,7 +58,7 @@ fun main(args: Array<String>) {
               "product_sha256": "$dig",
               "analysis_utc": "${java.time.Instant.now()}",
               "time_coordinate": "Hel.JD as published; not UTC",
-              "algorithm": "point-lens-single-band-fitted-blend/1",
+              "algorithm": "point-lens-single-band-fitted-blend/2",
               "peak_hjd": ${fit.peakDay},
               "einstein_days": ${fit.einsteinDays},
               "impact": ${fit.impact},

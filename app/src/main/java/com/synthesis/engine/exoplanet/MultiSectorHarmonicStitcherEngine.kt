@@ -2,6 +2,7 @@ package com.synthesis.engine.exoplanet
 
 import com.synthesis.domain.model.exoplanet.HarmonicPeriodHypothesis
 import com.synthesis.domain.model.exoplanet.HarmonicStitchCandidate
+import com.synthesis.domain.model.exoplanet.HarmonicObservedRecipe
 import com.synthesis.engine.physics.AstrophysicsConstants
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -23,7 +24,9 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         const val ORBIT_PERIOD_DAYS = 13.7
         const val PERIGEE_DOWNLINK_GAP_DAYS = 1.25
         const val DEFAULT_MAX_HARMONIC_K = 25
-        const val OBSERVED_MAX_HARMONIC_K = 200
+        // Bounds computation and allocation per page, never the number of reachable pages.
+        const val ALIAS_PAGE_SIZE = 25
+        const val MAX_HARMONIC_INDEX = Int.MAX_VALUE
     }
 
     /**
@@ -54,7 +57,8 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         stellarTeffK: Double,
         monitoredGaps: List<Pair<Double, Double>> = emptyList(), // Verified FITS QUALITY==0 active camera windows
         maxHarmonicK: Int = DEFAULT_MAX_HARMONIC_K,
-        allowUnknownStellar: Boolean = false
+        allowUnknownStellar: Boolean = false,
+        observedRecipe: HarmonicObservedRecipe? = null,
     ): HarmonicStitchCandidate {
         if (!epoch1Btjd.isFinite() || !epoch2Btjd.isFinite() ||
             (!allowUnknownStellar && (!stellarMassSun.isFinite() || stellarMassSun <= 0.0 ||
@@ -76,7 +80,7 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
                 isHabitableZone = false,
                 solutionConfidence = 0.0,
                 coverageStatus = "INVALID_INPUT",
-                maxHarmonicKChecked = maxHarmonicK
+                maxHarmonicKChecked = 0
             )
         }
 
@@ -97,13 +101,14 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
                 isHabitableZone = false,
                 solutionConfidence = 0.0,
                 coverageStatus = "IDENTICAL_EPOCHS_NO_BASELINE",
-                maxHarmonicKChecked = maxHarmonicK
+                maxHarmonicKChecked = 0
             )
         }
 
         val verifiedWindows = monitoredGaps.filter { (s, e) -> s.isFinite() && e.isFinite() && e > s }
         val hasVerifiedCoverage = verifiedWindows.isNotEmpty()
-        val kLimit = maxHarmonicK.coerceIn(1, OBSERVED_MAX_HARMONIC_K)
+        require(maxHarmonicK > 0) { "Harmonic count must be positive" }
+        val kLimit = minOf(maxHarmonicK, ALIAS_PAGE_SIZE)
         val hypotheses = mutableListOf<HarmonicPeriodHypothesis>()
 
         for (k in 1..kLimit) {
@@ -138,6 +143,8 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         }
 
         val coverageStatus = when {
+            observedRecipe != null -> "OBSERVED_DIP_PAIR_NOT_VALIDATED"
+            maxHarmonicK > kLimit -> "PARTIAL_ALIAS_PREVIEW_NO_UNIQUENESS"
             !hasVerifiedCoverage -> "UNKNOWN_NO_VERIFIED_FITS_COVERAGE"
             surviving.size == 1 -> "SINGLE_TESTED_ALIAS_NOT_CONFIRMED"
             surviving.isEmpty() -> "ALL_TESTED_HARMONICS_EXCLUDED"
@@ -157,9 +164,10 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
             bestSemiMajorAxisAu = referenceHypothesis.semiMajorAxisAu,
             stellarTeffK = stellarTeffK,
             isHabitableZone = referenceHypothesis.isHabitableZone,
-            solutionConfidence = degeneracyIndex,
+            solutionConfidence = if (observedRecipe == null && maxHarmonicK == kLimit) degeneracyIndex else 0.0,
             coverageStatus = coverageStatus,
-            maxHarmonicKChecked = kLimit
+            maxHarmonicKChecked = kLimit,
+            observedRecipe = observedRecipe
         )
     }
 }
@@ -190,4 +198,25 @@ internal fun independentTimingResiduals(
         val minutes = (event.second - first.second - n * periodDays) * 1440.0
         if (minutes.isFinite()) sector to minutes else null
     }.toMap()
+}
+
+/** One indexed, reproducible page; other k are unexamined, not absent or excluded. */
+internal fun observedHarmonicPage(stitch: HarmonicStitchCandidate, firstK: Int): List<HarmonicPeriodHypothesis> {
+    val recipe = stitch.observedRecipe ?: return emptyList()
+    require(firstK > 0 && stitch.deltaDays.isFinite() && stitch.deltaDays > 0.0)
+    val lastK = (firstK.toLong() + MultiSectorHarmonicStitcherEngine.ALIAS_PAGE_SIZE - 1)
+        .coerceAtMost(MultiSectorHarmonicStitcherEngine.MAX_HARMONIC_INDEX.toLong()).toInt()
+    return (firstK..lastK).map { k ->
+        val period = stitch.deltaDays / k
+        require(period.isFinite() && period > 0.0) { "Period outside numerical precision" }
+        HarmonicPeriodHypothesis(
+            harmonicIndexK = k,
+            periodDays = period,
+            semiMajorAxisAu = Double.NaN, // No stellar mass is assumed for an observed dip pair.
+            isHabitableZone = false,
+            isRuledOutBySurveyCoverage = false,
+            ruleOutReason = null,
+            timingResidualsMinutes = independentTimingResiduals(recipe.first, recipe.second, period, recipe.epochs),
+        )
+    }
 }

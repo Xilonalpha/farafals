@@ -173,7 +173,9 @@ class PlatoAsteroseismologyEngine @Inject constructor() {
         val zamsRadiusSun = massSun.pow(0.80)
         val expansionRatio = radiusSun / zamsRadiusSun
         val fractionalMsAge = ((expansionRatio - 0.88) / 0.55).coerceIn(0.05, 1.0)
-        val estimatedAgeGyr = (fractionalMsAge * msLifetimeGyr).coerceAtMost(13.8)
+        // The rough cosmological upper bound is a sanity check, not a stellar-age estimator.
+        // Never present a saturated 13.8 Gyr as a measurement or pass the age gate on it.
+        val estimatedAgeGyr = (fractionalMsAge * msLifetimeGyr).takeIf { it.isFinite() && it > 0.0 && it <= 13.8 }
 
         val planetRadiusEarth = AstrophysicsConstants.earthRadiusFromTransitDepth(
             starRadiusSun = radiusSun,
@@ -191,21 +193,24 @@ class PlatoAsteroseismologyEngine @Inject constructor() {
             "Propagare reală: σ(Rp)/Rp = hypot(σ(R*)/R*, 0.5·σ(δ)/δ) din incertitudini măsurate."
         }
 
-        val isOldEnough = estimatedAgeGyr >= 1.5 && msLifetimeGyr >= 3.0
+        val isOldEnough = estimatedAgeGyr != null && estimatedAgeGyr >= 1.5 && msLifetimeGyr >= 3.0
         val verdict = when {
             logG < 3.5 -> "EVOLVED_SUBGIANT_OR_GIANT"
+            estimatedAgeGyr == null -> "AGE_PROXY_OUTSIDE_REPORTABLE_RANGE"
             !isOldEnough -> "YOUNG_OR_SHORT_LIVED_HOST"
             planetRadiusEarth in 0.5..2.0 -> "PLATO_SCALING_TERRESTRIAL_CANDIDATE"
             else -> "PLATO_SCALING_HOST_CANDIDATE"
         }
 
+        val ageNote = estimatedAgeGyr?.let {
+            "vârstă aproximativă ZAMS ≈ ${String.format(Locale.US, "%.1f", it)} Gyr (proxy de scalare, nu vârstă măsurată)"
+        } ?: "proxy de vârstă ZAMS indisponibil: rezultatul a depășit domeniul raportabil"
         val summary = "Scalare asteroseismică Kjeldsen & Bedding (1995) — estimare de model (nu validare oficială ESA PLATO): " +
             "M* = ${String.format(Locale.US, "%.2f", massSun)} M☉, " +
             "R* = ${String.format(Locale.US, "%.2f", radiusSun)} R☉, " +
             "log g = ${String.format(Locale.US, "%.2f", logG)}, " +
             "ρ* = ${String.format(Locale.US, "%.2f", densityGcm3)} g/cm³, " +
-            "vârstă aproximativă ZAMS ≈ ${String.format(Locale.US, "%.1f", estimatedAgeGyr)} Gyr (proxy de scalare, nu vârstă măsurată; " +
-            "τ_MS ≈ ${String.format(Locale.US, "%.1f", msLifetimeGyr)} Gyr). $uncNote"
+            "$ageNote; τ_MS ≈ ${String.format(Locale.US, "%.1f", msLifetimeGyr)} Gyr. $uncNote"
 
         return PlatoAsteroseismicResult(
             starName = starName,

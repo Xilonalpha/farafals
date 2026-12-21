@@ -139,7 +139,9 @@ class InvestigationViewModel @Inject constructor(
                 }
             }
             if (onlineSources.any { it.id == "simbad" }) {
-                repository.fetchSimbadData(query = query).getOrNull()?.let {
+                repository.fetchSimbadData(query = query).onFailure {
+                    _logs.value = _logs.value + "CDS SIMBAD: coverage unavailable (${it.javaClass.simpleName})"
+                }.getOrNull()?.let {
                     allObservations.addAll(it.map { o -> scopeObs(o) })
                     _logs.value = _logs.value + "CDS SIMBAD: ${it.size} objects"
                 }
@@ -184,9 +186,11 @@ class InvestigationViewModel @Inject constructor(
             }
             if (onlineSources.any { it.id == "usgs" }) {
                 _logs.value = _logs.value + "Fetching USGS earthquakes..."
-                repository.fetchUsgsData(minMagnitude = 4.0).getOrNull()?.let {
+                repository.fetchUsgsData(minMagnitude = 4.0).onFailure {
+                    _logs.value = _logs.value + "USGS: coverage unavailable (${it.javaClass.simpleName})"
+                }.getOrNull()?.let {
                     allObservations.addAll(it.map { o -> scopeObs(o) })
-                    _logs.value = _logs.value + "USGS: ${it.size} earthquakes"
+                    _logs.value = _logs.value + "USGS: ${it.size} earthquakes in the latest 30 days (M ≥ 4.0)"
                 }
             }
             _progress.value = 0.30f
@@ -267,9 +271,11 @@ class InvestigationViewModel @Inject constructor(
                 if (celestialLoc != null) {
                     val useDr4 = onlineSources.any { it.id == "gaia_dr4" }
                     _logs.value = _logs.value + if (useDr4) "Fetching ESA Gaia DR4..." else "Fetching ESA Gaia DR3..."
-                    repository.fetchGaiaData(latitude = celestialLoc.latitude, longitude = celestialLoc.longitude, useDr4 = useDr4).getOrNull()?.let {
+                    repository.fetchGaiaData(latitude = celestialLoc.latitude, longitude = celestialLoc.longitude, useDr4 = useDr4).onFailure {
+                        _logs.value = _logs.value + "ESA Gaia: coverage unavailable (${it.javaClass.simpleName})"
+                    }.getOrNull()?.let {
                         allObservations.addAll(it.map { o -> scopeObs(o) })
-                        _logs.value = _logs.value + "ESA Gaia: ${it.size} stellar sources"
+                        _logs.value = _logs.value + "ESA Gaia: ${it.size} stellar sources in the requested 0.25° ICRS cone"
                     }
                 } else {
                     _logs.value = _logs.value + "ESA Gaia omis: lipsesc coordonate celeste ICRS (nu se folosesc coordonate terestre)."
@@ -302,9 +308,11 @@ class InvestigationViewModel @Inject constructor(
             if (onlineSources.any { it.id == "sentinel" }) {
                 if (terrestrialLoc != null) {
                     _logs.value = _logs.value + "Fetching Sentinel Hub imagery..."
-                    repository.fetchSentinelData(latitude = terrestrialLoc.latitude, longitude = terrestrialLoc.longitude).getOrNull()?.let {
+                    repository.fetchSentinelData(latitude = terrestrialLoc.latitude, longitude = terrestrialLoc.longitude).onFailure {
+                        _logs.value = _logs.value + "Sentinel-2: coverage unavailable (${it.javaClass.simpleName})"
+                    }.getOrNull()?.let {
                         allObservations.addAll(it.map { o -> scopeObs(o) })
-                        _logs.value = _logs.value + "Sentinel Hub: ${it.size} images"
+                        _logs.value = _logs.value + "Sentinel-2: ${it.size} products intersecting the requested point, latest 7 days"
                     }
                 } else {
                     _logs.value = _logs.value + "Sentinel Hub omis: nu există coordonate geografice terestre reale (fără fallback 0,0)."
@@ -336,7 +344,11 @@ class InvestigationViewModel @Inject constructor(
             }
             if (onlineSources.any { it.id == "jpl" }) {
                 _logs.value = _logs.value + "Fetching JPL Horizons ephemeris..."
-                repository.fetchJplEphemeris(target = "499").getOrNull()?.let {
+                val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
+                repository.fetchJplEphemeris(target = "499", startTime = today.toString(),
+                    endTime = today.plusDays(14).toString(), stepSize = "1d").onFailure {
+                    _logs.value = _logs.value + "JPL Horizons: ephemeris unavailable (${it.javaClass.simpleName})"
+                }.getOrNull()?.let {
                     allObservations.addAll(it.map { o -> scopeObs(o) })
                     _logs.value = _logs.value + "JPL: ${it.size} ephemeris points"
                 }

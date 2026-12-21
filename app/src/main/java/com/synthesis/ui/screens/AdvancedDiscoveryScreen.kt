@@ -1752,7 +1752,8 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                             maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Reference Alias", if (stitch.bestUniquePeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.bestUniquePeriodDays)} days" else "N/A", highlightColor = AccentCyan)
                         AstroMetricItem("Semi-Major Axis", stitch.bestSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
-                        AstroMetricItem("Tested aliases", stitch.candidateHarmonics.size.takeIf { it > 0 }?.toString() ?: "N/A", highlightColor = AccentGreen)
+                        if (stitch.observedRecipe == null)
+                            AstroMetricItem("Preview aliases", stitch.candidateHarmonics.size.takeIf { it > 0 }?.toString() ?: "N/A", highlightColor = AccentGreen)
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))
@@ -1765,19 +1766,38 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                     Text("Harmonic Period Aliases (P = ΔT / k):", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                     Spacer(modifier = Modifier.height(6.dp))
 
-                    var page by remember(stitch) { mutableIntStateOf(0) }
-                    val aliases = stitch.candidateHarmonics
-                    val pageSize = 25
-                    if (aliases.size > pageSize) {
+                    val observed = stitch.observedRecipe != null
+                    var firstK by androidx.compose.runtime.saveable.rememberSaveable(
+                        stitch.ticId, stitch.epoch1Btjd, stitch.epoch2Btjd
+                    ) { mutableIntStateOf(1) }
+                    var jump by remember(firstK) { mutableStateOf(firstK.toString()) }
+                    val pageSize = com.synthesis.engine.exoplanet.MultiSectorHarmonicStitcherEngine.ALIAS_PAGE_SIZE
+                    val aliases = remember(stitch, firstK) {
+                        if (observed) com.synthesis.engine.exoplanet.observedHarmonicPage(stitch, firstK)
+                        else stitch.candidateHarmonics
+                    }
+                    if (observed) {
+                        Text("Only the displayed aliases are evaluated here. No orbital identity is confirmed.",
+                            color = TextSecondary)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween) {
-                            androidx.compose.material3.TextButton(onClick = { page-- }, enabled = page > 0) { Text("‹") }
-                            Text("k = ${page*pageSize+1}–${minOf(aliases.size,(page+1)*pageSize)} / ${aliases.size}", color = TextSecondary)
-                            androidx.compose.material3.TextButton(onClick = { page++ },
-                                enabled = (page+1)*pageSize < aliases.size) { Text("›") }
+                            androidx.compose.material3.TextButton(onClick = { firstK = (firstK - pageSize).coerceAtLeast(1) },
+                                enabled = firstK > 1) { Text("‹") }
+                            Text("k = ${aliases.first().harmonicIndexK}–${aliases.last().harmonicIndexK}", color = TextSecondary)
+                            androidx.compose.material3.TextButton(
+                                onClick = { firstK = (firstK.toLong() + pageSize).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() },
+                                enabled = aliases.last().harmonicIndexK < Int.MAX_VALUE
+                            ) { Text("›") }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(jump, { jump = it }, label = { Text("First k") },
+                                singleLine = true, modifier = Modifier.weight(1f))
+                            val requested = jump.trim().toIntOrNull()?.takeIf { it > 0 }
+                            androidx.compose.material3.TextButton(onClick = { requested?.let { firstK = it } },
+                                enabled = requested != null) { Text("Go") }
                         }
                     }
-                    aliases.drop(page*pageSize).take(pageSize).forEach { h ->
+                    aliases.forEach { h ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,

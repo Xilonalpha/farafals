@@ -1277,11 +1277,15 @@ fun XilonDiscoveryScreen(
                             snapshot = transitPlannerSnapshot,
                             isLoading = isTransitPlannerLoading,
                             errorMessage = transitPlannerError,
-                            onComputeForLocation = { lat, lon, label ->
-                                viewModel.computeUpcomingTransits(lat, lon, label)
+                            onComputeForLocation = { lat, lon, label, filter ->
+                                viewModel.computeUpcomingTransits(lat, lon, label, filter)
                             }
                         )
                     }
+                }
+                items(transitPlannerSnapshot?.events.orEmpty(),
+                    key = { event -> "planner:${event.planetName}:${event.midTransitEpochMs}" }) { event ->
+                    ObservableTransitCard(event)
                 }
             }
         }

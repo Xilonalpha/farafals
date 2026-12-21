@@ -1,6 +1,7 @@
 package com.synthesis.ui.components
 
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -43,7 +44,7 @@ internal fun ScientificExportButton(
     modifier: Modifier = Modifier,
     create: suspend () -> ByteArray,
 ) = PreparedScientificDocumentButton(label, suggestedName, mimeType, enabled, modifier) {
-    val bytes = create().also { require(it.size in 1..(8 * 1024 * 1024)) }
+    val bytes = create().also { require(it.isNotEmpty()) }
     ScientificDocumentWriter { it.write(bytes) }
 }
 
@@ -80,14 +81,34 @@ private fun PreparedScientificDocumentButton(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(mimeType)) { uri: Uri? ->
         val snapshot = prepared
         prepared = null
-        if (uri != null && snapshot != null) {
+        if (uri != null && snapshot == null) {
+            // Recreation can discard a prepared closure while the system picker is open.
+            // Never leave an untouched placeholder looking like a successful export.
+            status = ExportStatus.PREPARE_FAILED
+            scope.launch(Dispatchers.IO) {
+                try {
+                    DocumentsContract.deleteDocument(context.contentResolver, uri)
+                } catch (_: Exception) {
+                    // Cleanup is optional for document providers; the UI still reports failure.
+                }
+            }
+        } else if (uri != null && snapshot != null) {
             scope.launch {
                 writing = true
                 try {
                     withContext(Dispatchers.IO) {
-                        val stream = context.contentResolver.openOutputStream(uri)
-                            ?: error("No export destination")
-                        stream.use { snapshot.write(it) }
+                        val resolver = context.contentResolver
+                        writeScientificDocument(
+                            cacheDirectory = context.cacheDir,
+                            openDestination = {
+                                resolver.openOutputStream(uri, "wt") ?: error("No export destination")
+                            },
+                            removeIncompleteDestination = {
+                                // CreateDocument never overwrites an existing user file.
+                                DocumentsContract.deleteDocument(resolver, uri)
+                            },
+                            write = snapshot::write,
+                        )
                     }
                     status = ExportStatus.SAVED
                 } catch (e: CancellationException) {

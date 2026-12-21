@@ -78,6 +78,13 @@ data class HarmonicPeriodHypothesis(
     val timingResidualsMinutes: Map<Int, Double> = emptyMap()
 )
 
+/** Shared FITS timing provenance; alias pages are recomputable from these inputs. */
+data class HarmonicObservedRecipe(
+    val first: Triple<Int, Double, String>,
+    val second: Triple<Int, Double, String>,
+    val epochs: List<Triple<Int, Double, String>>,
+)
+
 data class HarmonicStitchCandidate(
     val candidateName: String,
     val ticId: String,
@@ -94,7 +101,8 @@ data class HarmonicStitchCandidate(
     val solutionConfidence: Double,
     val coverageStatus: String = "UNKNOWN_NO_VERIFIED_FITS_COVERAGE",
     val maxHarmonicKChecked: Int = 25,
-    val preconfiguredWindowsNote: String = ""
+    val preconfiguredWindowsNote: String = "",
+    val observedRecipe: HarmonicObservedRecipe? = null,
 )
 
 // 4. 1D Energy Balance Climate Simulator Models
@@ -200,7 +208,7 @@ data class PlatoAsteroseismicResult(
     val stellarRadiusSun: Double,
     val meanStellarDensitySun: Double,
     val surfaceGravityLogG: Double,
-    val stellarAgeGyr: Double,
+    val stellarAgeGyr: Double?, // Null when the scaling proxy is outside its reportable range.
     val mainSequenceLifetimeGyr: Double,
     // Exoplanet radius from scaling relation
     val planetRadiusEarth: Double,

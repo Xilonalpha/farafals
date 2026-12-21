@@ -28,7 +28,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Roman unit tests including real pinned archive response
         run: bash ./gradlew :app:testDebugUnitTest --tests '*Roman*Test'
-      - name: Real published OGLE-IV photometry regression
+      - name: Prepare standalone Roman benchmark compiler
+        if: ${{ !cancelled() }}
+        id: roman_compiler
         shell: bash
         run: |
           set -euo pipefail
@@ -36,11 +38,17 @@ jobs:
           curl --retry 3 -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$RUNNER_TEMP/kotlin.zip"
           echo "a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714  $RUNNER_TEMP/kotlin.zip" | sha256sum -c
           unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/roman-kotlin"
+      - name: Real published OGLE-IV photometry regression
+        if: ${{ !cancelled() && steps.roman_compiler.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
           curl --retry 3 --max-time 60 -fsSL https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat -o "$RUNNER_TEMP/ogle.dat"
           echo "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186  $RUNNER_TEMP/ogle.dat" | sha256sum -c
           "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt repair_audit/roman/RomanPointLensReplay.kt -include-runtime -d "$RUNNER_TEMP/roman.jar"
           java -jar "$RUNNER_TEMP/roman.jar" "$RUNNER_TEMP/ogle.dat" roman-evidence | tee roman-evidence/ogle.log
       - name: Verify the exact public Roman CGI commissioning FITS
+        if: ${{ !cancelled() && steps.roman_compiler.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail

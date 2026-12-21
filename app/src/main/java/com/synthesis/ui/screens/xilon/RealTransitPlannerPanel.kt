@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.Text
+import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.tr
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.synthesis.engine.exoplanet.ObservableTransitEvent
 import com.synthesis.engine.exoplanet.TransitPlannerSnapshot
+import com.synthesis.engine.exoplanet.TransitPlannerFilter
+import com.synthesis.engine.exoplanet.TransitTwilight
 import com.synthesis.ui.theme.*
 import java.util.Locale
 
@@ -51,13 +55,89 @@ fun RealTransitPlannerPanel(
     snapshot: TransitPlannerSnapshot?,
     isLoading: Boolean,
     errorMessage: String?,
-    onComputeForLocation: (lat: Double, lon: Double, label: String) -> Unit
+    onComputeForLocation: (lat: Double, lon: Double, label: String, filter: TransitPlannerFilter) -> Unit
 ) {
     val context = LocalContext.current
     var selectedLabel by remember { mutableStateOf(snapshot?.observerLabel ?: "București") }
     var selectedLat by remember { mutableDoubleStateOf(snapshot?.observerLatDeg ?: 44.4268) }
     var selectedLon by remember { mutableDoubleStateOf(snapshot?.observerLonDeg ?: 26.1025) }
     var locationFallbackNotice by remember { mutableStateOf<String?>(null) }
+
+    val filterWords = when (LocalAppLanguage.current.code) {
+        "ro" -> listOf("Filtre de observație", "Gol înseamnă fără limită.", "Magnitudine vizuală maximă (V)",
+            "Perioadă minimă (zile)", "Perioadă maximă (zile)", "Adâncime minimă (%)",
+            "Durată minimă (minute)", "Valori de filtru nevalide", "Aplică", "Anulează")
+        "it" -> listOf("Filtri di osservazione", "Lascia vuoto per nessun limite.", "Magnitudine visiva massima (V)",
+            "Periodo minimo (giorni)", "Periodo massimo (giorni)", "Profondità minima (%)",
+            "Durata minima (minuti)", "Valori dei filtri non validi", "Applica", "Annulla")
+        "de" -> listOf("Beobachtungsfilter", "Leer lassen für keine Begrenzung.", "Maximale visuelle Magnitude (V)",
+            "Minimale Periode (Tage)", "Maximale Periode (Tage)", "Minimale Tiefe (%)",
+            "Minimale Dauer (Minuten)", "Ungültige Filterwerte", "Anwenden", "Abbrechen")
+        else -> listOf("Observation filters", "Leave blank for no limit.", "Maximum visual magnitude (V)",
+            "Minimum period (days)", "Maximum period (days)", "Minimum depth (%)",
+            "Minimum duration (minutes)", "Invalid filter values", "Apply", "Cancel")
+    }
+    val twilightWords = when (LocalAppLanguage.current.code) {
+        "ro" -> listOf("Amurg civil", "Amurg nautic", "Amurg astronomic")
+        "it" -> listOf("Crepuscolo civile", "Crepuscolo nautico", "Crepuscolo astronomico")
+        "de" -> listOf("Bürgerliche Dämmerung", "Nautische Dämmerung", "Astronomische Dämmerung")
+        else -> listOf("Civil twilight", "Nautical twilight", "Astronomical twilight")
+    }
+    fun twilightLabel(mode: TransitTwilight) = "${twilightWords[mode.ordinal]} (≤ ${mode.solarAltitudeLimitDeg.toInt()}°)"
+    var filter by remember { mutableStateOf(snapshot?.filter ?: TransitPlannerFilter()) }
+    var editFilter by remember { mutableStateOf(false) }
+    var inputError by remember { mutableStateOf(false) }
+    val applyLocation: (Double, Double, String) -> Unit = { lat, lon, label ->
+        onComputeForLocation(lat, lon, label, filter)
+    }
+    if (editFilter) {
+        var twilight by remember { mutableStateOf(filter.twilight) }
+        val fields = remember { mutableStateListOf(
+            filter.maxVisualMagnitude?.toString().orEmpty(),
+            filter.minPeriodDays?.toString().orEmpty(),
+            filter.maxPeriodDays?.toString().orEmpty(),
+            filter.minDepthPercent?.toString().orEmpty(),
+            filter.minDurationMinutes?.toString().orEmpty(),
+        ) }
+        fun parse(index: Int): Double? = fields[index].trim().takeIf(String::isNotEmpty)?.let {
+            requireNotNull(it.replace(',', '.').toDoubleOrNull())
+        }
+        AlertDialog(
+            onDismissRequest = { editFilter = false },
+            title = { Text(filterWords[0]) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(filterWords[1])
+                    val labels = filterWords.subList(2, 7)
+                    labels.forEachIndexed { index, label ->
+                        OutlinedTextField(fields[index], { fields[index] = it; inputError = false },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(label) })
+                    }
+                    TransitTwilight.entries.forEach { option ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.RadioButton(
+                                selected = twilight == option,
+                                onClick = { twilight = option },
+                            )
+                            Text(twilightLabel(option))
+                        }
+                    }
+                    if (inputError) Text(filterWords[7], color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    runCatching { TransitPlannerFilter(parse(0), parse(1), parse(2), parse(3), parse(4), twilight) }
+                        .onSuccess { next ->
+                            filter = next
+                            editFilter = false
+                            onComputeForLocation(selectedLat, selectedLon, selectedLabel, next)
+                        }.onFailure { inputError = true }
+                }) { Text(filterWords[8]) }
+            },
+            dismissButton = { TextButton(onClick = { editFilter = false }) { Text(filterWords[9]) } }
+        )
+    }
 
     val resolveDeviceLocationAndLoad: (Boolean) -> Unit = { userInitiated ->
         val loc = readLastKnownLocation(context)
@@ -66,14 +146,14 @@ fun RealTransitPlannerPanel(
             selectedLon = loc.second
             selectedLabel = "GPS (${formatLatLonHemisphere(loc.first, loc.second, decimals = 2)})"
             locationFallbackNotice = null
-            onComputeForLocation(selectedLat, selectedLon, selectedLabel)
+            applyLocation(selectedLat, selectedLon, selectedLabel)
         } else {
             locationFallbackNotice = if (userInitiated) {
                 "Semnal GPS recent indisponibil (>15 min sau fără fix). Se folosește locația presetată: $selectedLabel."
             } else {
                 "Fără fix GPS recent — se folosește locația implicită: $selectedLabel."
             }
-            onComputeForLocation(selectedLat, selectedLon, selectedLabel)
+            applyLocation(selectedLat, selectedLon, selectedLabel)
         }
     }
 
@@ -96,7 +176,7 @@ fun RealTransitPlannerPanel(
                 resolveDeviceLocationAndLoad(false)
             } else {
                 locationFallbackNotice = "Locația GPS nu este autorizată — se folosește locația implicită: $selectedLabel."
-                onComputeForLocation(selectedLat, selectedLon, selectedLabel)
+                applyLocation(selectedLat, selectedLon, selectedLabel)
             }
         }
     }
@@ -135,7 +215,7 @@ fun RealTransitPlannerPanel(
                         }
                     }
                     IconButton(
-                        onClick = { onComputeForLocation(selectedLat, selectedLon, selectedLabel) },
+                        onClick = { applyLocation(selectedLat, selectedLon, selectedLabel) },
                         enabled = !isLoading,
                         modifier = Modifier.testTag("refresh_transit_planner_button")
                     ) {
@@ -189,7 +269,7 @@ fun RealTransitPlannerPanel(
                                 selectedLon = preset.lon
                                 selectedLabel = preset.label
                                 locationFallbackNotice = null
-                                onComputeForLocation(preset.lat, preset.lon, preset.label)
+                                applyLocation(preset.lat, preset.lon, preset.label)
                             },
                             color = if (active) AccentCyan.copy(alpha = 0.2f) else Color(0xFF162033),
                             shape = RoundedCornerShape(8.dp),
@@ -206,22 +286,24 @@ fun RealTransitPlannerPanel(
                     }
                 }
 
+                TextButton(onClick = { inputError = false; editFilter = true }) { Text(filterWords[0]) }
                 val displayedLabel = snapshot?.observerLabel ?: selectedLabel
                 val displayedLat = snapshot?.observerLatDeg ?: selectedLat
                 val displayedLon = snapshot?.observerLonDeg ?: selectedLon
-                val isSnapshotStale = snapshot != null && (snapshot.observerLabel != selectedLabel || snapshot.observerLatDeg != selectedLat || snapshot.observerLonDeg != selectedLon)
+                val isSnapshotStale = snapshot != null && (snapshot.observerLabel != selectedLabel || snapshot.observerLatDeg != selectedLat || snapshot.observerLonDeg != selectedLon || snapshot.filter != filter)
 
                 Text(
                     "Observator rezultat: $displayedLabel (${formatLatLonHemisphere(displayedLat, displayedLon, decimals = 4)})" +
-                        (snapshot?.let { " • ${it.events.size} tranzituri observabile din subsetul de ${it.planetsEvaluated} ținte NASA" } ?: ""),
+                        (snapshot?.let { " • ${it.events.size} tranzituri observabile din ${it.planetsEvaluated} ținte eligibile / ${it.archiveRowsRead} înregistrări NASA" } ?: ""),
                     color = TextSecondary,
                     fontSize = 10.5.sp,
                     fontFamily = FontFamily.Monospace
                 )
 
+                Text(twilightLabel(snapshot?.filter?.twilight ?: filter.twilight), color = TextSecondary)
                 if (isSnapshotStale) {
                     Text(
-                        "Rezultatele afișate corespund locației $displayedLabel, nu selecției $selectedLabel.",
+                        "Rezultatele afișate provin dintr-o locație sau din filtre anterioare.",
                         color = AccentAmber,
                         fontSize = 10.5.sp
                     )
@@ -263,22 +345,18 @@ fun RealTransitPlannerPanel(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Text(
-                    "Nu există tranzituri observabile în subsetul evaluat (${snapshot.planetsEvaluated} ținte NASA filtrate V < 12.8, Alt > 25°, noapte astronomică) în următoarele 7 zile pentru ${snapshot.observerLabel}.",
+                    "Nu există tranzituri observabile în selecția evaluată (${snapshot.planetsEvaluated} ținte NASA) în următoarele ${snapshot.lookaheadDays} zile pentru ${snapshot.observerLabel}.",
                     color = TextSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(16.dp)
                 )
-            }
-        } else {
-            snapshot?.events.orEmpty().forEach { ev ->
-                ObservableTransitCard(event = ev)
             }
         }
     }
 }
 
 @Composable
-private fun ObservableTransitCard(event: ObservableTransitEvent) {
+internal fun ObservableTransitCard(event: ObservableTransitEvent) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -325,7 +403,7 @@ private fun ObservableTransitCard(event: ObservableTransitEvent) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    "V=${String.format(Locale.US, "%.2f", event.vMag)}",
+                    "V=${event.vMag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"}",
                     color = Color.White,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace

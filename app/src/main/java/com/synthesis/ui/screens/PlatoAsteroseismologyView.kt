@@ -14,6 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
+import com.synthesis.R
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.ui.components.ScientificResultHeading
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -28,6 +32,9 @@ import java.util.Locale
 fun PlatoAsteroseismologyView(
     targets: List<PlatoAsteroseismicResult>
 ) {
+    val language = LocalAppLanguage.current
+    val context = LocalContext.current
+    val localized = androidx.compose.runtime.remember(context, language) { localizedAppContext(context) }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -142,7 +149,15 @@ fun PlatoAsteroseismologyView(
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             ScientificResultHeading("plato_age_heading", title = { captionModifier ->
-                                Text(modifier = captionModifier, text = "PROXY VÂRSTĂ (NU MĂSURATĂ): ${String.format(Locale.US, "%.2f", result.stellarAgeGyr)} Gyr", color = AccentGreen, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+                                val age = result.stellarAgeGyr
+                                Text(
+                                    modifier = captionModifier,
+                                    text = age?.let { localized.getString(R.string.plato_age_proxy_value, it) }
+                                        ?: localized.getString(R.string.plato_age_proxy_unavailable),
+                                    color = if (age == null) AccentAmber else AccentGreen,
+                                    fontWeight = FontWeight.Bold,
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
                             }, badge = {
                                 Text("Durată estimată a secvenței principale: ${String.format(Locale.US, "%.1f", result.mainSequenceLifetimeGyr)} Gyr", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
                             })

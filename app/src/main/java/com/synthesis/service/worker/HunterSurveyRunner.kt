@@ -20,6 +20,7 @@ import com.synthesis.service.worker.HunterStatus.Kind
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
+import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterTceMatcher
 import com.synthesis.engine.xilon.HunterResiduals
@@ -437,10 +438,11 @@ internal class HunterSurveyRunner @Inject constructor(
             fun gridReceipt(completed: Int) = JSONObject().put("minimumDays", standard.minimum)
                 .put("maximumDays", standard.maximum).put("requestedGridPoints", standard.gridPoints)
                 .put("completedGridPoints", completed).put("remainingGridPoints", standard.gridPoints - completed)
-                .put("pass", pass).put("hardGridLimit", HunterBlsCheckpoint.MAX_POINTS)
+                .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
+                .put("requiredGridPoints", if (standard.requiredGridPoints.isFinite()) standard.requiredGridPoints else JSONObject.NULL)
                 .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", spent)
                 .put("limitWork", limit).put("executed", completed == standard.gridPoints)
-            if (standard.gridPoints !in 2..HunterBlsCheckpoint.MAX_POINTS)
+            if (standard.gridPoints < 2 || standard.requiredGridPoints > Int.MAX_VALUE.toDouble())
                 throw PendingGrid(gridReceipt(0).put("reason", "UNREPRESENTABLE_GRID"), blocked = true)
             val costPerPoint = standard.gridWork(residualA.size) / standard.gridPoints
             if (costPerPoint > limit)
@@ -449,44 +451,47 @@ internal class HunterSurveyRunner @Inject constructor(
                 listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
                 pass, standard.minimum, standard.maximum, standard.gridPoints, residualA,
             )
-            val checkpoint = HunterBlsCheckpoint(File(checkpoints, "${pass}-ab.bin"))
-            var prefix = checkpoint.load(key, standard.gridPoints)
-            var bls: TessFitsLightCurveEngine.BlsOutput?
-            do {
-                val completed = prefix?.count ?: 0
-                if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
-                    spent = 0L
-                val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
-                val stop = (completed + allowance).coerceAtMost(standard.gridPoints.toLong()).toInt()
-                if (completed < standard.gridPoints && stop == completed)
-                    throw PendingGrid(gridReceipt(completed).put("reason", "BUDGET"))
-                checkResources((standard.gridPoints + 1) * 8)
-                state.analyze(p.tic)
-                val context = currentCoroutineContext()
-                var latest = completed
-                bls = engine.scanBoxLeastSquares(residualA, standard.minimum, standard.maximum,
-                    standard.gridPoints, prefix, stop, savePrefix = { progress ->
-                        context.ensureActive()
-                        state.checkActive()
-                        try {
-                            checkpoint.save(key, standard.gridPoints, progress)
-                        } catch (e: IOException) {
-                            throw HunterResumableTransport.LocalStorage(e)
+            val manifest = File(checkpoints, "${pass}-ab.spectrum")
+            val (bls, completeCount) = try {
+                checkResources(256 * 8)
+                val old = if (manifest.isFile) null else
+                    HunterBlsCheckpoint(File(checkpoints, "${pass}-ab.bin")).load(key, standard.gridPoints)
+                HunterFileSpectrum(manifest, key, standard.gridPoints, old).use { spectrum ->
+                    var output: TessFitsLightCurveEngine.BlsOutput?
+                    do {
+                        val completed = spectrum.count
+                        if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
+                            spent = 0L
+                        val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
+                        val stop = (completed + allowance).coerceAtMost(standard.gridPoints.toLong()).toInt()
+                        if (completed < standard.gridPoints && stop == completed)
+                            throw PendingGrid(gridReceipt(completed).put("reason", "BUDGET"))
+                        state.analyze(p.tic)
+                        val context = currentCoroutineContext()
+                        var latest = completed
+                        output = engine.scanBoxLeastSquares(residualA, standard.minimum, standard.maximum,
+                            standard.gridPoints, stopExclusive = stop, spectrum = spectrum, onCommit = { count ->
+                                spent += (count - latest) * costPerPoint
+                                latest = count
+                                if (count < standard.gridPoints) {
+                                    if (sliceExpired()) throw PendingGrid(gridReceipt(count).put("reason", "TIME_SLICE"))
+                                    checkResources(256 * 8)
+                                }
+                            },
+                        ) {
+                            context.ensureActive()
+                            state.checkActive()
                         }
-                        spent += (progress.count - latest) * costPerPoint
-                        latest = progress.count
-                        prefix = progress
-                        if (progress.count < standard.gridPoints && sliceExpired())
-                            throw PendingGrid(gridReceipt(progress.count).put("reason", "TIME_SLICE"))
-                    },
-                ) {
-                    context.ensureActive()
-                    state.checkActive()
+                        if (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
+                    } while (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
+                    if (output == null)
+                        throw PendingGrid(gridReceipt(spectrum.count).put("reason", "BUDGET"))
+                    output to spectrum.count
                 }
-                if (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
-            } while (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
-            if (bls == null) throw PendingGrid(gridReceipt(prefix?.count ?: 0).put("reason", "BUDGET"))
-            if (prefix?.count == standard.gridPoints)
+            } catch (e: IOException) {
+                throw HunterResumableTransport.LocalStorage(e)
+            }
+            if (completeCount == standard.gridPoints)
                 completedGrids += gridReceipt(standard.gridPoints).put("discoverySpanDays", baseline)
                     .put("validationSpanDays", spanB).put("gridDriftDays", standard.gridDriftDays)
             if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
@@ -697,7 +702,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 return if (pending.blocked) Outcome.FAILED else Outcome.YIELDED
             } catch (e: UnusableCurve) {
                     // A previously started numerical scan is not a terminal negative.
-                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") } == true)
+                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") || it.name.endsWith(".spectrum") } == true)
                         throw Unavailable(HunterErrorCode.SOURCE_CHANGED)
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
