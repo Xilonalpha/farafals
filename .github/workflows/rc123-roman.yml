@@ -1,0 +1,54 @@
+name: Roman archive and real OGLE regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration-rc123]
+    paths:
+      - '.github/workflows/rc123-roman.yml'
+      - 'app/src/**/Roman*.kt'
+      - 'app/src/**/OfficialRomanDiscoveryCard.kt'
+      - 'app/src/main/res/**/roman_discovery.xml'
+      - 'app/src/test/resources/roman/**'
+      - 'repair_audit/roman/**'
+permissions:
+  contents: read
+jobs:
+  roman_jvm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Roman unit tests including real pinned archive response
+        run: bash ./gradlew :app:testDebugUnitTest --tests '*Roman*Test'
+      - name: Real published OGLE-IV photometry regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p roman-evidence
+          curl --retry 3 -fsSL https://github.com/JetBrains/kotlin/releases/download/v2.2.21/kotlin-compiler-2.2.21.zip -o "$RUNNER_TEMP/kotlin.zip"
+          echo "a623871f1cd9c938946948b70ef9170879f0758043885bbd30c32f024e511714  $RUNNER_TEMP/kotlin.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/roman-kotlin"
+          curl --retry 3 --max-time 60 -fsSL https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat -o "$RUNNER_TEMP/ogle.dat"
+          echo "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186  $RUNNER_TEMP/ogle.dat" | sha256sum -c
+          "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt repair_audit/roman/RomanPointLensReplay.kt -include-runtime -d "$RUNNER_TEMP/roman.jar"
+          java -jar "$RUNNER_TEMP/roman.jar" "$RUNNER_TEMP/ogle.dat" roman-evidence | tee roman-evidence/ogle.log
+      - name: Verify the exact public Roman CGI commissioning FITS
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/roman/RomanCgi*.kt repair_audit/roman/RomanCgiReplay.kt -include-runtime -d "$RUNNER_TEMP/roman-cgi.jar"
+          java -jar "$RUNNER_TEMP/roman-cgi.jar" | tee roman-evidence/cgi.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: roman-jvm-evidence
+          path: |
+            app/build/test-results/
+            roman-evidence/

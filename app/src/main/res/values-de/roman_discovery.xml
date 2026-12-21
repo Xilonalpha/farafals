@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="xilon_roman_entry">Roman · offizielles Archiv</string>
+    <string name="xilon_roman_title">Roman in XILON Discovery</string>
+    <string name="xilon_roman_mission">NASA-Weltraumteleskop Nancy Grace Roman • WFI-Inbetriebnahmemetadaten (Programm 1008) suchen oder separat ein CGI-Referenzbild öffnen. Beides liefert keine analysierten Lichtkurven.</string>
+    <string name="xilon_roman_unavailable">Analyse der Roman-Beobachtungen: Für die folgenden Methoden liegt keine verifizierte Eingabereihe vor. Nichts läuft automatisch.</string>
+    <string name="xilon_roman_method">Mikrolinsenanalysen brauchen eine kalibrierte Zeitreihe und ein Modell mit Lichtüberlagerung. Transitsuchen brauchen geprüfte Photometrie mehrerer Epochen. Ein einzelnes Bild reicht nicht.</string>
+    <string name="xilon_roman_separation">TESS TIC, BLS und SPOC bleiben getrennt. Simulationen und Planungsunterlagen sind keine Flugbeobachtungen.</string>
+    <string name="xilon_roman_fetch">MAST abfragen</string>
+    <string name="xilon_roman_loading">Metadaten werden abgefragt…</string>
+    <string name="xilon_roman_failed">Die offizielle Antwort konnte nicht geprüft werden. Kein Ergebnis oder Export.</string>
+    <string name="xilon_roman_empty">Keine Zeilen auf dieser Seite. Das ist keine Aussage über alle Roman-Daten.</string>
+    <string name="xilon_roman_page">Programm %1$d • Offset %2$d • erhalten %3$d</string>
+    <string name="xilon_roman_received">Abgerufen (UTC): %1$s</string>
+    <string name="xilon_roman_hash">SHA-256 der Metadatenantwort (nicht des Produkts): %1$s</string>
+    <string name="xilon_roman_row">Dateisatz: %1$s • Archivdatei-ID: %2$s</string>
+    <string name="xilon_roman_row_type">Instrument: %1$s • Stufe: %2$s • Typ: %3$s</string>
+    <string name="xilon_roman_previous">Vorherige Seite</string>
+    <string name="xilon_roman_next">Nächste Seite</string>
+    <string name="xilon_roman_close">Schließen</string>
+    <string name="xilon_roman_archive_docs">Offizielle Dokumentation des Roman-Archivs</string>
+    <string name="xilon_roman_select_for_export">Archiveintrag auswählen</string>
+    <string name="xilon_roman_csv">Abrufbeleg als CSV</string>
+    <string name="xilon_roman_json">Abrufbeleg als JSON</string>
+    <string name="xilon_roman_pdf">Abrufbeleg als PDF</string>
+    <string name="xilon_roman_na">Nicht verfügbar</string>
+    <string name="xilon_roman_cached">Offline-Kopie einer früheren Antwort; dies sind keine Live-Metadaten.</string>
+    <string name="xilon_roman_asdf">Eine Inbetriebnahme-ASDF prüfen (3,2 MB)</string>
+    <string name="xilon_roman_asdf_wait">ASDF-Datei wird geprüft…</string>
+    <string name="xilon_roman_asdf_failed">Die Inbetriebnahmedatei konnte nicht verifiziert werden.</string>
+    <string name="xilon_roman_asdf_ready">Segmentierungskarte: %1$s • %2$d Byte. Nicht analysiert.</string>
+    <string name="xilon_roman_product_hash">SHA-256 des Produkts: %1$s</string>
+    <string name="xilon_roman_asdf_save">Verifizierte ASDF speichern</string>
+    <string name="xilon_roman_cgi_view">Ein CGI-FITS zur Inbetriebnahme ansehen (10,7 MB)</string>
+    <string name="xilon_roman_cgi_wait">CGI-FITS wird geprüft…</string>
+    <string name="xilon_roman_cgi_failed">Das CGI-Referenzbild konnte nicht verifiziert werden.</string>
+    <string name="xilon_roman_cgi_axes">PSF-Referenz, kein Planetennachweis. Detektor X/Y: %1$d × %2$d Pixel; keine Himmelskarte.</string>
+    <string name="xilon_roman_cgi_scale">Darstellungsbereich, Perzentile 1–99: %1$.4g bis %2$.4g %3$s.</string>
+    <string name="xilon_roman_asdf_cache">Cache-Datei, Prüfsumme erneut geprüft.</string>
+    <string name="xilon_roman_asdf_resumed">Download ab Byte %1$d fortgesetzt.</string>
+</resources>

@@ -1,0 +1,83 @@
+# Roman mission integration: commissioning receipt and preview
+
+Scope: Roman WFI/CGI commissioning archive access and an independent ground-based
+microlensing model benchmark. **No Roman planetary candidate is produced.**
+
+## Official sources and separation
+
+* [STScI/MAST archive release](https://archive.stsci.edu/blog/2026/12-Dec/roman-release.html):
+  public Roman commissioning data opened December 8, 2026. A flight file can be
+  real without being appropriate for time-series or planet analysis.
+* [Roman WFI archive](https://archive.stsci.edu/missions-and-data/roman/) and
+  [Roman data FAQ](https://roman-docs.stsci.edu/roman-news-hub/roman-data-access-faq):
+  use typed WFI metadata, not generic TESS FITS models. First science releases must
+  be verified individually rather than inferred from the commissioning schedule.
+* [Roman CGI format](https://roman-docs.ipac.caltech.edu/data-handbook/coronagraph-instrument-data/roman-coronagraph-data-format-and-access)
+  and [NASA/JPL starlight-suppression demonstration](https://www.jpl.nasa.gov/news/nasas-roman-successfully-masks-glare-of-nearby-star-beta-carinae/):
+  Level 2b is an instrument data product, not a discovery. Do not equate measured
+  starlight suppression with angular sensitivity or planet contrast.
+
+## Verified paths
+
+| Path | Inputs and validation | What it does not do |
+|---|---|---|
+| XILON → Roman → WFI program 1008 | Dedicated STScI POST; validates schema, requested page, program and instrument. Last metadata page cache stores original UTC and digest, not a synthetic response. CSV/JSON/PDF receipts clearly distinguish metadata checksum and product checksum. | Not a global Roman catalogue or a photometry pipeline. Some response fields (e.g. observation time scale) are absent; never replace them with retrieval UTC. |
+| WFI product | One listed public L4 segmentation map `r01008_p_v01001001001001_082m68x58y32_f213_segm.asdf`, 3,194,729 bytes, SHA-256 `95d61fef211cb4b2939f4607197fe1c512550100f43bf26edc20b99fb20bcb2e`. Only exact matching archive listing and allowed storage origin. | No generic multi-GB download, no ASDF scientific pixel inference. Partial bytes never exported. Restart/resume is user-initiated; no background survey agent. |
+| CGI image | One public `cgi_0116302001001001001_20261113t0100303_l2b.fits`, 10,725,120 bytes, SHA-256 `4c53a81513f93b123277c70a99edb919e8fd8222345770429af9f46f95e9eb78`. Program 1163 commissioning PSF reference: SCI at HDU 1, 1024 × 1024, BITPIX −32, unit photoelectron. Readout from filename separately sourced as UTC, not exposure midpoint. | Preview is bounded block-average, percentile 1–99 grayscale, in detector pixels only. No WCS claim, PSF subtraction/fitting, point-source inference, contrast curve or inter-epoch planet claim. |
+| Point-source point-lens (PSPL) | Ground OGLE-IV photometry; actual weighted Kotlin fit for calibrated relative total flux, with non-negative blended flux. Emits reproducible chi-square fit and residuals. | Not an operational sky scan, covariance, finite-source, binary-lens, annual-parallax or FAP engine. |
+| Roman transit, multiplanet and rogue modes | Scientific mode fails closed: no verified input series in this build. Existing TESS workflows are unchanged. | No unfounded FAP, host exclusion, discovery, cross-survey associations, notifications or automation. |
+
+The WFI product route accepts only exact signed redirect host/path from the official
+MAST retrieval endpoint, no second redirect, and no ephemeral URL persisted in
+the product or export. The WFI Range branch uses a pinned strong ETag, exact 206
+Content-Range and expected length, and final whole-file SHA-256; a valid 200
+restarts. The content-addressed completed file is rehashed before use. CGI
+uses the separate pinned retrieval path and a bounded FITS image parser that
+passes only the exact published calibration example.
+
+## Repeatable observational benchmark
+
+Official [OGLE-2015-BLG-0001 record](https://ogle.astrouw.edu.pl/ogle4/ews/2015/blg-0001.html)
+and [raw published DIA photometry](https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat).
+5025 rows; SHA-256 `f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186`.
+Dates are Hel.JD as published. Relative flux zero point 18 mag is arbitrary;
+magnitude errors are propagated to first order. Fit uses a bounded search
+and weighted analytic source and background fluxes; the survey ephemeris is
+used for comparison only. OGLE reports t_E = 71.084 d, t_0 = 2457082.428 HJD
+and u0 = 0.338. SINTESYS recovers t_E = 70.6954 d, t_0 = 2457082.5907 HJD,
+u0 = 0.34007 with χ² 21967.37 against 551532.14 for a constant.
+High reduced χ² is a warning against interpreting the fit as a noise model or
+computing uncertainty from that χ². Before-event control (3383 measured rows)
+improves χ² by about 63, versus about 529565 for the full event. Constructed
+constant-flux and malformed FITS tests are explicitly synthetic and separate.
+
+A short Einstein crossing time is a triage indicator and cannot resolve mass,
+relative distance and proper motion or exclude a wide host. See
+[Mróz et al. 2020, OGLE-2016-BLG-1928](https://doi.org/10.3847/2041-8213/abbfad);
+that published ultrashort event required finite-source analysis. SINTESYS
+does not certify such a classification, nor claim a confirmed rogue planet.
+
+The CI workflow runs the Kotlin regressions, keeps JSON and residual CSV,
+and retrieves the exact CGI example independently. These verifications do
+not replace physical Android, visual accessibility, full independent
+scientific audit, signing, or Google Play requirements.
+
+## Development validation
+
+Seven JVM tests passed (constructed FITS bounds and scaling, two real archive
+metadata records plus negative cases, metadata cache tamper rejection and receipts).
+The exact Kotlin transport queried live MAST WFI metadata and resumed the verified
+ASDF from a seeded 123,456-byte prefix over a real HTTP 206 response, rehashed
+the 3,194,729-byte file, then verified the same file from the local cache.
+This is a resume interoperability test, not a physical-phone network-loss test.
+The exact Kotlin CGI transport decoded the real pinned file: 1,047,395 finite
+pixels out of 1,048,576, with the remaining values not treated as source detections.
+Translation resource parity is checked statically; emulator and physical-device
+appearance still need to be verified separately.
+
+Release blockers carried from 2568308: the Hunter migration test now writes its
+fixture in target-app preferences; the release signing configuration is attached
+only when all four existing signing inputs are provided. No key is supplied.
+Both repairs still require fresh workflow results. The separate API 30 live FITS
+timeout is not considered fixed; the script now prints coarse acceptance phases
+on failure without changing any required check.

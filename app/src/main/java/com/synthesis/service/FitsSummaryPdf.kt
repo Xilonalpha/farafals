@@ -35,3 +35,22 @@ internal fun writeFitsSummaryPdf(metadata: FitsMetadata, output: OutputStream) {
         document.close()
     }
 }
+
+internal fun RomanEvidenceExport.writePdf(receipt: RomanArchiveReceipt, output: OutputStream) {
+    val lines = listOf("SINTESYS - ROMAN MAST", "ARCHIVE RECEIPT - NOT A SCIENCE RESULT") +
+        receipt.fields().entries.flatMap { (label, value) -> "$label: ${value ?: "N/A"}".chunked(76) }
+    val document = PdfDocument()
+    try {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK; textSize = 10f; typeface = android.graphics.Typeface.MONOSPACE
+        }
+        lines.chunked(49).forEachIndexed { index, text ->
+            val page = document.startPage(PdfDocument.PageInfo.Builder(595, 842, index + 1).create())
+            text.forEachIndexed { row, line -> page.canvas.drawText(line, 32f, 35f + row * 15f, paint) }
+            document.finishPage(page)
+        }
+        document.writeTo(output)
+    } finally {
+        document.close()
+    }
+}

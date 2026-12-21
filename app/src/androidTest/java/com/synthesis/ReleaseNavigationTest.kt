@@ -24,6 +24,27 @@ import org.junit.runner.RunWith
 class ReleaseNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun romanArchiveEntryShowsNoVerifiedScienceAndDoesNotQueryAutomatically() {
+        val home = ui.onNodeWithTag("home_content", useUnmergedTree = true)
+        home.performScrollToKey("catalog_item_xilon_ai")
+        ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
+        val xilon = ui.onNodeWithTag("xilon_content", useUnmergedTree = true)
+        xilon.performScrollToKey("official_roman_discovery")
+        ui.onNodeWithTag("xilon_roman_open").assertIsDisplayed().performTouchInput { click() }
+        ui.onNodeWithTag("xilon_roman_dialog").assertExists()
+        ui.onNodeWithTag("xilon_roman_analysis_unavailable", useUnmergedTree = true).assertExists()
+        ui.onNodeWithTag("xilon_roman_fetch").assertIsDisplayed()
+        ui.onNodeWithTag("xilon_roman_catalog_page", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("xilon_roman_export_csv").assertDoesNotExist()
+        ui.onNodeWithTag("xilon_roman_asdf_ready", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("xilon_roman_cgi_preview", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("xilon_roman_close").assertIsDisplayed().performTouchInput { click() }
+        ui.onNodeWithTag("xilon_roman_dialog").assertDoesNotExist()
+        xilon.performScrollToNode(hasTestTag("xilon_tic_input"))
+        ui.onNodeWithTag("xilon_tic_input").assertExists()
+    }
+
+
     @Test fun officialSpocArchiveEntryRejectsAnUnspecifiedEventBeforeNetwork() {
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
         ui.onNodeWithTag("catalog_item_xilon_ai").performClick()

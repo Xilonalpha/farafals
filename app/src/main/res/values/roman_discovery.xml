@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="xilon_roman_entry">Roman · official archive</string>
+    <string name="xilon_roman_title">Roman in XILON Discovery</string>
+    <string name="xilon_roman_mission">NASA Nancy Grace Roman Space Telescope • Search WFI commissioning metadata (program 1008) or open one separate CGI reference image. Neither provides analyzed light curves.</string>
+    <string name="xilon_roman_unavailable">Roman flight analysis: no verified input series for the methods below. Nothing runs automatically.</string>
+    <string name="xilon_roman_method">Microlensing needs a calibrated time series and a model including blending. Transit searches require vetted multi-epoch photometry. A single imaging product cannot provide either.</string>
+    <string name="xilon_roman_separation">TESS TIC, BLS and SPOC workflows remain separate. Simulations and planning material are not flight observations.</string>
+    <string name="xilon_roman_fetch">Query official MAST</string>
+    <string name="xilon_roman_loading">Requesting metadata…</string>
+    <string name="xilon_roman_failed">The official response could not be verified. No result or export.</string>
+    <string name="xilon_roman_empty">No rows on this page. This is not a statement about all Roman data.</string>
+    <string name="xilon_roman_page">Program %1$d • offset %2$d • returned %3$d</string>
+    <string name="xilon_roman_received">Retrieved (UTC): %1$s</string>
+    <string name="xilon_roman_hash">Metadata response SHA-256 (not the product): %1$s</string>
+    <string name="xilon_roman_row">File set: %1$s • archive file ID: %2$s</string>
+    <string name="xilon_roman_row_type">Instrument: %1$s • level: %2$s • type: %3$s</string>
+    <string name="xilon_roman_previous">Previous page</string>
+    <string name="xilon_roman_next">Next page</string>
+    <string name="xilon_roman_close">Close</string>
+    <string name="xilon_roman_archive_docs">Official Roman archive documentation</string>
+    <string name="xilon_roman_select_for_export">Select an archive record</string>
+    <string name="xilon_roman_csv">Export receipt CSV</string>
+    <string name="xilon_roman_json">Export receipt JSON</string>
+    <string name="xilon_roman_pdf">Export receipt PDF</string>
+    <string name="xilon_roman_na">Unavailable</string>
+    <string name="xilon_roman_cached">Offline copy of an earlier response; this is not live metadata.</string>
+    <string name="xilon_roman_asdf">Verify one commissioning ASDF (3.2 MB)</string>
+    <string name="xilon_roman_asdf_wait">Verifying the ASDF…</string>
+    <string name="xilon_roman_asdf_failed">The commissioning file could not be verified.</string>
+    <string name="xilon_roman_asdf_ready">Commissioning segmentation map: %1$s • %2$d bytes. Not analyzed.</string>
+    <string name="xilon_roman_product_hash">Product SHA-256: %1$s</string>
+    <string name="xilon_roman_asdf_save">Save verified ASDF</string>
+    <string name="xilon_roman_cgi_view">View one CGI commissioning FITS (10.7 MB)</string>
+    <string name="xilon_roman_cgi_wait">Verifying CGI FITS…</string>
+    <string name="xilon_roman_cgi_failed">The CGI reference image could not be verified.</string>
+    <string name="xilon_roman_cgi_axes">PSF reference, not a planet detection. Detector X/Y: %1$d × %2$d pixels; not a sky map.</string>
+    <string name="xilon_roman_cgi_scale">Display stretch, percentiles 1–99: %1$.4g to %2$.4g %3$s.</string>
+    <string name="xilon_roman_asdf_cache">Cached file, checksum verified again.</string>
+    <string name="xilon_roman_asdf_resumed">Download resumed at byte %1$d.</string>
+</resources>

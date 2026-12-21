@@ -12,18 +12,19 @@ android {
     namespace = "com.synthesis"
     compileSdk = 36
 
+    val releaseSigning = listOf(
+        "RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD"
+    ).map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
+    require(releaseSigning.all { it == null } || releaseSigning.all { it != null }) {
+        "Incomplete release signing configuration: provide all four RELEASE_* inputs or none."
+    }
     signingConfigs {
-        create("release") {
-            val storeFilePath = System.getenv("RELEASE_STORE_FILE")
-            val storePassword = System.getenv("RELEASE_STORE_PASSWORD")
-            val keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-            val keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
-
-            if (!storeFilePath.isNullOrBlank()) {
-                storeFile = file(storeFilePath)
-                this.storePassword = storePassword ?: ""
-                this.keyAlias = keyAlias ?: ""
-                this.keyPassword = keyPassword ?: ""
+        if (releaseSigning.all { it != null }) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseSigning[0]))
+                storePassword = releaseSigning[1]
+                keyAlias = releaseSigning[2]
+                keyPassword = releaseSigning[3]
             }
         }
     }
@@ -48,7 +49,7 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

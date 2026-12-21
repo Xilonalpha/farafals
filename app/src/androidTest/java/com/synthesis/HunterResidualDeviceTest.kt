@@ -31,9 +31,9 @@ class HunterResidualDeviceTest {
     }
 
     @Test fun exhaustedCursorMigrationUsesAnIndependentPersistentScope() {
-        val context = InstrumentationRegistry.getInstrumentation().context
-        val prefs = context.getSharedPreferences("hunter-regression-cursor-fixture", 0)
-        prefs.edit().clear().commit()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val fixture = "hunter-regression-cursor-fixture-${java.util.UUID.randomUUID()}"
+        val prefs = context.getSharedPreferences(fixture, android.content.Context.MODE_PRIVATE)
         val pair = HunterSectorPair.SOUTH_97_98
         val old = "scope_${pair.name}_"
         val current = HunterResiduals.checkpointScope(pair)
@@ -45,13 +45,13 @@ class HunterResidualDeviceTest {
             check(initial == 0L)
             check(HunterResiduals.replayProgress(ordinalFixture, prefs.getLong(old+"cursor",0), initial).cohortSize == 2955)
             check(prefs.edit().putString(current+"digest", "fixture").putLong(current+"cursor", 1250).commit())
-            val reopened = context.getSharedPreferences("hunter-regression-cursor-fixture", 0)
+            val reopened = context.getSharedPreferences(fixture, android.content.Context.MODE_PRIVATE)
             val resumed = HunterResiduals.resumeCursor(reopened.getString(current+"digest", null), "fixture",
                 reopened.getLong(current+"cursor",0))
             check(resumed == 1250L && reopened.getLong(old+"cursor",0) == 2955L)
             check(HunterResiduals.replayProgress(ordinalFixture, 2955, resumed).finished == 1250)
         } finally {
-            prefs.edit().clear().commit()
+            context.deleteSharedPreferences(fixture)
         }
     }
 

@@ -815,6 +815,7 @@ fun XilonDiscoveryScreen(
             }
 
             item(key = "official_spoc_dv") { OfficialSpocDvCard() }
+            item(key = "official_roman_discovery") { OfficialRomanDiscoveryCard() }
             item(key = "autonomous_planet_hunter") { AutonomousPlanetHunterCard() }
 
             // Tab 0: Dynamic Pure TIC Catalog & Live Stream

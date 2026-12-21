@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="xilon_roman_entry">Roman · arhivă oficială</string>
+    <string name="xilon_roman_title">Roman în XILON Discovery</string>
+    <string name="xilon_roman_mission">Telescopul spațial NASA Nancy Grace Roman • Caută metadate WFI de punere în funcțiune (programul 1008) sau deschide separat o imagine CGI de referință. Niciuna nu furnizează curbe de lumină analizate.</string>
+    <string name="xilon_roman_unavailable">Analiza observațiilor Roman: pentru metodele de mai jos nu avem o serie de intrare verificată. Nimic nu rulează automat.</string>
+    <string name="xilon_roman_method">Microlentila cere o serie temporală calibrată și un model care include amestecul de lumină. Căutarea tranzitelor cere fotometrie verificată la mai multe epoci. O singură imagine nu este suficientă.</string>
+    <string name="xilon_roman_separation">Fluxurile TESS TIC, BLS și SPOC rămân separate. Simulările și planificarea nu sunt observații de zbor.</string>
+    <string name="xilon_roman_fetch">Interoghează MAST</string>
+    <string name="xilon_roman_loading">Se solicită metadatele…</string>
+    <string name="xilon_roman_failed">Răspunsul oficial nu a putut fi verificat. Nu există rezultat sau export.</string>
+    <string name="xilon_roman_empty">Nicio înregistrare în această pagină. Nu este o concluzie despre toate datele Roman.</string>
+    <string name="xilon_roman_page">Programul %1$d • poziție %2$d • primite %3$d</string>
+    <string name="xilon_roman_received">Preluat (UTC): %1$s</string>
+    <string name="xilon_roman_hash">SHA-256 al răspunsului cu metadate (nu al produsului): %1$s</string>
+    <string name="xilon_roman_row">Set de fișiere: %1$s • ID arhivă: %2$s</string>
+    <string name="xilon_roman_row_type">Instrument: %1$s • nivel: %2$s • tip: %3$s</string>
+    <string name="xilon_roman_previous">Pagina anterioară</string>
+    <string name="xilon_roman_next">Pagina următoare</string>
+    <string name="xilon_roman_close">Închide</string>
+    <string name="xilon_roman_archive_docs">Documentația oficială a arhivei Roman</string>
+    <string name="xilon_roman_select_for_export">Selectează o înregistrare din arhivă</string>
+    <string name="xilon_roman_csv">Exportă dovada CSV</string>
+    <string name="xilon_roman_json">Exportă dovada JSON</string>
+    <string name="xilon_roman_pdf">Exportă dovada PDF</string>
+    <string name="xilon_roman_na">Indisponibil</string>
+    <string name="xilon_roman_cached">Copie offline a unui răspuns anterior; metadatele nu sunt în direct.</string>
+    <string name="xilon_roman_asdf">Verifică un ASDF de punere în funcțiune (3,2 MB)</string>
+    <string name="xilon_roman_asdf_wait">Se verifică fișierul ASDF…</string>
+    <string name="xilon_roman_asdf_failed">Fișierul de punere în funcțiune nu a putut fi verificat.</string>
+    <string name="xilon_roman_asdf_ready">Hartă de segmentare: %1$s • %2$d octeți. Neanalizată.</string>
+    <string name="xilon_roman_product_hash">SHA-256 al produsului: %1$s</string>
+    <string name="xilon_roman_asdf_save">Salvează ASDF verificat</string>
+    <string name="xilon_roman_cgi_view">Vezi un FITS CGI de punere în funcțiune (10,7 MB)</string>
+    <string name="xilon_roman_cgi_wait">Se verifică fișierul FITS CGI…</string>
+    <string name="xilon_roman_cgi_failed">Imaginea CGI de referință nu a putut fi verificată.</string>
+    <string name="xilon_roman_cgi_axes">Referință PSF, nu detecție planetară. Detector X/Y: %1$d × %2$d pixeli; nu este o hartă cerească.</string>
+    <string name="xilon_roman_cgi_scale">Scară de afișare, percentilele 1–99: %1$.4g până la %2$.4g %3$s.</string>
+    <string name="xilon_roman_asdf_cache">Fișier din cache, cu amprenta verificată din nou.</string>
+    <string name="xilon_roman_asdf_resumed">Descărcare reluată de la octetul %1$d.</string>
+</resources>

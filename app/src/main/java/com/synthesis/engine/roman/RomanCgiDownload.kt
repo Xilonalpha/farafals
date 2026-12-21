@@ -1,0 +1,77 @@
+package com.synthesis.engine.roman
+
+import java.io.IOException
+import java.net.URI
+import javax.net.ssl.HttpsURLConnection
+
+/** One pinned public commissioning product, not a general URL downloader. Call off the UI thread. */
+internal object RomanCgiDownload {
+    const val product = "cgi_0116302001001001001_20261113t0100303_l2b.fits"
+    const val publicUrl = "https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?product_name=$product"
+    const val readoutUtc = "2026-11-13T01:00:30.3Z"
+    const val productBytes = 10_725_120
+    const val sha256 = "4c53a81513f93b123277c70a99edb919e8fd8222345770429af9f46f95e9eb78"
+    private const val objectHost = "roman-hlpp-arch-stor-l2-ops.s3.us-east-1.amazonaws.com"
+    private const val objectPath = "/science_cgi_level_2b/$product"
+
+    internal fun allowedRedirect(raw: String): URI {
+        val uri = URI(raw)
+        require(uri.scheme == "https" && uri.host == objectHost && uri.port in listOf(-1,443) &&
+            uri.rawPath == objectPath && uri.userInfo == null && uri.fragment == null &&
+            !uri.rawQuery.isNullOrBlank())
+        return uri
+    }
+
+    private fun connect(uri: URI): HttpsURLConnection = (uri.toURL().openConnection() as HttpsURLConnection).apply {
+        instanceFollowRedirects = false
+        connectTimeout = 12_000
+        readTimeout = 20_000
+        requestMethod = "GET"
+        setRequestProperty("Accept", "application/fits, application/octet-stream, binary/octet-stream")
+        setRequestProperty("Accept-Encoding", "identity")
+    }
+
+    @Throws(IOException::class)
+    fun fetch(): RomanCgiImagePreview {
+        try {
+            val first = connect(URI(publicUrl))
+            val bytes = try {
+                when (first.responseCode) {
+                    200 -> readPinnedSize(first)
+                    301, 302, 303, 307, 308 -> {
+                        val uri = allowedRedirect(requireNotNull(first.getHeaderField("Location")))
+                        val second = connect(uri)
+                        try {
+                            require(second.responseCode == 200)
+                            readPinnedSize(second)
+                        } finally { second.disconnect() }
+                    }
+                    else -> throw IOException("CGI archive did not return this product")
+                }
+            } finally { first.disconnect() }
+            val image = RomanCgiFitsPreview.parse(bytes)
+            require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&
+                image.bitpix == -32 && image.unit == "photoelectron")
+            return image
+        } catch (_: Exception) {
+            // Do not leak signed temporary URL or token through an exception/log/export.
+            throw IOException("Pinned Roman CGI commissioning FITS is unavailable or changed")
+        }
+    }
+
+    private fun readPinnedSize(connection: HttpsURLConnection): ByteArray {
+        val contentLength = connection.contentLengthLong
+        require(contentLength < 0 || contentLength == productBytes.toLong())
+        return connection.inputStream.use { input ->
+            val bytes = ByteArray(productBytes)
+            var cursor = 0
+            while (cursor < bytes.size) {
+                val n = input.read(bytes, cursor, bytes.size-cursor)
+                require(n > 0) { "Truncated Roman CGI FITS" }
+                cursor += n
+            }
+            require(input.read() == -1) { "Oversized Roman CGI FITS" }
+            bytes
+        }
+    }
+}
