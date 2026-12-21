@@ -1,0 +1,21 @@
+OCCULTATION_ANALYTIC_CONTROLS_PASS 6
+sector=30 native_rows=16436 BTJD=2115.886989..2141.705415
+30 b shift=+0.00 events=7 rows=295 simultaneous=0 improve_events=6 delta_wss=96.1590 conditional_scale=0.8420
+30 b shift=-0.32 events=6 rows=256 simultaneous=0 improve_events=1 delta_wss=-74.2291 conditional_scale=0.1925
+30 b shift=+0.32 events=7 rows=297 simultaneous=0 improve_events=1 delta_wss=-141.6840 conditional_scale=-0.0090
+30 c shift=+0.00 events=4 rows=200 simultaneous=0 improve_events=0 delta_wss=-1061.4942 conditional_scale=0.1140
+30 c shift=-0.32 events=4 rows=202 simultaneous=0 improve_events=0 delta_wss=-1363.6871 conditional_scale=0.0101
+30 c shift=+0.32 events=4 rows=203 simultaneous=0 improve_events=0 delta_wss=-1569.3936 conditional_scale=-0.0609
+30 d shift=+0.00 events=2 rows=130 simultaneous=0 improve_events=2 delta_wss=100.6262 conditional_scale=0.5914
+30 d shift=-0.32 events=2 rows=132 simultaneous=0 improve_events=0 delta_wss=-581.9992 conditional_scale=-0.0250
+30 d shift=+0.32 events=2 rows=132 simultaneous=0 improve_events=0 delta_wss=-518.7661 conditional_scale=0.0217
+sector=32 native_rows=17608 BTJD=2174.230406..2200.150830
+32 b shift=+0.00 events=6 rows=248 simultaneous=0 improve_events=3 delta_wss=40.6858 conditional_scale=0.6733
+32 b shift=-0.32 events=7 rows=296 simultaneous=7 improve_events=0 delta_wss=-204.9763 conditional_scale=-0.2389
+32 b shift=+0.32 events=6 rows=254 simultaneous=0 improve_events=0 delta_wss=-114.2780 conditional_scale=0.0208
+32 c shift=+0.00 events=5 rows=253 simultaneous=0 improve_events=0 delta_wss=-1265.6624 conditional_scale=0.1335
+32 c shift=-0.32 events=4 rows=203 simultaneous=0 improve_events=0 delta_wss=-1465.1460 conditional_scale=-0.0306
+32 c shift=+0.32 events=5 rows=253 simultaneous=7 improve_events=0 delta_wss=-1803.4108 conditional_scale=-0.0222
+32 d shift=+0.00 events=2 rows=130 simultaneous=0 improve_events=2 delta_wss=124.9013 conditional_scale=0.6140
+32 d shift=-0.32 events=2 rows=131 simultaneous=0 improve_events=0 delta_wss=-614.8479 conditional_scale=-0.0620
+32 d shift=+0.32 events=2 rows=131 simultaneous=0 improve_events=0 delta_wss=-513.0253 conditional_scale=0.0315

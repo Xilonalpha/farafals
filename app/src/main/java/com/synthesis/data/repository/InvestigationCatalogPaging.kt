@@ -119,6 +119,20 @@ internal suspend fun readInvestigationUsgsWindow(
     }, key = { it.asJsonObject.get("id").asString.also { id -> check(id.isNotBlank()) } })
 }
 
+/**
+ * A primary TAP probe is advisory for this entry point. The Investigation catalogue route has
+ * official mirrors and a separately labelled named resolver that do not share that health gate.
+ */
+internal suspend fun <T> dispatchInvestigationSimbad(
+    query: String, onPrimaryTapUnavailable: () -> Unit, primaryTapOnline: Boolean,
+    request: suspend (String) -> T,
+): T? {
+    val term = query.trim()
+    if (term.length !in 1..200 || term.any { it.isISOControl() }) return null
+    if (!primaryTapOnline) onPrimaryTapUnavailable()
+    return request(term)
+}
+
 internal suspend fun readInvestigationSimbadMatches(
     target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200,
 ): List<JsonArray> {

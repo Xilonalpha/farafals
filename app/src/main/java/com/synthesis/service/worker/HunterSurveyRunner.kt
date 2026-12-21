@@ -21,6 +21,7 @@ import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.engine.xilon.HunterChronologicalWindows
 import com.synthesis.engine.xilon.HunterChronologicalSpace
+import com.synthesis.engine.xilon.HunterSurveyCoverage
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
 import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
@@ -401,7 +402,7 @@ internal class HunterSurveyRunner @Inject constructor(
         return Catalogue(tceListUrl, compared, toi.size, hosts.size)
     }
 
-    private class PendingGrid(val receipt: JSONObject, val blocked: Boolean = false) : Exception()
+    private class PendingGrid(val receipt: JSONObject, val completed: List<JSONObject>, val blocked: Boolean = false) : Exception()
 
     private suspend fun classify(
         p: HunterPair, state: State, checkpoints: File, inputDigest: String, sliceExpired: () -> Boolean,
@@ -444,11 +445,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("requiredGridPoints", if (standard.requiredGridPoints.isFinite()) standard.requiredGridPoints else JSONObject.NULL)
                 .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", spent)
                 .put("limitWork", limit).put("executed", completed == standard.gridPoints)
+            fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false) =
+                PendingGrid(gridReceipt(completed).put("reason",reason),completedGrids.toList(),blocked)
             if (standard.gridPoints < 2 || standard.requiredGridPoints > Int.MAX_VALUE.toDouble())
-                throw PendingGrid(gridReceipt(0).put("reason", "UNREPRESENTABLE_GRID"), blocked = true)
+                throw pendingGrid(0,"UNREPRESENTABLE_GRID",blocked=true)
             val costPerPoint = standard.gridWork(residualA.size) / standard.gridPoints
             if (costPerPoint > limit)
-                throw PendingGrid(gridReceipt(0).put("reason", "SINGLE_GRID_POINT_EXCEEDS_BUDGET"), blocked = true)
+                throw pendingGrid(0,"SINGLE_GRID_POINT_EXCEEDS_BUDGET",blocked=true)
             val key = HunterBlsCheckpoint.identity(
                 listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
                 pass, standard.minimum, standard.maximum, standard.gridPoints, residualA,
@@ -467,7 +470,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
                         val stop = (completed + allowance).coerceAtMost(standard.gridPoints.toLong()).toInt()
                         if (completed < standard.gridPoints && stop == completed)
-                            throw PendingGrid(gridReceipt(completed).put("reason", "BUDGET"))
+                            throw pendingGrid(completed,"BUDGET")
                         state.analyze(p.tic)
                         val context = currentCoroutineContext()
                         var latest = completed
@@ -476,7 +479,7 @@ internal class HunterSurveyRunner @Inject constructor(
                                 spent += (count - latest) * costPerPoint
                                 latest = count
                                 if (count < standard.gridPoints) {
-                                    if (sliceExpired()) throw PendingGrid(gridReceipt(count).put("reason", "TIME_SLICE"))
+                                    if (sliceExpired()) throw pendingGrid(count,"TIME_SLICE")
                                     checkResources(256 * 8)
                                 }
                             },
@@ -487,7 +490,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         if (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
                     } while (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
                     if (output == null)
-                        throw PendingGrid(gridReceipt(spectrum.count).put("reason", "BUDGET"))
+                        throw pendingGrid(spectrum.count,"BUDGET")
                     output to spectrum.count
                 }
             } catch (e: IOException) {
@@ -641,7 +644,8 @@ internal class HunterSurveyRunner @Inject constructor(
         val ixA = pair.discovery.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_A) }
         val ixB = pair.validation.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_B) }
         val indexesAll = ixA + ixB
-        val common = indexesAll.minBy { it.first.size }.first.keys.filter { tic -> indexesAll.all { tic in it.first } }
+        val coverageRoster = HunterSurveyCoverage.roster(indexesAll.map { it.first.keys })
+        val common = coverageRoster.matchingSeedTics
         require(common.isNotEmpty())
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
@@ -680,6 +684,10 @@ internal class HunterSurveyRunner @Inject constructor(
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
             .put("discoverySectors", org.json.JSONArray(pair.discovery)).put("validationSectors", org.json.JSONArray(pair.validation))
             .put("indexIntersection", common.size).put("ebExcluded", withheld.size)
+            .put("seedIndexUnion",coverageRoster.unionCount)
+            .put("notInEverySeedIndex",coverageRoster.outsideSeedIntersection)
+            .put("seedTargetScope","INTERSECTION_NOT_ALL_TIC_OR_ALL_METADATA_TARGETS")
+            .put("eligibleAfterEbPolicy",eligible.size)
             .put("ebWithheld", JSONObject().put("scope", "NOT_SEARCHED_BY_EB_POLICY")
                 .put("source", EB_CSV).put("sha256", ebSha).put("count", withheld.size)
                 .put("ticIds", org.json.JSONArray(withheld)))
@@ -699,6 +707,55 @@ internal class HunterSurveyRunner @Inject constructor(
                 seed, indexedProducts + cadenceInventory?.standardSupplement.orEmpty(),
             ) else null
             val p = plan?.pair ?: seed
+            fun selectedPlan() = JSONObject()
+                .put("discoveryFiles",org.json.JSONArray(p.discovery.map { it.filename }))
+                .put("validationFiles",org.json.JSONArray(p.validation.map { it.filename }))
+                .put("cadenceSeconds",120)
+            val describeAdaptiveCoverage: (Int) -> JSONObject? = if (plan == null) { { null } } else {
+                val standard = indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation
+                val fast = cadenceInventory?.fastProducts.orEmpty()
+                val metadataSpace = runCatching { HunterChronologicalSpace.from(standard, fast) }.getOrNull()
+                val selected = metadataSpace?.ordinalOf(p)
+                val alternateCount = HunterChronologicalWindows.windows(standard,fast).count()
+                val describe: (Int) -> JSONObject = { completedGridCount ->
+                    JSONObject()
+                        .put("policy", HunterSectorPlanner.POLICY)
+                        .put("source", HunterSectorPlanner.SNAPSHOT)
+                        .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
+                        .put("cadenceSupplementSha256", HunterSectorPlanner.CADENCE_INDEX_SHA256)
+                        .put("alternateChronologicalCuts", alternateCount)
+                        .put("chronologicalMetadataSpace", metadataSpace?.let {
+                            val coverage = HunterSurveyCoverage.planGridCoverage(it.count,selected,completedGridCount)
+                            JSONObject().put("policy", HunterChronologicalSpace.POLICY)
+                                .put("scope", "METADATA_ONLY_NOT_OBSERVED_OR_SCORED")
+                                .put("identitySha256", it.identity)
+                                .put("sectorCount", it.sectorCount)
+                                .put("distinctCadenceProducts", it.productCount)
+                                .put("ambiguousCadenceSlotsNotSelected", it.ambiguousCadenceSlots)
+                                .put("clockOrCampaignProductsNotSelected", it.excludedCampaignProducts)
+                                .put("plansDecimal", it.count.toString())
+                                .put("currentProductionPlanOrdinalDecimal",selected?.toString() ?: JSONObject.NULL)
+                                .put("plansWithAtLeastOneCompletedGridInThisAttempt",
+                                    coverage.completedMetadataPlans)
+                                .put("plansWithoutACompletedGridInThisAttemptDecimal",
+                                    coverage.metadataPlansWithoutFullGrid.toString())
+                        } ?: JSONObject().put("scope", "UNVERIFIED_METADATA"))
+                        .put("alternateCutStatus", "RESEARCH_NOT_EVALUATED")
+                        .put("fast20sMetadataOnly", org.json.JSONArray(cadenceInventory?.fastIndexedSectors.orEmpty()))
+                        .put("nonChronologicalMetadataOnly", org.json.JSONArray(cadenceInventory?.unsequencedCampaigns.orEmpty()))
+                        .put("unprocessedIndexed120sSectors", org.json.JSONArray(plan.indexedSectors -
+                            (p.discovery + p.validation).map { it.sector }.toSet()))
+                        .put("indexedSectors", org.json.JSONArray(plan.indexedSectors))
+                        .put("ambiguousSectors", org.json.JSONArray(plan.ambiguousSectors))
+                        .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
+                        .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
+                        .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector }))
+                        .put("discoveryFiles",org.json.JSONArray(p.discovery.map { it.filename }))
+                        .put("validationFiles",org.json.JSONArray(p.validation.map { it.filename }))
+                        .put("selectedPlanCompletedGridCount",completedGridCount)
+                }
+                describe
+            }
             state.analyze(tic)
             Settings.commitWhileCurrent(prefs, state.session) {
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())
@@ -716,6 +773,10 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
             } catch (pending: PendingGrid) {
                 val pendingSummary = JSONObject(snapshot.toString()).put("lastTic", tic).put("gridStop", pending.receipt)
+                    .put("coverageClaim","EVALUATED_GRIDS_ONLY")
+                    .put("selectedPlan",selectedPlan())
+                    .put("completedGrids",org.json.JSONArray(pending.completed))
+                    .put("adaptivePlan",describeAdaptiveCoverage(pending.completed.size))
                 if (!Settings.commitWhileCurrent(prefs, state.session) {
                     it.putString(Settings.STATUS, HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT).encode())
                         .putString(Settings.INDEX, pendingSummary.toString())
@@ -750,38 +811,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("completedGrids", org.json.JSONArray(result.completedGrids))
                 .put("coverageClaim", "EVALUATED_GRIDS_ONLY")
                 .put("shortBandPromoted", false)
-            if (plan != null) {
-                val standard = indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation
-                val fast = cadenceInventory?.fastProducts.orEmpty()
-                val metadataSpace = runCatching { HunterChronologicalSpace.from(standard, fast) }.getOrNull()
-                summary.put("adaptivePlan", JSONObject()
-                .put("policy", HunterSectorPlanner.POLICY)
-                .put("source", HunterSectorPlanner.SNAPSHOT)
-                .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
-                .put("cadenceSupplementSha256", HunterSectorPlanner.CADENCE_INDEX_SHA256)
-                .put("alternateChronologicalCuts", HunterChronologicalWindows.windows(standard, fast).count())
-                .put("chronologicalMetadataSpace", metadataSpace?.let {
-                    JSONObject().put("policy", HunterChronologicalSpace.POLICY)
-                        .put("scope", "METADATA_ONLY_NOT_OBSERVED_OR_SCORED")
-                        .put("identitySha256", it.identity)
-                        .put("sectorCount", it.sectorCount)
-                        .put("distinctCadenceProducts", it.productCount)
-                        .put("ambiguousCadenceSlotsNotSelected", it.ambiguousCadenceSlots)
-                        .put("clockOrCampaignProductsNotSelected", it.excludedCampaignProducts)
-                        .put("plansDecimal", it.count.toString())
-                        .put("currentProductionPlanOrdinalDecimal", it.ordinalOf(p)?.toString() ?: JSONObject.NULL)
-                } ?: JSONObject().put("scope", "UNVERIFIED_METADATA"))
-                .put("alternateCutStatus", "RESEARCH_NOT_EVALUATED")
-                .put("fast20sMetadataOnly", org.json.JSONArray(cadenceInventory?.fastIndexedSectors.orEmpty()))
-                .put("nonChronologicalMetadataOnly", org.json.JSONArray(cadenceInventory?.unsequencedCampaigns.orEmpty()))
-                .put("unprocessedIndexed120sSectors", org.json.JSONArray(plan.indexedSectors -
-                    (p.discovery + p.validation).map { it.sector }.toSet()))
-                .put("indexedSectors", org.json.JSONArray(plan.indexedSectors))
-                .put("ambiguousSectors", org.json.JSONArray(plan.ambiguousSectors))
-                .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
-                .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
-                .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector })))
-            }
+            summary.put("selectedPlan",selectedPlan())
+                .put("adaptivePlan",describeAdaptiveCoverage(result.completedGrids.size))
             result.unvetted?.let { summary.put("scopeNotEvaluated", it) }
             if (replayProgress.cohortSize > 0)
                 summary.put("replayOldCohortDone", HunterResiduals.replayProgress(eligible, legacyCursor, tic).finished)

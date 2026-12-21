@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 import subprocess
+import re
 import sys
 from tempfile import TemporaryDirectory
 
@@ -12,16 +13,14 @@ sys.path.insert(0, str(HERE.parent / "residual_replay"))
 from fap_method_pilot import ENGINE, engine_slice
 
 import csv
-with (HERE / "kotlin-coherent-products.tsv").open() as manifest:
-    ROWS = list(csv.DictReader(manifest, delimiter="\t"))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--kotlinc", default="kotlinc")
+    parser.add_argument("--manifest", type=Path, default=HERE / "kotlin-coherent-products.tsv")
     parser.add_argument("--tic", action="append", help="Limit replay to selected exact TICs")
     parser.add_argument("--self-test", action="store_true", help="Run deterministic synthetic checks instead of fetching FITS")
+    parser.add_argument("--header", action="store_true")
     opts = parser.parse_args()
     if opts.self_test:
         source = ENGINE.read_text().split("data class RawFitsCadence(",1)[1].split("\ndata class BlsPeriodogramPoint",1)[0]
@@ -32,9 +31,28 @@ def main():
             subprocess.run([opts.kotlinc,cadence,ENGINE.with_name("HunterCoherentShadow.kt"), HERE / "KotlinCoherentShadowSelfTest.kt","-include-runtime","-d",jar],check=True)
             subprocess.run(["java","-jar",jar],check=True)
         return
-    rows = [r for r in ROWS if (not opts.tic or r["tic"] in opts.tic)]
+    with opts.manifest.open(newline="") as manifest:
+        rows = [r for r in csv.DictReader(manifest, delimiter="\t") if not opts.tic or r["tic"] in opts.tic]
     if not rows:
         parser.error("No selected TIC is in the manifest")
+    if len(rows) % 3:
+        parser.error("Incomplete discovery/holdout triplet")
+    triples = list(zip(rows[::3], rows[1::3], rows[2::3], strict=True))
+    for group in triples:
+        a, b, h = group
+        if [r["role"] for r in group] != ["DISCOVERY_1", "DISCOVERY_2", "HOLDOUT"]:
+            parser.error("Unexpected sector roles")
+        if any(len({r[key] for r in group}) != 1 for key in ("tic", "cadence", "band", "durations")):
+            parser.error("Mismatched discovery/holdout fields")
+        if len({r["sector"] for r in group}) != 3:
+            parser.error("Non-independent sectors")
+    for row in rows:
+        if not re.fullmatch(r"tess[0-9A-Za-z._-]+\.fits", row["file"]):
+            parser.error("Unexpected archive filename")
+        if not re.fullmatch(r"[a-f0-9]{64}", row["sha256"]):
+            parser.error("Unexpected SHA-256 digest")
+    if len({r["file"] for r in rows}) != len(rows):
+        parser.error("Repeated FITS product")
     products = {r["file"]:r["sha256"] for r in rows}
     opts.data.mkdir(parents=True, exist_ok=True)
     inputs = {}
@@ -70,16 +88,12 @@ def main():
                         *(ENGINE.with_name(f) for f in dependencies), "-include-runtime", "-d", jar],
                        check=True)
         args = []
-        for a,b,h in zip(rows[::3],rows[1::3],rows[2::3],strict=True):
-            for key in ("tic","cadence","band","durations"):
-                if not a[key]==b[key]==h[key]:
-                    raise ValueError(f"Unmatched discovery and holdout: {key}")
-            if len({a["sector"],b["sector"],h["sector"]})!=3:
-                raise ValueError("Non-independent sectors")
-            if [r["role"] for r in (a,b,h)]!=["DISCOVERY_1","DISCOVERY_2","HOLDOUT"]:
-                raise ValueError("Unexpected sector roles")
+        for a, b, h in triples:
             args += [a["tic"],a["cadence"],a["band"],a["durations"],*[r["sector"] for r in (a,b,h)],
                      *[inputs[r["file"]] for r in (a,b,h)]]
+        if opts.header:
+            header = (HERE / "kotlin-coherent-results.tsv").read_text().splitlines()[0]
+            print(header, flush=True)
         subprocess.run(["java", "-Xmx1g", "-jar", jar, *args], check=True)
 
 

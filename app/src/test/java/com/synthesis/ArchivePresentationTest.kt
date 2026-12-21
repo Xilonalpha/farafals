@@ -147,4 +147,36 @@ class ArchivePresentationTest {
         } finally { root.deleteRecursively() }
     }
 
+    @Test fun combinedArchiveIncludesNonPlottableRowsAndFiltersAcrossAllDurablePages() {
+        val root = java.nio.file.Files.createTempDirectory("mixed-archive-all").toFile()
+        val scope = "c".repeat(64)
+        val rows = List(711) { n -> catalog.copy(
+            toiId = if (n % 2 == 0) "Twin $n" else "Other $n",
+            ticId = "TIC $n",
+            archiveObjectKey = "PS:fixture-$n",
+            orbitalPeriodDays = if (n % 2 == 0) null else catalog.orbitalPeriodDays,
+        ) }
+        val cache = com.synthesis.ui.screens.MixedDashboardDiskChart
+        try {
+            cache.publishArchive(root, scope, rows).close()
+            assertNull(cache.reopen(root, scope)) // cannot mistake all rows for chart-only scope
+            cache.publishArchive(root, scope, Iterable { error("must reopen the all-row index") }).use { archive ->
+                assertEquals(711L, archive.rows)
+                assertEquals(355L, archive.eligible)
+                assertEquals(rows[699], archive.filterPage(699, 30, null).rows.first())
+                val search = com.synthesis.domain.model.matchingArchiveSearch("Twin")
+                val expected = rows.filter(search)
+                val first = archive.filterPage(0, 30, search)
+                val next = archive.filterPage(requireNotNull(first.nextOffset), 30, search)
+                val tail = archive.filterPage(330, 30, search)
+                assertEquals(356L, first.matching)
+                assertEquals(expected.take(30), first.rows)
+                assertEquals(expected.drop(30).take(30), next.rows)
+                assertEquals(expected.drop(330), tail.rows)
+                assertNull(tail.nextOffset)
+                assertTrue(tail.rows.all { it.orbitalPeriodDays == null })
+            }
+        } finally { root.deleteRecursively() }
+    }
+
 }

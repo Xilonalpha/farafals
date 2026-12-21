@@ -6,6 +6,7 @@ import com.synthesis.domain.model.validation.ValidationStatus
 import com.synthesis.domain.model.xilon.XilonDetectionResult
 import com.synthesis.domain.model.xilon.XilonDiscoveryVerdict
 import com.synthesis.engine.astrometry.AstrometryEngine
+import com.synthesis.engine.xilon.tessSectorRange
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -18,6 +19,7 @@ data class TessPointingAudit(
     val eclipticCoords: AstrometryEngine.EclipticCoords = AstrometryEngine.EclipticCoords(Double.NaN, Double.NaN),
     val claimedSectorStr: String = "",
     val pointingMismatchFlag: Boolean = false,
+    // Compatibility fields: these describe an estimated match, never archived observations.
     val isClaimedSectorObserved: Boolean = false,
     val actualObservedSectors: List<Int> = emptyList(),
     val suggestedCorrectSector: String = "",
@@ -42,6 +44,37 @@ class TessHeasarcValidationEngine @Inject constructor(
         private const val SECTOR_14_LAMBDA_CENTER_DEG = 296.0
         // TESS cameras exclude the ecliptic plane band |beta| < 6 deg in standard hemisphere pointings
         private const val ECLIPTIC_GAP_HALF_WIDTH_DEG = 6.0
+        private val sectorDisplay = Regex(
+            """(?i)^Sector ([0-9]+(?:\s*/\s*[0-9]+)*)(?:\s*\((s[0-9]+(?:\s*,\s*s[0-9]+)*)\))?$"""
+        )
+        private val spocLightCurve = Regex(
+            """tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-(?:s_lc|a_fast-lc)[.]fits"""
+        )
+        private val ticLabel = Regex("""(?i)(?:TIC\s*)?([0-9]+)""")
+
+        internal fun sectorClaims(label: String): List<IntRange> {
+            val value = label.trim()
+            tessSectorRange(value)?.let { return listOf(it) }
+            val display = sectorDisplay.matchEntire(value) ?: return emptyList()
+            val numbers = display.groupValues[1].split('/').map {
+                it.trim().toIntOrNull()?.takeIf { n -> n > 0 } ?: return emptyList()
+            }
+            val codes = display.groups[2]?.value?.split(',')?.map {
+                it.trim().drop(1).toIntOrNull()?.takeIf { n -> n > 0 } ?: return emptyList()
+            }
+            if (codes != null && numbers != codes) return emptyList()
+            return numbers.distinct().map { it..it }
+        }
+
+        private fun archiveMatchesClaim(ticId: String, label: String, product: String?): Boolean {
+            val parsed = spocLightCurve.matchEntire(product ?: return false) ?: return false
+            val knownTic = ticLabel.matchEntire(ticId.trim())?.groupValues?.get(1)?.toLongOrNull() ?: return false
+            val fileTic = parsed.groupValues[2].toLongOrNull()
+            val fileSector = parsed.groupValues[1].toIntOrNull() ?: return false
+            // A single light-curve file cannot establish multi-sector coverage.
+            return knownTic > 0 && fileTic == knownTic && fileSector > 0 &&
+                sectorClaims(label).singleOrNull() == (fileSector..fileSector)
+        }
     }
 
     fun calculateObservedSectors(
@@ -49,6 +82,7 @@ class TessHeasarcValidationEngine @Inject constructor(
         lambdaDeg: Double,
         betaDeg: Double
     ): List<Int> {
+        if (!lambdaDeg.isFinite() || !betaDeg.isFinite() || betaDeg !in -90.0..90.0) return emptyList()
         val cleanTic = ticId.replace("TIC", "", ignoreCase = true).trim()
         if (cleanTic == "150428135") {
             return listOf(
@@ -137,9 +171,17 @@ class TessHeasarcValidationEngine @Inject constructor(
         val ecliptic = astrometryEngine.equatorialToEcliptic(validRa, validDec)
         val observedSectors = calculateObservedSectors(ticId, ecliptic.lambdaDeg, ecliptic.betaDeg)
 
-        val claimedNums = Regex("\\d+").findAll(claimedSectorStr).mapNotNull { it.value.toIntOrNull() }.toList()
-        val isClaimedObserved = claimedNums.isNotEmpty() && claimedNums.any { observedSectors.contains(it) }
-        val pointingMismatchFlag = claimedNums.isNotEmpty() && !isClaimedObserved
+        val claims = sectorClaims(claimedSectorStr)
+        val predicted = observedSectors.toSet()
+        // A DV range gives the search span, not an assertion that every sector was observed.
+        // Slash/comma display lists deliberately preserve discrete evidence, including gaps.
+        val searchSpan = claims.singleOrNull()?.takeIf { it.first != it.last }
+        val isClaimedObserved = searchSpan == null && claims.isNotEmpty() &&
+            claims.all { it.first in predicted }
+        val pointingMismatchFlag = when {
+            searchSpan != null -> predicted.none { it in searchSpan }
+            else -> claims.isNotEmpty() && !isClaimedObserved
+        }
 
         val suggestedCorrectSector = if (observedSectors.isNotEmpty()) {
             val topTwo = observedSectors.take(2)
@@ -149,12 +191,14 @@ class TessHeasarcValidationEngine @Inject constructor(
         } else claimedSectorStr
 
         val explanation = when {
-            claimedNums.isEmpty() ->
-                "Sector nespecificat; estimare geometrică TESS FOV (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): sectoare probabile ${observedSectors.take(6).joinToString()}."
+            claims.isEmpty() ->
+                "Fără sector explicit verificabil; estimare geometrică TESS FOV (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): sectoare probabile ${observedSectors.take(6).joinToString()}."
             pointingMismatchFlag ->
-                "Avertizare geometrică TESS FOV (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): $claimedSectorStr este în afara sectorului estimat (${observedSectors.take(6).joinToString()})."
+                "Avertizare geometrică TESS FOV (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): $claimedSectorStr nu este acoperit integral de estimarea geometrică (${observedSectors.take(6).joinToString()})."
+            searchSpan != null ->
+                "Intervalul TESS se intersectează cu estimarea geometrică FOV; intervalul de căutare nu confirmă observații în fiecare sector."
             else ->
-                "Geometrie TESS FOV consistentă (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): $claimedSectorStr se află în banda de observare."
+                "Geometrie TESS FOV consistentă (λ=${String.format(Locale.US, "%.1f°", ecliptic.lambdaDeg)}, β=${String.format(Locale.US, "%.1f°", ecliptic.betaDeg)}): $claimedSectorStr este compatibil geometric; observația necesită confirmare din arhivă."
         }
 
         return TessPointingAudit(
@@ -212,9 +256,11 @@ class TessHeasarcValidationEngine @Inject constructor(
         val ra: Double? = result.star.ra ?: result.astrometry?.takeIf { it.hasValidCoordinates }?.raDeg
         val dec: Double? = result.star.dec ?: result.astrometry?.takeIf { it.hasValidCoordinates }?.decDeg
 
+        val verifiedIdentity = archiveHeaderVerified &&
+            archiveMatchesClaim(result.star.ticId, result.sector, archiveProductId)
         val rawAudit = auditTessPointing(result.star.ticId, ra, dec, result.sector).copy(
-            isArchiveHeaderVerified = archiveHeaderVerified,
-            archiveProductId = archiveProductId
+            isArchiveHeaderVerified = verifiedIdentity,
+            archiveProductId = archiveProductId.takeIf { verifiedIdentity }
         )
 
         val hasPhotometry = result.signalToNoiseRatio.isFinite() && result.signalToNoiseRatio > 0.0 &&

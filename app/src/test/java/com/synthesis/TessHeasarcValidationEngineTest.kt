@@ -329,5 +329,32 @@ class TessHeasarcValidationEngineTest {
             "Verified archive header + consistent pointing + clean vetting may mark dossier ready",
             dossierVerifiedHeader.readyForExoFopSubmission
         )
+        val verifiedCandidate = detection.copy(secondaryEclipseTested = true)
+        val correct = "tess2019112060037-s0011-0000000150428135-0143-s_lc.fits"
+        for (invalid in listOf(null, "unrelated.fits", correct.replace("s0011", "s0013"),
+            correct.replace("150428135", "150428136"))) {
+            assertFalse(validationEngine.validateCandidate(verifiedCandidate, true, invalid).readyForExoFopSubmission)
+        }
+        assertFalse(validationEngine.validateCandidate(
+            verifiedCandidate.copy(sector = "Sector 11 / 13 (s0011, s0013)"), true, correct
+        ).readyForExoFopSubmission)
     }
+    @Test
+    fun pointingClaimRequiresEveryExplicitSectorAndDoesNotTreatProvenanceTextAsSector() {
+        fun audit(label: String) = validationEngine.auditTessPointing(
+            "150428135", 97.0957, -65.5786, label
+        )
+        assertTrue(audit("Sector 11 / 12 (s0011, s0012)").pointingMismatchFlag)
+        assertFalse(audit("Sector 11 / 12 (s0011, s0012)").isClaimedSectorObserved)
+        assertFalse(audit("s0011-s0013").pointingMismatchFlag)
+        assertFalse(audit("s0011-s0013").isClaimedSectorObserved)
+        assertTrue(audit("s0100-s0102").pointingMismatchFlag)
+        assertTrue(audit("Sector 11 / 13 (s0011, s0013)").isClaimedSectorObserved)
+        assertFalse(audit("Sector 11 (s0012)").isClaimedSectorObserved)
+        assertFalse(audit("TCE_11").isClaimedSectorObserved)
+        assertFalse(audit("Sector 11 (s0011) (est. geometric)").isClaimedSectorObserved)
+        assertFalse(audit("s0001-s2147483647").isClaimedSectorObserved)
+        assertTrue(validationEngine.calculateObservedSectors("150428135", Double.NaN, 0.0).isEmpty())
+    }
+
 }

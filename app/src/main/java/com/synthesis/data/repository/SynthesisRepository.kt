@@ -459,6 +459,7 @@ class SynthesisRepository @Inject constructor(
         val coverage: InvestigationArchiveCoverage,
         val reusedPages: Int = 0,
         val providerNote: String? = null,
+        val simbadNamedPositionOnly: Boolean = false,
     )
 
     private fun archiveAnalysisEstimate(row: ObservationEntity): Long =
@@ -1102,7 +1103,8 @@ class SynthesisRepository @Inject constructor(
                                 row(Double.NaN, hasVerifiedEventTime = false)
                             }, providerNote = "TAP unavailable; Sesame named position only: ${position.canonicalName}, " +
                                 "RA ${position.raDegrees}°, Dec ${position.decDegrees}° (J2000)" +
-                                if (position.reportedCache) "; resolver reports cache" else "")
+                                (if (position.reportedCache) "; resolver reports cache" else ""),
+                                simbadNamedPositionOnly = true)
                         }
                     }
                     fallback.getOrNull()?.let { return@runCatchingPreservingCancellation it }

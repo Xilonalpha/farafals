@@ -47,6 +47,12 @@ internal object TranslationsExoplanets {
         QuadText("Chart mass requires measured-mass catalogue provenance.", "Graficul folosește doar mase cu proveniență de măsurare în catalog.", "Il grafico usa solo masse con provenienza di misura nel catalogo.", "Das Diagramm verwendet nur Massen mit Messnachweis im Katalog."),
         QuadText("Local records", "Înregistrări locale", "Record locali", "Lokale Datensätze"),
         QuadText("Periods under one day", "Perioade sub o zi", "Periodi sotto un giorno", "Perioden unter einem Tag"),
+        QuadText("Matching combined records", "Înregistrări potrivite din catalogul combinat", "Record corrispondenti nel catalogo combinato", "Passende Datensätze im kombinierten Katalog"),
+        QuadText("Previous catalog page", "Pagina anterioară din catalog", "Pagina precedente del catalogo", "Vorherige Katalogseite"),
+        QuadText("Next catalog page", "Pagina următoare din catalog", "Pagina successiva del catalogo", "Nächste Katalogseite"),
+        QuadText("Preparing the combined catalog from storage…", "Se pregătește catalogul combinat din datele stocate…", "Preparazione del catalogo combinato dai dati salvati…", "Der kombinierte Katalog wird aus gespeicherten Daten vorbereitet…"),
+        QuadText("Could not prepare the combined catalog", "Catalogul combinat nu a putut fi pregătit", "Impossibile preparare il catalogo combinato", "Der kombinierte Katalog konnte nicht erstellt werden"),
+        QuadText("Available on disk", "Disponibil pe disc", "Disponibile su disco", "Auf dem Datenträger verfügbar"),
         // Exoplanet Screen & Dashboard
         QuadText("Official import this session", "Import oficial în această sesiune", "Importazione ufficiale nella sessione", "Offizieller Import in dieser Sitzung"),
         QuadText("Verified cached import", "Import verificat din cache", "Importazione verificata dalla cache", "Geprüfter Import aus dem Cache"),

@@ -33,3 +33,15 @@ Regression fixtures are synthetic persistence tests, not astronomical
 measurements: completed cohort resume retains the raw counts/old timestamp,
 rebuilds the TOI index, and preserves rejection of corruption, incomplete
 receipts and obsolete cohorts.
+
+## Archive and Dashboard follow-on
+
+The production Archive refresh requests a disk presentation. The published
+JSON is written and verified as a stream against the SQL-index-backed merge;
+the refresh receives only count, generation and per-table metadata. The
+legacy compatibility snapshot remains explicit and separate. A test sets
+the legacy materialization allowance function to fail if consulted during
+the new publication, seeks to the tail and confirms interrupted replacement
+retains the original bytes. This removes single-population rehydration from
+the Archive refresh; it does not change remote TAP paging or upstream Pure
+TIC hydration.

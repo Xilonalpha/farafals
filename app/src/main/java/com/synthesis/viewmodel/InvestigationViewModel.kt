@@ -155,17 +155,26 @@ class InvestigationViewModel @Inject constructor(
                     _logs.value = _logs.value + "Exoplanet Archive: ${it.size} systems"
                 }
             }
-            if (onlineSources.any { it.id == "simbad" }) {
-                repository.archiveSimbadInvestigation(investigationId, query).onFailure {
-                    _logs.value = _logs.value + (it.message ?: "CDS SIMBAD: coverage unavailable")
-                }.getOrNull()?.let { result ->
+            com.synthesis.data.repository.dispatchInvestigationSimbad(query,
+                onPrimaryTapUnavailable = {
+                    _logs.value = _logs.value + "CDS SIMBAD primary TAP not verified; trying official mirrors and scoped resolver"
+                },
+                primaryTapOnline = onlineSources.any { it.id == "simbad" },
+            ) { target ->
+                repository.archiveSimbadInvestigation(investigationId, target)
+            }?.onFailure {
+                _logs.value = _logs.value + (it.message ?: "CDS SIMBAD: coverage unavailable")
+            }?.getOrNull()?.let { result ->
+                if (result.simbadNamedPositionOnly) {
+                    _logs.value = _logs.value + (result.providerNote ?: "Sesame named position only; TAP not verified")
+                } else {
                     allObservations.addAll(result.analysisRows.map { o -> scopeObs(o) })
-                    _logs.value = _logs.value + "CDS SIMBAD: ${result.archive.rows} archived objects for this name query; " +
+                    _logs.value = _logs.value + "CDS SIMBAD TAP: ${result.archive.rows} archived objects for this name query; " +
                         "${result.reusedPages} resumed pages; ${result.providerNote ?: "provider scope unknown"}; " +
                         (if (result.analysisDeferred) "full archive exceeds legacy analysis window, not analyzed" else
                             "${result.analysisRows.size} included in analysis")
-                    refreshCatalogArchives()
                 }
+                refreshCatalogArchives()
             }
             if (onlineSources.any { it.id == "vizier" }) {
                 repository.fetchVizieRData(query = query).getOrNull()?.let {

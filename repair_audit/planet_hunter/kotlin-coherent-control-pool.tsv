@@ -1,0 +1,9 @@
+tic	label	stratum	band	durations	source
+100100827	WASP-18 b	KNOWN_PLANET_BRIGHT	.60:1.20	.050:.075:.100	https://exoplanetarchive.ipac.caltech.edu/overview/WASP-18
+377064495	TOI-561 b	KNOWN_PLANET_SMALL	.30:.60	.022:.033:.044	https://tess.mit.edu/tess-planet-count/
+309658221	TIC 309658221	ECLIPSING_BINARY_PULSATOR	5.0:9.0	.080:.150:.250	https://doi.org/10.3847/1538-3881/ab1a3b
+29914740	TIC 29914740	ECLIPSING_BINARY_SHORT	.60:1.20	.050:.075:.100	https://www.mdpi.com/2624-8174/8/4/81
+53847727	TIC 53847727	ECLIPSING_BINARY_SHORT	.25:1.20	.030:.045:.048	https://www.mdpi.com/2624-8174/8/4/81
+452991693	TIC 452991693	COMPLEX_ECLIPSING_FIELD	.25:1.80	.025:.035:.047	https://heasarc.gsfc.nasa.gov/docs/tess/tess-weekly-bulletin-sep-28th.html
+441420236	AU Mic	FLARE_ACTIVE_SUBDAY_CHALLENGE	.30:.80	.022:.033:.044	https://doi.org/10.1093/mnras/stag1463
+388857263	Proxima Cen	FLARE_ACTIVE_SUBDAY_CHALLENGE	.30:.80	.022:.033:.044	https://doi.org/10.1093/mnras/stag1463

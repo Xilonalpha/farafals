@@ -74,3 +74,11 @@ require exact-SHA visual and instrumented evidence again. Reopened persisted
 indexes do not waive raw source provenance. A bright validated known-planet
 benchmark does not authorize promoting other targets or adopting uncalibrated
 FAP. No publication is performed by these checks.
+
+## Cumulative review after cca340c
+
+The audit after cca340c additionally checks exact source identity for TESS
+pre-report provenance, a bounded mixed Archive view and explicit SIMBAD
+provider fallback. Report local JVM/build/lint and exact-commit Android
+evidence separately. A queued job is not a pass, and a working named-object
+Sesame resolution does not establish that spatial SIMBAD TAP is operational.

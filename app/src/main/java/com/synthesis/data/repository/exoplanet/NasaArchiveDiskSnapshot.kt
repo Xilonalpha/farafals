@@ -335,13 +335,24 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
     }
 
     /** Streaming cross-table merge; only a successfully validated complete snapshot may replace the old one. */
-    fun writeMerged(now: Long, counts: Map<String, Int>, index: NasaSqliteMergeIndex, checkActive: () -> Unit = {}): NasaArchiveSnapshot {
+    fun writeMerged(now: Long, counts: Map<String, Int>, index: NasaSqliteMergeIndex, checkActive: () -> Unit = {}): NasaArchiveSnapshot =
+        checkNotNull(writeMergedImpl(now, counts, index, loadCompatibilityList = true, checkActive).second)
+
+    /** The production archive needs only the validated row count and pinned generation. */
+    fun publishMergedOnDisk(now: Long, counts: Map<String, Int>, index: NasaSqliteMergeIndex, checkActive: () -> Unit = {}): Int =
+        writeMergedImpl(now, counts, index, loadCompatibilityList = false, checkActive).first
+
+    private fun writeMergedImpl(
+        now: Long, counts: Map<String, Int>, index: NasaSqliteMergeIndex,
+        loadCompatibilityList: Boolean, checkActive: () -> Unit,
+    ): Pair<Int, NasaArchiveSnapshot?> {
         require(now in 1..System.currentTimeMillis())
         require(counts.keys == setOf("pscomppars","toi","cumulative") && counts.values.all { it > 0 })
         val rawTotal = counts.values.sumOf { it.toLong() }
         index.resetDerived()
         var published: NasaArchiveSnapshot? = null
         var diskOnlyBytes: Long? = null
+        var emitted = 0
         writeAtomically({ writer ->
             val w = com.google.gson.stream.JsonWriter(writer)
             w.serializeNulls = false
@@ -352,10 +363,9 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
             counts.forEach { (table, count) -> w.name(table).value(count.toLong()) }
             w.endObject()
             w.name("rows").beginArray()
-            var emitted = 0L
             mergeNasaArchiveIndexed(index, checkActive) {
                 check(it.archiveRetrievedAtMillis == now && it.archiveObjectKey != null &&
-                    it.archiveTable != null && !it.isLocalSnapshot && ++emitted <= rawTotal)
+                    it.archiveTable != null && !it.isLocalSnapshot && emitted < Int.MAX_VALUE && ++emitted <= rawTotal)
                 check(it.officialToiId?.let(index::hasSourceToi) != false)
                 rowAdapter.write(w, it)
             }
@@ -373,7 +383,14 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
             w.flush()
         }, destinationFor = { staged ->
             checkActive()
-            if (staged.length() > restoreByteAllowance()) {
+            if (!loadCompatibilityList) {
+                // SQL source keys are UNIQUE, and merge emits each input row at most once.
+                // Re-read bounded framing and count prior to atomic publication.
+                var reread = 0
+                visitFrom(staged, now, checkActive, { reread++ }, {})
+                check(reread == emitted)
+                file
+            } else if (staged.length() > restoreByteAllowance()) {
                 diskOnlyBytes = staged.length()
                 diskOnly
             } else {
@@ -383,7 +400,7 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
             }
         })
         diskOnlyBytes?.let { throw NasaArchiveDiskOnlyException(counts,it) }
-        return checkNotNull(published)
+        return emitted to published
     }
 
     private fun writeAtomically(writeJson: (java.io.Writer) -> Unit, destinationFor: (File) -> File = { file }) {

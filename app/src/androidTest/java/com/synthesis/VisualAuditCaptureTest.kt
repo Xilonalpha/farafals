@@ -280,6 +280,25 @@ class VisualAuditCaptureTest {
             capture("exoplanet-archive-search")
             recordErgonomics("exoplanet-archive-search", "archive_search_field", "archive_search_scope")
         }
+        if (stage == "after") {
+            val archive = tag("archive_scroll_content")
+            ui.waitUntil(timeoutMillis = 18_000) {
+                ui.onAllNodesWithTag("archive_combined_ready", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+            archive.performScrollToNode(hasTestTag("archive_combined_counts"))
+            tag("archive_combined_counts").assertIsDisplayed()
+            if (ui.onAllNodesWithTag("archive_combined_next").fetchSemanticsNodes().isNotEmpty()) {
+                tag("archive_combined_next").performScrollTo()
+                tap("archive_combined_next")
+                ui.waitUntil(timeoutMillis = 18_000) {
+                    ui.onAllNodesWithTag("archive_combined_previous").fetchSemanticsNodes().isNotEmpty()
+                }
+                tag("archive_combined_previous").performScrollTo()
+                capture("exoplanet-archive-combined-second-page")
+                tap("archive_combined_previous")
+            }
+        }
         tap("exoplanet_dashboard")
         tag("exoplanet_dashboard_back").assertExists()
         // When an official disk generation exists, exercise its new native chart

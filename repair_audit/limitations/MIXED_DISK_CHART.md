@@ -46,3 +46,20 @@ Unchanged scopes skip the temporary SQLite join; a changed scope still needs
 a fresh bounded join. The Pure TIC source flow and Archive list remain
 materialized as before. No cross-process checkpoint of an incomplete build is
 claimed.
+
+## Archive combined listing on a separate all-row index
+
+The Archive's regular list now uses the bounded, deduplicated mixed SQLite
+publication rather than `getCandidatesFlow` and a second fully filtered list.
+It has its own durable full-row cache; points without a usable orbital period,
+mass or radius remain browsable. Same-source refreshes can reopen the verified
+cache. Unfiltered reads seek directly; filtered queries currently scan all
+records with the existing search/filter predicate, retaining at most 30
+matching page rows. The filter count is over the complete merged population;
+the row range describes only the visible page. Unmeasured rows do not become
+zero-valued scientific inputs.
+
+Remaining: the upstream Pure TIC repository still publishes an eager list;
+the explicitly requested legacy snapshot path can still materialize its compatibility
+snapshot; mixed filters are linear IO and first joins are not resumable.
+These changes do not assert end-to-end bounds or test Android rendering.

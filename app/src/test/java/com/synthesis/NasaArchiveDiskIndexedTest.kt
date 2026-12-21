@@ -53,4 +53,30 @@ class NasaArchiveDiskIndexedTest {
             assertEquals(published.offlineRows(),diskOnlyPage?.rows)
         }
     }
+    @Test fun archiveRefreshPublicationDoesNotConsultTheCompatibilityMaterializationBudget() {
+        val dir = folder.newFolder()
+        val now = 1_700_000_000_000L
+        val file = dir.resolve("nasa.json")
+        val disk = NasaArchiveDiskSnapshot(file, restoreByteAllowance = {
+            error("Disk publication must not consult the whole-list materialization budget")
+        })
+        val counts = mapOf("pscomppars" to 3, "toi" to 1, "cumulative" to 1)
+        val rows = (1..3).map {
+            requireNotNull(mapNasaConfirmed(ConfirmedExoplanetDto(
+                plName = "Disk row $it b", ticId = "TIC $it", plOrbPer = 10.0 + it
+            ), now))
+        }
+        NasaSqliteMergeIndex(dir.resolve("staged.sqlite")).use { index ->
+            index.build { rows.forEach { index.insert("pscomppars", it) } }
+            assertEquals(3, disk.publishMergedOnDisk(now, counts, index))
+            assertEquals(now, disk.latestGeneration(now))
+            assertEquals(rows[2].archiveObjectKey, disk.readPage(now, 2, 1)?.rows?.single()?.archiveObjectKey)
+            val before = file.readBytes()
+            assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+                disk.publishMergedOnDisk(now, counts, index) { throw kotlinx.coroutines.CancellationException() }
+            }
+            assertArrayEquals(before, file.readBytes())
+        }
+    }
+
 }

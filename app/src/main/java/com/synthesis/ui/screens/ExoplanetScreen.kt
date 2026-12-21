@@ -143,6 +143,10 @@ fun ExoplanetScreen(
                 .nestedScroll(pullToRefreshState.nestedScrollConnection)
                 .testTag("pull_to_refresh_box")
         ) {
+            // Test/automation marker only; the same UI success renders the counts below.
+            if (catalogLoaded && browseOffset == null) {
+                Box(Modifier.matchParentSize().testTag("archive_combined_ready"))
+            }
             // Search, source scope, filters, and records share a single vertical scroll.
             // At large fonts the provenance remains complete without consuming the list viewport.
             LazyColumn(
@@ -256,9 +260,11 @@ fun ExoplanetScreen(
                             )
                             val sessionRows = syncInfo?.liveCount ?: 0
                             val cachedRows = syncInfo?.cachedCount ?: 0
+                            val cachedScope = if (cachedRows == 0 && archiveGeneration != null)
+                                tr("Available on disk") else cachedRows.toString()
                             val rawRows = syncInfo?.rawTableCounts.orEmpty().toSortedMap()
                             Text(
-                                "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedRows",
+                                "${tr("Official import this session")}: $sessionRows • ${tr("Verified cached import")}: $cachedScope",
                                 color = TextSecondary, style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp, modifier = Modifier.testTag("archive_fetch_scope")
                             )
@@ -490,15 +496,14 @@ fun ExoplanetScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 CircularProgressIndicator(color = AccentCyan)
                                 Spacer(modifier = Modifier.height(12.dp))
-                                Text("Querying multi-catalog NASA TAP database...", color = TextSecondary)
-                                Text("Connecting TESS, Kepler KOI, K2 & Confirmed archives", color = TextSecondary.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall)
+                                Text("Preparing the combined catalog from storage…", color = TextSecondary)
                             }
                         }
                     }
                     is ExoplanetUiState.Error -> item {
                         Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-                                Text("Could not reach archive endpoints", color = AccentRed, style = MaterialTheme.typography.titleMedium)
+                                Text("Could not prepare the combined catalog", color = AccentRed, style = MaterialTheme.typography.titleMedium)
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(state.message, color = TextSecondary, style = MaterialTheme.typography.labelMedium)
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -506,25 +511,29 @@ fun ExoplanetScreen(
                                     onClick = { viewModel.loadCandidates() },
                                     colors = ButtonDefaults.buttonColors(containerColor = AccentCyan)
                                 ) {
-                                    Text("Retry Connection", color = DarkBackground)
+                                    Text("Retry", color = DarkBackground)
                                 }
                             }
                         }
                     }
                     is ExoplanetUiState.Success -> {
                         val displayed = state.displayedCandidates
-                        val displayedBundled = displayed.count { it.isLocalSnapshot }
+                        val displayedBundled = displayed.count { it.isLocalSnapshot && it.archiveRetrievedAtMillis == null }
                         val displayedUnvetted = displayed.count { archivePopulationFlags(it).unvetted }
                         item {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                                    .testTag("archive_combined_counts"),
                                 verticalArrangement = Arrangement.spacedBy(3.dp)
                             ) {
                                 Text(
-                                    "${tr("Records shown")}: ${displayed.size} / ${state.allCount} ${tr("loaded records")}",
+                                    "${tr("Records shown")}: ${if (displayed.isEmpty()) 0L else state.offset + 1}–${state.offset + displayed.size}",
                                     color = TextSecondary,
                                     style = MaterialTheme.typography.labelMedium
                                 )
+                                Text("${tr("Matching combined records")}: ${state.matchingCount} / ${state.allCount}",
+                                    color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                                ArchiveCombinedPageActions(state.offset, state.nextOffset, viewModel::setCombinedArchiveOffset)
                                 Text(
                                     "${tr("Bundled rows shown")}: $displayedBundled • ${tr("Catalog or cached rows shown")}: ${displayed.size - displayedBundled}",
                                     color = TextSecondary,
@@ -540,7 +549,7 @@ fun ExoplanetScreen(
                             }
                         }
 
-                        items(displayed, key = { it.archiveObjectKey ?: "${it.catalogSource.name}_${it.toiId}_${it.ticId}" }) { candidate ->
+                        items(displayed, key = { com.synthesis.data.repository.exoplanet.mixedCatalogIdentity(it) }) { candidate ->
                             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
                                 ExoplanetCandidateCard(
                                     candidate = candidate,
@@ -549,6 +558,14 @@ fun ExoplanetScreen(
                             }
                         }
 
+                        if (displayed.isNotEmpty() && (state.offset > 0L || state.nextOffset != null)) {
+                            item {
+                                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                                    ArchiveCombinedPageActions(state.offset, state.nextOffset,
+                                        viewModel::setCombinedArchiveOffset, footer = true)
+                                }
+                            }
+                        }
                         if (displayed.isEmpty()) {
                             item {
                                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 18.dp), contentAlignment = Alignment.Center) {
@@ -592,6 +609,21 @@ internal fun ArchiveDiskPeriodChart(counts: List<Long>, missing: Long) {
         }
         Text("${tr("Unknown or invalid period")}: $missing", color = TextSecondary,
             style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable
+private fun ArchiveCombinedPageActions(offset: Long, next: Long?, setOffset: (Long) -> Unit, footer: Boolean = false) {
+    if (offset == 0L && next == null) return
+    val suffix = if (footer) "_footer" else ""
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (offset > 0L) OutlinedButton(
+            onClick = { setOffset((offset - com.synthesis.viewmodel.exoplanet.ARCHIVE_BROWSE_PAGE_SIZE).coerceAtLeast(0L)) },
+            modifier = Modifier.weight(1f).testTag("archive_combined_previous$suffix")
+        ) { Text("Previous catalog page") }
+        if (next != null) OutlinedButton(
+            onClick = { setOffset(next) }, modifier = Modifier.weight(1f).testTag("archive_combined_next$suffix")
+        ) { Text("Next catalog page") }
     }
 }
 

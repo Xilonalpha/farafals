@@ -362,7 +362,7 @@ class ExoplanetCatalogRepository internal constructor(
     internal val mixedSourcesChanged: Flow<Unit> =
         combine(pureTicCatalogRepo.dynamicCatalogFlow, refreshState) { _, _ -> Unit }
 
-    /** Dashboard-only bounded join; the older list route retains its original behavior. */
+    /** Bounded join for the Archive and Dashboard; legacy list access remains explicit. */
     internal suspend fun <T> readMixedDashboard(
         directory: File, generation: Long?, reuse: (String, () -> Unit) -> T?,
         useRows: (String, Iterable<ExoplanetCandidate>, () -> Unit) -> T,
@@ -426,8 +426,8 @@ class ExoplanetCatalogRepository internal constructor(
         }.flowOn(Dispatchers.Default))
     }
 
-    suspend fun refreshAllData(): Boolean = withContext(Dispatchers.IO) {
-        cacheLoadLock.withLock { loadCacheLocked() }
+    suspend fun refreshAllData(diskPresentation: Boolean = false): Boolean = withContext(Dispatchers.IO) {
+        if (!diskPresentation) cacheLoadLock.withLock { loadCacheLocked() }
         updateLock.withLock {
             try {
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
@@ -466,29 +466,43 @@ class ExoplanetCatalogRepository internal constructor(
                     }
                     val result = try {
                         spool.withMergeIndex(counts, refreshContext::ensureActive) { index ->
-                            storage.writeMerged(acquisitionMillis, counts, index, refreshContext::ensureActive)
+                            if (diskPresentation) {
+                                storage.publishMergedOnDisk(acquisitionMillis, counts, index, refreshContext::ensureActive) to null
+                            } else {
+                                val snapshot = storage.writeMerged(acquisitionMillis, counts, index, refreshContext::ensureActive)
+                                snapshot.rows.size to snapshot
+                            }
                         }
                     } catch (e: NasaArchiveDiskOnlyException) {
                         if (pending != null) spool.published()
                         throw e
                     }
                     if (pending != null) spool.published()
-                    result
+                    Triple(result.first, result.second, counts)
                 }
-                remote.value = Population(if (restored) snapshot.offlineRows() else snapshot.rows, snapshot.sourceToiIds)
+                val (rowCount, legacy, counts) = snapshot
+                if (legacy != null) {
+                    remote.value = Population(if (restored) legacy.offlineRows() else legacy.rows, legacy.sourceToiIds)
+                } else {
+                    cacheLoadLock.withLock { didLoadCache = false }
+                }
                 state.value = CatalogRefreshState(lastFetchedMs = acquisitionMillis, isStale = restored,
-                    liveCount = if (restored) 0 else snapshot.rows.size,
-                    cachedCount = if (restored) snapshot.rows.size else 0,
-                    rawTableCounts = snapshot.rawTableCounts)
+                    liveCount = if (restored) 0 else rowCount,
+                    cachedCount = if (restored) rowCount else 0,
+                    rawTableCounts = counts)
                 !restored
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                val retained=remote.value
-                val fallback=retained.rows.map { it.copy(isLocalSnapshot=true) }
-                remote.value=retained.copy(rows=fallback)
-                state.value=state.value.copy(lastError=e.message ?: e.javaClass.simpleName,
-                    isStale=true,liveCount=0,cachedCount=fallback.size,
+                val previous = state.value
+                val cachedCount = if (diskPresentation) maxOf(previous.liveCount, previous.cachedCount) else {
+                    val retained = remote.value
+                    val fallback = retained.rows.map { it.copy(isLocalSnapshot = true) }
+                    remote.value = retained.copy(rows = fallback)
+                    fallback.size
+                }
+                state.value=previous.copy(lastError=e.message ?: e.javaClass.simpleName,
+                    isStale=true,liveCount=0,cachedCount=cachedCount,
                     diskOnlyRawTableCounts=(e as? NasaArchiveDiskOnlyException)?.rawCounts.orEmpty())
                 false
             }

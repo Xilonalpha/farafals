@@ -1,6 +1,15 @@
 package com.synthesis.viewmodel.exoplanet
 
 import com.synthesis.data.repository.exoplanet.NasaArchiveDiskSnapshot
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.synthesis.ui.screens.MixedDashboardDiskChart
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository
@@ -57,7 +66,7 @@ internal fun resolveExoplanetSyncBadge(
     }
     val ts = syncInfo.lastSyncTimeMillis
     if (ts <= 0L || ts > nowMillis || syncInfo.syncSucceeded != true) return ExoplanetSyncBadgeState.LOCAL to
-        (if (syncInfo.cachedCount > 0) "Copie locală • ${syncInfo.formattedLastSync}" else "Nesincronizat")
+        (if (syncInfo.cachedCount > 0 || ts in 1..nowMillis) "Copie locală • ${syncInfo.formattedLastSync}" else "Nesincronizat")
     val ageMs = (nowMillis - ts).coerceAtLeast(0L)
     val ageLabel = when {
         ageMs < 60_000L -> "acum"
@@ -76,16 +85,19 @@ sealed interface ExoplanetUiState {
     object Loading : ExoplanetUiState
     data class Success(
         val displayedCandidates: List<ExoplanetCandidate> = emptyList(),
-        val allCount: Int = displayedCandidates.size,
-        val unvettedCount: Int = displayedCandidates.count { archivePopulationFlags(it).unvetted },
-        val catalogCandidates: List<ExoplanetCandidate> = displayedCandidates
+        val allCount: Long = displayedCandidates.size.toLong(),
+        val unvettedCount: Long = displayedCandidates.count { archivePopulationFlags(it).unvetted }.toLong(),
+        val matchingCount: Long = displayedCandidates.size.toLong(),
+        val offset: Long = 0L,
+        val nextOffset: Long? = null
     ) : ExoplanetUiState
     data class Error(val message: String) : ExoplanetUiState
 }
 
 @HiltViewModel
 class ExoplanetViewModel @Inject constructor(
-    private val repository: ExoplanetCatalogRepository
+    private val repository: ExoplanetCatalogRepository,
+    @ApplicationContext context: Context,
 ) : ViewModel() {
 
     private val _isRefreshing = MutableStateFlow(false)
@@ -130,6 +142,14 @@ class ExoplanetViewModel @Inject constructor(
     val browseLoading = _browseLoading.asStateFlow()
 
     private var loadJob: kotlinx.coroutines.Job? = null
+    private val combinedOffset = MutableStateFlow(0L)
+    private val combinedIndexRoot = context.filesDir.resolve("mixed-archive-all-rows")
+    private val combinedScratch = context.cacheDir
+
+    fun setCombinedArchiveOffset(offset: Long) {
+        require(offset >= 0L)
+        combinedOffset.value = offset
+    }
 
     fun setArchiveBrowseOffset(offset: Long?) {
         val wasDiskOnly = _browseOffset.value != null
@@ -152,7 +172,7 @@ class ExoplanetViewModel @Inject constructor(
                 }
                 _archiveGeneration.value = generation
                 _archiveGenerationChecked.value = true
-                val time = state.lastFetchedMs ?: 0L
+                val time = state.lastFetchedMs ?: generation ?: 0L
                 _syncInfo.value = ExoplanetSyncInfo(
                     lastSyncTimeMillis = time,
                     formattedLastSync = formatSyncTimestamp(time),
@@ -197,25 +217,44 @@ class ExoplanetViewModel @Inject constructor(
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.value = ExoplanetUiState.Loading
-            try {
-                combine(
-                    repository.getCandidatesFlow(),
-                    _selectedFilter,
-                    _searchQuery
-                ) { candidates, filter, query ->
-                    Triple(candidates, applyFilterAndSearch(candidates, filter, query), candidates.count { archivePopulationFlags(it).unvetted })
-                }.flowOn(kotlinx.coroutines.Dispatchers.Default).collect { (candidates, filtered, unvettedCount) ->
-                    _uiState.value = ExoplanetUiState.Success(
-                        displayedCandidates = filtered,
-                        allCount = candidates.size,
-                        unvettedCount = unvettedCount,
-                        catalogCandidates = candidates
-                    )
+            combine(_archiveGenerationChecked, _archiveGeneration, repository.mixedSourcesChanged) { ready, generation, _ ->
+                ready to generation
+            }.collectLatest { (ready, generation) ->
+                if (!ready) return@collectLatest
+                _uiState.value = ExoplanetUiState.Loading
+                combinedOffset.value = 0L
+                var opened: MixedDashboardDiskChart? = null
+                try {
+                    val index = readMixedDashboard(combinedScratch, generation, reuse = { scope, checkActive ->
+                        MixedDashboardDiskChart.reopenArchive(combinedIndexRoot, scope, checkActive)?.also { opened = it }
+                    }) { scope, rows, checkActive ->
+                        MixedDashboardDiskChart.publishArchive(combinedIndexRoot, scope, rows, checkActive).also { opened = it }
+                    }
+                    combine(_selectedFilter, _searchQuery, combinedOffset) { filter, query, offset ->
+                        Triple(filter, query, offset)
+                    }.collectLatest render@{ (filter, query, offset) ->
+                        val matches = if (filter == ExoplanetFilter.ALL && query.isBlank()) null
+                            else archiveFilterAndSearch(filter, query)
+                        val page = withContext(Dispatchers.IO) {
+                            val ctx = currentCoroutineContext()
+                            index.filterPage(offset, ARCHIVE_BROWSE_PAGE_SIZE, matches, ctx::ensureActive)
+                        }
+                        if (offset > 0L && offset >= page.matching) {
+                            combinedOffset.value = 0L
+                            return@render
+                        }
+                        _uiState.value = ExoplanetUiState.Success(
+                            displayedCandidates = page.rows, allCount = index.rows, unvettedCount = index.unvetted,
+                            matchingCount = page.matching, offset = page.offset, nextOffset = page.nextOffset,
+                        )
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    _uiState.value = ExoplanetUiState.Error(e.localizedMessage ?: "Eroare la încărcare")
+                } finally {
+                    withContext(NonCancellable + Dispatchers.IO) { opened?.close() }
                 }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = ExoplanetUiState.Error(e.localizedMessage ?: "Eroare la încărcare")
             }
         }
     }
@@ -224,7 +263,7 @@ class ExoplanetViewModel @Inject constructor(
 
     /** First connected visit fetches the complete catalog. Offline starts keep the local copy. */
     fun refreshInitialCatalogIfMissing() {
-        if (initialOnlineFetchRequested || repository.refreshState.value.lastFetchedMs != null) return
+        if (initialOnlineFetchRequested || _archiveGeneration.value != null || repository.refreshState.value.lastFetchedMs != null) return
         initialOnlineFetchRequested = true
         refreshCandidates()
     }
@@ -233,7 +272,7 @@ class ExoplanetViewModel @Inject constructor(
         if (!_isRefreshing.compareAndSet(false, true)) return
         viewModelScope.launch {
             try {
-                repository.refreshAllData()
+                repository.refreshAllData(diskPresentation = true)
             } finally {
                 _isRefreshing.value = false
             }
@@ -245,20 +284,22 @@ class ExoplanetViewModel @Inject constructor(
     }
 
     fun setSearchQuery(query: String) {
-        if (_browseOffset.value != null && _searchQuery.value != query) _browseOffset.value = 0L
+        if (_searchQuery.value != query) {
+            combinedOffset.value = 0L
+            if (_browseOffset.value != null) _browseOffset.value = 0L
+        }
         _searchQuery.value = query
     }
 
     fun setFilter(filter: ExoplanetFilter) {
-        if (_browseOffset.value != null && _selectedFilter.value != filter) _browseOffset.value = 0L
+        if (_selectedFilter.value != filter) {
+            combinedOffset.value = 0L
+            if (_browseOffset.value != null) _browseOffset.value = 0L
+        }
         _selectedFilter.value = filter
     }
 
-    private fun applyFilterAndSearch(
-        list: List<ExoplanetCandidate>,
-        filter: ExoplanetFilter,
-        query: String
-    ): List<ExoplanetCandidate> = list.filter(archiveFilterAndSearch(filter, query))
+
 }
 
 internal const val ARCHIVE_BROWSE_PAGE_SIZE = 30

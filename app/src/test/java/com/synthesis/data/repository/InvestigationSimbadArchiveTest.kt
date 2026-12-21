@@ -62,6 +62,29 @@ class InvestigationSimbadArchiveTest {
         assertFalse(investigationSimbadEndpoints.filter { it.isMirror }.any { it.canSupportScopedEmpty })
     }
 
+    @Test fun investigationDispatchReachesProviderChainEvenWhenPrimaryTapIsOffline() = runBlocking {
+        var warnings = 0
+        val requests = mutableListOf<String>()
+        val fixture = requireNotNull(javaClass.getResourceAsStream("/simbad_sesame/idia-m31.txt")).readBytes()
+        val resolved = dispatchInvestigationSimbad(" M31 ", { warnings++ }, primaryTapOnline = false) { target ->
+            requests += target
+            parseInvestigationSesame(fixture.inputStream(), target).first
+        }
+        assertEquals(listOf("M31"), requests)
+        assertEquals(1, warnings)
+        assertEquals("M 31", resolved?.canonicalName)
+        assertTrue(resolved?.reportedCache == true)
+        assertNull(dispatchInvestigationSimbad("   ", { error("Do not probe invalid input") }, false) {
+            error("Must not call a provider with an invalid query")
+        })
+        val tap = dispatchInvestigationSimbad("M31", { error("Primary probe was healthy") }, true) { target ->
+            requests += target
+            "selected TAP provider chain"
+        }
+        assertEquals("selected TAP provider chain", tap)
+        assertEquals(listOf("M31", "M31"), requests)
+    }
+
     @Test fun officialCdSSesameM31RetainsCachedResolverAndExactPosition() {
         val raw = requireNotNull(javaClass.getResourceAsStream("/simbad_sesame/idia-m31.txt")).bufferedReader().use { it.readText() }
         val (position, retained) = parseInvestigationSesame(raw.byteInputStream(), "M31")

@@ -79,6 +79,36 @@ class HunterBlsCheckpointTest {
         }
     }
 
+    @Test fun interruptionImmediatelyAfterDurableGridCommitRestoresExactFitsCoverage() {
+        val e=engine()
+        val fixture=listOf(".", "..").map { File(it,"repair_audit/lot101/sector3.fits") }.first { it.isFile }
+        val table=requireNotNull(e.parseTessFitsLightCurve(fixture.readBytes()))
+        val rows=e.detrendLightCurve(table.times,table.fluxes,table.fluxErrors)
+        val grid=663
+        val manifest=File(temp.root,"slice.spectrum")
+        val key=HunterBlsCheckpoint.identity("TIC 150428135 SPOC sector 3",1,.6,18.0,grid,rows)
+        val previous=mutableListOf<Int>()
+        class SliceInterrupted:RuntimeException()
+        HunterFileSpectrum(manifest,key,grid).use {
+            assertThrows(SliceInterrupted::class.java) {
+                e.scanBoxLeastSquares(rows,.6,18.0,grid,spectrum=it,onCommit={ count ->
+                    previous += count
+                    throw SliceInterrupted()
+                })
+            }
+            assertTrue(it.count in 1 until grid)
+            assertEquals(previous.single(),it.count)
+        }
+        HunterFileSpectrum(manifest,key,grid).use {
+            assertEquals(previous.single(),it.count)
+            assertEquals(e.runBoxLeastSquares(rows,.6,18.0,grid),
+                e.scanBoxLeastSquares(rows,.6,18.0,grid,spectrum=it))
+            assertEquals(grid,it.count)
+        }
+        val differentPlan=HunterBlsCheckpoint.identity("same TIC different holdout",1,.6,18.0,grid,rows)
+        HunterFileSpectrum(manifest,differentPlan,grid).use { assertEquals(0,it.count) }
+    }
+
     @Test fun archivedFitsReplayIsExactlyEqualAcrossRestarts() {
         val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
             arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi
