@@ -37,6 +37,33 @@ class HunterSignalHistoryTest {
         assertTrue(HunterExoMast.needsManualReview(HunterStatus.Kind.NO_CATALOG_MATCH))
     }
 
+    @Test fun retainsDistinctUnpromotedReceiptsAndDoesNotConvertThemToReviewedSignals() {
+        val root = java.nio.file.Files.createTempDirectory("hunter-review-test").toFile()
+        try {
+            fun data(period: Double) = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                .put("tic", tic).put("diagnostic",JSONObject().put("trialPeriodDays",period))
+                .toString().toByteArray(Charsets.UTF_8)
+            val a = data(1.3)
+            val b = data(2.6)
+            val first = HunterSignalHistory.persistUnpromoted(root, a)
+            assertEquals(HunterResumableTransport.sha(a),first)
+            assertEquals(first,HunterSignalHistory.persistUnpromoted(root,a))
+            val second = HunterSignalHistory.persistUnpromoted(root,b)
+            assertNotEquals(first,second)
+            val files = root.walkTopDown().filter { it.isFile }.toList()
+            assertEquals(2,files.size)
+            val prior = files.single { it.name == "$first.json" }
+            assertArrayEquals(a,prior.readBytes())
+            assertNull(HunterSignalHistory.latestReview(prior.readText()))
+            prior.writeText("damaged receipt")
+            assertTrue(runCatching { HunterSignalHistory.persistUnpromoted(root,a) }.exceptionOrNull() is java.io.IOException)
+            assertEquals("damaged receipt", prior.readText())
+            assertArrayEquals(b,files.single { it.name == "$second.json" }.readBytes())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun savesBoundedHistoryAndAcceptsMalformedLegacySafely() {
         val kind = HunterStatus.Kind.NO_CATALOG_MATCH
         assertTrue(HunterSignalHistory.read("broken", "broken").isEmpty())

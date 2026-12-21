@@ -1724,8 +1724,11 @@ class TessFitsLightCurveEngine @Inject constructor(
             weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR",
             uncensoredSde = sde.takeIf { it.isFinite() },
             maximumSignalResidue = bestSr.takeIf { it.isFinite() },
-            diagnosticBox = if (fixedTrialOnly && bestSr > 0.0 && durationHours.isFinite() && durationHours > 0 &&
-                bestEpochBtjd.isFinite() && bestDepthFrac > 0.0)
+            // Keep the measured winning trial for review even when the science gate rejects
+            // automatic promotion. The public fitted ephemeris above remains censored.
+            diagnosticBox = if (bestSr.isFinite() && bestSr > 0.0 && bestPeriod.isFinite() && bestPeriod > 0.0 &&
+                durationHours.isFinite() && durationHours > 0 &&
+                bestEpochBtjd.isFinite() && bestDepthFrac.isFinite() && bestDepthFrac in 0.0..1.0 && bestDepthFrac > 0.0)
                 BlsDiagnosticBox(bestPeriod,bestEpochBtjd,durationHours,bestDepthFrac*1e6) else null
         )
     }

@@ -519,9 +519,24 @@ internal class HunterSurveyRunner @Inject constructor(
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         val completedGrids = mutableListOf<JSONObject>()
-        fun terminal(kind: Kind, unvetted: JSONObject? = null) =
-            Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList(), unvetted,
+        fun terminal(kind: Kind, unvetted: JSONObject? = null): Search {
+            if (unvetted != null) {
+                val fits = unvetted.optJSONObject("dominantTrial") != null ||
+                    (unvetted.optJSONArray("alternateBoxTrials")?.length() ?: 0) > 0
+                unvetted.put("evidenceClass", when {
+                    kind in setOf(Kind.A_ECLIPSE_WARNING, Kind.B_ECLIPSE_WARNING, Kind.B_CONTROL_ALERT) ->
+                        "CONTRARY_INDICATOR_NOT_ASTROPHYSICAL_REJECTION"
+                    kind == Kind.RESIDUAL_INSUFFICIENT -> "INSUFFICIENT_OBSERVATIONS_FOR_NEXT_PASS"
+                    !fits -> "NO_ESTIMABLE_TRIAL"
+                    else -> "INSUFFICIENT_EVIDENCE_FOR_PROMOTION"
+                })
+                if (fits || kind == Kind.RESIDUAL_INSUFFICIENT) {
+                    unvetted.put("discoveryProducts", a.receipt()).put("validationProducts", holdout.receipt())
+                }
+            }
+            return Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList(), unvetted,
                 campaignSelection = selection?.second?.put("eligibility", CampaignEligibility.ELIGIBLE.name))
+        }
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
         var spent = 0L
         var pass = 1
@@ -607,6 +622,15 @@ internal class HunterSurveyRunner @Inject constructor(
             suspend fun unvalidatedAlternatives(reason: String): JSONObject {
                 val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
                     .put("reason",reason).put("pass",pass).put("peakScoreIsNotFap",true)
+                    .put("disposition", "NOT_PROMOTED_REQUIRES_INVESTIGATION")
+                    .put("weightingMode", bls.weightingMode)
+                    .put("peakStatus", bls.detectionStatus)
+                    .put("supportedEpochsInA", bls.distinctTransitEpochsCount)
+                    .put("dominantTrial", bls.diagnosticBox?.let { box ->
+                        JSONObject().put("trialPeriodDays",box.periodDays).put("epochBtjd",box.epochBtjd)
+                            .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
+                            .put("uncalibratedSde",bls.uncensoredSde ?: JSONObject.NULL)
+                    } ?: JSONObject.NULL)
                     .put("topGridPowers",org.json.JSONArray(bls.periodogram.map {
                         JSONObject().put("trialPeriodDays",it.periodDays).put("signalResidue",it.signalResidue)
                     }))
@@ -1104,7 +1128,27 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("shortBandPromoted", false)
             summary.put("selectedPlan",selectedPlan())
                 .put("adaptivePlan",describeAdaptiveCoverage(result.completedGrids.size))
-            result.unvetted?.let { summary.put("scopeNotEvaluated", it) }
+            result.unvetted?.let { evidence ->
+                if (evidence.has("discoveryProducts") && evidence.has("validationProducts")) {
+                    // Independent from accepted-signal history and notifications. Write first;
+                    // a storage interruption must not move this target's scientific cursor.
+                    val record = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                        .put("tic", tic).put("campaign", campaign.name).put("seedPair",pair.name)
+                        .put("inputIdentity",digest).put("inputIdentitySha256",sha(digest.toByteArray(Charsets.UTF_8)))
+                        .put("searchTermination",result.status.kind.name).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                        .put("completedGrids",org.json.JSONArray(result.completedGrids)).put("diagnostic",evidence)
+                    val payload = record.toString().toByteArray(Charsets.UTF_8)
+                    checkResources(payload.size)
+                    state.checkActive()
+                    val sha = try {
+                        HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir, "hunter-unpromoted-v1"), payload)
+                    } catch (e: IOException) {
+                        throw HunterResumableTransport.LocalStorage(e)
+                    }
+                    evidence.put("unpromotedReceiptSha256",sha)
+                }
+                summary.put("scopeNotEvaluated", evidence)
+            }
             result.campaignSelection?.let { summary.put("campaignSelection",it) }
             result.monoScreen?.let { summary.put("monoScreen",it) }
             if (reason.kind == Kind.CAMPAIGN_UNVERIFIED && result.campaignSelection != null &&

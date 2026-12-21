@@ -29,6 +29,25 @@ class FixedBlsShadowTest {
         assertNull(engine.refitFixedBoxForReview(rows.map { it.copy(detrendedFlux=0.0) },1.0) {})
     }
 
+    @Test fun unpromotedBlindWinnerKeepsItsMeasurementsWithoutAPlanetClaim() {
+        // Deliberately sub-ppm synthetic deficits: enough to exercise storage, not a sensitivity claim.
+        val synthetic = (0 until 500).map { i ->
+            val t = i*.02
+            val f = if (kotlin.math.abs(Math.IEEEremainder(t-.2,1.0)) < .04) -5e-7 else 0.0
+            RawFitsCadence(2500.0+t,1.0+f,f,0.001)
+        }
+        val fit = engine.runBoxLeastSquares(synthetic, .95, 1.05, 401)
+        assertFalse(fit.isSignificant)
+        assertEquals(0.0, fit.bestPeriodDays, 0.0) // Existing promotion contract.
+        val trial = requireNotNull(fit.diagnosticBox)
+        assertEquals(1.0, trial.periodDays, 0.02)
+        assertTrue(trial.depthPpm in 0.1..0.75)
+        assertTrue(trial.epochBtjd in 2500.0..2501.1)
+        assertTrue(trial.durationHours > 0.0)
+        val flat = synthetic.map { it.copy(detrendedFlux = 0.0) }
+        assertNull(engine.runBoxLeastSquares(flat, .95, 1.05, 401).diagnosticBox)
+    }
+
     @Test fun neighboringGridCellsDoNotFillTheShadowRoster() {
         val peaks = listOf(2.0,2.01,2.7,2.72,4.0,7.0,8.0).map { BlsPeriodogramPoint(it,1.0) }
         assertEquals(listOf(2.7,4.0,7.0),engine.shadowTrialPeriods(peaks,30.0))

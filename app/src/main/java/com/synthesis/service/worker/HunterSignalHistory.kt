@@ -1,6 +1,11 @@
 package com.synthesis.service.worker
 
 import com.synthesis.engine.xilon.HunterTceMatcher
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -76,6 +81,35 @@ internal object HunterSignalHistory {
     fun previouslyAlertable(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
         val kind = runCatching { HunterStatus.Kind.valueOf(prior.optString("catalogDisposition")) }.getOrNull()
         (!prior.has("catalogDisposition") || kind?.let(HunterExoMast::needsManualReview) == true) && same(candidate, prior, sameSources = false)
+    }
+
+    /** Content-addressed, never read as a promoted review. No rewrite of existing evidence. */
+    @Throws(IOException::class)
+    fun persistUnpromoted(root: File, payload: ByteArray): String {
+        val hash = HunterResumableTransport.sha(payload)
+        val directory = root.toPath().resolve(hash.take(2))
+        Files.createDirectories(directory)
+        val dest = directory.resolve("$hash.json")
+        fun verifyStored() {
+            if (!Files.isRegularFile(dest) || Files.size(dest) != payload.size.toLong() ||
+                !Files.readAllBytes(dest).contentEquals(payload)) throw IOException("Unpromoted evidence integrity")
+        }
+        if (Files.exists(dest)) {
+            verifyStored()
+            return hash
+        }
+        val tmp = Files.createTempFile(directory, "$hash-", ".part")
+        try {
+            FileOutputStream(tmp.toFile()).use { stream ->
+                stream.write(payload)
+                stream.fd.sync()
+            }
+            Files.move(tmp, dest, StandardCopyOption.ATOMIC_MOVE)
+            verifyStored()
+        } finally {
+            Files.deleteIfExists(tmp)
+        }
+        return hash
     }
 
     fun prepend(candidate: JSONObject, history: List<JSONObject>): String =
