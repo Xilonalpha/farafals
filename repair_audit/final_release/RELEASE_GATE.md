@@ -62,3 +62,9 @@ and distinguish scientific non-detections from test failures. Use the
 a workflow dispatch or its incomplete first page as a green CI result.
 
 Run the full gate on the exact [disk-backed combined catalogue and external-holdout candidate](../limitations/DEC21_DISK_AND_EXTERNAL_HOLDOUT.md). The mixed density and indexed point browser must both be exercised by the visual test; cached named-object evidence is not a live SIMBAD TAP pass.
+
+Recheck the complete matrix after the mixed-catalogue translation fix.
+The dashboard reuses the canonical case-normalized “loaded records” entry
+instead of adding a second differently capitalized translation. Keep both
+existing collision assertions enabled; the exact candidate must pass them
+before declaring the local JVM or localization gates clean.
