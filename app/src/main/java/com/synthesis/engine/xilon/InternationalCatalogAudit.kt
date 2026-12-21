@@ -3,12 +3,17 @@ package com.synthesis.engine.xilon
 import java.io.File
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Response
 import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
+import java.io.IOException
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.CancellationException
 import org.json.JSONArray
 import org.apache.commons.csv.CSVFormat
@@ -42,7 +47,7 @@ data class InternationalCatalogEvidence(
             providerPreviewLimit?.let { "Requested at most $it provider rows; this route is a bounded positional preview." },
             pagesReceived?.let {
                 "Received $it ordered pages; " +
-                    if (scopeReachedEnd == true) "provider returned an empty continuation; not a catalogue exclusion."
+                    if (scopeReachedEnd == true) "provider returned an empty continuation; not a persistent catalogue snapshot or source exclusion."
                     else "continuation incomplete" + (continuationAfter?.let { key -> " after $key" } ?: "") + "."
             },
             restoredPages?.takeIf { it > 0 }?.let { "$it pages restored from the device checkpoint; original retrieval times retained." },
@@ -105,11 +110,48 @@ internal object InternationalCatalogAudit {
         require(code == 200 && range == null) { "Expected a complete catalog response" }
     }
 
+    /** Hold cancellation registration through the last body read, not only until headers arrive. */
+    internal suspend fun <T> readCall(call: Call, consume: (Response) -> T): T =
+        suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    continuation.resumeWithException(e)
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    val result = runCatching { response.use {
+                        if (!continuation.isActive) throw CancellationException("Catalogue request cancelled")
+                        consume(it)
+                    } }
+                    continuation.resumeWith(result)
+                }
+            })
+        }
+
+    internal fun readCompleteUtf8(response: Response, maxBytes: Int): String {
+        requireCompleteResponse(response.code, response.header("Content-Range"))
+        val body = requireNotNull(response.body)
+        val announced = body.contentLength()
+        require(announced < 0 || announced <= maxBytes) { "Catalogue body length exceeds transfer budget" }
+        val stream = body.source()
+        require(!stream.request(maxBytes.toLong() + 1)) { "Catalogue body exceeds transfer budget" }
+        val bytes = stream.readByteArray()
+        require(announced < 0 || announced == bytes.size.toLong()) { "Catalogue body length does not match Content-Length" }
+        return InternationalPageJournal.decodeUtf8(bytes)
+    }
+
+    private fun sameOrigin(expected: HttpUrl, actual: HttpUrl): Boolean =
+        expected.isHttps && actual.isHttps && expected.host == actual.host &&
+            expected.port == actual.port && actual.username.isEmpty() && actual.password.isEmpty() && actual.fragment == null
+
     private fun readRows(s:Source, body:String):List<List<String>> {
         val rows=mutableListOf<List<String>>()
         require(body.lineSequence().none { line ->
-            line.startsWith("#") && line.contains("QUERY_STATUS", ignoreCase=true) &&
-                (line.contains("OVERFLOW", ignoreCase=true) || line.contains("ERROR", ignoreCase=true))
+            val entry = line.trimStart().removePrefix("\uFEFF").trimStart()
+            entry.startsWith("#ERROR", ignoreCase = true) ||
+                (entry.startsWith("#") && entry.contains("QUERY_STATUS", ignoreCase=true) &&
+                    (entry.contains("OVERFLOW", ignoreCase=true) || entry.contains("ERROR", ignoreCase=true)))
         }) { "TAP provider marked the result truncated or invalid" }
         if (s.table != null) {
             val lines=body.lines()
@@ -243,9 +285,15 @@ internal object InternationalCatalogAudit {
 
             data class Decoded(val rows:List<List<String>>,val mark:List<String>?,val end:String?)
             fun decode(receipt:InternationalPageJournal.Page,cursor:String?,expectedMark:List<String>?):Decoded {
-                check(receipt.endpoint.toHttpUrl().scheme == "https" &&
-                    receipt.endpoint.toHttpUrl().host == base.toHttpUrl().host) { "Unexpected catalogue mirror change" }
-                check(receipt.request == pageUrl(s,base,cursor)) { "Catalogue checkpoint request changed" }
+                val requested = pageUrl(s,base,cursor)
+                check(receipt.request == requested) { "Catalogue checkpoint request changed" }
+                val endpointUrl = receipt.endpoint.toHttpUrl()
+                val requestUrl = requested.toHttpUrl()
+                check(sameOrigin(requestUrl, endpointUrl)) { "Unexpected catalogue mirror change" }
+                val esoResult = s.cursorColumn == "obs_publisher_did" &&
+                    endpointUrl.encodedPath.matches(Regex("/tap_obs/async/[a-zA-Z0-9-]{1,128}/results/result")) &&
+                    endpointUrl.query == null
+                check(endpointUrl == requestUrl || esoResult) { "Unexpected catalogue response URL" }
                 val nextMark=datasetMark(s,receipt.body)
                 if (expectedMark != null) check(expectedMark == nextMark) { "ASU dataset changed during paging" }
                 val rows=readRows(s.copy(fields=fields),receipt.body)
@@ -288,7 +336,7 @@ internal object InternationalCatalogAudit {
                         if (restarted) "SOURCE_CHANGED_PREVIOUS_SWEEP_PRESERVED" else null, reason
                     ).takeIf { it.isNotEmpty() }?.joinToString("; "))
             try {
-                journal?.replay { receipt ->
+                journal?.replay(ensureActive = { context.ensureActive() }) { receipt ->
                     context.ensureActive()
                     if (complete) false else {
                         val decoded=try { decode(receipt,after,mark) }
@@ -308,8 +356,10 @@ internal object InternationalCatalogAudit {
                     // Start a new sweep only for an expired complete checkpoint.
                     val request=pageUrl(s,base,null)
                     val (body,url)=read(request)
+                    context.ensureActive()
                     val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
                     val fresh=decode(receipt,null,null)
+                    context.ensureActive()
                     journal?.preserveSuperseded()
                     journal?.append(receipt)
                     accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
@@ -321,13 +371,15 @@ internal object InternationalCatalogAudit {
                     // associating any new pages with a cross-invocation prefix.
                     val request=pageUrl(s,base,null)
                     val (body,url)=read(request)
+                    context.ensureActive()
                     val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
                     val first=decode(receipt,null,null)
+                    context.ensureActive()
                     if (first.rows != firstRows || first.mark != mark) {
                         journal?.preserveSuperseded()
+                        journal?.append(receipt)
                         accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
                         restarted=true
-                        journal?.append(receipt)
                         accept(receipt,first)
                         if (complete) return@withLock result()
                     }
@@ -336,8 +388,10 @@ internal object InternationalCatalogAudit {
                     context.ensureActive()
                     val request=pageUrl(s,base,after)
                     val (body,url)=read(request)
+                    context.ensureActive()
                     val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
                     val decoded=decode(receipt,after,mark)
+                    context.ensureActive()
                     journal?.append(receipt)
                     accept(receipt,decoded)
                     if (complete) return@withLock result()
@@ -393,13 +447,12 @@ internal object InternationalCatalogAudit {
             .add("QUERY",requireNotNull(sync.queryParameter("QUERY"))).build()
         fun request(url:HttpUrl) = Request.Builder().url(url)
             .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)")
-        fun execute(request:Request) = transport.newCall(request).execute()
-        val job = execute(request(async).post(post).build()).use {
+        val job = readCall(transport.newCall(request(async).post(post).build())) {
             if (it.code != 303) throw CatalogHttpException(it.code)
             esoJobLocation(async,it.header("Location"))
         }
         currentCoroutineContext().ensureActive()
-        execute(request(job).post(FormBody.Builder().add("PHASE","RUN").build()).build()).use {
+        readCall(transport.newCall(request(job).post(FormBody.Builder().add("PHASE","RUN").build()).build())) {
             if (it.code != 303) throw CatalogHttpException(it.code)
             require(esoJobLocation(job,it.header("Location")) == job)
         }
@@ -407,23 +460,19 @@ internal object InternationalCatalogAudit {
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(70)
         while (System.nanoTime() < deadline) {
             currentCoroutineContext().ensureActive()
-            val phase = execute(request(phaseUrl).build()).use {
+            val phase = readCall(transport.newCall(request(phaseUrl).build())) {
                 if (!it.isSuccessful) throw CatalogHttpException(it.code)
-                requireCompleteResponse(it.code,it.header("Content-Range"))
-                val stream = requireNotNull(it.body).source()
-                require(!stream.request(129)) { "Unexpected ESO UWS phase length" }
-                stream.readUtf8().trim()
+                check(it.request.url == phaseUrl)
+                readCompleteUtf8(it,128).trim()
             }
             when (phase) {
                 "COMPLETED" -> {
                     val result = job.newBuilder().addPathSegments("results/result").build()
-                    return execute(request(result).build()).use {
+                    return readCall(transport.newCall(request(result).build())) {
                         if (!it.isSuccessful) throw CatalogHttpException(it.code)
-                        requireCompleteResponse(it.code,it.header("Content-Range"))
+                        check(it.request.url == result)
                         require(it.body?.contentType()?.let { type -> type.type=="text" && type.subtype=="csv" } == true)
-                        val stream=requireNotNull(it.body).source()
-                        require(!stream.request(1_048_577L)) { "ESO TAP result exceeds page byte budget" }
-                        stream.readUtf8() to result.toString()
+                        readCompleteUtf8(it,InternationalPageJournal.MAX_BODY_BYTES) to result.toString()
                     }
                 }
                 "PENDING","QUEUED","EXECUTING" -> delay(1500)
@@ -451,11 +500,11 @@ internal object InternationalCatalogAudit {
                 }
                 last=url
                 try {
-                    fun fetch(queryUrl: String): Pair<String,String> {
+                    suspend fun fetch(queryUrl: String): Pair<String,String> {
                         val call=(if (s.bulk) bulkClient else client).newCall(Request.Builder().url(queryUrl)
                             .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
                         if (s.urls.size > 1) call.timeout().timeout(18,TimeUnit.SECONDS)
-                        return call.execute().use { response ->
+                        return readCall(call) { response ->
                             if (url == s.urls.first() && response.code in listOf(429,502,503,504)) {
                                 val seconds=response.header("Retry-After")?.let { it.toLongOrNull() ?: 61L }
                                     ?: if (index==0) 4L else 12L
@@ -465,12 +514,9 @@ internal object InternationalCatalogAudit {
                                 diagnostic(s.name + " HTTP " + response.code)
                                 throw CatalogHttpException(response.code)
                             }
-                            require(response.request.url.isHttps)
-                            requireCompleteResponse(response.code,response.header("Content-Range"))
-                            val stream=requireNotNull(response.body).source()
-                            val maxBytes=if(s.bulk) 12_000_000L else 1_048_576L
-                            check(!stream.request(maxBytes+1))
-                            stream.readUtf8() to response.request.url.toString()
+                            require(sameOrigin(queryUrl.toHttpUrl(), response.request.url))
+                            val maxBytes=if(s.bulk) 12_000_000 else InternationalPageJournal.MAX_BODY_BYTES
+                            readCompleteUtf8(response,maxBytes) to response.request.url.toString()
                         }
                     }
                     if (s.cursorColumn != null) {

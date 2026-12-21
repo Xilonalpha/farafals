@@ -8,10 +8,11 @@ import org.junit.Test
 
 class PlanetHunterEvidenceLifecycleTest {
     private val hash="a".repeat(64)
+    private val hashB="b".repeat(64)
     private fun snapshot(review:String?=null,run:String?=null) =
         Export.Snapshot(review,run,"SOUTH_97_98","status cu virgulă, ghilimele \"ok\"",2,if(review==null) 0 else 1,123)
     private val candidate="""{"review":"LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET","tic":42,
-        "shaA":"$hash","shaB":"$hash","fileA":"first.fits","fileB":"second.fits","depth":1234.5,
+        "shaA":"$hash","shaB":"$hashB","period":2.5,"epoch":1600,"duration":2,"fileA":"first.fits","fileB":"second.fits","depth":1234.5,
         "B_covered":4,"B_supported":4,"roster":{"archivesSha":"candidate-index","pair":"SOUTH_1_2"}}""".trimIndent()
 
     @Test fun noResultExportsOnlyProvenanceAndExplicitUnavailableUncertainties() {
@@ -41,7 +42,8 @@ class PlanetHunterEvidenceLifecycleTest {
         val third = candidate.replace("\"tic\":42", "\"tic\":170").replace("second.fits", "another.fits")
         val invalid = candidate.replace(hash, "bad")
         val s = snapshot(candidate).copy(allStoredSignals = mapOf(
-            "signal_archive_older" to older,
+            ("signal_archive_" + java.security.MessageDigest.getInstance("SHA-256")
+                .digest(older.toByteArray()).joinToString("") { "%02x".format(it) }) to older,
             "signal_reviews_42" to "[$older,$candidate]",
             "review_170" to third,
             "review_999" to invalid,
@@ -73,15 +75,14 @@ class PlanetHunterEvidenceLifecycleTest {
         assertTrue(lines[2].contains("RESIDUAL_NOT_SEARCHED"))
     }
 
-    @Test fun interruptedJobReusesFrozenPairAndRemainingQuota() {
-        val afterOne=Resume.Checkpoint("SOUTH_1_2",1,0)
-        val resumed=Resume.resume(afterOne,"SOUTH_97_98",true,1234)!!
-        assertEquals("SOUTH_1_2",resumed.pair); assertEquals(1,resumed.resolved)
-        val completed=afterOne.copy(resolved=2,doneAt=1000)
-        assertNull(Resume.resume(completed,"SOUTH_97_98",true,Long.MAX_VALUE))
-        assertNull(Resume.resume(completed,"SOUTH_97_98",false,2000))
-        assertNull(Resume.resume(completed,"SOUTH_97_98",false,500))
-        val next=Resume.resume(completed,"SOUTH_97_98",false,2000+Resume.RUN_REPLAY_GUARD_MS)!!
-        assertEquals("SOUTH_97_98",next.pair); assertEquals(0,next.resolved)
+    @Test fun resumeRejectsStaleTokenAndWrongCampaignOrPair() {
+        val active = Resume.Scope("active", "SOUTH_1_2", "INDEX_ROSTER")
+        assertTrue(Resume.accepts(active, "active", "SOUTH_1_2", "INDEX_ROSTER", false))
+        assertTrue(Resume.accepts(active, "active", "SOUTH_1_2", null, true))
+        assertFalse(Resume.accepts(active, "active", "SOUTH_1_2", null, false))
+        assertFalse(Resume.accepts(active, "stale", "SOUTH_1_2", "INDEX_ROSTER", true))
+        assertFalse(Resume.accepts(active, "active", "SOUTH_97_98", "INDEX_ROSTER", true))
+        assertFalse(Resume.accepts(active, "active", "SOUTH_1_2", "SINGLE_DIP_REVIEW", true))
+        assertFalse(Resume.accepts(null, "active", "SOUTH_1_2", "INDEX_ROSTER", true))
     }
 }

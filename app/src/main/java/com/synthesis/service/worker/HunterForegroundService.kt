@@ -39,11 +39,13 @@ class HunterForegroundService : Service() {
         val prefs = Settings.prefs(this)
         val requested = Settings.activeSession(prefs)
         if (intent?.action == ACTION_STOP) {
-            if (requested != null && requested.token == intent.getStringExtra(Settings.TOKEN)) Settings.stopOnce(this)
+            if (requested != null && requested.token == intent.getStringExtra(Settings.TOKEN)) Settings.stopOnce(this, expected = requested)
             if (requested == null) stopSelfResult(startId)
             return START_NOT_STICKY
         }
-        if (requested == null || requested.token != intent?.getStringExtra(Settings.TOKEN)) {
+        if (requested == null || !PlanetHunterRunResume.accepts(requested.scope(),
+                intent?.getStringExtra(Settings.TOKEN), intent?.getStringExtra(Settings.ONCE_PAIR),
+                intent?.getStringExtra(Settings.ONCE_CAMPAIGN), legacy = false)) {
             if (running?.isActive != true) stopSelfResult(startId)
             return START_NOT_STICKY
         }

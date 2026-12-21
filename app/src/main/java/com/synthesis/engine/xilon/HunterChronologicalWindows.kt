@@ -16,10 +16,7 @@ internal object HunterChronologicalWindows {
         fast: List<HunterProduct>,
         policy: CadencePolicy,
     ): List<HunterProduct> {
-        val targets = (standard + fast).map { it.tic }.distinct()
-        require(targets.size <= 1)
-        require(standard.all { it.filename.endsWith("-s_lc.fits") })
-        require(fast.all { it.filename.endsWith("-a_fast-lc.fits") })
+        HunterChronologicalSpace.verifyInventory(standard, fast)
         fun candidateRows(rows: List<HunterProduct>) = rows
             .filter { it.sector in 1..HunterSectorPlanner.LAST_ORDINARY_SUPPLEMENTAL_SECTOR }
             .groupBy { it.sector }.mapValues { (_, rows) -> rows.distinct() }

@@ -22,8 +22,9 @@ internal class AutonomousPlanetHunterWorker @AssistedInject constructor(
         val prefs = Settings.prefs(context)
         val manual = Settings.NOW_TAG in tags
         val session = if (manual) {
-            val token = inputData.getString(Settings.TOKEN) ?: return Result.success() // Old KEEP request.
-            Settings.activeSession(prefs)?.takeIf { it.token == token } ?: return Result.success()
+            Settings.recoverySession(prefs, id.toString(), inputData.getString(Settings.TOKEN),
+                inputData.getString(Settings.ONCE_PAIR), inputData.getString(Settings.ONCE_CAMPAIGN))
+                ?: return Result.success()
         } else null
         if (!Settings.current(prefs, session)) return Result.success()
         val source = if (manual) HunterRunSource.MANUAL_WORK else HunterRunSource.PERIODIC_WORK
@@ -45,7 +46,9 @@ internal class AutonomousPlanetHunterWorker @AssistedInject constructor(
                 HunterSurveyRunner.Outcome.COMPLETE, HunterSurveyRunner.Outcome.ABORTED -> Result.success()
             }
         } catch (e: CancellationException) {
-            if (Settings.snapshot(prefs).source == source) Settings.update(prefs, session,
+            if ((session == null || Settings.recoverySession(prefs, id.toString(), inputData.getString(Settings.TOKEN),
+                    inputData.getString(Settings.ONCE_PAIR), inputData.getString(Settings.ONCE_CAMPAIGN)) == session) &&
+                Settings.snapshot(prefs).source == source) Settings.update(prefs, session,
                 Settings.snapshot(prefs).copy(phase = HunterRunPhase.PAUSED,
                     errorCode = HunterErrorCode.WORK_INTERRUPTED,
                     stopReason = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) stopReason else null))

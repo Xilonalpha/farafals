@@ -37,4 +37,40 @@ class HunterJointTransitDiagnosticTest {
         assertTrue(integrated in 1e-6..0.1)
         assertTrue(a.intersects(t,dt))
     }
+    @Test fun exactIngressIntegrationRetainsTheContactSliverBetweenMidpoints() {
+        val transit = HunterJointTransitDiagnostic.FixedTransit(.25,0.0,.01)
+        val width = .006
+        val sliver = 1e-5
+        val t = .005 + width/2 - sliver
+        val expected = sliver*sliver / (2 * (.15 * .01) * width)
+        assertEquals(expected, transit.exposureProfile(t,width), 1e-15)
+        assertEquals(expected, transit.exposureProfile(-t,width), 1e-15)
+        assertEquals(expected, transit.exposureProfile(t+.25,width), 1e-15)
+        assertEquals(0.0, transit.exposureProfile(t+sliver*2,width), 0.0)
+        // The entire transit fits inside this window: total trapezoid area.
+        assertEquals((.01-.15*.01)/.02, transit.exposureProfile(0.0,.02), 1e-15)
+    }
+
+    @Test fun duplicateCadenceInMaskedWindowDoesNotSilentlyPass() {
+        val row = HunterJointTransitDiagnostic.Sample(a.epoch, 0.0, 1.0)
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterJointTransitDiagnostic.fit(sequenceOf(row,row),a,b,dt,true)
+        }
+    }
+
+    @Test fun checkedCancellationStopsStreamingWork() {
+        var consumed = 0
+        val rows = (0..10000).asSequence().map {
+            consumed++
+            HunterJointTransitDiagnostic.Sample(it*dt, 0.0, 1.0)
+        }
+        var checks = 0
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            HunterJointTransitDiagnostic.fit(rows,a,b,dt,false) {
+                if (++checks > 1) throw java.util.concurrent.CancellationException()
+            }
+        }
+        assertEquals(256, consumed)
+    }
+
 }

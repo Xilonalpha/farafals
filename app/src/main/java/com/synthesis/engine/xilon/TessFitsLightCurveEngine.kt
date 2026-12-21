@@ -41,6 +41,8 @@ data class ResidualBlsPeak(
     val durationHours: Double, val sde: Double, val epochs: Int
 )
 
+internal const val HUNTER_BLS_PHASE_BINS = 256
+
 data class RealFitsBlsResult(
     val ticId: String,
     val dataUri: String,
@@ -1427,7 +1429,7 @@ class TessFitsLightCurveEngine @Inject constructor(
 
         // SYN-075: logarithmic spacing limits accumulated timing drift across a sector.
         // The mobile cap can reduce resolution on long or unusually broad searches.
-        val nBins = 256
+        val nBins = HUNTER_BLS_PHASE_BINS
         val minWidthBins = 1
         val maxWidthBins = 25
         val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)

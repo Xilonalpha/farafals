@@ -1,6 +1,5 @@
 package com.synthesis.service.worker
 
-import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterTceMatcher
 import org.json.JSONArray
 import org.json.JSONObject
@@ -9,36 +8,70 @@ import org.json.JSONObject
 internal object HunterSignalHistory {
     private const val MAX_PER_HOST = 12
 
-    fun read(history: String?, legacy: String?): List<JSONObject> {
-        val array = history?.let { runCatching { JSONArray(it) }.getOrNull() }
-        return if (array != null) {
-            (0 until minOf(array.length(), MAX_PER_HOST)).mapNotNull(array::optJSONObject)
-        } else listOfNotNull(legacy?.let { runCatching { JSONObject(it) }.getOrNull() })
+    private fun usable(row: com.google.gson.JsonObject, expectedTic: Long?): Boolean {
+        val e = HunterEvidenceIdentity.ephemeris(row) ?: return false
+        if (expectedTic != null && e.tic != expectedTic) return false
+        if (HunterEvidenceIdentity.window(row,e) == null) return false
+        if (row.has("review") || row.has("shaA") || row.has("shaB") ||
+            row.has("discoveryProducts") || row.has("validationProducts"))
+            return HunterEvidenceIdentity.review(row)
+        // Historical analytical/cache-only rows may match ephemerides, but cannot export as reviews.
+        return true
     }
 
-    private fun ephemeris(row: JSONObject) = runCatching {
-        HunterEphemeris(row.getLong("tic"), row.getDouble("period"), row.getDouble("epoch"), row.getDouble("duration"))
-    }.getOrNull()
+    fun latestReview(raw: String?): JSONObject? = HunterEvidenceIdentity.obj(raw)
+        ?.takeIf(HunterEvidenceIdentity::review)?.let { JSONObject(it.toString()) }
 
-    private fun same(candidate: JSONObject, prior: JSONObject): Boolean {
-        val local = ephemeris(candidate) ?: return false
-        val start = candidate.optDouble("startBtjd", local.epochBtjd)
-        val end = candidate.optDouble("endBtjd", local.epochBtjd)
-        if (!start.isFinite() || !end.isFinite() || start > end) return false
-        return ephemeris(prior)?.let { HunterTceMatcher.compare(local, it, start, end)?.multiplier == 1 } == true
+    fun sameReceipt(a: JSONObject, b: JSONObject): Boolean {
+        val x = HunterEvidenceIdentity.obj(a.toString()) ?: return false
+        val y = HunterEvidenceIdentity.obj(b.toString()) ?: return false
+        return HunterEvidenceIdentity.canonicalHash(x) == HunterEvidenceIdentity.canonicalHash(y)
+    }
+
+    fun read(history: String?, legacy: String?, archive: Map<String, *> = emptyMap<String, Any>(),
+             expectedTic: Long? = null): List<JSONObject> {
+        val known = hashSetOf<String>()
+        val hot = HunterEvidenceIdentity.array(history)
+        val rows = sequence {
+            if (hot != null) for (value in hot) if (value.isJsonObject) yield(value.asJsonObject)
+            HunterEvidenceIdentity.obj(legacy)?.let { yield(it) }
+        }.filter { usable(it, expectedTic) }.filter { known.add(HunterEvidenceIdentity.canonicalHash(it)) }
+            .take(MAX_PER_HOST)
+        return buildList {
+            rows.forEach { add(JSONObject(it.toString())) }
+            if (expectedTic != null) for ((key, raw) in archive) {
+                if (!key.startsWith("signal_archive_") || raw !is String) continue
+                val row = HunterEvidenceIdentity.archiveRow(key, raw) ?: continue
+                if (usable(row, expectedTic) && known.add(HunterEvidenceIdentity.canonicalHash(row))) add(JSONObject(row.toString()))
+            }
+        }
+    }
+
+    private fun same(candidate: JSONObject, prior: JSONObject, sameSources: Boolean): Boolean {
+        val a = HunterEvidenceIdentity.obj(candidate.toString()) ?: return false
+        val b = HunterEvidenceIdentity.obj(prior.toString()) ?: return false
+        if (!usable(a, null) || !usable(b, null)) return false
+        val local = HunterEvidenceIdentity.ephemeris(a) ?: return false
+        val old = HunterEvidenceIdentity.ephemeris(b) ?: return false
+        val localWindow = HunterEvidenceIdentity.window(a,local) ?: return false
+        val oldWindow = HunterEvidenceIdentity.window(b,old) ?: return false
+        if (sameSources && !HunterEvidenceIdentity.sameProductLineage(a, b)) return false
+        // Require consistency over BOTH coverage windows, not just the narrow or latest window.
+        return runCatching { HunterTceMatcher.compare(local, old, minOf(localWindow.first, oldWindow.first),
+            maxOf(localWindow.second, oldWindow.second))?.multiplier == 1 }.getOrDefault(false)
     }
 
     fun alreadyReviewed(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
-        candidate.has("catalogDisposition") && prior.has("catalogDisposition") &&
-            prior.optString("catalogDisposition") == candidate.optString("catalogDisposition") && same(candidate, prior)
+        val kind = runCatching { HunterStatus.Kind.valueOf(candidate.optString("catalogDisposition")) }.getOrNull()
+        kind != null && prior.optString("catalogDisposition") == kind.name && same(candidate, prior, sameSources = true)
     }
 
     // Reclassify legacy data without issuing another review notification for the same signal.
     fun previouslyAlertable(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
         val kind = runCatching { HunterStatus.Kind.valueOf(prior.optString("catalogDisposition")) }.getOrNull()
-        (!prior.has("catalogDisposition") || kind?.let(HunterExoMast::needsManualReview) == true) && same(candidate, prior)
+        (!prior.has("catalogDisposition") || kind?.let(HunterExoMast::needsManualReview) == true) && same(candidate, prior, sameSources = false)
     }
 
     fun prepend(candidate: JSONObject, history: List<JSONObject>): String =
-        JSONArray((listOf(candidate) + history).take(MAX_PER_HOST)).toString()
+        JSONArray(read(JSONArray(listOf(candidate) + history.take(MAX_PER_HOST)).toString(), null)).toString()
 }

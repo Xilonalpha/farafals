@@ -28,7 +28,8 @@ internal data class CatalogTimingErrors(val periodDays: Double, val epochDays: D
 
 internal const val NASA_CONFIRMED_TIMING_COLUMNS =
     "pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_orbper_reflink," +
-        "pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur"
+        "pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur," +
+        "pl_orbperlim,pl_tranmidlim"
 
 internal data class ConfirmedCatalogTiming(val ephemeris: HunterEphemeris, val errors: CatalogTimingErrors?) {
     fun supportsDirectMatch(local: HunterEphemeris, startBtjd: Double, endBtjd: Double): Boolean {
@@ -37,11 +38,12 @@ internal data class ConfirmedCatalogTiming(val ephemeris: HunterEphemeris, val e
         if (last - first < 1) return false
         val match = HunterTceMatcher.compare(local, ephemeris, startBtjd, endBtjd) ?: return false
         val margin = errors?.timingMarginDays(ephemeris, startBtjd, endBtjd) ?: return false
-        return match.multiplier == 1 && match.maximumPhaseErrorDays + margin <= match.allowedPhaseErrorDays
+        return match.multiplier == 1 && match.predictedLongEvents >= 2 && margin.isFinite() &&
+            match.maximumPhaseErrorDays + margin <= match.allowedPhaseErrorDays
     }
 }
 
-internal fun ConfirmedExoplanetDto.catalogTiming(): ConfirmedCatalogTiming? {
+internal fun ConfirmedExoplanetDto.catalogTiming(requireMeasuredFlags: Boolean = false): ConfirmedCatalogTiming? {
     val tic = ticId?.trim()?.uppercase()?.removePrefix("TIC")?.trim()?.toLongOrNull() ?: return null
     val epoch = transitMidpointBjd?.takeIf { it in 2450000.0..2600000.0 } ?: return null
     if (transitMidpointFrame != "BJD-TDB") return null
@@ -49,7 +51,9 @@ internal fun ConfirmedExoplanetDto.catalogTiming(): ConfirmedCatalogTiming? {
     val duration = plTranDur ?: return null
     val model = runCatching { HunterEphemeris(tic, period, epoch - 2457000.0, duration) }.getOrNull() ?: return null
     // A composite row can independently pick parameters from different publications.
-    val errors = if (!periodReference.isNullOrBlank() && periodReference == transitMidpointReference)
+    val allowedFlags = if (requireMeasuredFlags) periodLimit == 0 && epochLimit == 0
+        else (periodLimit == null || periodLimit == 0) && (epochLimit == null || epochLimit == 0)
+    val errors = if (allowedFlags && !periodReference.isNullOrBlank() && periodReference == transitMidpointReference)
         CatalogTimingErrors.fromArchive(periodErrorPlus, periodErrorMinus, epochErrorPlus, epochErrorMinus) else null
     return ConfirmedCatalogTiming(model, errors)
 }

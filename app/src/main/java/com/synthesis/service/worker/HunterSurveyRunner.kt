@@ -25,6 +25,9 @@ import com.synthesis.engine.xilon.HunterSurveyCoverage
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
 import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
+import com.synthesis.engine.xilon.ConfirmedCatalogTiming
+import com.synthesis.engine.xilon.NASA_CONFIRMED_TIMING_COLUMNS
+import com.synthesis.engine.xilon.catalogTiming
 import com.synthesis.engine.xilon.HunterTceMatcher
 import com.synthesis.engine.xilon.HunterResiduals
 import com.synthesis.engine.xilon.HunterPair
@@ -36,6 +39,8 @@ import com.synthesis.engine.xilon.RawFitsCadence
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
 import com.synthesis.engine.xilon.matchesTessCadence
 import com.synthesis.engine.xilon.predictSector
+import com.synthesis.engine.xilon.HunterWindowEvidence
+import com.synthesis.engine.xilon.HUNTER_BLS_PHASE_BINS
 import com.synthesis.engine.xilon.measureIsolatedDip
 import java.io.File
 import java.io.IOException
@@ -367,7 +372,8 @@ internal class HunterSurveyRunner @Inject constructor(
         return group
     }
 
-    private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
+    private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject,
+                                      val fitLastSector: Int? = null, val timing: ConfirmedCatalogTiming? = null)
     private data class Catalogue(
         val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int,
         val ctoi: List<HunterCtoi.Row>?, val ctoiSha: String?,
@@ -394,7 +400,7 @@ internal class HunterSurveyRunner @Inject constructor(
         state.data(HunterDownloadProduct.NASA_TOI, expected)
         val toi=withTimeout(35_000) { archiveApi.queryToiTable("SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected") }
         state.data(HunterDownloadProduct.NASA_CONFIRMED, expected)
-        val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id,pl_orbper,pl_tranmid,pl_tranmid_systemref,pl_trandur FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
+        val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id,$NASA_CONFIRMED_TIMING_COLUMNS FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
@@ -418,15 +424,21 @@ internal class HunterSurveyRunner @Inject constructor(
         // Confirmed host rows without a documented time scale or full ephemeris are annotations, never matches.
         for (host in hosts) {
             val name = host.plName?.takeIf { it.isNotBlank() } ?: continue
-            val mid = host.transitMidpointBjd ?: continue
-            if (host.transitMidpointFrame != "BJD-TDB" || mid !in 2450000.0..2600000.0) continue
-            val period = host.plOrbPer ?: continue
-            val duration = host.plTranDur ?: continue
-            val ephemeris = runCatching { HunterEphemeris(expected, period, mid - 2457000.0, duration) }
-                .getOrNull() ?: continue
+            val timing = host.catalogTiming(requireMeasuredFlags = true) ?: continue
+            val ephemeris = timing.ephemeris
             compared += CatalogueEvent(ephemeris, JSONObject().put("source", "NASA_PSCOMPPARS")
                 .put("event", name).put("url", "https://exoplanetarchive.ipac.caltech.edu/TAP/")
-                .put("periodDays", period).put("epochBtjd", ephemeris.epochBtjd).put("durationHours", duration))
+                .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
+                .put("durationHours", ephemeris.durationHours).put("epochFrame", host.transitMidpointFrame)
+                .put("periodReference", host.periodReference ?: JSONObject.NULL)
+                .put("epochReference", host.transitMidpointReference ?: JSONObject.NULL)
+                .put("periodLimitFlag", host.periodLimit ?: JSONObject.NULL)
+                .put("epochLimitFlag", host.epochLimit ?: JSONObject.NULL)
+                .put("periodErrorPlusDays", host.periodErrorPlus ?: JSONObject.NULL)
+                .put("periodErrorMinusDays", host.periodErrorMinus ?: JSONObject.NULL)
+                .put("epochErrorPlusDays", host.epochErrorPlus ?: JSONObject.NULL)
+                .put("epochErrorMinusDays", host.epochErrorMinus ?: JSONObject.NULL),
+                timing = timing)
         }
         // Absence is asserted only for a parsed header-and-table response. A timeout,
         // HTTP failure or malformed table remains unavailable, never an empty roster.
@@ -601,19 +613,31 @@ internal class HunterSurveyRunner @Inject constructor(
 
             val independent = residualB ?: holdout.data
             val sources = catalog ?: catalogue(p, state).also { catalog = it }
+            val startBtjd = a.data.first().btjd
+            val endBtjd = holdout.data.last().btjd
             val matches = sources.events.mapNotNull { event ->
-                HunterTceMatcher.compare(local, event.ephemeris, a.data.first().btjd, holdout.data.last().btjd)
+                HunterTceMatcher.compare(local, event.ephemeris, startBtjd, endBtjd)
                     ?.let { event to it }
             }
             val exoMatches = matches.filter { it.first.record.optString("source") == "EXOMAST_TCE" }
             val planetMatches = matches.filter { it.first.record.optString("source") == "NASA_PSCOMPPARS" }
+            val supportedPlanets = planetMatches.filter { (event, m) ->
+                m.multiplier == 1 && event.timing?.supportsDirectMatch(local, startBtjd, endBtjd) == true
+            }
+            val uniquePlanet = supportedPlanets.singleOrNull()
+            // An unsupported or ambiguous NASA candidate match is evidence to
+            // review, never a confirmed recovery or input to a catalogue mask.
+            val trustedMatches = exoMatches + listOfNotNull(uniquePlanet)
             val assessment = assessHunterSignal(
-                exactConfirmed = planetMatches.any { it.second.multiplier == 1 },
+                exactConfirmed = uniquePlanet != null,
                 exactTce = exoMatches.any { it.second.multiplier == 1 },
                 harmonic = matches.any { it.second.multiplier > 1 },
                 confirmedHost = sources.hosts > 0,
                 unresolvedHostEvents = sources.toi > 0 || !sources.ctoi.isNullOrEmpty() ||
-                    sources.hosts > sources.events.count { it.record.optString("source") == "NASA_PSCOMPPARS" },
+                    (planetMatches.any { it.second.multiplier == 1 } && uniquePlanet == null) ||
+                    sources.hosts > sources.events.count {
+                        it.record.optString("source") == "NASA_PSCOMPPARS" && it.timing?.errors != null
+                    },
                 ctoiCheckCompleted = sources.ctoi != null
             )
             val disposition = when (assessment) {
@@ -639,15 +663,51 @@ internal class HunterSurveyRunner @Inject constructor(
                 else -> null
             }
             val canContinue = if (campaign == HunterDiscoveryCampaign.INDEX_ROSTER)
-                HunterResiduals.canMask(matches.isNotEmpty(), failure == null)
+                HunterResiduals.canMask(trustedMatches.isNotEmpty(), failure == null)
                 else failure == null
-            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(failure.kind.name))
+            val samplingContext = currentCoroutineContext()
+            fun samplingEvidence(): JSONObject {
+                fun describe(series: List<RawFitsCadence>) = HunterWindowEvidence.sampling(series, local) {
+                    samplingContext.ensureActive()
+                    state.checkActive()
+                }?.let {
+                    JSONObject().put("centerWindows",it.sampledWindows)
+                        .put("singleCadenceWindows",it.singleCenterWindows)
+                        .put("twoOrMoreCadences",it.atLeastTwoCenters)
+                        .put("bothHalvesSampled",it.bothHalvesSampled)
+                        .put("bothHalvesAndAdjacentBaseline",it.bothHalvesAndAdjacentBaseline)
+                        .put("inWindowCadences",it.inWindowCadences)
+                        .put("duplicateTimestamps",it.duplicateTimes).put("invalidRows",it.invalidCadences)
+                } ?: JSONObject.NULL
+                val resolution = HunterWindowEvidence.resolution(standard,baseline,local.periodDays,
+                    local.durationHours,HUNTER_BLS_PHASE_BINS)
+                val ar = describe(residualA)
+                val br = describe(independent)
+                return JSONObject().put("scope","FIXED_TIMING_CADENCE_CENTERS_NOT_EXPOSURE_OR_SENSITIVITY")
+                    .put("A_beforeMask",if (pass == 1) ar else describe(a.data)).put("A_used",ar)
+                    .put("B_beforeMask",if (pass == 1) br else describe(holdout.data)).put("B_used",br)
+                    .put("gridResolution",resolution?.let {
+                        JSONObject().put("A_nearestLogStepDriftBoundMinutes",it.maxHalfStepTimingDriftMinutes)
+                            .put("phaseBinMinutes",it.phaseBinMinutes).put("fitDurationInPhaseBins",it.durationInPhaseBins)
+                            .put("A_driftBoundOverFitDuration",it.maxHalfStepDriftOverDuration)
+                    } ?: JSONObject.NULL)
+            }
+            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(failure.kind.name)
+                .put("transitWindowEvidence",samplingEvidence()))
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
                 org.json.JSONArray(items.map { (event, m) ->
                     JSONObject(event.record.toString()).put("multiple", m.multiplier)
                         .put("localPeriodIsLonger", m.localPeriodIsLonger)
                         .put("relativePeriodError", m.relativePeriodError)
                         .put("phaseErrorDays", m.maximumPhaseErrorDays).put("phaseToleranceDays", m.allowedPhaseErrorDays)
+                        .put("predictedLongEvents", m.predictedLongEvents)
+                        .put("timingBasis", when {
+                            event.timing == null -> "EXOMAST_POINT_EPHEMERIS_REDETECTION_HEURISTIC"
+                            event == uniquePlanet?.first -> "NASA_COMPARABLE_DIRECT_EPHEMERIS"
+                            else -> "NASA_TIMING_ASSOCIATION_UNRESOLVED"
+                        })
+                        .put("catalogTimingMarginDays", event.timing?.errors
+                            ?.timingMarginDays(event.ephemeris, startBtjd, endBtjd)?.takeIf { it.isFinite() } ?: JSONObject.NULL)
                 })
             val vettingReceipt = if (failure == null) {
                 val observations = a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
@@ -683,7 +743,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("tceMatches", matchRecords(exoMatches)).put("confirmedPlanetMatches", matchRecords(planetMatches))
                 .put("toiHostEntries", sources.toi).put("confirmedHostEntries", sources.hosts)
                 .put("searchPass", pass).put("minSearchedPeriodDays", window.minimum).put("maxSearchedPeriodDays", window.maximum)
-                .put("gridPoints", window.gridPoints).put("gridPointLimit", HunterResiduals.HARD_GRID_POINTS)
+                .put("gridPoints", window.gridPoints).put("gridPointLimit", JSONObject.NULL)
+                .put("gridPointLimitScope","FILE_ORDERED_NO_LEGACY_MEMORY_CAP_EXECUTION_SLICED")
+                .put("transitWindowEvidence",samplingEvidence())
                 .put("minRequiredEpochs", window.events)
                 .put("gridWorkSpent", completedGrids.sumOf { it.optLong("requestedWork", 0L) })
                 .put("gridWorkLimit", limit).put("gridWorkLimitScope", "EXECUTION_SLICE")
@@ -696,13 +758,13 @@ internal class HunterSurveyRunner @Inject constructor(
             // Externally identified signals may be masked even if the local held-out test
             // cannot confirm them. They are not saved as independently recovered in that case.
             // An unmatched signal supplies a mask only after passing its own held-out check.
-            val best = matches.minWithOrNull(compareBy<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>(
+            val best = trustedMatches.minWithOrNull(compareBy<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>(
                 { it.second.multiplier != 1 }, { it.second.relativePeriodError }, { it.second.maximumPhaseErrorDays }
             ))
             val mask = if (campaign != HunterDiscoveryCampaign.INDEX_ROSTER) {
                 // In the blind campaigns the residual series is defined solely by the
                 // fit in A, not by catalogue ephemerides or by flux from B.
-                if (best?.second?.multiplier?.let { it != 1 } == true && matches.none { it.second.multiplier == 1 })
+                if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
                     return terminal(Kind.HARMONIC_REVIEW)
                 local
             } else if (best == null || (p.multi && best.second.multiplier == 1)) local else {
@@ -921,7 +983,15 @@ internal class HunterSurveyRunner @Inject constructor(
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())
             }
             val historyKey = "signal_reviews_$tic"
-            val history = HunterSignalHistory.read(prefs.getString(historyKey, null), prefs.getString("review_$tic", null))
+            val hotJson = prefs.getString(historyKey, null)
+            val latestJson = prefs.getString("review_$tic", null)
+            val history = HunterSignalHistory.read(hotJson,latestJson,expectedTic = tic)
+            // Legacy digest-only keys are not indexed by TIC. Use the cheap
+            // hot path first and read the complete snapshot at most once only
+            // when a signal survives the science path and is not in hot cache.
+            val completeHistory by lazy(LazyThreadSafetyMode.NONE) {
+                HunterSignalHistory.read(hotJson,latestJson,prefs.all,expectedTic = tic)
+            }
             val checkpoints = File(context.noBackupFilesDir, "hunter-bls-v1/$scope")
             val targetCheckpoints = File(checkpoints, tic.toString())
             // One unfinished target per scope. Delete completed/obsolete targets only.
@@ -963,7 +1033,8 @@ internal class HunterSurveyRunner @Inject constructor(
             currentCoroutineContext().ensureActive()
             var updatedHistory = history
             val saved = result.rows.filter { candidate ->
-                if (HunterSignalHistory.alreadyReviewed(candidate, updatedHistory)) false
+                if (HunterSignalHistory.alreadyReviewed(candidate, updatedHistory) ||
+                    HunterSignalHistory.alreadyReviewed(candidate, completeHistory)) false
                 else { updatedHistory = listOf(candidate) + updatedHistory; true }
             }
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
@@ -1026,7 +1097,7 @@ internal class HunterSurveyRunner @Inject constructor(
             // Persist the signal receipt first; explicit STOP prevents a later alert.
             saved.filter { row ->
                 val kind = Kind.valueOf(row.getString("catalogDisposition"))
-                HunterExoMast.needsManualReview(kind) && !HunterSignalHistory.previouslyAlertable(row, history)
+                HunterExoMast.needsManualReview(kind) && !HunterSignalHistory.previouslyAlertable(row, completeHistory)
             }.forEach { row ->
                 Settings.whileCurrent(prefs, state.session) { alert(row, prefs) }
             }

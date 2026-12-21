@@ -1,0 +1,17 @@
+[
+{"pl_name": "WASP-19 b",
+"hostname": "WASP-19",
+"tic_id": "TIC 35516889",
+"pl_orbper": 0.78883852000,
+"pl_orbpererr1": 0.00000075000,
+"pl_orbpererr2": -0.00000082000,
+"pl_orbperlim": 0,
+"pl_orbper_reflink": "<a refstr=CORT_EACUTE_S_ZULETA_ET_AL__2020 href=https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract target=ref>Cort&eacute;s-Zuleta et al. 2020</a>",
+"pl_tranmid": 2456402.71280000,
+"pl_tranmiderr1": 0.00170000,
+"pl_tranmiderr2": -0.00140000,
+"pl_tranmidlim": 0,
+"pl_tranmid_systemref": "BJD-TDB",
+"pl_tranmid_reflink": "<a refstr=CORT_EACUTE_S_ZULETA_ET_AL__2020 href=https://ui.adsabs.harvard.edu/abs/2020A&A...636A..98C/abstract target=ref>Cort&eacute;s-Zuleta et al. 2020</a>",
+"pl_trandur": 1.6070000}
+]

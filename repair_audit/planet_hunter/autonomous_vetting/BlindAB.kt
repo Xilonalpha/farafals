@@ -78,6 +78,17 @@ fun main(args: Array<String>) {
         .put("epoch",fit.bestEpochBtjd.takeIf { fit.isSignificant } ?: JSONObject.NULL)
         .put("depthPpm",fit.transitDepthPpm.takeIf { fit.isSignificant } ?: JSONObject.NULL)
         .put("localFap","UNAVAILABLE")
+    if (fit.isSignificant) {
+        val fixed = HunterEphemeris(tic,fit.bestPeriodDays,fit.bestEpochBtjd,fit.transitDurationHours)
+        fun sampling(rows: List<RawFitsCadence>) = HunterWindowEvidence.sampling(rows,fixed)?.let {
+            JSONObject().put("centerWindows",it.sampledWindows).put("atLeastTwoCenters",it.atLeastTwoCenters)
+                .put("bothHalves",it.bothHalvesSampled).put("bothHalvesAndAdjacentBaseline",it.bothHalvesAndAdjacentBaseline)
+        }
+        val resolution = HunterWindowEvidence.resolution(plan,span,fixed.periodDays,fixed.durationHours,HUNTER_BLS_PHASE_BINS)
+        record.put("durationHours",fixed.durationHours)
+            .put("A_samplingGeometry",sampling(a)).put("B_samplingGeometryOnly",sampling(b))
+            .put("nearestHalfStepDriftOverDuration",resolution?.maxHalfStepDriftOverDuration)
+    }
     if (accepted) {
         val held = predictSector(b,fit.bestEpochBtjd,fit.bestPeriodDays,fit.transitDurationHours,fit.transitDepthPpm/1e6)
         val av = engine.computeOddEvenAndSecondary(a,fit.bestPeriodDays,fit.bestEpochBtjd,fit.transitDurationHours)

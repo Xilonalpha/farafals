@@ -70,7 +70,7 @@ internal fun AutonomousPlanetHunterCard() {
     fun capture(): Export.Snapshot {
         val all=p.all
         val newest = all[Settings.LATEST] as? String
-        val tic = newest?.let { runCatching { JSONObject(it).getLong("tic") }.getOrNull() }
+        val tic = HunterSignalHistory.latestReview(newest)?.optLong("tic")
         return Export.Snapshot(newest,all[Settings.INDEX] as? String,
             Settings.selected(p).name,HunterStatus.decode(all[Settings.STATUS] as? String).encode(),
             all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis(),
@@ -85,9 +85,11 @@ internal fun AutonomousPlanetHunterCard() {
             execution=Settings.snapshot(p)
             processed=p.getLong(Settings.PROCESSED,0)
             reviews=p.getLong(Settings.REVIEWS,0)
-            last=p.getString(Settings.LATEST,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
-            hostSignals = last?.optLong("tic")?.takeIf { it > 0 }?.let {
-                HunterSignalHistory.read(p.getString("signal_reviews_$it", null), p.getString("review_$it", null))
+            val latest = HunterSignalHistory.latestReview(p.getString(Settings.LATEST,null))
+            last = latest
+            hostSignals = latest?.optLong("tic")?.takeIf { it > 0 }?.let {
+                HunterSignalHistory.read(p.getString("signal_reviews_$it", null), p.getString("review_$it", null),
+                    expectedTic = it).filterNot { row -> HunterSignalHistory.sameReceipt(latest, row) }
             }.orEmpty()
             receipt=p.getString(Settings.INDEX,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
             delay(1800)
@@ -224,11 +226,11 @@ internal fun AutonomousPlanetHunterCard() {
                     Text(localized.getString(R.string.hunter_vetting_scope_receipt, read, targets, catalogs))
                 }
             }
-            if (hostSignals.size > 1) {
+            if (hostSignals.isNotEmpty()) {
                 val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {
                     maximumFractionDigits = 5
                 }
-                hostSignals.drop(1).forEach { previous ->
+                hostSignals.forEach { previous ->
                     val period = previous.optDouble("period")
                     val kind = runCatching { HunterStatus.Kind.valueOf(previous.optString("catalogDisposition")) }.getOrNull()
                     if (period.isFinite()) {

@@ -27,8 +27,11 @@ internal object HunterCorrelatedTransitDiagnostic {
         samples: Sequence<HunterJointTransitDiagnostic.Sample>,
         primary: HunterJointTransitDiagnostic.FixedTransit,
         secondary: HunterJointTransitDiagnostic.FixedTransit,
-        exposureDays: Double, noise: Noise,
+        exposureDays: Double, noise: Noise, checkCancelled: () -> Unit = {},
     ): Fit? {
+        require(exposureDays.isFinite() && exposureDays > 0 &&
+            exposureDays < minOf(primary.period,secondary.period) / 2)
+        checkCancelled()
         val ncol = 4
         val normal = Array(ncol) { DoubleArray(ncol) }
         val rhs = DoubleArray(ncol)
@@ -40,6 +43,7 @@ internal object HunterCorrelatedTransitDiagnostic {
         var last = 0.0
         var used = 0L
         for (row in samples) {
+            if (used > 0L && used % 256 == 0L) checkCancelled()
             require(row.time.isFinite() && row.weight.isFinite() && row.weight > 0.0 &&
                 row.relativeFlux.isFinite())
             if (used == 0L) origin = row.time
@@ -58,6 +62,7 @@ internal object HunterCorrelatedTransitDiagnostic {
             val scale = 1.0 / sqrt(v)
             z[0] = 1.0
             z[1] = row.time - origin
+            if (!z[1].isFinite()) return null
             z[2] = -primary.exposureProfile(row.time, exposureDays)
             z[3] = -secondary.exposureProfile(row.time, exposureDays)
             z[4] = row.relativeFlux
@@ -74,6 +79,7 @@ internal object HunterCorrelatedTransitDiagnostic {
             last = row.time
             used++
         }
+        checkCancelled()
         if (used <= ncol) return null
         // Standardize before Cholesky so a long time coordinate does not
         // dominate the floating-point condition check. Reject singular fits.

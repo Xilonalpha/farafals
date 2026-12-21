@@ -1,6 +1,8 @@
 package com.synthesis.engine.xilon
 
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.round
 
 internal data class HunterEphemeris(val tic: Long, val periodDays: Double, val epochBtjd: Double, val durationHours: Double) {
@@ -11,7 +13,8 @@ internal data class HunterEphemeris(val tic: Long, val periodDays: Double, val e
 }
 
 internal data class HunterTceMatch(val multiplier: Int, val localPeriodIsLonger: Boolean,
-    val relativePeriodError: Double, val maximumPhaseErrorDays: Double, val allowedPhaseErrorDays: Double)
+    val relativePeriodError: Double, val maximumPhaseErrorDays: Double, val allowedPhaseErrorDays: Double,
+    val predictedLongEvents: Long)
 
 internal object HunterTceMatcher {
     // Identification heuristic, not a significance or confirmation test.
@@ -25,14 +28,30 @@ internal object HunterTceMatcher {
         val error = abs(long.periodDays - ratio * short.periodDays) / long.periodDays
         if (error > 0.01) return null
         val tolerance = minOf(short.periodDays * 0.10, maxOf(2.0 / 1440, (local.durationHours + archive.durationHours) / 48))
-        fun phase(at: Double): Double {
-            val later = long.epochBtjd + round((at - long.epochBtjd) / long.periodDays) * long.periodDays
-            val offset = later - short.epochBtjd
-            return abs(offset - round(offset / short.periodDays) * short.periodDays)
-        }
-        val drift = error * (endBtjd - startBtjd + long.periodDays)
-        val maxPhase = maxOf(phase(startBtjd), phase((startBtjd + endBtjd) / 2), phase(endBtjd))
-        return if (maxPhase <= tolerance && drift <= 2 * tolerance)
-            HunterTceMatch(ratio, localLonger, error, maxPhase, tolerance) else null
+        // A single short-cycle index at the first included long transit fixes
+        // cycle identity. Do not separately re-wrap phases at each endpoint:
+        // with that rule a cycle slip could look like fresh agreement.
+        val qStart = (startBtjd - long.epochBtjd) / long.periodDays
+        val qEnd = (endBtjd - long.epochBtjd) / long.periodDays
+        val exactIndexLimit = 1L shl 50
+        if (!qStart.isFinite() || !qEnd.isFinite() ||
+            abs(qStart) >= exactIndexLimit || abs(qEnd) >= exactIndexLimit) return null
+        val first = ceil(qStart).toLong()
+        val last = floor(qEnd).toLong()
+        if (last < first) return null
+        val firstFromShort = (long.epochBtjd - short.epochBtjd) + first * long.periodDays
+        val shortIndex = round(firstFromShort / short.periodDays)
+        val shortFinal = shortIndex + ratio.toDouble() * (last - first)
+        if (!shortIndex.isFinite() || !shortFinal.isFinite() ||
+            abs(shortIndex) >= exactIndexLimit || abs(shortFinal) >= exactIndexLimit) return null
+        val firstResidual = firstFromShort - shortIndex * short.periodDays
+        val perLongCycle = long.periodDays - ratio * short.periodDays
+        val lastResidual = firstResidual + (last - first) * perLongCycle
+        // The signed residual is affine in the long-cycle index. Its largest
+        // absolute value on the integer interval occurs at one endpoint.
+        val maxPhase = maxOf(abs(firstResidual), abs(lastResidual))
+        val conservativeRateDrift = abs(perLongCycle) * ((endBtjd - startBtjd) / long.periodDays + 1)
+        return if (maxPhase.isFinite() && maxPhase <= tolerance && conservativeRateDrift <= 2 * tolerance)
+            HunterTceMatch(ratio, localLonger, error, maxPhase, tolerance, last - first + 1) else null
     }
 }

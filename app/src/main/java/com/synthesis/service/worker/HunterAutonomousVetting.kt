@@ -114,6 +114,7 @@ internal class HunterAutonomousVetting @Inject constructor(
             .put("gaiaReferenceFrame","ICRS_CATALOG_EPOCH_NOT_PROPAGATED")
             .put("gaiaMatch","POSITIONAL_ONLY")
             .put("gaiaNeighbours",report.neighborsWithin60Arcsec.size)
+            .put("gaiaRosterSha256",report.gaiaRosterSha256 ?: JSONObject.NULL)
             .put("crowdingStatus",report.crowdingStatus.name)
             .put("crowdingRatio", report.aperture42ContaminationRatio.takeIf { it.isFinite() } ?: JSONObject.NULL)
             .put("crowdingScope","GAIA_G_42_ARCSEC_GEOMETRIC_PROXY_NOT_TESS_PRF")
@@ -137,7 +138,7 @@ internal class HunterAutonomousVetting @Inject constructor(
 
 internal fun hunterVettingIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>): String =
     HunterResumableTransport.sha(buildString {
-        append("hunter-vetting-v1|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
+        append("hunter-vetting-v2|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
         for (item in products)
             append("|${item.group}:${item.product.sector}:${item.product.filename}:${item.sha}")
     }.toByteArray(Charsets.UTF_8))

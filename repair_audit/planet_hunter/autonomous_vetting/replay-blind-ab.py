@@ -46,7 +46,7 @@ def main():
     j=raw.index("internal fun isolatedDipEpoch",i) if "internal fun isolatedDipEpoch" in raw[i:] else len(raw)
     (o/"Engine.kt").write_text(engine_slice(raw)+raw[i:j])
     jar=o/"ab.jar"
-    extras=[ENGINE.with_name(f"{s}.kt") for s in ("TransitShape","PlanetHunterPolicy","HunterResiduals","HunterTceMatch")]
+    extras=[ENGINE.with_name(f"{s}.kt") for s in ("TransitShape","PlanetHunterPolicy","HunterResiduals","HunterTceMatch","HunterWindowEvidence")]
     extras+=[WORKER/f"{s}.kt" for s in ("HunterDiscoveryCampaign","HunterExoMast","HunterStatus")]
     subprocess.run([opt.kotlinc,"-cp",str(opt.json_jar.resolve()),str(o/"Engine.kt"),str(HERE/"BlindAB.kt"),
                     *map(str,extras),"-include-runtime","-d",str(jar)],check=True)

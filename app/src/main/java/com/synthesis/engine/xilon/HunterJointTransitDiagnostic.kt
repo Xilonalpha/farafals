@@ -11,16 +11,31 @@ internal object HunterJointTransitDiagnostic {
             require(period > 0.0 && durationDays > 0.0 && durationDays < period / 2)
         }
 
-        /** Trapezoid sampled in the observed exposure; no substitute for limb-darkened inversion. */
+        /**
+         * Exact piecewise-linear average of the trapezoid for a uniform exposure
+         * window. The trapezoid itself is not a limb-darkened transit model.
+         */
         fun exposureProfile(time: Double, exposureDays: Double): Double {
-            require(time.isFinite() && exposureDays.isFinite() && exposureDays > 0 && exposureDays < period / 2)
-            var sum = 0.0
-            repeat(16) { i ->
-                val sample = time + ((i + .5) / 16.0 - .5) * exposureDays
-                val delta = abs(Math.IEEEremainder(sample - epoch, period))
-                sum += ((durationDays / 2 - delta) / (.15 * durationDays)).coerceIn(0.0,1.0)
+            val offset = time - epoch
+            require(offset.isFinite() && exposureDays.isFinite() && exposureDays > 0 && exposureDays < period / 2)
+            val center = Math.IEEEremainder(offset, period)
+            val outer = durationDays / 2
+            val ramp = .15 * durationDays
+            require(ramp > 0.0)
+            val inner = outer - ramp
+            // The neighboring period cannot intersect this exposure: duration
+            // and exposure are each strictly shorter than half a period.
+            fun piece(left: Double, right: Double, height: (Double) -> Double): Double {
+                val lo = maxOf(-.5, (left-center)/exposureDays)
+                val hi = minOf(.5, (right-center)/exposureDays)
+                if (hi <= lo) return 0.0
+                return (hi-lo) * height((lo+hi)/2).coerceIn(0.0,1.0)
             }
-            return sum / 16.0
+            return (
+                piece(-outer, -inner) { ((center + outer) + it * exposureDays) / ramp } +
+                piece(-inner, inner) { 1.0 } +
+                piece(inner, outer) { ((outer - center) - it * exposureDays) / ramp }
+            ).coerceIn(0.0,1.0)
         }
 
         fun intersects(time: Double, exposureDays: Double): Boolean =
@@ -39,22 +54,30 @@ internal object HunterJointTransitDiagnostic {
      */
     fun fit(
         samples: Sequence<Sample>, primary: FixedTransit, secondary: FixedTransit,
-        exposureDays: Double, maskDominant: Boolean,
+        exposureDays: Double, maskDominant: Boolean, checkCancelled: () -> Unit = {},
     ): Fit? {
+        require(exposureDays.isFinite() && exposureDays > 0 &&
+            exposureDays < minOf(primary.period,secondary.period) / 2)
+        checkCancelled()
         var n = 0L
         var overlap = 0L
         var total = 0.0
         var mx = 0.0; var mz = 0.0; var my = 0.0
         var xx = 0.0; var zz = 0.0; var xz = 0.0; var xy = 0.0; var zy = 0.0
+        var visited = 0L
+        var last = Double.NEGATIVE_INFINITY
         for (row in samples) {
-            require(row.relativeFlux.isFinite() && row.weight.isFinite() && row.weight > 0.0)
+            if (++visited % 256 == 0L) checkCancelled()
+            require(row.time.isFinite() && row.time > last &&
+                (row.time - primary.epoch).isFinite() && row.relativeFlux.isFinite() && row.weight.isFinite() && row.weight > 0.0)
+            last = row.time
             val intersects = primary.intersects(row.time, exposureDays)
             if (maskDominant && intersects) continue
             val x = if (maskDominant) 0.0 else primary.exposureProfile(row.time, exposureDays)
             val z = secondary.exposureProfile(row.time, exposureDays)
             if (intersects && z > 0.0) overlap++
             val sum = total + row.weight
-            check(sum.isFinite())
+            if (!sum.isFinite()) return null
             val f = row.weight / sum
             // Welford covariance update using the old centered differences and
             // the fraction of total precision contributed by the arriving row.
@@ -66,6 +89,7 @@ internal object HunterJointTransitDiagnostic {
             total = sum
             n++
         }
+        checkCancelled()
         if (n < 4 || zz <= 0.0 || !zz.isFinite()) return null
         val scale = if (maskDominant) 0.0 else {
             if (xx <= 0.0 || !xx.isFinite()) return null
@@ -75,6 +99,7 @@ internal object HunterJointTransitDiagnostic {
         // Floating-point conditioning guard, not an observational threshold.
         if (!remaining.isFinite() || remaining <= 64 * Math.ulp(1.0)) return null
         val info = zz * remaining
+        if (!info.isFinite() || info <= 0.0) return null
         val b = if (maskDominant) zy / info else (zy - xz / xx * xy) / info
         val a = if (maskDominant) null else (xy - xz * b) / xx
         val intercept = my - (a ?: 0.0) * mx - b * mz

@@ -84,16 +84,26 @@ internal class HunterChronologicalSpace private constructor(
         const val POLICY = "chronological-native-cadence-subsets-v1"
         private val pattern = Regex("""tess\d{13}-s(\d{4})-(\d{16})-\d{4}-(s_lc|a_fast-lc)\.fits""")
 
-        fun from(standard: List<HunterProduct>, fast: List<HunterProduct>): HunterChronologicalSpace {
-            val distinct = (standard + fast).distinct()
-            require(distinct.map { it.tic }.distinct().size <= 1)
-            fun verified(rows: List<HunterProduct>, cadence: String) = rows.distinct().onEach { p ->
-                val m = requireNotNull(pattern.matchEntire(p.filename))
-                require(m.groupValues[1].toInt() == p.sector && m.groupValues[2].toLong() == p.tic &&
-                    m.groupValues[3] == cadence && p.tic > 0) { "FITS identity does not match scoped metadata" }
+        internal fun verifyInventory(standard: List<HunterProduct>, fast: List<HunterProduct>) {
+            require((standard + fast).map { it.tic }.distinct().size <= 1)
+            fun verify(rows: List<HunterProduct>, cadence: String) {
+                for (p in rows) {
+                    val m = requireNotNull(pattern.matchEntire(p.filename))
+                    require(p.tic > 0 && p.sector > 0 && m.groupValues[1].toInt() == p.sector &&
+                        m.groupValues[2].toLong() == p.tic && m.groupValues[3] == cadence) {
+                        "FITS identity does not match scoped metadata"
+                    }
+                }
             }
-            val s = verified(standard, "s_lc")
-            val f = verified(fast, "a_fast-lc")
+            verify(standard, "s_lc")
+            verify(fast, "a_fast-lc")
+        }
+
+        fun from(standard: List<HunterProduct>, fast: List<HunterProduct>): HunterChronologicalSpace {
+            verifyInventory(standard, fast)
+            val s = standard.distinct()
+            val f = fast.distinct()
+            val distinct = s + f
             fun bySector(rows: List<HunterProduct>) = rows
                 .filter { it.sector in 1..HunterSectorPlanner.LAST_ORDINARY_SUPPLEMENTAL_SECTOR }
                 .groupBy { it.sector }

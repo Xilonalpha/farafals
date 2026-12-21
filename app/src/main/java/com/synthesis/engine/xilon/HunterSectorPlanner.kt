@@ -158,9 +158,11 @@ internal object HunterSectorPlanner {
         require(perGroup in 1..MAX_EXPERIMENT_PRODUCTS_PER_GROUP)
         val seeds = seed.discovery + seed.validation
         require(seed.discovery.size <= perGroup && seed.validation.size <= perGroup)
-        require(seeds.all { readProduct(it.filename, seed.tic) == it })
+        require(seeds.all { it.sector in 1..LAST_ORDINARY_SUPPLEMENTAL_SECTOR &&
+            readProduct(it.filename, seed.tic) == it })
         val options = indexed.asSequence().filter {
-            it.tic == seed.tic && readProduct(it.filename, seed.tic) == it
+            it.sector in 1..LAST_ORDINARY_SUPPLEMENTAL_SECTOR &&
+                it.tic == seed.tic && readProduct(it.filename, seed.tic) == it
         }.groupBy { it.sector }.mapValues { (_, rows) -> rows.distinct() }.toSortedMap()
         val ambiguous = options.filterValues { it.size > 1 }.keys.toList()
         val extra = options.values.mapNotNull { it.singleOrNull() }

@@ -22,53 +22,64 @@ internal object PlanetHunterEvidenceExport {
         "A_secondary","B_secondary","catalogs","catalogDisposition","signalAssessment","campaign","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
     private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision","legacyCursor","legacySameInputs","replayOldCohortSize","replayOldCohortDone")
 
-    private fun obj(s: String?): JsonObject? = s?.let {
-        runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull()
-    }
+    private fun obj(s: String?) = HunterEvidenceIdentity.obj(s)
+    private fun review(s: Snapshot): JsonObject? = obj(s.savedReview)?.takeIf(HunterEvidenceIdentity::review)
 
-    private fun validatedReview(s: String?): JsonObject? = obj(s)?.takeIf {
-        it.get("review")?.asString=="LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET" &&
-            it.get("tic")?.asLong?.let { tic -> tic > 0 } == true &&
-            listOf("shaA","shaB").all { k -> it.get(k)?.asString?.matches(Regex("[0-9a-f]{64}")) == true }
-    }
     private fun numberOrText(o: JsonObject?,name: String): String =
         o?.get(name)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
-    private fun csv(s: String) = "\"" + s.replace("\"","\"\"") + "\""
+    private fun csv(s: String): String {
+        // CSV spreadsheet applications may execute formulas even inside quoted cells.
+        // Do not change numeric measurements; guard nonnumeric values with active prefixes.
+        val head = s.trimStart().firstOrNull()
+        val numeric = s.matches(Regex("[-+]?[0-9]+(\\.[0-9]+)?([Ee][-+]?[0-9]+)?"))
+        val safe = if (!numeric && (head in listOf('=', '+', '-', '@') ||
+                s.firstOrNull() in listOf('\t', '\r', '\n'))) "'$s" else s
+        return "\"" + safe.replace("\"","\"\"") + "\""
+    }
 
     fun filename(s: Snapshot, extension: String): String {
         require(extension == "csv" || extension == "json")
-        val id=runCatching { validatedReview(s.savedReview)?.get("tic")?.asLong }.getOrNull()
+        val id=review(s)?.let { HunterEvidenceIdentity.integer(it,"tic") }
         return if (id!=null) "SINTESYS-Hunter-TIC-$id.$extension" else "SINTESYS-Hunter-provenienta.$extension"
     }
 
-    private fun review(s: Snapshot): JsonObject? = runCatching { validatedReview(s.savedReview) }.getOrNull()
+    private val savedRowKey = Regex("review_([0-9]+)")
+    private val savedHistoryKey = Regex("signal_reviews_([0-9]+)")
 
-    private val savedRowKey = Regex("review_[0-9]+")
-    private val savedHistoryKey = Regex("signal_reviews_[0-9]+")
+    private fun hotRows(raw: String?, expectedTic: Long?): Sequence<JsonObject> =
+        HunterEvidenceIdentity.array(raw)?.asSequence().orEmpty().filter { it.isJsonObject }.map { it.asJsonObject }
+            .filter { HunterEvidenceIdentity.review(it) &&
+                (expectedTic == null || HunterEvidenceIdentity.integer(it,"tic") == expectedTic) }
 
-    private fun receipts(s: Snapshot): Sequence<JsonObject> = sequence {
+    private class ArchiveAudit(var verifiedKeys: Long = 0, var rejectedEntries: Long = 0)
+
+    private fun receipts(s: Snapshot, audit: ArchiveAudit = ArchiveAudit()): Sequence<JsonObject> = sequence {
         val keySeen = hashSetOf<String>()
         val source = sequence {
-            // Validate and emit intact receipts; latest and hot histories can mirror archive rows.
-            for ((k,v) in s.allStoredSignals.toSortedMap()) if (v is String) when {
-                k.startsWith("signal_archive_") || savedRowKey.matches(k) -> yield(v)
-                savedHistoryKey.matches(k) -> {
-                    val array = runCatching { JsonParser.parseString(v).asJsonArray }.getOrNull()
-                    if (array != null) for (value in array) yield(value.toString())
+            for ((k,v) in s.allStoredSignals.toSortedMap()) {
+                if (k.startsWith("signal_archive_")) {
+                    val archive = (v as? String)?.let { HunterEvidenceIdentity.archiveRow(k,it) }
+                    if (archive != null) {
+                        audit.verifiedKeys++
+                        yield(archive)
+                    } else audit.rejectedEntries++
+                    continue
+                }
+                if (v !is String) continue
+                val rowTic = savedRowKey.matchEntire(k)?.groupValues?.get(1)?.toLongOrNull()
+                val historyTic = savedHistoryKey.matchEntire(k)?.groupValues?.get(1)?.toLongOrNull()
+                when {
+                    rowTic != null -> obj(v)?.takeIf { HunterEvidenceIdentity.review(it) &&
+                        HunterEvidenceIdentity.integer(it,"tic") == rowTic }?.let { yield(it) }
+                    historyTic != null -> yieldAll(hotRows(v,historyTic))
                 }
             }
-            s.savedReview?.let { yield(it) }
-            val legacy = runCatching { s.signalHistory?.let { JsonParser.parseString(it).asJsonArray } }.getOrNull()
-            if (legacy != null) for (value in legacy) yield(value.toString())
+            review(s)?.let { yield(it) }
+            // Unkeyed history has no trustworthy host without a valid selected latest review.
+            val expected = review(s)?.let { HunterEvidenceIdentity.integer(it,"tic") }
+            if (expected != null) yieldAll(hotRows(s.signalHistory,expected))
         }
-        for (raw in source) {
-            val row = runCatching { validatedReview(raw) }.getOrNull() ?: continue
-            // Include the complete payload so distinct historical classifications of the
-            // same ephemeris remain intact, while mirrored preferences do not duplicate it.
-            val key = java.security.MessageDigest.getInstance("SHA-256")
-                .digest(row.toString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-            if (keySeen.add(key)) yield(row)
-        }
+        for (row in source) if (keySeen.add(HunterEvidenceIdentity.canonicalHash(row))) yield(row)
     }
 
     private val rawGson = com.google.gson.GsonBuilder().disableHtmlEscaping().serializeNulls().create()
@@ -77,18 +88,23 @@ internal object PlanetHunterEvidenceExport {
 
     fun writeJson(s: Snapshot, output: Writer) {
         val candidate=review(s)
+        val archiveAudit = ArchiveAudit()
+        val rows = receipts(s, archiveAudit).iterator()
+        val monos = monoScreens(s).iterator()
         val root=JsonObject().apply {
             addProperty("schema","sintesys-planet-hunter-evidence/2")
             addProperty("status", when {
-                candidate!=null || receipts(s).any() -> "LOCAL_REVIEW_NOT_CONFIRMED"
-                monoScreens(s).any() -> "SINGLE_DIP_SCREEN_ONLY"
+                candidate!=null || rows.hasNext() -> "LOCAL_REVIEW_NOT_CONFIRMED"
+                monos.hasNext() -> "SINGLE_DIP_SCREEN_ONLY"
                 else -> "NO_REVIEW_AVAILABLE"
             })
-            addProperty("tess_product_provenance","STScI MAST SPOC 120-second PDCSAP, QUALITY=0; actual sampling recorded per product (native or legacy time-grouped)")
+            addProperty("tess_product_provenance","See each review's discoveryProducts and validationProducts, or the mono product receipt; legacy omissions are unknown")
             addProperty("tess_bulk_source","https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html")
             addProperty("eb_catalog_source","https://archive.stsci.edu/hlsp/tess-ebs")
             addProperty("planet_catalog_source","https://exoplanetarchive.ipac.caltech.edu/TAP/")
-            addProperty("record_scope","All retained validated signal receipts across TICs; previously discarded rows cannot be recovered")
+            addProperty("record_scope","Structurally validated retained signal receipts across TICs; previously discarded rows cannot be recovered")
+            addProperty("archive_integrity_scope","RAW_RECEIPT_SHA256_KEYS_CHECKED_CANONICAL_JSON_DEDUP; FITS_BYTES_NOT_RECHECKED")
+            addProperty("candidate_product_linkage",candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?: "NONE")
             addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
             addProperty("catalog_disposition",candidate?.get("catalogDisposition")?.asString ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
@@ -107,23 +123,27 @@ internal object PlanetHunterEvidenceExport {
             addProperty("saved_review_count",s.savedCount)
             addProperty("exported_at_epoch_millis",s.exportedAt)
             add("candidate",candidate ?: JsonNull.INSTANCE)
-            add("same_host_signal_history", runCatching {
-                s.signalHistory?.let { JsonParser.parseString(it).asJsonArray }
-            }.getOrNull() ?: com.google.gson.JsonArray())
+            val selectedTic = candidate?.let { HunterEvidenceIdentity.integer(it,"tic") }
+            val hostHistory = com.google.gson.JsonArray()
+            if (selectedTic != null) hotRows(s.signalHistory,selectedTic)
+                .distinctBy(HunterEvidenceIdentity::canonicalHash).forEach(hostHistory::add)
+            add("same_host_signal_history", hostHistory)
             add("last_run_receipt",obj(s.lastSourceReceipt) ?: JsonNull.INSTANCE)
         }
         val header = gson.toJson(root).trimEnd()
         output.write(header.dropLast(1))
         output.write(",\n  \"signal_history\": [")
         var count = 0
-        for (row in receipts(s)) {
+        for (row in rows) {
             if (count++ > 0) output.write(",")
             output.write("\n    ")
             rawGson.toJson(row, output)
         }
-        output.write("\n  ],\n  \"exported_signal_count\": $count,\n  \"single_dip_screens\": [")
+        output.write("\n  ],\n  \"exported_signal_count\": $count," +
+            "\n  \"verified_archive_receipt_key_count\": ${archiveAudit.verifiedKeys}," +
+            "\n  \"rejected_archive_receipt_count\": ${archiveAudit.rejectedEntries},\n  \"single_dip_screens\": [")
         var monoCount = 0
-        for (mono in monoScreens(s)) {
+        for (mono in monos) {
             if (monoCount++ > 0) output.write(",")
             output.write("\n    ")
             rawGson.toJson(mono, output)
@@ -137,14 +157,12 @@ internal object PlanetHunterEvidenceExport {
         "method", "durationStatus", "shapeStatus", "uncertaintyStatus")
 
     private fun monoScreens(s: Snapshot): Sequence<JsonObject> = sequence {
+        val seen = hashSetOf<String>()
         for ((key, raw) in s.allStoredSignals.toSortedMap()) {
             if (!key.matches(Regex("mono_screen_[0-9a-f]{64}")) || raw !is String) continue
-            val mono = runCatching { obj(raw)?.takeIf {
-                it.get("scope")?.asString == "SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT" &&
-                (it.get("periodDays")?.isJsonNull ?: true) &&
-                it.get("candidateDips")?.takeIf { a -> a.isJsonArray }?.asJsonArray?.size() == 1
-            } }.getOrNull() ?: continue
-            yield(mono)
+            // Mono preference keys bind campaign inputs, not the serialized payload.
+            val mono = obj(raw)?.takeIf(HunterEvidenceIdentity::mono) ?: continue
+            if (seen.add(HunterEvidenceIdentity.canonicalHash(mono))) yield(mono)
         }
     }
 
@@ -155,7 +173,8 @@ internal object PlanetHunterEvidenceExport {
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
         val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
-            "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }
+            "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }+
+            listOf("declared_product_linkage", "fits_bytes_rechecked_on_export")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -180,7 +199,9 @@ internal object PlanetHunterEvidenceExport {
                     source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty(),
                     mono?.let { rawGson.toJson(it) }.orEmpty()) +
                 listOf("epochBtjd", "sector", "sha256").map { numberOrText(dip, it) } +
-                monoFields.map { numberOrText(measurement, it) }
+                monoFields.map { numberOrText(measurement, it) } +
+                listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?: if (mono != null)
+                    "MONO_DECLARED_PRODUCTS_BYTES_NOT_RECHECKED" else "", "false")
             output.write(payload.joinToString(",",transform=::csv)+"\r\n")
         }
         var written = false

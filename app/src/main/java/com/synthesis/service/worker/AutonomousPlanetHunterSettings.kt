@@ -40,6 +40,7 @@ internal object AutonomousPlanetHunterSettings {
     private const val MANUAL_WORK_ID = "manual_recovery_work_id"
     private const val PROGRESS = "execution_"
     const val ONCE_PAIR = "requested_sector_pair"
+    const val ONCE_CAMPAIGN = "requested_discovery_campaign"
     const val TOKEN = "hunter_execution_token"
     const val NOW_TAG = "autonomous_planet_hunter_clicked_once_v1"
     const val ENABLED = "enabled"
@@ -55,7 +56,9 @@ internal object AutonomousPlanetHunterSettings {
     private var foregroundClaim: Pair<String, Any>? = null // Never persisted as live across restart.
 
     data class Session(val token: String, val pair: HunterSectorPair,
-                       val campaign: HunterDiscoveryCampaign = HunterDiscoveryCampaign.INDEX_ROSTER)
+                       val campaign: HunterDiscoveryCampaign = HunterDiscoveryCampaign.INDEX_ROSTER) {
+        fun scope() = PlanetHunterRunResume.Scope(token, pair.name, campaign.name)
+    }
 
     fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun selected(p: SharedPreferences): HunterSectorPair = parsePair(p.getString(PAIR, null))
@@ -149,8 +152,17 @@ internal object AutonomousPlanetHunterSettings {
         parsePair(p.getString(ACTIVE_PAIR, null))?.let { Session(token, it, HunterDiscoveryCampaign.fromStored(p.getString(ACTIVE_CAMPAIGN, null))) }
     }
 
-    fun current(p: SharedPreferences, session: Session?): Boolean =
-        HunterExecutionPolicy.isCurrent(activeSession(p)?.token, session?.token, p.getBoolean(ENABLED, false))
+    fun current(p: SharedPreferences, session: Session?): Boolean = synchronized(gate) {
+        val active = activeSession(p)
+        if (session != null) active == session
+        else active == null && p.getBoolean(ENABLED, false)
+    }
+
+    fun recoverySession(p: SharedPreferences, id: String, token: String?, pair: String?, campaign: String?): Session? =
+        synchronized(gate) {
+            if (p.getString(MANUAL_WORK_ID, null) != id) return@synchronized null
+            activeSession(p)?.takeIf { PlanetHunterRunResume.accepts(it.scope(), token, pair, campaign, legacy = true) }
+        }
 
     /** Candidate receipt, cursor and counters all commit under the same token check as STOP. */
     fun commitWhileCurrent(p: SharedPreferences, session: Session?, edit: (SharedPreferences.Editor) -> Unit): Boolean =
@@ -185,7 +197,8 @@ internal object AutonomousPlanetHunterSettings {
             // Persist a delayed recovery without waiting for WorkManager's database/constraints.
             enqueueRecovery(c, session, delaySeconds = 90, replace = true)
             // Start immediately from the visible screen's tap, not from the delayed Worker.
-            ContextCompat.startForegroundService(c, Intent(c, HunterForegroundService::class.java).putExtra(TOKEN, session.token))
+            ContextCompat.startForegroundService(c, Intent(c, HunterForegroundService::class.java).putExtra(TOKEN, session.token)
+                .putExtra(ONCE_PAIR, session.pair.name).putExtra(ONCE_CAMPAIGN, session.campaign.name))
         } catch (_: IllegalStateException) {
             enqueueAfterDeniedForeground(c, p, session)
         } catch (_: SecurityException) {
@@ -203,7 +216,7 @@ internal object AutonomousPlanetHunterSettings {
         val p = prefs(c)
         if (!current(p, session)) return@synchronized
         val req = OneTimeWorkRequestBuilder<AutonomousPlanetHunterWorker>()
-            .setInputData(workDataOf(TOKEN to session.token, ONCE_PAIR to session.pair.name))
+            .setInputData(workDataOf(TOKEN to session.token, ONCE_PAIR to session.pair.name, ONCE_CAMPAIGN to session.campaign.name))
             .setConstraints(constraints()).setInitialDelay(delaySeconds, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS).addTag(NOW_TAG).build()
         check(p.edit().putString(MANUAL_WORK_ID, req.id.toString()).commit())
@@ -211,10 +224,11 @@ internal object AutonomousPlanetHunterSettings {
             if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }
 
-    fun stopOnce(c: Context) {
+    fun stopOnce(c: Context, expected: Session? = null) {
         val p = prefs(c)
         synchronized(gate) {
             val session = activeSession(p) ?: return
+            if (expected != null && expected != session) return
             val tx = p.edit().remove(ACTIVE_TOKEN).remove(ACTIVE_PAIR).remove(ACTIVE_CAMPAIGN).remove(MANUAL_WORK_ID)
                 .remove("manual_${session.token}_digest")
                 .putString(STATUS, HunterStatus.of(Kind.MANUAL_STOPPED).encode())

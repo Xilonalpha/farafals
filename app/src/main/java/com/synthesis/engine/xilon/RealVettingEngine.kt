@@ -10,6 +10,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import java.security.MessageDigest
+import java.nio.ByteBuffer
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -88,13 +90,14 @@ data class RealVettingAuditReport(
     val sourceFitsUri: String? = null,
     val internationalCatalogs: List<InternationalCatalogEvidence> = emptyList(),
     val independentEvidence: IndependentVettingEvidence? = null,
-    val independentFitsStatus: String? = null
+    val independentFitsStatus: String? = null,
+    val gaiaRosterSha256: String? = null
 )
 
 /**
  * Performs quantitative anti-False-Positive astrophysical vetting strictly on real measurements:
  * 1. ESA Gaia DR4/DR3 60" neighborhood & 42" (2 TESS pixels) flux dilution audit
- * 2. Gaia DR4/DR3 RUWE astrometric binarity check (RUWE > 1.4 flags probable unresolved binary)
+ * 2. Gaia DR4/DR3 RUWE astrometric fit diagnostic (not a binary classification)
  * 3. Odd vs. Even transit depth comparison (from FITS timestamps only)
  * 4. Secondary eclipse check at orbital phase 0.5
  */
@@ -139,17 +142,17 @@ class RealVettingEngine @Inject constructor(
             ra.isFinite() && dec.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0
         val gaiaAttempts = mutableListOf<String>()
         val sourceAvailable = independentFitsStatus == null || independentFitsStatus == "VERIFIED"
-        val rawNeighbors = if (hasValidCoords && sourceAvailable) {
-            queryGaiaNeighborhood(ra!!, dec!!, "DR4", gaiaAttempts).ifEmpty { queryGaiaNeighborhood(ra!!, dec!!, "DR3", gaiaAttempts) }
-        } else {
-            emptyList()
-        }
+        val neighborhood = if (hasValidCoords && sourceAvailable) {
+            queryGaiaNeighborhood(ra!!, dec!!, "DR4", gaiaAttempts)
+                ?: queryGaiaNeighborhood(ra, dec, "DR3", gaiaAttempts)
+        } else null
+        val rawNeighbors = neighborhood?.rows.orEmpty()
 
         // SYN-048, SYN-158..160: Match target strictly in Gaia G band; NEVER mix TESS Tmag with Gaia G
         // and NEVER default deltaG=0 when target Gaia G is absent!
         val closeCandidates = rawNeighbors.filter { it.separationArcsec <= 6.0 }.sortedBy { it.separationArcsec }
         val targetEntry = closeCandidates.singleOrNull()
-        val release = rawNeighbors.firstOrNull()?.gaiaRelease ?: "DR4/DR3"
+        val release = neighborhood?.release ?: "DR4/DR3"
         val isAmbiguousTargetMatch = closeCandidates.size > 1
         val targetG = targetEntry?.gMag?.takeIf { it.isFinite() }
         val targetRuwe = targetEntry?.ruwe?.takeIf { it.isFinite() && it > 0.0 }
@@ -165,7 +168,7 @@ class RealVettingEngine @Inject constructor(
             n.copy(deltaGMag = dG, fluxRatio = fluxRatio, isTargetStar = isTarget)
         }.sortedBy { it.separationArcsec }
 
-        // SYN-049, SYN-161, SYN-162: Contamination inside approximate 2-pixel (42") circular aperture upper bound.
+        // SYN-049, SYN-161, SYN-162: Contamination inside approximate 2-pixel (42") circular aperture screening estimate, not an upper bound in TESS.
         // Only compute contamination & dilution-corrected depth when Gaia target G is actually matched & verified!
         val nonTargetIn42 = resolvedNeighbors.filter { !it.isTargetStar && it.separationArcsec <= 42.0 }
         val canComputeContamination = hasValidCoords && rawNeighbors.isNotEmpty() && targetG != null &&
@@ -225,7 +228,7 @@ class RealVettingEngine @Inject constructor(
             isDilutionModelIncompatible -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to
                 "Model de diluție incompatibil: adâncimea corectată ar depăși 100% (${String.format(Locale.US, "%.0f", rawCorrectedDepth)} ppm) — posibil NEB sau model de apertură incompatibil.$approxNote$ambigSuffix"
             contaminationRatio > 0.50 -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to
-                "Contaminare severă (limită superioară 42\"): ${nonTargetIn42.size} vecini adaugă ${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux parazit (risc mare NEB).$approxNote$ambigSuffix"
+                "Proxy contaminare severă (Gaia G, 42\"): ${nonTargetIn42.size} vecini adaugă ${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux parazit (risc mare NEB).$approxNote$ambigSuffix"
             contaminationRatio > 0.10 -> VettingCheckStatus.WARN to
                 "Contaminare moderată (${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux din ${nonTargetIn42.size} vecini < 42\"); factor ×${String.format(Locale.US, "%.2f", 1.0 + contaminationRatio)}.$approxNote$ambigSuffix"
             else -> VettingCheckStatus.WARN to
@@ -235,8 +238,8 @@ class RealVettingEngine @Inject constructor(
         // 2. Gaia DR4/DR3 RUWE astrometric binarity check
         val (ruweStatus, ruweNote) = when {
             targetRuwe == null -> VettingCheckStatus.UNAVAILABLE to "RUWE indisponibil în Gaia $release pentru această țintă."
-            targetRuwe > 2.0 -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (> 2.0): exces astrometric major — indică o ajustare astrometrică problematică; binaritatea nu este demonstrată."
-            targetRuwe > 1.4 -> VettingCheckStatus.WARN to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (1.4–2.0): posibil companion stelar apropiat; necesită imagistică speckle."
+            targetRuwe > 2.0 -> VettingCheckStatus.WARN to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (> 2.0): exces astrometric major — indică o ajustare astrometrică problematică; binaritatea nu este demonstrată."
+            targetRuwe > 1.4 -> VettingCheckStatus.WARN to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (1.4–2.0): ajustare astrometrică de verificat; nu demonstrează un companion."
             else -> VettingCheckStatus.PASS to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (≤ 1.4): nu depășește pragul euristic; nu exclude un companion."
         }
 
@@ -351,11 +354,16 @@ class RealVettingEngine @Inject constructor(
                         "ASAS-SN via VizieR") else null)
             else emptyList(),
             independentEvidence = independentEvidence,
-            independentFitsStatus = independentFitsStatus
+            independentFitsStatus = independentFitsStatus,
+            gaiaRosterSha256 = neighborhood?.identitySha256
         )
     }
 
-    private suspend fun queryGaiaNeighborhood(raDeg: Double, decDeg: Double, release: String, attempts: MutableList<String>): List<GaiaNeighborStar> {
+    private data class GaiaNeighborhood(val release: String, val rows: List<GaiaNeighborStar>,
+                                        val identitySha256: String)
+
+    private suspend fun queryGaiaNeighborhood(raDeg: Double, decDeg: Double, release: String,
+                                              attempts: MutableList<String>): GaiaNeighborhood? {
         return try {
             val radiusDeg = 60.0 / 3600.0 // 60 arcsec (~2.86 TESS pixels)
             val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
@@ -424,14 +432,36 @@ class RealVettingEngine @Inject constructor(
                     )
             }
                 }
-            require(received == expected && countSources() == expected)
-            attempts.add("$release: $received surse verificate")
-            list
+            require(received == expected)
+            // Confirm the exact ordered IDs across independent listings. The
+            // rows and query scope remain tied to one release; no count-only
+            // proof, no mixing of DR3 and DR4 populations.
+            val first = GaiaRosterDigest()
+            for (star in list) first.add(star.sourceId)
+            val second = GaiaRosterDigest()
+            var verified = 0L
+            while (true) {
+                val p = gaiaApi.queryGaiaTap(query =
+                    "SELECT TOP 500 source_id $region AND source_id > ${second.lastId} ORDER BY source_id").requireTapRows()
+                require(p.size() <= 500)
+                if (p.size() == 0) break
+                for (raw in p) {
+                    require(raw.isJsonArray && raw.asJsonArray.size() == 1)
+                    second.add(raw.asJsonArray[0].asString)
+                    verified++
+                    require(verified <= expected)
+                }
+            }
+            require(verified == received)
+            val identity = first.finish()
+            require(second.finish() == identity)
+            attempts.add("$release: $received surse, lista ordonată verificată")
+            GaiaNeighborhood(release,list,identity)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             attempts.add("$release: interogare sau validare eșuată (${e.javaClass.simpleName})")
-            emptyList()
+            null
         }
     }
 
@@ -456,7 +486,24 @@ internal fun assessIndependentFits(fits: RealFitsBlsResult?): String = when {
 
 internal fun vettingTic(raw: String): String? =
     Regex("(?i)^(?:TIC\\s*)?([0-9]{1,12})$").matchEntire(raw.trim())
-        ?.groupValues?.get(1)?.takeIf { it.toLong() > 0L }
+        ?.groupValues?.get(1)?.toLongOrNull()?.takeIf { it > 0L }?.toString()
+
+/** SHA-256 of exact ascending source IDs, IEEE-style network byte order
+ * 64-bit integers. Not a hash of the source photometric parameter values. */
+internal class GaiaRosterDigest {
+    private val hash = MessageDigest.getInstance("SHA-256")
+    private val bytes = ByteBuffer.allocate(8)
+    var lastId: Long = 0
+        private set
+    fun add(raw: String) {
+        require(raw.isNotEmpty() && raw.all { it in '0'..'9' })
+        val value = checkNotNull(raw.toLongOrNull())
+        require(value > lastId)
+        lastId = value
+        hash.update(bytes.putLong(0,value).array())
+    }
+    fun finish(): String = hash.digest().joinToString("") { "%02x".format(it) }
+}
 
 /** Stable spherical distance, including wraparound and polar fields. */
 internal fun gaiaAngularSeparationArcsec(ra1: Double, dec1: Double, ra2: Double, dec2: Double): Double {

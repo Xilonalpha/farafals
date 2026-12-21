@@ -1,0 +1,43 @@
+{
+  "scope": "ESA_LIVE_BOUNDARY_HOST_NOT_ANDROID",
+  "target": "WASP-126",
+  "coord": {
+    "ra": 63.374706,
+    "dec": -69.2265926,
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=json&query=SELECT+ra%2Cdec+FROM+pscomppars+WHERE+pl_name%3D%27WASP-126+b%27"
+  },
+  "releaseQueries": {
+    "gaiadr4": {
+      "population": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id%2C+ra%2C+dec%2C+phot_g_mean_mag%2C+ruwe%2C+parallax+FROM+gaiadr4.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+0+ORDER+BY+source_id",
+        "count": 10,
+        "idSha256": "b6559f175aa71e31e29429335ccb64cf4760fe4a8d172d8233d12135f62dc5cf"
+      },
+      "identity": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id+FROM+gaiadr4.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+0+ORDER+BY+source_id",
+        "count": 10,
+        "idSha256": "b6559f175aa71e31e29429335ccb64cf4760fe4a8d172d8233d12135f62dc5cf"
+      },
+      "end": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id+FROM+gaiadr4.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+4666498257916300032+ORDER+BY+source_id",
+        "count": 0
+      }
+    },
+    "gaiadr3": {
+      "population": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id%2C+ra%2C+dec%2C+phot_g_mean_mag%2C+ruwe%2C+parallax+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+0+ORDER+BY+source_id",
+        "count": 9,
+        "idSha256": "101273d6de21a1e1c807f40d6bb7bc486b6c74310d6bc1fb92d70207b5b4fd01"
+      },
+      "identity": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+0+ORDER+BY+source_id",
+        "count": 9,
+        "idSha256": "101273d6de21a1e1c807f40d6bb7bc486b6c74310d6bc1fb92d70207b5b4fd01"
+      },
+      "end": {
+        "query": "https://gea.esac.esa.int/tap-server/tap/sync?REQUEST=doQuery&LANG=ADQL&FORMAT=json&QUERY=SELECT+TOP+500+source_id+FROM+gaiadr3.gaia_source+WHERE+1%3DCONTAINS%28POINT%28%27ICRS%27%2Cra%2Cdec%29%2CCIRCLE%28%27ICRS%27%2C63.374706%2C-69.2265926%2C0.016666666666666666%29%29+AND+source_id+%3E+4666498257916300032+ORDER+BY+source_id",
+        "count": 0
+      }
+    }
+  }
+}

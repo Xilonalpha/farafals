@@ -40,9 +40,17 @@ class HunterMonoScienceTest {
     @Test fun receiptConservesProductAndNoInventedOrbitalParameters() {
         val x = requireNotNull(measureIsolatedDip(samples()))
         val sha = "0123456789abcdef".repeat(4)
-        val event = HunterMonoReceipt.event(19, "fixture-not-observations.fits", "https://example.invalid", sha, x)
+        // Production-format identity fixture only; no such observation is asserted here.
+        val filename = "tess2000000000000-s0019-0000000000000001-0000-s_lc.fits"
+        val url = com.synthesis.engine.xilon.HunterProduct(1,19,filename).url
+        val event = HunterMonoReceipt.event(19, filename, url, sha, x)
+        val product = JSONObject().put("sector",19).put("filename",filename).put("url",url)
+            .put("sha256",sha).put("timeReference","BTJD_TDB").put("cadenceSeconds",120)
+            .put("fluxColumn","PDCSAP_FLUX").put("qualityPolicy","QUALITY_ZERO")
+            .put("samplingPolicy","NATIVE_TIMESTAMPS").put("rawCadences",61).put("retainedCadences",61)
         val trace = JSONObject().put("scope", "SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT")
-            .put("tic", 1).put("candidateDips", JSONArray().put(event)).put("periodDays", JSONObject.NULL)
+            .put("tic", 1).put("timeReference","BTJD_TDB").put("products",JSONArray().put(product))
+            .put("candidateDips", JSONArray().put(event)).put("periodDays", JSONObject.NULL)
         val saved = PlanetHunterEvidenceExport.Snapshot(null, null, "", "", 1, 0, 1,
             allStoredSignals = mapOf("mono_screen_$sha" to trace.toString()))
         val root = JsonParser.parseString(PlanetHunterEvidenceExport.json(saved)).asJsonObject

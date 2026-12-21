@@ -22,7 +22,7 @@ internal object HunterResiduals {
 
     data class Window(val minimum: Double, val maximum: Double, val gridPoints: Int,
         val events: Int, val gridDriftDays: Double, val requiredGridPoints: Double = gridPoints.toDouble()) {
-        fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + 256 * 25)
+        fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + HUNTER_BLS_PHASE_BINS * 25)
     }
 
     /** At least N centers must fit in each group. Gaps do not count as coverage. */
@@ -60,7 +60,7 @@ internal object HunterResiduals {
 
         private fun reservePoints(rows: Int, grid: Int): Boolean {
             if (grid !in 2..HARD_GRID_POINTS || rows < MIN_RETAINED) return false
-            val cost = grid * (rows.toLong() + 256 * 25)
+            val cost = grid * (rows.toLong() + HUNTER_BLS_PHASE_BINS * 25)
             if (cost > limit - spent) return false
             spent += cost
             return true
