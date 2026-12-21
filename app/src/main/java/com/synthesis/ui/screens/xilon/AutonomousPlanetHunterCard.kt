@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.synthesis.R
 import com.synthesis.engine.xilon.HunterSectorPair
 import com.synthesis.service.worker.HunterStatus
+import com.synthesis.service.worker.HunterSignalHistory
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.PlanetHunterEvidenceExport as Export
 import com.synthesis.ui.i18n.LocalAppLanguage
@@ -61,13 +62,17 @@ internal fun AutonomousPlanetHunterCard() {
     var reviews by remember(p) { mutableLongStateOf(0) }
     var processed by remember(p) { mutableLongStateOf(0) }
     var last by remember(p) { mutableStateOf<JSONObject?>(null) }
+    var hostSignals by remember(p) { mutableStateOf(emptyList<JSONObject>()) }
     var receipt by remember(p) { mutableStateOf<JSONObject?>(null) }
     var permissionDenied by remember { mutableStateOf(false) }
     fun capture(): Export.Snapshot {
         val all=p.all
-        return Export.Snapshot(all[Settings.LATEST] as? String,all[Settings.INDEX] as? String,
+        val newest = all[Settings.LATEST] as? String
+        val tic = newest?.let { runCatching { JSONObject(it).getLong("tic") }.getOrNull() }
+        return Export.Snapshot(newest,all[Settings.INDEX] as? String,
             Settings.selected(p).name,HunterStatus.decode(all[Settings.STATUS] as? String).encode(),
-            all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis())
+            all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis(),
+            tic?.let { all["signal_reviews_$it"] as? String })
     }
     val requestPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         permissionDenied=!allowed
@@ -79,6 +84,9 @@ internal fun AutonomousPlanetHunterCard() {
             processed=p.getLong(Settings.PROCESSED,0)
             reviews=p.getLong(Settings.REVIEWS,0)
             last=p.getString(Settings.LATEST,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+            hostSignals = last?.optLong("tic")?.takeIf { it > 0 }?.let {
+                HunterSignalHistory.read(p.getString("signal_reviews_$it", null), p.getString("review_$it", null))
+            }.orEmpty()
             receipt=p.getString(Settings.INDEX,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
             delay(1800)
         }
@@ -148,6 +156,20 @@ internal fun AutonomousPlanetHunterCard() {
                 Text(localized.getString(R.string.hunter_last_signal, it.optLong("tic"), it.optInt("sectorA"),
                     it.optInt("sectorB"), period, it.optInt("B_supported"), it.optInt("B_covered")))
                 Text(localized.getString(R.string.hunter_fits_files, it.optString("fileA"), it.optString("fileB")))
+            }
+            if (hostSignals.size > 1) {
+                val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {
+                    maximumFractionDigits = 5
+                }
+                hostSignals.drop(1).forEach { previous ->
+                    val period = previous.optDouble("period")
+                    val kind = runCatching { HunterStatus.Kind.valueOf(previous.optString("catalogDisposition")) }.getOrNull()
+                    if (period.isFinite()) {
+                        val label = kind?.let { HunterStatus.of(it).localizedText(localized) }
+                            ?: localized.getString(R.string.hunter_tce_not_checked)
+                        Text("${fmt.format(period)} d · $label")
+                    }
+                }
             }
             Text(localized.getString(R.string.hunter_caveat))
         }

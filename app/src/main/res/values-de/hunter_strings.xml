@@ -57,4 +57,7 @@
     <string name="hunter_tce_catalogued_host">Für diesen Stern ist ein bestätigter Planet katalogisiert; dieses Signal wurde ihm nicht zugeordnet.</string>
     <string name="hunter_tce_no_match">Keine Entsprechung in den geprüften Katalogen. Dies ist keine Entdeckung.</string>
     <string name="hunter_tce_not_checked">Älterer Eintrag: Exo.MAST nicht geprüft.</string>
+    <string name="hunter_archive_redetected">Signal passt zur veröffentlichten Ephemeride eines Planeten. Keine Neuentdeckung.</string>
+    <string name="hunter_residual_insufficient">Nach dem Maskieren sind zu wenige Daten nutzbar; kein zusätzliches Signal gemeldet.</string>
+    <string name="hunter_residual_split_failed">Das Restsignal wiederholte sich nicht in beiden Hälften des Prüfsektors.</string>
 </resources>

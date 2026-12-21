@@ -24,3 +24,46 @@ From the repo root, with Kotlin 2.2.21 available:
 python3 repair_audit/planet_hunter/replay-tce231717326.py /tmp/hunter-tce
 ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.HunterExoMastTest'
 ```
+
+## Autonomous residual mode
+
+Hunter fits each event as a box (period, epoch, duration and depth) in sector A.
+After matching a published ephemeris or passing independent validation, it masks
+transit windows in A and B without imputing flux or fitting a new ephemeris in B.
+The fixed mask uses the fitted box and matching archive ephemerides (Exo.MAST,
+or a confirmed NASA Archive ephemeris explicitly in BJD-TDB). A known event can
+be masked despite a local control failure, but is not saved as independently
+recovered in that case. No source or match failure becomes an unmatched alert.
+
+There are at most three BLS passes, and the next pass cannot reuse a matching
+period/phase harmonic of a previously masked signal. Residual passes require
+four covered and supported held-out events, zero off-phase controls with
+coverage, odd/even and secondary vetoes, and repeatability in both fixed temporal
+halves of B. Half-sector agreement is a robustness check, not an independence
+claim. The search limit and all checked passes are explicit; these checks do not
+establish a family-wise false alarm probability or survey completeness. The
+first-sector fitted ephemeris never changes to improve B support.
+
+| Real MAST replay | Dominant signal | First residual trial | Held-out result |
+|---|---:|---:|---|
+| TIC 231717326, S97→98 | 2.33321 d, 17/17 | 6.47645 d | Control hit; rejected |
+| TOI-270, S97→98 | 5.66009 d, 7/7 plus control hit | 5.68881 d | Partial 4/6; not promoted |
+| L 98-59, S9→10 | 3.69245 d, 6/6 | 2.25289 d | Partial 4/9; not promoted |
+
+The real fixtures do not establish a newly recovered companion. Separately,
+a labeled synthetic two-signal injection tests that the weaker signal can pass
+on an independent segment (6/6), while the null and shifted-phase controls
+cannot. No simulated row is written to app results. See the [NASA Kepler
+multiple-planet search paper](https://doi.org/10.1088/1538-3873/aaf44d) for the
+iterative search precedent; Hunter uses masking rather than implementing TPS.
+
+Old cursors belong to the single-signal scope and are preserved. When each sector
+pair next runs, the new versioned cursor scans that roster once, including a
+previously exhausted lot, then resumes from its own checkpoint. Old receipts
+remain readable and equivalent old alerts are not repeated. The APK upgrade
+does not silently enable a disabled schedule. JSON export includes the retained
+per-host signal history; CSV exports the selected latest receipt.
+
+CI: `.github/workflows/rc123-hunter-residual.yml` runs JVM unit tests,
+live Exo.MAST identity verification plus frozen FITS replays, and a distinct
+Android API 35 instrumented replay on hash-verified test-only FITS assets.

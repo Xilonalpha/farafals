@@ -57,4 +57,7 @@
     <string name="hunter_tce_catalogued_host">A confirmed planet is listed for this host; this signal has not been identified as that planet.</string>
     <string name="hunter_tce_no_match">No counterpart found in the catalogues checked. This is not a discovery.</string>
     <string name="hunter_tce_not_checked">Previous record: Exo.MAST not checked.</string>
+    <string name="hunter_archive_redetected">Signal matched to a published planet ephemeris. Not a new discovery.</string>
+    <string name="hunter_residual_insufficient">Too little usable photometry remains after masking; no additional signal was reported.</string>
+    <string name="hunter_residual_split_failed">The residual signal did not repeat in both halves of the independent sector.</string>
 </resources>

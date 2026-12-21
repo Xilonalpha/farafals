@@ -20,17 +20,23 @@ internal object HunterSignalHistory {
         HunterEphemeris(row.getLong("tic"), row.getDouble("period"), row.getDouble("epoch"), row.getDouble("duration"))
     }.getOrNull()
 
-    fun alreadyReviewed(candidate: JSONObject, history: List<JSONObject>): Boolean {
+    private fun same(candidate: JSONObject, prior: JSONObject): Boolean {
         val local = ephemeris(candidate) ?: return false
         val start = candidate.optDouble("startBtjd", local.epochBtjd)
         val end = candidate.optDouble("endBtjd", local.epochBtjd)
         if (!start.isFinite() || !end.isFinite() || start > end) return false
-        return history.any { prior ->
-            // Compare only like outcomes: changed catalogue evidence updates the review.
-            candidate.has("catalogDisposition") && prior.has("catalogDisposition") &&
-                prior.optString("catalogDisposition") == candidate.optString("catalogDisposition") &&
-                ephemeris(prior)?.let { HunterTceMatcher.compare(local, it, start, end)?.multiplier == 1 } == true
-        }
+        return ephemeris(prior)?.let { HunterTceMatcher.compare(local, it, start, end)?.multiplier == 1 } == true
+    }
+
+    fun alreadyReviewed(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
+        candidate.has("catalogDisposition") && prior.has("catalogDisposition") &&
+            prior.optString("catalogDisposition") == candidate.optString("catalogDisposition") && same(candidate, prior)
+    }
+
+    // Reclassify legacy data without issuing another review notification for the same signal.
+    fun previouslyAlertable(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
+        val kind = runCatching { HunterStatus.Kind.valueOf(prior.optString("catalogDisposition")) }.getOrNull()
+        (!prior.has("catalogDisposition") || kind?.let(HunterExoMast::needsManualReview) == true) && same(candidate, prior)
     }
 
     fun prepend(candidate: JSONObject, history: List<JSONObject>): String =

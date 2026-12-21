@@ -21,6 +21,7 @@ import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterTceMatcher
+import com.synthesis.engine.xilon.HunterResiduals
 import com.synthesis.engine.xilon.HunterPair
 import com.synthesis.engine.xilon.HunterProduct
 import com.synthesis.engine.xilon.HunterSectorPair
@@ -322,43 +323,20 @@ internal class HunterSurveyRunner @Inject constructor(
         return Observed(points,digest,table.times.size)
     }
 
-    private suspend fun classify(p: HunterPair, state: State): Pair<HunterStatus,JSONObject?> {
-        val a=photometry(p.a, state, HunterDownloadProduct.FITS_A)
-        val baseline=a.data.last().btjd-a.data.first().btjd
-        val bls=engine.runBoxLeastSquares(a.data,.6,minOf(8.0,baseline*.9))
-        currentCoroutineContext().ensureActive()
-        if (!bls.isSignificant || bls.weightingMode != "WEIGHTED_FLUX_ERR" ||
-            bls.distinctTransitEpochsCount < 3 || !bls.sde.isFinite() || bls.sde < 6.0 ||
-            !bls.transitDepthPpm.isFinite() || bls.transitDepthPpm !in 100.0..30_000.0 ||
-            !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in .6..8.0 ||
-            !bls.bestEpochBtjd.isFinite() || !bls.transitDurationHours.isFinite() ||
-            bls.transitDurationHours <= 0.0 || bls.transitDurationHours >= 6*bls.bestPeriodDays) {
-            return HunterStatus.of(Kind.A_BELOW_THRESHOLD) to null
-        }
-        val af=engine.computeOddEvenAndSecondary(a.data,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
-        if (!PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff,af.secondarySnr))
-            return HunterStatus.of(Kind.A_ECLIPSE_WARNING) to null
-        val b=photometry(p.b, state, HunterDownloadProduct.FITS_B)
-        if (b.data.first().btjd <= a.data.last().btjd || a.digest == b.digest)
-            return HunterStatus.of(Kind.OVERLAPPING) to null
-        val held=predictSector(b.data,bls.bestEpochBtjd,bls.bestPeriodDays,
-            bls.transitDurationHours,bls.transitDepthPpm/1e6)
-        if (!PlanetHunterPolicy.repeatPass(held.status,held.covered,held.supported,held.hasControlCoverage,held.control))
-            return HunterStatus.repeatFailure(held.status) to null
-        val bf=engine.computeOddEvenAndSecondary(b.data,bls.bestPeriodDays,bls.bestEpochBtjd,bls.transitDurationHours)
-        if (!PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff,bf.secondarySnr))
-            return HunterStatus.of(Kind.B_ECLIPSE_WARNING) to null
+    private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject)
+    private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
+    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList())
+
+    private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
         val expected=p.tic
         state.data(HunterDownloadProduct.NASA_TOI, expected)
         val toi=withTimeout(35_000) { archiveApi.queryToiTable("SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected") }
         state.data(HunterDownloadProduct.NASA_CONFIRMED, expected)
-        val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
+        val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id,pl_orbper,pl_tranmid,pl_tranmid_systemref,pl_trandur FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
-        val local = HunterEphemeris(expected, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
-        val matched = org.json.JSONArray()
-        val compared = org.json.JSONArray()
+        val compared = mutableListOf<CatalogueEvent>()
         val tceListUrl = HunterExoMast.listUrl(expected)
         withTimeout(95_000) {
             val listing = bytes(tceListUrl, 64 * 1024, state, HunterDownloadProduct.EXOMAST_TCE, tic = expected)
@@ -369,41 +347,134 @@ internal class HunterSurveyRunner @Inject constructor(
                 val ephemeris = HunterExoMast.parseChecked {
                     HunterExoMast.ephemeris(body.toString(Charsets.UTF_8), expected, ref)
                 }
-                val record = JSONObject().put("event", ref.label).put("url", url)
+                val record = JSONObject().put("source", "EXOMAST_TCE").put("event", ref.label).put("url", url)
                     .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
                     .put("durationHours", ephemeris.durationHours).put("sha256", sha(body))
-                compared.put(record)
-                HunterTceMatcher.compare(local, ephemeris, a.data.first().btjd, b.data.last().btjd)?.let { match ->
-                    matched.put(JSONObject(record.toString()).put("multiple", match.multiplier)
-                        .put("localPeriodIsLonger", match.localPeriodIsLonger)
-                        .put("relativePeriodError", match.relativePeriodError)
-                        .put("phaseErrorDays", match.maximumPhaseErrorDays).put("phaseToleranceDays", match.allowedPhaseErrorDays))
-                }
+                compared += CatalogueEvent(ephemeris, record)
             }
         }
-        // Host matches are not signal identifications. Keep them separate from a matching event.
-        val disposition = HunterExoMast.disposition(matched.length(), toi.size, hosts.size)
-        return HunterStatus.of(disposition) to JSONObject()
-            .put("tic",p.tic).put("sectorA",p.a.sector).put("sectorB",p.b.sector)
-            .put("fileA",p.a.filename).put("fileB",p.b.filename).put("shaA",a.digest).put("shaB",b.digest)
-            .put("nA",a.rawCadences).put("nB",b.rawCadences).put("period",bls.bestPeriodDays)
-            .put("epoch",bls.bestEpochBtjd).put("startBtjd",a.data.first().btjd).put("endBtjd",b.data.last().btjd)
-            .put("duration",bls.transitDurationHours).put("depth",bls.transitDepthPpm)
-            .put("sde",bls.sde).put("B_supported",held.supported).put("B_covered",held.covered)
-            .put("B_control_support",held.controls.joinToString("/") { "${it.hits}/${it.covered}" })
-            .put("A_oddEven",af.oddEvenSigmaDiff).put("B_oddEven",bf.oddEvenSigmaDiff)
-            .put("A_secondary",af.secondarySnr).put("B_secondary",bf.secondarySnr)
-            .put("catalogDisposition", disposition.name).put("catalogs","NASA TOI; NASA pscomppars; MAST TESS-EBs v1; Exo.MAST TCE")
-            .put("tceListUrl", tceListUrl).put("tceCompared", compared).put("tceMatches", matched)
-            .put("toiHostEntries", toi.size).put("confirmedHostEntries", hosts.size)
-            .put("review","LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt",System.currentTimeMillis())
+        // Confirmed host rows without a documented time scale or full ephemeris are annotations, never matches.
+        for (host in hosts) {
+            val name = host.plName?.takeIf { it.isNotBlank() } ?: continue
+            val mid = host.transitMidpointBjd ?: continue
+            if (host.transitMidpointFrame != "BJD-TDB" || mid !in 2450000.0..2600000.0) continue
+            val period = host.plOrbPer ?: continue
+            val duration = host.plTranDur ?: continue
+            val ephemeris = runCatching { HunterEphemeris(expected, period, mid - 2457000.0, duration) }
+                .getOrNull() ?: continue
+            compared += CatalogueEvent(ephemeris, JSONObject().put("source", "NASA_PSCOMPPARS")
+                .put("event", name).put("url", "https://exoplanetarchive.ipac.caltech.edu/TAP/")
+                .put("periodDays", period).put("epochBtjd", ephemeris.epochBtjd).put("durationHours", duration))
+        }
+        return Catalogue(tceListUrl, compared, toi.size, hosts.size)
+    }
+
+    private suspend fun classify(p: HunterPair, state: State): Search {
+        val a = photometry(p.a, state, HunterDownloadProduct.FITS_A)
+        var b: Observed? = null
+        var catalog: Catalogue? = null
+        var residualA = a.data
+        var residualB: List<RawFitsCadence>? = null
+        val rows = mutableListOf<JSONObject>()
+        val masks = mutableListOf<HunterEphemeris>()
+        fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList())
+        for (pass in 1..HunterResiduals.MAX_PASSES) {
+            state.analyze(p.tic)
+            val baseline = residualA.last().btjd - residualA.first().btjd
+            val bls = engine.runBoxLeastSquares(residualA, .6, minOf(8.0, baseline * .9))
+            currentCoroutineContext().ensureActive()
+            if (!bls.isSignificant || bls.weightingMode != "WEIGHTED_FLUX_ERR" ||
+                !HunterResiduals.coveragePass(pass, bls.distinctTransitEpochsCount) ||
+                !bls.sde.isFinite() || bls.sde < HunterResiduals.minimumSde(pass) ||
+                !bls.transitDepthPpm.isFinite() || bls.transitDepthPpm !in 100.0..30_000.0 ||
+                !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in .6..8.0 ||
+                !bls.bestEpochBtjd.isFinite() || !bls.transitDurationHours.isFinite() ||
+                bls.transitDurationHours <= 0.0 || bls.transitDurationHours >= 6 * bls.bestPeriodDays)
+                return terminal(Kind.A_BELOW_THRESHOLD)
+            val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
+            val holdout = b ?: photometry(p.b, state, HunterDownloadProduct.FITS_B).also { b = it }
+            if (holdout.data.first().btjd <= a.data.last().btjd || a.digest == holdout.digest)
+                return terminal(Kind.OVERLAPPING)
+            if (masks.any { HunterTceMatcher.compare(local, it, a.data.first().btjd, holdout.data.last().btjd) != null })
+                return terminal(Kind.DUPLICATE_REVIEW)
+
+            val independent = residualB ?: holdout.data
+            val sources = catalog ?: catalogue(p, state).also { catalog = it }
+            val matches = sources.events.mapNotNull { event ->
+                HunterTceMatcher.compare(local, event.ephemeris, a.data.first().btjd, holdout.data.last().btjd)
+                    ?.let { event to it }
+            }
+            val exoMatches = matches.filter { it.first.record.optString("source") == "EXOMAST_TCE" }
+            val planetMatches = matches.filter { it.first.record.optString("source") == "NASA_PSCOMPPARS" }
+            val disposition = if (exoMatches.isEmpty() && planetMatches.isNotEmpty()) Kind.ARCHIVE_REDETECTED
+                else HunterExoMast.disposition(exoMatches.size, sources.toi, sources.hosts)
+            val af = engine.computeOddEvenAndSecondary(residualA, local.periodDays, local.epochBtjd, local.durationHours)
+            val held = predictSector(independent, local.epochBtjd, local.periodDays, local.durationHours, bls.transitDepthPpm / 1e6)
+            val split = if (pass > 1 && HunterResiduals.passesRepeat(pass, held))
+                HunterResiduals.splitHoldout(independent, local, bls.transitDepthPpm / 1e6) else emptyList()
+            val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
+            val failure = when {
+                !PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff, af.secondarySnr) -> HunterStatus.of(Kind.A_ECLIPSE_WARNING)
+                !HunterResiduals.passesRepeat(pass, held) ->
+                    HunterStatus.repeatFailure(if (held.status == "REPEATED") "NO_COVERAGE" else held.status)
+                pass > 1 && !HunterResiduals.passesSplit(split) -> HunterStatus.of(Kind.RESIDUAL_SPLIT_FAILED)
+                !PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff, bf.secondarySnr) -> HunterStatus.of(Kind.B_ECLIPSE_WARNING)
+                else -> null
+            }
+            if (!HunterResiduals.canMask(matches.isNotEmpty(), failure == null))
+                return Search(checkNotNull(failure), rows)
+            fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
+                org.json.JSONArray(items.map { (event, m) ->
+                    JSONObject(event.record.toString()).put("multiple", m.multiplier)
+                        .put("localPeriodIsLonger", m.localPeriodIsLonger)
+                        .put("relativePeriodError", m.relativePeriodError)
+                        .put("phaseErrorDays", m.maximumPhaseErrorDays).put("phaseToleranceDays", m.allowedPhaseErrorDays)
+                })
+            if (failure == null) rows += JSONObject()
+                .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
+                .put("fileA", p.a.filename).put("fileB", p.b.filename).put("shaA", a.digest).put("shaB", holdout.digest)
+                .put("nA", a.rawCadences).put("nB", holdout.rawCadences).put("period", local.periodDays)
+                .put("epoch", local.epochBtjd).put("startBtjd", a.data.first().btjd).put("endBtjd", holdout.data.last().btjd)
+                .put("duration", local.durationHours).put("depth", bls.transitDepthPpm)
+                .put("sde", bls.sde).put("B_supported", held.supported).put("B_covered", held.covered)
+                .put("B_control_support", held.controls.joinToString("/") { "${it.hits}/${it.covered}" })
+                .put("B_split", org.json.JSONArray(split.map { JSONObject().put("status", it.status)
+                    .put("covered", it.covered).put("supported", it.supported).put("control", it.control) }))
+                .put("A_oddEven", af.oddEvenSigmaDiff).put("B_oddEven", bf.oddEvenSigmaDiff)
+                .put("A_secondary", af.secondarySnr).put("B_secondary", bf.secondarySnr)
+                .put("catalogDisposition", disposition.name).put("catalogs", "NASA TOI; NASA pscomppars; MAST TESS-EBs v1; Exo.MAST TCE")
+                .put("tceListUrl", sources.listUrl)
+                .put("tceCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "EXOMAST_TCE" }))
+                .put("confirmedPlanetCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "NASA_PSCOMPPARS" }))
+                .put("tceMatches", matchRecords(exoMatches)).put("confirmedPlanetMatches", matchRecords(planetMatches))
+                .put("toiHostEntries", sources.toi).put("confirmedHostEntries", sources.hosts)
+                .put("searchPass", pass).put("retainedA", residualA.size).put("retainedB", independent.size)
+                .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
+                    .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
+                .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt", System.currentTimeMillis())
+
+            // Externally identified signals may be masked even if the local held-out test
+            // cannot confirm them. They are not saved as independently recovered in that case.
+            // An unmatched signal supplies a mask only after passing its own held-out check.
+            if (pass == HunterResiduals.MAX_PASSES) return Search(failure ?: HunterStatus.of(disposition), rows)
+            masks += local
+            masks += matches.map { it.first.ephemeris }.distinct()
+            val nextA = HunterResiduals.apply(a.data, masks)
+            val nextB = HunterResiduals.apply(holdout.data, masks)
+            if (!HunterResiduals.usable(nextA, a.data.size) || !HunterResiduals.usable(nextB, holdout.data.size) ||
+                nextA.size >= residualA.size || nextB.size >= independent.size)
+                return terminal(Kind.RESIDUAL_INSUFFICIENT)
+            residualA = nextA
+            residualB = nextB
+        }
+        return terminal(Kind.A_BELOW_THRESHOLD)
     }
 
     private suspend fun runSurvey(
         prefs: SharedPreferences, state: State, started: Long, sliceMillis: Long?,
     ): Outcome {
         val pair = state.session?.pair ?: Settings.selected(prefs)
-        val scope = "scope_${pair.name}_"
+        val scope = HunterResiduals.checkpointScope(pair)
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
@@ -450,9 +521,8 @@ internal class HunterSurveyRunner @Inject constructor(
             return Outcome.FAILED
         }
         if (tokenKey != null) Settings.commitWhileCurrent(prefs, state.session) { it.putString(tokenKey, digest) }
-        val previous = prefs.getLong(scope + "cursor", 0)
-        val changed = prefs.getString(scope + "digest", null) != digest
-        val initialCursor = if (changed) 0 else previous
+        val initialCursor = HunterResiduals.resumeCursor(prefs.getString(scope + "digest", null), digest,
+            prefs.getLong(scope + "cursor", 0))
         // Build the deterministic ordered list once. No number-of-targets limit for a session.
         val queue = common.asSequence().filter { it > initialCursor && it !in bad }.sorted().iterator()
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
@@ -473,7 +543,7 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             val historyKey = "signal_reviews_$tic"
             val history = HunterSignalHistory.read(prefs.getString(historyKey, null), prefs.getString("review_$tic", null))
-            val (classified, candidate) = try { classify(p, state) } catch (e: UnusableCurve) {
+            val result = try { classify(p, state) } catch (e: UnusableCurve) {
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
                     state.publish(state.current.copy(errorCode = code, httpCode = http))
@@ -482,27 +552,37 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("httpCode", http ?: JSONObject.NULL).put("product", state.current.product?.name)
                             .put("tic", tic).put("decision", e.status.encode()).put("at", System.currentTimeMillis()).toString())
                     }
-                    e.status to null
+                    Search(e.status)
                 }
             currentCoroutineContext().ensureActive()
-            val duplicate = candidate != null && HunterSignalHistory.alreadyReviewed(candidate, history)
-            val reason = if (duplicate) HunterStatus.of(Kind.DUPLICATE_REVIEW) else classified
-            val row = candidate.takeUnless { duplicate }
+            var updatedHistory = history
+            val saved = result.rows.filter { candidate ->
+                if (HunterSignalHistory.alreadyReviewed(candidate, updatedHistory)) false
+                else { updatedHistory = listOf(candidate) + updatedHistory; true }
+            }
+            val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
+                else result.status
             val summary = snapshot.put("lastTic", tic).put("decision", reason.encode())
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
-                if (row != null) {
-                    row.put("roster", snapshot).put("ebSha", ebSha)
+                if (saved.isNotEmpty()) {
+                    saved.forEach { it.put("roster", snapshot).put("ebSha", ebSha) }
+                    val row = saved.last()
                     tx.putString("review_$tic", row.toString())
-                        .putString(historyKey, HunterSignalHistory.prepend(row, history))
-                        .putLong(Settings.REVIEWS, prefs.getLong(Settings.REVIEWS, 0) + 1)
+                        .putString(historyKey, HunterSignalHistory.prepend(row, updatedHistory.drop(1)))
+                        .putLong(Settings.REVIEWS, prefs.getLong(Settings.REVIEWS, 0) + saved.size)
                         .putString(Settings.LATEST, row.toString())
                 }
             }) return Outcome.ABORTED
             // Persist the signal receipt first; explicit STOP prevents a later alert.
-            if (row != null && HunterExoMast.needsManualReview(reason.kind)) Settings.whileCurrent(prefs, state.session) { alert(tic, prefs) }
+            saved.filter { row ->
+                val kind = Kind.valueOf(row.getString("catalogDisposition"))
+                HunterExoMast.needsManualReview(kind) && !HunterSignalHistory.previouslyAlertable(row, history)
+            }.forEach { row ->
+                Settings.whileCurrent(prefs, state.session) { alert(row, prefs) }
+            }
         }
         if (noTargets) Settings.commitWhileCurrent(prefs, state.session) { tx ->
             tx.putString(scope + "digest", digest).putLong(scope + "cursor", initialCursor)
@@ -515,7 +595,9 @@ internal class HunterSurveyRunner @Inject constructor(
         return Outcome.COMPLETE
     }
 
-    private fun alert(tic: Long,prefs: SharedPreferences) {
+    private fun alert(row: JSONObject, prefs: SharedPreferences) {
+        val tic = row.getLong("tic")
+        val tag = "hunter:$tic:${row.getDouble("period")}:${row.getDouble("epoch")}"
         if (!prefs.getBoolean(Settings.ALERTS, false) ||
             Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(context,Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED || !NotificationManagerCompat.from(context).areNotificationsEnabled()) return
@@ -528,9 +610,11 @@ internal class HunterSurveyRunner @Inject constructor(
         val intent=PendingIntent.getActivity(context,98218,Intent(context,MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         try {
-            NotificationManagerCompat.from(context).notify(98218,NotificationCompat.Builder(context,CHANNEL)
+            NotificationManagerCompat.from(context).notify(tag,98218,NotificationCompat.Builder(context,CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_dialog_info).setOnlyAlertOnce(false).setAutoCancel(true)
                 .setContentTitle(localized.getString(R.string.hunter_notification_title, tic))
+                    .setSubText(java.text.NumberFormat.getNumberInstance(localized.resources.configuration.locales[0])
+                        .apply { maximumFractionDigits = 5 }.format(row.getDouble("period")) + " d")
                 .setContentText(localized.getString(R.string.hunter_notification_body))
                 .setContentIntent(intent).build())
         } catch (_: SecurityException) {

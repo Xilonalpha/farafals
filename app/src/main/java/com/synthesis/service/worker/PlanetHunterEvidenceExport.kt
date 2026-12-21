@@ -12,9 +12,10 @@ internal object PlanetHunterEvidenceExport {
     data class Snapshot(
         val savedReview: String?, val lastSourceReceipt: String?, val pair: String,
         val status: String, val processed: Long, val savedCount: Long, val exportedAt: Long,
+        val signalHistory: String? = null,
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
-        "epoch","duration","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
+        "epoch","duration","searchPass","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
         "A_secondary","B_secondary","catalogs","catalogDisposition","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
     private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision")
 
@@ -67,6 +68,9 @@ internal object PlanetHunterEvidenceExport {
             addProperty("saved_review_count",s.savedCount)
             addProperty("exported_at_epoch_millis",s.exportedAt)
             add("candidate",candidate ?: JsonNull.INSTANCE)
+            add("same_host_signal_history", runCatching {
+                s.signalHistory?.let { JsonParser.parseString(it).asJsonArray }
+            }.getOrNull() ?: com.google.gson.JsonArray())
             add("last_run_receipt",obj(s.lastSourceReceipt) ?: JsonNull.INSTANCE)
         }
         return gson.toJson(root)+"\n"

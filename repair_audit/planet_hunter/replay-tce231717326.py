@@ -1,6 +1,7 @@
 """Download and replay the four original MAST SPOC FITS on the production Kotlin kernel."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -20,7 +21,24 @@ PRODUCTS = {
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("out", type=Path)
 parser.add_argument("--kotlinc", default="kotlinc")
+parser.add_argument("--live-exomast", action="store_true")
 args = parser.parse_args()
+if args.live_exomast:
+    base = "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/231717326"
+    def read_json(url):
+        with urllib.request.urlopen(url, timeout=30) as response:
+            return json.loads(response.read(400_000))
+    if "s0064-s0064:TCE_1" not in read_json(base + "/tces/")["TCE"]:
+        raise ValueError("Archived 2023 event is no longer returned by the live listing")
+    header = read_json(base + "/info/?tce=1&sector=s0064-s0064")["DV Data Header"]
+    if (header["TICID"], header["EXTNAME"], header["SECTORS"], header["TIMESYS"],
+        header["TIMEUNIT"], header["BJDREFI"], header["BJDREFF"]) != (
+        231717326, "TCE_1", "s0064-s0064", "TDB", "d", 2457000, 0
+    ):
+        raise ValueError("Live Exo.MAST identity or time frame differs from the fixture")
+    if abs(header["TPERIOD"] - 2.3329365107184397) > .0001 or abs(header["TEPOCH"] - 3041.4553602443275) > .001:
+        raise ValueError("Live event parameters changed: review the updated source before replacing the fixture")
+    print("LIVE Exo.MAST: TIC 231717326 S64 TCE_1", header["TPERIOD"], header["TEPOCH"], flush=True)
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
 fits = []

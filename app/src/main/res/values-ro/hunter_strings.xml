@@ -57,4 +57,7 @@
     <string name="hunter_tce_catalogued_host">Gazda are o planetă confirmată în catalog; semnalul nu a fost identificat ca aparținând acelei planete.</string>
     <string name="hunter_tce_no_match">Fără corespondent în cataloagele consultate. Nu este o descoperire.</string>
     <string name="hunter_tce_not_checked">Înregistrare anterioară: Exo.MAST nu a fost verificat.</string>
+    <string name="hunter_archive_redetected">Semnal asociat unei efemeride planetare publicate. Nu este o descoperire nouă.</string>
+    <string name="hunter_residual_insufficient">După mascarea tranzitelor au rămas prea puține date utilizabile; nu s-a raportat un semnal suplimentar.</string>
+    <string name="hunter_residual_split_failed">Semnalul rezidual nu s-a repetat în ambele jumătăți ale sectorului de verificare.</string>
 </resources>

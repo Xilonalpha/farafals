@@ -57,4 +57,7 @@
     <string name="hunter_tce_catalogued_host">Il catalogo riporta un pianeta confermato per questa stella; il segnale non è stato attribuito a quel pianeta.</string>
     <string name="hunter_tce_no_match">Nessuna corrispondenza nei cataloghi consultati. Non è una scoperta.</string>
     <string name="hunter_tce_not_checked">Registrazione precedente: Exo.MAST non verificato.</string>
+    <string name="hunter_archive_redetected">Segnale associato a una effemeride planetaria pubblicata. Non è una nuova scoperta.</string>
+    <string name="hunter_residual_insufficient">Dopo il mascheramento restano troppo pochi dati utilizzabili; nessun ulteriore segnale segnalato.</string>
+    <string name="hunter_residual_split_failed">Il segnale residuo non si è ripetuto in entrambe le metà del settore di verifica.</string>
 </resources>
