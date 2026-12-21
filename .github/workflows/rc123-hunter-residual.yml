@@ -146,6 +146,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Verify the fail-closed local signing gate
+        run: python3 -m unittest discover -s repair_audit/final_release -p 'test_*.py'
       - name: Build unsigned release variant
         run: |
           unset RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD

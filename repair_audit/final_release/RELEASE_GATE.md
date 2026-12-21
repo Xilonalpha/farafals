@@ -114,3 +114,15 @@ samples only a subset. Physical AR, background execution, low-memory,
 billing and Play version/signing checks still require separate evidence.
 [Timing and quarter-alias experiments](../reference_methods/README.md)
 remain offline. A positive ASAS-SN fixture cannot clear a SIMBAD outage.
+
+
+## Local signing enforcement
+
+`prepare-signed-aab.sh` now requires a clean checkout and a fresh successful
+exact-commit CI query **before** invoking Gradle or inspecting the keystore.
+The CI subprocess does not inherit the four release signing variables. Queued,
+missing, skipped or failed jobs, or an inaccessible GitHub API, block the
+signed build. This still does not waive independent scientific and device
+review or Play Console checks. To prepare an unsigned candidate, use
+`:app:bundleRelease :app:lintRelease` with all four signing variables unset,
+then run `repair_audit/planet_hunter/verify-release-bundle.sh`.

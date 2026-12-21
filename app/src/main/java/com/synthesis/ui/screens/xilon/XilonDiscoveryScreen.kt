@@ -322,7 +322,7 @@ fun XilonDiscoveryScreen(
             pendingTicStart = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "tic_navigation" }
                 ?.let { (it.index - filteredTicCandidates.size).coerceAtLeast(0) }
         }
-        LaunchedEffect(ticPage.offset, ticPage.failed) {
+        LaunchedEffect(ticPage.offset, ticPage.loading, ticPage.failed) {
             if (!ticPage.loading) {
                 pendingTicStart?.let { list.scrollToItem(it) }
                 pendingTicStart = null

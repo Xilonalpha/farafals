@@ -82,8 +82,13 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
-                val preCachedSdkDir = file("/home/appuser/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7")
-                if (preCachedSdkDir.exists()) {
+                val explicitSdkDir = providers.environmentVariable("ROBOLECTRIC_DEPENDENCY_DIR").orNull
+                val preCachedSdkDir = explicitSdkDir?.let { path -> file(path) }
+                    ?: file("/home/appuser/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7")
+                require(explicitSdkDir == null || preCachedSdkDir.isDirectory) {
+                    "ROBOLECTRIC_DEPENDENCY_DIR must point to an existing SDK cache."
+                }
+                if (preCachedSdkDir.isDirectory) {
                     it.systemProperty("robolectric.offline", "true")
                     it.systemProperty("robolectric.dependency.dir", preCachedSdkDir.absolutePath)
                 } else if (System.getenv("GITHUB_ACTIONS") == "true") {

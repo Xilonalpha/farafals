@@ -77,9 +77,10 @@ class PureTicRoomRosterTest {
             val filters = MutableStateFlow(TicFilter(query = "Fixture"))
             val offset = MutableStateFlow(0L)
             val pages = kotlinx.coroutines.channels.Channel<TicPage>(16)
+            val loading = kotlinx.coroutines.channels.Channel<TicPage>(16)
             val job = launch {
                 repo.browse(filters, offset, MutableStateFlow(0L)).collect {
-                    if (!it.loading) pages.send(it)
+                    if (it.loading) loading.send(it) else pages.send(it)
                 }
             }
             try {
@@ -87,10 +88,15 @@ class PureTicRoomRosterTest {
                     val first = pages.receive()
                     assertEquals(18L, first.total)
                     assertEquals(15, first.rows.size)
+                    assertEquals(filters.value, first.filter)
+                    assertEquals(null, loading.receive().filter)
+                    assertEquals(filters.value, loading.receive().filter)
                     offset.value = 15
                     assertEquals(listOf("key2","key1","key0"), pages.receive().rows.map { it.candidateKey })
-                    filters.value = TicFilter(query = "New item")
-                    assertEquals(TicPage(), pages.receive())
+                    val nextFilter = TicFilter(query = "New item")
+                    filters.value = nextFilter
+                    assertEquals(TicPage(loading = true, filter = nextFilter), loading.receive())
+                    assertEquals(TicPage(filter = nextFilter), pages.receive())
                     dao.insert(entity("99998766", "new", "New item", 20))
                     assertEquals("new", pages.receive().rows.single().candidateKey)
                 }

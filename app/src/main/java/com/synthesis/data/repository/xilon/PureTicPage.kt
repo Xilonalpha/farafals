@@ -48,7 +48,8 @@ internal data class TicPage(
     val total: Long = 0,
     val offset: Long = 0,
     val loading: Boolean = false,
-    val failed: Boolean = false
+    val failed: Boolean = false,
+    val filter: TicFilter? = null
 ) {
     val end get() = offset + rows.size
     companion object { const val SIZE = 15L }

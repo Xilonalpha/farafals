@@ -70,3 +70,15 @@ Reproduce with PureTicRoomRosterTest under Robolectric API 36. Tests cover
 clamping, multilingual search, null periods, ties and brightness. An additional
 observer test uses 18 signals at a single TIC, changes filters and inserts a
 matching row without the legacy observer. These are synthetic Room fixtures.
+
+## Filter transition and navigation
+
+Filtering now emits an explicit loading state for the requested filter before
+reading the matches, rather than leaving the previous list in a ready state.
+The view model accepts a page-navigation request only when the displayed page
+belongs to the current filter and is ready. This prevents a late tap from
+moving a new search to a later page using the old result count. The scroll
+anchor observes loading transitions even when the new result clamps to the
+same offset. The Room regression verifies loading and result identity across
+a real filter change and subsequent invalidation. It does not certify scroll
+position visually on a device.

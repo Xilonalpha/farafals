@@ -101,11 +101,21 @@ class XilonViewModel @Inject constructor(
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TicPage(loading = true))
 
     fun retryTicPage() { ticRetry.value++ }
+
+    private fun navigableTicPage(): TicPage? {
+        val current = TicFilter(_ticSearchQuery.value, _ticHabitableOnly.value, _ticTypeFilter.value, _ticSortOption.value)
+        return ticPage.value.takeIf { it.filter == current && !it.loading && !it.failed }
+    }
+
     fun nextTicPage() {
-        val page = ticPage.value
+        val page = navigableTicPage() ?: return
         if (page.end < page.total) ticOffset.value = page.end
     }
-    fun previousTicPage() { ticOffset.value = (ticPage.value.offset - TicPage.SIZE).coerceAtLeast(0L) }
+
+    fun previousTicPage() {
+        val page = navigableTicPage() ?: return
+        ticOffset.value = (page.offset - TicPage.SIZE).coerceAtLeast(0L)
+    }
 
     private var analysisJob: Job? = null
     private var chatJob: Job? = null

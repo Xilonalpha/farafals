@@ -59,8 +59,9 @@ class XilonRepository @Inject constructor(
                 pureTicCatalogRepo.readBoundedRosterReplay(database, context.cacheDir) { roster ->
                     val reader = roster.reader()
                     filters.distinctUntilChanged().collectLatest { filter ->
+                        emit(TicPage(loading = true, filter = filter))
                         reader.index(roster, filter)
-                        offsets.collect { emit(reader.page(it)) }
+                        offsets.collect { emit(reader.page(it).copy(filter = filter)) }
                     }
                 }
             } catch (e: CancellationException) {
