@@ -40,6 +40,7 @@ object TessSpocDvBootstrapImporter {
         class Numeric internal constructor(
             val probabilityText: String, val sourceUrl: String, val key: ArchiveKey,
             val xmlSha256: String, val pipelineTaskId: Long, val bootstrapTransitCount: Int,
+            val officialPeriodDaysText: String, val officialEpochBtjdText: String, val sectorsObservedMask: String,
         ) : Evidence
         data class Unavailable(val reason: Reason) : Evidence
     }
@@ -73,7 +74,7 @@ object TessSpocDvBootstrapImporter {
 
     private data class Candidate(
         val number: Int, var identities: Int = 0, var sameNumber: Boolean = false,
-        var period: BigDecimal? = null, var epoch: BigDecimal? = null, var bootstraps: Int = 0,
+        var periodText: String? = null, var epochText: String? = null, var bootstraps: Int = 0,
         var significance: String? = null, var transitCount: String? = null,
     )
 
@@ -83,6 +84,7 @@ object TessSpocDvBootstrapImporter {
         var archiveIdentityMatches = false
         var taskId: Long? = null
         var declaredCount: Int? = null
+        var sectorsObservedMask: String? = null
         val tces = mutableListOf<Candidate>()
         private var current: Candidate? = null
 
@@ -99,6 +101,7 @@ object TessSpocDvBootstrapImporter {
                 declaredCount = attrs.getValue("planetCandidateCount")?.toIntOrNull()?.takeIf { it in 0..999 }
                 // ICD: the first character is sector 0. Unobserved gaps in the searched span are allowed.
                 val mask = attrs.getValue("sectorsObserved")
+                sectorsObservedMask = mask
                 val observed = mask?.indices?.filter { mask[it] == '1' }.orEmpty()
                 archiveIdentityMatches = attrs.getValue("ticId")?.toLongOrNull() == key.ticId &&
                     attrs.getValue("simData") == "false" && taskId != null && mask != null &&
@@ -116,8 +119,8 @@ object TessSpocDvBootstrapImporter {
             if (depth == 3 && localName == "planetCandidate") {
                 c.identities++
                 c.sameNumber = attrs.getValue("planetNumber")?.toIntOrNull() == c.number
-                c.period = decimal(attrs.getValue("orbitalPeriodInDays"))
-                c.epoch = decimal(attrs.getValue("epochTjd"))
+                c.periodText = attrs.getValue("orbitalPeriodInDays")
+                c.epochText = attrs.getValue("epochTjd")
             }
             if (depth == 3 && localName == "bootstrapResults") {
                 c.bootstraps++
@@ -193,8 +196,8 @@ object TessSpocDvBootstrapImporter {
         if (matches.size != 1 || h.tces.map { it.number }.distinct().size != h.tces.size)
             return Evidence.Unavailable(Reason.AMBIGUOUS_TCE)
         val c = matches.single()
-        if (c.identities != 1 || !c.sameNumber || c.period?.compareTo(decimal(key.periodDays)!!) != 0 ||
-            c.epoch?.compareTo(decimal(key.epochBtjd)!!) != 0)
+        if (c.identities != 1 || !c.sameNumber || decimal(c.periodText)?.compareTo(decimal(key.periodDays)!!) != 0 ||
+            decimal(c.epochText)?.compareTo(decimal(key.epochBtjd)!!) != 0)
             return Evidence.Unavailable(Reason.EPHEMERIS_MISMATCH)
         if (c.bootstraps == 0 || c.significance == null) return Evidence.Unavailable(Reason.MISSING_BOOTSTRAP)
         val p = decimal(c.significance)
@@ -207,6 +210,9 @@ object TessSpocDvBootstrapImporter {
         val transitCount = decimal(c.transitCount)?.let { runCatching { it.intValueExact() }.getOrNull() }
             ?.takeIf { it > 0 } ?: return Evidence.Unavailable(Reason.INVALID_BOOTSTRAP)
         val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
-        return Evidence.Numeric(c.significance!!, source, key, sha256, h.taskId!!, transitCount)
+        return Evidence.Numeric(
+            c.significance!!, source, key, sha256, h.taskId!!, transitCount,
+            c.periodText!!, c.epochText!!, h.sectorsObservedMask!!
+        )
     }
 }

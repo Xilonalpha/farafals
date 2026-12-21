@@ -19,4 +19,8 @@
     <string name="spoc_dv_checking">Checking MAST…</string>
     <string name="spoc_dv_check">Check MAST</string>
     <string name="spoc_dv_close">Close</string>
+    <string name="spoc_dv_save">Save official evidence (JSON)</string>
+    <string name="spoc_dv_saved">Evidence saved and verified.</string>
+    <string name="spoc_dv_save_failed">Cannot verify the saved file. It may be incomplete.</string>
+    <string name="spoc_dv_save_lost">Evidence was lost during the save. Verify the archive again before saving.</string>
 </resources>

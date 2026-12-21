@@ -1,0 +1,18 @@
+{
+  "schema": "syntesys.tess-spoc-dvr-bootstrap-receipt.v1",
+  "source": "NASA TESS SPOC / MAST Data Validation Results XML",
+  "scope": "Official archived TCE only; not a local detection FAP or a planet probability",
+  "product_filename": "tess2019141104532-s0012-s0012-0000000307210830-00219_dvr.xml",
+  "archive_url": "https://mast.stsci.edu/api/v0.1/Download/file?uri\u003dmast%3ATESS%2Fproduct%2Ftess2019141104532-s0012-s0012-0000000307210830-00219_dvr.xml",
+  "original_xml_sha256": "9d58bec4b07a4a61274e080efe5811a8599102aa9caa51bfd3362577c9b7c61a",
+  "tic_id": "307210830",
+  "search_first_sector": 12,
+  "search_last_sector": 12,
+  "sectors_observed_mask_index_0_is_sector_0": "0000000000001",
+  "tce_number": 1,
+  "official_period_days_decimal": "3.690641",
+  "official_epoch_btjd_tdb_decimal": "1625.6199219440216",
+  "pipeline_task_id": "13131",
+  "bootstrap_transit_count": 8,
+  "bootstrap_significance_decimal": "2.0070368629055866E-152"
+}

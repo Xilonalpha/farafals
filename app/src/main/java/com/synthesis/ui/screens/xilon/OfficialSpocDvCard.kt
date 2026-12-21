@@ -1,5 +1,8 @@
 package com.synthesis.ui.screens.xilon
 
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter
 import com.synthesis.engine.validation.TessSpocDvrTransport
+import com.synthesis.engine.validation.TessSpocEvidenceExport
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.ArchiveKey
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.Evidence
 import androidx.compose.material3.Text
@@ -28,6 +33,9 @@ import com.synthesis.R
 import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.localizedAppContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import java.io.IOException
 
@@ -35,7 +43,7 @@ import java.io.IOException
 @Composable
 internal fun OfficialSpocDvCard() {
     val text = currentDvrResources()
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton(
         modifier = Modifier.fillMaxWidth().testTag("spoc_dv_open"),
         onClick = { open = true }
@@ -54,10 +62,47 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
     var message by remember { mutableStateOf<DvrMessage?>(null) }
     var numeric by remember { mutableStateOf<Evidence.Numeric?>(null) }
     val scope = rememberCoroutineScope()
-    val cacheDir = LocalContext.current.cacheDir
+    val app = LocalContext.current.applicationContext
+    val cacheDir = app.cacheDir
+    var pending by remember { mutableStateOf<TessSpocEvidenceExport?>(null) }
+    var writing by remember { mutableStateOf(false) }
+    val locked = busy || writing || pending != null
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val snapshot = pending
+        pending = null
+        if (uri != null) {
+            if (snapshot == null) {
+                message = DvrMessage(R.string.spoc_dv_save_lost)
+            } else {
+                writing = true
+                scope.launch {
+                    try {
+                        withContext(Dispatchers.IO) {
+                            snapshot.writeAndVerify(
+                                openOutput = { app.contentResolver.openOutputStream(uri, "wt") },
+                                openInput = { app.contentResolver.openInputStream(uri) },
+                                ensureActive = { ensureActive() },
+                            )
+                        }
+                        message = DvrMessage(R.string.spoc_dv_saved)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: IOException) {
+                        message = DvrMessage(R.string.spoc_dv_save_failed)
+                    } catch (_: SecurityException) {
+                        message = DvrMessage(R.string.spoc_dv_save_failed)
+                    } catch (_: IllegalArgumentException) {
+                        message = DvrMessage(R.string.spoc_dv_save_failed)
+                    } finally {
+                        writing = false
+                    }
+                }
+            }
+        }
+    }
     AlertDialog(
         modifier = Modifier.testTag("spoc_dv_dialog"),
-        onDismissRequest = close,
+        onDismissRequest = { if (!writing && pending == null) close() },
         title = { Text(text.getString(R.string.spoc_dv_title)) },
         text = {
             Column(
@@ -66,16 +111,16 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
             ) {
                 Text(text.getString(R.string.spoc_dv_howto))
                 OutlinedTextField(file, { file = it.take(128); message = null; numeric = null },
-                    Modifier.testTag("spoc_dv_filename"), enabled = !busy, singleLine = true,
+                    Modifier.testTag("spoc_dv_filename"), enabled = !locked, singleLine = true,
                     label = { Text(text.getString(R.string.spoc_dv_filename)) })
                 OutlinedTextField(tce, { tce = it.take(8); message = null; numeric = null },
-                    Modifier.testTag("spoc_dv_tce"), enabled = !busy, singleLine = true,
+                    Modifier.testTag("spoc_dv_tce"), enabled = !locked, singleLine = true,
                     label = { Text(text.getString(R.string.spoc_dv_tce)) })
                 OutlinedTextField(period, { period = it.take(64); message = null; numeric = null },
-                    Modifier.testTag("spoc_dv_period"), enabled = !busy, singleLine = true,
+                    Modifier.testTag("spoc_dv_period"), enabled = !locked, singleLine = true,
                     label = { Text(text.getString(R.string.spoc_dv_period)) })
                 OutlinedTextField(epoch, { epoch = it.take(64); message = null; numeric = null },
-                    Modifier.testTag("spoc_dv_epoch"), enabled = !busy, singleLine = true,
+                    Modifier.testTag("spoc_dv_epoch"), enabled = !locked, singleLine = true,
                     label = { Text(text.getString(R.string.spoc_dv_epoch)) })
                 message?.let { Text(it.render(text), modifier = Modifier.testTag("spoc_dv_status")) }
                 numeric?.let { result ->
@@ -84,17 +129,32 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
                         modifier = Modifier.testTag("spoc_dv_probability"))
                     Text(text.getString(R.string.spoc_dv_identity, event.ticId.toString(), event.firstSector.toString(),
                         event.lastSector.toString(), event.tce.toString()))
-                    Text(text.getString(R.string.spoc_dv_timing, event.periodDays, event.epochBtjd))
+                    Text(text.getString(R.string.spoc_dv_timing, result.officialPeriodDaysText, result.officialEpochBtjdText))
                     Text(text.getString(R.string.spoc_dv_process, result.pipelineTaskId.toString()))
                     Text(text.getString(R.string.spoc_dv_product, event.productFilename, result.sourceUrl, result.xmlSha256))
                     Text(text.getString(R.string.spoc_dv_scope))
+                    TextButton(
+                        enabled = !locked,
+                        modifier = Modifier.testTag("spoc_dv_save"),
+                        onClick = {
+                            message = null
+                            val receipt = TessSpocEvidenceExport.fromVerified(result)
+                            pending = receipt
+                            try {
+                                save.launch(receipt.suggestedFilename)
+                            } catch (_: ActivityNotFoundException) {
+                                pending = null
+                                message = DvrMessage(R.string.spoc_dv_save_failed)
+                            }
+                        },
+                    ) { Text(text.getString(R.string.spoc_dv_save)) }
                 }
             }
         },
         confirmButton = {
             TextButton(
                 modifier = Modifier.testTag("spoc_dv_fetch"),
-                enabled = !busy,
+                enabled = !locked,
                 onClick = {
                     message = null
                     numeric = null
@@ -126,7 +186,7 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
                 }
             ) { Text(text.getString(if (busy) R.string.spoc_dv_checking else R.string.spoc_dv_check)) }
         },
-        dismissButton = { TextButton(onClick = close, modifier = Modifier.testTag("spoc_dv_close")) { Text(text.getString(R.string.spoc_dv_close)) } }
+        dismissButton = { TextButton(onClick = close, enabled = !writing && pending == null, modifier = Modifier.testTag("spoc_dv_close")) { Text(text.getString(R.string.spoc_dv_close)) } }
     )
 }
 

@@ -19,4 +19,8 @@
     <string name="spoc_dv_checking">Verificare MAST…</string>
     <string name="spoc_dv_check">Verifică la MAST</string>
     <string name="spoc_dv_close">Închide</string>
+    <string name="spoc_dv_save">Salvează dovada oficială (JSON)</string>
+    <string name="spoc_dv_saved">Dovada a fost salvată și verificată.</string>
+    <string name="spoc_dv_save_failed">Fișierul salvat nu a putut fi verificat. Poate fi incomplet.</string>
+    <string name="spoc_dv_save_lost">Dovada nu mai este disponibilă. Verifică din nou arhiva înainte de salvare.</string>
 </resources>

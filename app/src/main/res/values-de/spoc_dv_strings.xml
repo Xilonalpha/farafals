@@ -19,4 +19,8 @@
     <string name="spoc_dv_checking">MAST wird geprüft …</string>
     <string name="spoc_dv_check">Bei MAST prüfen</string>
     <string name="spoc_dv_close">Schließen</string>
+    <string name="spoc_dv_save">Offiziellen Nachweis speichern (JSON)</string>
+    <string name="spoc_dv_saved">Nachweis gespeichert und geprüft.</string>
+    <string name="spoc_dv_save_failed">Die gespeicherte Datei konnte nicht geprüft werden. Sie ist möglicherweise unvollständig.</string>
+    <string name="spoc_dv_save_lost">Der Nachweis ist nicht mehr verfügbar. Das Archiv vor dem Speichern erneut prüfen.</string>
 </resources>

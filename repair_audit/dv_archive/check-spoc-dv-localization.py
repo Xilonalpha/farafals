@@ -11,7 +11,7 @@ EXPECTED = {"probability": 1, "identity": 4, "timing": 2, "process": 1, "product
 
 card = CARD.read_text(encoding="utf-8")
 keys = set(re.findall(r"R\.string\.spoc_dv_(\w+)", card))
-if len(keys) != 19:
+if len(keys) != 23:
     raise ValueError(f"Unexpected card resource count: {len(keys)}")
 for directory in ("values", "values-ro", "values-it", "values-de"):
     xml = ET.parse(ROOT / "res" / directory / "spoc_dv_strings.xml")
@@ -27,4 +27,4 @@ for directory in ("values", "values-ro", "values-it", "values-de"):
         raise ValueError(f"Missing provenance formatting: {directory}")
 if re.search(r'\b(?:Text|DvrMessage)\(\s*"', card):
     raise ValueError("Hardcoded text in the SPOC card")
-print("Official SPOC DV localization: 19 complete keys across EN/RO/IT/DE, exact argument parity")
+print("Official SPOC DV localization: 23 complete keys across EN/RO/IT/DE, exact argument parity")

@@ -19,4 +19,8 @@
     <string name="spoc_dv_checking">Verifica su MAST…</string>
     <string name="spoc_dv_check">Verifica su MAST</string>
     <string name="spoc_dv_close">Chiudi</string>
+    <string name="spoc_dv_save">Salva la prova ufficiale (JSON)</string>
+    <string name="spoc_dv_saved">Prova salvata e verificata.</string>
+    <string name="spoc_dv_save_failed">Il file salvato non può essere verificato. Potrebbe essere incompleto.</string>
+    <string name="spoc_dv_save_lost">La prova non è più disponibile. Verifica di nuovo il prodotto prima di salvare.</string>
 </resources>

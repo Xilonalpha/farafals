@@ -54,6 +54,7 @@ class ReleaseNavigationTest {
         ui.onNodeWithTag("spoc_dv_fetch").assertIsDisplayed().performTouchInput { click() }
         ui.onNodeWithTag("spoc_dv_status", useUnmergedTree = true).assertExists()
         ui.onNodeWithTag("spoc_dv_probability", useUnmergedTree = true).assertDoesNotExist()
+        ui.onNodeWithTag("spoc_dv_save", useUnmergedTree = true).assertDoesNotExist()
         ui.onNodeWithTag("spoc_dv_close").performClick()
         ui.onNodeWithTag("spoc_dv_dialog").assertDoesNotExist()
         ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("xilon_tic_input"))

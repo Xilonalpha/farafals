@@ -248,3 +248,10 @@ instrumentation.
 [SCI-1139–1145 audit](../statistical_diagnostics/README.md): matched-comparison
 inputs for BIC diagnostics and a tested standard-normal diagnostic kept
 separate from calibrated BLS false-alarm probabilities and planet claims.
+
+### Official SPOC provenance receipt
+
+[Archive import and receipt evidence](../dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md):
+the Android document picker writes an exactly keyed, byte-verified JSON receipt
+only after successful official archive verification. The host replay and unit
+tests do not substitute for physical Android document-provider validation.
