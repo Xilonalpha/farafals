@@ -36,7 +36,7 @@ import com.synthesis.engine.xilon.RawFitsCadence
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
 import com.synthesis.engine.xilon.matchesTessCadence
 import com.synthesis.engine.xilon.predictSector
-import com.synthesis.engine.xilon.isolatedDipEpoch
+import com.synthesis.engine.xilon.measureIsolatedDip
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -69,6 +69,7 @@ internal class HunterSurveyRunner @Inject constructor(
     @ApplicationContext private val context: Context,
     private val engine: TessFitsLightCurveEngine,
     private val archiveApi: ExoplanetArchiveApi,
+    private val autonomousVetting: HunterAutonomousVetting,
     http: OkHttpClient,
 ) {
     private val client = http.newBuilder().followRedirects(false).followSslRedirects(false)
@@ -323,12 +324,13 @@ internal class HunterSurveyRunner @Inject constructor(
                                   nativeSampling: Boolean): Observed {
         val file=bytes(p.url,18*1024*1024,state, product, p.filename, p.tic)
         state.analyze(p.tic, product)
-        val table=engine.parseTessFitsLightCurve(file) ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
+        val ctx = currentCoroutineContext()
+        val table=engine.parseTessFitsLightCurve(file) { ctx.ensureActive(); state.checkActive() }
+            ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
         if (!(table.sector == p.sector && table.headerTicId?.trim()?.toLongOrNull() == p.tic &&
             table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
             matchesTessCadence(table.nativeCadenceSeconds,120) && table.times.size in 1200..50_000 &&
             table.fluxErrors != null && table.fluxErrors.all { it.isFinite() && it > 0.0 })) throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
-        val ctx = currentCoroutineContext()
         val points=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors,
             preserveNativeSampling = nativeSampling, checkActive = { ctx.ensureActive(); state.checkActive() })
         if (points.size < 200 || (!nativeSampling && points.size > 3800) || points.first().btjd >= points.last().btjd)
@@ -381,7 +383,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("epochBjdUnspecifiedScale",r.epochBjd ?: JSONObject.NULL)
                     .put("durationHours",r.durationHours ?: JSONObject.NULL)
             }))
-            .put("otherCatalogues","NOT_CHECKED_BY_THIS_HUNTER_PATH")
+            .put("otherCatalogues","SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE")
     }
     private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
                               val completedGrids: List<JSONObject> = emptyList(), val unvetted: JSONObject? = null,
@@ -554,11 +556,37 @@ internal class HunterSurveyRunner @Inject constructor(
             if (completeCount == standard.gridPoints)
                 completedGrids += gridReceipt(standard.gridPoints).put("discoverySpanDays", baseline)
                     .put("validationSpanDays", spanB).put("gridDriftDays", standard.gridDriftDays)
-            if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
+            suspend fun unvalidatedAlternatives(reason: String): JSONObject {
+                val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
+                    .put("reason",reason).put("pass",pass).put("peakScoreIsNotFap",true)
+                    .put("topGridPowers",org.json.JSONArray(bls.periodogram.map {
+                        JSONObject().put("trialPeriodDays",it.periodDays).put("signalResidue",it.signalResidue)
+                    }))
+                val ctx = currentCoroutineContext()
+                val shadow = org.json.JSONArray()
+                // Regions and box fits depend only on A; B is never used to
+                // choose their frequency, epoch, width, or relative order.
+                for (period in engine.shadowTrialPeriods(bls.periodogram,baseline)) {
+                    ctx.ensureActive()
+                    state.checkActive()
+                    if (sliceExpired()) break
+                    val box = engine.refitFixedBoxForReview(residualA, period) { ctx.ensureActive(); state.checkActive() }
+                        ?: continue
+                    val check = predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
+                    shadow.put(JSONObject().put("trialPeriodDays",period).put("epochBtjd",box.epochBtjd)
+                        .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
+                        .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported))
+                }
+                return trace.put("alternateBoxTrials",shadow)
+                    .put("alternateScope","AT_MOST_THREE_A_RANKED_REGIONS_FROM_TOP_TWELVE_GRID_CELLS")
+                    .put("alternatePurpose","EXPLORATORY_NOT_VALIDATION_OR_MASK_INPUT")
+                    .put("alternateSliceEnded",sliceExpired())
+            }
+            if (!qualifies(bls, standard))
+                return terminal(Kind.A_BELOW_THRESHOLD,unvalidatedAlternatives("DISCOVERY_GATE"))
             val depth = HunterResiduals.depthGate(bls.transitDepthPpm)
             if (depth != HunterResiduals.DepthGate.WITHIN) {
-                val diagnostic = JSONObject().put("scope", "PEAK_NOT_VETTED")
-                    .put("reason", "DEPTH_${depth.name}").put("pass", pass)
+                val diagnostic = unvalidatedAlternatives("DEPTH_${depth.name}")
                     .put("minimumDepthPpm", HunterResiduals.MIN_DEPTH_PPM)
                     .put("maximumDepthPpm", HunterResiduals.MAX_DEPTH_PPM)
                     .put("fittedDepthPpm", bls.transitDepthPpm.takeIf { it.isFinite() } ?: JSONObject.NULL)
@@ -613,7 +641,7 @@ internal class HunterSurveyRunner @Inject constructor(
             val canContinue = if (campaign == HunterDiscoveryCampaign.INDEX_ROSTER)
                 HunterResiduals.canMask(matches.isNotEmpty(), failure == null)
                 else failure == null
-            if (!canContinue) return terminal(checkNotNull(failure).kind)
+            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(failure.kind.name))
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
                 org.json.JSONArray(items.map { (event, m) ->
                     JSONObject(event.record.toString()).put("multiple", m.multiplier)
@@ -621,6 +649,14 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("relativePeriodError", m.relativePeriodError)
                         .put("phaseErrorDays", m.maximumPhaseErrorDays).put("phaseToleranceDays", m.allowedPhaseErrorDays)
                 })
+            val vettingReceipt = if (failure == null) {
+                val observations = a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
+                    holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
+                autonomousVetting.review(local, observations, checkpoints, residualSearch = pass > 1, beforeStage = {
+                    if (sliceExpired()) throw pendingGrid(standard.gridPoints,"VETTING_TIME_SLICE")
+                    checkResources()
+                }, ensureCurrent = state::checkActive)
+            } else null
             if (failure == null) rows += JSONObject()
                 .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
                 .put("fileA", p.a.filename).put("fileB", p.b.filename).put("shaA", a.hashes.first()).put("shaB", holdout.hashes.first())
@@ -640,7 +676,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED")
                 .put("parameterUncertaintyStatus", "NOT_ESTIMATED")
                 .put("measurement", "BLIND_BLS_A_HELDOUT_FIXED_EPHEMERIS_B")
-                .put("pixelAndExternalVetting", "NOT_RUN_IN_THIS_AUTONOMOUS_PASS")
+                .put("pixelAndExternalVetting", checkNotNull(vettingReceipt))
                 .put("tceListUrl", sources.listUrl)
                 .put("tceCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "EXOMAST_TCE" }))
                 .put("confirmedPlanetCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "NASA_PSCOMPPARS" }))
@@ -709,15 +745,18 @@ internal class HunterSurveyRunner @Inject constructor(
             if (one.data.first().btjd <= previousEnd || !hashes.add(one.digest))
                 return Search(HunterStatus.of(Kind.OVERLAPPING))
             previousEnd = one.data.last().btjd
-            receipts.put(Group(listOf(SectorData(product,one))).receipt().getJSONObject(0))
-            isolatedDipEpoch(one.data)?.let { epoch ->
-                events.put(JSONObject().put("sector",product.sector).put("epochBtjd",epoch)
-                    .put("sha256",one.digest))
+            val productReceipt = Group(listOf(SectorData(product, one))).receipt().getJSONObject(0)
+            receipts.put(productReceipt)
+            measureIsolatedDip(one.data) { outcome, groups ->
+                productReceipt.put("dipScreenOutcome", outcome.name)
+                    .put("qualifyingThresholdGroups", groups ?: JSONObject.NULL)
+            }?.let { dip ->
+                events.put(HunterMonoReceipt.event(product.sector, product.filename, product.url, one.digest, dip))
             }
         }
         val trace = JSONObject().put("scope","SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT")
             .put("tic",tic).put("candidateDips",events).put("products",receipts).put("timeReference","BTJD_TDB")
-            .put("periodDays",JSONObject.NULL).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("periodDays",JSONObject.NULL).put("physicalOrbitStatus", "NOT_INFERRED_FROM_ONE_SCREEN_DIP").put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
             .put("coverage","SELECTED_PRODUCTS_ONLY").put("reviewedAt",System.currentTimeMillis())
         return Search(HunterStatus.of(if (events.length() == 1) Kind.MONO_SCREEN_REVIEW else Kind.MONO_SCREEN_UNRESOLVED),
             monoScreen = trace)

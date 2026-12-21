@@ -6,6 +6,22 @@ import org.junit.Test
 
 class TessPixelControlTest {
     @Test
+    fun unequalSamplesCancelLinearDriftWithoutHidingADip() {
+        val pre = -2.7
+        val inside = 0.7
+        val post = 1.8
+        fun linear(t: Double) = 17 + 3 * t
+        val w = requireNotNull(TessPixelAudit.postReferenceWeight(pre, inside, post))
+        val bracket = (1 - w) * linear(pre) + w * linear(post)
+        assertEquals(0.0, bracket - linear(inside), 1e-12)
+        assertEquals(2.0, bracket - (linear(inside) - 2), 1e-12)
+        assertTrue(kotlin.math.abs((linear(pre) + linear(post)) / 2 - linear(inside)) > 1)
+        assertNull(TessPixelAudit.postReferenceWeight(pre, post, post))
+        assertNull(TessPixelAudit.postReferenceWeight(Double.NaN, inside, post))
+        assertNull(TessPixelAudit.postReferenceWeight(2.0, 0.0, -2.0))
+    }
+
+    @Test
     fun fullControlFootprintMustNotOverlapAnyTransitFootprint() {
         assertEquals(0.25, requireNotNull(TessPixelAudit.separateControlPhase(0.04)), 0.0)
         assertEquals(0.5, requireNotNull(TessPixelAudit.separateControlPhase(0.06)), 0.0)

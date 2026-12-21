@@ -478,12 +478,15 @@ private fun LiveNasaHabitableZoneSection(
                     ) {
                         Column(modifier = Modifier.padding(10.dp)) {
                             Text(planet.candidateName, style = MaterialTheme.typography.labelMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                            val teqLabel = planet.equilibriumTempK?.takeIf { it > 0.0 }?.let { "${it.toInt()} K" } ?: "N/A"
+                            val teqLabel = planet.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }?.let { "${it.toInt()} K" } ?: "N/A"
                             val radLabel = planet.planetRadiusEarth?.takeIf { it > 0.0 }?.let { "${String.format(java.util.Locale.US, "%.2f", it)} R⊕" } ?: "N/A"
                             val esiLabel = planet.earthSimilarityIndex?.takeIf { it > 0f }?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A"
                             Text("Teq: $teqLabel • R: $radLabel", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            if (planet.radiusProvenance == "NASA_CALCULATED") {
+                                Text("NASA calculated radius", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            }
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text("ESI: $esiLabel", style = MaterialTheme.typography.labelSmall, color = AccentGreen, fontWeight = FontWeight.Bold)
+                            Text("ESI (R, Teq): $esiLabel", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                             Text(planet.disposition.name, style = MaterialTheme.typography.labelSmall, color = AccentCyan)
                         }
                     }

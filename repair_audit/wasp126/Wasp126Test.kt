@@ -4,6 +4,10 @@ import com.synthesis.data.remote.api.MastPortalApi
 import java.io.*
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
+import okio.BufferedSource
+import okio.buffer
+import okio.source
 
 class Wasp126Test {
     @Test fun toi663AcrossSectors() {
@@ -95,8 +99,15 @@ class Wasp126Test {
         assertEquals(25341,p.usableRows)
         assertEquals(9,p.events)
         assertEquals(9,p.controlEvents)
-        assertEquals(0.240229,requireNotNull(p.offset),0.00001)
+        assertTrue(requireNotNull(p.offset) in 0.20..0.30)
         assertEquals("NEAR_TARGET",p.status)
+        assertNull(p.offsetUncertaintyPixels)
+        val roundedReference = DataInputStream(file.inputStream().buffered()).use {
+            TessPixelAudit.read(it,"25155310",98,3991.435340,3.288894,3.083){}
+        }
+        // Independent local-time interpolation replay uses the same published
+        // rounded ephemeris for a reproducible numeric, not a PRF uncertainty.
+        assertEquals(0.2419983165233061,requireNotNull(roundedReference.offset),1e-8)
         val truncated = File(root,"short.fits")
         file.inputStream().use { src -> truncated.outputStream().use { src.copyTo(it) } }
         RandomAccessFile(truncated,"rw").use { it.setLength(file.length()-1) }
@@ -104,5 +115,37 @@ class Wasp126Test {
             audit(truncated.inputStream())
             fail("Accepted a truncated FITS header")
         } catch (_: EOFException) { }
+    }
+    @Test fun autonomousPixelEntryKeepsIdentityAndFullDigest() = runBlocking {
+        val root = File(requireNotNull(System.getenv("GITHUB_WORKSPACE")))
+        val file = File(root,"tp.fits")
+        val api = java.lang.reflect.Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+            arrayOf(MastPortalApi::class.java)) { _,_,_ -> error("Unexpected API call") } as MastPortalApi
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val client = okhttp3.OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            calls.incrementAndGet()
+            assertEquals("mast:TESS/product/tess2025312202959-s0098-0000000025155310-0298-s_tp.fits",
+                request.url.queryParameter("uri"))
+            val stream = file.source().buffer()
+            okhttp3.Response.Builder().request(request).protocol(okhttp3.Protocol.HTTP_1_1)
+                .code(200).message("Pinned real MAST file through fixture transport")
+                .body(object : okhttp3.ResponseBody() {
+                    override fun contentType(): okhttp3.MediaType? = null
+                    override fun contentLength(): Long = file.length()
+                    override fun source(): BufferedSource = stream
+                }).build()
+        }.build()
+        val engine = TessFitsLightCurveEngine(api,client)
+        val lc = "mast:TESS/product/tess2025312202959-s0098-0000000025155310-0298-s_lc.fits"
+        val mismatched = engine.auditPixelEvent("110996418",98,lc,3991.435340,3.288894,3.083)
+        assertEquals("UNSUPPORTED",mismatched.status)
+        assertEquals(0,calls.get())
+        val result = engine.auditPixelEvent("25155310",98,lc,3991.435340,3.288894,3.083)
+        assertEquals(1,calls.get())
+        assertEquals("NEAR_TARGET",result.status)
+        assertEquals("f19c373a45aad53729cc309aa9c7cce1133e10debe7bc73984abde590ee45d95",result.sourceSha256)
+        assertEquals(0.2419983165233061,requireNotNull(result.offset),1e-8)
+        assertNull(result.offsetUncertaintyPixels)
     }
 }

@@ -131,13 +131,19 @@ internal object PlanetHunterEvidenceExport {
         output.write("\n  ]\n}\n")
     }
 
+    private val monoFields = listOf("dipDepthPpm", "thresholdWidthLowerHours", "thresholdWidthUpperHours",
+        "firstBelowBtjd", "lastBelowBtjd", "beforeBtjd", "afterBtjd", "belowThresholdCadences",
+        "baselineRobustScatterResidual", "firstHalfMedianRelativeDepthPpm", "secondHalfMedianRelativeDepthPpm",
+        "method", "durationStatus", "shapeStatus", "uncertaintyStatus")
+
     private fun monoScreens(s: Snapshot): Sequence<JsonObject> = sequence {
         for ((key, raw) in s.allStoredSignals.toSortedMap()) {
             if (!key.matches(Regex("mono_screen_[0-9a-f]{64}")) || raw !is String) continue
-            val mono = obj(raw)?.takeIf {
+            val mono = runCatching { obj(raw)?.takeIf {
                 it.get("scope")?.asString == "SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT" &&
+                (it.get("periodDays")?.isJsonNull ?: true) &&
                 it.get("candidateDips")?.takeIf { a -> a.isJsonArray }?.asJsonArray?.size() == 1
-            } ?: continue
+            } }.getOrNull() ?: continue
             yield(mono)
         }
     }
@@ -148,7 +154,8 @@ internal object PlanetHunterEvidenceExport {
         val common=listOf("evidence_status","fap_status","period_uncertainty_days","epoch_uncertainty_btjd_days","depth_uncertainty_ppm","duration_uncertainty_hours",
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
-        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json")
+        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
+            "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -162,14 +169,18 @@ internal object PlanetHunterEvidenceExport {
                 else if (source?.has("scopeNotEvaluated") == true || source?.has("ebWithheld") == true)
                     "RUN_SCOPE_NOT_CANDIDATE" else "NO_REVIEW_AVAILABLE",
                 "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED",
-                if (mono!=null) "Isolated-dip timing only" else "BLS SDE and secondary/odd-even descriptive",
+                if (mono!=null) "Isolated-dip threshold screen; depth and width descriptive, not a transit fit" else "BLS SDE and secondary/odd-even descriptive",
                 s.pair,s.status,s.processed.toString(),s.savedCount.toString(),s.exportedAt.toString(),
                 if (mono!=null) "single_dip_product" else if (candidate!=null) "candidate_roster" else "last_run")
+            val dip = mono?.getAsJsonArray("candidateDips")?.get(0)?.takeIf { it.isJsonObject }?.asJsonObject
+            val measurement = dip?.get("measurement")?.takeIf { it.isJsonObject }?.asJsonObject
             val payload=values+scalars.map { numberOrText(candidate ?: mono,it) }+provenance.map { numberOrText(source,it) }+
                 listOf(candidate?.let { rawGson.toJson(it) }.orEmpty(),
                     source?.get("scopeNotEvaluated")?.let { rawGson.toJson(it) }.orEmpty(),
                     source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty(),
-                    mono?.let { rawGson.toJson(it) }.orEmpty())
+                    mono?.let { rawGson.toJson(it) }.orEmpty()) +
+                listOf("epochBtjd", "sector", "sha256").map { numberOrText(dip, it) } +
+                monoFields.map { numberOrText(measurement, it) }
             output.write(payload.joinToString(",",transform=::csv)+"\r\n")
         }
         var written = false

@@ -1,6 +1,9 @@
 package com.synthesis.engine.exoplanet
 
 import com.synthesis.data.remote.dto.*
+import com.synthesis.data.repository.exoplanet.archivePositive
+import com.synthesis.data.repository.exoplanet.mapNasaConfirmed
+import com.synthesis.data.repository.exoplanet.mapNasaToi
 import com.synthesis.domain.model.*
 import com.synthesis.engine.physics.AstrophysicsConstants
 import java.time.LocalDate
@@ -8,8 +11,6 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.abs
-import kotlin.math.pow
 
 /**
  * Internal, source-specific catalog triage. The depth, brightness, radius and
@@ -45,16 +46,14 @@ class ExoplanetCandidateFinder @Inject constructor() {
     }
 
     private fun toTessCandidate(dto: TessObjectOfInterestDto): ExoplanetCandidate? {
-        val toiId = dto.toi ?: return null
-        val disposition = parseDisposition(dto.tfopwgDisp)
-        // Audit Finding 02: Never include False Positives (FP) or False Alarms (FA) in candidate rankings.
-        if (disposition == TfopwgDisposition.FP || disposition == TfopwgDisposition.FA) return null
+        val archived = mapNasaToi(dto, null) ?: return null
+        val disposition = archived.disposition
         val reasoning = mutableListOf<String>()
         var score = 0f
         var weightSum = 0f
 
         // Signal quality (SYN-335/336/337: keep completeness separate from weighted average; avoid SNR/spectroscopy overclaims)
-        dto.plTranDep?.takeIf { it.isFinite() && it > 0.0 }?.let { depth ->
+        validPpm(dto.plTranDep)?.let { depth ->
             val depthScore = (depth / 5000.0).coerceIn(0.0, 1.0).toFloat()
             score += depthScore * 0.3f; weightSum += 0.3f
             if (depthScore > 0.5f) reasoning.add("Deep transit depth (${depth.toInt()} ppm) — actual SNR depends on host brightness and noise floor")
@@ -74,20 +73,18 @@ class ExoplanetCandidateFinder @Inject constructor() {
                 else -> 0.4f
             }
             score += plausibility * 0.25f; weightSum += 0.25f
-            if (radius in 0.5..2.0) reasoning.add("Radius (${String.format(Locale.US, "%.2f", radius)} R⊕) is in the terrestrial/rocky planet range")
-            if (radius > 15.0) reasoning.add("Radius > 15 R⊕ indicates possible eclipsing binary rather than planet")
+            if (radius in 0.5..2.0) reasoning.add("Radius (${String.format(Locale.US, "%.2f", radius)} R⊕) is a size estimate; composition undetermined")
+            if (radius > 15.0) reasoning.add("Large fitted radius (>15 R⊕); verify the stellar radius and dilution. Size alone does not classify the signal.")
         }
 
-        // Mass estimation
-        val estimatedMass = estimateMassFromRadius(dto.plRadE)
 
         // Habitable Zone / Temperate Bonus (SYN-340: Teff-dependent Kopparapu HZ limits)
-        val inHz = isHabitableZone(dto.plEqt, dto.plInsol, dto.stTeff)
-        val esi = calculateEarthSimilarityIndex(dto.plRadE, dto.plEqt)
+        val inHz = archived.isInHabitableZone
+        val esi = archived.earthSimilarityIndex
 
         if (inHz) {
             score += 0.15f; weightSum += 0.15f
-            reasoning.add("Insolation & temperature match the Teff-dependent circumstellar habitable zone")
+            reasoning.add("Within the optimistic insolation screening bounds; habitability is untested")
         }
         esi?.let {
             if (it >= 0.70f) reasoning.add("High 2-parameter modified Earth Similarity Index: ESI = ${String.format(Locale.US, "%.2f", it)}")
@@ -99,7 +96,7 @@ class ExoplanetCandidateFinder @Inject constructor() {
             if (daysOld != null) {
                 val ageScore = (daysOld / 1460.0).coerceIn(0.0, 1.0).toFloat()
                 score += ageScore * 0.1f; weightSum += 0.1f
-                if (daysOld > 730) reasoning.add("Flagged over ${daysOld / 365} years ago — unresolved in queue")
+                if (daysOld > 730) reasoning.add("Catalog row created over ${daysOld / 365} years ago")
             }
         }
 
@@ -107,69 +104,40 @@ class ExoplanetCandidateFinder @Inject constructor() {
         val maxWeight = 0.85f // depth(0.3) + mag(0.2) + radius(0.25) + age(0.1); HZ is a bonus
         val completeness = (weightSum / maxWeight).coerceIn(0f, 1f)
         val finalScore = if (weightSum > 0f) ((score / weightSum) * (0.5f + 0.5f * completeness)).coerceIn(0f, 1f) else 0f
-        val isUnvetted = disposition == TfopwgDisposition.PC && (finalScore >= 0.80f || (esi ?: 0f) >= 0.75f)
+        val isUnvetted = disposition == TfopwgDisposition.PC || disposition == TfopwgDisposition.APC
 
-        val anomaly = detectAstrophysicalAnomaly(
-            periodDays = dto.plOrbPer,
-            radiusEarth = dto.plRadE,
-            massEarth = estimatedMass,
-            tempK = dto.plEqt,
-            inHz = inHz
-        )
-        anomaly?.let { reasoning.add("Astrophysical Anomaly: $it") }
+        ultraShortPeriodNote(dto.plOrbPer)?.let(reasoning::add)
 
-        return ExoplanetCandidate(
-            toiId = "TOI-${toiId}",
-            ticId = dto.tid?.toString() ?: "unknown",
-            disposition = disposition,
-            catalogSource = if (isUnvetted) ExoplanetCatalogSource.UNVETTED_DISCOVERY else ExoplanetCatalogSource.TESS,
-            orbitalPeriodDays = dto.plOrbPer,
-            transitDurationHours = dto.plTranDurH,
-            transitDepthPpm = dto.plTranDep,
-            planetRadiusEarth = dto.plRadE,
-            planetMassEarth = null,
-            insolationEarthFlux = dto.plInsol,
-            equilibriumTempK = dto.plEqt,
-            stellarTessMagnitude = dto.stTmag,
-            stellarDistancePc = dto.stDist,
-            stellarEffTempK = dto.stTeff,
-            stellarRadiusSun = dto.stRad,
-            createdDate = dto.toiCreated,
-            lastUpdated = dto.rowUpdate,
+        return archived.copy(
             worthInvestigatingScore = finalScore,
             earthSimilarityIndex = esi,
-            isInHabitableZone = inHz,
             isUnvettedCandidate = isUnvetted,
-            anomalyType = anomaly,
-            discoveryMethod = "Transit (TESS)",
-            scoreReasoning = reasoning,
-            photometricBand = "Tmag",
-            hzStatus = if (dto.plInsol?.let { it.isFinite() && it > 0.0 } == true && dto.stTeff?.let { it.isFinite() && it in 2600.0..7200.0 } == true) { if (inHz) "IN_HZ" else "OUTSIDE_HZ" } else "UNKNOWN",
-            isLocalSnapshot = false,
-            radiusProvenance = if (dto.plRadE != null) "CATALOG_TRANSIT_RADIUS" else "UNKNOWN"
+            scoreReasoning = reasoning
         )
     }
 
     private fun toKeplerCandidate(dto: KeplerKoiDto): ExoplanetCandidate? {
-        val kepoiName = dto.kepoiName ?: return null
+        val kepoiName = dto.kepoiName?.trim()?.takeIf { it.matches(Regex("""K[0-9]+\.[0-9]+""")) } ?: return null
+        val kic = dto.kepId?.takeIf { it > 0 }?.let { "KIC $it" }
         val reasoning = mutableListOf<String>()
         var score = 0f
         var weightSum = 0f
 
         // SYN-338: Exact status token matching so "UNCONFIRMED" or "NOT CONFIRMED" never matches CONFIRMED
-        val rawDisp = dto.koiDisposition?.trim()?.uppercase(Locale.US)?.takeIf { it.isNotBlank() }
-            ?: dto.koiPdisposition?.trim()?.uppercase(Locale.US)?.takeIf { it.isNotBlank() }
+        // Use the Archive's disposition only. The separate Kepler-only disposition
+        // does not supply a missing archive disposition (and cannot confirm a planet).
+        val rawDisp = dto.koiDisposition?.trim()?.uppercase(Locale.ROOT)?.takeIf { it.isNotBlank() }
         val disposition = when (rawDisp) {
             null -> TfopwgDisposition.UNKNOWN
             "CONFIRMED" -> TfopwgDisposition.CONFIRMED
-            "FALSE POSITIVE", "FP", "FA" -> return null
+            "FALSE POSITIVE", "FALSE ALARM", "FP", "FA" -> return null
             "CANDIDATE" -> TfopwgDisposition.CANDIDATE
             else -> TfopwgDisposition.UNKNOWN
         }
 
-        dto.koiScore?.takeIf { it.isFinite() }?.let { scoreVal: Double ->
+        dto.koiScore?.takeIf { it in 0.0..1.0 }?.let { scoreVal: Double ->
             score += scoreVal.toFloat().coerceIn(0f, 1f) * 0.35f; weightSum += 0.35f
-            if (scoreVal >= 0.85) reasoning.add("High Kepler Robovetter confidence score (${String.format(Locale.US, "%.2f", scoreVal)})")
+            if (scoreVal >= 0.85) reasoning.add("Kepler Robovetter disposition score (${String.format(Locale.US, "%.2f", scoreVal)}), not a planet probability")
         }
 
         dto.koiPrad?.takeIf { it.isFinite() && it > 0.0 }?.let { radius ->
@@ -179,7 +147,7 @@ class ExoplanetCandidateFinder @Inject constructor() {
                 else -> 0.3f
             }
             score += plausibility * 0.25f; weightSum += 0.25f
-            if (radius in 0.8..1.8) reasoning.add("Earth-size rocky planet radius: ${String.format(Locale.US, "%.2f", radius)} R⊕")
+            if (radius in 0.8..1.8) reasoning.add("Small fitted radius (composition undetermined): ${String.format(Locale.US, "%.2f", radius)} R⊕")
         }
 
         dto.koiKepMag?.takeIf { it.isFinite() }?.let { magVal: Double ->
@@ -187,13 +155,13 @@ class ExoplanetCandidateFinder @Inject constructor() {
             score += brightnessScore * 0.15f; weightSum += 0.15f
         }
 
-        val estimatedMass = estimateMassFromRadius(dto.koiPrad)
-        val inHz = isHabitableZone(dto.koiTeq, dto.koiInsol, dto.koiSteff)
+        val hz = AstrophysicsConstants.habitableZoneFluxStatus(dto.koiInsol, dto.koiSteff)
+        val inHz = hz == "IN_HZ"
         val esi = calculateEarthSimilarityIndex(dto.koiPrad, dto.koiTeq)
 
         if (inHz) {
             score += 0.2f; weightSum += 0.2f
-            reasoning.add("Located in the Teff-dependent circumstellar habitable zone")
+            reasoning.add("Within the optimistic insolation screening bounds; habitability is untested")
         }
         esi?.let {
             if (it >= 0.75f) reasoning.add("High 2-parameter modified Earth Similarity Index: ESI = ${String.format(Locale.US, "%.2f", it)}")
@@ -201,75 +169,80 @@ class ExoplanetCandidateFinder @Inject constructor() {
 
         val isUnconfirmed = dto.keplerName.isNullOrBlank() && disposition == TfopwgDisposition.CANDIDATE
         if (isUnconfirmed) {
-            reasoning.add("Archival Discovery: Unconfirmed Kepler signal — never assigned a confirmed planetary name")
+            reasoning.add("Catalogued Kepler candidate without a confirmed name")
         }
 
         val completeness = (weightSum / 0.75f).coerceIn(0f, 1f)
         val finalScore = if (weightSum > 0f) ((score / weightSum) * (0.5f + 0.5f * completeness)).coerceIn(0f, 1f) else 0f
 
-        val anomaly = detectAstrophysicalAnomaly(
-            periodDays = dto.koiPeriod,
-            radiusEarth = dto.koiPrad,
-            massEarth = estimatedMass,
-            tempK = dto.koiTeq,
-            inHz = inHz
-        )
-        anomaly?.let { reasoning.add("Astrophysical Anomaly: $it") }
+        ultraShortPeriodNote(dto.koiPeriod)?.let(reasoning::add)
 
         return ExoplanetCandidate(
             toiId = kepoiName,
-            ticId = "KIC ${dto.kepId ?: "N/A"}",
+            ticId = "",
+            starName = kic.orEmpty(),
+            kicId = kic,
             disposition = disposition,
-            catalogSource = if (isUnconfirmed && (dto.koiScore ?: 0.0) > 0.8) ExoplanetCatalogSource.UNVETTED_DISCOVERY else ExoplanetCatalogSource.KEPLER_KOI,
-            orbitalPeriodDays = dto.koiPeriod,
-            transitDurationHours = dto.koiDuration,
-            transitDepthPpm = dto.koiDepth,
-            planetRadiusEarth = dto.koiPrad,
+            catalogSource = ExoplanetCatalogSource.KEPLER_KOI,
+            officialKoiId = kepoiName,
+            archiveObjectKey = "KOI:$kepoiName",
+            archiveTable = "Kepler cumulative",
+            orbitalPeriodDays = dto.koiPeriod.archivePositive(),
+            transitDurationHours = dto.koiDuration.archivePositive(),
+            transitDepthPpm = validPpm(dto.koiDepth),
+            planetRadiusEarth = dto.koiPrad.archivePositive(),
             planetMassEarth = null,
-            insolationEarthFlux = dto.koiInsol,
-            equilibriumTempK = dto.koiTeq,
-            stellarTessMagnitude = dto.koiKepMag,
+            insolationEarthFlux = dto.koiInsol.archivePositive(),
+            equilibriumTempK = dto.koiTeq.archivePositive(),
+            stellarTessMagnitude = null,
             stellarDistancePc = null,
-            stellarEffTempK = dto.koiSteff,
-            stellarRadiusSun = dto.koiSrad,
+            stellarEffTempK = dto.koiSteff.archivePositive(),
+            stellarRadiusSun = dto.koiSrad.archivePositive(),
             createdDate = null,
             lastUpdated = null,
             worthInvestigatingScore = finalScore,
             earthSimilarityIndex = esi,
             isInHabitableZone = inHz,
             isUnvettedCandidate = isUnconfirmed,
-            anomalyType = anomaly,
+            anomalyType = null,
             discoveryMethod = "Transit (Kepler)",
             scoreReasoning = reasoning,
             photometricBand = "Kp",
             tmag = null,
             hostStarTmag = null,
-            hzStatus = if (dto.koiInsol?.let { it.isFinite() && it > 0.0 } == true && dto.koiSteff?.let { it.isFinite() && it in 2600.0..7200.0 } == true) { if (inHz) "IN_HZ" else "OUTSIDE_HZ" } else "UNKNOWN",
+            hzStatus = hz,
             isLocalSnapshot = false,
-            radiusProvenance = if (dto.koiPrad != null) "CATALOG_TRANSIT_RADIUS" else "UNKNOWN"
+            radiusProvenance = if (dto.koiPrad.archivePositive() != null) "CATALOG_TRANSIT_RADIUS" else "UNKNOWN"
         )
     }
 
     private fun toK2Candidate(dto: K2CandidateDto): ExoplanetCandidate? {
-        val name = dto.epicCandName ?: dto.epicName ?: return null
+        // An EPIC host identifier can refer to multiple candidate signals.
+        val name = dto.epicCandName?.trim()?.takeIf { it.matches(Regex("""EPIC [0-9]+\.[0-9]{2}""")) } ?: return null
+        val host = name.substringBefore('.')
+        val suppliedHost = dto.epicName?.trim()?.takeIf { it.matches(Regex("""EPIC [0-9]+""")) }
+        if (suppliedHost != null && suppliedHost != host) return null
+        // This DTO is the legacy k2candidates format: % and days, not the unrelated PSCompPars format.
+        val depthPpm = dto.plTranDep?.takeIf { it > 0.0 && it <= 100.0 }?.times(10_000.0)
+        val durationHours = dto.plTranDur.archivePositive()?.times(24.0)?.takeIf { it.isFinite() }
         val reasoning = mutableListOf<String>()
-        val inHz = isHabitableZone(dto.plEqt, dto.plInsol, dto.stTeff)
+        val hz = AstrophysicsConstants.habitableZoneFluxStatus(dto.plInsol, dto.stTeff)
+        val inHz = hz == "IN_HZ"
         val esi = calculateEarthSimilarityIndex(dto.plRadE, dto.plEqt)
 
         // SYN-338: Exact status token matching
         val rawK2Disp = dto.k2cDisp?.trim()?.uppercase(Locale.US)?.takeIf { it.isNotBlank() }
         val disposition = when (rawK2Disp) {
             null -> TfopwgDisposition.UNKNOWN
-            "FALSE POSITIVE", "FP", "FA", "REFUTED" -> return null
+            "FALSE POSITIVE", "FALSE ALARM", "FP", "FA", "REFUTED" -> return null
             "CONFIRMED" -> TfopwgDisposition.CONFIRMED
             "CANDIDATE" -> TfopwgDisposition.CANDIDATE
             else -> TfopwgDisposition.UNKNOWN
         }
 
-        val estimatedMass = estimateMassFromRadius(dto.plRadE)
         var score = 0f
         var weightSum = 0f
-        dto.plTranDep?.takeIf { it.isFinite() && it > 0.0 }?.let { depth ->
+        depthPpm?.let { depth ->
             score += (depth / 5000.0).coerceIn(0.0, 1.0).toFloat() * 0.35f
             weightSum += 0.35f
         }
@@ -285,116 +258,80 @@ class ExoplanetCandidateFinder @Inject constructor() {
             }
             score += plausibility * 0.25f
             weightSum += 0.25f
-            if (it in 0.5..4.0) reasoning.add("Radius (${String.format(Locale.US, "%.2f", it)} R⊕) within planetary regime")
+            if (it in 0.5..4.0) reasoning.add("Radius (${String.format(Locale.US, "%.2f", it)} R⊕) is a size estimate; composition undetermined")
         }
         if (inHz) {
             score += 0.2f
             weightSum += 0.2f
-            reasoning.add("Equilibrium temperature fits Teff-dependent circumstellar habitable zone")
+            reasoning.add("Within the optimistic insolation screening bounds; habitability is untested")
         }
         val completeness = (weightSum / 0.80f).coerceIn(0f, 1f)
         val finalScore = if (weightSum > 0f) ((score / weightSum) * (0.5f + 0.5f * completeness)).coerceIn(0f, 1f) else 0f
         esi?.let { if (it > 0.7f) reasoning.add("2-parameter modified Earth Similarity Index: ESI = ${String.format(Locale.US, "%.2f", it)}") }
 
-        val anomaly = detectAstrophysicalAnomaly(
-            periodDays = dto.plOrbPer,
-            radiusEarth = dto.plRadE,
-            massEarth = estimatedMass,
-            tempK = dto.plEqt,
-            inHz = inHz
-        )
+        ultraShortPeriodNote(dto.plOrbPer)?.let(reasoning::add)
 
         return ExoplanetCandidate(
             toiId = name,
-            ticId = dto.epicName ?: "EPIC N/A",
+            ticId = "",
+            starName = host,
             disposition = disposition,
             catalogSource = ExoplanetCatalogSource.K2,
-            orbitalPeriodDays = dto.plOrbPer,
-            transitDurationHours = dto.plTranDur,
-            transitDepthPpm = dto.plTranDep,
-            planetRadiusEarth = dto.plRadE,
+            archiveObjectKey = "K2:$name",
+            archiveTable = "K2 Candidates",
+            parameterReferences = buildMap {
+                if (depthPpm != null) put("pl_trandep", "NASA Exoplanet Archive K2 Candidates.pl_trandep (% converted to ppm)")
+                if (durationHours != null) put("pl_trandur", "NASA Exoplanet Archive K2 Candidates.pl_trandur (days converted to hours)")
+            },
+            orbitalPeriodDays = dto.plOrbPer.archivePositive(),
+            transitDurationHours = durationHours,
+            transitDepthPpm = depthPpm,
+            planetRadiusEarth = dto.plRadE.archivePositive(),
             planetMassEarth = null,
-            insolationEarthFlux = dto.plInsol,
-            equilibriumTempK = dto.plEqt,
-            stellarTessMagnitude = dto.stOptMag,
+            insolationEarthFlux = dto.plInsol.archivePositive(),
+            equilibriumTempK = dto.plEqt.archivePositive(),
+            stellarTessMagnitude = null,
             stellarDistancePc = null,
-            stellarEffTempK = dto.stTeff,
-            stellarRadiusSun = dto.stRad,
+            stellarEffTempK = dto.stTeff.archivePositive(),
+            stellarRadiusSun = dto.stRad.archivePositive(),
             createdDate = null,
             lastUpdated = null,
             worthInvestigatingScore = finalScore,
             earthSimilarityIndex = esi,
             isInHabitableZone = inHz,
             isUnvettedCandidate = disposition == TfopwgDisposition.CANDIDATE,
-            anomalyType = anomaly,
+            anomalyType = null,
             discoveryMethod = "Transit (K2 Mission)",
             scoreReasoning = reasoning,
             photometricBand = "Optical",
             tmag = null,
             hostStarTmag = null,
-            hzStatus = if (dto.plInsol?.let { it.isFinite() && it > 0.0 } == true && dto.stTeff?.let { it.isFinite() && it in 2600.0..7200.0 } == true) { if (inHz) "IN_HZ" else "OUTSIDE_HZ" } else "UNKNOWN",
+            hzStatus = hz,
             isLocalSnapshot = false,
-            radiusProvenance = if (dto.plRadE != null) "CATALOG_TRANSIT_RADIUS" else "UNKNOWN"
+            radiusProvenance = if (dto.plRadE.archivePositive() != null) "CATALOG_TRANSIT_RADIUS" else "UNKNOWN"
         )
     }
 
     private fun toConfirmedPlanet(dto: ConfirmedExoplanetDto): ExoplanetCandidate? {
-        val plName = dto.plName ?: return null
-        val inHz = isHabitableZone(dto.plEqt, dto.plInsol, dto.stTeff)
-        val esi = calculateEarthSimilarityIndex(dto.plRadE, dto.plEqt)
-        val reasoning = mutableListOf<String>()
-
-        reasoning.add("Confirmed exoplanet verified by international consensus")
-        dto.discoveryMethod?.let { reasoning.add("Discovered via $it in ${dto.discYear ?: "archive"}") }
-        dto.discFacility?.let { reasoning.add("Discovery facility: $it") }
-        if (inHz) reasoning.add("Orbital distance lies in the host star's habitable zone")
-        esi?.let { if (it >= 0.70f) reasoning.add("High 2-parameter modified Earth Similarity: ESI = ${String.format(Locale.US, "%.2f", it)}") }
-
-        val resolvedMass = dto.physicalMassEarth
-
-        val anomaly = detectAstrophysicalAnomaly(
-            periodDays = dto.plOrbPer,
-            radiusEarth = dto.plRadE,
-            massEarth = resolvedMass,
-            tempK = dto.plEqt,
-            inHz = inHz
-        )
-
-        return ExoplanetCandidate(
-            toiId = plName,
-            ticId = dto.hostName ?: "N/A",
-            disposition = TfopwgDisposition.CONFIRMED,
-            catalogSource = ExoplanetCatalogSource.CONFIRMED_BENCHMARK,
-            orbitalPeriodDays = dto.plOrbPer,
-            transitDurationHours = null,
-            transitDepthPpm = null,
-            planetRadiusEarth = dto.plRadE,
-            planetMassEarth = resolvedMass,
-            insolationEarthFlux = dto.plInsol,
-            equilibriumTempK = dto.plEqt,
-            stellarTessMagnitude = dto.syVmag,
-            stellarDistancePc = dto.syDist,
-            stellarEffTempK = dto.stTeff,
-            stellarRadiusSun = dto.stRad,
-            createdDate = dto.discYear?.toString(),
-            lastUpdated = null,
-            // Catalog confirmation is not a follow-up priority or a probability.
-            worthInvestigatingScore = 0f,
-            earthSimilarityIndex = esi,
-            isInHabitableZone = inHz,
-            isUnvettedCandidate = false,
-            anomalyType = anomaly,
-            discoveryMethod = dto.discoveryMethod,
-            discoveryYear = dto.discYear,
-            scoreReasoning = reasoning,
-            photometricBand = "Vmag",
-            tmag = null,
-            hostStarTmag = null,
-            hzStatus = if (dto.plInsol?.let { it.isFinite() && it > 0.0 } == true && dto.stTeff?.let { it.isFinite() && it in 2600.0..7200.0 } == true) { if (inHz) "IN_HZ" else "OUTSIDE_HZ" } else "UNKNOWN",
-            isLocalSnapshot = false,
-            radiusProvenance = if (dto.plRadE != null) "NASA_PSCOMPPARS" else "UNKNOWN"
-        )
+        // Use the canonical PSCompPars mapping: TIC is a host identifier, never a planet key.
+        val archived = mapNasaConfirmed(dto, System.currentTimeMillis()) ?: return null
+        val reasoning = buildList {
+            add("Confirmed planet listed by NASA Exoplanet Archive")
+            dto.discoveryMethod?.let { add("Discovery method: $it") }
+            dto.discFacility?.let { add("Discovery facility: $it") }
+            if (archived.hzStatus == "IN_HZ") add("Within the optimistic insolation screening bounds; habitability is untested")
+            ultraShortPeriodNote(archived.orbitalPeriodDays)?.let(::add)
+        }
+        return archived.copy(catalogSource = ExoplanetCatalogSource.CONFIRMED_BENCHMARK,
+            scoreReasoning = reasoning)
     }
+
+    private fun validPpm(value: Double?): Double? = value?.takeIf { it > 0 && it <= 1_000_000 }
+
+    // Sanchis-Ojeda et al. (2014), ApJ 787, 47. A period range is not a morphology verdict.
+    private fun ultraShortPeriodNote(periodDays: Double?): String? =
+        periodDays?.takeIf { it.isFinite() && it > 0.0 && it < 1.0 }
+            ?.let { "Ultra-short orbital period (<1 day); composition undetermined" }
 
     /**
      * 2-Parameter Modified Earth Similarity Index (ESI) using radius & equilibrium temperature
@@ -420,65 +357,26 @@ class ExoplanetCandidateFinder @Inject constructor() {
     }
 
     /**
-     * Detects physical and population anomalies in the exoplanet distribution:
-     * 1. Neptunian Desert: extreme atmospheric stripping zone for P < 4d, 1.8 <= R <= 7 R⊕
-     * 2. Ultra-Short Period (USP): orbital period < 1 day
-     * 3. Habitable Zone Candidate: temperate temperature & insolation
-     * 4. Long-Period Transit: P > 300 days (rare TESS/Kepler single/double transiters)
-     *
-     * SYN-341: Rejects non-finite or <= 0 periods/radii and labels short-period giant radii as
-     * candidate classes rather than asserting confirmed Hot Jupiters without mass confirmation.
+     * Legacy entry point: only the descriptive USP period classification can be
+     * derived safely from these inputs. Never infer composition, binary status,
+     * population outlier status, or a mass-dependent class from a radius prior.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun detectAstrophysicalAnomaly(
         periodDays: Double?,
         radiusEarth: Double?,
         massEarth: Double?,
         tempK: Double?,
         inHz: Boolean
-    ): String? {
-        val p = periodDays?.takeIf { it.isFinite() && it > 0.0 } ?: return null
-        val r = radiusEarth?.takeIf { it.isFinite() && it > 0.0 } ?: return null
-        val m = massEarth?.takeIf { it.isFinite() && it > 0.0 } ?: estimateMassFromRadius(r)
+    ): String? = ultraShortPeriodNote(periodDays)
 
-        return when {
-            // 1. Giant short-period candidates (R > 7.0 R⊕) — never misclassify as Neptunian Desert
-            r > 7.0 && p < 1.0 -> "Ultra-Short Period Giant Candidate (USP)"
-            r > 7.0 && p < 4.0 -> "Giant Short-Period Candidate (Hot-Jupiter radius/period regime)"
-
-            // 2. Genuine Neptunian Desert: intermediate radii (1.8 <= R <= 7.0 R⊕) and masses (8 <= M <= 80 M⊕) on P < 4.0d
-            p < 4.0 && r in 1.8..7.0 && m != null && m in 8.0..80.0 -> "Neptunian Desert Anomaly"
-
-            // 3. Ultra-Short Period Rocky/Magma Worlds
-            p < 1.0 && r <= 2.0 -> "Ultra-Short Period Rocky Candidate (USP)"
-            p < 1.0 -> "Ultra-Short Period Candidate (USP)"
-
-            // 4. Circumstellar Habitable Zone sub-classification
-            inHz && r in 0.5..2.5 -> "Habitable Zone Terrestrial Candidate"
-            inHz && r > 2.5 -> "Temperate Sub-Neptune (HZ Candidate)"
-            inHz -> "Habitable Zone Candidate"
-
-            // 5. Rare Long-Period transits & Super-puffs
-            p > 300.0 -> "Long-Period Transit Candidate"
-            r > 6.0 && m != null && m < 15.0 -> "Super-Puff Anomaly"
-            else -> null
-        }
-    }
-
-    /**
-     * Checks if stellar insolation (Earth Flux) or equilibrium temperature places the world
-     * in the circumstellar habitable zone using Teff-dependent Kopparapu et al. (2013/2014)
-     * optimistic flux limits (SYN-340).
-     */
+    /** Tests the optimistic Kopparapu flux screen, not equilibrium temperature or habitability. */
+    @Suppress("UNUSED_PARAMETER")
     fun isHabitableZone(
         tempK: Double?,
         insolationEarthFlux: Double?,
         starTeffK: Double? = null
-    ): Boolean {
-        return AstrophysicsConstants.habitableZoneFluxStatus(insolationEarthFlux, starTeffK) == "IN_HZ"
-    }
-
-    private fun parseDisposition(raw: String?): TfopwgDisposition =
-        try { TfopwgDisposition.valueOf(raw?.trim()?.uppercase() ?: "") } catch (e: Exception) { TfopwgDisposition.UNKNOWN }
+    ): Boolean = AstrophysicsConstants.habitableZoneFluxStatus(insolationEarthFlux, starTeffK) == "IN_HZ"
 
     private fun daysSince(isoDate: String): Long? = try {
         val date = LocalDate.parse(isoDate.take(10))

@@ -433,8 +433,9 @@ internal object InternationalCatalogAudit {
         throw java.net.SocketTimeoutException("ESO UWS phase deadline")
     }
 
-    suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
-        sources(ra,dec).map { s -> async(Dispatchers.IO) {
+    suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, selected:Set<String>?=null,
+                       diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
+        sources(ra,dec).filter { selected == null || it.name in selected }.map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
             val failedAttempts=mutableListOf<String>()
             val ordered = if (checkpointRoot == null || s.cursorColumn == null) s.urls else

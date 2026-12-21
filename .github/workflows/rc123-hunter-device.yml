@@ -23,7 +23,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +50,7 @@ jobs:
           disk-size: 2048M
           target: google_apis
           disable-animations: true
-          script: bash repair_audit/planet_hunter/verify-android-live.sh
+          script: HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

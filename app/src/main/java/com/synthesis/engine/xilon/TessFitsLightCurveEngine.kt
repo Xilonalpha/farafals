@@ -375,33 +375,66 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
     }
 
-    suspend fun auditPixels(first: RealFitsBlsResult): PixelAudit = withContext(Dispatchers.IO) {
-        val sector = first.headerSector ?: return@withContext PixelAudit("UNSUPPORTED")
-        val id = first.ticId.padStart(16, '0')
-        val suffix = "-s${sector.toString().padStart(4,'0')}-$id-"
-        if (!first.hasUsableTransit ||
-            !first.dataUri.startsWith("mast:TESS/product/tess") ||
-            !first.dataUri.contains(suffix) || !first.dataUri.endsWith("-s_lc.fits"))
-            return@withContext PixelAudit("UNSUPPORTED")
-        val uri = first.dataUri.removeSuffix("_lc.fits") + "_tp.fits"
+    suspend fun auditPixels(first: RealFitsBlsResult): PixelAudit {
+        val sector = first.headerSector ?: return PixelAudit("UNSUPPORTED")
+        if (!first.hasUsableTransit) return PixelAudit("UNSUPPORTED")
+        return auditPixelEvent(first.ticId, sector, first.dataUri, first.bestEpochBtjd,
+            first.bestPeriodDays, first.transitDurationHours)
+    }
+
+    /** Diagnose the given fixed ephemeris on the TPF paired with an exact SPOC LC. */
+    internal suspend fun auditPixelEvent(
+        tic: String, sector: Int, lcUri: String, epoch: Double, period: Double, duration: Double,
+        timeoutSeconds: Long = 600L, checkActive: () -> Unit = {}
+    ): PixelAudit {
+        val uri = tessPairedTargetPixelUri(tic, sector, lcUri) ?: return PixelAudit("UNSUPPORTED")
+        if (!epoch.isFinite() || !period.isFinite() || period <= 0.0 ||
+            !duration.isFinite() || duration <= 0.0 || duration >= period * 24)
+            return PixelAudit("INVALID_EPHEMERIS", uri)
         val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" + URLEncoder.encode(uri, "UTF-8")
-        val context = coroutineContext
-        try {
-            okHttpClient.newBuilder().readTimeout(90, java.util.concurrent.TimeUnit.SECONDS)
-                .callTimeout(10, java.util.concurrent.TimeUnit.MINUTES).build().newCall(Request.Builder().url(url).build()).execute().use { response ->
-                val body = response.body
-                if (!response.isSuccessful || body == null) return@withContext PixelAudit("UNAVAILABLE",uri, diagnostic = "HTTP ${response.code}")
-                java.io.DataInputStream(body.byteStream().buffered()).use { input ->
-                    TessPixelAudit.read(input,first.ticId,sector,first.bestEpochBtjd,first.bestPeriodDays,
-                        first.transitDurationHours) { context.ensureActive() }.copy(uri=uri)
+        val ctx = kotlinx.coroutines.currentCoroutineContext()
+        return kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+            val call = okHttpClient.newBuilder().readTimeout(45, java.util.concurrent.TimeUnit.SECONDS)
+                .callTimeout(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS).build()
+                .newCall(Request.Builder().url(url).build())
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    continuation.resumeWith(Result.success(PixelAudit("DOWNLOAD_FAILED", uri,
+                        diagnostic = e.javaClass.simpleName)))
                 }
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: java.io.IOException) {
-            PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = if (e is java.io.EOFException) "FITS incomplet (EOF)" else e.javaClass.simpleName)
-        } catch (e: Exception) {
-            PixelAudit("INVALID_OR_UNSUPPORTED",uri, diagnostic = e.message?.take(160) ?: e.javaClass.simpleName)
+
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                    val result = try {
+                        response.use { r ->
+                            val body = r.body
+                            if (!r.isSuccessful || body == null) PixelAudit("UNAVAILABLE", uri, diagnostic = "HTTP ${r.code}")
+                            else {
+                                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                                val hashed = java.security.DigestInputStream(body.byteStream().buffered(),digest)
+                                java.io.DataInputStream(hashed).use { input ->
+                                    val review = TessPixelAudit.read(input,tic,sector,epoch,period,duration) {
+                                        ctx.ensureActive()
+                                        checkActive()
+                                    }
+                                    // A positive row count is assigned only after the
+                                    // parser verifies every observed HDU and exact EOF.
+                                    review.copy(uri=uri, sourceSha256 = if (review.totalRows > 0)
+                                        digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) } else null)
+                                }
+                            }
+                        }
+                    } catch (e: CancellationException) {
+                        continuation.resumeWith(Result.failure(e))
+                        return
+                    } catch (e: java.io.IOException) {
+                        PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = e.javaClass.simpleName)
+                    } catch (e: Exception) {
+                        PixelAudit("INVALID_OR_UNSUPPORTED",uri, diagnostic = e.javaClass.simpleName)
+                    }
+                    continuation.resumeWith(Result.success(result))
+                }
+            })
         }
     }
 
@@ -1265,6 +1298,30 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
     }
 
+    /** A fitted box at a chosen trial frequency; not a detection or calibrated statistic. */
+    internal data class BlsDiagnosticBox(val periodDays: Double, val epochBtjd: Double,
+                                         val durationHours: Double, val depthPpm: Double)
+
+    internal fun refitFixedBoxForReview(rows: List<RawFitsCadence>, period: Double,
+                                         checkActive: () -> Unit): BlsDiagnosticBox? =
+        scanBoxLeastSquares(rows, period, period, fixedTrialOnly = true, checkActive = checkActive)?.diagnosticBox
+
+    /** Rank by A-only grid power, representing each A frequency cell once; no promotion. */
+    internal fun shadowTrialPeriods(top: List<BlsPeriodogramPoint>, baseline: Double): List<Double> {
+        if (!baseline.isFinite() || baseline <= 0.0) return emptyList()
+        val leading = top.firstOrNull()?.periodDays ?: return emptyList()
+        if (!leading.isFinite() || leading <= 0.0) return emptyList()
+        val selected = mutableListOf(leading)
+        for (point in top.drop(1)) {
+            val p = point.periodDays
+            if (point.signalResidue <= 0.0 || !point.signalResidue.isFinite() || !p.isFinite() || p <= 0.0) continue
+            if (selected.any { abs(1.0 / it - 1.0 / p) * baseline < 1 }) continue
+            selected += p
+            if (selected.size == 4) break
+        }
+        return selected.drop(1)
+    }
+
     internal data class BlsOutput(
         val bestPeriodDays: Double,
         val bestEpochBtjd: Double,
@@ -1277,7 +1334,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val distinctTransitEpochsCount: Int,
         val weightingMode: String,
         val uncensoredSde: Double? = null,
-        val maximumSignalResidue: Double? = null
+        val maximumSignalResidue: Double? = null,
+        val diagnosticBox: BlsDiagnosticBox? = null
     )
 
     /** Powers and the winning box for one contiguous prefix of the exact global grid. */
@@ -1315,10 +1373,11 @@ class TessFitsLightCurveEngine @Inject constructor(
         savePrefix: (BlsPrefix) -> Unit = {},
         spectrum: BlsSpectrum? = null,
         onCommit: (Int) -> Unit = {},
+        fixedTrialOnly: Boolean = false,
         checkActive: () -> Unit = {},
     ): BlsOutput? {
         val n = cadences.size
-        if (n < 10 || !minPeriodDays.isFinite() || !maxPeriodDays.isFinite() || minPeriodDays <= 0.0 || maxPeriodDays <= minPeriodDays) {
+        if (n < 10 || !minPeriodDays.isFinite() || !maxPeriodDays.isFinite() || minPeriodDays <= 0.0 || (if (fixedTrialOnly) maxPeriodDays != minPeriodDays else maxPeriodDays <= minPeriodDays)) {
             return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "NO_SIGNIFICANT_TRANSIT", 0, "UNWEIGHTED_NO_FLUX_ERR")
         }
         if (cadences.any { !it.btjd.isFinite() || !it.detrendedFlux.isFinite() } ||
@@ -1372,9 +1431,11 @@ class TessFitsLightCurveEngine @Inject constructor(
         val minWidthBins = 1
         val maxWidthBins = 25
         val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)
-        val nPeriods = exactGridPoints?.also { require(it >= 2 && (spectrum != null || it <= 65536)) }
-            ?: (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
-        val logStep = logSpan / (nPeriods - 1)
+        require(!fixedTrialOnly || (exactGridPoints == null && prefix == null && stopExclusive == null && spectrum == null))
+        val nPeriods = if (fixedTrialOnly) 1 else exactGridPoints?.also {
+            require(it >= 2 && (spectrum != null || it <= 65536))
+        } ?: (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
+        val logStep = if (fixedTrialOnly) 0.0 else logSpan / (nPeriods - 1)
 
         val binWeightSum = DoubleArray(nBins)
         val binWeightedFluxSum = DoubleArray(nBins)
@@ -1510,7 +1571,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         // SYN-077 / SYN-207: verify the winning box against its own out-of-event baseline.
         val distinctEpochs = supportedEpochs(cadences, bestEpochBtjd, bestPeriod, durationHours, bestDepthFrac)
 
-        val isSignificant = bestEpochBtjd.isFinite() && durationHours.isFinite() && sde.isFinite() && bestSr > 0.0 && bestDepthFrac > 1e-6 && sde >= 3.0 && distinctEpochs >= 2
+        val isSignificant = !fixedTrialOnly && bestEpochBtjd.isFinite() && durationHours.isFinite() && sde.isFinite() && bestSr > 0.0 && bestDepthFrac > 1e-6 && sde >= 3.0 && distinctEpochs >= 2
         val status = when {
             !isSignificant && distinctEpochs == 1 && bestDepthFrac > 1e-6 && sde >= 3.0 -> "SINGLE_EVENT_ONLY"
             isSignificant -> "SIGNIFICANT_TRANSIT"
@@ -1529,7 +1590,10 @@ class TessFitsLightCurveEngine @Inject constructor(
             distinctTransitEpochsCount = distinctEpochs,
             weightingMode = if (hasWeights) "WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR",
             uncensoredSde = sde.takeIf { it.isFinite() },
-            maximumSignalResidue = bestSr.takeIf { it.isFinite() }
+            maximumSignalResidue = bestSr.takeIf { it.isFinite() },
+            diagnosticBox = if (fixedTrialOnly && bestSr > 0.0 && durationHours.isFinite() && durationHours > 0 &&
+                bestEpochBtjd.isFinite() && bestDepthFrac > 0.0)
+                BlsDiagnosticBox(bestPeriod,bestEpochBtjd,durationHours,bestDepthFrac*1e6) else null
         )
     }
 
@@ -1973,16 +2037,52 @@ internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Do
 }
 
 // Require a single contiguous, bracketed depression with independent timestamps.
-internal fun isolatedDipEpoch(input: List<RawFitsCadence>): Double? {
+internal fun isolatedDipEpoch(input: List<RawFitsCadence>): Double? =
+    measureIsolatedDip(input)?.epochBtjd
+
+/** Screen-window descriptors, not a physical transit model or uncertainty interval. */
+internal data class IsolatedDipMeasurement(
+    val epochBtjd: Double,
+    val beforeBtjd: Double,
+    val firstBelowBtjd: Double,
+    val lastBelowBtjd: Double,
+    val afterBtjd: Double,
+    val cadenceSeconds: Double,
+    val baseline: Double,
+    val robustScatter: Double,
+    val eventMedianFlux: Double,
+    val relativeDepthPpm: Double?,
+    val belowThresholdCadences: Int,
+    val distinctUsableCadences: Int,
+    val firstHalfMedianRelativeDepthPpm: Double?,
+    val secondHalfMedianRelativeDepthPpm: Double?,
+) {
+    val lowerThresholdWidthHours get() = (lastBelowBtjd - firstBelowBtjd) * 24.0
+    val upperThresholdWidthHours get() = (afterBtjd - beforeBtjd) * 24.0
+}
+
+internal enum class IsolatedDipScreenOutcome {
+    TOO_FEW_DISTINCT_CADENCES, INVALID_SCATTER, INVALID_CADENCE,
+    ZERO_QUALIFYING_GROUPS, MULTIPLE_QUALIFYING_GROUPS, GROUP_UNBRACKETED_OR_OVERLONG, SCREEN_DIP
+}
+
+internal fun measureIsolatedDip(
+    input: List<RawFitsCadence>,
+    report: (IsolatedDipScreenOutcome, Int?) -> Unit = { _, _ -> },
+): IsolatedDipMeasurement? {
+    fun reject(outcome: IsolatedDipScreenOutcome, groups: Int? = null): IsolatedDipMeasurement? {
+        report(outcome, groups)
+        return null
+    }
     val rows = input.filter { it.btjd.isFinite() && it.detrendedFlux.isFinite() }
         .distinctBy { it.btjd }.sortedBy { it.btjd }
-    if (rows.size < 40) return null
+    if (rows.size < 40) return reject(IsolatedDipScreenOutcome.TOO_FEW_DISTINCT_CADENCES)
     val base = rows.map { it.detrendedFlux }.sorted()[rows.size / 2]
     val noise = 1.4826 * rows.map { abs(it.detrendedFlux - base) }.sorted()[rows.size / 2]
-    if (!noise.isFinite() || noise <= 0.0) return null
+    if (!noise.isFinite() || noise <= 0.0) return reject(IsolatedDipScreenOutcome.INVALID_SCATTER)
     val steps = rows.zipWithNext { a, b -> b.btjd - a.btjd }.sorted()
     val cadence = steps[steps.size / 2]
-    if (cadence <= 0.0 || !cadence.isFinite()) return null
+    if (cadence <= 0.0 || !cadence.isFinite()) return reject(IsolatedDipScreenOutcome.INVALID_CADENCE)
     val groups = mutableListOf<MutableList<Int>>()
     for (i in rows.indices) {
         val r = rows[i]
@@ -1992,13 +2092,32 @@ internal fun isolatedDipEpoch(input: List<RawFitsCadence>): Double? {
         if (last != null && i == last.last() + 1 && r.btjd - rows[last.last()].btjd <= 1.5 * cadence) last.add(i)
         else groups.add(mutableListOf(i))
     }
-    val event = groups.filter { it.size >= 3 }.singleOrNull() ?: return null
+    val qualified = groups.filter { it.size >= 3 }
+    val event = qualified.singleOrNull() ?: return reject(
+        if (qualified.isEmpty()) IsolatedDipScreenOutcome.ZERO_QUALIFYING_GROUPS
+        else IsolatedDipScreenOutcome.MULTIPLE_QUALIFYING_GROUPS, qualified.size
+    )
     val a = event.first()
     val b = event.last()
     if (a == 0 || b == rows.lastIndex || rows[a].btjd - rows[a-1].btjd > 1.5 * cadence ||
         rows[b+1].btjd - rows[b].btjd > 1.5 * cadence ||
         abs(rows[a-1].detrendedFlux - base) > 2 * noise ||
         abs(rows[b+1].detrendedFlux - base) > 2 * noise ||
-        rows[b].btjd - rows[a].btjd > 1.0) return null
-    return (rows[a].btjd + rows[b].btjd) / 2.0
+        rows[b].btjd - rows[a].btjd > 1.0) return reject(IsolatedDipScreenOutcome.GROUP_UNBRACKETED_OR_OVERLONG, 1)
+    val epoch = (rows[a].btjd + rows[b].btjd) / 2.0
+    val values = event.map { rows[it].detrendedFlux }
+    fun median(xs: List<Double>): Double {
+        val sorted = xs.sorted()
+        return (sorted[(sorted.lastIndex) / 2] + sorted[sorted.size / 2]) / 2.0
+    }
+    fun depth(flux: Double): Double? = if (1.0 + base > 0.0) {
+        ((base - flux) / (1.0 + base)).times(1_000_000.0).takeIf { it.isFinite() }
+    } else null
+    val mid = median(values)
+    val sideCount = values.size / 2
+    report(IsolatedDipScreenOutcome.SCREEN_DIP, 1)
+    return IsolatedDipMeasurement(epoch, rows[a - 1].btjd, rows[a].btjd,
+        rows[b].btjd, rows[b + 1].btjd, cadence * 86400.0, base, noise, mid,
+        depth(mid), values.size, rows.size, depth(median(values.take(sideCount))),
+        depth(median(values.takeLast(sideCount))))
 }

@@ -63,4 +63,7 @@
     <string name="hunter_adaptive_scope">Uses an archived index of sectors 1–100 to select up to two FITS files per group. Only targets in both anchor sectors are searched.</string>
     <string name="hunter_depth_scope_not_vetted">Peak outside the survey’s current depth range; not vetted as a candidate.</string>
     <string name="hunter_residual_scope_not_searched">Further residual search not performed. Retained observations: discovery %1$d/%2$d; holdout %3$d/%4$d.</string>
+    <string name="hunter_vetting_resume">Vetting resumes from the checkpoint.</string>
+    <string name="hunter_alternate_peaks_review">The grid peaks remain available in the evidence; alternate ephemerides were not vetted.</string>
+    <string name="hunter_vetting_scope_receipt">Vetting diagnostics only: pixel rows read for %1$d/%2$d products; %3$d positional catalog records. Not a confirmation.</string>
 </resources>

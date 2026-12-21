@@ -39,6 +39,11 @@ class HunterRealFitsManualTest {
             "Real MAST acceptance is invoked explicitly by the dedicated Android workflow",
             InstrumentationRegistry.getArguments().getString("hunterLive") == "true",
         )
+        val restartStage = InstrumentationRegistry.getArguments().getString("hunterRestartStage")
+        if (restartStage == "resume") {
+            verifyProcessRestart()
+            return
+        }
         val prefs = Settings.prefs(ui.activity)
         val previousPeriodic = prefs.getBoolean(Settings.ENABLED, false)
         ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
@@ -162,6 +167,24 @@ class HunterRealFitsManualTest {
             Log.i("HunterRealFitsAcceptance",
                 "REAL_FITS_VERIFIED source=$source startMs=$startedAfterMs TIC=$tic sector=$sector bytes=$bytes raw=$raw retained=$retained sha256=$hash file=$file")
 
+            if (restartStage == "prepare") {
+                var cursor = 0L
+                var digest = ""
+                ui.waitUntil(420_000) {
+                    val summary = prefs.getString(Settings.INDEX, null)?.let { JSONObject(it) }
+                    cursor = summary?.optLong("lastTic") ?: 0L
+                    digest = summary?.optString("archivesSha").orEmpty()
+                    cursor >= tic && digest.matches(Regex("([0-9a-f]{64}:){2}[0-9a-f]{64}"))
+                }
+                check(Settings.activeSession(prefs)?.token == activeToken)
+                restartFile().writeText(JSONObject().put("token", activeToken).put("cursor", cursor)
+                    .put("digest", digest).put("count", prefs.getLong(Settings.PROCESSED, 0))
+                    .put("previousPeriodic", previousPeriodic).put("pid", android.os.Process.myPid()).toString())
+                safeStopped = true // The external harness deliberately force-stops the process.
+                Log.i("HunterRealFitsAcceptance", "HUNTER_PROCESS_PREPARED cursor=$cursor")
+                return
+            }
+
             ui.onNodeWithTag("planet_hunter_stop").performScrollTo().assertIsDisplayed().performTouchInput { click() }
             ui.waitUntil(15_000) { Settings.snapshot(prefs).phase == HunterRunPhase.STOPPED }
             safeStopped = true
@@ -176,6 +199,53 @@ class HunterRealFitsManualTest {
                 captureProgress("failure_before_cleanup", force = true)
                 ui.runOnUiThread { Settings.stopOnce(ui.activity) }
             }
+        }
+    }
+
+    private fun restartFile() = java.io.File(ui.activity.noBackupFilesDir, "hunter-restart-test.json")
+
+    private fun verifyProcessRestart() {
+        val marker = JSONObject(restartFile().readText())
+        val prefs = Settings.prefs(ui.activity)
+        val token = marker.getString("token")
+        val cursor = marker.getLong("cursor")
+        val count = marker.getLong("count")
+        assertNotEquals("Expected a different application process", marker.getInt("pid"), android.os.Process.myPid())
+        assertEquals(token, Settings.activeSession(prefs)?.token)
+        assertTrue(prefs.getLong(Settings.PROCESSED, 0) >= count)
+        val persisted = JSONObject(checkNotNull(prefs.getString(Settings.INDEX, null)))
+        assertEquals(marker.getString("digest"), persisted.getString("archivesSha"))
+        val restartCursor = persisted.getLong("lastTic")
+        val restartCount = prefs.getLong(Settings.PROCESSED, 0)
+        assertTrue(restartCursor >= cursor)
+        val resumedAt = System.currentTimeMillis()
+        try {
+            ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+            ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
+            ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+            val run = ui.onNodeWithTag("planet_hunter_run").performScrollTo()
+            run.assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(420_000) {
+                val summary = prefs.getString(Settings.INDEX, null)?.let { JSONObject(it) }
+                val fits = prefs.getString(Settings.LAST_VERIFIED_FITS, null)?.let { JSONObject(it) }
+                val state = Settings.snapshot(prefs)
+                if (state.phase == HunterRunPhase.FAILED)
+                    throw AssertionError("Restart failed at ${state.product}: ${state.errorCode}, HTTP ${state.httpCode}")
+                summary != null && fits != null &&
+                    summary.optString("archivesSha") == marker.getString("digest") &&
+                    summary.optLong("lastTic") > restartCursor && prefs.getLong(Settings.PROCESSED, 0) > restartCount &&
+                    fits.optLong("verifiedAt") >= resumedAt && fits.optLong("tic") > restartCursor &&
+                    fits.optString("sessionToken") == token && fits.optLong("downloadBytes") > 0 &&
+                    fits.optString("sha256").matches(Regex("[0-9a-f]{64}"))
+            }
+            ui.onNodeWithTag("planet_hunter_stop").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(15_000) { Settings.snapshot(prefs).phase == HunterRunPhase.STOPPED }
+            assertEquals(marker.getBoolean("previousPeriodic"), prefs.getBoolean(Settings.ENABLED, false))
+            assertNull(Settings.activeSession(prefs))
+            Log.i("HunterRealFitsAcceptance", "HUNTER_PROCESS_RESUMED sameSession=true previousCursor=$restartCursor")
+        } finally {
+            restartFile().delete()
+            ui.runOnUiThread { Settings.stopOnce(ui.activity) }
         }
     }
 }

@@ -27,7 +27,7 @@ download qlp-s94.fits "${hlsp}s0094/0000/0000/0221/1313/hlsp_qlp_tess_ffi_s0094-
 grep -q '^internal fun vettingTic' "$out/VettingTic.kt"
 cp=${SINTESYS_FITS_CLASSPATH:?provide dependency jars on the full host classpath}
 "${KOTLINC:-kotlinc}" -jvm-target 17 -cp "$cp" -include-runtime -d "$out/verify-fits.jar" \
-    "$src"/engine/xilon/{TessFitsLightCurveEngine,MastPagedRows,TessPixelAudit,TessProductIndex,TessArchivePhotometry,TransitShape,HunterSectorPlanner,PlanetHunterPolicy}.kt \
+    "$src"/engine/xilon/{TessFitsLightCurveEngine,MastPagedRows,TessPixelCompanion,TessPixelAudit,TessProductIndex,TessArchivePhotometry,TransitShape,HunterSectorPlanner,PlanetHunterPolicy}.kt \
     "$src"/engine/astrometry/AstrometryEngine.kt \
     "$src"/data/remote/api/MastPortalAndGaiaApis.kt \
     "$src"/domain/model/xilon/XilonModels.kt "$src"/domain/model/exoplanet/{PhotometricModels,StellarTemplateModels}.kt \

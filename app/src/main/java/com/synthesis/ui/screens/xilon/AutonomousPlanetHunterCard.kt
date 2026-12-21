@@ -167,6 +167,8 @@ internal fun AutonomousPlanetHunterCard() {
                 it.optJSONObject("scopeNotEvaluated")?.takeIf { ranPair == selected }?.let { unvetted ->
                     when (unvetted.optString("scope")) {
                         "PEAK_NOT_VETTED" -> Text(localized.getString(R.string.hunter_depth_scope_not_vetted))
+                        "SHADOW_ALTERNATES_NO_PROMOTION" ->
+                            Text(localized.getString(R.string.hunter_alternate_peaks_review))
                         "RESIDUAL_NOT_SEARCHED" -> Text(localized.getString(R.string.hunter_residual_scope_not_searched,
                             unvetted.optInt("remainingA"), unvetted.optInt("originalA"),
                             unvetted.optInt("remainingB"), unvetted.optInt("originalB")))
@@ -180,6 +182,7 @@ internal fun AutonomousPlanetHunterCard() {
                     val minimum = grid?.optDouble("minimumDays") ?: Double.NaN
                     val maximum = grid?.optDouble("maximumDays") ?: Double.NaN
                     val reason = grid?.optString("reason")
+                    if (reason == "VETTING_TIME_SLICE") Text(localized.getString(R.string.hunter_vetting_resume))
                     if (requested > 0 && done in 0 until requested && minimum.isFinite() &&
                         maximum.isFinite() && minimum > 0 && maximum > minimum) {
                         val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {
@@ -213,6 +216,13 @@ internal fun AutonomousPlanetHunterCard() {
                 Text(localized.getString(R.string.hunter_last_signal, it.optLong("tic"), it.optInt("sectorA"),
                     it.optInt("sectorB"), period, it.optInt("B_supported"), it.optInt("B_covered")))
                 Text(localized.getString(R.string.hunter_fits_files, it.optString("fileA"), it.optString("fileB")))
+                it.optJSONObject("pixelAndExternalVetting")?.let { review ->
+                    val pixels = review.optJSONArray("pixels")
+                    val targets = pixels?.length() ?: 0
+                    val read = (0 until targets).count { i -> (pixels?.optJSONObject(i)?.optInt("rows") ?: 0) > 0 }
+                    val catalogs = review.optJSONObject("field")?.optJSONArray("catalogs")?.length() ?: 0
+                    Text(localized.getString(R.string.hunter_vetting_scope_receipt, read, targets, catalogs))
+                }
             }
             if (hostSignals.size > 1) {
                 val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {

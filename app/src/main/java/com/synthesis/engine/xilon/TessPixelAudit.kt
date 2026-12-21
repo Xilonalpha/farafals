@@ -16,7 +16,10 @@ data class PixelAudit(
     val controlEvents: Int = 0,
     val collectedPixels: Int? = null,
     val photometricAperturePixels: Int? = null,
-    val controlPhase: Double? = null
+    val controlPhase: Double? = null,
+    val localizationMethod: String? = null,
+    val offsetUncertaintyPixels: Double? = null,
+    val sourceSha256: String? = null
 )
 
 // Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
@@ -25,7 +28,8 @@ internal object TessPixelAudit {
         val sum = DoubleArray(121)
         private val count = IntArray(121)
         private var rows = 0
-        fun add(row: ByteBuffer) {
+        private var timeSum = 0.0
+        fun add(row: ByteBuffer, localTime: Double) {
             for (i in sum.indices) {
                 val flux = row.getFloat(500 + i*4).toDouble()
                 if (flux.isFinite()) {
@@ -34,7 +38,10 @@ internal object TessPixelAudit {
                 }
             }
             rows++
+            timeSum += localTime
         }
+
+        fun meanTime(): Double = if (rows >= 3) timeSum / rows else Double.NaN
 
         // Do not compare images whose different pixels represent different cadence subsets.
         fun completeMean(i: Int): Double =
@@ -42,12 +49,26 @@ internal object TessPixelAudit {
     }
     private class Event {
         val bins = Array(3) { Image() }
-        fun difference(collected: BooleanArray): DoubleArray? =
-            DoubleArray(121) { i ->
+        fun difference(collected: BooleanArray): DoubleArray? {
+            val postWeight = postReferenceWeight(bins[1].meanTime(), bins[0].meanTime(), bins[2].meanTime())
+                ?: return null
+            return DoubleArray(121) { i ->
                 if (!collected[i]) Double.NaN
-                else (bins[1].completeMean(i) + bins[2].completeMean(i))/2 - bins[0].completeMean(i)
+                else (1 - postWeight) * bins[1].completeMean(i) +
+                    postWeight * bins[2].completeMean(i) - bins[0].completeMean(i)
             }.takeIf { image -> image.count { it.isFinite() } >= 3 }
+        }
     }
+    // Affine interpolation reproduces a linear drift at the actual time centroid
+    // of the in-transit sample, including gaps and asymmetric quality filtering.
+    internal fun postReferenceWeight(pre: Double, inside: Double, post: Double): Double? {
+        if (!pre.isFinite() || !inside.isFinite() || !post.isFinite() || !(pre < inside && inside < post))
+            return null
+        return ((inside - pre) / (post - pre)).takeIf { it.isFinite() && it > 0 && it < 1 }
+    }
+
+    // Descriptive screen: positive selection on these same images is not an
+    // independent localization and the across-event SE is not a PRF error bar.
     internal fun offset(images: List<DoubleArray>, x: Double, y: Double): Double? {
         val n = images.size
         if (n < 3 || images.any { it.size != 121 }) return null
@@ -201,7 +222,7 @@ internal object TessPixelAudit {
                     else -> continue
                 }
                 require(windows[j].size < 1024 || k in windows[j])
-                windows[j].getOrPut(k) { Event() }.bins[bin].add(row)
+                windows[j].getOrPut(k) { Event() }.bins[bin].add(row, u)
             }
         }
         val padding = ByteArray(paddingSize)
@@ -269,11 +290,13 @@ internal object TessPixelAudit {
             !adequateMask -> "INSUFFICIENT_APERTURE_COVERAGE"
             signal.size < 3 || control.size < 3 -> "INSUFFICIENT_COMPLETE_WINDOWS"
             distance == null && comparison == null -> "UNRESOLVED_DIFFERENCE_IMAGE"
+            comparison != null && controlPhase == 0.5 -> "HALF_PHASE_ALERT_SECONDARY_POSSIBLE"
             else -> null
         }
         return PixelAudit(state,events=signal.size,offset=distance.takeIf { adequateMask },
             controlOffset=comparison.takeIf { adequateMask }, diagnostic=diagnostic, totalRows=n,
             usableRows=usable,controlEvents=control.size,collectedPixels=collectedCount,
-            photometricAperturePixels=optimalCount,controlPhase=controlPhase)
+            photometricAperturePixels=optimalCount,controlPhase=controlPhase,
+            localizationMethod="TEMPORAL_INTERPOLATION_POSITIVE_PIXEL_CENTROID_DIAGNOSTIC")
     }
 }

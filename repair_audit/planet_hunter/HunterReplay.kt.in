@@ -25,4 +25,10 @@ fun main(args:Array<String>){
     println("INDEX A ${a.size} B ${b.size} shared ${a.keys.count { it in b }} EB entries ${eb.size}")
     println("KNOWN CONTROL ONLY: TIC $tic BLS ${bls.detectionStatus} p=${bls.bestPeriodDays}, B fixed ${held.status} ${held.supported}/${held.covered}, controls ${held.controls}")
     println("Repeat gate: ${PlanetHunterPolicy.repeatPass(held.status,held.covered,held.supported,held.hasControlCoverage,held.control)}; no local review can treat this known planet as new.")
+    val alternates = engine.shadowTrialPeriods(bls.periodogram,data.last().btjd-data.first().btjd)
+    for (p in alternates) {
+        val box = engine.refitFixedBoxForReview(data,p) {} ?: continue
+        val bReview = predictSector(second,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
+        println("SHADOW_NO_PROMOTION P=${box.periodDays} S98=${bReview.status} ${bReview.supported}/${bReview.covered}")
+    }
 }

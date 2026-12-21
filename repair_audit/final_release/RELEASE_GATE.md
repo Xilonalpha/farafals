@@ -168,3 +168,8 @@ sign or publish this revision until the full release gate passes.
 The [cumulative science correction](../science_correction/) requires the same
 Android/API and astronomy matrix. Host-only production FITS and injection replays
 do not establish Android completion, detector-wide sensitivity or a calibrated FAP.
+
+The [autonomous signal-review lot](../planet_hunter/autonomous_vetting/) adds
+selected-sector TPF diagnostics, persisted field receipts, and a real FITS/process-restart
+CI check on API 35. Validate the same 60 jobs. Host evidence is not an Android
+campaign or a justification for releasing an unsigned candidate.

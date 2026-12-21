@@ -873,7 +873,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     if (info.isPresentInNasaArchive) confirmedHits += info.confirmedPlanetsCount
                 }
 
-                val adql = "select top 15 pl_name,hostname,discoverymethod,disc_year,disc_facility,pl_orbper,pl_rade,pl_bmasse,pl_insol,pl_eqt,st_teff,st_rad,sy_vmag,sy_dist,tic_id from pscomppars where pl_insol between 0.25 and 1.8 and pl_rade <= 2.5 and pl_eqt > 0 order by pl_eqt asc"
+                val adql = "select top 15 ${com.synthesis.data.repository.exoplanet.PS_FIELDS} from pscomppars where pl_insol between 0.25 and 1.8 and pl_rade <= 2.5 and pl_eqt > 0 order by pl_eqt asc"
                 val rawHzPlanets = withContext(Dispatchers.IO) {
                     exoplanetArchiveApi.queryConfirmedTable(adql)
                 }

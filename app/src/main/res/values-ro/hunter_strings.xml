@@ -63,4 +63,7 @@
     <string name="hunter_adaptive_scope">Folosește un index arhivat al sectoarelor 1–100 și selectează cel mult două fișiere FITS pe grup. Sunt analizate numai țintele prezente în ambele sectoare de referință.</string>
     <string name="hunter_depth_scope_not_vetted">Vârf în afara intervalului de adâncime al sondajului; neverificat drept candidat.</string>
     <string name="hunter_residual_scope_not_searched">Căutarea reziduală nu a continuat. Observații păstrate: detecție %1$d/%2$d; validare %3$d/%4$d.</string>
+    <string name="hunter_vetting_resume">Verificarea se reia de la ultimul punct salvat.</string>
+    <string name="hunter_alternate_peaks_review">Vârfurile grilei apar în dosar; efemeridele alternative nu au fost verificate.</string>
+    <string name="hunter_vetting_scope_receipt">Doar verificări preliminare: rânduri de pixeli citite pentru %1$d/%2$d produse; %3$d fișe de catalog poziționale. Nu este o confirmare.</string>
 </resources>

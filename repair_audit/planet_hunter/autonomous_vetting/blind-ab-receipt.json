@@ -1,0 +1,332 @@
+{
+  "checking": [
+    {
+      "confirmed": 0,
+      "ctoi": 0,
+      "queries": [
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi+FROM+toi+WHERE+tid%3D142052876&format=json"
+        },
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tic_id%2Cpl_name+FROM+pscomppars+WHERE+tic_id%3D%27TIC+142052876%27+OR+tic_id%3D%27142052876%27&format=json"
+        },
+        {
+          "sha256": "f982f3dd6705f6e40a10e7946e8195c65db241d61cfb0361128822d9daa304e4",
+          "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/142052876/tces/"
+        },
+        {
+          "sha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+          "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=142052876&output=pipe"
+        }
+      ],
+      "seed_rank": "0001c64eac192461ec545d67aa8c3b0e2dceb622b127d82a877ef1e05bbcab89",
+      "selection": "OUT_OF_SCOPE",
+      "tce": 33,
+      "tic": 142052876,
+      "toi": 0
+    },
+    {
+      "confirmed": 0,
+      "ctoi": 0,
+      "products": [
+        {
+          "file": "tess2025258001959-s0097-0000000350024996-0294-s_lc.fits",
+          "sector": 97,
+          "sha256": "3eefc900e8be2f351a5cf5b42ef4d0645671b2cbebd8647b094e4072ec91167e",
+          "tic": 350024996,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025258001959-s0097-0000000350024996-0294-s_lc.fits"
+        },
+        {
+          "file": "tess2025312202959-s0098-0000000350024996-0298-s_lc.fits",
+          "sector": 98,
+          "sha256": "e91db89d9739f078c6e5a4c3c430734bf38a494373c3c27972eb054426c96745",
+          "tic": 350024996,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000350024996-0298-s_lc.fits"
+        }
+      ],
+      "queries": [
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi+FROM+toi+WHERE+tid%3D350024996&format=json"
+        },
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tic_id%2Cpl_name+FROM+pscomppars+WHERE+tic_id%3D%27TIC+350024996%27+OR+tic_id%3D%27350024996%27&format=json"
+        },
+        {
+          "sha256": "7a25e31c170fc23257f1c8fbd25001573814c95e32f864ffc365856b6f9d15a4",
+          "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/350024996/tces/"
+        },
+        {
+          "sha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+          "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=350024996&output=pipe"
+        }
+      ],
+      "seed_rank": "00249c5e5b50c9c54254c4ee21316254cf9ab39978cc8a4e13e1ed02c254c63a",
+      "selection": "ELIGIBLE",
+      "tce": 0,
+      "tic": 350024996,
+      "toi": 0
+    },
+    {
+      "confirmed": 0,
+      "ctoi": 0,
+      "products": [
+        {
+          "file": "tess2025258001959-s0097-0000000176872401-0294-s_lc.fits",
+          "sector": 97,
+          "sha256": "ff29d51aa6f0a6d1ad0f40ff576fd5df17f7a621f19e909ca4f92aced8448289",
+          "tic": 176872401,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025258001959-s0097-0000000176872401-0294-s_lc.fits"
+        },
+        {
+          "file": "tess2025312202959-s0098-0000000176872401-0298-s_lc.fits",
+          "sector": 98,
+          "sha256": "44492c8bd63996a421887f8eeaaf46eb474c964ff2adfa144713046389c4a603",
+          "tic": 176872401,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000176872401-0298-s_lc.fits"
+        }
+      ],
+      "queries": [
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi+FROM+toi+WHERE+tid%3D176872401&format=json"
+        },
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tic_id%2Cpl_name+FROM+pscomppars+WHERE+tic_id%3D%27TIC+176872401%27+OR+tic_id%3D%27176872401%27&format=json"
+        },
+        {
+          "sha256": "7a25e31c170fc23257f1c8fbd25001573814c95e32f864ffc365856b6f9d15a4",
+          "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/176872401/tces/"
+        },
+        {
+          "sha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+          "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=176872401&output=pipe"
+        }
+      ],
+      "seed_rank": "002dfb94f519f0a6ea63d6838ccdf89c4269d8c70706bada52e0afc74b6ed8ad",
+      "selection": "ELIGIBLE",
+      "tce": 0,
+      "tic": 176872401,
+      "toi": 0
+    },
+    {
+      "confirmed": 0,
+      "ctoi": 0,
+      "products": [
+        {
+          "file": "tess2025258001959-s0097-0000000684849206-0294-s_lc.fits",
+          "sector": 97,
+          "sha256": "f1634505fc7602865efc2d8c545c73ae1c7e25f53ab15b8ebb4802c5d8b7246c",
+          "tic": 684849206,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025258001959-s0097-0000000684849206-0294-s_lc.fits"
+        },
+        {
+          "file": "tess2025312202959-s0098-0000000684849206-0298-s_lc.fits",
+          "sector": 98,
+          "sha256": "9e0ee4184f4887fe80ab53b20c01c8ef747094e34359a32b8d807a2b8c09cf45",
+          "tic": 684849206,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000684849206-0298-s_lc.fits"
+        }
+      ],
+      "queries": [
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi+FROM+toi+WHERE+tid%3D684849206&format=json"
+        },
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tic_id%2Cpl_name+FROM+pscomppars+WHERE+tic_id%3D%27TIC+684849206%27+OR+tic_id%3D%27684849206%27&format=json"
+        },
+        {
+          "sha256": "7a25e31c170fc23257f1c8fbd25001573814c95e32f864ffc365856b6f9d15a4",
+          "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/684849206/tces/"
+        },
+        {
+          "sha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+          "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=684849206&output=pipe"
+        }
+      ],
+      "seed_rank": "00351c29b26898dd4ebbae76e5e2a238173d495c34fb5e5924613577a7b3e047",
+      "selection": "ELIGIBLE",
+      "tce": 0,
+      "tic": 684849206,
+      "toi": 0
+    },
+    {
+      "confirmed": 0,
+      "ctoi": 0,
+      "products": [
+        {
+          "file": "tess2025258001959-s0097-0000000737396657-0294-s_lc.fits",
+          "sector": 97,
+          "sha256": "139b7dda585fb4fae0b662f9193cd86bf51ddf1c30d4a4315859e5adff30085d",
+          "tic": 737396657,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025258001959-s0097-0000000737396657-0294-s_lc.fits"
+        },
+        {
+          "file": "tess2025312202959-s0098-0000000737396657-0298-s_lc.fits",
+          "sector": 98,
+          "sha256": "da04a8cf49089a33233f991562db4e9eaa33e9336b4fade5c949010826ee6943",
+          "tic": 737396657,
+          "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2025312202959-s0098-0000000737396657-0298-s_lc.fits"
+        }
+      ],
+      "queries": [
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tid%2Ctoi+FROM+toi+WHERE+tid%3D737396657&format=json"
+        },
+        {
+          "sha256": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+tic_id%2Cpl_name+FROM+pscomppars+WHERE+tic_id%3D%27TIC+737396657%27+OR+tic_id%3D%27737396657%27&format=json"
+        },
+        {
+          "sha256": "7a25e31c170fc23257f1c8fbd25001573814c95e32f864ffc365856b6f9d15a4",
+          "url": "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/737396657/tces/"
+        },
+        {
+          "sha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+          "url": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=737396657&output=pipe"
+        }
+      ],
+      "seed_rank": "0036e1d85772412da2468f4956ae74b74cb0d7947beedf29e1af4a5fa841408f",
+      "selection": "ELIGIBLE",
+      "tce": 0,
+      "tic": 737396657,
+      "toi": 0
+    }
+  ],
+  "childSystemSeconds": 3.930328,
+  "childUserSecondsIncludesNetworkAndCompiler": 57.77032,
+  "eligibleUniqueProductPairsBeforeCatalogChecks": 3022,
+  "engineSha256": "ad8c40ba3822f0df3d2261c0d208a64e53c6b39ba3cc9a5f1272de8b5f57583d",
+  "fit": [
+    {
+      "A_distinctTransitEpochs": 1,
+      "A_gate": false,
+      "A_rejection": "DISCOVERY_GATE",
+      "A_sde": 0,
+      "completedGrid": 4096,
+      "depthPpm": null,
+      "engineFlag": "SINGLE_EVENT_ONLY",
+      "epoch": null,
+      "gridSegments": 2,
+      "gridWork": 147558400,
+      "hostFitElapsedSeconds": 2.0483845720000318,
+      "localFap": "UNAVAILABLE",
+      "maxDays": 26.10085183709907,
+      "minDays": 0.6,
+      "nativeA": 29625,
+      "nativeB": 26076,
+      "period": null,
+      "qualityA": 29625,
+      "qualityB": 26076,
+      "rawA": 39335,
+      "rawB": 41332,
+      "scope": "NATIVE_HOST_CONTROL_NOT_ANDROID_WORKER",
+      "tic": 350024996
+    },
+    {
+      "A_distinctTransitEpochs": 2,
+      "A_gate": false,
+      "A_rejection": "DISCOVERY_GATE",
+      "A_sde": 4.5128979077739535,
+      "completedGrid": 4096,
+      "depthPpm": 94.45934675064304,
+      "engineFlag": "SIGNIFICANT_TRANSIT",
+      "epoch": 3937.523899712287,
+      "gridSegments": 2,
+      "gridWork": 142135296,
+      "hostFitElapsedSeconds": 2.027787758000045,
+      "localFap": "UNAVAILABLE",
+      "maxDays": 25.928234277790125,
+      "minDays": 0.6,
+      "nativeA": 28301,
+      "nativeB": 26664,
+      "period": 13.695440513215852,
+      "qualityA": 28301,
+      "qualityB": 26664,
+      "rawA": 39335,
+      "rawB": 41332,
+      "scope": "NATIVE_HOST_CONTROL_NOT_ANDROID_WORKER",
+      "tic": 176872401
+    },
+    {
+      "A_distinctTransitEpochs": 4,
+      "A_gate": false,
+      "A_rejection": "DISCOVERY_GATE",
+      "A_sde": 5.227728572975273,
+      "completedGrid": 4096,
+      "depthPpm": 28393.01284389575,
+      "engineFlag": "SIGNIFICANT_TRANSIT",
+      "epoch": 3936.2154669839183,
+      "gridSegments": 2,
+      "gridWork": 135483392,
+      "hostFitElapsedSeconds": 1.941128348999996,
+      "localFap": "UNAVAILABLE",
+      "maxDays": 26.075374646654836,
+      "minDays": 0.6,
+      "nativeA": 26677,
+      "nativeB": 22686,
+      "period": 13.887283779983138,
+      "qualityA": 29524,
+      "qualityB": 27287,
+      "rawA": 39335,
+      "rawB": 41332,
+      "scope": "NATIVE_HOST_CONTROL_NOT_ANDROID_WORKER",
+      "tic": 684849206
+    },
+    {
+      "A_distinctTransitEpochs": 2,
+      "A_gate": false,
+      "A_rejection": "DISCOVERY_GATE",
+      "A_sde": 5.25921228179028,
+      "completedGrid": 4096,
+      "depthPpm": 95580.23590417829,
+      "engineFlag": "SIGNIFICANT_TRANSIT",
+      "epoch": 3936.1976793971185,
+      "gridSegments": 2,
+      "gridWork": 141025280,
+      "hostFitElapsedSeconds": 1.9460012870000583,
+      "localFap": "UNAVAILABLE",
+      "maxDays": 26.043427708487798,
+      "minDays": 0.6,
+      "nativeA": 28030,
+      "nativeB": 25334,
+      "period": 13.043112513901908,
+      "qualityA": 28714,
+      "qualityB": 25792,
+      "rawA": 39335,
+      "rawB": 41332,
+      "scope": "NATIVE_HOST_CONTROL_NOT_ANDROID_WORKER",
+      "tic": 737396657
+    }
+  ],
+  "fixedTics": [
+    142052876,
+    350024996,
+    176872401,
+    684849206,
+    737396657
+  ],
+  "indexIntersection": 3022,
+  "indices": [
+    {
+      "sector": 97,
+      "sha256": "5302154092858f40f99833f3c2af5d161e956649787fc24db3007b87e1dd7344",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_97_lc.sh"
+    },
+    {
+      "sector": 98,
+      "sha256": "cf74aecffe43df81b9c4ac7dab1ec70be65ff24741c8f66910987ef0c427c1b9",
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_98_lc.sh"
+    }
+  ],
+  "scope": "FINITE_HOST_COHORT_NOT_DEVICE_CAMPAIGN",
+  "seed": "SINTESYS-BLIND-97-98-V1:",
+  "sourceChildPeakRssKiBIncludesCompiler": 743216
+}

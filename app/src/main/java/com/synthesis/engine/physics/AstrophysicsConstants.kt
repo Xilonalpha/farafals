@@ -2,14 +2,16 @@ package com.synthesis.engine.physics
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan
+import kotlin.math.ln1p
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 /**
- * Canonical IAU 2015 / CODATA 2018 astrophysical constants and peer-reviewed equations
- * shared across all SYNTHESIS engines to guarantee physical consistency.
+ * Shared IAU nominal conversion constants, SI constants, and documented screening models.
+ * Estimates are not interchangeable with measurements or validity outside a model's domain.
  */
 object AstrophysicsConstants {
     // IAU 2015 Resolution B3 & CODATA 2018 exact/nominal values
@@ -21,6 +23,7 @@ object AstrophysicsConstants {
     const val AU_M = 1.495978707e11
     const val R_SUN_IN_AU = R_SUN_M / AU_M                          // 0.004650467
 
+    // Approximate masses in kg; the IAU nominal gravitational parameters, not masses, are exact.
     const val M_SUN_KG = 1.98841e30
     const val M_EARTH_KG = 5.97217e24
     const val M_JUPITER_PER_M_EARTH = 317.8284
@@ -47,7 +50,10 @@ object AstrophysicsConstants {
     const val EARTH_ESCAPE_VEL_KMS = 11.186
     const val EARTH_SURFACE_TEMP_K = 288.0
 
-    /** Planetary radius in Earth radii from transit depth (ppm) and host radius (R_sun). */
+    /**
+     * Undiluted, uniform stellar disk approximation Rp/Rs ≈ sqrt(depth).
+     * It is not a limb-darkened or grazing transit fit and does not account for third light.
+     */
     fun earthRadiusFromTransitDepth(starRadiusSun: Double, depthPpm: Double): Double {
         if (!starRadiusSun.isFinite() || starRadiusSun <= 0.0 || !depthPpm.isFinite() || depthPpm !in 0.0..1_000_000.0) return Double.NaN
         return starRadiusSun * sqrt(depthPpm / 1_000_000.0) * R_SUN_PER_R_EARTH
@@ -67,7 +73,11 @@ object AstrophysicsConstants {
         return result.takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
     }
 
-    /** Radiative equilibrium temperature Teq = T* * sqrt(R* / (2 a)) * (1 - A_B)^(1/4). */
+    /**
+     * Radiative equilibrium Teq = T* sqrt(R_star/(2a)) (1-A_B)^(1/4), assuming a circular orbit,
+     * full heat redistribution, unit thermal emissivity and no internal heat.
+     * This is not a measured surface temperature or a greenhouse model.
+     */
     fun equilibriumTempK(
         starTeffK: Double,
         starRadiusSun: Double,
@@ -145,35 +155,40 @@ object AstrophysicsConstants {
         )
     }
 
-    /** Optimistic Kopparapu 2014 reference screening; unknown is not outside. */
-    fun habitableZoneFluxStatus(flux: Double?, teff: Double?): String {
+    /** Kopparapu 2014 one-Earth-mass reference screening; unknown is not outside. */
+    fun habitableZoneFluxStatus(flux: Double?, teff: Double?, optimistic: Boolean = true): String {
         if (flux == null || !flux.isFinite() || flux <= 0.0 || teff == null) return "UNKNOWN"
         val bounds = kopparapuHabitableZoneBoundsAu(teff, 1.0)
         if (!bounds.isWithinKopparapuDomain) return "UNKNOWN"
-        val outer = 1.0 / (bounds.earlyMarsAu * bounds.earlyMarsAu)
-        val inner = 1.0 / (bounds.recentVenusAu * bounds.recentVenusAu)
+        val outerRadius = if (optimistic) bounds.earlyMarsAu else bounds.maxGreenhouseAu
+        val innerRadius = if (optimistic) bounds.recentVenusAu else bounds.runawayGreenhouseAu
+        val outer = 1.0 / (outerRadius * outerRadius)
+        val inner = 1.0 / (innerRadius * innerRadius)
         // Include boundaries after round trips through sqrt and reciprocal.
         return if (flux >= outer - 4.0 * Math.ulp(outer) && flux <= inner + 4.0 * Math.ulp(inner))
             "IN_HZ" else "OUTSIDE_HZ"
     }
 
+    /** Single-star orbit screening. Invalid geometry and unavailable inputs report UNKNOWN. */
+    fun habitableZoneOrbitStatus(
+        starTeffK: Double?,
+        starRadiusSun: Double?,
+        semiMajorAxisAu: Double?,
+        optimistic: Boolean = true
+    ): String {
+        if (starTeffK == null || starRadiusSun == null || semiMajorAxisAu == null) return "UNKNOWN"
+        return habitableZoneFluxStatus(
+            insolationEarthFlux(starTeffK, starRadiusSun, semiMajorAxisAu), starTeffK, optimistic
+        )
+    }
+
+    /** Legacy positive-only predicate: false means not established to be inside, not necessarily outside. */
     fun isInHabitableZone(
         starTeffK: Double,
         starRadiusSun: Double,
         semiMajorAxisAu: Double,
         optimistic: Boolean = true
-    ): Boolean {
-        if (!starTeffK.isFinite() || !starRadiusSun.isFinite() || !semiMajorAxisAu.isFinite()) return false
-        if (starTeffK <= 0.0 || starRadiusSun <= 0.0 || semiMajorAxisAu <= 0.0) return false
-        val lum = stellarLuminositySun(starRadiusSun, starTeffK)
-        val bounds = kopparapuHabitableZoneBoundsAu(starTeffK, lum)
-        if (!bounds.isWithinKopparapuDomain) return false
-        return if (optimistic) {
-            semiMajorAxisAu in bounds.recentVenusAu..bounds.earlyMarsAu
-        } else {
-            semiMajorAxisAu in bounds.runawayGreenhouseAu..bounds.maxGreenhouseAu
-        }
-    }
+    ): Boolean = habitableZoneOrbitStatus(starTeffK, starRadiusSun, semiMajorAxisAu, optimistic) == "IN_HZ"
 
     enum class MassRadiusRegime {
         TERRAN,
@@ -235,8 +250,7 @@ object AstrophysicsConstants {
                 )
             }
             else -> {
-                // Continuous continuation from R = 11.1 R_earth (~88.0 M_earth) up to 0.414 M_J (~131.6 M_earth)
-                // without discontinuous jump; wide degenerate bounds reflect Jovian electron-degeneracy plateau.
+                // No inversion or calibrated uncertainty is provided in this radius regime.
                 MassRadiusEstimate(
                     estimatedMassEarth = Double.NaN,
                     lower1SigmaMassEarth = Double.NaN,
@@ -298,15 +312,36 @@ object AstrophysicsConstants {
     }
 
     /**
-     * Exact two-tailed p-value for Student's t-distribution with `df` degrees of freedom:
+     * Numerically evaluate the exact two-tailed Student t distribution under its assumptions.
+     * This does not account for serial dependence, selection, or multiple comparisons:
      * p = I_{df / (df + t^2)}(df / 2, 1 / 2) using the regularized incomplete beta function.
      */
     fun studentTTwoTailedPValue(tAbs: Double, df: Int): Double {
         if (df <= 0 || tAbs.isNaN() || tAbs < 0.0) return Double.NaN
         if (tAbs == 0.0) return 1.0
         if (tAbs.isInfinite()) return 0.0
-        val x = df.toDouble() / (df.toDouble() + tAbs * tAbs)
-        return regularizedIncompleteBeta(x, df.toDouble() / 2.0, 0.5).coerceIn(0.0, 1.0)
+        // The Cauchy tail remains representable even when a squared ratio underflows.
+        if (df == 1) return (2.0 / PI) * atan(1.0 / tAbs)
+        val scale = sqrt(df.toDouble())
+        val a = df / 2.0
+        val w = if (tAbs <= scale) tAbs / scale else scale / tAbs
+        val w2 = w * w
+        if (w2 == 0.0) return if (tAbs <= scale) 1.0 else 0.0
+        val logLarge = -ln1p(w2)
+        val logSmall = 2.0 * ln(w) + logLarge
+        val small = w2 / (1.0 + w2)
+        val large = 1.0 / (1.0 + w2)
+        val x = if (tAbs <= scale) large else small
+        val q = if (tAbs <= scale) small else large
+        val logX = if (tAbs <= scale) logLarge else logSmall
+        val logQ = if (tAbs <= scale) logSmall else logLarge
+        val factor = exp(logGammaHalfRatio(a) - logGamma(0.5) + a * logX + 0.5 * logQ)
+        val p = if (q > 1.5 / (a + 2.5)) {
+            factor * betaContinuedFraction(x, a, 0.5) / a
+        } else {
+            1.0 - factor * betaContinuedFraction(q, 0.5, a) / 0.5
+        }
+        return p.coerceIn(0.0, 1.0)
     }
 
     private fun logGamma(z: Double): Double {
@@ -329,23 +364,21 @@ object AstrophysicsConstants {
         return -tmp + ln(2.5066282746310005 * ser / z)
     }
 
-    private fun regularizedIncompleteBeta(x: Double, a: Double, b: Double): Double {
-        if (x <= 0.0) return 0.0
-        if (x >= 1.0) return 1.0
-        val bt = exp(
-            logGamma(a + b) - logGamma(a) - logGamma(b) +
-                a * ln(x) + b * ln(1.0 - x)
-        )
-        return if (x < (a + 1.0) / (a + b + 2.0)) {
-            bt * betaContinuedFraction(x, a, b) / a
-        } else {
-            1.0 - bt * betaContinuedFraction(1.0 - x, b, a) / b
+    /** log(Gamma(a+1/2)/Gamma(a)) without subtracting nearly equal large log-Gamma values. */
+    private fun logGammaHalfRatio(a: Double): Double {
+        if (a < 32.0) return logGamma(a + 0.5) - logGamma(a)
+        fun stirlingCorrection(x: Double): Double {
+            val r = 1.0 / x
+            val r2 = r * r
+            return r * (1.0 / 12.0 + r2 * (-1.0 / 360.0 + r2 / 1260.0))
         }
+        return 0.5 * ln(a) + a * ln1p(0.5 / a) - 0.5 +
+            stirlingCorrection(a + 0.5) - stirlingCorrection(a)
     }
 
     private fun betaContinuedFraction(x: Double, a: Double, b: Double): Double {
-        val maxIter = 200
-        val eps = 3.0e-12
+        val maxIter = 512
+        val eps = 3.0e-14
         val fpMin = 1.0e-300
         val qab = a + b
         val qap = a + 1.0
@@ -372,8 +405,8 @@ object AstrophysicsConstants {
             d = 1.0 / d
             val del = d * c
             h *= del
-            if (abs(del - 1.0) < eps) break
+            if (del.isFinite() && abs(del - 1.0) < eps) return h
         }
-        return h
+        return Double.NaN
     }
 }

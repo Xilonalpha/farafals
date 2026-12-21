@@ -1,0 +1,37 @@
+package com.synthesis.engine.xilon
+
+import com.synthesis.data.remote.api.MastPortalApi
+import java.lang.reflect.Proxy
+import okhttp3.OkHttpClient
+import org.junit.Assert.*
+import org.junit.Test
+
+class FixedBlsShadowTest {
+    private val engine = TessFitsLightCurveEngine(
+        Proxy.newProxyInstance(javaClass.classLoader,arrayOf(MastPortalApi::class.java)) { _, _, _ ->
+            error("Unused network")
+        } as MastPortalApi, OkHttpClient())
+
+    @Test fun mayRefitAtFixedPeriodButCannotClaimDetectionFromSingleTrial() {
+        // Algorithm test fixture; these are synthetic box deficits only.
+        val rows = (0 until 500).map { i ->
+            val t = i*.02
+            val f = if (kotlin.math.abs(Math.IEEEremainder(t-.2,1.0)) < .04) -.004 else 0.0
+            RawFitsCadence(2500.0+t,1.0+f,f,0.001)
+        }
+        val fit = engine.scanBoxLeastSquares(rows,1.0,1.0,fixedTrialOnly=true)!!
+        assertFalse(fit.isSignificant)
+        assertEquals(0.0,fit.sde,0.0)
+        val box = requireNotNull(fit.diagnosticBox)
+        assertEquals(1.0,box.periodDays,0.0)
+        assertTrue(box.depthPpm > 3000.0)
+        assertTrue(kotlin.math.abs(Math.IEEEremainder(box.epochBtjd-2500.2,1.0)) < .04)
+        assertNull(engine.refitFixedBoxForReview(rows.map { it.copy(detrendedFlux=0.0) },1.0) {})
+    }
+
+    @Test fun neighboringGridCellsDoNotFillTheShadowRoster() {
+        val peaks = listOf(2.0,2.01,2.7,2.72,4.0,7.0,8.0).map { BlsPeriodogramPoint(it,1.0) }
+        assertEquals(listOf(2.7,4.0,7.0),engine.shadowTrialPeriods(peaks,30.0))
+        assertTrue(engine.shadowTrialPeriods(peaks,0.0).isEmpty())
+    }
+}

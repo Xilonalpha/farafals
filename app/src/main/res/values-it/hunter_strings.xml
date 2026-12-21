@@ -63,4 +63,7 @@
     <string name="hunter_adaptive_scope">Usa un indice archiviato dei settori 1–100 per selezionare fino a due file FITS per gruppo. La ricerca riguarda solo i bersagli presenti in entrambi i settori di riferimento.</string>
     <string name="hunter_depth_scope_not_vetted">Picco fuori dall’intervallo di profondità della ricerca; non verificato come candidato.</string>
     <string name="hunter_residual_scope_not_searched">Ricerca residua non proseguita. Osservazioni mantenute: ricerca %1$d/%2$d; verifica %3$d/%4$d.</string>
+    <string name="hunter_vetting_resume">La verifica riprende dal punto salvato.</string>
+    <string name="hunter_alternate_peaks_review">I picchi della griglia sono nel dossier; le effemeridi alternative non sono state verificate.</string>
+    <string name="hunter_vetting_scope_receipt">Solo verifiche preliminari: righe di pixel lette per %1$d/%2$d prodotti; %3$d schede di catalogo posizionali. Non è una conferma.</string>
 </resources>

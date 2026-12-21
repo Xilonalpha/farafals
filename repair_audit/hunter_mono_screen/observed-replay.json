@@ -1,0 +1,86 @@
+{
+  "scope": "Native-cadence Kotlin production source slices and exact mono receipt factory; no Android runtime or FAP",
+  "sourceSha256": "61dc1caca398351cfd1600d3f781c05985b1eb67edc2aeb4517cd0974071d483",
+  "products": [
+    {
+      "rawRows": 17992,
+      "qualifyingThresholdGroups": 8,
+      "filename": "tess2022164095748-s0053-0000000141488193-0226-s_lc.fits",
+      "sha256": "27a09b8db4852d427f16c86205bc6c07a959feff6f54b822014154c76cfd6844",
+      "qualityRows": 17305,
+      "nativeDetrendedRows": 17305,
+      "dip": null,
+      "rawControl": {
+        "scope": "GLOBAL_PDCSAP_NORMALIZATION_DIAGNOSTIC_NOT_PRODUCTION",
+        "groups": 8,
+        "diagnosticEpochBtjd": null,
+        "diagnosticDepthPpm": null,
+        "outcome": "MULTIPLE_QUALIFYING_GROUPS"
+      },
+      "dipScreenOutcome": "MULTIPLE_QUALIFYING_GROUPS",
+      "sector": 53,
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast%3ATESS%2Fproduct%2Ftess2022164095748-s0053-0000000141488193-0226-s_lc.fits",
+      "tic": 141488193
+    },
+    {
+      "rawRows": 18052,
+      "qualifyingThresholdGroups": 0,
+      "filename": "tess2019331140908-s0019-0000000298663873-0164-s_lc.fits",
+      "sha256": "c104ba8140e502711f6cce35a4832045609283d88498fe137e89f0ea5786b8ad",
+      "qualityRows": 16518,
+      "nativeDetrendedRows": 16518,
+      "dip": null,
+      "rawControl": {
+        "scope": "GLOBAL_PDCSAP_NORMALIZATION_DIAGNOSTIC_NOT_PRODUCTION",
+        "groups": 14,
+        "diagnosticEpochBtjd": null,
+        "diagnosticDepthPpm": null,
+        "outcome": "MULTIPLE_QUALIFYING_GROUPS"
+      },
+      "dipScreenOutcome": "ZERO_QUALIFYING_GROUPS",
+      "sector": 19,
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast%3ATESS%2Fproduct%2Ftess2019331140908-s0019-0000000298663873-0164-s_lc.fits",
+      "tic": 298663873
+    },
+    {
+      "rawRows": 19542,
+      "qualifyingThresholdGroups": 0,
+      "filename": "tess2021336043614-s0046-0000000110996418-0217-s_lc.fits",
+      "sha256": "939adcf57af0bd9b8ca1a1e4adbf5f467e871138d4bf19e74142c8d0e32072f0",
+      "qualityRows": 15617,
+      "nativeDetrendedRows": 15617,
+      "dip": null,
+      "rawControl": {
+        "scope": "GLOBAL_PDCSAP_NORMALIZATION_DIAGNOSTIC_NOT_PRODUCTION",
+        "groups": 0,
+        "diagnosticEpochBtjd": null,
+        "diagnosticDepthPpm": null,
+        "outcome": "ZERO_QUALIFYING_GROUPS"
+      },
+      "dipScreenOutcome": "ZERO_QUALIFYING_GROUPS",
+      "sector": 46,
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast%3ATESS%2Fproduct%2Ftess2021336043614-s0046-0000000110996418-0217-s_lc.fits",
+      "tic": 110996418
+    },
+    {
+      "rawRows": 18012,
+      "qualifyingThresholdGroups": 19,
+      "filename": "tess2019279210107-s0017-0000000053847727-0161-s_lc.fits",
+      "sha256": "cda56b7c4eb238ba3b052749d4bad557f5965bd288955d299a0406410e21bf14",
+      "qualityRows": 12783,
+      "nativeDetrendedRows": 12783,
+      "dip": null,
+      "rawControl": {
+        "scope": "GLOBAL_PDCSAP_NORMALIZATION_DIAGNOSTIC_NOT_PRODUCTION",
+        "groups": 18,
+        "diagnosticEpochBtjd": null,
+        "diagnosticDepthPpm": null,
+        "outcome": "MULTIPLE_QUALIFYING_GROUPS"
+      },
+      "dipScreenOutcome": "MULTIPLE_QUALIFYING_GROUPS",
+      "sector": 17,
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast%3ATESS%2Fproduct%2Ftess2019279210107-s0017-0000000053847727-0161-s_lc.fits",
+      "tic": 53847727
+    }
+  ]
+}

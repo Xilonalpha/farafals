@@ -1,0 +1,17 @@
+# Scoped TESS target-pixel reference interpolation
+
+Base: `edd12a0b6eef045e3efe27dc95f6eab1aae87701`. Production path: `TessPixelAudit.read`, invoked by the SINTESYS Real FITS pixel audit. Local production-entry replay did not use Android/network wrapper.
+
+Let (a,t,b) be the actual mean relative times among retained events before, during, and after a transit. Set w=(t-a)/(b-a), requiring a<t<b, and estimate the difference image as (1-w)F_pre + w F_post - F_in. Complete finite per-pixel support means all pixels weight the same sample timing. For affine drift f(s)=A+Bs, this cancels f(t) exactly, including unequally sampled windows. Synthetic test saw no false dip for linear drift and an unchanged injected deficit of 2. Curvature, breaks, pixel covariance, thermal/pointing changes, and multiplicity remain unresolved. The signal-selected pixel centroid remains a heuristic, not a PRF fit, and uncertainty is explicitly unavailable rather than misusing the event scatter. A half-phase positive control is explicitly flagged as a possible secondary.
+
+## Observation and controls
+
+Official WASP-126 b, TIC 25155310 S98: `mast:TESS/product/tess2025312202959-s0098-0000000025155310-0298-s_tp.fits`. SHA-256 `f19c373a45aad53729cc309aa9c7cce1133e10debe7bc73984abde590ee45d95`. Rounded, pinned ephemeris entered independently: 3991.435340 BTJD, 3.288894 d, 3.083 h. Kotlin production reader: 41332 rows, 25341 usable, 9 events and 9 controls, 121 collected pixels (14 photometric aperture), quarter-phase comparison without measurable offset, 0.2419983165233061 pixel descriptive source offset. Independent Python raw FITS reader/interpolation: 0.24199831652330792 from 29 positive selected pixels; quarter control 0 selected pixels. Tentative localization only, no candidate confirmation, probability, or detection original to SINTESYS. Wrong TIC, wrong sector and one-byte truncation each fail in the Kotlin replay. Focused JVM tests: 4/4. The full Gradle Android and original BLS-fed WASP workflow was not run locally; its assertions cover BLS-derived descriptive interval and independently reproduced frozen-ephemeris number.
+
+Reproduction from this isolated checkout: `python3 verify/independent.py fixtures/wasp-tp.fits`. Compile production `TessPixelAudit.kt` with `verify/SharedFits.kt` (verbatim checksum and clock primitives from production FITS engine) and `verify/Replay.kt`, then run its main with `fixtures/wasp-tp.fits`. Running the standard JVM suite also covers `com.synthesis.TessPixelControlTest`.
+
+## Fast TPF evidence and residual
+
+Official GJ 367 b S0035 TIC 34068865 `mast:TESS/product/tess2021039152502-s0035-0000000034068865-0205-a_fast-tp.fits`, verified initial byte range only (32,768 bytes SHA-256 `17d089c849f0ff2938847ba07ab1b577270ced594e00079f7bd62b9bb38e0b23`). Headers identify TIC and sector; PIXELS declares TIMEDEL 2.314814814814815E-4 d (20 s), NAXIS1 2888, NAXIS2 107986, FLUX TFORM5=143E, TDIM5=(11,13). This is concrete evidence that the strict 11×11 path cannot process this product. No full integrity or photometry validation, and no dynamic geometry or caller 20 s path enabled in this lot.
+
+References: [NASA TESS FITS products](https://heasarc.gsfc.nasa.gov/docs/tess/data-products.html); [Kepler DV difference imaging and centroid analysis](https://ntrs.nasa.gov/citations/20190029148); [Twicken et al. 2018, Kepler DV architecture and caveats](https://doi.org/10.1088/1538-3873/aab694). These describe observed-product conventions and more rigorous PRF methods; this patch is not a port or equivalence claim.

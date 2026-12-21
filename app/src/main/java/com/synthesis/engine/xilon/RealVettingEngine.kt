@@ -119,13 +119,18 @@ class RealVettingEngine @Inject constructor(
     ): RealVettingAuditReport =
         runAudit(rawFitsBls.ticId, targetRaDeg, targetDecDeg, null, rawFitsBls)
 
+    /** Catalogue neighborhood only. The caller owns its independently measured time series. */
+    internal suspend fun runHunterFieldAudit(tic: String, ra: Double, dec: Double): RealVettingAuditReport =
+        runAudit(tic, ra, dec, null, null, fieldOnly = true)
+
     private suspend fun runAudit(
-        tic: String, ra: Double?, dec: Double?, detection: XilonDetectionResult?, rawFitsBls: RealFitsBlsResult?
+        tic: String, ra: Double?, dec: Double?, detection: XilonDetectionResult?, rawFitsBls: RealFitsBlsResult?,
+        fieldOnly: Boolean = false
     ): RealVettingAuditReport = withContext(Dispatchers.IO) {
         val cleanTic = requireNotNull(vettingTic(tic))
         require(rawFitsBls == null || vettingTic(rawFitsBls.ticId) == cleanTic) { "FITS target mismatch" }
         val independent = detection == null
-        val independentFitsStatus = if (independent) assessIndependentFits(rawFitsBls) else null
+        val independentFitsStatus = if (independent && !fieldOnly) assessIndependentFits(rawFitsBls) else null
         val exoFopUrl = "https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic"
 
         // 1. Live ESA Gaia DR4/DR3 60" (0.0167 deg) neighborhood & RUWE query
@@ -278,6 +283,7 @@ class RealVettingEngine @Inject constructor(
             rawFitsBls == null && it.status == com.synthesis.domain.model.xilon.ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED
         }
         val (overallStatus, overallDisposition) = when {
+            fieldOnly -> VettingCheckStatus.UNAVAILABLE to "Positional field diagnostics only; not a signal association."
             independentFitsStatus != null && independentFitsStatus != "VERIFIED" ->
                 VettingCheckStatus.UNAVAILABLE to "Evaluarea semnalului FITS nu este disponibilă ($independentFitsStatus)."
             mismatched -> VettingCheckStatus.UNAVAILABLE to
@@ -340,7 +346,9 @@ class RealVettingEngine @Inject constructor(
             usedRawFitsData = usable != null,
             sourceFitsUri = rawFitsBls?.dataUri,
             internationalCatalogs = if (hasValidCoords && sourceAvailable)
-                InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1"))
+                InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1"),
+                    selected = if (fieldOnly) setOf("SIMBAD", "VizieR Gaia DR3", "AAVSO VSX via VizieR",
+                        "ASAS-SN via VizieR") else null)
             else emptyList(),
             independentEvidence = independentEvidence,
             independentFitsStatus = independentFitsStatus
