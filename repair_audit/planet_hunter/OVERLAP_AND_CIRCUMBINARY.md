@@ -68,3 +68,21 @@ to eclipsing binaries. Those searches are not yet integrated or validated.
 
     kotlinc repair_audit/planet_hunter/CircumbinaryTimingReplay.kt -include-runtime -d /tmp/cbp.jar
     java -jar /tmp/cbp.jar repair_audit/planet_hunter/kepler47-2019-transits.tsv
+
+The frozen early-only linear baseline now also propagates weighted-fit
+parameter covariance from the published early timing-error scales. With
+weights in min⁻² and the fit centered at the weighted mean early cycle,
+the two linear parameter variances are `1/sum(w)` and
+`1/sum(w*(cycle-mean)^2)`; the centered covariance term is zero. Prediction
+centers and their parameter standard errors are fixed before evaluating the
+late times. A descriptive late residual check compares each time to the
+center using the quadrature sum of that parameter error and the published
+late timing error. No center is recentered on any late measurement.
+
+These are measurement-error-only numbers for the deliberately inadequate
+constant-period model, not calibrated coverage intervals for circumbinary
+dynamics and not FAP. The true TTVs need a physical transit binary model.
+The source supplies an all-data best-fit physical reference and measured
+transit epochs, but not a posterior restricted to the early training epochs.
+This audit therefore gives no independent uncertainty claim for that published
+photodynamical model and does not activate a production detector.

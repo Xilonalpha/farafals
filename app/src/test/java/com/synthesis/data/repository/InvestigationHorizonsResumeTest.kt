@@ -104,6 +104,33 @@ class InvestigationHorizonsResumeTest {
         }
     }
 
+    @Test fun subdailyActualJplTdbVectorsResumeAndMatchEveryOriginalRow() = runBlocking {
+        val split = first.plusDays(1)
+        val stop = first.plusDays(2)
+        val vectors = HorizonsDailyScope.from("499","500@399",first.toString(),stop.toString(),"30m","VECTORS")!!
+        val root = folder.newFolder()
+        val rows = mutableListOf<String>()
+        val requested = mutableListOf<LocalDate>()
+        var failTransfer = true
+        suspend fun run() = walkResumableHorizonsDaily(root, vectors, fetch = { a,b ->
+            if (a == split && failTransfer) throw IOException("deliberate interruption")
+            requested += a
+            fixture(a,b,"subdaily-").reader()
+        }) { rows.add(it) }
+        try {
+            run()
+            fail("Expected interruption")
+        } catch (_: IOException) {}
+        assertEquals(49, rows.size)
+        failTransfer = false
+        rows.clear()
+        assertEquals(HorizonsDailyResume(97,1), run())
+        assertEquals(listOf(first,split), requested)
+        assertEquals(parseInvestigationHorizonsTable(fixture(first,stop,"subdaily-"), "VECTORS"), rows)
+        assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),stop.toString(),"7m","VECTORS"))
+        assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),stop.toString(),"30m","OBSERVER"))
+    }
+
     @Test fun nonDailyUnpinnedAndNonObserverModesRemainOnOriginalPath() {
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1min","OBSERVER"))
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1d","ELEMENTS"))

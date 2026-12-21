@@ -55,3 +55,23 @@ verified shared vector. This is ephemeris product replay, not an observation.
 - 4b3658731c12188abcf8631b6ca561511c6fae2d6fd6b9dff61568f189c5e66d  01-15.txt
 - f4b922a26c17bdc1e9f723f6d6a0b9f00c7409ef787d85f5f3c7c174091140f8  01-08.txt
 - eb7fc37165a68eff6205ead778fec1aff0872e8b218110b40f68ab2a493686ba  08-15.txt
+
+## Subdaily vectors on a date-aligned grid
+
+Date-only geocentric VECTORS accept positive integral minute steps dividing
+1,440. Adjacent midnight-to-midnight windows are assembled without changing
+phase, coordinate frame, units, or TDB epoch. The exact calendar grid and
+expected count are checked. The Julian-day column must agree to the provider's
+9 printed decimals, including half the binary64 ulp and half the printed digit
+(7.5e-10 d, about 65 μs); the exact calendar token separately rejects any
+shifted minute. No UT/TDB conversion or interpolation is performed. Minute
+steps not dividing a day and ELEMENTS retain the old streaming path.
+
+The three official Mars/Earth VECTORS fixtures in the same directory use
+2024-01-01 to 03 TDB, the same provider query as the daily vectors and
+STEP_SIZE='30m'. After an interruption the second run reuses the first window
+and its 97 emitted rows are identical to the official one-shot table.
+Original provider response SHA-256:
+- 85c63a5aedbc8c24ebbb1867adb16cc6f34fae375de46f86d8beb7160f2daf0d  01-03.txt
+- 43de130d192ad2198855e7a370c983da6252c4798fcc67ac04df57736756552d  01-02.txt
+- d4209c8c7d79c17c806853c9df4a54477c26bc80529a01248e7ec2d6d4119658  02-03.txt

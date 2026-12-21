@@ -46,13 +46,17 @@ jobs:
           python3 repair_audit/planet_hunter/replay-residuals.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/replay.log
           python3 repair_audit/planet_hunter/replay-tce231717326.py "$RUNNER_TEMP/hunter-fits" --live-exomast --kotlinc "$compiler" | tee hunter-residual-evidence/tic231717326.log
           python3 repair_audit/planet_hunter/test-tess-sector-index.py
+          python3 -m unittest discover -s repair_audit/final_release -p test_audit_ci.py
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sector-cadences.log
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --pi-mensae --kotlinc "$compiler" | tee hunter-residual-evidence/native-pi-mensae.log
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --lhs3844 --kotlinc "$compiler" | tee hunter-residual-evidence/native-lhs3844.log
           python3 repair_audit/planet_hunter/replay-population.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/independent-sector-population.log
           python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/overlap.log
           python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --correlated --kotlinc "$compiler" | tee hunter-residual-evidence/correlated-overlap.log
+          python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --calibrated --kotlinc "$compiler" | tee hunter-residual-evidence/discovery-calibrated-overlap.log
           python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --self-test --kotlinc "$compiler"
+          python3 repair_audit/planet_hunter/replay-multisector-orbits.py "$RUNNER_TEMP/hunter-fits" --self-test --kotlinc "$compiler"
+          python3 repair_audit/planet_hunter/replay-multisector-orbits.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-multisector-holdout.log
           python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --cadence 120 --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-refinement.log
           python3 repair_audit/planet_hunter/replay-orbit-refinement.py "$RUNNER_TEMP/hunter-fits" --cadence 20 --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-refinement-native20.log
           python3 repair_audit/planet_hunter/replay-fixed-ephemerides.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/fixed-ephemerides.log

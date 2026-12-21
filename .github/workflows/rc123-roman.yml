@@ -56,6 +56,15 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/roman/RomanCgi*.kt repair_audit/roman/RomanCgiReplay.kt -include-runtime -d "$RUNNER_TEMP/roman-cgi.jar"
           java -jar "$RUNNER_TEMP/roman-cgi.jar" | tee roman-evidence/cgi.log
+      - name: Reproduce detector mask differences in two official commissioning readouts
+        if: ${{ !cancelled() && steps.roman_compiler.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cgi='https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?product_name=cgi_0116302001001001001_20261113t'
+          curl --retry 3 --max-time 120 --proto '=https' --proto-redir '=https' -fsSL "${cgi}0100303_l2b.fits" -o "$RUNNER_TEMP/cgi-first.fits"
+          curl --retry 3 --max-time 120 --proto '=https' --proto-redir '=https' -fsSL "${cgi}0100334_l2b.fits" -o "$RUNNER_TEMP/cgi-matched.fits"
+          python3 repair_audit/roman/audit-cgi-auxiliary.py "$RUNNER_TEMP/cgi-first.fits" --matched-frame "$RUNNER_TEMP/cgi-matched.fits" | tee roman-evidence/cgi-paired-auxiliary.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

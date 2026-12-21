@@ -55,3 +55,8 @@ commit. The TOI-1338 three-body forecast is a documented out-of-fit negative
 control; the workflow may reproduce that negative result without meaning
 the method has become a validated circumbinary search. See
 [Ephemeris, covariance and archive checks](../limitations/DEC21_EPHEMERIS_AND_CORRELATED.md).
+
+For the multisector follow-up, keep validation observations out of fitting
+and distinguish scientific non-detections from test failures. Use the
+[queue diagnosis and replay tool](CI_QUEUE_2026-12-21.md) instead of treating
+a workflow dispatch or its incomplete first page as a green CI result.

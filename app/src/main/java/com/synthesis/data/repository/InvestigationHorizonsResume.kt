@@ -11,30 +11,40 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** Daily geocentric OBSERVER (UT) or default VECTORS (TDB) without time-system conversions. */
+/** Date-aligned geocentric OBSERVER (daily UT) or default VECTORS (TDB), without time conversions. */
 internal data class HorizonsDailyScope(
     val target: String, val center: String, val start: LocalDate, val stop: LocalDate,
     val type: String = "OBSERVER",
+    val stepMinutes: Int = 1440,
 ) {
     companion object {
         fun from(target: String, center: String, start: String, stop: String, step: String, type: String): HorizonsDailyScope? {
-            if (type !in setOf("OBSERVER", "VECTORS") || step != "1d" || !target.matches(Regex("[1-9][0-9]{0,2}")) ||
+            val minutes = if (step == "1d") 1440 else
+                if (type == "VECTORS") Regex("([1-9][0-9]{0,3})m").matchEntire(step)?.groupValues?.get(1)?.toInt() else null
+            if (minutes == null || minutes !in 1..1440 || 1440 % minutes != 0 ||
+                type !in setOf("OBSERVER", "VECTORS") || !target.matches(Regex("[1-9][0-9]{0,2}")) ||
                 center != "500@399" || !start.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) ||
                 !stop.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}"))) return null
             val begin = LocalDate.parse(start)
             val end = LocalDate.parse(stop)
             if (begin < LocalDate.of(1972,1,1) || begin >= end) return null
-            return HorizonsDailyScope(target, center, begin, end, type)
+            return HorizonsDailyScope(target, center, begin, end, type, minutes)
         }
     }
 
     val timeSystem: String get() = if (type == "VECTORS") "TDB" else "UT"
     // Preserve previously validated OBSERVER journals exactly. VECTORS form a separate scope.
     val key: String get() = if (type == "OBSERVER") "horizons.daily.v1|observer|UT|CAL|minutes|csv|$target|$center|$start|$stop"
-        else "horizons.daily.v1|vectors|TDB|default-ECLIPTIC-J2000|default-KM-S|csv|$target|$center|$start|$stop"
+        else if (stepMinutes == 1440) "horizons.daily.v1|vectors|TDB|default-ECLIPTIC-J2000|default-KM-S|csv|$target|$center|$start|$stop"
+        else "horizons.fixed-grid.v1|vectors|TDB|default-ECLIPTIC-J2000|default-KM-S|csv|$target|$center|$start|$stop|${stepMinutes}m"
+
+    fun inclusiveRows(from: LocalDate, to: LocalDate): Long =
+        ChronoUnit.DAYS.between(from, to) * (1440 / stepMinutes) + 1
+
 }
 
 private val horizonsDay = DateTimeFormatter.ofPattern("uuuu-MMM-dd", Locale.US)
+private val horizonsMinute = DateTimeFormatter.ofPattern("uuuu-MMM-dd HH:mm", Locale.US)
 private const val MAX_HORIZONS_DAILY_SEGMENT_CHARS = 512 * 1024
 private const val HORIZONS_DAILY_SEGMENT_AGE_SECONDS = 24 * 60 * 60L
 
@@ -51,19 +61,25 @@ private fun parseHorizonsDailySegment(
     val headers = mutableListOf<String>()
     val trailers = mutableListOf<String>()
     val rows = mutableListOf<String>()
-    val expectedCount = ChronoUnit.DAYS.between(start, stop) + 1
+    val expectedCount = scope.inclusiveRows(start, stop)
     val n = walkInvestigationHorizonsTable(text.lineSequence(), scope.type, headers::add, trailers::add) { row ->
         check(rows.size < expectedCount)
-        val day = start.plusDays(rows.size.toLong())
-        val epoch = day.format(horizonsDay) + " 00:00"
+        val moment = start.atStartOfDay().plusMinutes(rows.size.toLong() * scope.stepMinutes)
+        val day = moment.toLocalDate()
+        val epoch = moment.format(horizonsMinute)
         if (scope.type == "VECTORS") {
             val jd = row.substringBefore(',').trim().toBigDecimalOrNull()
             // Scope uses Gregorian dates after 1972. JD 2440587.5 is 1970-01-01 at midnight
             // in the same time system; this is epoch notation, not a conversion from UTC.
+            val minutes = (moment.hour * 60 + moment.minute).toBigDecimal()
             val expectedJd = "2440587.5".toBigDecimal().add(day.toEpochDay().toBigDecimal())
+                .add(minutes.divide(1440.toBigDecimal(), 18, java.math.RoundingMode.HALF_EVEN))
             val calendar = row.substringAfter(',').substringBefore(',').trim()
-            check(jd?.compareTo(expectedJd) == 0 &&
-                calendar.matches(Regex("""A\.D\. ${Regex.escape(epoch)}:00(?:\.0+)?"""))) {
+            // The calendar field fixes the exact minute. JPL rounds the accompanying binary64
+            // JD to 9 decimal places (half a binary64 ulp plus half a printed unit).
+            val validJd = jd != null && if (scope.stepMinutes == 1440) jd.compareTo(expectedJd) == 0 else
+                jd.scale() == 9 && jd.subtract(expectedJd).abs() <= "0.00000000075".toBigDecimal()
+            check(validJd && calendar.matches(Regex("""A\.D\. ${Regex.escape(epoch)}:00(?:\.0+)?"""))) {
                 "Horizons TDB vector epoch missing, repeated, or shifted"
             }
         } else {
@@ -89,7 +105,7 @@ private fun parseHorizonsDailySegment(
         check(one { it.startsWith("Reference frame") }.substringAfter(':').trim() == "Ecliptic of J2000.0")
         check(one { it.startsWith("Output units") }.substringAfter(':').trim() == "KM-S")
     }
-    check(cadence.substringAfter(':').trim() == "1440 minutes")
+    check(cadence.substringAfter(':').trim() in setOf("${scope.stepMinutes} minutes", "${scope.stepMinutes} minute"))
     for ((name, day) in listOf("Start time" to start, "Stop  time" to stop)) {
         val boundary = one { it.startsWith(name) }
         check(boundary.substringAfter(':').trim() == "A.D. ${day.format(horizonsDay)} 00:00:00.0000 ${scope.timeSystem}")
@@ -139,7 +155,7 @@ internal suspend fun walkResumableHorizonsDaily(
     var reused = 0
     while (cursor < scope.stop) {
         checkActive()
-        val end = minOf(cursor.plusDays(7), scope.stop)
+        val end = minOf(cursor.plusDays(if (scope.stepMinutes == 1440) 7 else 1), scope.stop)
         val file = File(journal, "$cursor-$end.segment")
         val touched = Instant.ofEpochMilli(file.lastModified())
         val now = Instant.now()
@@ -174,6 +190,6 @@ internal suspend fun walkResumableHorizonsDaily(
         previous = segment
         cursor = end
     }
-    check(n == ChronoUnit.DAYS.between(scope.start, scope.stop) + 1)
+    check(n == scope.inclusiveRows(scope.start, scope.stop))
     return HorizonsDailyResume(n, reused)
 }

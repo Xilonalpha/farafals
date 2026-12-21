@@ -70,3 +70,13 @@ internal fun matchingArchiveSearch(query: String): (ExoplanetCandidate) -> Boole
             row.starName, row.discoveryMethod).any { canonical(it).contains(needle) }
     }
 }
+
+
+private val catalogueChartRadiusProvenance = setOf(
+    "CATALOG", "CATALOG_TRANSIT_RADIUS", "CATALOG_ARCHIVE",
+    "NASA_PSCOMPPARS", "MEASURED_TRANSIT", "LITERATURE_TRANSIT_MEASURED"
+)
+
+/** Applies the historical scatter's radius eligibility without implying direct measurement. */
+internal fun archiveChartRadius(candidate: ExoplanetCandidate): Double? = candidate.planetRadiusEarth
+    ?.takeIf { candidate.radiusProvenance in catalogueChartRadiusProvenance && it.isFinite() && it > 0.0 }

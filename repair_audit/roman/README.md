@@ -196,3 +196,14 @@ python3 repair_audit/roman/audit-cgi-auxiliary.py official-pinned-cgi.fits
 ```
 
 See the [independent observed receipt](evidence/cgi-l2b-auxiliary-2026-12-21.json).
+
+A second true Level 2b frame was selected **before decoding** by reference
+metadata: official MAST CGI Search programme 1163, the next detector readout
+with exactly the same listed optical element, PSF-reference flag and
+HOWFSC flag. This is a matched detector control, not an independent visit
+or statistically independent astrophysical exposure. Use the same command
+as above with `--matched-frame` and the distinct, pinned official FITS
+identified in [the paired receipt](evidence/cgi-l2b-matched-frame-2026-12-21.json).
+The per-pixel DQ mask changes between the readouts. Reusing the first image's
+mask on the second would admit some newly flagged pixels. Two adjacent
+products cannot calibrate contrast, a point-source detector, or false alarms.

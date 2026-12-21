@@ -2,6 +2,7 @@ package com.synthesis.ui.screens
 
 import com.synthesis.domain.model.ExoplanetCandidate
 import com.synthesis.domain.model.archivePopulationFlags
+import com.synthesis.domain.model.archiveChartRadius
 import com.synthesis.ui.i18n.AppLanguage
 import com.synthesis.ui.i18n.AppLanguageManager
 import org.json.JSONArray
@@ -9,14 +10,6 @@ import org.json.JSONObject
 
 object RechartsDashboardHtmlBuilder {
     internal const val MAX_MOBILE_CHART_ROWS = 600
-
-    private fun catalogPlotRadius(c: ExoplanetCandidate): Double? {
-        val supportedProvenance = c.radiusProvenance in setOf(
-            "CATALOG", "CATALOG_TRANSIT_RADIUS", "CATALOG_ARCHIVE",
-            "NASA_PSCOMPPARS", "MEASURED_TRANSIT", "LITERATURE_TRANSIT_MEASURED"
-        )
-        return c.planetRadiusEarth?.takeIf { supportedProvenance && it.isFinite() && it > 0.0 }
-    }
 
     private fun reportedMass(c: ExoplanetCandidate): Double? =
         c.planetMassEarth?.takeIf { c.nasaMassProvenance.equals("Mass", ignoreCase = true) && it.isFinite() && it > 0.0 }
@@ -38,10 +31,10 @@ object RechartsDashboardHtmlBuilder {
         require(limit >= 2)
         val eligible = candidates.withIndex().filter { (_, c) ->
             c.orbitalPeriodDays?.let { it.isFinite() && it > 0.0 } == true &&
-                (catalogPlotRadius(c) != null || reportedMass(c) != null)
+                (archiveChartRadius(c) != null || reportedMass(c) != null)
         }.sortedWith(compareBy({ it.value.archiveTable.orEmpty() }, { it.value.toiId }, { it.value.ticId }, { it.index }))
         val masses = eligible.filter { reportedMass(it.value) != null }
-        val radii = eligible.filter { catalogPlotRadius(it.value) != null }
+        val radii = eligible.filter { archiveChartRadius(it.value) != null }
         fun distributed(rows: List<IndexedValue<ExoplanetCandidate>>, slots: Int): List<IndexedValue<ExoplanetCandidate>> {
             if (slots == 0) return emptyList()
             if (rows.size <= slots) return rows
@@ -77,7 +70,7 @@ object RechartsDashboardHtmlBuilder {
 
         candidates.forEach { c ->
             val p = c.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 } ?: return@forEach
-            val r = catalogPlotRadius(c)
+            val r = archiveChartRadius(c)
             val m = reportedMass(c)
 
             // Require at least valid positive period and either valid positive mass or radius

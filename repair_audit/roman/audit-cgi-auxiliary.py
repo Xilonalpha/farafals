@@ -13,12 +13,16 @@ EXPECTED = "4c53a81513f93b123277c70a99edb919e8fd8222345770429af9f46f95e9eb78"
 URL = ("https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?"
        "product_name=cgi_0116302001001001001_20261113t0100303_l2b.fits")
 
+MATCHED_SHA = "b77a3ebf206fbd6919d8e26c68b895a954234d928b026517d0c2235041414b79"
+MATCHED_URL = URL.replace("0100303_l2b.fits", "0100334_l2b.fits")
+METADATA_URL = "https://mast.stsci.edu/search/roman_cgi/api/v0.1/search"
 
-def read_pinned(path):
+
+def read_pinned(path, expected=EXPECTED):
     if path.stat().st_size != 10_725_120:
         raise ValueError("unexpected CGI FITS length")
     body = path.read_bytes()
-    if hashlib.sha256(body).hexdigest() != EXPECTED:
+    if hashlib.sha256(body).hexdigest() != expected:
         raise ValueError("CGI FITS SHA-256 mismatch")
     return body
 
@@ -50,8 +54,9 @@ def hdus(body):
         raise ValueError("padding mismatch")
 
 
-def audit(path):
-    body = read_pinned(path)
+def audit(path, matched=False):
+    expected, url = (MATCHED_SHA, MATCHED_URL) if matched else (EXPECTED, URL)
+    body = read_pinned(path, expected)
     primary, science, error, dq, bias = tuple(hdus(body))
     assert primary[1] == () and science[1] == (1024, 1024)
     assert science[0]["BITPIX"] == "-32" and science[0]["BUNIT"] == "photoelectron"
@@ -77,13 +82,39 @@ def audit(path):
         disagreement += finite != (code == 0)
     finite_bias = sum(isfinite(x) for (x,) in
                       struct.iter_unpack(">f", memoryview(body)[bias[2]:bias[2] + 4096]))
-    assert code_counts == {0: 1047395, 34: 20, 130: 1000, 162: 161}
-    assert (finite_science, positive_error, admitted, disagreement, finite_bias) == (1047395, 1048576, 1047395, 0, 1024)
-    return dict(product_source=URL, product_sha256=EXPECTED, product_bytes=len(body),
+    expected_counts = ({0: 1047091, 34: 21, 130: 1293, 162: 171} if matched else
+                       {0: 1047395, 34: 20, 130: 1000, 162: 161})
+    assert code_counts == expected_counts
+    good = expected_counts[0]
+    assert (finite_science, positive_error, admitted, disagreement, finite_bias) == (good, SAMPLES, good, 0, 1024)
+    return dict(product_source=url, product_sha256=expected, product_bytes=len(body),
                 scope="CGI_COMMISSIONING_L2B_DETECTOR_ONLY", quality_codes=dict(sorted(code_counts.items())),
                 finite_science=finite_science, finite_positive_combined_error=positive_error,
                 finite_science_zero_dq_and_positive_error=admitted,
                 science_quality_disagreements=disagreement, finite_bias_entries=finite_bias)
+
+
+def paired(reference, matched):
+    first, second = audit(reference), audit(matched, matched=True)
+    mask_count = Counter()
+    b1, b2 = read_pinned(reference), read_pinned(matched, MATCHED_SHA)
+    d1, d2 = tuple(hdus(b1))[3][2], tuple(hdus(b2))[3][2]
+    for (q1,), (q2,) in zip(
+            struct.iter_unpack(">h", memoryview(b1)[d1:d1 + 2*SAMPLES]),
+            struct.iter_unpack(">h", memoryview(b2)[d2:d2 + 2*SAMPLES]), strict=True):
+        mask_count[(q1 != -32768, q2 != -32768)] += 1
+    assert sum(mask_count.values()) == SAMPLES
+    assert mask_count[(True, True)] + mask_count[(True, False)] == SAMPLES - first["finite_science"]
+    assert mask_count[(True, True)] + mask_count[(False, True)] == SAMPLES - second["finite_science"]
+    return dict(
+        scope="TWO_MATCHED_CGI_L2B_COMMISSIONING_DETECTOR_FRAMES_NOT_INDEPENDENT_ASTROPHYSICS",
+        selection="MAST program 1163; next readout with same optical element, PSF-reference and HOWFSC marks",
+        metadata_source=METADATA_URL, reference_archive_file_id=12486640, matched_archive_file_id=12486663,
+        interval_readout_seconds=3.1, reference=first, matched=second,
+        unique_to_reference_mask_pixels=mask_count[(True, False)],
+        unique_to_matched_mask_pixels=mask_count[(False, True)],
+        intersection_mask_pixels=mask_count[(True, True)],
+        shared_zero_mask_pixels=mask_count[(False, False)])
 
 
 if __name__ == "__main__":
@@ -91,5 +122,7 @@ if __name__ == "__main__":
         raise RuntimeError("Run with verification assertions enabled")
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("fits", type=Path)
+    cli.add_argument("--matched-frame", type=Path)
     args = cli.parse_args()
-    print(json.dumps(audit(args.fits), indent=2))
+    result = paired(args.fits, args.matched_frame) if args.matched_frame else audit(args.fits)
+    print(json.dumps(result, indent=2))

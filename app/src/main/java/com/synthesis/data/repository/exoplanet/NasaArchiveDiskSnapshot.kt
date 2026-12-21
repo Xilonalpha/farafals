@@ -2,6 +2,7 @@ package com.synthesis.data.repository.exoplanet
 
 import com.google.gson.Gson
 import com.synthesis.domain.model.ExoplanetCandidate
+import com.synthesis.domain.model.archiveChartRadius
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
@@ -100,6 +101,14 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
     }
 
 
+    /** Row-major period by radius table; final index on either axis means unknown/ineligible. */
+    data class PeriodRadiusDensity(val cells: List<List<Long>>) {
+        val pairedRows get() = cells.take(5).sumOf { it.take(5).sum() }
+        val periodOnlyRows get() = cells.take(5).sumOf { it[5] }
+        val radiusOnlyRows get() = cells[5].take(5).sum()
+        val neitherRows get() = cells[5][5]
+    }
+
     data class BrowsePage(
         val retrievedMillis: Long,
         val rows: List<ExoplanetCandidate>,
@@ -112,6 +121,7 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         val missingRadiusRows: Long,
         val confirmedRows: Long,
         val unvettedRows: Long,
+        val periodRadiusDensity: PeriodRadiusDensity,
     ) {
         val nextOffset: Long? get() = (offset + rows.size).takeIf { it < matchingRows }
     }
@@ -155,6 +165,7 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
                     var unknownPeriod = 0L
                     val periodBins = LongArray(5)
                     val radiusBins = LongArray(5)
+                    val pairCounts = Array(6) { LongArray(6) }
                     var unknownRadius = 0L
                     var confirmed = 0L
                     var unvetted = 0L
@@ -177,24 +188,11 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
                                     val flags = com.synthesis.domain.model.archivePopulationFlags(row)
                                     if (flags.confirmed) confirmed++
                                     if (flags.unvetted) unvetted++
-                                    val radius = row.planetRadiusEarth
-                                    if (radius == null || !radius.isFinite() || radius <= 0.0) unknownRadius++
-                                    else radiusBins[when {
-                                        radius < 0.5 -> 0
-                                        radius < 1.0 -> 1
-                                        radius < 2.0 -> 2
-                                        radius < 4.0 -> 3
-                                        else -> 4
-                                    }]++
-                                    val days = row.orbitalPeriodDays
-                                    if (days == null || !days.isFinite() || days <= 0.0) unknownPeriod++
-                                    else periodBins[when {
-                                        days < 1.0 -> 0
-                                        days < 10.0 -> 1
-                                        days < 100.0 -> 2
-                                        days < 1000.0 -> 3
-                                        else -> 4
-                                    }]++
+                                    val rawRadiusBin = radiusBin(row.planetRadiusEarth)
+                                    if (rawRadiusBin == 5) unknownRadius++ else radiusBins[rawRadiusBin]++
+                                    val periodBin = periodBin(row.orbitalPeriodDays)
+                                    if (periodBin == 5) unknownPeriod++ else periodBins[periodBin]++
+                                    pairCounts[periodBin][radiusBin(archiveChartRadius(row))]++
                                 }
                             }
                             r.endArray()
@@ -204,7 +202,8 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
                     r.endObject()
                     check(r.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT && sawRows && total > 0 && offset <= matching)
                     BrowsePage(retrievedMillis, page, matching, total, offset, periodBins.toList(), unknownPeriod,
-                        radiusBins.toList(), unknownRadius, confirmed, unvetted)
+                        radiusBins.toList(), unknownRadius, confirmed, unvetted,
+                        PeriodRadiusDensity(pairCounts.map { it.toList() }))
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -214,6 +213,24 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
             if (result != null) return result
         }
         return null
+    }
+
+    private fun periodBin(days: Double?): Int = when {
+        days == null || !days.isFinite() || days <= 0.0 -> 5
+        days < 1.0 -> 0
+        days < 10.0 -> 1
+        days < 100.0 -> 2
+        days < 1000.0 -> 3
+        else -> 4
+    }
+
+    private fun radiusBin(radius: Double?): Int = when {
+        radius == null || !radius.isFinite() || radius <= 0.0 -> 5
+        radius < 0.5 -> 0
+        radius < 1.0 -> 1
+        radius < 2.0 -> 2
+        radius < 4.0 -> 3
+        else -> 4
     }
 
     fun newSpool(): NasaArchiveDiskSpool {

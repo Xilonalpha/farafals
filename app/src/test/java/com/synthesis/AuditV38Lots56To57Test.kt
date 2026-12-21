@@ -391,7 +391,8 @@ class AuditV38Lots56To57Test {
 
         val fakeHorizons = object : JplHorizonsApi {
             override suspend fun streamEphemeris(
-                command: String, center: String, ephemType: String, startTime: String, stopTime: String, stepSize: String
+                command: String, center: String, ephemType: String, startTime: String, stopTime: String, stepSize: String,
+                timeType: String?, calendar: String?, timeDigits: String?,
             ): okhttp3.ResponseBody = error("The legacy JSON compatibility test must not use the streamed API")
 
             override suspend fun getEphemeris(

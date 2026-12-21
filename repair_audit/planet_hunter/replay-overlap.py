@@ -29,7 +29,10 @@ def main():
     parser.add_argument("data", type=Path)
     parser.add_argument("--kotlinc", default="kotlinc")
     parser.add_argument("--correlated", action="store_true", help="pre-detrending fixed-template GLS diagnostic")
+    parser.add_argument("--calibrated", action="store_true", help="learn an OU kernel on discovery-only observations")
     opts = parser.parse_args()
+    if opts.calibrated and opts.correlated:
+        parser.error("Choose either --calibrated or --correlated")
     opts.data.mkdir(parents=True, exist_ok=True)
     inputs = []
     for name, digest in PRODUCTS.items():
@@ -54,7 +57,10 @@ def main():
                           "\ntypealias TessFitsLightCurveEngine = Engine\n")
         jar = dest / "replay.jar"
         dependencies = ("TransitShape.kt", "PlanetHunterPolicy.kt", "HunterTceMatch.kt", "HunterResiduals.kt", "HunterJointTransitDiagnostic.kt", "HunterCorrelatedTransitDiagnostic.kt")
-        subprocess.run([opts.kotlinc, engine, HERE / ("CorrelatedNoiseReplay.kt" if opts.correlated else "OverlapReplay.kt"),
+        runner = ("CalibratedCorrelatedNoiseReplay.kt" if opts.calibrated else
+                  "CorrelatedNoiseReplay.kt" if opts.correlated else "OverlapReplay.kt")
+        study_files = [HERE / "DiscoveryOuCalibration.kt"] if opts.calibrated else []
+        subprocess.run([opts.kotlinc, engine, HERE / runner, *study_files,
                         *(ENGINE.with_name(f) for f in dependencies), "-include-runtime", "-d", jar],
                        check=True)
         subprocess.run(["java", "-Xmx1g", "-jar", jar, *inputs], check=True)

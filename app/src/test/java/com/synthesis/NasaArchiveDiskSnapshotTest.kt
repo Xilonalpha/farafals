@@ -184,6 +184,33 @@ class NasaArchiveDiskSnapshotTest {
         assertEquals(original.offlineRows(), disk.browse(observed, 0, 30, { true })?.rows)
     }
 
+    @Test fun exactJointDensitySurvivesLegacyScatterCapAndTracksIneligibleValues() {
+        val path = folder.root.resolve("density.json")
+        val disk = NasaArchiveDiskSnapshot(path, restoreByteAllowance = { 0 })
+        val template = fixture().rows.single().copy(officialToiId = null, radiusProvenance = "NASA_PSCOMPPARS")
+        val rows = (1..1205).map { i ->
+            template.copy(archiveObjectKey = "PS:fixture $i", toiId = "Fixture $i",
+                orbitalPeriodDays = when (i) { 1202 -> 10.0; 1203, 1205 -> null; 1204 -> 1000.0; else -> 0.6 },
+                planetRadiusEarth = when (i) { 1202 -> 4.0; 1203 -> 0.5; 1205 -> null; else -> 1.0 },
+                radiusProvenance = if (i == 1204) "NASA_CALCULATED" else "NASA_PSCOMPPARS")
+        }
+        disk.write(NasaArchiveSnapshot(observed, mapOf("pscomppars" to 1205, "toi" to 1, "cumulative" to 1), rows))
+        assertNull(disk.read(current))
+        val page = requireNotNull(disk.browse(observed, 0, 1, { true }))
+        val result = page.periodRadiusDensity
+        assertEquals(1, page.rows.size)
+        assertEquals(1201L, result.cells[0][2]) // all rows above the 600 plotted-point legacy budget count here
+        assertEquals(1L, result.cells[2][4]) // 10 d and 4 Earth radii fall in their upper buckets
+        assertEquals(1L, result.cells[4][5]) // a calculated radius is not chart-eligible
+        assertEquals(1L, result.cells[5][1])
+        assertEquals(1L, result.cells[5][5])
+        assertEquals(1202L, result.pairedRows)
+        assertEquals(1L, result.periodOnlyRows)
+        assertEquals(1L, result.radiusOnlyRows)
+        assertEquals(1L, result.neitherRows)
+        assertEquals(page.matchingRows, result.cells.sumOf { it.sum() })
+    }
+
     @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

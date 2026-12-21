@@ -9,6 +9,9 @@ import android.webkit.WebViewClient
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.synthesis.data.repository.exoplanet.NasaArchiveDiskSnapshot
@@ -203,5 +206,56 @@ private fun NasaDiskDashboard(summary: NasaArchiveDiskSnapshot.BrowsePage) {
             }
             Text("${tr("Unknown or invalid radius")}: ${summary.missingRadiusRows}", color = TextSecondary)
         }
+        NasaDiskPeriodRadiusDensity(summary.periodRadiusDensity)
+
+    }
+}
+
+@Composable
+private fun NasaDiskPeriodRadiusDensity(density: NasaArchiveDiskSnapshot.PeriodRadiusDensity) {
+    val periods = listOf("<1", "1–<10", "10–<100", "100–<1,000", "≥1,000")
+    val radii = listOf("<0.5", "0.5–<1", "1–<2", "2–<4", "≥4")
+    val maximum = density.cells.take(5).maxOf { it.take(5).maxOrNull() ?: 0L }.coerceAtLeast(1L).toDouble()
+    val days = tr("Orbital period (days)")
+    val earthRadii = tr("Radius (Earth radii)")
+    Column(Modifier.fillMaxWidth().padding(16.dp).testTag("dashboard_nasa_period_radius_density"),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("NASA period–radius counts", color = AccentCyan, style = MaterialTheme.typography.titleSmall)
+        Text("$days × $earthRadii", color = TextSecondary)
+        Text("Cells show row counts, not occurrence rates.", color = TextSecondary)
+        Text("Scroll the table horizontally.", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+        if (density.pairedRows > 0) {
+            Column(Modifier.horizontalScroll(rememberScrollState())) {
+                Row {
+                    Spacer(Modifier.width(110.dp))
+                    radii.forEach { label ->
+                        Box(Modifier.width(86.dp).padding(4.dp), contentAlignment = Alignment.Center) {
+                            Text(label, color = TextSecondary)
+                        }
+                    }
+                }
+                periods.forEachIndexed { p, period ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(period, color = TextSecondary, modifier = Modifier.width(110.dp).padding(4.dp))
+                        radii.forEachIndexed { r, radius ->
+                            val count = density.cells[p][r]
+                            val label = "$days $period, $earthRadii $radius: $count"
+                            Box(Modifier.width(86.dp).padding(2.dp)
+                                .background(AccentCyan.copy(alpha = (0.28 * count / maximum).toFloat()))
+                                .semantics { contentDescription = label }
+                                .padding(4.dp), contentAlignment = Alignment.Center) {
+                                Text(count.toString(), color = Color.White)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Text("${tr("Rows with both chart values")}: ${density.pairedRows}", color = TextSecondary)
+        Text("${tr("Period only")}: ${density.periodOnlyRows} • ${tr("Chart radius only")}: ${density.radiusOnlyRows}",
+            color = TextSecondary)
+        Text("${tr("Neither chart value")}: ${density.neitherRows}", color = TextSecondary)
+        Text("Chart radius requires supported catalogue provenance.", color = TextSecondary,
+            style = MaterialTheme.typography.labelSmall)
     }
 }

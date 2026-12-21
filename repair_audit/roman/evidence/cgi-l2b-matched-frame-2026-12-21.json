@@ -1,0 +1,46 @@
+{
+  "scope": "TWO_MATCHED_CGI_L2B_COMMISSIONING_DETECTOR_FRAMES_NOT_INDEPENDENT_ASTROPHYSICS",
+  "selection": "MAST program 1163; next readout with same optical element, PSF-reference and HOWFSC marks",
+  "metadata_source": "https://mast.stsci.edu/search/roman_cgi/api/v0.1/search",
+  "reference_archive_file_id": 12486640,
+  "matched_archive_file_id": 12486663,
+  "interval_readout_seconds": 3.1,
+  "reference": {
+    "product_source": "https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?product_name=cgi_0116302001001001001_20261113t0100303_l2b.fits",
+    "product_sha256": "4c53a81513f93b123277c70a99edb919e8fd8222345770429af9f46f95e9eb78",
+    "product_bytes": 10725120,
+    "scope": "CGI_COMMISSIONING_L2B_DETECTOR_ONLY",
+    "quality_codes": {
+      "0": 1047395,
+      "34": 20,
+      "130": 1000,
+      "162": 161
+    },
+    "finite_science": 1047395,
+    "finite_positive_combined_error": 1048576,
+    "finite_science_zero_dq_and_positive_error": 1047395,
+    "science_quality_disagreements": 0,
+    "finite_bias_entries": 1024
+  },
+  "matched": {
+    "product_source": "https://mast.stsci.edu/search/roman_cgi/api/v0.1/retrieve_product?product_name=cgi_0116302001001001001_20261113t0100334_l2b.fits",
+    "product_sha256": "b77a3ebf206fbd6919d8e26c68b895a954234d928b026517d0c2235041414b79",
+    "product_bytes": 10725120,
+    "scope": "CGI_COMMISSIONING_L2B_DETECTOR_ONLY",
+    "quality_codes": {
+      "0": 1047091,
+      "34": 21,
+      "130": 1293,
+      "162": 171
+    },
+    "finite_science": 1047091,
+    "finite_positive_combined_error": 1048576,
+    "finite_science_zero_dq_and_positive_error": 1047091,
+    "science_quality_disagreements": 0,
+    "finite_bias_entries": 1024
+  },
+  "unique_to_reference_mask_pixels": 65,
+  "unique_to_matched_mask_pixels": 369,
+  "intersection_mask_pixels": 1116,
+  "shared_zero_mask_pixels": 1047026
+}

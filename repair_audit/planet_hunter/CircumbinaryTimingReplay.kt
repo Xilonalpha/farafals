@@ -26,9 +26,29 @@ fun main(args: Array<String>) {
         val sw = train.sumOf(::weight)
         val mx = train.sumOf { weight(it)*it.cycle } / sw
         val my = train.sumOf { weight(it)*it.time } / sw
-        val period = train.sumOf { weight(it)*(it.cycle-mx)*(it.time-my) } /
-            train.sumOf { weight(it)*(it.cycle-mx)*(it.cycle-mx) }
-        val errors = late.map { (it.time - (my+period*(it.cycle-mx)))*24.0 }
+        val sxx = train.sumOf { weight(it)*(it.cycle-mx)*(it.cycle-mx) }
+        val period = train.sumOf { weight(it)*(it.cycle-mx)*(it.time-my) } / sxx
+        check(sw > 0 && sxx > 0 && period.isFinite())
+        // Measurement-error-only parameter covariance. Weights are minute^-2:
+        // intercept variance at mean training cycle = 1/sw, slope = 1/sxx.
+        // Neither the holdout flux/timings nor the all-data model adjust centers.
+        val predicted = late.map { it.cycle }.map { cycle ->
+            val dc = cycle - mx
+            (my + period*dc) to sqrt(1/sw + dc*dc/sxx)
+        }
+        val errors = late.zip(predicted).map { (e,p) -> (e.time - p.first)*24.0 }
+        val trainChiSq = train.sumOf { e ->
+            val residualMinutes = (e.time - my - period*(e.cycle-mx))*1440.0
+            residualMinutes*residualMinutes*weight(e)
+        }
+        val withinThreeSigma = late.zip(predicted).count { (e,p) ->
+            abs(e.time-p.first)*1440.0 <= 3*sqrt(p.second*p.second + e.sigmaMinutes*e.sigmaMinutes)
+        }
+        check(withinThreeSigma <= late.size)
+        println("OBSERVED_FROZEN_LINEAR_TIMING planet=${name.replace(' ', '_')} " +
+            "period_sigma_minutes=${sqrt(1/sxx)} early_chi2_dof=$trainChiSq/${train.size-2} " +
+            "late_measurement_only_3sigma=$withinThreeSigma/${late.size} " +
+            "late_center_sigma_minutes=${predicted.minOf { it.second }}..${predicted.maxOf { it.second }}")
         // Published model used the available photometry, including these late
         // epochs. Comparison is descriptive, not an independent training split.
         val modelErrors = late.map { (it.time-it.physicalModelTime)*24.0 }

@@ -290,6 +290,8 @@ class VisualAuditCaptureTest {
                 ui.onAllNodes(hasTestTag("dashboard_nasa_radius_distribution")).fetchSemanticsNodes().isNotEmpty()
             }
             capture("exoplanet-dashboard-nasa-disk")
+            tag("dashboard_nasa_period_radius_density").performScrollTo().assertIsDisplayed()
+            capture("exoplanet-dashboard-nasa-period-radius")
             tap("dashboard_combined_scope")
         }
         val dashboardOwner = ui.activity
