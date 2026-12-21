@@ -111,6 +111,11 @@ class ExoplanetViewModel @Inject constructor(
     internal suspend fun summarizeNasaDashboard(generation: Long): NasaArchiveDiskSnapshot.BrowsePage? =
         repository.browseArchiveDisk(generation, 0L, 1) { true }
 
+    internal val mixedSourcesChanged get() = repository.mixedSourcesChanged
+    internal suspend fun <T> readMixedDashboard(
+        directory: java.io.File, generation: Long?, read: (Iterable<ExoplanetCandidate>, () -> Unit) -> T,
+    ): T = repository.readMixedDashboard(directory, generation, read)
+
     fun stopCombinedCatalog() {
         loadJob?.cancel()
         loadJob = null

@@ -12,4 +12,15 @@ interface SimbadTapApi {
         @Query("FORMAT") format: String = "json",
         @Query("QUERY") query: String
     ): JsonObject
+    @GET
+    suspend fun querySimbadTapAt(
+        @retrofit2.http.Url endpoint: String,
+        @Query("REQUEST") request: String = "doQuery",
+        @Query("LANG") lang: String = "ADQL",
+        @Query("FORMAT") format: String = "json",
+        @Query("QUERY") query: String,
+    ): JsonObject
+    @retrofit2.http.Streaming
+    @GET
+    suspend fun resolveSimbadSesameAt(@retrofit2.http.Url endpoint: String): okhttp3.ResponseBody
 }

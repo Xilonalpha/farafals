@@ -108,7 +108,11 @@ fun InvestigationDetailScreen(
             items(archives, key = { "catalog_archive_${it.name}" }) { archive ->
                 OutlinedButton(onClick = {
                     selectedArchive = archive.name
-                    archiveExport.launch(if (archive.provider.contains("Gaia")) "gaia-catalog.jsonl" else "horizons-catalog.jsonl")
+                    archiveExport.launch(when {
+                        archive.provider.contains("Gaia") -> "gaia-catalog.jsonl"
+                        archive.provider.contains("SIMBAD") -> "simbad-catalog.jsonl"
+                        else -> "horizons-catalog.jsonl"
+                    })
                 }) {
                     androidx.compose.material3.Text(archiveLabels.getString(
                         com.synthesis.R.string.investigation_catalog_export, archive.provider, archive.retrievedAtUtc))

@@ -60,3 +60,5 @@ For the multisector follow-up, keep validation observations out of fitting
 and distinguish scientific non-detections from test failures. Use the
 [queue diagnosis and replay tool](CI_QUEUE_2026-12-21.md) instead of treating
 a workflow dispatch or its incomplete first page as a green CI result.
+
+Run the full gate on the exact [disk-backed combined catalogue and external-holdout candidate](../limitations/DEC21_DISK_AND_EXTERNAL_HOLDOUT.md). The mixed density and indexed point browser must both be exercised by the visual test; cached named-object evidence is not a live SIMBAD TAP pass.

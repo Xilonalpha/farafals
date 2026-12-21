@@ -34,8 +34,8 @@ import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.theme.AccentCyan
 import com.synthesis.ui.theme.DarkBackground
 import com.synthesis.ui.theme.TextSecondary
-import com.synthesis.viewmodel.exoplanet.ExoplanetUiState
 import com.synthesis.viewmodel.exoplanet.ExoplanetViewModel
+import kotlinx.coroutines.flow.collect
 
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,17 +44,12 @@ fun ExoplanetDashboardScreen(
     onNavigateBack: () -> Unit,
     viewModel: ExoplanetViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val generation by viewModel.archiveGeneration.collectAsState()
     val generationChecked by viewModel.archiveGenerationChecked.collectAsState()
     var preferNasa by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val isNasa = preferNasa ?: (generation != null)
-    LaunchedEffect(viewModel, generationChecked, isNasa) {
-        if (generationChecked) {
-            if (isNasa) viewModel.stopCombinedCatalog() else viewModel.loadCandidates()
-        }
-    }
+    LaunchedEffect(viewModel) { viewModel.stopCombinedCatalog() }
 
     Scaffold(
         topBar = {
@@ -103,76 +98,132 @@ fun ExoplanetDashboardScreen(
                             else -> result?.second?.let { NasaDiskDashboard(it) }
                                 ?: Text("NASA dashboard snapshot is unavailable.", modifier = Modifier.padding(16.dp))
                         }
-                    } else when (val state = uiState) {
-                        is ExoplanetUiState.Loading -> {
-                            CircularProgressIndicator(
-                                color = AccentCyan,
-                                modifier = Modifier.align(Alignment.Center)
-                            )
-                        }
-                        is ExoplanetUiState.Error -> {
-                            Text(
-                                text = state.message,
-                                color = TextSecondary,
-                                modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .padding(16.dp)
-                            )
-                        }
-                        is ExoplanetUiState.Success -> {
-                            if (state.catalogCandidates.isEmpty()) {
-                                Text(
-                                    text = "Nu există candidați cu date fizice complete pentru grafic.",
-                                    color = TextSecondary,
-                                    modifier = Modifier
-                                        .align(Alignment.Center)
-                                        .padding(16.dp)
-                                )
-                            } else {
-                                val effectiveLang = AppLanguageManager.resolveEffective(LocalAppLanguage.current)
-                                val html by produceState<String?>(null, state.catalogCandidates, effectiveLang) {
-                                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                                        RechartsDashboardHtmlBuilder.buildHtml(state.catalogCandidates, effectiveLang)
-                                    }
-                                }
-                                val loadedHtml = html
-                                if (loadedHtml == null) {
-                                    CircularProgressIndicator(color = AccentCyan, modifier = Modifier.align(Alignment.Center))
-                                } else AndroidView(
-                                    factory = { ctx ->
-                                        WebView(ctx).apply {
-                                            setLayerType(View.LAYER_TYPE_SOFTWARE, null)
-                                            settings.apply {
-                                                javaScriptEnabled = true
-                                                domStorageEnabled = true
-                                                loadWithOverviewMode = true
-                                                useWideViewPort = true
-                                                setSupportZoom(true)
-                                                builtInZoomControls = true
-                                                displayZoomControls = false
-                                                cacheMode = WebSettings.LOAD_NO_CACHE
-                                            }
-                                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                                            webViewClient = object : WebViewClient() {
-                                                override fun onRenderProcessGone(
-                                                    view: WebView?,
-                                                    detail: RenderProcessGoneDetail?
-                                                ): Boolean = true
-                                            }
-                                            // The update block owns loading so recompositions do not reset chart controls.
-                                        }
-                                    },
-                                    update = { webView ->
-                                        if (webView.tag != loadedHtml) {
-                                            webView.tag = loadedHtml
-                                            webView.loadDataWithBaseURL(null, loadedHtml, "text/html", "UTF-8", null)
-                                        }
-                                    },
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                        }
+                    } else {
+                        MixedDiskDashboard(viewModel, generation)
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?) {
+    val directory = androidx.compose.ui.platform.LocalContext.current.cacheDir
+    val revision by produceState<Long?>(null, viewModel) {
+        var next = 0L
+        viewModel.mixedSourcesChanged.collect { value = ++next }
+    }
+    val plan by produceState<Result<MixedDashboardDiskChart>?>(null, generation, revision, directory) {
+        value = null
+        if (revision == null) return@produceState
+        var built: MixedDashboardDiskChart? = null
+        try {
+            viewModel.readMixedDashboard(directory, generation) { candidates, checkActive ->
+                built = MixedDashboardDiskChart.create(directory, candidates, checkActive)
+            }
+            value = Result.success(checkNotNull(built))
+            kotlinx.coroutines.awaitCancellation()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            value = Result.failure(e)
+        } finally {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable + kotlinx.coroutines.Dispatchers.IO) { built?.close() }
+        }
+    }
+    val chart = plan?.getOrNull()
+    if (chart == null) {
+        if (plan == null) CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+        else Text("Combined chart could not be prepared.", modifier = Modifier.padding(16.dp))
+        return
+    }
+    var pageOffset by remember(chart) { mutableStateOf<Long?>(null) }
+    val offset = pageOffset
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+            Text("${tr("Loaded records")}: ${chart.rows} • ${tr("Chart-eligible records")}: ${chart.eligible}", color = TextSecondary)
+            if (chart.eligible > 0L) OutlinedButton(
+                onClick = { pageOffset = if (offset == null) 0L else null },
+                modifier = Modifier.testTag("dashboard_mixed_detail_toggle")
+            ) { Text(if (offset == null) "Browse individual chart points" else "Back to distributions") }
+        }
+        if (offset == null) {
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).testTag("dashboard_mixed_density")) {
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text("${tr("Local records")}: ${chart.bundled}", color = TextSecondary)
+                    Text("${tr("Rows with confirmed disposition")}: ${chart.confirmed}", color = TextSecondary)
+                    Text("${tr("Unvetted catalogue rows")}: ${chart.unvetted}", color = TextSecondary)
+                    Text("${tr("Periods under one day")}: ${chart.screening}", color = TextSecondary)
+                    Text("${tr("Habitable Zone")}: ${chart.habitableZone}", color = TextSecondary)
+                }
+                NasaDiskPeriodRadiusDensity(NasaArchiveDiskSnapshot.PeriodRadiusDensity(chart.radius),
+                    title = "Combined period–radius counts", tag = "dashboard_mixed_radius_density")
+                NasaDiskPeriodRadiusDensity(NasaArchiveDiskSnapshot.PeriodRadiusDensity(chart.mass),
+                    title = "Combined period–mass counts", tag = "dashboard_mixed_mass_density", mass = true)
+            }
+        } else {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                val end = minOf(chart.eligible, offset + MixedDashboardDiskChart.PAGE_SIZE)
+                Text("${tr("Points on current page")}: ${offset + 1}–$end / ${chart.eligible}", color = TextSecondary)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (offset > 0L) OutlinedButton(
+                        onClick = { pageOffset = (offset - MixedDashboardDiskChart.PAGE_SIZE).coerceAtLeast(0L) },
+                        modifier = Modifier.weight(1f).testTag("dashboard_mixed_previous")
+                    ) { Text("Previous chart page") }
+                    if (end < chart.eligible) OutlinedButton(onClick = { pageOffset = end },
+                        modifier = Modifier.weight(1f).testTag("dashboard_mixed_next")) { Text("Next chart page") }
+                }
+            }
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                val effectiveLang = AppLanguageManager.resolveEffective(LocalAppLanguage.current)
+                val result by produceState<Pair<Long, Result<String>>?>(null, chart, offset, effectiveLang) {
+                    value = offset to try {
+                        Result.success(kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            RechartsDashboardHtmlBuilder.buildHtml(chart.page(offset), effectiveLang)
+                        })
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: Exception) { Result.failure(e) }
+                }
+                val html = result?.takeIf { it.first == offset }?.second
+                if (html?.isFailure == true) {
+                    Text("Combined chart could not be prepared.", modifier = Modifier.padding(16.dp))
+                } else {
+                    val loadedHtml = html?.getOrNull()
+                    if (loadedHtml == null) {
+                        CircularProgressIndicator(color = AccentCyan, modifier = Modifier.align(Alignment.Center))
+                    } else AndroidView(
+                        factory = { ctx ->
+                            WebView(ctx).apply {
+                                setLayerType(View.LAYER_TYPE_SOFTWARE, null)
+                                settings.apply {
+                                    javaScriptEnabled = true
+                                    domStorageEnabled = true
+                                    loadWithOverviewMode = true
+                                    useWideViewPort = true
+                                    setSupportZoom(true)
+                                    builtInZoomControls = true
+                                    displayZoomControls = false
+                                    cacheMode = WebSettings.LOAD_NO_CACHE
+                                }
+                                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                                webViewClient = object : WebViewClient() {
+                                    override fun onRenderProcessGone(
+                                        view: WebView?,
+                                        detail: RenderProcessGoneDetail?
+                                    ): Boolean = true
+                                }
+                                // The update block owns loading so recompositions do not reset chart controls.
+                            }
+                        },
+                        update = { webView ->
+                            if (webView.tag != loadedHtml) {
+                                webView.tag = loadedHtml
+                                webView.loadDataWithBaseURL(null, loadedHtml, "text/html", "UTF-8", null)
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }
@@ -212,15 +263,20 @@ private fun NasaDiskDashboard(summary: NasaArchiveDiskSnapshot.BrowsePage) {
 }
 
 @Composable
-private fun NasaDiskPeriodRadiusDensity(density: NasaArchiveDiskSnapshot.PeriodRadiusDensity) {
+private fun NasaDiskPeriodRadiusDensity(
+    density: NasaArchiveDiskSnapshot.PeriodRadiusDensity,
+    title: String = "NASA period–radius counts",
+    tag: String = "dashboard_nasa_period_radius_density",
+    mass: Boolean = false,
+) {
     val periods = listOf("<1", "1–<10", "10–<100", "100–<1,000", "≥1,000")
-    val radii = listOf("<0.5", "0.5–<1", "1–<2", "2–<4", "≥4")
+    val radii = if (mass) periods else listOf("<0.5", "0.5–<1", "1–<2", "2–<4", "≥4")
     val maximum = density.cells.take(5).maxOf { it.take(5).maxOrNull() ?: 0L }.coerceAtLeast(1L).toDouble()
     val days = tr("Orbital period (days)")
-    val earthRadii = tr("Radius (Earth radii)")
-    Column(Modifier.fillMaxWidth().padding(16.dp).testTag("dashboard_nasa_period_radius_density"),
+    val earthRadii = if (mass) tr("Mass (Earth masses)") else tr("Radius (Earth radii)")
+    Column(Modifier.fillMaxWidth().padding(16.dp).testTag(tag),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("NASA period–radius counts", color = AccentCyan, style = MaterialTheme.typography.titleSmall)
+        Text(title, color = AccentCyan, style = MaterialTheme.typography.titleSmall)
         Text("$days × $earthRadii", color = TextSecondary)
         Text("Cells show row counts, not occurrence rates.", color = TextSecondary)
         Text("Scroll the table horizontally.", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
@@ -252,10 +308,10 @@ private fun NasaDiskPeriodRadiusDensity(density: NasaArchiveDiskSnapshot.PeriodR
             }
         }
         Text("${tr("Rows with both chart values")}: ${density.pairedRows}", color = TextSecondary)
-        Text("${tr("Period only")}: ${density.periodOnlyRows} • ${tr("Chart radius only")}: ${density.radiusOnlyRows}",
+        Text("${tr("Period only")}: ${density.periodOnlyRows} • ${tr(if (mass) "Chart mass only" else "Chart radius only")}: ${density.radiusOnlyRows}",
             color = TextSecondary)
         Text("${tr("Neither chart value")}: ${density.neitherRows}", color = TextSecondary)
-        Text("Chart radius requires supported catalogue provenance.", color = TextSecondary,
+        Text(if (mass) "Chart mass requires measured-mass catalogue provenance." else "Chart radius requires supported catalogue provenance.", color = TextSecondary,
             style = MaterialTheme.typography.labelSmall)
     }
 }

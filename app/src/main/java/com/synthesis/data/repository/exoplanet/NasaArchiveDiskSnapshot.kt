@@ -143,6 +143,62 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         }.getOrNull()
     }
 
+    /** Stream one pinned generation into a transactional consumer, or fail before it is published. */
+    fun visitForMix(
+        retrievedMillis: Long, checkActive: () -> Unit,
+        visitRow: (ExoplanetCandidate) -> Unit, visitSourceToi: (String) -> Unit,
+    ) {
+        val path = listOf(file, diskOnly).firstOrNull {
+            generation(it, System.currentTimeMillis()) == retrievedMillis
+        } ?: error("NASA generation is no longer available")
+        path.bufferedReader(Charsets.UTF_8).use {
+            val r = com.google.gson.stream.JsonReader(it)
+            val rowAdapter = gson.getAdapter(ExoplanetCandidate::class.java)
+            var seenRows = false
+            var seenTois = false
+            var counts: Map<String, Long>? = null
+            var rowCount = 0L
+            var toiCount = 0L
+            r.beginObject()
+            check(r.nextName() == "retrievedMillis" && r.nextLong() == retrievedMillis)
+            while (r.hasNext()) when (r.nextName()) {
+                "rawTableCounts" -> {
+                    check(counts == null)
+                    counts = buildMap {
+                        r.beginObject()
+                        while (r.hasNext()) { val key = r.nextName(); check(put(key, r.nextLong()) == null) }
+                        r.endObject()
+                    }
+                }
+                "rows" -> {
+                    check(!seenRows); seenRows = true
+                    r.beginArray()
+                    while (r.hasNext()) {
+                        checkActive()
+                        val row = checkNotNull(rowAdapter.read(r))
+                        check(row.archiveRetrievedAtMillis == retrievedMillis && row.archiveObjectKey != null &&
+                            row.archiveTable != null && !row.isLocalSnapshot)
+                        visitRow(row)
+                        rowCount++
+                    }
+                    r.endArray()
+                }
+                "sourceToiIds" -> {
+                    check(!seenTois); seenTois = true
+                    r.beginArray()
+                    while (r.hasNext()) { checkActive(); visitSourceToi(r.nextString()); toiCount++ }
+                    r.endArray()
+                }
+                else -> r.skipValue()
+            }
+            r.endObject()
+            val n = checkNotNull(counts)
+            check(r.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT && seenRows && seenTois &&
+                n.keys == setOf("pscomppars", "toi", "cumulative") && n.values.all { it in 1..Int.MAX_VALUE.toLong() } &&
+                rowCount in 1..n.values.sum() && toiCount <= n.getValue("toi"))
+        }
+    }
+
     /**
      * Query over the complete pinned official generation, retaining only this page.
      * Offset/count are after the caller's filter; the original row order is unchanged.

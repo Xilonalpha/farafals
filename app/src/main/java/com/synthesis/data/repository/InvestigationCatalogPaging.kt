@@ -120,30 +120,73 @@ internal suspend fun readInvestigationUsgsWindow(
 }
 
 internal suspend fun readInvestigationSimbadMatches(
-    target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200
+    target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200,
 ): List<JsonArray> {
+    val result = mutableListOf<JsonArray>()
+    walkInvestigationSimbadMatches(target, query, pageSize,
+        materializationLimit = INVESTIGATION_GAIA_MEMORY_LIMIT.toLong()) { result.add(it) }
+    return result
+}
+
+internal suspend fun walkInvestigationSimbadMatches(
+    target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200,
+    materializationLimit: Long? = null, checkpoint: InvestigationGaiaCheckpoint? = null,
+    onPage: (Boolean) -> Unit = {}, accept: suspend (JsonArray) -> Unit,
+): Long {
     val term = target.trim()
-    require(term.length in 1..200 && term.none { it.isISOControl() }) { "Invalid SIMBAD target" }
+    require(term.length in 1..200 && term.none { it.isISOControl() } && pageSize > 0) { "Invalid SIMBAD target" }
     val quoted = term.replace("'", "''")
     val region = "FROM basic WHERE main_id LIKE '%$quoted%'"
-    suspend fun count(): Int {
+    suspend fun count(): Long {
         val result = query("SELECT COUNT(*) $region").requireTapRows()
         check(result.size() == 1 && result[0].asJsonArray.size() == 1)
-        return result[0].asJsonArray[0].asString.toInt()
+        return result[0].asJsonArray[0].asString.toLong().also { check(it >= 0) }
     }
+    val expected = count()
+    check(materializationLimit == null || expected <= materializationLimit) { "Use the disk-backed SIMBAD route" }
     var cursor = 0L
-    return readCountedCatalog(::count, INVESTIGATION_GAIA_MEMORY_LIMIT, pageSize, read = { _, limit ->
-        query("SELECT TOP $limit oid,main_id,ra,dec,otype_txt,sp_type $region AND oid > $cursor ORDER BY oid ASC")
-            .requireTapRows().map { item ->
+    var emitted = 0L
+    while (emitted < expected) {
+        val limit = minOf(expected - emitted, pageSize.toLong()).toInt()
+        val sql = "SELECT TOP $limit oid,main_id,ra,dec,otype_txt,sp_type $region AND oid > $cursor ORDER BY oid ASC"
+        fun validate(rows: JsonArray) {
+            check(rows.size() in 1..limit) { "Invalid SIMBAD page size" }
+            var last = cursor
+            for (item in rows) {
                 val row = item.asJsonArray
-                check(row.size() == 6)
-                val oid = row[0].asString.toLong()
-                check(oid > cursor) { "Non-increasing SIMBAD oid" }
-                cursor = oid
-                row
+                check(row.size() == 6 && row[1].asString.isNotBlank())
+                val id = row[0].asString.toLong()
+                check(id > last) { "Non-increasing SIMBAD oid" }
+                last = id
             }
-    }, key = { it[0].asString })
+        }
+        val cached = checkpoint?.read(sql, expected)?.takeIf {
+            try { validate(it); true } catch (_: Exception) { false }
+        }
+        val rows = cached ?: query(sql).requireTapRows().also { validate(it) }
+        for (item in rows) {
+            val row = item.asJsonArray
+            accept(row)
+            cursor = row[0].asString.toLong()
+            emitted++
+        }
+        if (cached == null) checkpoint?.write(sql, expected, rows)
+        onPage(cached != null)
+    }
+    check(count() == expected) { "SIMBAD source count changed during paging" }
+    return emitted
 }
+
+internal data class InvestigationSimbadEndpoint(val host: String, val isMirror: Boolean, val snapshotNote: String?) {
+    val url: String get() = "https://$host/simbad/sim-tap/sync"
+    val canSupportScopedEmpty: Boolean get() = !isMirror
+}
+
+internal val investigationSimbadEndpoints = listOf(
+    InvestigationSimbadEndpoint("simbad.cds.unistra.fr", false, null),
+    InvestigationSimbadEndpoint("simbad.idia.ac.za", true, "Mirror freshness unverified"),
+    InvestigationSimbadEndpoint("simbad.cfa.harvard.edu", true, "CDS notice 2026-11-09: ingested through 2026-10-14; refresh not established"),
+)
 
 internal fun exactInvestigationTic(input: String): String? {
     val value = input.trim()

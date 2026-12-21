@@ -1,0 +1,828 @@
+{
+  "analysis": "Newtonian restricted three-body, Q1-Q12 frozen; timing only",
+  "timing_table_sha256": "7340678e4ee12d7a4a7bc6ab9083335bc98f0c3994b2a2dbec316a5f5dfde061",
+  "cutoff": 1051.0,
+  "horizon": 1450.0,
+  "results": {
+    "b": {
+      "predictions": [
+        {
+          "t": 1073.1790128069188,
+          "rho": 0.0034129509288771645,
+          "overlaps": true
+        },
+        {
+          "t": 1121.1859727073813,
+          "rho": 0.0030179841012904812,
+          "overlaps": true
+        },
+        {
+          "t": 1169.4941522966517,
+          "rho": 0.003652701503396226,
+          "overlaps": true
+        },
+        {
+          "t": 1216.840991287457,
+          "rho": 0.0032886764513390203,
+          "overlaps": true
+        },
+        {
+          "t": 1226.350955775071,
+          "rho": 0.25756748793036394,
+          "overlaps": false
+        },
+        {
+          "t": 1253.6762390724546,
+          "rho": 0.26612655249626976,
+          "overlaps": false
+        },
+        {
+          "t": 1265.7908045879785,
+          "rho": 0.0038367517321856635,
+          "overlaps": true
+        },
+        {
+          "t": 1312.9117628759664,
+          "rho": 0.0036473960091354426,
+          "overlaps": true
+        },
+        {
+          "t": 1323.7260053151797,
+          "rho": 0.26672903501526685,
+          "overlaps": false
+        },
+        {
+          "t": 1350.8536838331397,
+          "rho": 0.263868450658928,
+          "overlaps": false
+        },
+        {
+          "t": 1362.0312736115566,
+          "rho": 0.0039528273960703795,
+          "overlaps": true
+        },
+        {
+          "t": 1409.148398068632,
+          "rho": 0.003982176060694464,
+          "overlaps": true
+        },
+        {
+          "t": 1420.956378532292,
+          "rho": 0.2714288583540889,
+          "overlaps": false
+        },
+        {
+          "t": 1448.0823227195735,
+          "rho": 0.25773126964952375,
+          "overlaps": false
+        }
+      ],
+      "solver_agreement_minutes": 0.06659716844296781,
+      "one_at_a_time_not_posterior": {
+        "period": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": -925.4777667968301,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": -1063.913129327775,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": -1317.4773530806851,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": -1277.3937138312249,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": -1240.1254301576773,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 942.4576290237383,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 1003.4727171960549,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 1116.800164531378,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 0
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 1307.1585553276964,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 0
+              }
+            ]
+          }
+        ],
+        "conjunction": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": -21.235526943419245,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": -61.043496083511855,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": -22.449014565281686,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": -39.99780325877509,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": -25.099625620423467,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": -30.134454262224608,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": -30.240538312937133,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": -26.58449121641752,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 21.301762744442385,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": 61.56379107367684,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 22.48498060293059,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": 40.66332636830339,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 25.091010965879832,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": 30.448422901681624,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 30.136198515647266,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": 26.768055032080156,
+                "overlaps": true
+              }
+            ]
+          }
+        ],
+        "inclination_deg": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 0.43895119404623983,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": 3.0221429362063645,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 0.45469082906492986,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": 0.9981685665843543,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 0.5371559784543933,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": 0.4346557286407915,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 0.7251055358938174,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": 0.2643156415069825,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 10.825187424452452,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": 28.951725871520466,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 11.90001085982658,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": 21.25756531706429,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 13.71305424192542,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": 16.988821023078344,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 16.874402146677312,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": 15.605218406162749,
+                "overlaps": false
+              }
+            ]
+          }
+        ],
+        "node_deg": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 3.766206082473218,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": 11.572863619876443,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 4.113955128887028,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": 8.388082117708109,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 4.775262186631153,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": 6.334304144256748,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 6.0407833212957485,
+                "overlaps": false
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": 5.589660479490703,
+                "overlaps": false
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1073.1790128069188,
+                "matches": 1,
+                "delta_minutes": 2.9704506474081427,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1121.1859727073813,
+                "matches": 1,
+                "delta_minutes": 9.728340387882781,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1169.4941522966517,
+                "matches": 1,
+                "delta_minutes": 3.338222113343363,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1216.840991287457,
+                "matches": 1,
+                "delta_minutes": 5.62098078935378,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1265.7908045879785,
+                "matches": 1,
+                "delta_minutes": 3.903355478323647,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1312.9117628759664,
+                "matches": 1,
+                "delta_minutes": 4.331723723007599,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1362.0312736115566,
+                "matches": 1,
+                "delta_minutes": 4.8232375129373395,
+                "overlaps": true
+              },
+              {
+                "base_bjd": 1409.148398068632,
+                "matches": 1,
+                "delta_minutes": 3.984327735779516,
+                "overlaps": true
+              }
+            ]
+          }
+        ]
+      },
+      "held_out": [
+        {
+          "cycle": 25,
+          "observed": 1120.93797,
+          "observed_error_min": 70.76,
+          "predicted": 1121.1859727073813,
+          "geometric_overlap": true,
+          "residual_minutes": -357.12389862917917
+        },
+        {
+          "cycle": 27,
+          "observed": 1216.66103,
+          "observed_error_min": 15.68,
+          "predicted": 1216.840991287457,
+          "geometric_overlap": true,
+          "residual_minutes": -259.14425393806596
+        },
+        {
+          "cycle": 28,
+          "observed": 1265.68597,
+          "observed_error_min": 20.38,
+          "predicted": 1265.7908045879785,
+          "geometric_overlap": true,
+          "residual_minutes": -150.96180668908346
+        },
+        {
+          "cycle": 30,
+          "observed": 1361.87205,
+          "observed_error_min": 11.0,
+          "predicted": 1362.0312736115566,
+          "geometric_overlap": true,
+          "residual_minutes": -229.28200064154225
+        },
+        {
+          "cycle": 31,
+          "observed": 1408.9602,
+          "observed_error_min": 12.58,
+          "predicted": 1409.148398068632,
+          "geometric_overlap": true,
+          "residual_minutes": -271.00521883025067
+        }
+      ]
+    },
+    "c": {
+      "predictions": [
+        {
+          "t": 1052.3994368853914,
+          "rho": 1.0989144638734016,
+          "overlaps": false
+        },
+        {
+          "t": 1060.0041027385075,
+          "rho": 1.1060350750062418,
+          "overlaps": false
+        },
+        {
+          "t": 1067.6023628429568,
+          "rho": 1.095001426653979,
+          "overlaps": false
+        },
+        {
+          "t": 1075.1959544367148,
+          "rho": 1.0665717414081741,
+          "overlaps": false
+        },
+        {
+          "t": 1082.7863255678603,
+          "rho": 1.0216042592358436,
+          "overlaps": false
+        },
+        {
+          "t": 1090.3747583712193,
+          "rho": 0.9610473212996431,
+          "overlaps": false
+        },
+        {
+          "t": 1097.9624604939045,
+          "rho": 0.8859375676948211,
+          "overlaps": false
+        },
+        {
+          "t": 1105.550653845184,
+          "rho": 0.7974050743742234,
+          "overlaps": false
+        },
+        {
+          "t": 1113.1406966732488,
+          "rho": 0.6966847349937775,
+          "overlaps": false
+        },
+        {
+          "t": 1120.7343237669547,
+          "rho": 0.5851335706692062,
+          "overlaps": false
+        },
+        {
+          "t": 1128.334307017532,
+          "rho": 0.4642539205118997,
+          "overlaps": false
+        },
+        {
+          "t": 1135.9471753910746,
+          "rho": 0.3357225789200793,
+          "overlaps": false
+        },
+        {
+          "t": 1143.613264897264,
+          "rho": 0.20142480922874864,
+          "overlaps": false
+        },
+        {
+          "t": 1154.770815954243,
+          "rho": 0.0030117810624324033,
+          "overlaps": true
+        },
+        {
+          "t": 1166.2322442580844,
+          "rho": 0.2131582133688406,
+          "overlaps": false
+        },
+        {
+          "t": 1173.912100863574,
+          "rho": 0.3459376310589203,
+          "overlaps": false
+        },
+        {
+          "t": 1181.5736399122545,
+          "rho": 0.47036931342326077,
+          "overlaps": false
+        },
+        {
+          "t": 1189.2423436880808,
+          "rho": 0.5824311175745511,
+          "overlaps": false
+        },
+        {
+          "t": 1196.9246404340392,
+          "rho": 0.677720184348418,
+          "overlaps": false
+        },
+        {
+          "t": 1204.6241368284784,
+          "rho": 0.7515900160175181,
+          "overlaps": false
+        },
+        {
+          "t": 1212.34352651769,
+          "rho": 0.7994158358042714,
+          "overlaps": false
+        },
+        {
+          "t": 1220.085120846936,
+          "rho": 0.8170200302617239,
+          "overlaps": false
+        },
+        {
+          "t": 1357.843314083556,
+          "rho": 1.1030003768551537,
+          "overlaps": false
+        },
+        {
+          "t": 1365.4454826326698,
+          "rho": 1.1031115459579057,
+          "overlaps": false
+        },
+        {
+          "t": 1373.041884031029,
+          "rho": 1.0853280874279085,
+          "overlaps": false
+        },
+        {
+          "t": 1380.6341320926256,
+          "rho": 1.0504564415726236,
+          "overlaps": false
+        },
+        {
+          "t": 1388.2236000303994,
+          "rho": 0.9993978568304802,
+          "overlaps": false
+        },
+        {
+          "t": 1395.811527518013,
+          "rho": 0.9331415018124073,
+          "overlaps": false
+        },
+        {
+          "t": 1403.3991063318385,
+          "rho": 0.8527652176358324,
+          "overlaps": false
+        },
+        {
+          "t": 1410.9875724893113,
+          "rho": 0.7594429044040213,
+          "overlaps": false
+        },
+        {
+          "t": 1418.5783484920614,
+          "rho": 0.6544579816158416,
+          "overlaps": false
+        },
+        {
+          "t": 1426.1733558830726,
+          "rho": 0.5392227042830365,
+          "overlaps": false
+        },
+        {
+          "t": 1433.7759850896002,
+          "rho": 0.41530334570871486,
+          "overlaps": false
+        },
+        {
+          "t": 1441.3959930386675,
+          "rho": 0.28445128006450965,
+          "overlaps": false
+        }
+      ],
+      "solver_agreement_minutes": 0.0006418023258447647,
+      "one_at_a_time_not_posterior": {
+        "period": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": -160.77615703863557,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": 159.4917117085788,
+                "overlaps": true
+              }
+            ]
+          }
+        ],
+        "conjunction": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": -11.900624631234678,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": 11.893837353381969,
+                "overlaps": true
+              }
+            ]
+          }
+        ],
+        "inclination_deg": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": -0.07829266811313573,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": 0.07889891348895617,
+                "overlaps": true
+              }
+            ]
+          }
+        ],
+        "node_deg": [
+          {
+            "sign": -1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": 0.06661583061941201,
+                "overlaps": true
+              }
+            ]
+          },
+          {
+            "sign": 1,
+            "matched_geometry": [
+              {
+                "base_bjd": 1154.770815954243,
+                "matches": 1,
+                "delta_minutes": 0.19791386112046894,
+                "overlaps": true
+              }
+            ]
+          }
+        ]
+      },
+      "held_out": [
+        {
+          "cycle": 4,
+          "observed": 1154.79184,
+          "observed_error_min": 6.42,
+          "predicted": 1154.770815954243,
+          "geometric_overlap": true,
+          "residual_minutes": 30.274625890124298
+        }
+      ]
+    }
+  }
+}

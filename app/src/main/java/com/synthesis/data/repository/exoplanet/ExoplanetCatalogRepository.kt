@@ -350,6 +350,30 @@ class ExoplanetCatalogRepository internal constructor(
         }
     }
 
+    internal val mixedSourcesChanged: Flow<Unit> =
+        combine(pureTicCatalogRepo.dynamicCatalogFlow, refreshState) { _, _ -> Unit }
+
+    /** Dashboard-only bounded join; the older list route retains its original behavior. */
+    internal suspend fun <T> readMixedDashboard(
+        directory: File, generation: Long?, useRows: (Iterable<ExoplanetCandidate>, () -> Unit) -> T,
+    ): T = withContext(Dispatchers.IO) {
+        val ctx = currentCoroutineContext()
+        val local = pureTicCatalogRepo.dynamicCatalogFlow.value
+        val refresh = state.value
+        val officialIsLive = !refresh.isStale && refresh.liveCount > 0 && refresh.lastFetchedMs == generation
+        MixedCatalogDiskJoin(directory).use { join ->
+            join.build {
+                generation?.let { pinned ->
+                    checkNotNull(disk).visitForMix(pinned, ctx::ensureActive,
+                        { official(if (officialIsLive) it else it.copy(isLocalSnapshot = true)) }, ::sourceToi)
+                }
+                offlineReference.forEach { ctx.ensureActive(); offline(it) }
+                local.forEach { ctx.ensureActive(); pure(pureTicCatalogRepo.toExoplanetCandidate(it)) }
+            }
+            join.read { useRows(it, ctx::ensureActive) }
+        }
+    }
+
     fun getCandidatesFlow(): Flow<List<ExoplanetCandidate>> = flow {
         // A new reader can use the disk snapshot while the NASA import runs.
         withContext(Dispatchers.IO) { cacheLoadLock.withLock { loadCacheLocked() } }
@@ -367,10 +391,7 @@ class ExoplanetCatalogRepository internal constructor(
                 .filter { it.officialToiId != null }.mapNotNull { it.ticId.archiveTicDigits() }.toHashSet()
             (official + localReference + pure.filterNot {
                 it.officialToiId == null && it.ticId.archiveTicDigits() in knownToiHosts
-            }).distinctBy {
-                it.archiveObjectKey ?: it.officialToiId?.let { id -> "TOI:$id" } ?:
-                    "LOCAL:${it.ticId.trim().uppercase(java.util.Locale.ROOT)}:${it.toiId.trim().uppercase(java.util.Locale.ROOT)}"
-            }.sortedWith(compareBy<ExoplanetCandidate> { it.isLocalSnapshot }.thenBy { it.candidateName.lowercase(java.util.Locale.ROOT) })
+            }).distinctBy(::mixedCatalogIdentity).sortedWith(compareBy<ExoplanetCandidate> { it.isLocalSnapshot }.thenBy { it.candidateName.lowercase(java.util.Locale.ROOT) })
         }.flowOn(Dispatchers.Default))
     }
 

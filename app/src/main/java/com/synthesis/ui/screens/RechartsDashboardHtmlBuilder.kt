@@ -9,11 +9,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object RechartsDashboardHtmlBuilder {
-    internal const val MAX_MOBILE_CHART_ROWS = 600
-
-    private fun reportedMass(c: ExoplanetCandidate): Double? =
-        c.planetMassEarth?.takeIf { c.nasaMassProvenance.equals("Mass", ignoreCase = true) && it.isFinite() && it > 0.0 }
-
     internal data class PopulationChartScope(
         val inputRows: Int,
         val bundledRows: Int,
@@ -27,36 +22,21 @@ object RechartsDashboardHtmlBuilder {
         val chartSample: List<ExoplanetCandidate>
     )
 
-    internal fun chartScope(candidates: List<ExoplanetCandidate>, limit: Int = MAX_MOBILE_CHART_ROWS): PopulationChartScope {
-        require(limit >= 2)
-        val eligible = candidates.withIndex().filter { (_, c) ->
+    /** Counts every entry in the supplied, already bounded detail page. */
+    internal fun chartScope(candidates: List<ExoplanetCandidate>): PopulationChartScope {
+        val eligible = candidates.filter { c ->
             c.orbitalPeriodDays?.let { it.isFinite() && it > 0.0 } == true &&
-                (archiveChartRadius(c) != null || reportedMass(c) != null)
-        }.sortedWith(compareBy({ it.value.archiveTable.orEmpty() }, { it.value.toiId }, { it.value.ticId }, { it.index }))
-        val masses = eligible.filter { reportedMass(it.value) != null }
-        val radii = eligible.filter { archiveChartRadius(it.value) != null }
-        fun distributed(rows: List<IndexedValue<ExoplanetCandidate>>, slots: Int): List<IndexedValue<ExoplanetCandidate>> {
-            if (slots == 0) return emptyList()
-            if (rows.size <= slots) return rows
-            if (slots == 1) return listOf(rows[rows.size / 2])
-            return List(slots) { i -> rows[((i.toLong() * (rows.size - 1)) / (slots - 1)).toInt()] }
+                (archiveChartRadius(c) != null || archiveChartMass(c) != null)
         }
-        val sample = if (eligible.size <= limit) eligible else {
-            val selected = linkedMapOf<Int, IndexedValue<ExoplanetCandidate>>()
-            fun accept(rows: List<IndexedValue<ExoplanetCandidate>>) {
-                rows.forEach { selected.putIfAbsent(it.index, it) }
-            }
-            accept(distributed(masses, limit / 2))
-            accept(distributed(radii, limit - limit / 2))
-            accept(distributed(eligible.filter { it.index !in selected }, limit - selected.size))
-            selected.values.toList()
-        }
-        val flags = candidates.map { archivePopulationFlags(it, applySingleStarHabitableZone = !it.isCircumbinary) }
+        val flags = candidates.map(::archivePopulationFlagsForChart)
         return PopulationChartScope(candidates.size, candidates.count { it.isLocalSnapshot },
             flags.count { it.confirmed }, flags.count { it.hasScreeningFlag },
             flags.count { it.inHabitableZone }, flags.count { it.unvetted },
-            eligible.size, radii.size, masses.size, sample.map { it.value })
+            eligible.size, eligible.count { archiveChartRadius(it) != null },
+            eligible.count { archiveChartMass(it) != null }, eligible)
     }
+
+    private fun archivePopulationFlagsForChart(c: ExoplanetCandidate) = archivePopulationFlags(c)
 
     /**
      * SYN-487, SYN-488, SYN-489: Builds validated JSON payload for log-log plotting.
@@ -71,7 +51,7 @@ object RechartsDashboardHtmlBuilder {
         candidates.forEach { c ->
             val p = c.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 } ?: return@forEach
             val r = archiveChartRadius(c)
-            val m = reportedMass(c)
+            val m = archiveChartMass(c)
 
             // Require at least valid positive period and either valid positive mass or radius
             if (r == null && m == null) return@forEach
@@ -123,30 +103,30 @@ object RechartsDashboardHtmlBuilder {
             "shortPeriod", "kpiAnom", "fAnom", "legAnom", "kpiPlot", "kpiConf", "retrieved")
         val values = when (language) {
             AppLanguage.ROMANIAN -> listOf(
-                "Înregistrări încărcate", "Date locale", "Import NASA din sesiune", "Eșantion pentru grafic",
-                "Totalurile sunt pentru datele încărcate, nu pentru întreaga arhivă NASA. Eșantionul determinist nu este reprezentativ statistic.",
-                "Afișate din eșantionul axei", "Eligibile pe axă", "Referința razei", "Referința masei",
+                "Înregistrări încărcate", "Date locale", "Import NASA din sesiune", "Puncte pe pagina curentă",
+                "Numărătorile se referă doar la pagina curentă. Folosește distribuția pentru întregul catalog combinat.",
+                "Afișate pe axă în această pagină", "Eligibile pe axă", "Referința razei", "Referința masei",
                 "Perioadă de catalog ultra-scurtă (<1 zi)", "Perioade sub o zi", "Sub o zi", "Perioadă de catalog sub o zi",
                 "Eligibile pentru grafic / încărcate", "Confirmate în datele încărcate", "Descărcat la (UTC)"
             )
             AppLanguage.ITALIAN -> listOf(
-                "Record caricati", "Dati locali", "Import NASA della sessione", "Campione del grafico",
-                "I totali riguardano i dati caricati, non tutto l’archivio NASA. Il campione deterministico non è rappresentativo.",
-                "Mostrati dal campione dell’asse", "Idonei per asse", "Riferimento del raggio", "Riferimento della massa",
+                "Record caricati", "Dati locali", "Import NASA della sessione", "Punti della pagina corrente",
+                "I totali riguardano solo la pagina corrente. Usa la distribuzione per il catalogo combinato.",
+                "Mostrati sull’asse nella pagina", "Idonei per asse", "Riferimento del raggio", "Riferimento della massa",
                 "Periodo catalogato ultra-corto (<1 giorno)", "Periodi sotto un giorno", "Sotto un giorno", "Periodo catalogato sotto un giorno",
                 "Idonei al grafico / caricati", "Confermati nei dati caricati", "Recuperato il (UTC)"
             )
             AppLanguage.GERMAN -> listOf(
-                "Geladene Datensätze", "Lokale Daten", "NASA-Import dieser Sitzung", "Diagrammstichprobe",
-                "Die Summen beziehen sich auf die geladenen Daten, nicht auf das gesamte NASA-Archiv. Die deterministische Stichprobe ist nicht repräsentativ.",
-                "Aus Achsenstichprobe angezeigt", "Für Achse geeignet", "Radiusreferenz", "Massenreferenz",
+                "Geladene Datensätze", "Lokale Daten", "NASA-Import dieser Sitzung", "Punkte der aktuellen Seite",
+                "Die Summen gelten nur für diese Seite. Die Verteilung umfasst den kombinierten Katalog.",
+                "Auf der Achse in dieser Seite angezeigt", "Für Achse geeignet", "Radiusreferenz", "Massenreferenz",
                 "Ultrakurze Katalogperiode (<1 Tag)", "Perioden unter einem Tag", "Unter einem Tag", "Katalogperiode unter einem Tag",
                 "Darstellbar / geladen", "Bestätigt in geladenen Daten", "Abgerufen am (UTC)"
             )
             else -> listOf(
-                "Loaded records", "Local records", "NASA import this session", "Chart sample",
-                "Totals cover loaded records, not the entire NASA archive. The deterministic sample is not statistically representative.",
-                "Shown from axis sample", "Axis-eligible records", "Radius reference", "Mass reference",
+                "Loaded records", "Local records", "NASA import this session", "Points on current page",
+                "Counts cover this page only. Use distributions for the combined catalogue.",
+                "Shown on axis on this page", "Axis-eligible records", "Radius reference", "Mass reference",
                 "Ultra-short catalog period (<1 day)", "Periods under one day", "Under one day", "Catalog period under one day",
                 "Chart-eligible / loaded", "Confirmed in loaded records", "Retrieved at (UTC)"
             )

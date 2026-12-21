@@ -294,6 +294,13 @@ class VisualAuditCaptureTest {
             capture("exoplanet-dashboard-nasa-period-radius")
             tap("dashboard_combined_scope")
         }
+        if (stage == "after") {
+            ui.waitUntil(timeoutMillis = 18_000) {
+                ui.onAllNodesWithTag("dashboard_mixed_detail_toggle").fetchSemanticsNodes().isNotEmpty()
+            }
+            capture("exoplanet-dashboard-mixed-density")
+            tap("dashboard_mixed_detail_toggle")
+        }
         val dashboardOwner = ui.activity
         val dashboardProbe = java.util.concurrent.atomic.AtomicReference("webview_absent")
         fun webView(v: android.view.View): android.webkit.WebView? {

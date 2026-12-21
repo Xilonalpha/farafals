@@ -46,6 +46,7 @@ jobs:
           python3 repair_audit/planet_hunter/replay-residuals.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/replay.log
           python3 repair_audit/planet_hunter/replay-tce231717326.py "$RUNNER_TEMP/hunter-fits" --live-exomast --kotlinc "$compiler" | tee hunter-residual-evidence/tic231717326.log
           python3 repair_audit/planet_hunter/test-tess-sector-index.py
+          PYTHONDONTWRITEBYTECODE=1 python3 repair_audit/planet_hunter/test-tess-target-coverage.py
           python3 -m unittest discover -s repair_audit/final_release -p test_audit_ci.py
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sector-cadences.log
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --pi-mensae --kotlinc "$compiler" | tee hunter-residual-evidence/native-pi-mensae.log
@@ -74,6 +75,16 @@ jobs:
           python3 -m pip install --only-binary=:all: 'numpy==2.3.5' 'scipy==1.17.0'
           compiler="$RUNNER_TEMP/hunter-kotlin/kotlinc/bin/kotlinc"
           python3 repair_audit/planet_hunter/replay-toi1338-timing.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/toi1338.log
+          python3 repair_audit/planet_hunter/kepler47-physical-controls.py | tee hunter-residual-evidence/kepler47-physical-controls.log
+      - name: Run independent detector controls offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/hunter-research-python"
+          py="$RUNNER_TEMP/hunter-research-python/bin/python"
+          "$py" -m pip install --only-binary=:all: -r repair_audit/planet_hunter/coherent-matched-requirements.txt
+          "$py" repair_audit/planet_hunter/replay-coherent-matched.py "$RUNNER_TEMP/hunter-fits" --self-test | tee hunter-residual-evidence/coherent-matched-controls.log
+          "$py" repair_audit/planet_hunter/replay-local-block-overlap.py "$RUNNER_TEMP/hunter-fits" --self-test | tee hunter-residual-evidence/local-overlap-controls.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

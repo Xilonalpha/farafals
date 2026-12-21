@@ -59,7 +59,7 @@ class ArchivePresentationTest {
         val proxyMass = measuredMass.copy(toiId = "minimum", nasaMassProvenance = "Msini")
         val radiusRows = (0 until 1_000).map { catalog.copy(toiId = "fixture-$it") }
         val candidates = radiusRows + listOf(bundled, confirmedWithoutPeriod, measuredMass, proxyMass)
-        val scope = RechartsDashboardHtmlBuilder.chartScope(candidates, limit = 14)
+        val scope = RechartsDashboardHtmlBuilder.chartScope(candidates)
         assertEquals(1004, scope.inputRows)
         assertEquals(1002, scope.chartEligibleRows)
         assertEquals(1001, scope.radiusEligibleRows)
@@ -67,13 +67,46 @@ class ArchivePresentationTest {
         assertEquals(1, scope.bundledRows)
         assertEquals(2, scope.confirmedRows)
         assertEquals(1, scope.screeningRows)
-        assertEquals(14, scope.chartSample.size)
+        assertEquals(1002, scope.chartSample.size)
         assertTrue(measuredMass in scope.chartSample)
         assertFalse(proxyMass in scope.chartSample)
+        val root = java.nio.file.Files.createTempDirectory("mixed-chart-test").toFile()
+        try {
+            com.synthesis.ui.screens.MixedDashboardDiskChart.create(root, candidates).use { disk ->
+                assertEquals(1004L, disk.rows)
+                assertEquals(1002L, disk.eligible)
+                assertEquals(1004L, disk.radius.sumOf { it.sum() })
+                assertEquals(1004L, disk.mass.sumOf { it.sum() })
+                val pageSize = com.synthesis.ui.screens.MixedDashboardDiskChart.PAGE_SIZE
+                val replay = (0L until disk.eligible step pageSize.toLong()).flatMap { disk.page(it) }
+                assertEquals(scope.chartSample, replay)
+                assertTrue(disk.page(999).any { it.toiId == "measured" })
+                assertTrue(disk.page(disk.eligible).isEmpty())
+            }
+            assertTrue(root.listFiles().orEmpty().isEmpty())
+        } finally { root.deleteRecursively() }
         val flagged = RechartsDashboardHtmlBuilder.buildPlottableJsonArray(listOf(catalog, bundled))
         assertFalse(flagged.getJSONObject(0).getBoolean("hasScreeningFlag"))
         assertTrue(flagged.getJSONObject(1).getBoolean("hasScreeningFlag"))
         assertFalse(flagged.getJSONObject(0).has("score"))
-        assertEquals(scope.chartSample, RechartsDashboardHtmlBuilder.chartScope(candidates, limit = 14).chartSample)
+        assertEquals(scope.chartSample, RechartsDashboardHtmlBuilder.chartScope(candidates).chartSample)
+    }
+
+    @Test fun failedOrCancelledBuildDoesNotExposePartialIndex() {
+        val root = java.nio.file.Files.createTempDirectory("mixed-chart-cancel-test").toFile()
+        try {
+            var steps = 0
+            assertThrows(java.util.concurrent.CancellationException::class.java) {
+                com.synthesis.ui.screens.MixedDashboardDiskChart.create(root, List(10) { catalog.copy(toiId = "fixture-$it") }) {
+                    if (++steps == 4) throw java.util.concurrent.CancellationException()
+                }
+            }
+            assertTrue(root.listFiles().orEmpty().isEmpty())
+            com.synthesis.ui.screens.MixedDashboardDiskChart.create(root, listOf(catalog)).use { disk ->
+                val html = RechartsDashboardHtmlBuilder.buildHtml(disk.page(0))
+                assertTrue(html.contains("const TOTAL_CHART_ELIGIBLE = 1;"))
+                assertTrue(html.contains("const RAW_EXOPLANETS = [{"))
+            }
+        } finally { root.deleteRecursively() }
     }
 }

@@ -458,6 +458,7 @@ class SynthesisRepository @Inject constructor(
         val analysisDeferred: Boolean,
         val coverage: InvestigationArchiveCoverage,
         val reusedPages: Int = 0,
+        val providerNote: String? = null,
     )
 
     private fun archiveAnalysisEstimate(row: ObservationEntity): Long =
@@ -987,37 +988,129 @@ class SynthesisRepository @Inject constructor(
             }
         }
 
+    private fun simbadObservation(arr: com.google.gson.JsonArray, source: String, host: String): ObservationEntity {
+        val mainId = arr[1].takeIf { !it.isJsonNull }?.asString ?: error("SIMBAD object lacks its main identifier")
+        val ra = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 }
+        val dec = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 }
+        val otype = if (!arr[4].isJsonNull) arr[4].asString else "UNKNOWN"
+        val spType = if (!arr[5].isJsonNull) arr[5].asString else "N/A"
+        val encoded = java.net.URLEncoder.encode(mainId, "UTF-8")
+        return ObservationEntity(
+            id = "simbad_${arr[0].asString}",
+            investigationId = "",
+            sourceId = "simbad",
+            sourceName = source,
+            entity = mainId,
+            timestamp = 0L, // Catalog entry has no event time
+            latitude = dec,
+            longitude = ra,
+            altitude = null,
+            value = ra ?: Double.NaN,
+            unit = if (ra != null) "RA_deg" else "RA_unavailable",
+            expectedValue = null,
+            deviation = null,
+            rawData = "https://$host/simbad/sim-id?Ident=$encoded",
+            normalizedData = "[ICRS] SIMBAD $mainId [$otype, Sp=$spType] | RA=${ra?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} Dec=${dec?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN]",
+            uncertainty = Float.NaN,
+            observationType = ObservationType.ASTRONOMICAL.name
+        )
+    }
+
     suspend fun fetchSimbadData(query: String): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val data = readInvestigationSimbadMatches(query, query = { simbadTapApi.querySimbadTap(query = it) })
-                data.mapIndexed { idx, arr ->
-                    val mainId = arr[1].takeIf { !it.isJsonNull }?.asString ?: error("SIMBAD object lacks its main identifier")
-                    val ra = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 }
-                    val dec = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 }
-                    val otype = if (!arr[4].isJsonNull) arr[4].asString else "UNKNOWN"
-                    val spType = if (!arr[5].isJsonNull) arr[5].asString else "N/A"
-                    val encoded = java.net.URLEncoder.encode(mainId, "UTF-8")
-                    ObservationEntity(
-                        id = "simbad_${mainId.replace(" ", "_")}_$idx",
-                        investigationId = "",
-                        sourceId = "simbad",
-                        sourceName = "CDS SIMBAD",
-                        entity = mainId,
-                        timestamp = 0L, // Catalog entry has no event time
-                        latitude = dec,
-                        longitude = ra,
-                        altitude = null,
-                        value = ra ?: Double.NaN,
-                        unit = if (ra != null) "RA_deg" else "RA_unavailable",
-                        expectedValue = null,
-                        deviation = null,
-                        rawData = "https://simbad.cds.unistra.fr/simbad/sim-id?Ident=$encoded",
-                        normalizedData = "[ICRS] SIMBAD $mainId [$otype, Sp=$spType] | RA=${ra?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} Dec=${dec?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN]",
-                        uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
-                    )
+                readInvestigationSimbadMatches(query, query = { simbadTapApi.querySimbadTap(query = it) })
+                    .map { simbadObservation(it, "CDS SIMBAD", "simbad.cds.unistra.fr") }
+            }
+        }
+
+    internal suspend fun archiveSimbadInvestigation(investigationId: String, target: String): Result<ArchivedCatalog> =
+        withContext(Dispatchers.IO) {
+            runCatchingPreservingCancellation {
+                val attempts = mutableListOf<String>()
+                for (provider in investigationSimbadEndpoints) {
+                    currentCoroutineContext().ensureActive()
+                    val result = runCatchingPreservingCancellation {
+                        val labeledSource = if (provider.isMirror) "CDS SIMBAD mirror (${provider.host})" else "CDS SIMBAD"
+                        val scope = JsonObject().apply {
+                            addProperty("endpoint", provider.url)
+                            addProperty("queryScope", "basic.main_id LIKE contains; not a SIMBAD exclusion")
+                            addProperty("target", target.trim())
+                            addProperty("providerSnapshot", provider.snapshotNote ?: "Primary provider")
+                            addProperty("retrievalNote", "Archive assembly time; verified TAP pages may be resumed from the preceding 24 hours")
+                        }
+                        val checkpoint = InvestigationGaiaCheckpoint(java.io.File(investigationArchiveDir(investigationId),
+                            "simbad-page-${archiveFileKey(provider.url)}"))
+                        archiveWriter(investigationId, labeledSource, scope).use { archive ->
+                            val analysis = InvestigationAnalysisWindow<ObservationEntity>()
+                            val coverage = InvestigationArchiveCoverage()
+                            var reused = 0
+                            val count = walkInvestigationSimbadMatches(target,
+                                query = { simbadTapApi.querySimbadTapAt(provider.url, query = it) },
+                                checkpoint = checkpoint, onPage = { if (it) reused++ }) { row ->
+                                currentCoroutineContext().ensureActive()
+                                val observation = simbadObservation(row, labeledSource, provider.host)
+                                coverage.row(observation.value, hasVerifiedEventTime = false)
+                                archive.row(JsonObject().apply {
+                                    addProperty("oid", row[0].asString)
+                                    add("tapRow", row)
+                                })
+                                analysis.add(observation, archiveAnalysisEstimate(observation))
+                            }
+                            check(count != 0L || provider.canSupportScopedEmpty) {
+                                "Empty outdated or unverified mirror result is not coverage"
+                            }
+                            currentCoroutineContext().ensureActive()
+                            ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred, coverage,
+                                reused, provider.snapshotNote ?: "Primary CDS endpoint")
+                        }
+                    }
+                    result.getOrNull()?.let { return@runCatchingPreservingCancellation it }
+                    val failure = result.exceptionOrNull()
+                    val code = if (failure is retrofit2.HttpException) "HTTP ${failure.code()}"
+                        else failure?.javaClass?.simpleName ?: "unknown"
+                    attempts.add("${provider.host}: $code")
                 }
+                // Independently labeled resolver evidence: a cached SIMBAD-derived position may
+                // support a named-object lookup, never fill in a failed broad TAP catalogue scope.
+                for (host in investigationSesameHosts) {
+                    currentCoroutineContext().ensureActive()
+                    val fallback = runCatchingPreservingCancellation {
+                        val endpoint = investigationSesameUrl(host, target.trim())
+                        val (position, raw) = simbadTapApi.resolveSimbadSesameAt(endpoint).use { body ->
+                            parseInvestigationSesame(body.byteStream(), target.trim())
+                        }
+                        val scope = JsonObject().apply {
+                            addProperty("endpoint", endpoint)
+                            addProperty("target", target.trim())
+                            addProperty("coverage", "Exact named position only; TAP catalogue search unavailable")
+                            addProperty("coordinateSystem", "Sesame J2000 position, as published")
+                            addProperty("providerReportedCache", position.reportedCache)
+                            addProperty("resolver", position.resolver)
+                            addProperty("previousTapAttempts", attempts.joinToString("; "))
+                        }
+                        archiveWriter(investigationId, "CDS Sesame / SIMBAD name resolver", scope).use { archive ->
+                            archive.row(JsonObject().apply {
+                                addProperty("canonicalName", position.canonicalName)
+                                addProperty("raJ2000Degrees", position.raDegrees)
+                                addProperty("decJ2000Degrees", position.decDegrees)
+                                addProperty("rawResponse", raw)
+                            })
+                            currentCoroutineContext().ensureActive()
+                            val receipt = archive.seal(1)
+                            ArchivedCatalog(receipt, emptyList(), false, InvestigationArchiveCoverage().apply {
+                                row(Double.NaN, hasVerifiedEventTime = false)
+                            }, providerNote = "TAP unavailable; Sesame named position only: ${position.canonicalName}, " +
+                                "RA ${position.raDegrees}°, Dec ${position.decDegrees}° (J2000)" +
+                                if (position.reportedCache) "; resolver reports cache" else "")
+                        }
+                    }
+                    fallback.getOrNull()?.let { return@runCatchingPreservingCancellation it }
+                    val failure = fallback.exceptionOrNull()
+                    attempts.add("Sesame $host: " + if (failure is retrofit2.HttpException) "HTTP ${failure.code()}"
+                        else failure?.javaClass?.simpleName ?: "unknown")
+                }
+                error("SIMBAD coverage unavailable (${attempts.joinToString("; ")})")
             }
         }
 

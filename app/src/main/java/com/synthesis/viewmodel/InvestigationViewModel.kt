@@ -156,11 +156,15 @@ class InvestigationViewModel @Inject constructor(
                 }
             }
             if (onlineSources.any { it.id == "simbad" }) {
-                repository.fetchSimbadData(query = query).onFailure {
-                    _logs.value = _logs.value + "CDS SIMBAD: coverage unavailable (${it.javaClass.simpleName})"
-                }.getOrNull()?.let {
-                    allObservations.addAll(it.map { o -> scopeObs(o) })
-                    _logs.value = _logs.value + "CDS SIMBAD: ${it.size} objects"
+                repository.archiveSimbadInvestigation(investigationId, query).onFailure {
+                    _logs.value = _logs.value + (it.message ?: "CDS SIMBAD: coverage unavailable")
+                }.getOrNull()?.let { result ->
+                    allObservations.addAll(result.analysisRows.map { o -> scopeObs(o) })
+                    _logs.value = _logs.value + "CDS SIMBAD: ${result.archive.rows} archived objects for this name query; " +
+                        "${result.reusedPages} resumed pages; ${result.providerNote ?: "provider scope unknown"}; " +
+                        (if (result.analysisDeferred) "full archive exceeds legacy analysis window, not analyzed" else
+                            "${result.analysisRows.size} included in analysis")
+                    refreshCatalogArchives()
                 }
             }
             if (onlineSources.any { it.id == "vizier" }) {

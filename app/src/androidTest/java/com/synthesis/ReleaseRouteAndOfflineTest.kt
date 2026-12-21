@@ -234,13 +234,17 @@ class ReleaseRouteAndOfflineTest {
                 .assert(hasText(trNow("Verified cached import"), substring = true))
             ui.onNodeWithTag("exoplanet_dashboard").performClick()
             ui.waitUntil(timeoutMillis = 18_000) {
+                ui.onAllNodesWithTag("dashboard_mixed_detail_toggle").fetchSemanticsNodes().isNotEmpty()
+            }
+            ui.onNodeWithTag("dashboard_mixed_detail_toggle").performClick()
+            ui.waitUntil(timeoutMillis = 18_000) {
                 dashboardValue(
                     """
                     (typeof TOTAL_INPUT_COUNT !== 'undefined') &&
                     TOTAL_INPUT_COUNT > 0 && TOTAL_BUNDLED > 0 &&
                     TOTAL_BUNDLED <= TOTAL_INPUT_COUNT &&
                     TOTAL_CHART_ELIGIBLE > 0 && TOTAL_CHART_ELIGIBLE <= TOTAL_INPUT_COUNT &&
-                    RAW_EXOPLANETS.length <= 600 &&
+                    RAW_EXOPLANETS.length <= 50 &&
                     document.body.innerText.includes(I18N.scopeNote)
                     """.trimIndent()
                 ) == "true"
