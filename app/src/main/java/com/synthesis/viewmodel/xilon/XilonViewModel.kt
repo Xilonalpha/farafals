@@ -9,6 +9,8 @@ import com.synthesis.data.local.UserApiKeysState
 import com.synthesis.data.local.UserApiKeysStore
 import com.synthesis.data.local.entity.XilonDiscoveryEntity
 import com.synthesis.data.repository.xilon.XilonRepository
+import com.synthesis.data.repository.xilon.TicPage
+import com.synthesis.data.repository.xilon.TicFilter
 import com.synthesis.data.service.ai.AiAnalysisResult
 import com.synthesis.data.service.ai.AiModelSpec
 import com.synthesis.data.service.ai.AstrophysicsAiService
@@ -64,9 +66,6 @@ class XilonViewModel @Inject constructor(
     )
 
     val curatedTargets: List<TargetStarCandidate> = xilonRepository.getCuratedTargets()
-    val pureTicCatalog: List<PureTicCandidate> get() = xilonRepository.getPureTicCatalog()
-    val pureTicCatalogFlow: StateFlow<List<PureTicCandidate>> = xilonRepository.getPureTicCatalogFlow()
-
     private val _isLiveStreamActive = MutableStateFlow<Boolean>(false)
     val isLiveStreamActive: StateFlow<Boolean> = _isLiveStreamActive.asStateFlow()
 
@@ -94,60 +93,19 @@ class XilonViewModel @Inject constructor(
     private val _ticSortOption = MutableStateFlow<TicSortOption>(TicSortOption.LIVE_NEWEST)
     val ticSortOption: StateFlow<TicSortOption> = _ticSortOption.asStateFlow()
 
-    val filteredTicCandidates: StateFlow<List<PureTicCandidate>> = combine(
-        pureTicCatalogFlow,
-        _ticSearchQuery,
-        _ticHabitableOnly,
-        _ticTypeFilter,
-        _ticSortOption
-    ) { list, query, habitableOnly, typeFilter, sortOption ->
-        var result = list
+    private val ticOffset = MutableStateFlow(0L)
+    private val ticRetry = MutableStateFlow(0L)
+    internal val ticPage = xilonRepository.browse(
+        combine(_ticSearchQuery, _ticHabitableOnly, _ticTypeFilter, _ticSortOption, ::TicFilter),
+        ticOffset, ticRetry
+    ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TicPage(loading = true))
 
-        if (query.isNotBlank()) {
-            val q = query.trim().lowercase()
-            result = result.filter {
-                it.ticId.contains(q) || it.name.lowercase().contains(q) || it.sector.lowercase().contains(q)
-            }
-        }
-
-        if (habitableOnly) {
-            result = result.filter { it.isInHabitableZone }
-        }
-
-        if (typeFilter != "ALL") {
-            result = when (typeFilter) {
-                "LIVE" -> result.filter { it.isLiveIngested }
-                "SUPER_EARTH" -> result.filter {
-                    it.potentialPlanetaryType.contains("Super-Pământ", ignoreCase = true) ||
-                        it.potentialPlanetaryType.contains("Terestră", ignoreCase = true)
-                }
-                "NEPTUNE" -> result.filter { it.potentialPlanetaryType.contains("Neptun", ignoreCase = true) }
-                "JOVIAN" -> result.filter {
-                    it.potentialPlanetaryType.contains("Jovian", ignoreCase = true) ||
-                        it.potentialPlanetaryType.contains("Gigant", ignoreCase = true)
-                }
-                "UNKNOWN_PERIOD" -> result.filter { it.estimatedPeriodDays?.let { p -> p.isFinite() && p > 0.0 } != true }
-                else -> result
-            }
-        }
-
-        when (sortOption) {
-            TicSortOption.LIVE_NEWEST -> result.sortedByDescending { it.ingestionTimestamp }
-            TicSortOption.SNR_DESC, TicSortOption.SNR_HIGHEST -> result.sortedByDescending { c -> c.snrSigma.takeIf { c.snrMeasured && it.isFinite() && it > 0.0 } }
-            TicSortOption.DEPTH_DESC -> result.sortedByDescending { c -> c.transitDepthPpm.takeIf { it.isFinite() && it > 0.0 } }
-            TicSortOption.PERIOD_ASC, TicSortOption.PERIOD_SHORTEST -> result.sortedBy { it.estimatedPeriodDays?.takeIf { p -> p > 0.0 } ?: Double.MAX_VALUE }
-            TicSortOption.DISTANCE_ASC -> result.sortedBy { it.distancePc.takeIf { d -> d.isFinite() && d > 0.0 } ?: Double.MAX_VALUE }
-            // SYN-356: Negative and zero magnitudes (e.g. Sirius, Vega) are physically valid; only missing/non-finite Tmag sort last
-            TicSortOption.TMAG_BRIGHTEST -> result.sortedWith(
-                compareBy<PureTicCandidate> { !it.tmagAvailable || !it.apparentMag.isFinite() }
-                    .thenBy { it.apparentMag }
-            )
-        }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = xilonRepository.getPureTicCatalog()
-    )
+    fun retryTicPage() { ticRetry.value++ }
+    fun nextTicPage() {
+        val page = ticPage.value
+        if (page.end < page.total) ticOffset.value = page.end
+    }
+    fun previousTicPage() { ticOffset.value = (ticPage.value.offset - TicPage.SIZE).coerceAtLeast(0L) }
 
     private var analysisJob: Job? = null
     private var chatJob: Job? = null
@@ -384,12 +342,7 @@ class XilonViewModel @Inject constructor(
     fun saveCurrentResult(notes: String? = null) {
         val current = _uiState.value
         if (current is XilonUiState.Success) {
-            val sanitizedSector = xilonRepository.sanitizeSectorForResult(current.result)
-            val sanitizedResult = current.result.copy(sector = sanitizedSector)
-            _uiState.value = current.copy(result = sanitizedResult)
-            viewModelScope.launch {
-                xilonRepository.saveDiscovery(sanitizedResult, notes)
-            }
+            saveCurrentDetectionToDatabase(current.result, notes)
         }
     }
 
@@ -655,18 +608,22 @@ class XilonViewModel @Inject constructor(
     }
 
     fun setTicSearchQuery(query: String) {
+        ticOffset.value = 0L
         _ticSearchQuery.value = query
     }
 
     fun setTicHabitableOnly(enabled: Boolean) {
+        ticOffset.value = 0L
         _ticHabitableOnly.value = enabled
     }
 
     fun setTicTypeFilter(filter: String) {
+        ticOffset.value = 0L
         _ticTypeFilter.value = filter
     }
 
     fun setTicSortOption(option: TicSortOption) {
+        ticOffset.value = 0L
         _ticSortOption.value = option
     }
 
@@ -725,13 +682,13 @@ class XilonViewModel @Inject constructor(
     fun scanPresetTarget(candidate: TargetStarCandidate) = runScan(candidate.ticId)
     // SYN-362: Persist the explicitly passed result instead of silently saving UI state
     fun saveCurrentDetectionToDatabase(result: XilonDetectionResult, notes: String? = "Autosaved from scan") {
-        val sanitizedSector = xilonRepository.sanitizeSectorForResult(result)
-        val sanitizedResult = result.copy(sector = sanitizedSector)
-        val current = _uiState.value
-        if (current is XilonUiState.Success && current.result === result) {
-            _uiState.value = current.copy(result = sanitizedResult)
-        }
         viewModelScope.launch {
+            val sanitizedSector = xilonRepository.sanitizeSectorForResult(result)
+            val sanitizedResult = result.copy(sector = sanitizedSector)
+            val current = _uiState.value
+            if (current is XilonUiState.Success && current.result === result) {
+                _uiState.value = current.copy(result = sanitizedResult)
+            }
             xilonRepository.saveDiscovery(sanitizedResult, notes)
         }
     }

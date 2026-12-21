@@ -134,7 +134,6 @@ def tabs():
 def state_branches():
     providers = {
         "ExoplanetScreen": ("exoplanets", "ExoplanetUiState"),
-        "ExoplanetDashboardScreen": ("exoplanet_dashboard", "ExoplanetUiState"),
         "XilonDiscoveryScreen": ("xilon_discovery", "XilonUiState"),
         "InvestigationDetailScreen": ("investigation", "AnalysisState"),
         "RomanMicrolensingView": ("advanced_lab/roman_microlensing", "MicrolensingArchiveState"),
@@ -150,8 +149,21 @@ def state_branches():
         for branch, loc in branches.items():
             add(parent + "/state/" + branch.lower(), parent, "state", loc, "Conditional UI branch")
     probes = {
+        "xilon_discovery": ("XilonDiscoveryScreen", {
+            "tic_loading": "if (ticPage.loading)",
+            "tic_failure": "if (ticPage.failed)",
+            "tic_empty": "if (filteredTicCandidates.isEmpty())",
+            "tic_paging": "tic_navigation",
+        }),
         "exoplanet_dashboard": ("ExoplanetDashboardScreen", {
-            "empty_catalog": "state.catalogCandidates.isEmpty()",
+            "empty_catalog": "chart.rows == 0L",
+            "loading": "!generationChecked",
+            "error": "Combined chart could not be prepared.",
+            "success": "dashboard_mixed_density",
+            "nasa_unavailable": "NASA dashboard snapshot is unavailable.",
+            "nasa_scope": "dashboard_nasa_disk_scope",
+            "detail_error": "html?.isFailure == true",
+            "detail_paging": "dashboard_mixed_next",
             "populated_graph": "webView.loadDataWithBaseURL",
         }),
         "advanced_lab/fits_summary": ("FitsHeaderSummaryScreen", {

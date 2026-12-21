@@ -3,11 +3,14 @@ package com.synthesis
 import androidx.room.Room
 import com.synthesis.data.local.SynthesisDatabase
 import com.synthesis.data.local.entity.PureTicEntity
-import com.synthesis.data.repository.xilon.readPinnedPureTicRoster
+import com.synthesis.data.repository.xilon.*
+import com.synthesis.domain.model.xilon.TicSortOption
 import com.synthesis.domain.model.xilon.PureTicCandidate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.MutableStateFlow
+import com.synthesis.data.remote.api.*
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -43,6 +46,94 @@ class PureTicRoomRosterTest {
     private fun database() = Room.inMemoryDatabaseBuilder(
         RuntimeEnvironment.getApplication(), SynthesisDatabase::class.java
     ).build()
+
+    @Test fun browserRefreshesOnRoomWriteAndReusesPinnedRosterBetweenPages() = runBlocking {
+        val db = database()
+        try {
+            val dao = db.pureTicDao()
+            val guarded = object : com.synthesis.data.local.dao.PureTicDao by dao {
+                override fun observeAll(): kotlinx.coroutines.flow.Flow<List<PureTicEntity>> =
+                    error("XILON must not start a full-list observer")
+            }
+            fun <T : Any> offline(type: Class<T>): T = requireNotNull(type.cast(java.lang.reflect.Proxy.newProxyInstance(
+                type.classLoader, arrayOf(type)
+            ) { _, _, _ -> error("Local search contacted a remote API") }))
+            val astro = com.synthesis.engine.astrometry.AstrometryEngine()
+            val geometry = com.synthesis.engine.validation.TessHeasarcValidationEngine(astro)
+            val pure = PureTicCatalogRepository(guarded, db.cachedExoplanetDao(), astro, geometry,
+                offline(ExoplanetArchiveApi::class.java), offline(SimbadTapApi::class.java),
+                offline(VizieRTapApi::class.java), okhttp3.OkHttpClient())
+            val repo = XilonRepository(db, RuntimeEnvironment.getApplication(), offline(MastExoApi::class.java),
+                offline(MastPortalApi::class.java), offline(ExoplanetArchiveApi::class.java), offline(GaiaApi::class.java),
+                offline(SimbadTapApi::class.java), offline(VizieRTapApi::class.java),
+                com.synthesis.engine.xilon.XilonTransitDetector(astro), db.xilonDiscoveryDao(), pure, astro, geometry)
+            dao.insertAll(List(18) { i -> entity("99998765", "key$i", "Fixture $i", i.toLong()) })
+            assertEquals("key17", pure.getCandidateByTic("99998765")?.candidateKey)
+            assertEquals(18, pure.candidatesForTic("99998765").size)
+            val known = pure.knownProviderKeys(List(1025) { "unused$it" } + "key17")
+            assertTrue("key17" in known)
+            assertFalse("unused0" in known)
+            assertTrue("142087638_TOI_2404.01" in known)
+            val filters = MutableStateFlow(TicFilter(query = "Fixture"))
+            val offset = MutableStateFlow(0L)
+            val pages = kotlinx.coroutines.channels.Channel<TicPage>(16)
+            val job = launch {
+                repo.browse(filters, offset, MutableStateFlow(0L)).collect {
+                    if (!it.loading) pages.send(it)
+                }
+            }
+            try {
+                kotlinx.coroutines.withTimeout(15000) {
+                    val first = pages.receive()
+                    assertEquals(18L, first.total)
+                    assertEquals(15, first.rows.size)
+                    offset.value = 15
+                    assertEquals(listOf("key2","key1","key0"), pages.receive().rows.map { it.candidateKey })
+                    filters.value = TicFilter(query = "New item")
+                    assertEquals(TicPage(), pages.receive())
+                    dao.insert(entity("99998766", "new", "New item", 20))
+                    assertEquals("new", pages.receive().rows.single().candidateKey)
+                }
+            } finally { job.cancel(); job.join() }
+        } finally { db.close() }
+    }
+
+    @Test fun diskBrowserSortsAllWinnersBeforePagingAndClampsAfterDeletion() = runBlocking {
+        val db = database()
+        try {
+            val dao = db.pureTicDao()
+            val live = List(46) { n ->
+                entity("$n", "k$n", "Țintă $n", n.toLong()).copy(
+                    apparentMag = if (n == 0) -999.0 else 10.0 - n,
+                    estimatedPeriodDays = if (n % 2 == 0) null else n.toDouble(),
+                    transitDepthPpm = (n % 3 + 1).toDouble()
+                )
+            }
+            dao.insertAll(live + entity("0", "k0", "loser", -1))
+            val seed = entity("46", "k46", "New", 101, false).toDomainModel()
+            val expected = legacy(dao.getAll(), listOf(seed))
+            readReplayablePureTicRoster(db, folder.root, listOf(seed), 3, { it }) { snapshot ->
+                val reader = snapshot.reader()
+                reader.index(snapshot, TicFilter())
+                assertEquals(expected, listOf(0L, 15L, 30L, 45L).flatMap { reader.page(it).rows })
+                assertEquals(47L, reader.page(0).total)
+                assertEquals(45L, reader.page(Long.MAX_VALUE).offset)
+                reader.index(snapshot, TicFilter(query = " ȚINTĂ ", sort = TicSortOption.TMAG_BRIGHTEST))
+                assertEquals("45", reader.page(0).rows.first().ticId)
+                assertEquals("0", reader.page(45).rows.single().ticId)
+                reader.index(snapshot, TicFilter(type = "LIVE", sort = TicSortOption.DEPTH_DESC))
+                assertEquals(expected.filter { it.isLiveIngested }.sortedByDescending { it.transitDepthPpm },
+                    listOf(0L, 15L, 30L, 45L).flatMap { reader.page(it).rows })
+                reader.index(snapshot, TicFilter(type = "UNKNOWN_PERIOD"))
+                assertEquals(24L, reader.page(0).total)
+                reader.index(snapshot, TicFilter(query = "New"))
+                assertEquals(listOf(seed), reader.page(45).rows)
+                reader.index(snapshot, TicFilter(habitable = true))
+                assertEquals(TicPage(), reader.page(45))
+            }
+            assertTrue(folder.root.listFiles()!!.isEmpty())
+        } finally { db.close() }
+    }
 
     @Test fun physicalPagesMatchAllLegacyIdentityAndSeedSuppressionCases() = runBlocking {
         val db = database()

@@ -2,6 +2,11 @@ package com.synthesis.ui.i18n
 
 internal object TranslationsExoplanets {
     val entries: List<QuadText> = listOf(
+        QuadText("Previous TIC page", "Pagina TIC anterioară", "Pagina TIC precedente", "Vorherige TIC-Seite"),
+        QuadText("Next TIC page", "Pagina TIC următoare", "Pagina TIC successiva", "Nächste TIC-Seite"),
+        QuadText("TIC unavailable · Retry", "TIC indisponibil · Reîncearcă", "TIC non disponibile · Riprova", "TIC nicht verfügbar · Erneut versuchen"),
+        QuadText("Matches", "Potriviri", "Risultati", "Treffer"),
+        QuadText("Combined catalog is empty.", "Catalogul combinat este gol.", "Il catalogo combinato è vuoto.", "Der kombinierte Katalog ist leer."),
         QuadText("NASA snapshot is available to browse from storage.", "Poți consulta instantaneul NASA de pe disc.", "Puoi consultare l’istantanea NASA salvata.", "Der gespeicherte NASA-Datenstand kann durchsucht werden."),
         QuadText("NASA archive only (cached). Excludes other catalogs; dashboard remains separate.", "Doar arhiva NASA (cache). Nu include alte cataloage; tabloul de bord rămâne separat.", "Solo archivio NASA (cache). Esclude gli altri cataloghi; il pannello rimane separato.", "Nur NASA-Archiv (Cache). Andere Kataloge sind nicht enthalten; das Dashboard bleibt getrennt."),
         QuadText("Browse NASA snapshot", "Consultă instantaneul NASA", "Consulta l’istantanea NASA", "NASA-Datenstand durchsuchen"),

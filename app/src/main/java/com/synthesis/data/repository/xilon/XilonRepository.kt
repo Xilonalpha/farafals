@@ -15,8 +15,10 @@ import com.synthesis.engine.validation.TessHeasarcValidationEngine
 import com.synthesis.engine.xilon.XilonTransitDetector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.channels.awaitClose
+import androidx.room.InvalidationTracker
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import javax.inject.Inject
@@ -25,6 +27,8 @@ import kotlin.math.abs
 
 @Singleton
 class XilonRepository @Inject constructor(
+    private val database: com.synthesis.data.local.SynthesisDatabase,
+    @ApplicationContext private val context: android.content.Context,
     private val mastExoApi: MastExoApi,
     private val mastPortalApi: MastPortalApi,
     private val exoplanetArchiveApi: ExoplanetArchiveApi,
@@ -38,18 +42,43 @@ class XilonRepository @Inject constructor(
     private val tessHeasarcValidationEngine: TessHeasarcValidationEngine
 ) {
 
-    fun getPureTicCatalog(): List<PureTicCandidate> = pureTicCatalogRepo.getPureTicCatalog()
-
-    fun getPureTicCatalogFlow(): StateFlow<List<PureTicCandidate>> = pureTicCatalogRepo.dynamicCatalogFlow
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    internal fun browse(filters: Flow<TicFilter>, offsets: StateFlow<Long>, retry: Flow<Long>): Flow<TicPage> {
+        val changes = callbackFlow {
+            val tracker = database.invalidationTracker
+            val observer = object : InvalidationTracker.Observer("pure_tic_candidates") {
+                override fun onInvalidated(tables: Set<String>) { trySend(Unit) }
+            }
+            tracker.addObserver(observer)
+            trySend(Unit)
+            awaitClose { tracker.removeObserver(observer) }
+        }.conflate()
+        return combine(changes, retry) { _, _ -> Unit }.transformLatest {
+            emit(TicPage(loading = true))
+            try {
+                pureTicCatalogRepo.readBoundedRosterReplay(database, context.cacheDir) { roster ->
+                    val reader = roster.reader()
+                    filters.distinctUntilChanged().collectLatest { filter ->
+                        reader.index(roster, filter)
+                        offsets.collect { emit(reader.page(it)) }
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emit(TicPage(failed = true))
+            }
+        }.flowOn(Dispatchers.IO)
+    }
 
     suspend fun fetchNextLiveCandidate(sectorHint: Int? = null): PureTicCandidate? =
         pureTicCatalogRepo.fetchNextLiveCandidate(sectorHint)
 
     fun getSavedDiscoveries(): Flow<List<XilonDiscoveryEntity>> = xilonDiscoveryDao.getAllDiscoveries()
 
-    private fun resolveCoordinatesForTic(ticId: String, candidateRa: Double?, candidateDec: Double?): Pair<Double, Double>? {
+    private suspend fun resolveCoordinatesForTic(ticId: String, candidateRa: Double?, candidateDec: Double?): Pair<Double, Double>? {
         val cleanTic = ticId.trim().replace("TIC", "", ignoreCase = true).trim()
-        val pureCand = pureTicCatalogRepo.getCandidateByTic(cleanTic)
+        val pureCand = if (candidateRa == null || candidateDec == null) pureTicCatalogRepo.getCandidateByTic(cleanTic) else null
         return astrometryEngine.resolveCanonicalIcrsCoordinatesOrNull(
             ticId = cleanTic,
             fallbackRa = candidateRa ?: pureCand?.raDeg,
@@ -62,7 +91,7 @@ class XilonRepository @Inject constructor(
      * overwriting it with a geometric FOV estimate. Only fills an empty sector label as an
      * explicitly marked geometric estimate when no observed sector string is present.
      */
-    fun sanitizeSectorForResult(result: XilonDetectionResult): String {
+    suspend fun sanitizeSectorForResult(result: XilonDetectionResult): String {
         val original = result.sector.trim()
         if (original.isNotBlank()) return original
         val coords = resolveCoordinatesForTic(
@@ -91,7 +120,7 @@ class XilonRepository @Inject constructor(
         return "Sector $sectorNames ($sectorCodes)"
     }
 
-    private fun resolveFallbackSectorForTid(ticId: String, raDeg: Double?, decDeg: Double?): String {
+    private suspend fun resolveFallbackSectorForTid(ticId: String, raDeg: Double?, decDeg: Double?): String {
         val coords = resolveCoordinatesForTic(ticId, raDeg, decDeg) ?: return ""
         val ecliptic = astrometryEngine.equatorialToEcliptic(coords.first, coords.second)
         val sectors = tessHeasarcValidationEngine.calculateObservedSectors(ticId, ecliptic.lambdaDeg, ecliptic.betaDeg)
@@ -236,8 +265,8 @@ class XilonRepository @Inject constructor(
      * 4. ESA Gaia DR3 ConeSearch (gaiadr3.gaia_source)
      * 5. CDS SIMBAD TAP (basic + ident) for cross-identification of existing star/planet names.
      */
-    private fun matchingLocalCandidate(tic: String, period: Double?): PureTicCandidate? {
-        val rows = getPureTicCatalog().filter { it.ticId == tic }
+    private suspend fun matchingLocalCandidate(tic: String, period: Double?): PureTicCandidate? {
+        val rows = pureTicCatalogRepo.candidatesForTic(tic)
         val index = uniqueEventIndex(rows.map { it.estimatedPeriodDays }, period) ?: return null
         return rows[index]
     }

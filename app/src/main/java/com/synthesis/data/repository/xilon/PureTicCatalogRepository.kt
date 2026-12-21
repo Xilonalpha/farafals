@@ -344,13 +344,20 @@ class PureTicCatalogRepository @Inject constructor(
     internal suspend fun <T> readBoundedRosterReplay(
         database: com.synthesis.data.local.SynthesisDatabase,
         directory: java.io.File,
-        consume: (PureTicRosterReplay) -> T,
+        consume: suspend (PureTicRosterReplay) -> T,
     ): T = readReplayablePureTicRoster(database, directory, baseCatalog,
         normalize = ::sanitizeCandidateSector, consume = consume)
 
-    /** Polling keys are structured TOI identifiers, never the synthesized blank-source fallback. */
+    /** Polling and ingestion keys are structured TOI/CTOI identifiers, never the synthesized blank-source fallback. */
     internal suspend fun containsPolledToiKey(candidateKey: String): Boolean =
         baseCatalog.any { it.candidateKey == candidateKey } || pureTicDao.containsLiveProviderKey(candidateKey)
+
+    // Each SQL call stays below the Android SQLite bind limit. Never truncate the input.
+    internal suspend fun knownProviderKeys(keys: List<String>): Set<String> {
+        val known = baseCatalog.mapTo(HashSet()) { it.candidateKey }
+        for (page in keys.asSequence().chunked(256)) known.addAll(pureTicDao.liveProviderKeys(page))
+        return known
+    }
 
     private fun sanitizeCandidateSector(candidate: PureTicCandidate): PureTicCandidate {
         // SYN-031 / SYN-259: Accept valid (0,0) and near-zero ICRS coordinates via hasValidIcrsCoordinates;
@@ -401,11 +408,18 @@ class PureTicCatalogRepository @Inject constructor(
 
     fun getPureTicCatalog(): List<PureTicCandidate> = dynamicCatalogFlow.value
 
-    fun getCandidateByTic(ticId: String): PureTicCandidate? {
-        val clean = extractStrictTicDigits(ticId) ?: return null
-        return dynamicCatalogFlow.value.firstOrNull { it.ticId == clean }
-            ?: baseCatalog.firstOrNull { it.ticId == clean }
+    internal suspend fun candidatesForTic(clean: String): List<PureTicCandidate> {
+        val live = pureTicDao.getAllByTicId(clean).filter { it.isLiveIngested }
+            .map { sanitizeCandidateSector(it.toDomainModel()) }
+        val seeds = baseCatalog.filter { seed ->
+            seed.ticId == clean && live.none { it.name == seed.name || it.candidateKey == seed.candidateKey }
+        }.map(::sanitizeCandidateSector)
+        return (live + seeds).distinctBy { it.candidateKey }.sortedByDescending { it.ingestionTimestamp }
+    }
 
+    suspend fun getCandidateByTic(ticId: String): PureTicCandidate? {
+        val clean = extractStrictTicDigits(ticId) ?: return null
+        return candidatesForTic(clean).firstOrNull()
     }
 
     /**
@@ -415,28 +429,25 @@ class PureTicCatalogRepository @Inject constructor(
     @Suppress("UNUSED_PARAMETER") // Retain caller compatibility; neither catalogue is a sector query.
     suspend fun fetchNextLiveCandidate(sectorHint: Int? = null): PureTicCandidate? = withContext(Dispatchers.IO) {
         liveFetchMutex.withLock {
-            ensureLegacyObserver()
-            legacyReady.await()
             val remoteCand = inFlightLiveCandidate ?: fetchNextRealCandidateFromRemoteCatalogs()
                 ?: return@withLock null
             inFlightLiveCandidate = remoteCand
             pureTicDao.insert(PureTicEntity.fromDomainModel(remoteCand))
-            val updated = _dynamicCatalogFlow.value.filter { it.candidateKey != remoteCand.candidateKey }
-            _dynamicCatalogFlow.value = listOf(remoteCand) + updated
             inFlightLiveCandidate = null
             remoteCand
         }
     }
 
     private suspend fun fetchNextRealCandidateFromRemoteCatalogs(): PureTicCandidate? {
-        val existingCandidateKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
 
         // 1. Drain next unseen real candidate already fetched in current live batch
         val buffered = liveQueueMutex.withLock {
             var next: PureTicCandidate? = null
             while (liveBatchQueue.isNotEmpty()) {
-                val cand = liveBatchQueue.removeFirst()
-                if (cand.candidateKey !in existingCandidateKeys) {
+                val cand = liveBatchQueue.first()
+                val known = containsPolledToiKey(cand.candidateKey)
+                liveBatchQueue.removeFirst()
+                if (!known) {
                     next = cand.copy(ingestionTimestamp = System.currentTimeMillis())
                     break
                 }
@@ -451,7 +462,7 @@ class PureTicCatalogRepository @Inject constructor(
         // Fast (~2s), unblocked, 4,300+ genuine unpromoted CTOIs updated continuously.
         if (nowMs >= exofopCtoiCooldownUntilMs) {
             try {
-                val ctoiCand = fetchUnseenCandidateFromExoFopCtoi(existingCandidateKeys)
+                val ctoiCand = fetchUnseenCandidateFromExoFopCtoi()
                 if (ctoiCand != null) return ctoiCand
             } catch (e: CancellationException) {
                 throw e
@@ -475,7 +486,7 @@ class PureTicCatalogRepository @Inject constructor(
         return null
     }
 
-    private suspend fun fetchUnseenCandidateFromExoFopCtoi(existingCandidateKeys: Set<String>): PureTicCandidate? = withContext(Dispatchers.IO) {
+    private suspend fun fetchUnseenCandidateFromExoFopCtoi(): PureTicCandidate? = withContext(Dispatchers.IO) {
         val nowMs = System.currentTimeMillis()
         val cacheExpired = exofopCtoiCachedRows.isEmpty() || (nowMs - exofopCtoiLastFetchedMs) > 15 * 60_000L
         if (cacheExpired) {
@@ -496,11 +507,14 @@ class PureTicCatalogRepository @Inject constructor(
         }
 
         val unseenBatch = mutableListOf<PureTicCandidate>()
-        val seenInBatch = HashSet<String>(existingCandidateKeys)
-        for (cand in exofopCtoiCachedRows) {
-            if (!seenInBatch.add(cand.candidateKey)) continue
-            unseenBatch.add(cand.copy(ingestionTimestamp = System.currentTimeMillis()))
-            if (unseenBatch.size >= 120) break
+        // parseExoFopCtoiCsv already deduplicates all provider keys before sorting.
+        pages@ for (page in exofopCtoiCachedRows.asSequence().chunked(256)) {
+            val known = knownProviderKeys(page.map { it.candidateKey })
+            for (cand in page) {
+                if (cand.candidateKey in known) continue
+                unseenBatch.add(cand.copy(ingestionTimestamp = System.currentTimeMillis()))
+                if (unseenBatch.size >= 120) break@pages
+            }
         }
 
         if (unseenBatch.isEmpty()) return@withContext null
@@ -713,8 +727,11 @@ class PureTicCatalogRepository @Inject constructor(
             val verifiedEnd = PureTicToiPaging.verifiedEnd(rows.map { it.archiveToiKey }, nasaToiAfter)
 
             val newlyParsed = mutableListOf<PureTicCandidate>()
-            val existingKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
-            val seenInBatch = HashSet<String>(existingKeys)
+            val seenInBatch = knownProviderKeys(rows.mapNotNull { row ->
+                val tic = extractStrictTicDigits(row.tid?.toString().orEmpty()) ?: return@mapNotNull null
+                val id = row.toi?.takeIf { it.isFinite() && it > 0.0 } ?: return@mapNotNull null
+                "${tic}_TOI_$id"
+            }).toMutableSet()
             for (row in rows) {
                 val rawTic = extractStrictTicDigits(row.tid?.toString().orEmpty()) ?: continue
                 val toi = row.toi?.takeIf { it.isFinite() && it > 0.0 } ?: continue
@@ -827,7 +844,7 @@ class PureTicCatalogRepository @Inject constructor(
             val adql = "SELECT TOP 1 TIC, RAJ2000, DEJ2000, Tmag, Teff, Rad, Mass, d, Lum FROM \"IV/39/tic82\" WHERE TIC = $cleanTic"
             val resp = vizieRTapApi.queryVizieRTap(query = adql)
             val data = resp.requireTapRows()
-            if (data != null && data.size() > 0) {
+            if (data.size() > 0) {
                 val row = data[0].asJsonArray
                 if (row.size() == 0 || row[0].isJsonNull ||
                     extractStrictTicDigits(row[0].asString) != cleanTic) return@withContext null

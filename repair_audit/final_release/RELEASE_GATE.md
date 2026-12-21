@@ -100,3 +100,17 @@ or queued configuration is evidence of an unmet gate, not a pass. Update
 the reviewed expected matrix when deliberately changing CI coverage.
 The command neither signs nor publishes and does not replace scientific,
 physical device, or artifact review.
+
+## Disk browser and timing diagnostics
+
+Require all nine workflows on this revision. Generate the requested coverage
+denominator in a fresh directory with
+`python3 repair_audit/final_release/device-coverage.py /tmp/new-device-matrix`.
+This blank matrix expands all 147 inventoried surfaces over 1,344 device
+configurations (API 30–36 including 32, six base widths, two orientations,
+four languages and four font scales). It cannot import a pass from an older
+build or equate navigation with successful rendering. The existing CI matrix
+samples only a subset. Physical AR, background execution, low-memory,
+billing and Play version/signing checks still require separate evidence.
+[Timing and quarter-alias experiments](../reference_methods/README.md)
+remain offline. A positive ASAS-SN fixture cannot clear a SIMBAD outage.

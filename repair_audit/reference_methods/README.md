@@ -107,3 +107,88 @@ not independent of all 2024 literature results.
 - DR25 archive depth-stratified tables describe **published flags for
   simulated injections**, not TESS sensitivity curves. The TESS panel is
   intentionally small and cannot estimate mission-wide completeness.
+
+## 21 December follow-up — WASP-18 b timing sensitivity
+
+[Runnable comparison](../planet_hunter/replay-wasp18-timing.py) and
+[all outputs](../planet_hunter/wasp18-timing-results.txt). Use Python 3.11,
+NumPy 2.3.5, Astropy 8.0.3 and celerite2 0.3.2, with one BLAS thread:
+
+    OPENBLAS_NUM_THREADS=1 python repair_audit/planet_hunter/replay-wasp18-timing.py /tmp/wasp18
+
+The existing MAST downloader checks all three TIC 100100827 SHA-256 values
+in [the product list](../planet_hunter/kotlin-coherent-control-products.tsv),
+HDU checksums, identity, cadence and time basis. The unmodified S2/S3
+out-of-transit selection recovers the original kernel grid choices. S29 was
+previously inspected, so this is a retrospective mechanism diagnostic.
+Hypothesis: weighting by inverse covariance is particularly sensitive to timing
+mismatch. Keep S29 flux, uncertainties, duration, trapezoid, normalization,
+kernel parameters and nuisance regressors fixed. Compare two timing sources.
+The external pair is from Cortés-Zuleta et al. (2020), not optimized on S29.
+[Archived NASA row](../planet_hunter/wasp18-ps-cortes-zuleta.json) from
+[ps TAP](https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name%2Cpl_orbper%2Cpl_tranmid%2Cpl_tsystemref%2Cpl_tranmiderr1%2Cpl_orbpererr1%2Cpl_refname+from+ps+where+pl_name%3D%27WASP-18+b%27+and+pl_tranmid+between+2456740+and+2456741&format=json).
+Convert BJD-TDB to BTJD by subtracting 2457000. Original shadow centers
+are late by 49.61–51.19 min at the nearest edge cycles.
+
+| Timing | White fit (ppm) | SHO fit (ppm) |
+| --- | ---: | ---: |
+| Original local refinement | 6537.97 | 85.49 |
+| Published period and epoch | 11032.00 | 7678.64 |
+
+With a synthetic copy of the exact template displaced by 20 minutes, the
+original white estimator retains 82% of its amplitude and SHO retains 45%.
+At the published timing the signed projections onto the original estimator
+are 0.443 and −0.086. This isolates an interaction between timing error and
+covariance weighting. It does not explain the full remaining difference.
+The +1/8-cycle SHO control still gives 1098 ppm. Conditional errors in the
+output assume fixed template and covariance, excluding uncertainty in both.
+Keep the original failed validation, do not choose a best offset from S29,
+and do not use published answers as inputs to a blind detection test.
+No FAP, threshold adjustment or Android algorithm activation follows.
+
+## External reference licenses
+
+GitHub license API, 21 December 2026. SHA values identify license blobs,
+not released binaries. These are top-level classifications only.
+
+| Repository | SPDX reported | Git blob |
+| --- | --- | --- |
+| [juliet](https://github.com/nespinoza/juliet/blob/master/LICENSE) | MIT | da826f606aae3efa7219206827a8544f808339b8 |
+| [allesfitter](https://github.com/MNGuenther/allesfitter/blob/master/LICENSE.txt) | MIT | bef23fe9b62fcb1496778d346873ba84ee599ec4 |
+| [wotan](https://github.com/hippke/wotan/blob/master/LICENSE) | MIT | 40e16d18f4c13513ef4909a3dacaf4d0d0434a05 |
+| [tls](https://github.com/hippke/tls/blob/master/LICENSE) | MIT | 9e185b97eccecd0f454e8b08bb3ad196f4096759 |
+| [rebound](https://github.com/hannorein/rebound/blob/main/LICENSE) | GPL-3.0 | 94a9ed024d3859793618152ea559a168bbcbb5e2 |
+| [batman](https://github.com/lkreidberg/batman/blob/master/LICENSE.txt) | GPL-3.0 | 94a9ed024d3859793618152ea559a168bbcbb5e2 |
+| [celerite2](https://github.com/exoplanet-dev/celerite2/blob/main/LICENSE) | MIT | 1dca4c4f98a6371a2c2b7b7212f2aa16d80f6b2a |
+
+Use juliet for an external joint transit/RV and GP comparison or allesfitter
+for a multi-body light-curve and RV comparison. Neither was executed here.
+Both need matched priors, cadence integration, passbands, time standards,
+instrument offsets, samplers and posterior checks before comparison with
+EXOFASTv2. The MIT notices on the wrappers do not resolve redistribution
+of compiled dependencies. No reference package has been added to the APK.
+For celerite2, a potential JNI boundary is one complete array solve per
+sector, with native heap measurements, ABI and 16 KiB tests and a pinned
+Eigen notice audit before shipping. The numerical discrepancy above remains
+a reason to defer deployment regardless of speed.
+
+## 21 December follow-up — TIC 53847727
+
+A pooled, positive depth can hide empty alternate events. Run
+`python repair_audit/planet_hunter/replay-quarter-alias.py /tmp/wasp18`
+in the environment above. The script reuses the recorded raw BLS and Kotlin
+solutions and the same SHA-pinned S17/S57/S84 products and matched windows.
+Partition event indices modulo four, without fitting any new timing. Recombine
+the counts and verify the original S84 depth before interpreting groups.
+[All groups and half-period controls](../planet_hunter/quarter-alias-results.txt).
+
+For S84 the Kotlin solution gives 361.43 ppm over 26 bracketed events.
+Class depths in index order are 39.75, 6824.30, −38.02, 6472.42 ppm
+(6, 6, 7, 7 bracketed events). The two large groups also occur in S17 and
+S57. The displaced S84 controls range from −76.75 to +19.05 ppm.
+The pooled inverse-variance weighted fit obscures the alternating pattern.
+An apparent recurrence every 0.75276 d therefore does not describe equal
+dips at every predicted cycle. This case alone cannot establish the binary
+period, a universal rejection rule or the completeness of a vetting test.
+The production matcher and binary catalog gate remain unchanged. The
+existing failed 75 ppm and short-duration controls are retained.

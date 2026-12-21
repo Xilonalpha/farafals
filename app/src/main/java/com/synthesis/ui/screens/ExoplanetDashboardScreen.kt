@@ -145,6 +145,10 @@ private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?)
         else Text("Combined chart could not be prepared.", modifier = Modifier.padding(16.dp))
         return
     }
+    if (chart.rows == 0L) {
+        Text("Combined catalog is empty.", modifier = Modifier.padding(16.dp).testTag("dashboard_mixed_empty"))
+        return
+    }
     var pageOffset by remember(chart) { mutableStateOf<Long?>(null) }
     val offset = pageOffset
     Column(Modifier.fillMaxSize()) {

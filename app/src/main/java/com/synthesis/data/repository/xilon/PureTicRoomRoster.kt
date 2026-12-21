@@ -13,6 +13,7 @@ import java.io.File
 import java.nio.file.Files
 
 internal interface PureTicRosterReplay {
+    fun reader(): TicPageReader = error("Reader requires a pinned disk roster")
     fun <T> read(consume: (Iterable<PureTicCandidate>) -> T): T
 }
 
@@ -35,7 +36,7 @@ internal suspend fun <T> readReplayablePureTicRoster(
     bundled: List<PureTicCandidate>,
     pageSize: Int = 128,
     normalize: (PureTicCandidate) -> PureTicCandidate,
-    consume: (PureTicRosterReplay) -> T,
+    consume: suspend (PureTicRosterReplay) -> T,
 ): T = withContext(Dispatchers.IO) {
     require(pageSize in 1..512)
     val context = currentCoroutineContext()
@@ -89,6 +90,7 @@ internal suspend fun <T> readReplayablePureTicRoster(
                     arrayOf(row.candidateKey, row.ingestionTimestamp, order, gson.toJson(row), row.ticId, row.name))
             }
             return@withContext consume(object : PureTicRosterReplay {
+                override fun reader() = TicPageReader(scratch, gson)
                 override fun <T> read(consume: (Iterable<PureTicCandidate>) -> T): T {
                     return scratch.rawQuery("SELECT payload FROM roster ORDER BY stamp DESC,tier ASC,ord ASC", null).use { cursor ->
                         var used = false

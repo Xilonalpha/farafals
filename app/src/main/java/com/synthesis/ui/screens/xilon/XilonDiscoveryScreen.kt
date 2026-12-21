@@ -109,7 +109,8 @@ fun XilonDiscoveryScreen(
     val lastDiscoveredCandidate by viewModel.lastDiscoveredCandidate.collectAsState()
     val sessionDetectionsCount by viewModel.sessionDetectionsCount.collectAsState()
 
-    val filteredTicCandidates by viewModel.filteredTicCandidates.collectAsState()
+    val ticPage by viewModel.ticPage.collectAsState()
+    val filteredTicCandidates = ticPage.rows
     val ticSearchQuery by viewModel.ticSearchQuery.collectAsState()
     val ticHabitableOnly by viewModel.ticHabitableOnly.collectAsState()
     val ticTypeFilter by viewModel.ticTypeFilter.collectAsState()
@@ -134,7 +135,7 @@ fun XilonDiscoveryScreen(
 
     var ticInput by remember { mutableStateOf(initialScanTic ?: "25155310") }
     var targetListTab by remember { mutableIntStateOf(0) } // 0 = CATALOG TIC / TOI, 1 = RECOMANDĂRI NASA, 2 = TRANZITURI AZI
-    var ticDisplayLimit by remember { mutableIntStateOf(15) }
+
 
     var showApiKeyDialog by remember { mutableStateOf(false) }
     var showKeysSettingsDialog by remember { mutableStateOf(false) }
@@ -315,7 +316,20 @@ fun XilonDiscoveryScreen(
         },
         containerColor = DarkBackground
     ) { padding ->
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        var pendingTicStart by remember { mutableStateOf<Int?>(null) }
+        fun anchorPage() {
+            pendingTicStart = list.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "tic_navigation" }
+                ?.let { (it.index - filteredTicCandidates.size).coerceAtLeast(0) }
+        }
+        LaunchedEffect(ticPage.offset, ticPage.failed) {
+            if (!ticPage.loading) {
+                pendingTicStart?.let { list.scrollToItem(it) }
+                pendingTicStart = null
+            }
+        }
         LazyColumn(
+            state = list,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -429,7 +443,7 @@ fun XilonDiscoveryScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        "🪐 TIC / TOI (${filteredTicCandidates.size})",
+                                        "🪐 TIC / TOI (${ticPage.total})",
                                         color = if (isPureSelected) Color(0xFFFF5252) else TextSecondary,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 12.sp
@@ -933,8 +947,8 @@ fun XilonDiscoveryScreen(
                                 )
                                 LiveStreamMetricBox(
                                     topLabel = "TOTAL",
-                                    bottomLabel = "CATALOG",
-                                    value = "${filteredTicCandidates.size}",
+                                    bottomLabel = tr("Matches"),
+                                    value = if (ticPage.failed || ticPage.loading) "—" else ticPage.total.toString(),
                                     valueColor = Color.White,
                                     modifier = Modifier.weight(1f)
                                 )
@@ -1089,7 +1103,7 @@ fun XilonDiscoveryScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val filterItems = listOf(
-                            "ALL" to "Toate (${filteredTicCandidates.size})",
+                            "ALL" to "Toate (${ticPage.total})",
                             "LIVE" to "Importate",
                             "HABITABLE" to "🌱 Zonă Locuibilă",
                             "SUPER_EARTH" to "🌍 Super-Pământ",
@@ -1165,7 +1179,15 @@ fun XilonDiscoveryScreen(
                 }
 
                 // Pure TIC Candidate Cards (or clear empty state when filters return 0 results)
-                if (filteredTicCandidates.isEmpty()) {
+                if (ticPage.loading) {
+                    item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                } else if (ticPage.failed) {
+                    item {
+                        OutlinedButton(onClick = viewModel::retryTicPage, modifier = Modifier.fillMaxWidth()) {
+                            Text("TIC unavailable · Retry")
+                        }
+                    }
+                } else if (filteredTicCandidates.isEmpty()) {
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -1223,7 +1245,7 @@ fun XilonDiscoveryScreen(
                     }
                 } else {
                     items(
-                        items = filteredTicCandidates.take(ticDisplayLimit),
+                        items = filteredTicCandidates,
                         key = { "pure:${it.candidateKey}" }
                     ) { cand ->
                         PureTicCandidateCard(
@@ -1237,18 +1259,20 @@ fun XilonDiscoveryScreen(
                     }
                 }
 
-                if (filteredTicCandidates.size > ticDisplayLimit) {
-                    item {
-                        OutlinedButton(
-                            onClick = { ticDisplayLimit += 15 },
-                            modifier = Modifier.fillMaxWidth(),
-                            border = BorderStroke(1.dp, AccentCyan)
-                        ) {
-                            Text(
-                                "Afișează următorii 15 candidați (${filteredTicCandidates.size - ticDisplayLimit} rămași)",
-                                color = AccentCyan,
-                                fontWeight = FontWeight.Bold
-                            )
+                if (ticPage.offset > 0 || ticPage.end < ticPage.total) {
+                    item(key = "tic_navigation") {
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("${ticPage.offset + 1}–${ticPage.end} / ${ticPage.total}", color = TextPrimary)
+                            if (ticPage.offset > 0) {
+                                OutlinedButton(onClick = { anchorPage(); viewModel.previousTicPage() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Previous TIC page")
+                                }
+                            }
+                            if (ticPage.end < ticPage.total) {
+                                OutlinedButton(onClick = { anchorPage(); viewModel.nextTicPage() }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Next TIC page")
+                                }
+                            }
                         }
                     }
                 }

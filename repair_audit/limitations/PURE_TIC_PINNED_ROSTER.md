@@ -40,3 +40,33 @@ sentinel, never a new acquisition. The integration test checks the explicit
 timestamp, reuse after recreating the catalog repository, and invalidation
 after a real Room write. A receipt without an original recorded timestamp
 does not become live merely because the UI has been reopened.
+
+## XILON migration after e555bfc
+
+The subscribed browser pins one deduplicated disk roster per Room revision.
+A filter change rebuilds a disk order index of matching keys. The timestamp
+tie breaker is the original roster ordinal. A navigation request only reads
+the selected 15 payloads. The size of one page never restricts the match
+count. Room invalidation cancels the scoped reader, releasing temporary
+files. The persistent source remains Room. Cancelled or failed indexing is
+not an empty result. Retry opens a new snapshot. The filter keeps valid
+negative stellar magnitudes and places missing measurements last.
+
+Live TOI and CTOI ingestion checks provider keys against Room and seeds
+without collecting observeAll or waiting for the first emission. Target
+lookups use the TIC prefix of the Room primary key, then reconcile live
+rows and bundled entries for that TIC. Multiple periods can coexist.
+This assumes a provider key with its proper TIC prefix. Global deduplication
+in the paged browser still uses the original pinned roster rules.
+
+Remaining costs include O(N) staging writes per invalidation, filter scans,
+deep OFFSET walks, and Room writer latency during the initial copy. A killed
+process may leave disposable cache directories. The ExoFOP CSV cache and
+the alternate list API still materialize rows, as does a single multi-event
+TIC lookup. No full-device peak memory result follows from a bounded page.
+
+Reproduce with PureTicRoomRosterTest under Robolectric API 36. Tests cover
+47 winners over 4 result pages with a physical read size of 3, deletion-range
+clamping, multilingual search, null periods, ties and brightness. An additional
+observer test uses 18 signals at a single TIC, changes filters and inserts a
+matching row without the legacy observer. These are synthetic Room fixtures.
