@@ -118,3 +118,70 @@ physical device checks for camera/AR, memory, and production Billing or Pro
 entitlement if available. The [Play foreground-service guidance](https://support.google.com/googleplay/android-developer/answer/13392821)
 and [16 KB guidance](https://developer.android.com/guide/practices/page-sizes)
 describe platform requirements; code alone does not establish Play approval.
+
+## Variable period envelope and blind multi-sector mode
+
+Hunter now offers two fixed four-sector rosters in addition to the single-sector
+pairs. The leading two verified native-cadence PDCSAP products are detrended
+separately and combined for discovery; the latter two are held out. Membership
+is deterministic from the intersection of exact MAST indices. A conflicting
+target, shared product hash, duplicated sector, or overlapping time span is
+rejected. All four product IDs, hashes and cadence counts travel with each
+signal receipt in CSV/JSON; the first product of each group remains in the
+legacy columns for compatibility. A new search-policy cursor restarts earlier
+rosters once without deleting their history.
+
+For pass one the design requires at least three distinct observable transit
+epochs in discovery and in the held-out group; residual passes require at
+least four in each, with at least two supported epochs in each fixed holdout
+half and zero controls. Two events alone leave more cycle-count/period aliases.
+A third helps resolve the spacing; for residual searches a four-event floor
+makes the 2+2 split possible without accepting a one-dip half. Gaps and masking
+must still leave real cadences in each counted window. These are engineering
+acceptance criteria, not a significance threshold or evidence of Gaussian
+noise. TESS SPOC historically accepts two events with its own MES and
+consistency checks; that standard is not transferred to our BLS method
+([NASA Sector 1 report](https://ntrs.nasa.gov/citations/20190002535),
+[Guerrero et al.](https://doi.org/10.3847/1538-4365/abefe1)).
+
+Given a span S and N requested centers within it, the conservative envelope
+uses P <= S/(N-1), applied to both groups. This can omit edge-only events and
+does not invent continuous coverage through a gap. The former eight-day
+ceiling is removed. The tested lower limit remains 0.6 d. Retain the existing
+weighted BLS and its 4,096-point cap; when needed shorten the upper end so the
+estimated accumulated timing drift per logarithmic step stays within a declared
+0.075-day engineering envelope. The finest achievable scale is reported with
+each result; narrow signals may still be missed. Budgets charge the grid against
+the number of remaining A cadences. Multi-sector mode has a finite 420 million
+fold/phase-bin work allowance, vs 120 million in single-pair mode. No B flux is
+used for selection or retiming.
+
+In the blind regression, inputs are only FITS samples, date spans, numerical
+controls, and partition boundaries. Failure/success is decided on frozen B
+predictions. For ordinary 1:1 signals in multi-sector mode the residual mask is
+from the local discovery fit. A catalogue is not an input to BLS. If a
+physical-period alias mask is needed in production, its published fit must end
+before the first validation sector; otherwise the system stops rather than
+reusing validation photometry through a catalogue fit. The harness compares
+periods with known identities only after the fit and holdout checks.
+
+| Blind real FITS roster | BLS pass | Local period (days) | Search maximum (days) | Discovery epochs | Held-out result |
+|---|---:|---:|---:|---:|---|
+| L 98-59: A=S9+10, B=S11+12 | 1 | 3.6903898733 | 25.6911 | 13 | 10/10; controls 0; both halves pass |
+| L 98-59: same roster, local masked residual | 2 | 7.4508547904 | 17.1274 | 6 | 6/6; controls 0; 3+3, both halves pass |
+| TOI-270: A=S3+4, B=S5+30 | 2 (diagnostic) | 11.3811652646 | 16.7758 | 4 | 2/4, one half failed; not accepted |
+
+Both L 98-59 passes also passed odd/even and secondary tests; the second peak
+is L 98-59 d, identified after recovery. Cumulative BLS work reached 103,006,208
+units after the two passes, below the multi-sector allowance. The TOI-270
+challenge establishes that the BLS search actually evaluates beyond eight
+days, but not that a blind extrapolation across this roster validates d. It
+forces a local-mask diagnostic following the first trial regardless of that
+trial's holdout result; a deployment never promotes an unmatched trial from
+such a diagnostic. Frozen published-ephemeris tests remain separate.
+
+These checks are a replay of the production discovery/holdout mathematics and
+FITS interpretation, not a claim that the full handset worker has rescanned
+the survey or that its false-alarm rate has been calibrated. The L 98-59 blind
+check runs in both JVM and every Android matrix variant. The longer negative
+challenge runs in the JVM replay.

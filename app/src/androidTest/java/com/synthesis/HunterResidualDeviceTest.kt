@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.data.remote.api.MastPortalApi
 import com.synthesis.engine.xilon.HunterResidualRegression
+import com.synthesis.engine.xilon.HunterBlindWideRegression
 import com.synthesis.engine.xilon.HunterResiduals
 import com.synthesis.engine.xilon.HunterSectorPair
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
@@ -57,6 +58,9 @@ class HunterResidualDeviceTest {
             assets.open("hunterResidual/$name").use { it.readBytes() }
         }, log)
         HunterResidualRegression.injectedControls(engine, log)
+        HunterBlindWideRegression.positive(engine, { name ->
+            assets.open("hunterResidual/$name").use { it.readBytes() }
+        }, log)
         Log.i("HunterResidualCI", "HUNTER_RESIDUAL_DEVICE_TEST_EXECUTED")
     }
 }

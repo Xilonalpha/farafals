@@ -98,7 +98,7 @@ internal fun AutonomousPlanetHunterCard() {
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 HunterSectorPair.entries.forEach { pair ->
                     FilterChip(selected==pair,onClick={ selected=pair; Settings.select(context,pair) },
-                        label={ Text("${pair.a} → ${pair.b}") })
+                        label={ Text(pair.label) })
                 }
             }
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -137,7 +137,7 @@ internal fun AutonomousPlanetHunterCard() {
             Text(localized.getString(R.string.hunter_counter, processed, reviews))
             receipt?.let {
                 val ranPair = HunterSectorPair.entries.firstOrNull { pair -> pair.name == it.optString("pair") }
-                val pairText = ranPair?.let { localized.getString(R.string.hunter_sector_pair, it.a, it.b) }
+                val pairText = ranPair?.label
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
                 if (it.optBoolean("legacySameInputs") && it.optInt("replayOldCohortSize") > 0)

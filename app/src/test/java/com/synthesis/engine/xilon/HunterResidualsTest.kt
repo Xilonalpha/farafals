@@ -60,6 +60,38 @@ class HunterResidualsTest {
         assertTrue(HunterResiduals.apply(rows, listOf(halfAlias)).isEmpty())
     }
 
+    @Test fun determinesPeriodEnvelopeByBothSpansAndGridResolution() {
+        val single = checkNotNull(HunterResiduals.periodWindow(26.0, 25.0, 1))
+        assertEquals(12.5, single.maximum, 1e-10)
+        assertEquals(4096, single.gridLimit)
+        val multi = checkNotNull(HunterResiduals.periodWindow(54.0, 51.0, 2))
+        assertEquals(17.0, multi.maximum, 1e-10)
+        assertEquals(4, multi.events)
+        assertEquals(4096, multi.gridLimit)
+        val hugeGap = checkNotNull(HunterResiduals.periodWindow(730.0, 730.0, 1))
+        assertTrue(hugeGap.maximum < 1.0)
+        assertNull(HunterResiduals.periodWindow(25.0, .9, 2))
+        assertTrue(multi.gridDriftDays <= .075 && hugeGap.gridDriftDays <= .075)
+        val budget = HunterResiduals.SearchBudget(HunterResiduals.MULTI_GRID_WORK)
+        assertTrue(budget.reserve(7000, 54.0, HunterResiduals.MIN_PERIOD_DAYS, multi.maximum, multi.gridLimit))
+        assertTrue(budget.spent <= HunterResiduals.MULTI_GRID_WORK)
+    }
+
+    @Test fun holdsOutDisjointSectorsForMultiSectorRoster() {
+        val profile = HunterSectorPair.SOUTH_9_12
+        val products = (profile.discovery + profile.validation).map { HunterProduct(42, it, "$it.fits") }
+        val groups = HunterPair(products.take(2), products.drop(2))
+        assertEquals(listOf(9,10), groups.discovery.map { it.sector })
+        assertEquals(listOf(11,12), groups.validation.map { it.sector })
+        assertTrue(groups.multi)
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterPair(groups.discovery, listOf(groups.discovery.last()))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterPair(groups.discovery, listOf(groups.validation.first().copy(tic = 43)))
+        }
+    }
+
     @Test fun noUncheckedUnknownMaskAndResidualNeedsExtraEpoch() {
         assertFalse(HunterResiduals.canMask(false, false))
         assertTrue(HunterResiduals.canMask(true, false))

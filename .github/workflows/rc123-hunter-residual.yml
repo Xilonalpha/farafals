@@ -11,6 +11,7 @@ on:
       - 'app/src/test/resources/hunter/**'
       - 'app/src/androidTest/java/com/synthesis/HunterResidualDeviceTest.kt'
       - 'app/src/androidTest/java/com/synthesis/engine/xilon/HunterResidualRegression.kt'
+      - 'app/src/androidTest/java/com/synthesis/engine/xilon/HunterBlindWideRegression.kt'
       - 'repair_audit/planet_hunter/**'
 permissions:
   contents: read

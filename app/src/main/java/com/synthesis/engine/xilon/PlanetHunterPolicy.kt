@@ -1,15 +1,35 @@
 package com.synthesis.engine.xilon
 
 /** Static, reproducible STScI/Mission archive series; never treated as an all-sky census. */
-internal enum class HunterSectorPair(val a: Int, val b: Int) {
-    SOUTH_1_2(1, 2), SOUTH_64_69(64, 69), SOUTH_97_98(97, 98)
-}
+internal enum class HunterSectorPair(val discovery: List<Int>, val validation: List<Int>) {
+    SOUTH_1_2(listOf(1), listOf(2)),
+    SOUTH_64_69(listOf(64), listOf(69)),
+    SOUTH_97_98(listOf(97), listOf(98)),
+    SOUTH_9_12(listOf(9, 10), listOf(11, 12)),
+    SOUTH_3_30(listOf(3, 4), listOf(5, 30));
 
+    val a: Int get() = discovery.first()
+    val b: Int get() = validation.first()
+    val label: String get() = discovery.joinToString("+") + " → " + validation.joinToString("+")
+    val multi: Boolean get() = discovery.size > 1 || validation.size > 1
+}
 internal data class HunterProduct(val tic: Long, val sector: Int, val filename: String) {
     val url: String get() = "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F$filename"
 }
-internal data class HunterPair(val a: HunterProduct, val b: HunterProduct) {
+internal data class HunterPair(val discovery: List<HunterProduct>, val validation: List<HunterProduct>) {
+    constructor(a: HunterProduct, b: HunterProduct) : this(listOf(a), listOf(b))
+
+    val a: HunterProduct get() = discovery.first()
+    val b: HunterProduct get() = validation.first()
     val tic: Long get() = a.tic
+    val multi: Boolean get() = discovery.size > 1 || validation.size > 1
+
+    init {
+        require(discovery.isNotEmpty() && validation.isNotEmpty())
+        val products = discovery + validation
+        require(products.all { it.tic == tic } &&
+            (1 until products.size).all { products[it-1].sector < products[it].sector })
+    }
 }
 
 internal object PlanetHunterPolicy {

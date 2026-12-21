@@ -323,7 +323,29 @@ internal class HunterSurveyRunner @Inject constructor(
         return Observed(points,digest,table.times.size)
     }
 
-    private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject)
+    private data class SectorData(val product: HunterProduct, val observation: Observed)
+    private data class Group(val sectors: List<SectorData>) {
+        val data: List<RawFitsCadence> = sectors.flatMap { it.observation.data }
+        val span: Double get() = data.last().btjd - data.first().btjd
+        val hashes: List<String> get() = sectors.map { it.observation.digest }
+        val rawCount: Int get() = sectors.sumOf { it.observation.rawCadences }
+
+        fun receipt() = org.json.JSONArray(sectors.map {
+            JSONObject().put("sector", it.product.sector).put("filename", it.product.filename)
+                .put("sha256", it.observation.digest).put("rawCadences", it.observation.rawCadences)
+                .put("retainedCadences", it.observation.data.size)
+        })
+    }
+
+    private suspend fun photometryGroup(products: List<HunterProduct>, state: State, kind: HunterDownloadProduct): Group {
+        val group = Group(products.map { SectorData(it, photometry(it, state, kind)) })
+        if (group.hashes.distinct().size != products.size || group.sectors.zipWithNext().any { (x, y) ->
+                x.observation.data.last().btjd >= y.observation.data.first().btjd
+            }) throw UnusableCurve(HunterStatus.of(Kind.OVERLAPPING))
+        return group
+    }
+
+    private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
     private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
     private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList())
 
@@ -350,7 +372,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val record = JSONObject().put("source", "EXOMAST_TCE").put("event", ref.label).put("url", url)
                     .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
                     .put("durationHours", ephemeris.durationHours).put("sha256", sha(body))
-                compared += CatalogueEvent(ephemeris, record)
+                compared += CatalogueEvent(ephemeris, record, ref.span.takeLast(4).toInt())
             }
         }
         // Confirmed host rows without a documented time scale or full ephemeris are annotations, never matches.
@@ -370,37 +392,47 @@ internal class HunterSurveyRunner @Inject constructor(
     }
 
     private suspend fun classify(p: HunterPair, state: State): Search {
-        val a = photometry(p.a, state, HunterDownloadProduct.FITS_A)
-        var b: Observed? = null
+        val a = photometryGroup(p.discovery, state, HunterDownloadProduct.FITS_A)
+        // Multi-sector mode needs both observation spans before setting the grid
+        // envelope. Only A fluxes are used to choose a period/epoch.
+        var b: Group? = if (p.multi) photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B) else null
         var catalog: Catalogue? = null
         var residualA = a.data
         var residualB: List<RawFitsCadence>? = null
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList())
-        val budget = HunterResiduals.SearchBudget()
-        var pass = 0
+        val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
+        val budget = HunterResiduals.SearchBudget(limit)
+        var pass = 1
         while (true) {
             currentCoroutineContext().ensureActive()
             val baseline = residualA.last().btjd - residualA.first().btjd
-            val maxPeriod = minOf(8.0, baseline * .9)
-            if (!budget.reserve(residualA.size, baseline, .6, maxPeriod)) return terminal(Kind.RESIDUAL_WORK_LIMIT)
-            pass++
+            val availableB = residualB ?: b?.data
+            val spanB = availableB?.let { it.last().btjd - it.first().btjd } ?: baseline
+            val window = HunterResiduals.periodWindow(baseline, spanB, pass)
+                ?: return terminal(Kind.RESIDUAL_INSUFFICIENT)
+            if (!budget.reserve(residualA.size, baseline, HunterResiduals.MIN_PERIOD_DAYS, window.maximum, window.gridLimit))
+                return terminal(Kind.RESIDUAL_WORK_LIMIT)
             state.analyze(p.tic)
-            val bls = engine.runBoxLeastSquares(residualA, .6, maxPeriod)
+            val bls = engine.runBoxLeastSquares(residualA, HunterResiduals.MIN_PERIOD_DAYS, window.maximum)
             currentCoroutineContext().ensureActive()
             if (!bls.isSignificant || bls.weightingMode != "WEIGHTED_FLUX_ERR" ||
                 !HunterResiduals.coveragePass(pass, bls.distinctTransitEpochsCount) ||
                 !bls.sde.isFinite() || bls.sde < HunterResiduals.minimumSde(pass) ||
                 !bls.transitDepthPpm.isFinite() || bls.transitDepthPpm !in 100.0..30_000.0 ||
-                !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in .6..8.0 ||
+                !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in HunterResiduals.MIN_PERIOD_DAYS..window.maximum ||
                 !bls.bestEpochBtjd.isFinite() || !bls.transitDurationHours.isFinite() ||
                 bls.transitDurationHours <= 0.0 || bls.transitDurationHours >= 6 * bls.bestPeriodDays)
                 return terminal(Kind.A_BELOW_THRESHOLD)
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
-            val holdout = b ?: photometry(p.b, state, HunterDownloadProduct.FITS_B).also { b = it }
-            if (holdout.data.first().btjd <= a.data.last().btjd || a.digest == holdout.digest)
+            val holdout = b ?: photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B).also { b = it }
+            if (holdout.data.first().btjd <= a.data.last().btjd || a.hashes.any { it in holdout.hashes })
                 return terminal(Kind.OVERLAPPING)
+            // Initial A-only screening avoids downloading B for every quiet star. If
+            // B rules out this period by duration alone, refit A within the narrower
+            // window. No flux or phase in B is used for discovery or this decision.
+            if (local.periodDays > holdout.span / (window.events - 1) && availableB == null) continue
             if (masks.any { HunterTceMatcher.compare(local, it, a.data.first().btjd, holdout.data.last().btjd) != null })
                 return terminal(Kind.DUPLICATE_REVIEW)
 
@@ -438,8 +470,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 })
             if (failure == null) rows += JSONObject()
                 .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
-                .put("fileA", p.a.filename).put("fileB", p.b.filename).put("shaA", a.digest).put("shaB", holdout.digest)
-                .put("nA", a.rawCadences).put("nB", holdout.rawCadences).put("period", local.periodDays)
+                .put("fileA", p.a.filename).put("fileB", p.b.filename).put("shaA", a.hashes.first()).put("shaB", holdout.hashes.first())
+                .put("discoveryProducts", a.receipt()).put("validationProducts", holdout.receipt())
+                .put("nA", a.rawCount).put("nB", holdout.rawCount).put("period", local.periodDays)
                 .put("epoch", local.epochBtjd).put("startBtjd", a.data.first().btjd).put("endBtjd", holdout.data.last().btjd)
                 .put("duration", local.durationHours).put("depth", bls.transitDepthPpm)
                 .put("sde", bls.sde).put("B_supported", held.supported).put("B_covered", held.covered)
@@ -454,7 +487,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("confirmedPlanetCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "NASA_PSCOMPPARS" }))
                 .put("tceMatches", matchRecords(exoMatches)).put("confirmedPlanetMatches", matchRecords(planetMatches))
                 .put("toiHostEntries", sources.toi).put("confirmedHostEntries", sources.hosts)
-                .put("searchPass", pass).put("gridWorkSpent", budget.spent).put("gridWorkLimit", HunterResiduals.MAX_GRID_WORK)
+                .put("searchPass", pass).put("maxSearchedPeriodDays", window.maximum).put("gridPointLimit", window.gridLimit)
+                .put("minRequiredEpochs", window.events).put("gridWorkSpent", budget.spent).put("gridWorkLimit", limit)
+                .put("gridDriftDaysPerStep", window.gridDriftDays)
                 .put("retainedA", residualA.size).put("retainedB", independent.size)
                 .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
@@ -466,7 +501,15 @@ internal class HunterSurveyRunner @Inject constructor(
             val best = matches.minWithOrNull(compareBy<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>(
                 { it.second.multiplier != 1 }, { it.second.relativePeriodError }, { it.second.maximumPhaseErrorDays }
             ))
-            masks += best?.let { (event, m) -> HunterResiduals.knownTransitMask(local, event.ephemeris, m) } ?: local
+            val mask = if (best == null || (p.multi && best.second.multiplier == 1)) local else {
+                val (event, match) = best
+                // A catalogue fit that may use B is never used to define a multi-sector
+                // alias mask. Without an A-earlier physical ephemeris, stop conservatively.
+                if (p.multi && event.fitLastSector?.let { it < p.b.sector } != true)
+                    return terminal(Kind.RESIDUAL_INSUFFICIENT)
+                HunterResiduals.knownTransitMask(local, event.ephemeris, match)
+            }
+            masks += mask
             val nextA = HunterResiduals.apply(a.data, masks)
             val nextB = HunterResiduals.apply(holdout.data, masks)
             if (!HunterResiduals.progresses(nextA, residualA, a.data.size) ||
@@ -474,6 +517,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 return terminal(Kind.RESIDUAL_INSUFFICIENT)
             residualA = nextA
             residualB = nextB
+            pass++
         }
     }
 
@@ -509,14 +553,15 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             return index to hash
         }
-        val (ixA, shaA) = loadAndReadIndex(pair.a, HunterDownloadProduct.INDEX_A)
-        val (ixB, shaB) = loadAndReadIndex(pair.b, HunterDownloadProduct.INDEX_B)
-        val common = ixA.keys.filter { it in ixB }
+        val ixA = pair.discovery.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_A) }
+        val ixB = pair.validation.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_B) }
+        val indexesAll = ixA + ixB
+        val common = indexesAll.minBy { it.first.size }.first.keys.filter { tic -> indexesAll.all { tic in it.first } }
         require(common.isNotEmpty())
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
         val bad = PlanetHunterPolicy.ebCatalog(eb.toString(Charsets.UTF_8))
-        val digest = "$shaA:$shaB:$ebSha"
+        val digest = (indexesAll.map { it.second } + ebSha).joinToString(":")
         val pinned = tokenKey?.let { prefs.getString(it, null) }
         if (pinned != null && pinned != digest) {
             Settings.commitWhileCurrent(prefs, state.session) {
@@ -539,6 +584,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val replayProgress = if (sameLegacyInputs && legacyCursor > 0)
             HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
+            .put("discoverySectors", org.json.JSONArray(pair.discovery)).put("validationSectors", org.json.JSONArray(pair.validation))
             .put("indexIntersection", common.size).put("ebExcluded", common.size - eligible.size)
             .put("legacyCursor", legacyCursor).put("legacySameInputs", sameLegacyInputs)
             .put("replayOldCohortSize", replayProgress.cohortSize).put("replayOldCohortDone", replayProgress.finished)
@@ -551,7 +597,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 return Outcome.YIELDED
             }
             val tic = queue.next()
-            val p = HunterPair(ixA.getValue(tic), ixB.getValue(tic))
+            val p = HunterPair(ixA.map { it.first.getValue(tic) }, ixB.map { it.first.getValue(tic) })
             state.analyze(tic)
             Settings.commitWhileCurrent(prefs, state.session) {
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())

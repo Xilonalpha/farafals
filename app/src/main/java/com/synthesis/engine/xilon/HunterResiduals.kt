@@ -3,22 +3,47 @@ package com.synthesis.engine.xilon
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
+import kotlin.math.exp
 import kotlin.math.round
 
 internal object HunterResiduals {
     // Bound the total grid work, not the number of transits removed. A work unit
     // is one cadence fold or one phase-bin/width evaluation in the BLS search.
     internal const val MAX_GRID_WORK = 120_000_000L
+    internal const val MULTI_GRID_WORK = 420_000_000L
+    internal const val MIN_PERIOD_DAYS = .6
+    internal const val BLS_GRID_POINTS = 4096
+    // Maximum engineering envelope for cumulative phase drift per logarithmic
+    // grid step. Not a data precision or FAP guarantee.
+    private const val MAX_GRID_STEP_DRIFT_DAYS = .075
+
+    data class Window(val maximum: Double, val gridLimit: Int, val events: Int, val gridDriftDays: Double)
+    /**
+     * Reserve room for N centers within each observed group: (N-1)P <= span.
+     * This conservative envelope may omit edge-only events. It does not fill
+     * gaps, guarantee coverage, or admit a transit. Bound the log-grid drift.
+     */
+    fun periodWindow(spanA: Double, spanB: Double, pass: Int): Window? {
+        if (!spanA.isFinite() || !spanB.isFinite() || spanA <= 0 || spanB <= 0) return null
+        val events = requiredEvents(pass)
+        val samplingMax = MIN_PERIOD_DAYS * exp((BLS_GRID_POINTS - 2) * MAX_GRID_STEP_DRIFT_DAYS / spanA)
+        val max = minOf(minOf(spanA, spanB) / (events - 1), samplingMax)
+        if (!max.isFinite() || max <= MIN_PERIOD_DAYS) return null
+        val spanLog = ln(max / MIN_PERIOD_DAYS)
+        val actualPoints = (ceil(spanLog * spanA / .025) + 1).coerceIn(220.0, BLS_GRID_POINTS.toDouble())
+        return Window(max, BLS_GRID_POINTS, events, spanA * spanLog / (actualPoints - 1))
+    }
+
 
     internal class SearchBudget(private val limit: Long = MAX_GRID_WORK) {
         var spent: Long = 0
             private set
-        fun reserve(rows: Int, baselineDays: Double, minimum: Double, maximum: Double): Boolean {
-            if (rows < MIN_RETAINED || !baselineDays.isFinite() || baselineDays <= 0 ||
+        fun reserve(rows: Int, baselineDays: Double, minimum: Double, maximum: Double, gridLimit: Int = 4096): Boolean {
+            if (gridLimit !in 220..BLS_GRID_POINTS || rows < MIN_RETAINED || !baselineDays.isFinite() || baselineDays <= 0 ||
                 !minimum.isFinite() || !maximum.isFinite() || minimum <= 0 || maximum <= minimum) return false
             // Mirror the production BLS logarithmic grid and 256 × 25 phase/width cells.
             val grid = (ceil((ln(maximum) - ln(minimum)) * baselineDays / 0.025) + 1)
-                .coerceIn(220.0, 4096.0).toLong()
+                .coerceIn(220.0, gridLimit.toDouble()).toLong()
             val cost = grid * (rows.toLong() + 256 * 25)
             if (cost > limit - spent) return false
             spent += cost
@@ -65,7 +90,8 @@ internal object HunterResiduals {
         residual.size >= MIN_RETAINED && residual.size >= MIN_RETAINED_FRACTION * originalSize &&
             residual.size < originalSize && residual.last().btjd - residual.first().btjd > 3
 
-    fun coveragePass(pass: Int, covered: Int): Boolean = covered >= if (pass == 1) 3 else 4
+    fun requiredEvents(pass: Int): Int = if (pass == 1) 3 else 4
+    fun coveragePass(pass: Int, covered: Int): Boolean = covered >= requiredEvents(pass)
 
     fun passesRepeat(pass: Int, held: SectorCheck): Boolean =
         PlanetHunterPolicy.repeatPass(held.status, held.covered, held.supported, held.hasControlCoverage, held.control) &&
@@ -95,7 +121,7 @@ internal object HunterResiduals {
         matchedKnownSignal || independentlyVerified
 
     /** New policy namespace intentionally replays exhausted single-signal lots once. */
-    fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_v1_${pair.name}_"
+    fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_wide_v2_${pair.name}_"
 
     data class ReplayProgress(val cohortSize: Int, val finished: Int)
 

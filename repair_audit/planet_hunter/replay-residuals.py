@@ -14,6 +14,13 @@ sys.path.insert(0, str(HERE.parent / "residual_replay"))
 from fap_method_pilot import ENGINE, engine_slice
 
 PRODUCTS = {
+    "tess2019112060037-s0011-0000000307210830-0143-s_lc.fits": "00e2770b10decdc5a58b6d091eae35ec4c07cf1b710c0f510de6de715ae03bfd",
+    "tess2019140104343-s0012-0000000307210830-0144-s_lc.fits": "371f78fb988ed811c84dd5eefcb2a9efebab3a68aa2ff63f7c72393cac7b4edb",
+    "tess2018263035959-s0003-0000000259377017-0123-s_lc.fits": "edaa0de029f6fde3d045352887ef1a2950bb9b38fc18075066c81d7638feb695",
+    "tess2018292075959-s0004-0000000259377017-0124-s_lc.fits": "09f1e69d89dce001e447fbc509b9453f033b2428d183add334b43b93dbc8c93b",
+    "tess2018319095959-s0005-0000000259377017-0125-s_lc.fits": "739250df0d1ccda4304e01213f1f0f53c24603e3e223ff646157b6721665a9d5",
+    "tess2020266004630-s0030-0000000259377017-0195-s_lc.fits": "375c0a8330a7514bdf42bbbaa367820f2c06322e709fe62e7901b92838b04c81",
+
     "tess2018234235059-s0002-0000000307210830-0121-s_lc.fits": "516d3ee2210ba33214026ac1255d06e112723c6053f5a33872f457b0526ba8d4",
     "tess2025258001959-s0097-0000000231717326-0294-s_lc.fits": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
     "tess2025312202959-s0098-0000000231717326-0298-s_lc.fits": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
@@ -63,11 +70,13 @@ fun main(args: Array<String>) {
     }
     HunterResidualRegression.positiveL9859(engine, { File(args.single(), it).readBytes() }, ::println)
     HunterResidualRegression.injectedControls(engine, ::println)
+    HunterBlindWideRegression.positive(engine, { File(args.single(), it).readBytes() }, ::println)
+    HunterBlindWideRegression.overEightChallenge(engine, { File(args.single(), it).readBytes() }, ::println)
 }
 """)
         harness = ROOT / "app/src/androidTest/java/com/synthesis/engine/xilon/HunterResidualRegression.kt"
         jar = d / "replay.jar"
-        subprocess.run([a.kotlinc, d / "Engine.kt", d / "Main.kt", harness,
+        subprocess.run([a.kotlinc, d / "Engine.kt", d / "Main.kt", harness, harness.with_name("HunterBlindWideRegression.kt"),
                         *(ENGINE.with_name(f) for f in ("TransitShape.kt", "PlanetHunterPolicy.kt", "HunterTceMatch.kt",
                                                        "HunterResiduals.kt")),
                         "-include-runtime", "-d", jar], cwd=ROOT, check=True)
