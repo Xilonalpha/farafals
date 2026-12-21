@@ -1,6 +1,8 @@
 package com.synthesis.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.synthesis.data.local.dao.ResearchArchivePage
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import androidx.lifecycle.viewModelScope
 import com.synthesis.data.local.entity.SynthesizedResearchEntity
 import com.synthesis.data.repository.SynthesizedResearchRepository
@@ -15,29 +17,27 @@ class SynthesizedResearchViewModel @Inject constructor(
     private val repository: SynthesizedResearchRepository
 ) : ViewModel() {
 
-    val searchQuery = MutableStateFlow("")
-    val selectedCategory = MutableStateFlow<String?>(null)
-    val bookmarkedOnly = MutableStateFlow(false)
+    data class ArchiveRequest(
+        val query: String = "",
+        val category: String? = null,
+        val bookmarkedOnly: Boolean = false,
+        val page: Long = 0,
+        val reload: Long = 0
+    )
 
-    val allResearch: StateFlow<List<SynthesizedResearchEntity>> = repository.allResearch
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    data class ArchiveResult(val request: ArchiveRequest, val page: ResearchArchivePage? = null, val failed: Boolean = false)
 
-    val filteredResearch: StateFlow<List<SynthesizedResearchEntity>> = combine(
-        allResearch,
-        searchQuery,
-        selectedCategory,
-        bookmarkedOnly
-    ) { list, query, category, onlyBookmarked ->
-        list.filter { item ->
-            val matchesQuery = query.isBlank() ||
-                item.title.contains(query, ignoreCase = true) ||
-                item.targetName.contains(query, ignoreCase = true) ||
-                item.summary.contains(query, ignoreCase = true)
-            val matchesCategory = category == null || item.researchCategory.equals(category, ignoreCase = true)
-            val matchesBookmark = !onlyBookmarked || item.isBookmarked
-            matchesQuery && matchesCategory && matchesBookmark
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    private val _archiveRequest = MutableStateFlow(ArchiveRequest())
+    val archiveRequest: StateFlow<ArchiveRequest> = _archiveRequest.asStateFlow()
+    val archiveCount = repository.archiveCount.map<Long, Long?> { it }.catch { emit(null) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val archiveResult: StateFlow<ArchiveResult> = _archiveRequest.flatMapLatest { request ->
+        repository.archiveCount.mapLatest {
+            ArchiveResult(request, repository.readArchivePage(request.query, request.category, request.bookmarkedOnly, request.page))
+        }.onStart { emit(ArchiveResult(request)) }
+            .catch { emit(ArchiveResult(request, failed = true)) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ArchiveResult(ArchiveRequest()))
 
     private val _legacyCleanupError = MutableStateFlow<String?>(null)
     val legacyCleanupError: StateFlow<String?> = _legacyCleanupError.asStateFlow()
@@ -87,20 +87,39 @@ class SynthesizedResearchViewModel @Inject constructor(
     }
 
     fun onSearchQueryChanged(newQuery: String) {
-        searchQuery.value = newQuery
+        _archiveRequest.update { it.copy(query = newQuery, page = 0) }
     }
 
     fun onCategorySelected(category: String?) {
-        selectedCategory.value = if (selectedCategory.value == category) null else category
+        _archiveRequest.update { it.copy(category = category.takeUnless { value -> it.category == value }, page = 0) }
     }
 
     fun onToggleBookmarkFilter() {
-        bookmarkedOnly.value = !bookmarkedOnly.value
+        _archiveRequest.update { it.copy(bookmarkedOnly = !it.bookmarkedOnly, page = 0) }
     }
 
-    fun toggleBookmark(item: SynthesizedResearchEntity) {
+    fun resetFilters() {
+        _archiveRequest.update { it.copy(query = "", category = null, bookmarkedOnly = false, page = 0) }
+    }
+
+    fun goToPage(index: Long) {
+        _archiveRequest.update { it.copy(page = index.coerceAtLeast(0)) }
+    }
+
+    fun retryArchive() {
+        _archiveRequest.update { it.copy(reload = it.reload + 1) }
+    }
+
+    fun toggleBookmark(id: String) {
         viewModelScope.launch {
-            repository.toggleBookmark(item.id, item.isBookmarked)
+            runCatching { repository.toggleBookmark(id) }
+                .onSuccess { updated ->
+                    if (!updated) _persistenceEvents.tryEmit(ResearchPersistenceEvent.Error("Raportul nu mai există"))
+                }
+                .onFailure { error ->
+                    if (error is kotlinx.coroutines.CancellationException) throw error
+                    _persistenceEvents.tryEmit(ResearchPersistenceEvent.Error("Eroare actualizare favorite"))
+                }
         }
     }
 

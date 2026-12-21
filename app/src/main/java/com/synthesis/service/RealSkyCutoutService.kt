@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
@@ -61,7 +62,7 @@ class RealSkyCutoutService @Inject constructor(
                     IllegalArgumentException("FOV invalid ($fovDeg°): trebuie să fie finit în (0, 30].")
                 )
             }
-            if (sizePx !in 32..2048) {
+            if (sizePx !in VisualSkyJpeg.MIN_DIMENSION..VisualSkyJpeg.MAX_DIMENSION) {
                 return@withContext Result.failure(
                     IllegalArgumentException("Dimensiune imagine invalidă ($sizePx px): interval permis 32..2048.")
                 )
@@ -82,10 +83,26 @@ class RealSkyCutoutService @Inject constructor(
                         IllegalStateException("CDS HiPS2FITS HTTP ${resp.code}")
                     )
                 }
-                val bytes = resp.body?.bytes()
+                val body = resp.body
                     ?: return@withContext Result.failure(IllegalStateException("Răspuns imagine gol de la CDS HiPS2FITS."))
-                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                val bytes = body.byteStream().use { input ->
+                    VisualSkyJpeg.readPayload(input, body.contentLength()) { coroutineContext.ensureActive() }
+                }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                if (!VisualSkyJpeg.matchesBounds(sizePx, bounds.outWidth, bounds.outHeight, bounds.outMimeType))
+                    return@withContext Result.failure(IllegalStateException("Format sau dimensiuni JPEG neconforme în răspunsul CDS."))
+                coroutineContext.ensureActive()
+                val decodeOptions = BitmapFactory.Options().apply {
+                    inScaled = false
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, decodeOptions)
                     ?: return@withContext Result.failure(IllegalStateException("Nu s-a putut decoda imaginea JPEG din HiPS2FITS."))
+                if (bmp.width != sizePx || bmp.height != sizePx) {
+                    bmp.recycle()
+                    return@withContext Result.failure(IllegalStateException("Dimensiuni neconforme după decodarea JPEG."))
+                }
                 Result.success(
                     RealSkyCutout(
                         raDeg = raDeg,

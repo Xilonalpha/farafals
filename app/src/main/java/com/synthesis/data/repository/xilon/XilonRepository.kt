@@ -272,12 +272,6 @@ class XilonRepository @Inject constructor(
      * 4. ESA Gaia DR3 ConeSearch (gaiadr3.gaia_source)
      * 5. CDS SIMBAD TAP (basic + ident) for cross-identification of existing star/planet names.
      */
-    private suspend fun matchingLocalCandidate(tic: String, period: Double?): PureTicCandidate? {
-        val rows = pureTicCatalogRepo.candidatesForTic(tic)
-        val index = uniqueEventIndex(rows.map { it.estimatedPeriodDays }, period) ?: return null
-        return rows[index]
-    }
-
     suspend fun runAutonomousDetection(
         ticId: String,
         targetPeriodDays: Double? = null,
@@ -288,7 +282,7 @@ class XilonRepository @Inject constructor(
             val cleanTic = PureTicCatalogRepository.extractStrictTicDigits(ticId) ?: error("TIC invalid")
             require(selected == null || selected.ticId == cleanTic) { "Candidatul nu corespunde stelei TIC." }
             require(cleanTic.matches(Regex("[0-9]{1,12}")) && cleanTic.toLong() > 0L) { "TIC invalid" }
-            val pureCandidate = selected ?: matchingLocalCandidate(cleanTic, targetPeriodDays)
+            val pureCandidate = selected
 
             // 1. Multi-catalog stellar properties cascade (MAST TIC -> VizieR TIC-8.2 -> NASA stellarhosts/toi -> Gaia DR3 -> Verified Reference)
             val starProps = fetchStarPropertiesMultiCatalog(cleanTic, pureCandidate)
@@ -340,19 +334,13 @@ class XilonRepository @Inject constructor(
                 }
             }
             val choices = events.toList()
-            val periods = choices.map { positive(headers[it], "TPERIOD") }
-            val index = if (selectedEvent == null) uniqueEventIndex(periods, requestedPeriod)
-                else choices.indexOf(selectedEvent.sector to selectedEvent.tce).takeIf { i ->
-                    i >= 0 && periods[i] == selectedEvent.periodDays && selectedEvent.tic == cleanTic
-                }
-            if ((events.isNotEmpty() || selectedEvent != null) &&
-                (index == null || choices[index] !in headers)) {
-                val verified = choices.mapIndexedNotNull { i, event ->
-                    periods[i]?.let { MastEventChoice(cleanTic, event.first, event.second, it) }
-                }
-                throw MastEventSelectionRequired(verified)
+            val verified = choices.mapNotNull { key ->
+                headers[key]?.let { verifiedMastEvent(cleanTic, key.first, key.second, it) }
             }
-            val chosen = index?.let { choices[it] }
+            val explicit = selectedMastArchiveEvent(verified, selectedEvent)
+            if ((events.isNotEmpty() || selectedEvent != null) && explicit == null)
+                throw MastEventSelectionRequired(orderMastArchiveChoices(verified, requestedPeriod))
+            val chosen = explicit?.let { it.sector to it.tce }
             val header = chosen?.let { headers[it] }
             val sectorStr = chosen?.first ?: fallbackSectorStr.takeIf { it.isNotBlank() }
                 ?.let { "$it (est. geometric)" }.orEmpty()
@@ -381,8 +369,6 @@ class XilonRepository @Inject constructor(
                 XilonDiagnostic.record(XilonStage.MAST_PHOTOMETRY, e)
             }
 
-            // A requested period is a lookup hint, not an observed ephemeris.
-            val signalPeriodHint = dvTperiod ?: targetPeriodDays ?: pureCandidate?.estimatedPeriodDays
             val timedSignal = if (chosen != null && header != null && photometryProvenance != null) {
                 val start = positive(header, "TSTART")
                 val end = positive(header, "TSTOP")
@@ -394,8 +380,8 @@ class XilonRepository @Inject constructor(
                 if (ephemeris != null && start != null && end != null && end > start)
                     Triple(ephemeris, start, end) else null
             } else null
-            val archivalCrossMatch = crossMatchArchivalDatabases(cleanTic, signalPeriodHint, selected, timedSignal,
-                exoMastComplete = tceRefs != null && headers.size == events.size)
+            val archivalCrossMatch = crossMatchArchivalDatabases(cleanTic, selected, timedSignal, explicit,
+                exoMastComplete = tceRefs != null && verified.size == events.size)
 
             // Audit Finding 06: Preserve the observed MAST/catalog sector verbatim without overwriting via geometric FOV.
             var sectorResolved = sectorStr
@@ -403,11 +389,7 @@ class XilonRepository @Inject constructor(
                 sectorResolved = pureCandidate.sector
             }
 
-            val period = dvTperiod
-                ?: targetPeriodDays
-                ?: archivalCrossMatch.literaturePeriodDays
-                ?: pureCandidate?.estimatedPeriodDays
-                ?: 0.0
+            val period = dvTperiod ?: 0.0
 
             val result = xilonTransitDetector.analyzePhotometricTimeSeries(
                 rawPoints = points,
@@ -440,9 +422,9 @@ class XilonRepository @Inject constructor(
      */
     private suspend fun crossMatchArchivalDatabases(
         cleanTic: String,
-        targetPeriodDays: Double? = null,
         selected: PureTicCandidate? = null,
         timedSignal: Triple<HunterEphemeris, Double, Double>?,
+        archiveEvent: MastEventChoice?,
         exoMastComplete: Boolean
     ): ArchivalCrossMatch = withContext(Dispatchers.IO) {
         require(cleanTic.matches(Regex("[0-9]+")) && (cleanTic.toLongOrNull() ?: 0L) > 0L) { "Invalid TIC identifier" }
@@ -465,7 +447,7 @@ class XilonRepository @Inject constructor(
                 val matched = timedSignal?.let { (signal, start, end) ->
                     confirmedList.filter { row ->
                         !row.plName.isNullOrBlank() &&
-                            row.catalogTiming()?.supportsDirectMatch(signal, start, end) == true
+                            row.catalogTiming(requireMeasuredFlags = true)?.supportsDirectMatch(signal, start, end) == true
                     }.singleOrNull()
                 }
                 if (matched != null) {
@@ -564,6 +546,20 @@ class XilonRepository @Inject constructor(
                 isBenchmarkTarget = false
             )
         }
+        if (archiveEvent != null) {
+            return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.UNKNOWN_DISPOSITION,
+                canonicalName = "TIC $cleanTic",
+                officialDisposition = "Exo.MAST ${archiveEvent.sector} / TCE ${archiveEvent.tce} • Dispoziție planetară neasociată",
+                discoveryYear = null,
+                discoveryFacility = null,
+                literaturePeriodDays = null,
+                literatureDurationHours = null,
+                literatureDepthPpm = null,
+                literatureRadiusEarth = null,
+                isBenchmarkTarget = false
+            )
+        }
         if (unmatchedConfirmedHost || unmatchedToi) {
             return@withContext ArchivalCrossMatch(
                 status = ArchivalCatalogStatus.AMBIGUOUS_CANDIDATE,
@@ -582,7 +578,7 @@ class XilonRepository @Inject constructor(
 
         // Bundled historical benchmarks must not override a current catalog non-match.
         // 4. Check Curated CTOI / Planet Hunters TESS II Catalog
-        val pureCand = selected?.takeIf { it.ticId == cleanTic } ?: matchingLocalCandidate(cleanTic, targetPeriodDays)
+        val pureCand = selected?.takeIf { it.ticId == cleanTic }
         if (pureCand != null) {
             val aliasNote = if (!simbadAlias.isNullOrBlank()) " • SIMBAD: $simbadAlias" else ""
             return@withContext ArchivalCrossMatch(
@@ -619,9 +615,9 @@ class XilonRepository @Inject constructor(
             .joinToString(" • ")
 
         ArchivalCrossMatch(
-            status = ArchivalCatalogStatus.POTENTIAL_NEW_SIGNAL,
+            status = ArchivalCatalogStatus.UNKNOWN_DISPOSITION,
             canonicalName = if (combinedAlias.isNotBlank()) "TIC $cleanTic ($combinedAlias)" else "TIC $cleanTic",
-            officialDisposition = if (combinedAlias.isNotBlank()) "STEA CATALOGATĂ ($combinedAlias) • FĂRĂ ASOCIERE TOI ÎN INTEROGAREA CURENTĂ" else "NO MATCH IN QUERIED NASA TOI / PSCOMPPARS",
+            officialDisposition = if (combinedAlias.isNotBlank()) "STEA CATALOGATĂ ($combinedAlias) • FĂRĂ ASOCIERE TOI ÎN INTEROGAREA CURENTĂ" else "NO VERIFIED EVENT • CATALOGUE HOST LOOKUP ONLY",
             discoveryYear = null,
             discoveryFacility = null,
             literaturePeriodDays = null,
@@ -815,7 +811,7 @@ class XilonRepository @Inject constructor(
     }
 
     companion object {
-        // Same relative tolerance as the catalog matchers. Ambiguity is not a detection.
+        // Legacy period-only lookup tested for regressions. Never opens an archive event.
         internal fun uniqueEventIndex(periods: List<Double?>, target: Double?): Int? {
             if (target == null) return periods.indices.singleOrNull()
             if (!target.isFinite() || target <= 0.0) return null
@@ -904,10 +900,3 @@ class XilonRepository @Inject constructor(
             xilonDvtPhaseEncoding(table, verifiedDvt)
     }
 }
-
-
-data class MastEventChoice(val tic: String, val sector: String, val tce: String, val periodDays: Double)
-class MastEventSelectionRequired(val choices: List<MastEventChoice>) : IllegalStateException(
-    if (choices.isEmpty()) "MAST: niciun antet TCE verificabil; identificarea semnalului rămâne neconcludentă."
-    else "Selectează un eveniment TCE verificat. Fiecare semnal este analizat separat."
-)

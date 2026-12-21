@@ -37,6 +37,8 @@ internal data class InvestigationArchiveListing(val name: String, val provider: 
 internal fun archiveFileKey(scope: String): String = MessageDigest.getInstance("SHA-256")
     .digest(scope.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
 
+private const val MAX_ARCHIVE_LINE_BYTES = 1_048_576 // Including the LF terminator.
+
 /** Validate the completed snapshot on the same descriptor later used for export. */
 internal fun verifyInvestigationArchive(input: java.io.InputStream, checkActive: () -> Unit = {}) {
     val digest = MessageDigest.getInstance("SHA-256")
@@ -49,7 +51,7 @@ internal fun verifyInvestigationArchive(input: java.io.InputStream, checkActive:
                 check(line.size() == 0) { "Unterminated archive line" }
                 return null
             }
-            check(line.size() < 1_048_576) { "Oversized archive line" }
+            check(line.size() < MAX_ARCHIVE_LINE_BYTES) { "Oversized archive line" }
             line.write(b)
             if (b == '\n'.code) return line.toByteArray()
         }
@@ -84,17 +86,31 @@ internal class InvestigationArchiveWriter(directory: File, scopeKey: String, met
     private val destination = File(directory, "$id.jsonl")
     private val stream = FileOutputStream(pending)
     private val hashed = DigestOutputStream(stream, digest)
-    private val writer = hashed.bufferedWriter(Charsets.UTF_8)
+    private val writer = hashed.buffered()
     private var complete = false
+    private var failed = false
+
+    private fun appendLine(value: JsonObject) {
+        check(!complete && !failed) { "Archive is closed or failed" }
+        try {
+            val encoded = value.toString().toByteArray(Charsets.UTF_8)
+            check(encoded.size < MAX_ARCHIVE_LINE_BYTES) { "Oversized archive line" }
+            writer.write(encoded)
+            writer.write('\n'.code)
+        } catch (e: Exception) {
+            failed = true
+            throw e
+        }
+    }
     var rows: Long = 0L
         private set
 
     init {
         try {
-            writer.appendLine(JsonObject().apply {
+            appendLine(JsonObject().apply {
                 addProperty("schema", "sintesys.catalog-jsonl.v1")
                 add("scope", metadata)
-            }.toString())
+            })
         } catch (e: Exception) {
             close()
             throw e
@@ -103,31 +119,34 @@ internal class InvestigationArchiveWriter(directory: File, scopeKey: String, met
 
     fun sourceHeader(text: String) {
         check(!complete && rows == 0L)
-        writer.appendLine(JsonObject().apply { addProperty("sourceHeaderLine", text) }.toString())
+        appendLine(JsonObject().apply { addProperty("sourceHeaderLine", text) })
     }
 
     fun sourceTrailer(text: String) {
         check(!complete)
-        writer.appendLine(JsonObject().apply { addProperty("sourceTrailerLine", text) }.toString())
+        appendLine(JsonObject().apply { addProperty("sourceTrailerLine", text) })
     }
 
     fun row(payload: JsonObject) {
         check(!complete)
-        writer.appendLine(payload.toString())
+        check(listOf("payloadSha256", "sourceHeaderLine", "sourceTrailerLine").none(payload::has)) {
+            "Archive row conflicts with envelope framing"
+        }
+        appendLine(payload)
         rows++
     }
 
     data class Seal(val name: String, val rows: Long, val payloadSha256: String)
 
     fun seal(expected: Long): Seal {
-        check(!complete && expected == rows) { "Archive row count did not match verified source count" }
+        check(!complete && !failed && expected == rows) { "Archive row count did not match verified source count" }
         writer.flush()
         val sha = digest.digest().joinToString("") { "%02x".format(it) }
         hashed.on(false)
-        writer.appendLine(JsonObject().apply {
+        appendLine(JsonObject().apply {
             addProperty("rowCount", rows)
             addProperty("payloadSha256", sha)
-        }.toString())
+        })
         writer.flush()
         stream.fd.sync()
         writer.close()

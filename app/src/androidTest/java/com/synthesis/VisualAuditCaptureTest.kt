@@ -504,6 +504,10 @@ class VisualAuditCaptureTest {
             tag("photometry_mid_bjd").performScrollTo().assertIsDisplayed()
             awaitAdvancedPanelFrames()
             capture("photometry-wasp12-legend-and-bjd")
+            loadedList.performScrollToKey("photometry-exports")
+            listOf("photometry_ground_etd", "photometry_ground_aavso_diag", "photometry_ground_aavso_exoplanet",
+                "photometry_ground_tfop").forEach { label -> tag(label).assertIsNotEnabled() }
+            tag("photometry_archive_votable").assertIsEnabled()
         }
         File(root, "photometry-wasp12-receipt.txt").writeText(
             "tic=86396382\nproduct=tess2019357164649-s0020-0000000086396382-0165-s_lc.fits\n" +

@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.synthesis.domain.model.exoplanet.ImportTimeUnit
+import com.synthesis.domain.model.exoplanet.PhotometryOriginPolicy
+import com.synthesis.domain.model.exoplanet.PhotometricOrigin
 import com.synthesis.domain.model.exoplanet.LiveObservationSession
 import com.synthesis.domain.model.exoplanet.PeriodicTransitDetectionResult
 import com.synthesis.ui.components.exoplanet.PeriodicTransitAnalysisCard
@@ -46,7 +48,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LivePhotometryView(
     session: LiveObservationSession,
-    onImportRealData: (String, String?, String?, ImportTimeUnit) -> Unit,
+    onImportRealData: (String, String?, String?, ImportTimeUnit, Boolean) -> Unit,
     onLoadArchiveDataset: () -> Unit,
     onUpdateObserver: (String, String, String, String, String, String, String, Double?, String, Double?) -> Unit,
     onReset: () -> Unit,
@@ -127,7 +129,9 @@ fun LivePhotometryView(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     when {
-                                        session.archiveDataUri != null -> "OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"
+                                        session.photometricOrigin == PhotometricOrigin.TESS_ARCHIVE && session.archiveDataUri != null ->
+                                            "OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"
+                                        session.isTessPhotometry -> "Photometry with TESS provenance markers"
                                         session.isRealImportedData -> "MĂSURĂTORI IMPORTATE DE UTILIZATOR"
                                         session.dataPoints.isEmpty() -> "SESIUNE GOALĂ (FĂRĂ DATE)"
                                         else -> "MODEL SINTETIC / BENCHMARK (WASP-12 b)"
@@ -380,8 +384,7 @@ fun LivePhotometryView(
             )
         }
 
-        // SECȚIUNE GENERARE RAPORT OFICIAL DE DESCOPERIRE
-        item {
+        item(key = "photometry-exports") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = Color(0xFF05101A)),
                 shape = RoundedCornerShape(12.dp),
@@ -392,7 +395,7 @@ fun LivePhotometryView(
                         Icon(Icons.Default.Article, contentDescription = null, tint = AccentAmber)
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            "RAPORT OFICIAL DE TRANSMITERE ȘTIINȚIFICĂ",
+                            "Photometry exports and diagnostics",
                             style = MaterialTheme.typography.titleSmall,
                             color = AccentAmber
                         )
@@ -402,14 +405,14 @@ fun LivePhotometryView(
                     val canExportObservational = session.isRealImportedData && session.dataPoints.isNotEmpty()
                     val canSubmitGround = session.isGroundSubmissionEligible
                     Text(
-                        if (session.archiveDataUri != null) {
-                            "Arhivă TESS: export VOTable cu proveniență. Trimiterea ca observație proprie ETD/AAVSO/TFOP este dezactivată."
-                        } else if (canExportObservational) {
-                            "Exportă raportul bazat pe datele tale reale (${session.timeScale.label}). Formatul generat este recunoscut de ETD (Exoplanet Transit Database) și asociația AAVSO."
-                        } else if (session.dataPoints.isNotEmpty()) {
-                            "Exportul oficial este dezactivat pentru modelul sintetic de referință. Importă date fotometrice reale pentru a genera rapoarte observaționale ETD/AAVSO/TFOP."
-                        } else {
-                            "Importă date fotometrice reale (CSV/TSV sau FITS) pentru a activa exportul oficial ETD/AAVSO/NASA TFOP."
+                        when {
+                            session.isTessPhotometry ->
+                                "Arhivă TESS: export VOTable cu proveniență. Trimiterea ca observație proprie ETD/AAVSO/TFOP este dezactivată."
+                            canSubmitGround ->
+                                "Declared ground observation. Diagnostic exports do not certify portal acceptance."
+                            canExportObservational ->
+                                "Ground export requires your own observation, declared at import, and observer, site, telescope and camera metadata."
+                            else -> "Import photometry for analysis. Synthetic models cannot be observation reports."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (canExportObservational) TextSecondary else AccentAmber
@@ -425,7 +428,7 @@ fun LivePhotometryView(
                             onClick = onGenerateEtd,
                             enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentAmber, contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).testTag("photometry_ground_etd"),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -437,7 +440,7 @@ fun LivePhotometryView(
                             onClick = onGenerateAavso,
                             enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).testTag("photometry_ground_aavso_diag"),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.UploadFile, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -448,7 +451,7 @@ fun LivePhotometryView(
 
                     OutlinedButton(onClick = { showAavsoDialog = true },
                         enabled = canSubmitGround && session.timeScale == com.synthesis.domain.model.exoplanet.PhotometricTimeScale.BJD_TDB,
-                        modifier = Modifier.fillMaxWidth()) { Text("Export AAVSO exoplanete (BJD_TDB)") }
+                        modifier = Modifier.fillMaxWidth().testTag("photometry_ground_aavso_exoplanet")) { Text("Export AAVSO exoplanete (BJD_TDB)") }
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Row(
@@ -459,7 +462,7 @@ fun LivePhotometryView(
                             onClick = onGenerateNasaTfop,
                             enabled = canSubmitGround,
                             colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).testTag("photometry_ground_tfop"),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -471,7 +474,7 @@ fun LivePhotometryView(
                             onClick = onGenerateVoTable,
                             enabled = canExportObservational,
                             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF818CF8), contentColor = Color.Black),
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).testTag("photometry_archive_votable"),
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -488,8 +491,8 @@ fun LivePhotometryView(
     if (showImportDialog) {
         RealDataImportDialog(
             onDismiss = { showImportDialog = false },
-            onImport = { text, target, host, timeUnit ->
-                onImportRealData(text, target, host, timeUnit)
+            onImport = { text, target, host, timeUnit, ownGround ->
+                onImportRealData(text, target, host, timeUnit, ownGround)
                 showImportDialog = false
             },
             onLoadVerifiedArchive = {
@@ -515,13 +518,17 @@ fun LivePhotometryView(
 @Composable
 private fun RealDataImportDialog(
     onDismiss: () -> Unit,
-    onImport: (String, String, String, ImportTimeUnit) -> Unit,
+    onImport: (String, String, String, ImportTimeUnit, Boolean) -> Unit,
     onLoadVerifiedArchive: () -> Unit
 ) {
     var rawText by remember { mutableStateOf("") }
     var targetName by remember { mutableStateOf("WASP-12 b") }
     var hostStar by remember { mutableStateOf("WASP-12") }
     var selectedTimeUnit by remember { mutableStateOf(ImportTimeUnit.BJD_TDB) }
+    var declaresOwnGround by remember(rawText, selectedTimeUnit) { mutableStateOf(false) }
+    val recognizableTess = remember(rawText, selectedTimeUnit) {
+        PhotometryOriginPolicy.fromTabularImport(rawText, selectedTimeUnit, false) == PhotometricOrigin.TESS_MARKED_IMPORT
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -601,8 +608,15 @@ private fun RealDataImportDialog(
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                 )
 
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(declaresOwnGround && !recognizableTess, { declaresOwnGround = it },
+                        enabled = rawText.isNotBlank() && !recognizableTess,
+                        modifier = Modifier.testTag("photometry_import_own_ground"))
+                    Text("I acquired these data with my own ground telescope; they are not space, archive, third-party or simulated data.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 Button(
-                    onClick = { onImport(rawText, targetName, hostStar, selectedTimeUnit) },
+                    onClick = { onImport(rawText, targetName, hostStar, selectedTimeUnit, declaresOwnGround && !recognizableTess) },
                     enabled = rawText.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)

@@ -1,0 +1,44 @@
+# Constatări pentru care sursa oferă doar o descriere de grup
+
+Nu atribuiți problemele individuale din aceste descrieri unor identificatori fără dovezi suplimentare.
+
+- **SCI-001–011:** DIP și SPARK utilizau eșantionul grafic de 160 puncte, SPARK forța unitatea fazei (001–003 corectate la e049660); traseul XILON dependent de TCE; Scout TOI; Batch fără reziduuri, indicator candidat fals, preseturi confirmate; primul FITS valid; FAP necalibrată; campanie autonomă nedemonstrată istoric (agentul există acum).
+- **SCI-012–021:** BIC nu este probabilitate planetară; precizia FAP la SNR mare; export fără TCE și identitatea semnalului; selecție TIC independentă; Gaia fără propagare; apertură aproximativă; secundară numai faza 0,5; semnal rezidual distinct de evenimentul cunoscut; RUWE și contaminare nu dovedesc binaritate. Vetting independent implementat ulterior.
+- **SCI-022–026:** XilonRepository: toleranță 5%, asociere fără perioadă, originalitate limitată, POTENTIAL_NEW_SIGNAL nu dovedește detecția, candidat local asociat doar TIC. Asocierea strictă îmbunătățită la edd12.
+- **SCI-027–038:** TessFitsLightCurveEngine: grilă 220–4096; 256 binuri și durate 1–25; SDE3 exploratoriu; două pase reziduale legacy; duplicate doar numeric exact; parametrii mono pierduți; mediană 24h; cap512 cu eșantionare asimetrică; grupare3600; duplicate; incertitudine mediană; ferestre peste goluri. Verificați corecțiile native recente.
+- **SCI-039–044:** QUALITY zero strict; prioritate coloane; unități flux; QUALITY absent marcat necunoscut; extensii FITS ulterioare; erori parțiale conduc la BLS neponderat.
+- **SCI-045–060:** TessPixelAudit: suprapunere control/tranzit (corectată); mască apertură (implementată); prag centroid 1 pixel fără incertitudine; lipsă PRF; selecție pixeli pozitivi; FLUX_ERR/BKG_ERR; control fără comparație amplitudine; schemă rigidă; POS_CORR; alte sectoare; ponderare pre/post; pixeli invalizi (îmbunătățit); WCS; identitate extensii; acoperire ferestre; diagnostice insuficiente (îmbunătățite).
+- **SCI-061–068:** MultiSectorHarmonicStitcherEngine: bestUniquePeriodDays, 100/N nu probabilitate, incertitudine epocă, limite fizice, excludere prin sensibilitate, identitate formă/adâncime, HZ condițională, calendar nominal.
+- **SCI-069–077:** MonoTransitHunterEngine: propagare erori, impact b, grazing/diluție/limb darkening, limită perioadă condițională, coliziune periastru, validare intrări, ESI/HZ, aproximație arc scurt, estimare nu detecție. Corecții parțiale la edd12.
+- **SCI-078–087:** AstrophysicsConstants: constante nominale, adâncime nu dovedește planetă, Teq nu temperatură suprafață, HZ necunoscut vs fals, excentricitate, masă–rază deterministă, comentarii, rază invalidă TERRAN, ESI standard vs modificat, precizie Student-t.
+- **SCI-088–101:** ExoplanetCandidateFinder: prioritate euristică, bonus HZ/completitudine, UNVETTED_DISCOVERY, DTO invalide, rază nu compoziție, masă estimată pentru desert, prima anomalie, superpuff, identificatori amestecați, proveniență statică, dată snapshot, mase nule, consistență geometrică aproximativă, anomalie statică. Inventar istoric 9 PHL + 5 CHEOPS. Corecții în 7a7f178 de reverificat.
+- **SCI-102–112:** Mono: limită nephysicală numerică, proveniență b, diagnostic geometrie fără prag, citare/identitate, exemplu publicat nu descoperire. Pixel: control la faza 0,5, pixeli incompleți, eliminare cap60k, acoperire țintă rotunjită, comparație control, identitate cosmic rays.
+- **SCI-113–121:** TessSurveyScannerWorker: dedupe TIC/nume, SharedPreferences nelimitat, contoare Int, evaluări repetate, crash înainte notificare, prima țintă, ID notificare fix, egalitate număr nu identitate, reluare examined>0.
+- **SCI-122–129:** HunterDiscoveryCampaign/Worker: număr cataloage necunoscut (protecție apelant confirmată), mono orice populație, fallback campanie, schemă CTOI, dedupe rând, completitudine apelant, slice4min, cursă stare anulare.
+- **SCI-130–141:** HunterSurveyRunner: 18MiB, PDCSAP120s, 1200–50000, erori invalide, cataloage incomplete, vetting absent (apel integrat 7a7f178), incertitudini, vârf respins oprește căutare, B respins oprește reziduuri, mono doar epocă (măsurători descriptive adăugate), intersecție roster, 20s metadate/sectoare neprocesate.
+- **SCI-142–151:** HunterResiduals: 100ppm, 30000ppm, Pmin0.35d, 3/4 tranzite, retenție65%, suprapuneri mascate, geometrie mască, două cadențe, SDE6/7, drift neadaptat duratei.
+- **SCI-152–161:** HunterTceMatch/CatalogEphemerisEvidence: armonici1–3, toleranță1%, erori locale, trei poziții, cadențe reale, erori incomplete, TTV, evenimente prezise, interval BJD, integrare strictă în Runner.
+- **SCI-162–171:** HunterSectorPlanner/SurveyCoverage: două produse A/B, snapshot, SHA arhive, revizii, cadențe, distanță sectoare, acoperire reală, anulare, contoare, acoperire plan după grilă. Numerotarea detaliată trebuie reconciliată cu raportul original.
+- **SCI-172–180:** HunterChronologicalSpace/Windows: explozie combinatorică, snapshot, revizii, identitate nume vs FITS, validator diferit, schimbare cadență, acoperire reală, teste multiple, integrare exhaustivă nedemonstrată.
+- **SCI-181–188:** HunterCoherentShadow: 200k cadențe, erori invalide, ±0.3% perioadă, buget fix, 512 binuri, anulare, tranzite distincte, zgomot corelat.
+- **SCI-189–196:** HunterCorrelatedTransitDiagnostic/Joint: hiperparametri OU furnizați, expunere unică, efemeride fixe, incertitudine condiționată, 16 eșantioane, ingress15%, expuneri mixte, acoperire. Comparație GLS independentă necesară.
+- **SCI-197–200:** PlanetHunterPolicy: șase configurații, 1000 produse nu completitudine, EB exclus TIC, supported==covered.
+- **SCI-201–212:** RealVettingEngine: 6 arcsec, pmra/pmdec/epocă, apertură circulară, Gaia G vs TESS, contaminare nu limită superioară, DR3/DR4, RAM, număr vs identitate, normalizare TIC, alerte spațiale, cataloage după verdict, SHA format vs conținut.
+- **SCI-213–218:** TransitShape/SapDilutionPolicy: duplicate, două cadențe, erori fotometrice, două armonici, R² euristic, adâncime imposibilă (apelant protejat).
+- **SCI-219–234:** InternationalCatalogAudit: rază60 arcsec, propagare, efemeride, avertisment fix, RAM răspuns, 20 pagini, RAM acumulare, actualitate ultima pagină, verificare prima pagină, versiune dataset, chei unice, ESO blocant, deadline, job abandonat, 12MB, anulare HTTP.
+- **SCI-235–238:** InternationalPageJournal: retenție, copii RAM, durabilitate, limite citire/scriere.
+- **SCI-239–244:** HunterSignalHistory: 12 semnale, fallback corupție, epocă interval, toleranțe matcher, reclasificare, dedupe notificări arhivă.
+- **SCI-245–252:** PlanetHunterEvidenceExport: SHA format, parametri fizici, RAM, JSON textual, PDCSAP120s fix, incertitudini fixe, istoric secundar, mono superficial.
+- **SCI-253–255:** PlanetHunterRunResume: 10h, pereche checkpoint, ceas dispozitiv.
+- **SCI-256–261:** HunterAutonomousVetting (7a7f178): verdict diagnostic, TPF rezidual, cache indisponibil, integritate checkpoint, cataloage reduse la metadate, identitate algoritm.
+- **SCI-262–267:** HunterBlsCheckpoint: 65536 legacy, anulare hash, RAM, geometrie256, validare scriere, tmp fix.
+- **SCI-268–275:** HunterFileSpectrum: CRC32, stocare, maxim nerecalculat, anulare, validare vârf, durabilitate, scoruri individuale, versiune algoritm.
+- **SCI-276–277:** HunterTransportAcceptance: izolarea hookului debug și resetarea în teste.
+- **SCI-278–282:** HunterBatchRoster: 10MiB, intersecție, RAM, sortare repetată, reset cursor.
+- **SCI-283–286:** HunterExecution/Status: token, ceas monoton, UNKNOWN, migrare texte RO.
+- **SCI-287–290:** TessArchivePhotometry: flux negativ eliminat, duplicate eliminate, eroare mediană, SHA absent în structură.
+- **SCI-291–293:** TessProductIndex: revizie unică, eroare vs lipsă, integritate arhivă.
+- **SCI-294–297:** MastPagedRows: RAM, consistență populație, JSON textual, checkpoint absent.
+- **SCI-298–300:** HunterMastIndexCache: TTL24h, RAM, ceas.
+- **SCI-301–302:** HunterForegroundService: watchdog, notificare fără rută Hunter.
+- **SCI-303–305:** AutonomousPlanetHunterSettings: prefs.all, commit sincron UI, sesiune activă păstrată la schimbare configurație.

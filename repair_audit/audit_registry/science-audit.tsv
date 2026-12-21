@@ -1,0 +1,524 @@
+id	source_resolution	intake_description	verification_state	current_source_and_lines	cause	correction_and_rationale	test	executed_result	first_fix_commit	remaining_limits
+SCI-001	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-002	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-003	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-004	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-005	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-006	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-007	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-008	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-009	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-010	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-011	GROUP_ONLY	SCI-001–011	PENDING_RECONCILIATION							—
+SCI-012	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-013	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-014	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-015	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-016	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-017	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-018	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-019	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-020	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-021	GROUP_ONLY	SCI-012–021	PENDING_RECONCILIATION							—
+SCI-022	GROUP_ONLY	SCI-022–026	PENDING_RECONCILIATION							—
+SCI-023	GROUP_ONLY	SCI-022–026	PENDING_RECONCILIATION							—
+SCI-024	GROUP_ONLY	SCI-022–026	PENDING_RECONCILIATION							—
+SCI-025	GROUP_ONLY	SCI-022–026	PENDING_RECONCILIATION							—
+SCI-026	GROUP_ONLY	SCI-022–026	PENDING_RECONCILIATION							—
+SCI-027	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-028	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-029	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-030	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-031	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-032	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-033	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-034	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-035	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-036	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-037	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-038	GROUP_ONLY	SCI-027–038	PENDING_RECONCILIATION							—
+SCI-039	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-040	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-041	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-042	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-043	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-044	GROUP_ONLY	SCI-039–044	PENDING_RECONCILIATION							—
+SCI-045	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-046	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-047	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-048	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-049	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-050	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-051	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-052	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-053	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-054	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-055	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-056	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-057	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-058	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-059	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-060	GROUP_ONLY	SCI-045–060	PENDING_RECONCILIATION							—
+SCI-061	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-062	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-063	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-064	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-065	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-066	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-067	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-068	GROUP_ONLY	SCI-061–068	PENDING_RECONCILIATION							—
+SCI-069	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-070	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-071	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-072	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-073	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-074	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-075	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-076	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-077	GROUP_ONLY	SCI-069–077	PENDING_RECONCILIATION							—
+SCI-078	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-079	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-080	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-081	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-082	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-083	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-084	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-085	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-086	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-087	GROUP_ONLY	SCI-078–087	PENDING_RECONCILIATION							—
+SCI-088	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-089	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-090	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-091	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-092	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-093	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-094	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-095	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-096	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-097	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-098	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-099	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-100	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-101	GROUP_ONLY	SCI-088–101	PENDING_RECONCILIATION							—
+SCI-102	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-103	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-104	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-105	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-106	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-107	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-108	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-109	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-110	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-111	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-112	GROUP_ONLY	SCI-102–112	PENDING_RECONCILIATION							—
+SCI-113	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-114	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-115	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-116	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-117	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-118	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-119	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-120	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-121	GROUP_ONLY	SCI-113–121	PENDING_RECONCILIATION							—
+SCI-122	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-123	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-124	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-125	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-126	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-127	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-128	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-129	GROUP_ONLY	SCI-122–129	PENDING_RECONCILIATION							—
+SCI-130	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-131	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-132	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-133	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-134	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-135	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-136	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-137	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-138	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-139	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-140	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-141	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-142	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-143	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-144	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-145	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-146	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-147	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-148	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-149	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-150	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-151	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
+SCI-152	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-153	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-154	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-155	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-156	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-157	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-158	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-159	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-160	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-161	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-162	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-163	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-164	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-165	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-166	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-167	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-168	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-169	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-170	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-171	GROUP_ONLY	SCI-162–171	PENDING_RECONCILIATION							—
+SCI-172	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-173	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-174	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-175	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-176	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-177	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-178	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-179	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-180	GROUP_ONLY	SCI-172–180	PENDING_RECONCILIATION							—
+SCI-181	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-182	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-183	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-184	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-185	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-186	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-187	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-188	GROUP_ONLY	SCI-181–188	PENDING_RECONCILIATION							—
+SCI-189	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-190	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-191	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-192	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-193	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-194	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-195	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-196	GROUP_ONLY	SCI-189–196	PENDING_RECONCILIATION							—
+SCI-197	GROUP_ONLY	SCI-197–200	PENDING_RECONCILIATION							—
+SCI-198	GROUP_ONLY	SCI-197–200	PENDING_RECONCILIATION							—
+SCI-199	GROUP_ONLY	SCI-197–200	PENDING_RECONCILIATION							—
+SCI-200	GROUP_ONLY	SCI-197–200	PENDING_RECONCILIATION							—
+SCI-201	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-202	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-203	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-204	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-205	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-206	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-207	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-208	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-209	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-210	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-211	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-212	GROUP_ONLY	SCI-201–212	PENDING_RECONCILIATION							—
+SCI-213	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-214	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-215	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-216	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-217	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-218	GROUP_ONLY	SCI-213–218	PENDING_RECONCILIATION							—
+SCI-219	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-220	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-221	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-222	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-223	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-224	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-225	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-226	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-227	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-228	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-229	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-230	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-231	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-232	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-233	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-234	GROUP_ONLY	SCI-219–234	PENDING_RECONCILIATION							—
+SCI-235	GROUP_ONLY	SCI-235–238	PENDING_RECONCILIATION							—
+SCI-236	GROUP_ONLY	SCI-235–238	PENDING_RECONCILIATION							—
+SCI-237	GROUP_ONLY	SCI-235–238	PENDING_RECONCILIATION							—
+SCI-238	GROUP_ONLY	SCI-235–238	PENDING_RECONCILIATION							—
+SCI-239	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-240	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-241	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-242	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-243	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-244	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
+SCI-245	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-246	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-247	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-248	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-249	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-250	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-251	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-252	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-253	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
+SCI-254	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
+SCI-255	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
+SCI-256	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-257	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-258	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-259	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-260	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-261	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
+SCI-262	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-263	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-264	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-265	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-266	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-267	GROUP_ONLY	SCI-262–267	PENDING_RECONCILIATION							—
+SCI-268	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-269	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-270	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-271	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-272	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-273	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-274	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-275	GROUP_ONLY	SCI-268–275	PENDING_RECONCILIATION							—
+SCI-276	GROUP_ONLY	SCI-276–277	PENDING_RECONCILIATION							—
+SCI-277	GROUP_ONLY	SCI-276–277	PENDING_RECONCILIATION							—
+SCI-278	GROUP_ONLY	SCI-278–282	PENDING_RECONCILIATION							—
+SCI-279	GROUP_ONLY	SCI-278–282	PENDING_RECONCILIATION							—
+SCI-280	GROUP_ONLY	SCI-278–282	PENDING_RECONCILIATION							—
+SCI-281	GROUP_ONLY	SCI-278–282	PENDING_RECONCILIATION							—
+SCI-282	GROUP_ONLY	SCI-278–282	PENDING_RECONCILIATION							—
+SCI-283	GROUP_ONLY	SCI-283–286	PENDING_RECONCILIATION							—
+SCI-284	GROUP_ONLY	SCI-283–286	PENDING_RECONCILIATION							—
+SCI-285	GROUP_ONLY	SCI-283–286	PENDING_RECONCILIATION							—
+SCI-286	GROUP_ONLY	SCI-283–286	PENDING_RECONCILIATION							—
+SCI-287	GROUP_ONLY	SCI-287–290	PENDING_RECONCILIATION							—
+SCI-288	GROUP_ONLY	SCI-287–290	PENDING_RECONCILIATION							—
+SCI-289	GROUP_ONLY	SCI-287–290	PENDING_RECONCILIATION							—
+SCI-290	GROUP_ONLY	SCI-287–290	PENDING_RECONCILIATION							—
+SCI-291	GROUP_ONLY	SCI-291–293	PENDING_RECONCILIATION							—
+SCI-292	GROUP_ONLY	SCI-291–293	PENDING_RECONCILIATION							—
+SCI-293	GROUP_ONLY	SCI-291–293	PENDING_RECONCILIATION							—
+SCI-294	GROUP_ONLY	SCI-294–297	PENDING_RECONCILIATION							—
+SCI-295	GROUP_ONLY	SCI-294–297	PENDING_RECONCILIATION							—
+SCI-296	GROUP_ONLY	SCI-294–297	PENDING_RECONCILIATION							—
+SCI-297	GROUP_ONLY	SCI-294–297	PENDING_RECONCILIATION							—
+SCI-298	GROUP_ONLY	SCI-298–300	PENDING_RECONCILIATION							—
+SCI-299	GROUP_ONLY	SCI-298–300	PENDING_RECONCILIATION							—
+SCI-300	GROUP_ONLY	SCI-298–300	PENDING_RECONCILIATION							—
+SCI-301	GROUP_ONLY	SCI-301–302	PENDING_RECONCILIATION							—
+SCI-302	GROUP_ONLY	SCI-301–302	PENDING_RECONCILIATION							—
+SCI-303	GROUP_ONLY	SCI-303–305	PENDING_RECONCILIATION							—
+SCI-304	GROUP_ONLY	SCI-303–305	PENDING_RECONCILIATION							—
+SCI-305	GROUP_ONLY	SCI-303–305	PENDING_RECONCILIATION							—
+SCI-306	INDIVIDUAL	HunterExoMast.list: maximum 250 TCE; depășirea respinge lista, nu demonstrează absența evenimentelor. Verificați propagarea erorii și paginarea dacă API permite.	PENDING_RECONCILIATION							—
+SCI-307	INDIVIDUAL	HunterExoMast.ephemeris: verificări stricte TDB/BTJD și identitate; nu importă incertitudini TPERIOD/TEPOCH/TDUR. Nu tratați asocierea drept exactă statistic.	PENDING_RECONCILIATION							—
+SCI-308	INDIVIDUAL	HunterResumableTransport.transfer: part.readBytes() încarcă produsul complet în RAM după streaming; folosiți parser bazat pe fișier și hash incremental unde posibil.	PENDING_RECONCILIATION							—
+SCI-309	INDIVIDUAL	HunterResumableTransport.previous: validator ETag și lungime, fără hash prefix local; coruperea cu lungime neschimbată necesită detectare FITS/checksum și teste.	PENDING_RECONCILIATION							—
+SCI-310	INDIVIDUAL	HunterResumableTransport.download: Retry-After limitat la 60 secunde; respectați recomandări mai lungi prin reprogramare, nu retry prematur.	PENDING_RECONCILIATION							—
+SCI-311	INDIVIDUAL	HunterResumableTransport.transfer: păstrează maximum șase transferuri parțiale; evacuarea poate pierde progres, nu rezultate științifice; documentați și testați.	PENDING_RECONCILIATION							—
+SCI-312	INDIVIDUAL	HunterResumableTransport.atomicWrite: tmp fix, fsync fișier și rename atomic; verificați concurența între instanțe și durabilitatea directorului.	PENDING_RECONCILIATION							—
+SCI-313	INDIVIDUAL	HunterMonoReceipt: măsurători descriptive și limite de lățime prag implementate; durata fizică și incertitudinile rămân null. Nu confundați lățimea pragului cu T14. Corecție parțială SCI-139.	PENDING_RECONCILIATION							—
+SCI-314	INDIVIDUAL	HunterVettingReceiptTest: testul confirmă că incertitudinea centroidului este null; nu validează precizia centroidului sau PRF. Necesită test numeric independent.	PENDING_RECONCILIATION							—
+SCI-315	INDIVIDUAL	HunterMonoEvidenceTest: fixture minimal cu sector, fără proveniență FITS; testul demonstrează separarea tipului mono, nu validitatea științifică a exportului. Adăugați teste negative și round-trip complet.	PENDING_RECONCILIATION							—
+SCI-316	INDIVIDUAL	HunterExoMastTest.archived2023SignalIsRedetected: utilizează efemerida locală fixată în test; verifică asocierea, nu reexecută BLS. Adăugați legătura cu replay FITS și hash fixture.	PENDING_RECONCILIATION							—
+SCI-317	INDIVIDUAL	HunterMonoScienceTest.screeningPreservesTimingAndMeasuresOnlyObservableThresholdDescriptors: caz determinist regulat, nu măsoară sensibilitatea pe zgomot real; extindeți injecțiile etichetate și controalele reale.	PENDING_RECONCILIATION							—
+SCI-318	INDIVIDUAL	HunterSignalHistoryTest.savesBoundedHistoryAndAcceptsMalformedLegacySafely: confirmă limita 12 și acceptarea istoricului corupt ca gol; verificați arhiva și diagnosticul de corupție.	PENDING_RECONCILIATION							—
+SCI-319	INDIVIDUAL	HunterJointTransitDiagnosticTest.streamingJointFitPreservesAnOverlappingTermWithoutCallingItDetected: generatorul folosește același profil ca ajustarea; test de consistență, nu validare independentă a formei fizice. Folosiți profiluri independente și zgomot real.	PENDING_RECONCILIATION							—
+SCI-320	INDIVIDUAL	HunterCorrelatedTransitDiagnosticTest.irregularGapsMatchDenseCovarianceReference: comparație GLS densă deja implementată, inclusiv eroare condiționată. Actualizare SCI-189–196: rămân estimarea hiperparametrilor și validarea reală; execuția testului nu a fost verificată.	PENDING_RECONCILIATION							—
+SCI-321	INDIVIDUAL	PlanetHunterEvidenceLifecycleTest.candidateSourceRemainsFrozenWhenNewRollupIsDifferent: fixture acceptat cu shaA=shaB și fără efemeridă completă; testul demonstrează serializarea, nu independența observațiilor. Adăugați respingerea provenienței incompatibile la exportul științific.	PENDING_RECONCILIATION							—
+SCI-322	INDIVIDUAL	PlanetHunterEvidenceLifecycleTest.interruptedJobReusesFrozenPairAndRemainingQuota: reutilizarea perechii vechi este intenționată și testată. Reclasificați SCI-254 ca politică de reluare; verificați explicit schimbarea campaniei și UI.	PENDING_RECONCILIATION							—
+SCI-323	INDIVIDUAL	HunterResidualsTest.depthAndResidualPolicyRemainExplicitAndUnchanged: pragurile 100–30000 ppm și retenția 65% sunt impuse de teste. Modificați numai cu justificare științifică și teste de sensibilitate; nu dezactivați testele.	PENDING_RECONCILIATION							—
+SCI-324	INDIVIDUAL	HunterBlsCheckpointTest.fileSpectrumResumesPastFormerCapWithoutTruncatingGlobalStatistics: verifică maximul, SDE, top12 și coruperea scorurilor la 65540 puncte; acoperire existentă pentru SCI-262/270, nu verifică manifestul cu vârf inconsistent dar CRC valid. Adăugați test negativ dedicat.	PENDING_RECONCILIATION							—
+SCI-325	INDIVIDUAL	HunterResumableTransportTest.interruptedProcessCanResumeFromOnDiskValidator: simulează anularea coroutinei și recrearea transportului, nu oprirea reală a procesului sau alimentării. Testele TCP verifică reluarea, ETag, 416, 503, capul și cache-ul; rămân testele de durabilitate și Android real.	PENDING_RECONCILIATION							—
+SCI-326	INDIVIDUAL	HunterWindowEvidence.resolution: deriva calculată numai pe intervalul A, nu extrapolarea B; exportați separat deriva pe holdout și incertitudinea ephemeridei.	PENDING_RECONCILIATION							—
+SCI-327	INDIVIDUAL	HunterWindowEvidence.sampling: centrele cadențelor nu sunt timp efectiv de expunere; baseline boolean poate însemna o singură cadență. Validați sensibilitatea și golurile.	PENDING_RECONCILIATION							—
+SCI-328	INDIVIDUAL	HunterWindowEvidence.sampling: duplicatele păstrează prima cadență; verificați conflictul valorilor și erorilor, nu doar numărul.	PENDING_RECONCILIATION							—
+SCI-329	INDIVIDUAL	HunterEvidenceIdentity.product: validator fix PDCSAP 120s QUALITY_ZERO; actualizați odată cu extinderea produselor, nu acceptați metadate false.	PENDING_RECONCILIATION							—
+SCI-330	INDIVIDUAL	HunterEvidenceIdentity.review: legacy acceptat fără lanț structurat, dacă efemerida și SHA distincte sunt valide; eticheta explicită există, nu echivalați cu FITS reverificat.	PENDING_RECONCILIATION							—
+SCI-331	INDIVIDUAL	HunterEvidenceIdentity.review: nu verifică adâncimea fizică; testul csvGuardsFormulaText acceptă depth=-3.2. Distingeți contrastul semnat de adâncimea candidatului și validați schema.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/service/worker/HunterEvidenceIdentity.kt:171–187	Receipt treated negative signed contrast as a reportable transit depth.	Require positive sub-extinction depth when supplied; signed diagnostic remains signed; reject invalid event disposition structure.	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: signedDiagnosticIsNotPhysicalDepthAndMalformedValuesNeverExport	JVM control: invalid measured depths excluded from both JSON and CSV; signed secondary contrast remains numeric.	PATCH_IN_THIS_CHANGE	An omitted historical depth is still unknown; downstream export does not authenticate FITS bytes.
+SCI-332	INDIVIDUAL	HunterEvidenceIdentity.sameProductLineage: două semnături null sunt considerate egale; verificați apelanții și respingeți identitatea nedeterminată unde este necesară.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/service/worker/HunterEvidenceIdentity.kt:192–201; app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt:56–68	Two missing signatures compared equal; timing-only cache is a separate legacy scope.	Require known matching lineages for review receipts; preserve timing-only deduplication between two timing-only rows.	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: unboundLineageIsNotEqualityAndOldTimingOnlyDoesNotBlockReview	JVM control: missing lineage cannot block a subsequent review; timing-only cache still deduplicates.	PATCH_IN_THIS_CHANGE	A structurally valid legacy review can contain declared digests without rechecking FITS bytes.
+SCI-333	INDIVIDUAL	HunterEvidenceIdentity.mono: legacy poate trece fără epocă sau SHA; măsurătorile noi verifică ordinea temporală, dar nu toate adâncimile, lățimile și contoarele. Păstrați statutul incomplet explicit.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/service/worker/HunterEvidenceIdentity.kt:203–254; app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt:136–150,194–214	Structural validation did not check stored single-dip widths, counts or depths, and lacked an explicit legacy linkage distinction.	Check epoch midpoint, ordered bracketing, reconstructed widths, bounds on distinct counts and declared retained samples, finite positive scatter, physical-depth domain; label historical timing-only records explicitly.	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: monoMeasurementChecksCadencesWidthsAndDepthBeforeBothExports; HunterMonoEvidenceTest	JVM control: corrupted or impossible structured fields excluded; legacy without full linkage explicitly preserved.	PATCH_IN_THIS_CHANGE	Not a duration fit, orbit, independent significance, uncertainty calibration or FITS byte verification.
+SCI-334	INDIVIDUAL	HunterEvidenceIdentity.canonicalHash: construiește reprezentarea completă în RAM; verificați limitele și procesarea arhivelor mari.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/service/worker/HunterEvidenceIdentity.kt:80–109	Recursive canonical JSON concatenation materialized a second serialization before hashing.	Emit canonical encoding into a streaming UTF-8 digest; keep sorted object keys and canonical numeric encoding.	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: streamedCanonicalDigestPreservesReferenceFramingAndUtf8	JVM control: exact prior encoding reproduced on normalized decimals, reordered keys and Unicode.	PATCH_IN_THIS_CHANGE	JSON object tree and individual tokens are still materialized; archive-wide heap profiling remains.
+SCI-335	INDIVIDUAL	PlanetHunterRunResume.accepts: excepția legacy acceptă campanie null; verificați migrarea și izolarea sesiunilor, fără a declara defect activ înainte de citirea apelanților.	PENDING_RECONCILIATION							—
+SCI-336	INDIVIDUAL	AutonomousPlanetHunterCard: LaunchedEffect(p) recitește starea și parsează JSON la fiecare 1800 ms pe contextul Compose; măsurați costul și mutați procesarea grea în afara firului UI.	PENDING_RECONCILIATION							—
+SCI-337	INDIVIDUAL	AutonomousPlanetHunterCard: optInt/optLong pentru indexIntersection, ebExcluded și contoare pot transforma câmpuri absente în zero; afișați necunoscut distinct.	PENDING_RECONCILIATION							—
+SCI-338	INDIVIDUAL	AutonomousPlanetHunterCard: selectorul perechii rămâne activ în sesiune, spre deosebire de selectorul campaniei; clarificați perechea activă versus următoarea selecție. Verificați apelantul Settings.select.	PENDING_RECONCILIATION							—
+SCI-339	INDIVIDUAL	HunterLiveTelemetry: bara limitează raportul la 0..1, dar textul poate afișa bytesDownloaded > bytesTotal; validați snapshotul și marcați inconsistența.	PENDING_RECONCILIATION							—
+SCI-340	INDIVIDUAL	HunterLiveTelemetry: enum-ul produselor nu include TPF sau Gaia; verificați telemetria noului vetting și evitați atribuirea greșită a transferului.	PENDING_RECONCILIATION							—
+SCI-341	INDIVIDUAL	TessMastPollingWorkManager.getPollingStatus și TessSurveyWorkManager.getScoutStatus: două apeluri get(500 ms) consecutive pot bloca apelantul până la aproximativ o secundă; verificați apelanții UI, preferați Flow.	PENDING_RECONCILIATION							—
+SCI-342	INDIVIDUAL	Aceleași funcții: eroarea citirii WorkManager produce isPeriodicEnabled=false deși textul indică stare neconfirmată; reprezentați starea necunoscută separat.	PENDING_RECONCILIATION							—
+SCI-343	INDIVIDUAL	TessSurveyWorkManager: criteriile sunt persistate global înainte de enqueue KEEP; o cerere nouă poate schimba configurația persistentă fără a crea o nouă execuție. Verificați izolarea workerului și cursorului.	PENDING_RECONCILIATION							—
+SCI-344	INDIVIDUAL	HunterLanguageNavigationTest: testul acoperă patru limbi și stări selectate, nu demonstrează toate ecranele la font 200%, 320dp și peisaj.	PENDING_RECONCILIATION							—
+SCI-345	INDIVIDUAL	HunterResidualDeviceTest: două teste folosesc assumeTrue(hunterResidual==true); confirmați că jobul dedicat le execută și nu le contabilizează drept trecute dacă sunt omise.	PARTIALLY_VERIFIED	app/src/androidTest/java/com/synthesis/HunterResidualDeviceTest.kt:64,85,93,113; repair_audit/planet_hunter/verify-residual-android.sh:7–12	Generic runs can omit fixture-gated tests. Dedicated CI passes the flag and requires both completion markers.	Preserve the two gates and do not infer execution from generic Android test counts.	.github/workflows/rc123-hunter-residual.yml; verify-residual-android.sh	Runner argument and both result markers checked in source; pinned branch job not started at latest CI check.	853451dfb58948f6322151c441b9a174157db9a9	Device results pending; host replay is not a substitute.
+SCI-346	INDIVIDUAL	HunterBlindWideRegression: overEightChallenge este definit, dar nu este apelat de archivedFITSAndIndependentResidualControls; verificați ceilalți apelanți înainte de a declara lipsa testului.	PARTIALLY_VERIFIED	app/src/androidTest/java/com/synthesis/engine/xilon/HunterBlindWideRegression.kt:88–96; repair_audit/planet_hunter/replay-residuals.py:67–83	The >8-day case is intentionally not called by current device test, but is executed by a separate JVM replay.	No scope expansion of emulator workload; rerun the hash-pinned host path and preserve the negative validation verdict.	repair_audit/planet_hunter/replay-residuals.py	JVM replay completed on 15 MAST FITS matching pinned SHA-256. TIC259377017 pass 2: 11.3811653 d, B=2/4 PARTIAL, no accepted signal.	853451dfb58948f6322151c441b9a174157db9a9	Specific >8-day challenge not executed on an Android device.
+SCI-347	INDIVIDUAL	TessSurveyWorkManagerTest: testele verifică DTO, formatare și repository cu stub, nu enqueue/cancel/concurență WorkManager efectivă.	PENDING_RECONCILIATION							—
+SCI-348	INDIVIDUAL	MastBatchModels 3–20: etichete romanesti hardcodate; verificati apelantii si localizarea RO/EN/IT/DE.	PENDING_RECONCILIATION							—
+SCI-349	INDIVIDUAL	MastBatchModels 68–76: review orbital fara erori proprii; atasati incertitudini disponibile si provenienta, nu inventati valori.	PENDING_RECONCILIATION							—
+SCI-350	INDIVIDUAL	MastSyncModels 43–51: rezultatul nu contine direct SHA FITS; verificati lantul de provenienta in apelanti.	PENDING_RECONCILIATION							—
+SCI-351	INDIVIDUAL	PhysicalUncertaintyQuantification 9–42: sigma zero acceptata; distingeti exact, rotunjit si necunoscut, verificati producatorii.	PENDING_RECONCILIATION							—
+SCI-352	INDIVIDUAL	PhysicalUncertaintyQuantification 9–22: lipsesc metoda, covariantele si ipotezele; verificati motorul si exportul, nu presupuneti ca lipsesc global.	PENDING_RECONCILIATION							—
+SCI-353	INDIVIDUAL	PhysicalUncertaintyQuantification 60–69: LaTeX omite perioada, adancimea si gradele de libertate; verificati daca exportul este prezentat drept complet.	PENDING_RECONCILIATION							—
+SCI-354	INDIVIDUAL	RomanMicrolensingModels 3–21: discoveryConfidencePercent fara provenienta in model; urmariti producatorii si UI, nu tratati drept probabilitate calibrata fara dovezi.	PENDING_RECONCILIATION							—
+SCI-355	INDIVIDUAL	RomanMicrolensingModels 30–44: parametri fizici non-null fara stare necunoscuta; verificati producatorii, nu concluzionati ca valorile sunt fabricate.	PENDING_RECONCILIATION							—
+SCI-356	INDIVIDUAL	TessSurveyModels 6–16: Tmag<=12, SNR>=7.1, adancime>=400ppm, pitice implicit; limitari de selectie Scout, nu Hunter; justificati si etichetati acoperirea.	PENDING_RECONCILIATION							—
+SCI-357	INDIVIDUAL	TessSurveyModels 20–24: expectedTransitHours foloseste 27.4 zile nominale, explicit nu acoperire masurata; pastrati distinctia.	PENDING_RECONCILIATION							—
+SCI-358	INDIVIDUAL	TessSurveyModels 58–74: formatare romana si Locale.US; verificati localizarea la apelanti.	PENDING_RECONCILIATION							—
+SCI-359	INDIVIDUAL	AtmosphereDecoderCatalog 5–15: lipseste covarianta spectrala; limitare a modelului, verificati ipotezele testelor de molecule si datele publicate.	PENDING_RECONCILIATION							—
+SCI-360	INDIVIDUAL	PublishedWasp39Transmission 41–52: unitatile adancimii sunt procente, erorile au campuri unitate goale; confirmati conventia sursei primare. Conversia procent-ppm este corecta.	PENDING_RECONCILIATION							—
+SCI-361	INDIVIDUAL	PublicSpectralDatasetRegistry 10–68: temperaturi statice fara referinta individuala; verificati valorile si etichetati provenienta.	PENDING_RECONCILIATION							—
+SCI-362	INDIVIDUAL	PublicSpectralDatasetRegistry 17–67: verifiedMolecules fara evidenta individuala, spectre goale si avertisment bibliografic explicit; nu prezentati drept detectie proprie.	PENDING_RECONCILIATION							—
+SCI-363	INDIVIDUAL	TessToiSurveyPage 20–31, 45–69: TAP cast float vs BigDecimal local; verificati precizia si ordinea pe serviciul real.	PENDING_RECONCILIATION							—
+SCI-364	INDIVIDUAL	TessToiSurveyPage 73–95: numararea intervalelor nu garanteaza snapshot stabil; verificati modificari concomitente, identitate si reconciliere.	PENDING_RECONCILIATION							—
+SCI-365	INDIVIDUAL	NasaArchiveIndexedMerge 20–24, 38–58: toleranta relativa 1% pentru aliasuri, cu TIC/nume, dispozitie si unicitate; fara epoca sau erori. Verificati asocierea pe sisteme multiplanetare apropiate si TTV.	PENDING_RECONCILIATION							—
+SCI-366	INDIVIDUAL	NasaSqliteMergeIndex: constructorul deschide DB inainte de CREATE TABLE; daca initializarea esueaza nu exista inchidere explicita in init. Testati disk-full si schema existenta.	PENDING_RECONCILIATION							—
+SCI-367	INDIVIDUAL	NasaSqliteMergeIndex: Gson standard poate refuza NaN/Infinity; verificati maparea tuturor parametrilor lipsa inainte de insert.	PENDING_RECONCILIATION							—
+SCI-368	INDIVIDUAL	MixedCatalogDiskJoin: identitatea LOCAL combina TIC si TOI, nu epoca/perioada; verificati coliziuni pentru semnale anonime multiple.	PENDING_RECONCILIATION							—
+SCI-369	INDIVIDUAL	MixedCatalogDiskJoin: eliminarea anonymous_tic daca exista named_host poate ascunde semnale distincte; verificati semantica sursei pure.	PENDING_RECONCILIATION							—
+SCI-370	INDIVIDUAL	NasaArchiveSeekIndex: limita 16 MiB per record si 16 KiB header; verificati limitele paginii la apelant si consumul memoriei.	PENDING_RECONCILIATION							—
+SCI-371	INDIVIDUAL	NasaArchiveSeekIndex: stamp unix foloseste metadate, nu hash integral la fiecare acces; fallback SHA-256 exista. Testati modificari concurente si compatibilitatea Android.	PENDING_RECONCILIATION							—
+SCI-372	INDIVIDUAL	NasaArchiveDiskSpool: materialize nu primeste checkActive; verificati anularea si consumul heap pe liste mari.	PENDING_RECONCILIATION							—
+SCI-373	INDIVIDUAL	NasaArchiveDiskSpool: headroom/8 si bytes*4+16MiB sunt estimari ingineresti, nu garantii; validati low-memory/disk-full.	PENDING_RECONCILIATION							—
+SCI-374	INDIVIDUAL	NasaArchiveDiskSpool: restore verifica hash si dimensiune, nu renumara randurile; received count este din manifest; verificati coerenta contorului furnizorului.	PENDING_RECONCILIATION							—
+SCI-375	INDIVIDUAL	PhotometricModels: isGroundSubmissionEligible verifica import real, URI null si lista nevida; nu verifica singur calibrarea, originea terestra sau scala temporala. Urmariti exportatorul AAVSO.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt:31–105	Live session could infer ground origin from a missing URI.	Default unknown; require declared own-ground origin and observer/site/telescope/camera; archive/TESS and synthetic evidence override contrary declarations.	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12	10/10 focused JVM; wrong origin blocked for all report families. Live Android route extended, not executed locally.	PATCH_IN_THIS_CHANGE	An observer declaration and local provenance checks cannot independently authenticate a telescope or a relabeled file.
+SCI-376	INDIVIDUAL	PhotometricModels: aliasurile periodDays, snr si campurile nullable sunt parametri constructor independenti; copy poate pastra valori vechi. Testati invarianta; flagurile de clasificare au deja verificari.	PENDING_RECONCILIATION							—
+SCI-377	INDIVIDUAL	TransitDipModels: eticheta U-Shape (Planetar) poate sugera origine confirmata; forma U nu distinge singura planeta de binara diluata. Localizati si etichetati candidat.	PENDING_RECONCILIATION							—
+SCI-378	INDIVIDUAL	UnvettedHuntModels: TtvObservedTransit.timingErrorMinutes=1.5 implicit; verificati toti producatorii; nu folositi eroare inventata pentru observatii reale.	PENDING_RECONCILIATION							—
+SCI-379	INDIVIDUAL	UnvettedHuntModels: whyNasaIgnoredIt presupune intentie neprobata; redenumiti ca stare documentata a catalogului.	PENDING_RECONCILIATION							—
+SCI-380	INDIVIDUAL	ExtraterrestrialLifeModels: ColdLevel este o scara locala cu cinci niveluri; daca este prezentata ca NASA CoLD oficiala, verificati si corectati corespondenta si sursa.	PENDING_RECONCILIATION							—
+SCI-381	INDIVIDUAL	TelescopeVisionModels: hasAbsoluteEpoch verifica doar bjd numeric >2400000; nu demonstreaza corectie baricentrica sau TDB; verificati provenienta la export.	PENDING_RECONCILIATION							—
+SCI-382	INDIVIDUAL	TelescopeVisionModels: isComparisonEnsembleValid=true implicit, chiar daca isDifferentialMode=false; verificati ca UI nu afiseaza validare nemasurata.	PENDING_RECONCILIATION							—
+SCI-383	INDIVIDUAL	PlanetarySpectralAnomalyModels: BREAKTHROUGH_CANDIDATE la 5 sigma poate confunda abatere locala cu descoperire; verificati testele multiple, sistematicele si semantica UI.	PENDING_RECONCILIATION							—
+SCI-384	INDIVIDUAL	PlanetarySpectralAnomalyModels: PublicArchiveDispositionInfo are archiveQuerySucceeded=false si campuri non-null; apelantii trebuie sa distinga neinterogat de absenta confirmata.	PENDING_RECONCILIATION							—
+SCI-385	INDIVIDUAL	MainActivity: scoutTic este StateFlow local, intentul initial este ignorat la restaurarea savedInstanceState; testati recrearea inainte de consumul rutei.	PENDING_RECONCILIATION							—
+SCI-386	INDIVIDUAL	MainActivity: tickUsage ruleaza in lifecycleScope pana la destroy, nu doar RESUMED; verificati semantica trial si timpul in fundal.	PENDING_RECONCILIATION							—
+SCI-387	INDIVIDUAL	SynthesisApplication: migrare si initializare periodica in onCreate; masurati startup si verificati idempotenta.	PENDING_RECONCILIATION							—
+SCI-388	INDIVIDUAL	CachedExoplanetDao: trimToMax500 este limita explicita a cache-ului legacy, nu a catalogului complet; verificati etichetarea si traseul modern.	PENDING_RECONCILIATION							—
+SCI-389	INDIVIDUAL	PureTicDao: observeAll/getAll materializeaza populatia; verificati apelantii si folositi paginarea existenta unde e necesar.	PENDING_RECONCILIATION							—
+SCI-390	INDIVIDUAL	PureTicDao: getByTicId selecteaza ultimul semnal al gazdei, nu identitate orbitala; verificati utilizarea.	PENDING_RECONCILIATION							—
+SCI-391	INDIVIDUAL	PureTicDao: deleteOldestLive nu are tie-break la timestamp egal; testati determinismul si limitele count.	PENDING_RECONCILIATION							—
+SCI-392	INDIVIDUAL	DiscoveryDao/DiscoveryEntity: sortare dupa estimatedValueUsd; scorurile comerciale si de brevetabilitate nu au provenienta dedicata; verificati calculul si etichetarea.	PENDING_RECONCILIATION							—
+SCI-393	INDIVIDUAL	AnomalyEntity: FK catre investigatie exista, dar nu catre observationId; verificati integritatea referintei.	PENDING_RECONCILIATION							—
+SCI-394	INDIVIDUAL	EvidenceNodeEntity/HypothesisEntity/ObservationEntity/DiscoveryEntity: nu declara FK catre investigatie; verificati tranzactiile si prevenirea orfanilor. InvestigationDao protejeaza stergerea daca exista copii.	PENDING_RECONCILIATION							—
+SCI-395	INDIVIDUAL	CachedExoplanetEntity: schema legacy pierde provenienta masei (mapper o returneaza null corect); verificati pierderea identitatii si referintelor moderne.	PENDING_RECONCILIATION							—
+SCI-396	INDIVIDUAL	CachedExoplanetEntity: adancime <=1e6 acceptata, diferit de validatoare strict <1e6; armonizati domeniul.	PENDING_RECONCILIATION							—
+SCI-397	INDIVIDUAL	ObservationEntity: uncertainty Float obligatoriu fara statut explicit necunoscut; verificati producatorii, unitatile si sentinelurile.	PENDING_RECONCILIATION							—
+SCI-398	INDIVIDUAL	XilonDiscoveryEntity: epoca fara scala temporala si perioada/adancime/SNR obligatorii; verificati export si semnale incomplete.	PENDING_RECONCILIATION							—
+SCI-399	INDIVIDUAL	SynthesizedResearchEntity: isVerified si confidenceScore fara metoda dedicata; verificati criteriile de verificare.	PENDING_RECONCILIATION							—
+SCI-400	INDIVIDUAL	SynthesizedResearchDao/Repository: cautare LIKE neescapeaza wildcardurile si materializeaza lista; testati cautarea literala si volum mare.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/data/local/dao/SynthesizedResearchDao.kt:30–97; app/src/main/java/com/synthesis/viewmodel/SynthesizedResearchViewModel.kt:20–44	The dormant DAO LIKE helper used wildcards; production instead loaded all complete entities and then applied a literal filter.	Remove unused wildcard route. Use bounded ordered text projections for Unicode literal matching and fetch at most 40 full documents per visible page; show total matches from the transaction.	SynthesizedResearchRoomTest; repair_audit/final_release/research_archive/SqliteReplay.kt	File-backed SQLite + production DAO/repository: 2041 documents, all 185 exact matches in order, wildcard and Unicode controls passed.	PATCH_IN_THIS_CHANGE	Full scanned projections still take CPU; generated Room passed in Robolectric, device screen remains unverified.
+SCI-401	INDIVIDUAL	SynthesizedResearchRepository: toggleBookmark foloseste starea furnizata de apelant; actualizari concurente pot pierde toggle.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/data/local/dao/SynthesizedResearchDao.kt:108–109; app/src/main/java/com/synthesis/data/repository/SynthesizedResearchRepository.kt:34–35	Concurrent clicks used stale booleans from rendering and could collapse a pair of toggles.	Invert the stored bit in one SQL UPDATE; detect missing row, refresh from observed Room invalidation.	SynthesizedResearchRoomTest; repair_audit/final_release/research_archive/SqliteReplay.kt	File-backed SQLite + production DAO SQL: 101 concurrent transactions preserved odd parity.	PATCH_IN_THIS_CHANGE	Generated Room passed locally in Robolectric; no Android device UI result.
+SCI-402	INDIVIDUAL	HealthPayload: donkiProbe accepta lista goala prin all; poate fi raspuns valid, dar nu demonstreaza schema unui eveniment.	PENDING_RECONCILIATION							—
+SCI-403	INDIVIDUAL	HealthPayload: Horizons probe cauta doar Mars si 499 in text; verificati identitatea structurata si tabelul.	PENDING_RECONCILIATION							—
+SCI-404	INDIVIDUAL	GaiaApi: coneSearch maxRec implicit 5; verificati apelantii, nu presupuneti ca vettingul modern foloseste aceasta limita.	PENDING_RECONCILIATION							—
+SCI-405	INDIVIDUAL	ExoplanetArchiveApi/NasaArchivePopulationApi: liste JSON materializate; verificati MAXREC, numarare si overflow in apelanti.	PENDING_RECONCILIATION							—
+SCI-406	INDIVIDUAL	LiveScienceApis: endpointuri cu limite implicite EONET25/JPL20/CrossRef10/OpenAlex10; etichetati subseturile, verificati paginarea.	PENDING_RECONCILIATION							—
+SCI-407	INDIVIDUAL	OpenMeteoApi/Dto: timezone auto, DTO nu retine obiectele de unitati; verificati conversia UTC/DST si unitatile efective.	PENDING_RECONCILIATION							—
+SCI-408	INDIVIDUAL	OpenMeteoDto: elementele listelor sunt declarate non-null; JSON poate contine null; testati alinierea seriilor si datele lipsa.	PENDING_RECONCILIATION							—
+SCI-409	INDIVIDUAL	NasaPowerDto: header nu retine fill_value; verificati filtrarea valorilor lipsa conform raspunsului.	PENDING_RECONCILIATION							—
+SCI-410	INDIVIDUAL	NcbiVirusDto: nu retine tokenul paginii urmatoare; verificati daca apelantul pretinde acoperire completa.	PENDING_RECONCILIATION							—
+SCI-411	INDIVIDUAL	UsgsDto: coordonate lista fara validare aici; verificati ordine lon/lat/adancime km si count/status.	PENDING_RECONCILIATION							—
+SCI-412	INDIVIDUAL	RomanWfiMetadataCache: SHA acopera corpul, nu metadatele program/offset/limit/utc; testati alterarea headerului.	PENDING_RECONCILIATION							—
+SCI-413	INDIVIDUAL	RomanWfiMetadataCache: fara fsync explicit si TTL in clasa; cache etichetat CACHE, nu live; verificati prospetime si recuperare.	PENDING_RECONCILIATION							—
+SCI-414	INDIVIDUAL	TapResponseValidation: verifica latimea randurilor, nu numele/tipurile coloanelor sau overflow; verificati schema si completitudinea la apelant.	PENDING_RECONCILIATION							—
+SCI-415	INDIVIDUAL	ExoMastTceLabels: pastreaza toate etichetele, verifica doar string nevid; validarea TIC/span/TCE trebuie facuta ulterior.	PENDING_RECONCILIATION							—
+SCI-416	INDIVIDUAL	InvestigationEonetWindow: numai evenimente deschise, ultimul esantion din fereastra; nu reprezinta toate evenimentele sau toate geometriile; poligoanele nu au coordonate punctuale.	PENDING_RECONCILIATION							—
+SCI-417	INDIVIDUAL	InvestigationHorizonsTable: OBSERVER verifica regex calendaristic, nu validitatea sau monotonia datei; randurile sunt validate partial, nu toate coloanele.	PENDING_RECONCILIATION							—
+SCI-418	INDIVIDUAL	InvestigationHorizonsTable: limita materializare 20000, exista ruta streaming; verificati ca apelantii o folosesc si nu publica rezultate partiale inainte de EOE.	PENDING_RECONCILIATION							—
+SCI-419	INDIVIDUAL	InvestigationSesame: J2000 fara propagare la epoca curenta; explicit documentat, verificati folosirea in asociere spatiala.	PENDING_RECONCILIATION							—
+SCI-420	INDIVIDUAL	ScholarlyIdentity: normalizare DOI nu demonstreaza existenta sau peer review; verificati metadatele sursei.	PENDING_RECONCILIATION							—
+SCI-421	INDIVIDUAL	TerraFeedFiles: cache fara TTL in clasa, timestamp <= now si SHA; verificati etichetarea vechimii.	PENDING_RECONCILIATION							—
+SCI-422	INDIVIDUAL	TerraFeedFiles: serializare JSON si hash materializate in RAM, limita 8MiB verificata dupa scriere; testati memorie si concurenta.	PENDING_RECONCILIATION							—
+SCI-423	INDIVIDUAL	PureTicToiPaging: 150 randuri/pagina, 3 pagini/tick, PC/APC/KP si perioada/adancime pozitive; subset explicit, nu populatie TIC completa; verificati mutatiile intre pagini.	PENDING_RECONCILIATION							—
+SCI-424	INDIVIDUAL	Observation: timestampIsEventTime si uncertaintyKnown implicit true; auditati fiecare constructor si persistenta.	PENDING_RECONCILIATION							—
+SCI-425	INDIVIDUAL	Observation/GeoLocation: WGS84 implicit; verificati coordonatele celeste si unitatea altitudinii.	PENDING_RECONCILIATION							—
+SCI-426	INDIVIDUAL	Investigation: confidence implicit 0.5 pentru ipoteza; PossibleCause.probability fara metoda in model; nu prezentati ca probabilitate calibrata.	PENDING_RECONCILIATION							—
+SCI-427	INDIVIDUAL	Report: provenienta nu include hash brut sau versiunea algoritmului explicit; verificati exportul.	PENDING_RECONCILIATION							—
+SCI-428	INDIVIDUAL	CosmologyModels: spin M87 0.9 explicit asumat; verificati ca UI nu il prezinta masurat.	PENDING_RECONCILIATION							—
+SCI-429	INDIVIDUAL	SparkModels: aliasurile speedupFactor/concurrencyFactor si bestPeriodDays/suppliedFoldingPeriodDays pot diverge prin copy; pastrati semantica de fit la perioada furnizata.	PENDING_RECONCILIATION							—
+SCI-430	INDIVIDUAL	PreReportValidationDossier: boolean passed nu distinge necunoscut/neexecutat; scoruri redundante; verificati gate ExoFOP.	PENDING_RECONCILIATION							—
+SCI-431	INDIVIDUAL	Tic167418703Report: parametri necunoscuti reprezentati prin zero; valorile stelare statice necesita referinta primara si incertitudini. Generatorul nu mai fabrica puncte.	PENDING_RECONCILIATION							—
+SCI-432	INDIVIDUAL	TransitEpochRange: extinde intervalul cu un ciclu la fiecare capat; verificati filtrarea fizica si bugetul iterarii in apelant.	PENDING_RECONCILIATION							—
+SCI-433	INDIVIDUAL	TransitPlannerFilter: restrictie referinte identice si BJD-TDB conservatoare, raportati obiectele excluse; nu echivaleaza cu catalog complet.	PENDING_RECONCILIATION							—
+SCI-434	INDIVIDUAL	RomanCgiVerifiedCache: integritatea depinde de callback verify; timestamp neacoperit explicit de hash, fara TTL; verificati apelantul.	PENDING_RECONCILIATION							—
+SCI-435	INDIVIDUAL	TerraHydrostatic: model ocean de referinta, nu presiune observata; fara propagare incertitudine; comparati cu GSW la latitudini/adancimi extreme.	PENDING_RECONCILIATION							—
+SCI-436	INDIVIDUAL	TessPixelCompanion: asociere nume exact SPOC, nu dovada existentei TPF; format limitat, verificati header produs.	PENDING_RECONCILIATION							—
+SCI-437	INDIVIDUAL	AavsoExoplanetExporter: nu verifica isGroundSubmissionEligible/archiveDataUri; poate serializa date de arhiva daca apelantul permite; verificati traseul.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/service/AavsoExoplanetExporter.kt:19–24	Dedicated format serializer inspected timescale but did not check grounded provenance.	Require typed, consistent own-ground provenance before the AAVSO BJD_TDB, differential-flux and mid-exposure format checks.	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12	10/10 focused JVM; wrong origin blocked for all report families. Live Android route extended, not executed locally.	PATCH_IN_THIS_CHANGE	An observer declaration and local provenance checks cannot independently authenticate a telescope or a relabeled file.
+SCI-438	INDIVIDUAL	AavsoExoplanetExporter: rotunjire flux la 6 zecimale respinge erori pozitive foarte mici; validati formatul oficial si cazurile limita.	PENDING_RECONCILIATION							—
+SCI-439	INDIVIDUAL	FitsSummaryPdf: impartire la numar caractere, nu latime reala; verificati clipping si glyph-uri.	PENDING_RECONCILIATION							—
+SCI-440	INDIVIDUAL	ScientificDocumentWrite: cleanup apelat chiar daca destinatia nu a fost deschisa; verificati ca nu sterge document preexistent; fara garantie atomica provider.	PENDING_RECONCILIATION							—
+SCI-441	INDIVIDUAL	ScientificDocumentWrite: staging fara plafon disc explicit si fara dispatcher IO propriu; verificati apelantii.	PENDING_RECONCILIATION							—
+SCI-442	INDIVIDUAL	TerraPresentation/ModuleAuditFormat: Locale.US/ROOT si etichete romanesti; verificati 4 limbi si formatarea.	PENDING_RECONCILIATION							—
+SCI-443	INDIVIDUAL	NeoModuleText: regex exact, text necunoscut ramane netradus; testati variantele reale.	PENDING_RECONCILIATION							—
+SCI-444	INDIVIDUAL	ArchiveRadiusPresentation: provenienta necunoscuta estimated=false; nu trebuie interpretata drept masurata.	PENDING_RECONCILIATION							—
+SCI-445	INDIVIDUAL	ArchiveRadiusPresentation: fallback sqrt(depth)*Rstar, interval 0.2..35 Rearth; ipoteze dilutie/limb darkening si limite explicite.	PENDING_RECONCILIATION							—
+SCI-446	INDIVIDUAL	AdvancedTab: 27 identificatori, 5 aliasuri excluse, 22 module inclusiv TECHNOSIGNATURES; verificati UI efectiv, nu doar enum.	PENDING_RECONCILIATION							—
+SCI-447	INDIVIDUAL	Type/Theme: font sp corect, etichete 10sp; testati contrast, font 200%, 320dp, peisaj.	PENDING_RECONCILIATION							—
+SCI-448	INDIVIDUAL	XilonPhotometryFence: identitate corecta pentru cereri repetate, presupune proprietate main thread; verificati apelantii.	PENDING_RECONCILIATION							—
+SCI-449	INDIVIDUAL	CloudSyncManager: snapshot partial declarat, citiri DAO separate fara tranzactie comuna; posibil snapshot inconsistent.	PENDING_RECONCILIATION							—
+SCI-450	INDIVIDUAL	CloudSyncManager: JSON imbricat si liste complete RAM, NaN depinde de Gson injectat; testati volum si valori necunoscute.	PENDING_RECONCILIATION							—
+SCI-451	INDIVIDUAL	CloudSyncManager: writeText direct, runCatching capteaza anularea; folositi staging si propagare CancellationException.	PENDING_RECONCILIATION							—
+SCI-452	INDIVIDUAL	PureTicEntity: fallback candidateKey foloseste name.hashCode, risc coliziune; verificati migrarea identitatii.	PENDING_RECONCILIATION							—
+SCI-453	INDIVIDUAL	PureTicEntity: parametri fizici transferati fara validare uniforma; verificati normalizarea si persistenta NaN.	PENDING_RECONCILIATION							—
+SCI-454	INDIVIDUAL	MissingScienceApis: limite implicite pentru GBIF/NOAA/USGS/WorldBank etc.; verificati paginare si scope, nu presupuneti defect activ.	PENDING_RECONCILIATION							—
+SCI-455	INDIVIDUAL	SentinelDto: poligoane inchise si coordonate valide, dar nu verifica autointersectii, arie nula, gauri sau topologie.	PENDING_RECONCILIATION							—
+SCI-456	INDIVIDUAL	InvestigationArchiveWriter: writer permite linii >1MiB pe care verifier le respinge; unificati contractul.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/data/repository/InvestigationArchiveWriter.kt:39–63,79–152	Writer could seal a record exceeding the verifier byte limit.	Check serialized UTF-8 bytes including LF against a shared bound before writing; failed transfer cannot replace a prior snapshot.	app/src/test/java/com/synthesis/data/repository/InvestigationArchiveProcessingTest.kt: writerAndVerifierUseSameUtf8LineBoundaryWithoutReplacingPriorArchive	JVM control: 1048576-byte line round-trips; a single extra byte is rejected, old bytes retained.	PATCH_IN_THIS_CHANGE	The limit is per line, not per catalog; no external storage durability or provider authenticity claim.
+SCI-457	INDIVIDUAL	InvestigationArchiveWriter: seal verifica numar, nu identitate randuri; metadate si payload hash, nu autenticitate provider.	PENDING_RECONCILIATION							—
+SCI-458	INDIVIDUAL	InvestigationAnalysisWindow: 20k/32MiB estimat, refuza inferenta pe prefix (protectie corecta); testati ruta alternativa.	VERIFIED_PROTECTION	app/src/main/java/com/synthesis/data/repository/InvestigationArchiveWriter.kt:13–33	Legacy inference holds a complete bounded cohort, not an arbitrary prefix.	No threshold relaxed: exceeding the memory estimate clears the cohort instead of producing biased-prefix inference.	app/src/test/java/com/synthesis/data/repository/InvestigationArchiveProcessingTest.kt: smallScopesRetainAllRowsAndLargeOnesNeverFeedBiasedPrefix	JVM control exercises both row and byte ceilings and verifies an empty inference input after deferral.	853451dfb58948f6322151c441b9a174157db9a9	Streaming inference parity for all investigations remains open.
+SCI-459	INDIVIDUAL	InvestigationGaiaCheckpoint: hash numai rows, timestamp si SQL verificate separat; TTL24h, cardinalitate nu detecteaza revizii cu acelasi count.	PENDING_RECONCILIATION							—
+SCI-460	INDIVIDUAL	InvestigationSentinelPaging: max skip10000, materializare completa, recheck count nu identitate; verificati ordine reala si snapshot.	PENDING_RECONCILIATION							—
+SCI-461	INDIVIDUAL	PureTicPage: total modificat inainte de commit, rollback poate lasa total inconsistent; verificati recuperarea apelantului.	PENDING_RECONCILIATION							—
+SCI-462	INDIVIDUAL	PureTicPage: filtru tip bazat pe text romanesc, nu enum; verificati clasificarea multilingva.	PENDING_RECONCILIATION							—
+SCI-463	INDIVIDUAL	PureTicRoomRoster: dedupe candidateKey si suprimare seed TIC+nume; verificati semnale distincte si coliziuni; spool fara quota explicita.	PENDING_RECONCILIATION							—
+SCI-464	INDIVIDUAL	XilonDvtPhotometryDecoder: proiectie fazata fara TIME, fara erori flux; nu folositi drept serie cronologica independenta; raporteaza randuri respinse.	PENDING_RECONCILIATION							—
+SCI-465	INDIVIDUAL	ExoplanetCandidate: radiusProvenance implicit CATALOG, aliasuri copy pot diverge; verificati toti producatorii, inclusiv cache istoric.	PENDING_RECONCILIATION							—
+SCI-466	INDIVIDUAL	ArchivePopulationFlags: CP/KP confirmate ca dispozitie, nu asociere PSCompPars; HZ si perioada scurta screening, nu descoperire.	PENDING_RECONCILIATION							—
+SCI-467	INDIVIDUAL	FlightBenchmarkModels: prag 8%, scor conventional nu posterior, campuri TRL/mission certified necesita gate extern; benchmark nu certifica zbor.	PENDING_RECONCILIATION							—
+SCI-468	INDIVIDUAL	TerraModels: presiuni/temperaturi si estimari geofizice fara incertitudini per parametru in unele modele; verificati sursele si etichetarea.	PENDING_RECONCILIATION							—
+SCI-469	INDIVIDUAL	PublishedKepler9Timing: parser impune 71 randuri; documentati snapshotul si reviziile.	PENDING_RECONCILIATION							—
+SCI-470	INDIVIDUAL	PublishedKepler9Timing: regresie ponderata fara incertitudinea perioadei; exportati covarianta parametrilor.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/engine/exoplanet/PublishedKepler9Timing.kt:25–64,69–124	Formal ephemeris covariance was absent from the model and export; published measurement errors are not fitted residual or prediction errors.	Export weighted-centered diagonal model covariance and formal parameter errors; report fit mismatch and hypothesis explicitly without imputing missing errors.	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py	5/5 focused JVM; live CDS reproduced 71 source rows, 64 retained. Formal period SE 0.345655634 s; residual RMS 372.657 min.	PATCH_IN_THIS_CHANGE	No published observational covariance used; no correlated TTV model or calibrated prediction uncertainty.
+SCI-471	INDIVIDUAL	PublishedKepler9Timing: ponderi diagonale, fara covariante observationale; declarati ipoteza.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/engine/exoplanet/PublishedKepler9Timing.kt:25–64,69–124	Formal ephemeris covariance was absent from the model and export; published measurement errors are not fitted residual or prediction errors.	Export weighted-centered diagonal model covariance and formal parameter errors; report fit mismatch and hypothesis explicitly without imputing missing errors.	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py	5/5 focused JVM; live CDS reproduced 71 source rows, 64 retained. Formal period SE 0.345655634 s; residual RMS 372.657 min.	PATCH_IN_THIS_CHANGE	No published observational covariance used; no correlated TTV model or calibrated prediction uncertainty.
+SCI-472	INDIVIDUAL	PublishedKepler9Timing: erorile observate nu sunt incertitudinile reziduurilor ajustate; distingeti explicit.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/engine/exoplanet/PublishedKepler9Timing.kt:25–64,69–124	Formal ephemeris covariance was absent from the model and export; published measurement errors are not fitted residual or prediction errors.	Export weighted-centered diagonal model covariance and formal parameter errors; report fit mismatch and hypothesis explicitly without imputing missing errors.	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py	5/5 focused JVM; live CDS reproduced 71 source rows, 64 retained. Formal period SE 0.345655634 s; residual RMS 372.657 min.	PATCH_IN_THIS_CHANGE	No published observational covariance used; no correlated TTV model or calibrated prediction uncertainty.
+SCI-473	INDIVIDUAL	RomanCgiDownload: un singur produs commissioning fix; nu pretindeti acoperire Roman generala.	PENDING_RECONCILIATION							—
+SCI-474	INDIVIDUAL	RomanCgiDownload: 10725120 octeti integral RAM, verificati peak memorie.	PENDING_RECONCILIATION							—
+SCI-475	INDIVIDUAL	RomanCgiDownload: anulare explicita lipsa, testati intreruperea conexiunii.	PENDING_RECONCILIATION							—
+SCI-476	INDIVIDUAL	GaiaHost: precesie IAU1976 si miscare tangentiala liniara; fara paralaxa, refractie, acceleratie perspectiva; precizie conditionala.	PENDING_RECONCILIATION							—
+SCI-477	INDIVIDUAL	GaiaHost: fallback static fara stare individuala de prospetime.	PENDING_RECONCILIATION							—
+SCI-478	INDIVIDUAL	RealSkyCutoutService: body.bytes fara plafon explicit; limitati streaming.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/service/RealSkyCutoutService.kt:41–116; app/src/main/java/com/synthesis/service/VisualSkyJpeg.kt:7–38	JPEG preview streamed with no download bound and decoded before size validation.	Limit wire input to 8 MiB including chunked responses; validate exact preview JPEG dimensions before a pixel allocation; explicitly label JPEG as visually derived without calibrated WCS.	app/src/test/java/com/synthesis/service/VisualSkyJpegTest.kt; app/src/androidTest/java/com/synthesis/VisualSkyCutoutDeviceTest.kt	3/3 focused JVM; CDS live preview: 420×420, 12084 bytes; production service compiled against API 36.	PATCH_IN_THIS_CHANGE	No physical memory benchmark; local Android instrumentation not run. Budget applies only to the visual JPEG path.
+SCI-479	INDIVIDUAL	RealSkyCutoutService: verificati dimensiuni decodificate inainte de alocare; JPEG vizual, nu FITS calibrat.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/service/RealSkyCutoutService.kt:41–116; app/src/main/java/com/synthesis/service/VisualSkyJpeg.kt:7–38	JPEG preview streamed with no download bound and decoded before size validation.	Limit wire input to 8 MiB including chunked responses; validate exact preview JPEG dimensions before a pixel allocation; explicitly label JPEG as visually derived without calibrated WCS.	app/src/test/java/com/synthesis/service/VisualSkyJpegTest.kt; app/src/androidTest/java/com/synthesis/VisualSkyCutoutDeviceTest.kt	3/3 focused JVM; CDS live preview: 420×420, 12084 bytes; production service compiled against API 36.	PATCH_IN_THIS_CHANGE	No physical memory benchmark; local Android instrumentation not run. Budget applies only to the visual JPEG path.
+SCI-480	INDIVIDUAL	RomanEvidenceExport: SHA validat sintactic, nu recalculat aici; verificati apelantul.	PENDING_RECONCILIATION							—
+SCI-481	INDIVIDUAL	SkyHorizons: geocentric, nu topocentric; etichetati limitele.	PENDING_RECONCILIATION							—
+SCI-482	INDIVIDUAL	SkyHorizons: cache bazat pe ceas civil; testati schimbarea ceasului.	PENDING_RECONCILIATION							—
+SCI-483	INDIVIDUAL	VettingEvidence: export fara incertitudini orbitale estimate; nu inventati valori.	PENDING_RECONCILIATION							—
+SCI-484	INDIVIDUAL	VettingIdentity98Test: identificatori pozitivi si negativi verificati in codul testului.	PENDING_RECONCILIATION							—
+SCI-485	INDIVIDUAL	GaiaGeometry106Test: poli, wraparound, meridian; protectie confirmata static.	PENDING_RECONCILIATION							—
+SCI-486	INDIVIDUAL	TessEb105Test: cinci identificatori, nu exhaustivitate catalog.	PENDING_RECONCILIATION							—
+SCI-487	INDIVIDUAL	ScoutNotificationRouteTest: parser, nu ciclu Android complet.	PENDING_RECONCILIATION							—
+SCI-488	INDIVIDUAL	GaiaRosterDigestTest: identitati diferite la cardinalitate egala, duplicate si ordine invalida respinse.	PENDING_RECONCILIATION							—
+SCI-489	INDIVIDUAL	Tap105Test: probe structurale, nu toate formele de trunchiere.	PENDING_RECONCILIATION							—
+SCI-490	INDIVIDUAL	TransitEpochRangeTest: 45 evenimente pe 14 zile, limite incluzive si epoci negative; fara plafon 30 in test.	PENDING_RECONCILIATION							—
+SCI-491	INDIVIDUAL	CandidateRecommendationIntegrityTest: whitelist respinge afirmatii inventate, duplicate si coduri necunoscute.	PENDING_RECONCILIATION							—
+SCI-492	INDIVIDUAL	TessPixelCompanionTest: identitate nume exacta, nu descarcare reala.	PENDING_RECONCILIATION							—
+SCI-493	INDIVIDUAL	TransitWindow96Test: prag numeric secundar, nu calibrare statistica.	PENDING_RECONCILIATION							—
+SCI-494	INDIVIDUAL	SpectralBibliographyTest: DOI distincte, patru intrari bibliografice fara puncte neverificate.	PENDING_RECONCILIATION							—
+SCI-495	INDIVIDUAL	TransitEphemerisTimeStandardTest: BJD-TDB explicit si referinte coerente.	PENDING_RECONCILIATION							—
+SCI-496	INDIVIDUAL	InvestigationHorizonsTableTest: 15 randuri OBSERVER/VECTORS si terminator; nu toate formatele.	PENDING_RECONCILIATION							—
+SCI-497	INDIVIDUAL	XilonDiagnosticTest: nu copiaza mesaje sensibile, propaga anularea.	PENDING_RECONCILIATION							—
+SCI-498	INDIVIDUAL	PublishedWasp39TransmissionTest: 344 puncte, unitati, erori si respingere fisier trunchiat; assetul nu a fost verificat independent aici.	PENDING_RECONCILIATION							—
+SCI-499	INDIVIDUAL	GaiaNeighborEvidenceTest: 200 vecini sintetici, identificatori completi; nu randare PDF reala.	PENDING_RECONCILIATION							—
+SCI-500	INDIVIDUAL	HealthPayloadTest: simplul text Mars 499 acceptat de probe; disponibilitatea nu este validare stiintifica.	PENDING_RECONCILIATION							—
+SCI-501	INDIVIDUAL	TerraPresentationTest: necunoscut diferit de zero, fractii finite, origine.	PENDING_RECONCILIATION							—
+SCI-502	INDIVIDUAL	GaiaHostTest: 12 stele, o epoca, referinta Astropy declarata, toleranta 1 arcsec; nu reproducere independenta aici.	PENDING_RECONCILIATION							—
+SCI-503	INDIVIDUAL	OfficialNeoEphemerisTest: fixture Apophis, identitate si unitati, geocentric ESA.	PENDING_RECONCILIATION							—
+SCI-504	INDIVIDUAL	PureTicOfficialToiTest: semnale distincte, ID explicit acceptat; verificati provenienta la import.	PENDING_RECONCILIATION							—
+SCI-505	INDIVIDUAL	AdvancedEvidenceBoundaryTest: presiune partiala CO2, ocean necunoscut, probabilitate artificiala NaN.	PENDING_RECONCILIATION							—
+SCI-506	INDIVIDUAL	Transit100Test: duplicate nu creeaza tranzite; test sintetic.	PENDING_RECONCILIATION							—
+SCI-507	INDIVIDUAL	PixelShape108Test: centroid si forme ideale sintetice; extindeti la FITS reale si zgomot.	PENDING_RECONCILIATION							—
+SCI-508	INDIVIDUAL	AirlessClimateReferenceTest: bilant radiativ, fara atmosfera/ocean/gheata inventate.	PENDING_RECONCILIATION							—
+SCI-509	INDIVIDUAL	TessArchivePhotometryTest: session realImportedData=true cu puncte TESS dar fara archiveDataUri este groundSubmissionEligible. Risc explicit de pierdere provenienta; introduceti origine obligatorie si verificare la export, testati toate rutele. Nu este dovada ca UI produce efectiv exportul eronat.	PARTIALLY_VERIFIED	app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt:31–105; app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedDiscoveryViewModel.kt:1672–1715,1965–2013	The imported-data flag and absence of an archive URI were treated as affirmative evidence.	Enforce typed origin in all four ground report routes; keep neutral VOTable with effective source, without ground observer attribution for archives; Vision transfer is analysis-only.	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12	10/10 focused JVM; wrong origin blocked for all report families. Live Android route extended, not executed locally.	PATCH_IN_THIS_CHANGE	An observer declaration and local provenance checks cannot independently authenticate a telescope or a relabeled file.
+SCI-510	INDIVIDUAL	WorkerStatusTranslationTest: exemple IT/DE/EN/RO, nu toate starile si layouturile.	PENDING_RECONCILIATION							—
+SCI-511	INDIVIDUAL	RomanEvidenceExportTest: fixture sintetic, null FAP/hash produs, CSV anti-formula, host fals respins; protectie confirmata static.	PENDING_RECONCILIATION							—
+SCI-512	INDIVIDUAL	AtmosphereDecoderCatalogTest: 327 binuri NIRISS, 263 ordin1/64 ordin2, observatie si model distincte, bytes modificate respinse; asset neinspectat independent.	PENDING_RECONCILIATION							—
+SCI-513	INDIVIDUAL	PublishedKepler9TimingTest: fixture local, nu acces live in test; 71/64, P=19.246092388900173 zile, RMS=372.6572037245996 min, referinta independenta declarata nu reprodusa aici.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/engine/exoplanet/PublishedKepler9Timing.kt:25–64,69–124	Formal ephemeris covariance was absent from the model and export; published measurement errors are not fitted residual or prediction errors.	Export weighted-centered diagonal model covariance and formal parameter errors; report fit mismatch and hypothesis explicitly without imputing missing errors.	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py	5/5 focused JVM; live CDS reproduced 71 source rows, 64 retained. Formal period SE 0.345655634 s; residual RMS 372.657 min.	PATCH_IN_THIS_CHANGE	No published observational covariance used; no correlated TTV model or calibrated prediction uncertainty.
+SCI-514	INDIVIDUAL	PhaseCoverage122Test: fixture sintetic, faze 25/50/75, lipsa controlului produce CONTROL_UNCOVERED/INCOMPLETE, duplicate nu creeaza acoperire.	PENDING_RECONCILIATION							—
+SCI-515	INDIVIDUAL	MastFitsTransportCancellationTest: interceptor cu latch si call.isCanceled; nu intrerupere socket reala ori process death.	PENDING_RECONCILIATION							—
+SCI-516	INDIVIDUAL	AgencyReportFapRegressionTest: fixture sintetic SNR13, FAP indisponibil, prag7.09 insuficient; protectie corecta, nu calibrare FAP.	PENDING_RECONCILIATION							—
+SCI-517	INDIVIDUAL	FixedBlsShadowTest: o singura perioada SDE0 si isSignificant=false, diagnostic box permis; test sintetic, nu recuperare reala.	PENDING_RECONCILIATION							—
+SCI-518	INDIVIDUAL	ReviewPhysicsTest: valori de referinta si scalare, armonici neexcluse, note provenienta; nu domeniu numeric exhaustiv.	PENDING_RECONCILIATION							—
+SCI-519	INDIVIDUAL	MultiSector119Test: duplicate sector/URI respinse, conflicte si lipsa acoperire pastrate; identitate FITS SHA nu este testata aici.	PENDING_RECONCILIATION							—
+SCI-520	INDIVIDUAL	AdvancedModuleRegistryTest: 27 enum, 22 canonice, 5 aliasuri, 9 observatie/11 planetare/2 cosmologie, Technosignatures inclus; nu test navigare/layout efectiv.	PENDING_RECONCILIATION							—
+SCI-521	INDIVIDUAL	MastPeriodSelectionTest: unicitate pe perioada, un eveniment fara perioada acceptat cand tinta lipseste; nu demonstra asocierea orbitala prin epoca. Verificati apelantii si gate-ul strict actual.	VERIFIED_CORRECTION	app/src/main/java/com/synthesis/data/repository/xilon/MastArchiveEventSelection.kt:7–47; app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt:275–409; app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt:109–112,175–182	Archive lookup auto-opened a singleton or a nearest-by-period choice; raw vetting could borrow archive context by period alone.	Period orders a browse list only; explicit current snapshot must match TIC/span/TCE and exact period/BTJD epoch. Raw and archived vetting stay separate; official SPOC FAP remains event-bound.	app/src/test/java/com/synthesis/MastExplicitEventIdentityTest.kt; HunterExoMastTest; pinned official DVR replay	8/8 focused JVM; two real DVR products reimported, same-period wrong epoch and archived-zero FAP withheld.	PATCH_IN_THIS_CHANGE	Explicit catalog identity is not proof of astrophysical equivalence or new-planet discovery.
+SCI-522	INDIVIDUAL	InvestigationEonetWindowTest: fixture 35 evenimente deschise, ultima geometrie, duplicate/inchise/out-of-scope respinse; nu recensamant istoric.	PENDING_RECONCILIATION							—
+SCI-523	INDIVIDUAL	InvestigationSentinelPagingTest: fixture 4 randuri, offset 0/2/4/0, host/scope/progres validate; count egal nu garanteaza snapshot identic.	PENDING_RECONCILIATION							—

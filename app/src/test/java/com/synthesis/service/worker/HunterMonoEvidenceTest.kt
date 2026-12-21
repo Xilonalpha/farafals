@@ -16,6 +16,9 @@ class HunterMonoEvidenceTest {
         assertTrue(json.get("candidate").isJsonNull)
         assertEquals(0,json.getAsJsonArray("signal_history").size())
         assertEquals(1,json.getAsJsonArray("single_dip_screens").size())
+        assertEquals("LEGACY_TIMING_RECORD_NO_STRUCTURED_PRODUCT_LINKAGE",
+            json.getAsJsonArray("single_dip_screens")[0].asJsonObject.get("exported_product_linkage").asString)
+        assertTrue(PlanetHunterEvidenceExport.csv(data).contains("LEGACY_TIMING_RECORD_NO_STRUCTURED_PRODUCT_LINKAGE"))
         assertTrue(PlanetHunterEvidenceExport.csv(data).contains("SINGLE_DIP_SCREEN_ONLY"))
         assertTrue(PlanetHunterEvidenceExport.csv(data).contains("single_dip_screen_json"))
     }

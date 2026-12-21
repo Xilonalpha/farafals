@@ -1,0 +1,114 @@
+package com.synthesis
+
+import androidx.room.Room
+import com.synthesis.data.local.SynthesisDatabase
+import com.synthesis.data.local.entity.SynthesizedResearchEntity
+import com.synthesis.data.repository.SynthesizedResearchRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(application = android.app.Application::class, sdk = [36], manifest = Config.NONE)
+class SynthesizedResearchRoomTest {
+    private suspend fun withDatabase(block: suspend (SynthesisDatabase) -> Unit) {
+        val db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), SynthesisDatabase::class.java).build()
+        try {
+            block(db)
+        } finally {
+            db.close()
+        }
+    }
+
+    private fun report(id: String, title: String = "Other", target: String = "", summary: String = "",
+                       bookmark: Boolean = false, details: String = "{}") =
+        SynthesizedResearchEntity(id, title, target, "EXOPLANET", summary, details, 0f, 0, timestamp = 42L, isBookmarked = bookmark)
+
+    @Test fun literalSearchPreservesAccentsAndEscapesNoCharacters() { runBlocking {
+        withDatabase { database ->
+            val repo = SynthesizedResearchRepository(database.synthesizedResearchDao())
+            repo.saveAllResearch(listOf(
+                report("a", "précision 90%"), report("b", target = "TIC_001"),
+                report("c", summary = "ȘTIINȚĂ Straße \\ analysis"),
+                report("d", "precision 900", "TICX001"), report("e", target = "O'Brien"),
+            ))
+            suspend fun ids(query: String) = repo.readArchivePage(query, "exoplanet", false, 0).rows.map { it.id }
+            assertEquals(listOf("a"), ids("%"))
+            assertEquals(listOf("b"), ids("_"))
+            assertEquals(listOf("c"), ids("\\"))
+            assertEquals(listOf("c"), ids("știință"))
+            assertEquals(listOf("a"), ids("PRÉCISION"))
+            assertEquals(listOf("e"), ids("'"))
+            assertEquals(emptyList<String>(), ids("%_"))
+        }
+    } }
+
+    @Test fun paginationDoesNotLoseMatchesAcrossChunksAtTheSameTimestamp() { runBlocking {
+        withDatabase { database ->
+            val repo = SynthesizedResearchRepository(database.synthesizedResearchDao())
+            val json = """{"details":"${"s".repeat(4_000)}"}"""
+            val n = 2_041
+            val completed = ArrayList<String>()
+            for (batch in (1..n).chunked(125)) repo.saveAllResearch(batch.map {
+                report("row-%05d".format(java.util.Locale.ROOT, it), if (it % 11 == 0) "Q% marker" else "Other", details = json)
+            })
+            var index = 0L
+            while (true) {
+                val p = repo.readArchivePage("q%", null, false, index)
+                assertEquals((n / 11).toLong(), p.totalMatches)
+                assertTrue(p.rows.size <= 40)
+                assertTrue(p.rows.all { it.synthesizedDataJson == json })
+                completed.addAll(p.rows.map { it.id })
+                if (!p.hasNext) break
+                index++
+            }
+            assertEquals((1..n).filter { it % 11 == 0 }.reversed().map { "row-%05d".format(java.util.Locale.ROOT, it) }, completed)
+            val last = repo.readArchivePage("q%", null, false, Long.MAX_VALUE)
+            assertEquals(index, last.index)
+            assertFalse(last.hasNext)
+            val unsearched = repo.readArchivePage("", null, false, 51)
+            assertEquals(n.toLong(), unsearched.totalMatches)
+            assertEquals(1, unsearched.rows.size)
+            assertEquals("row-00001", unsearched.rows.single().id)
+        }
+    } }
+
+    @Test fun concurrentBookmarkActionsDoNotLoseFlipsAndInvalidateSameCount() { runBlocking {
+        withDatabase { database ->
+            val repo = SynthesizedResearchRepository(database.synthesizedResearchDao())
+            val original = report("a", "Literal %", details = "{\"proof\":true}")
+            repo.saveResearch(original)
+            assertTrue((1..101).map {
+                async(Dispatchers.Default) { repo.toggleBookmark(original.id) }
+            }.awaitAll().all { it })
+            assertEquals(original.copy(isBookmarked = true), repo.getResearchById(original.id).first())
+            val changes = Channel<Boolean>(Channel.CONFLATED)
+            val watcher = launch {
+                repo.archiveCount.collect {
+                    val page = repo.readArchivePage("%", null, true, 0)
+                    changes.send(page.totalMatches == 1L)
+                }
+            }
+            try {
+                assertTrue(withTimeout(4_000) { changes.receive() })
+                assertTrue(repo.toggleBookmark(original.id))
+                assertFalse(withTimeout(4_000) { changes.receive() })
+                assertEquals(original, repo.getResearchById(original.id).first())
+                assertFalse(repo.toggleBookmark("missing"))
+            } finally { watcher.cancelAndJoin() }
+        }
+    } }
+}

@@ -10,9 +10,14 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterProduct
+import java.io.OutputStream
+import java.io.OutputStreamWriter
 import java.io.StringReader
+import java.io.Writer
 import java.math.BigDecimal
+import java.security.DigestOutputStream
 import java.security.MessageDigest
+import kotlin.math.abs
 
 /** Verify only saved receipt structure and local archive keys, never remote FITS bytes. */
 internal object HunterEvidenceIdentity {
@@ -73,15 +78,41 @@ internal object HunterEvidenceIdentity {
         decimal(o,key)?.toDouble()?.takeIf(Double::isFinite)
 
     fun canonicalHash(value: JsonElement): String {
-        fun JsonElement.canonical(): String = when {
-            isJsonObject -> asJsonObject.entrySet().sortedBy { it.key }
-                .joinToString(",", "{", "}") { (key, child) -> gson.toJson(key) + ":" + child.canonical() }
-            isJsonArray -> asJsonArray.joinToString(",", "[", "]") { it.canonical() }
-            isJsonPrimitive && asJsonPrimitive.isNumber -> asBigDecimal.stripTrailingZeros().toString()
-            else -> gson.toJson(this)
+        val digest = MessageDigest.getInstance("SHA-256")
+        val sink = object : OutputStream() {
+            override fun write(b: Int) = Unit
+            override fun write(b: ByteArray, off: Int, len: Int) = Unit
         }
-        return sha(value.canonical())
+        fun write(out: Writer, node: JsonElement) {
+            when {
+                node.isJsonObject -> {
+                    out.write("{")
+                    node.asJsonObject.entrySet().sortedBy { it.key }.forEachIndexed { index, (key, child) ->
+                        if (index > 0) out.write(",")
+                        out.write(gson.toJson(key))
+                        out.write(":")
+                        write(out, child)
+                    }
+                    out.write("}")
+                }
+                node.isJsonArray -> {
+                    out.write("[")
+                    node.asJsonArray.forEachIndexed { index, child ->
+                        if (index > 0) out.write(",")
+                        write(out, child)
+                    }
+                    out.write("]")
+                }
+                node.isJsonPrimitive && node.asJsonPrimitive.isNumber ->
+                    out.write(node.asBigDecimal.stripTrailingZeros().toString())
+                else -> out.write(gson.toJson(node))
+            }
+        }
+        OutputStreamWriter(DigestOutputStream(sink, digest), Charsets.UTF_8).use { write(it, value) }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
+
+    private fun depthIsPhysical(value: Double): Boolean = value > 0.0 && value < 1_000_000.0
 
     private fun sha(raw: String): String = MessageDigest.getInstance("SHA-256")
         .digest(raw.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
@@ -103,7 +134,7 @@ internal object HunterEvidenceIdentity {
         return (start to end).takeIf { start <= end && (end - start).isFinite() }
     }
 
-    private data class Product(val sector: Int, val file: String, val sha: String)
+    private data class Product(val sector: Int, val file: String, val sha: String, val retained: Long)
     private fun product(o: JsonObject, tic: Long): Product? {
         val sector = integer(o, "sector")?.takeIf { it in 1..9999 }?.toInt() ?: return null
         val file = text(o, "filename") ?: return null
@@ -115,8 +146,8 @@ internal object HunterEvidenceIdentity {
             text(o, "fluxColumn") != "PDCSAP_FLUX" || text(o, "qualityPolicy") != "QUALITY_ZERO" ||
             text(o, "samplingPolicy") !in setOf("NATIVE_TIMESTAMPS", "LEGACY_TIME_GROUPED")) return null
         val raw = integer(o, "rawCadences")?.takeIf { it > 0 } ?: return null
-        if (integer(o, "retainedCadences")?.let { it in 1..raw } != true) return null
-        return Product(sector, file, sha)
+        val retained = integer(o, "retainedCadences")?.takeIf { it in 1..raw } ?: return null
+        return Product(sector, file, sha, retained)
     }
 
     private fun products(o: JsonObject, key: String, tic: Long): List<Product>? {
@@ -141,6 +172,10 @@ internal object HunterEvidenceIdentity {
         if (text(o, "review") != REVIEW) return false
         val e = ephemeris(o) ?: return false
         if (window(o,e) == null) return false
+        // Absent historical depth stays unknown. A present value is a flux deficit,
+        // not a signed contrast, and must be positive and below total extinction.
+        if (o.has("depth") && finite(o, "depth")?.let(::depthIsPhysical) != true) return false
+        if (o.has("catalogDisposition") && text(o, "catalogDisposition").isNullOrBlank()) return false
         if (o.has("fapStatus") && text(o, "fapStatus") != "UNAVAILABLE_NOT_ESTIMATED") return false
         val a = text(o,"shaA")?.takeIf(hashPattern::matches) ?: return false
         val b = text(o,"shaB")?.takeIf(hashPattern::matches) ?: return false
@@ -162,7 +197,7 @@ internal object HunterEvidenceIdentity {
         }.getOrNull()
         val left = signature(a)
         val right = signature(b)
-        return left == null && right == null || left != null && left == right
+        return left != null && left == right
     }
 
     fun mono(o: JsonObject): Boolean {
@@ -186,9 +221,35 @@ internal object HunterEvidenceIdentity {
         val first = finite(m,"firstBelowBtjd") ?: return false
         val last = finite(m,"lastBelowBtjd") ?: return false
         val after = finite(m,"afterBtjd") ?: return false
-        return text(dip,"filename") == match.file && text(dip,"url") == HunterProduct(integer(o,"tic")!!,match.sector,match.file).url &&
-            before < first && first <= t && t <= last && last < after &&
-            listOf("physicalTransitDurationHours","epochUncertaintyBtjdDays","depthUncertaintyPpm")
-                .all { m.get(it)?.isJsonNull == true }
+        if (text(dip,"filename") != match.file ||
+            text(dip,"url") != HunterProduct(integer(o,"tic")!!,match.sector,match.file).url ||
+            !(before < first && first < last && last < after)) return false
+        val expectedLow = (last - first) * 24.0
+        val expectedHigh = (after - before) * 24.0
+        fun agrees(field: String, expected: Double): Boolean =
+            expected.isFinite() && finite(m,field)?.let { abs(it - expected) <= 1e-8 } == true
+        if (abs(t - (first + last) / 2.0) > 1e-9 ||
+            !agrees("thresholdWidthLowerHours", expectedLow) || !agrees("thresholdWidthUpperHours", expectedHigh)) return false
+        val below = integer(m,"belowThresholdCadences") ?: return false
+        val usable = integer(m,"distinctUsableCadences") ?: return false
+        if (below !in 3..usable || usable > match.retained || usable - below < 2) return false
+        if (finite(m,"medianObservedCadenceSeconds")?.let { it > 0.0 } != true ||
+            finite(m,"baselineRobustScatterResidual")?.let { it > 0.0 } != true) return false
+        val baseline = finite(m,"baselineDetrendedResidual") ?: return false
+        val event = finite(m,"eventMedianDetrendedResidual") ?: return false
+        if (event >= baseline) return false
+        for (field in listOf("dipDepthPpm","firstHalfMedianRelativeDepthPpm","secondHalfMedianRelativeDepthPpm")) {
+            val value = m.get(field) ?: return false
+            if (!value.isJsonNull && finite(m,field)?.let(::depthIsPhysical) != true) return false
+        }
+        return listOf("physicalTransitDurationHours","epochUncertaintyBtjdDays","depthUncertaintyPpm")
+            .all { m.get(it)?.isJsonNull == true }
+    }
+
+    fun monoProvenance(o: JsonObject): String = when {
+        !o.has("products") -> "LEGACY_TIMING_RECORD_NO_STRUCTURED_PRODUCT_LINKAGE"
+        !o.getAsJsonArray("candidateDips")[0].asJsonObject.has("measurement") ->
+            "MONO_DECLARED_PRODUCTS_TIMING_ONLY_BYTES_NOT_RECHECKED"
+        else -> "MONO_DECLARED_PRODUCTS_BYTES_NOT_RECHECKED"
     }
 }

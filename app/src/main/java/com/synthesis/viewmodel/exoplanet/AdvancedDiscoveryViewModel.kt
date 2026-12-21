@@ -760,6 +760,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     val s = _liveSession.value
                     payloadMap["is_real_imported"] = s.isRealImportedData
                     payloadMap["archive_data_uri"] = s.archiveDataUri
+                    payloadMap["observation_origin"] = s.effectivePhotometricOrigin.name
                     payloadMap["time_origin"] = s.timeOriginNote
                     payloadMap["points_count"] = s.dataPoints.size
                     payloadMap["measured_depth_ppm"] = s.measuredDepthPpm.takeIf { s.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }
@@ -1468,6 +1469,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             hostStar = resolvedTarget,
             isRealData = true,
             timeScale = if (allHaveAbsoluteEpoch) PhotometricTimeScale.JD_TT_APPROX else PhotometricTimeScale.RELATIVE_MINUTES,
+            // Last FITS header can establish a TESS marker, never ownership of the complete frame series.
+            photometricOrigin = if (header?.telescope?.trim()?.equals("TESS", ignoreCase = true) == true)
+                PhotometricOrigin.TESS_MARKED_IMPORT else PhotometricOrigin.UNKNOWN,
             timeOriginNote = when {
                 allHaveAbsoluteEpoch && hasFitsDateObs ->
                     "Derived from FITS DATE-OBS + EXPTIME/2 for all ${samples.size} frames (JD_TT mid-exposure, no target Roemer BJD correction)"
@@ -1672,7 +1676,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     isRealData = true,
                     timeScale = PhotometricTimeScale.BJD_TDB,
                     timeOriginNote = "Arhivă MAST/TESS • S${data.sector} • ${data.cadenceSeconds} s • ${data.fluxColumn} • QUALITY=0 • BTJD + 2457000 → BJD_TDB; flux / mediana seriei; ${data.dataUri}",
-                    archiveDataUri = data.dataUri
+                    archiveDataUri = data.dataUri,
+                    photometricOrigin = PhotometricOrigin.TESS_ARCHIVE
                 )
                 _alertSuccessMessage.value = "Arhivă TESS verificată: ${data.points.size} puncte WASP-12 b. Nu reprezintă o observație de la sol ori o confirmare nouă."
             } catch (e: CancellationException) {
@@ -1687,7 +1692,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         path: String = "",
         target: String = "",
         host: String = "",
-        timeUnit: ImportTimeUnit = ImportTimeUnit.BJD_TDB
+        timeUnit: ImportTimeUnit = ImportTimeUnit.BJD_TDB,
+        declaresOwnGround: Boolean = false
     ) {
         val rawText = path.trim()
         if (rawText.isEmpty()) {
@@ -1707,7 +1713,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             isRealData = true,
             stellarRadiusSun = null,
             timeScale = parsed.timeScale,
-            timeOriginNote = parsed.timeOriginNote
+            timeOriginNote = parsed.timeOriginNote,
+            photometricOrigin = PhotometryOriginPolicy.fromTabularImport(rawText, timeUnit, declaresOwnGround)
         )
     }
 
@@ -1749,6 +1756,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             isRealData = false,
             stellarRadiusSun = 1.657,
             timeScale = PhotometricTimeScale.SYNTHETIC_BENCHMARK,
+            photometricOrigin = PhotometricOrigin.SYNTHETIC_MODEL,
             timeOriginNote = "Model sintetic trapezoidal inspirat de WASP-12 b (adâncime, durată și epocă de scenariu; NU este observație reală)"
         )
     }
@@ -1761,7 +1769,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         stellarRadiusSun: Double? = null,
         timeScale: PhotometricTimeScale = PhotometricTimeScale.BJD_TDB,
         timeOriginNote: String = "",
-        archiveDataUri: String? = null
+        archiveDataUri: String? = null,
+        photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN
     ) {
         val validPoints = points.filter { it.relativeFlux.isFinite() && it.relativeFlux > 0.0 && it.minuteOffset.isFinite() &&
             (timeScale == PhotometricTimeScale.RELATIVE_MINUTES || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK || (it.bjdTime.isFinite() && it.bjdTime > 2_400_000.0)) }
@@ -1897,6 +1906,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 hostStar = hostStar,
                 isRealImportedData = isRealData,
                 archiveDataUri = archiveDataUri,
+                photometricOrigin = photometricOrigin,
                 timeScale = timeScale,
                 timeOriginNote = timeOriginNote,
                 stellarRadiusSun = stellarRadiusSun,
@@ -1956,69 +1966,39 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _periodicTransitResult.value = null
     }
 
-    fun generateOfficialEtdReport() {
+    private fun ownGroundSessionForExport(): LiveObservationSession? {
+        _exportModalContent.value = null
         val session = _liveSession.value
-        if (session.archiveDataUri != null) {
-            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
-            return
-        }
-        if (session.dataPoints.isEmpty()) {
-            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul ETD."
-            return
-        }
-        if (!session.isRealImportedData) {
-            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional ETD."
-            return
-        }
-        _exportModalContent.value = aavsoEtdReportGenerator.generateEtdReport(session)
+        if (session.isGroundSubmissionEligible) return session
+        _alertSuccessMessage.value = if (session.isTessPhotometry)
+            "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
+        else "Export blocat: declară la import observația proprie de la sol și completează observatorul, locația, telescopul și camera."
+        return null
+    }
+
+    fun generateOfficialEtdReport() {
+        val session = ownGroundSessionForExport() ?: return
+        _exportModalContent.value = aavsoEtdReportGenerator.generateEtdGroundReport(session)
     }
 
     fun generateAavsoExoplanetReport(metadata: com.synthesis.service.AavsoExoplanetMetadata) {
-        _exportModalContent.value = null
-        if (_liveSession.value.archiveDataUri != null) {
-            _alertSuccessMessage.value = "Arhiva TESS nu se poate declara ca observație proprie în AAVSO."
-            return
-        }
+        val session = ownGroundSessionForExport() ?: return
         try {
-            _exportModalContent.value = aavsoEtdReportGenerator.generateExoplanetReport(_liveSession.value, metadata)
+            _exportModalContent.value = aavsoEtdReportGenerator.generateExoplanetReport(session, metadata)
         } catch (e: IllegalArgumentException) {
             _alertSuccessMessage.value = "Export AAVSO invalid: ${e.message ?: "verificați metadatele și observațiile"}"
         }
     }
 
     fun generateOfficialAavsoReport() {
-        val session = _liveSession.value
-        if (session.archiveDataUri != null) {
-            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
-            return
-        }
-        if (session.dataPoints.isEmpty()) {
-            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul AAVSO."
-            return
-        }
-        if (!session.isRealImportedData) {
-            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional AAVSO."
-            return
-        }
-        _exportModalContent.value = aavsoEtdReportGenerator.generateAavsoDiagnosticReport(session)
+        val session = ownGroundSessionForExport() ?: return
+        _exportModalContent.value = aavsoEtdReportGenerator.generateAavsoGroundDiagnostic(session)
         _alertSuccessMessage.value = "Raport diagnostic AAVSO: epoca JD UTC și calibrarea observațională nu sunt certificate pentru WebObs."
     }
 
     fun generateOfficialNasaTfopReport() {
-        val session = _liveSession.value
-        if (session.archiveDataUri != null) {
-            _alertSuccessMessage.value = "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
-            return
-        }
-        if (session.dataPoints.isEmpty()) {
-            _alertSuccessMessage.value = "Încarcă mai întâi date fotometrice reale pentru a genera raportul NASA TFOP."
-            return
-        }
-        if (!session.isRealImportedData) {
-            _alertSuccessMessage.value = "Export blocat: modelul sintetic de referință nu poate fi exportat ca raport observațional NASA TFOP."
-            return
-        }
-        _exportModalContent.value = agencyReportProtocolService.generateNasaTfopReport(session)
+        val session = ownGroundSessionForExport() ?: return
+        _exportModalContent.value = agencyReportProtocolService.generateGroundTfopDiagnostic(session)
     }
 
     fun generateOfficialVoTableXml() {

@@ -736,7 +736,7 @@ fun TelescopeCameraVisionView(
                         ) {
                             Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Pregătește raport ETD/AAVSO", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                            Text("Transfer to photometry analysis", fontWeight = FontWeight.Bold, fontSize = 11.sp)
                         }
                     }
 

@@ -23,6 +23,11 @@ class AgencyReportProtocolService @Inject constructor(
     private val bayesianUncertaintyEngine: BayesianUncertaintyEngine
 ) {
 
+    fun generateGroundTfopDiagnostic(session: LiveObservationSession): String {
+        require(session.isGroundSubmissionEligible) { "Ground observation origin and metadata required" }
+        return generateNasaTfopReport(session)
+    }
+
     fun generateNasaTfopReport(session: LiveObservationSession): String {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
             timeZone = TimeZone.getTimeZone("UTC")
@@ -103,6 +108,9 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("################################################################################")
         sb.appendLine("# NASA EXOPLANET ARCHIVE / TESS FOLLOW-UP OBSERVING PROGRAM (TFOP)")
         sb.appendLine("# WORKING GROUP SUBGROUP 1 (TFOPWG SG1) - SEEING-LIMITED TRANSIT PHOTOMETRY LOG")
+        sb.appendLine("# DIAGNOSTIC TFOP-STYLE REPORT (NOT VALIDATED FOR SUBMISSION)")
+        sb.appendLine("# OBSERVATION_ORIGIN   : ${session.effectivePhotometricOrigin.name}")
+        sb.appendLine("# ORIGIN_AUTHENTICATED : NO (local provenance label or observer declaration only)")
         sb.appendLine("# Engine: SYNTHESIS On-Device Photometry Pipeline")
         sb.appendLine("################################################################################")
         sb.appendLine("# REPORT_GENERATED_UTC : $nowIso")
@@ -196,7 +204,7 @@ class AgencyReportProtocolService @Inject constructor(
         } ?: "NaN"
         val safeCandidate = escapeXml(session.candidateName)
         val safeHost = escapeXml(session.hostStar)
-        val safeObserver = escapeXml(session.observerName)
+        val safeObserver = escapeXml(session.observerName.takeIf { session.isGroundSubmissionEligible }.orEmpty())
         val safeTimeField = escapeXml(session.timeScale.label)
         val timeUnit = if (session.timeScale == com.synthesis.domain.model.exoplanet.PhotometricTimeScale.RELATIVE_MINUTES) "min" else "d"
         sb.appendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
@@ -210,6 +218,7 @@ class AgencyReportProtocolService @Inject constructor(
         session.archiveDataUri?.let {
             sb.appendLine("      <PARAM name=\"archive_data_uri\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(it)}\"/>")
         }
+        sb.appendLine("      <PARAM name=\"observation_origin\" datatype=\"char\" arraysize=\"*\" value=\"${session.effectivePhotometricOrigin.name}\"/>")
         sb.appendLine("      <PARAM name=\"time_origin\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(session.timeOriginNote)}\"/>")
         sb.appendLine("      <PARAM name=\"data_authenticity\" datatype=\"char\" arraysize=\"*\" value=\"${if (session.isRealImportedData) "EMPIRICAL" else "SYNTHETIC_NON_OBSERVATIONAL"}\"/>")
         sb.appendLine("      <PARAM name=\"transit_depth_ppm\" datatype=\"float\" unit=\"ppm\" value=\"${(session.measuredDepthPpm.takeIf { session.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }?.let { String.format(Locale.US, "%.1f", it) } ?: "NaN")}\"/>")

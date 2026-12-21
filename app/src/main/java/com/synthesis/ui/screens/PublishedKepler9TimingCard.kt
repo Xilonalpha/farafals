@@ -72,12 +72,16 @@ internal fun PublishedKepler9TimingCard() {
             val result=fit
             if (result != null) {
                 val r=result.rows[index.coerceIn(result.rows.indices)]
-                fun fmt(x: Double)=String.format(Locale.US,"%.3f",x)
+                fun fmt(x: Double?)=x?.let { String.format(Locale.US,"%.3f",it) } ?: "N/A"
                 Text(tr("%1\$s/%2\$s tranzite: excluse marcajele de anomalie, suprapunerile și erorile substituite.").format(Locale.US,result.rows.size,result.sourceRowCount),color=TextSecondary)
                 Text(tr("Perioadă ajustată: %1\$s zile; RMS reziduuri: %2\$s min.").format(Locale.US,String.format(Locale.US,"%.8f",result.periodDays),fmt(result.rmsMinutes)),color=AccentCyan)
                 Slider(value=index.toFloat(), onValueChange={ index=kotlin.math.round(it).toInt() }, valueRange=0f..result.rows.lastIndex.toFloat())
                 Text(tr("Tranzit %1\$s: observat − calculat = %2\$s min. Eroarea publicată a timpului observat: %3\$s min.").format(Locale.US,r.timing.epoch,fmt(r.ocMinutes),fmt(r.timing.timingErrorMinutes)),color=TextSecondary)
-                Text("Ajustare liniară ponderată pe aceleași date. Eroarea timpului nu este eroarea reziduului sau o semnificație statistică; covarianța nu este disponibilă.",color=TextSecondary)
+                val c=result.formalCovariance
+                Text(tr("Erori standard formale: P %1\$s s; timp la epoca %2\$s: %3\$s s.")
+                    .format(Locale.US,fmt(c.periodStandardErrorDays*86400),fmt(result.centerEpoch),fmt(c.centralTimeStandardErrorDays*86400)),color=TextSecondary)
+                Text(tr("Suma pătratelor reziduurilor ponderate pe grad de libertate: %1\$s. Covarianța este condiționată de modelul liniar și de erorile publicate presupuse independente. Nu cuantifică variațiile reale, corelația reziduurilor sau eroarea unei predicții.")
+                    .format(Locale.US,fmt(result.weightedResidualSquarePerDof)),color=TextSecondary)
                 ScientificExportButton(label="Exportă CSV",suggestedName="Kepler-9b_TTV_Holczer2016_BJD-TDB.csv",mimeType="text/csv") { result.csv().encodeToByteArray() }
             }
             msg?.let { Text(it,color=AccentAmber) }

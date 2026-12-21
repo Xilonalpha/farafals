@@ -17,7 +17,8 @@ data class AavsoExoplanetMetadata(
 /** Serializes supplied observations; does not certify their authenticity or submit them. */
 object AavsoExoplanetExporter {
     fun generate(session: LiveObservationSession, metadata: AavsoExoplanetMetadata): String {
-        require(session.isRealImportedData && session.timeScale == PhotometricTimeScale.BJD_TDB)
+        require(session.isGroundSubmissionEligible) { "Observer-declared own ground provenance and site/instrument metadata required" }
+        require(session.timeScale == PhotometricTimeScale.BJD_TDB) { "BJD_TDB timestamps required" }
         require(metadata.normalizedDifferentialFluxConfirmed && metadata.midpointTimesConfirmed)
         require(metadata.detectorType in setOf("CCD", "DSLR"))
         require(metadata.binning in setOf("1x1", "2x2", "3x3", "4x4"))

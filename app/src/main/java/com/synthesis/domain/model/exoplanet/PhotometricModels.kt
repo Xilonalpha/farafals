@@ -28,6 +28,25 @@ data class PhotometricDataPoint(
     val fluxError: Double = Double.NaN
 )
 
+enum class PhotometricOrigin {
+    UNKNOWN, OBSERVER_DECLARED_OWN_GROUND, TESS_ARCHIVE, TESS_MARKED_IMPORT, SYNTHETIC_MODEL
+}
+
+/** Source labels are gates, not external authentication of the observer's declaration. */
+object PhotometryOriginPolicy {
+    private val marks = Regex(
+        """(?i)mast\s*:\s*tess|(?:^|[^A-Z0-9_])(?:BTJD|PDCSAP_FLUX(?:_ERR)?|SAP_FLUX(?:_ERR)?)(?:$|[^A-Z0-9_])|(?:TELESCOP|MISSION|ORIGIN)\s*[:=,]\s*['"]?\s*(?:NASA[/ ]+)?TESS\b"""
+    )
+
+    fun fromTabularImport(text: String, unit: ImportTimeUnit, declaresOwnGround: Boolean): PhotometricOrigin = when {
+        unit == ImportTimeUnit.BTJD || marks.containsMatchIn(text) -> PhotometricOrigin.TESS_MARKED_IMPORT
+        declaresOwnGround -> PhotometricOrigin.OBSERVER_DECLARED_OWN_GROUND
+        else -> PhotometricOrigin.UNKNOWN
+    }
+
+    fun hasTessEvidence(text: String): Boolean = marks.containsMatchIn(text)
+}
+
 data class LiveObservationSession(
     val candidateName: String = "",
     val hostStar: String = "",
@@ -61,10 +80,29 @@ data class LiveObservationSession(
     val aavsoChartId: String = "",
     // SYN-479: Explicit validated detection flag (never inferred from tiny positive SNR=0.1 / depth=1 ppm)
     val isTransitDetected: Boolean = false,
-    val archiveDataUri: String? = null
+    val archiveDataUri: String? = null,
+    val photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN
 ) {
+    val isTessPhotometry: Boolean
+        get() = photometricOrigin == PhotometricOrigin.TESS_ARCHIVE ||
+            photometricOrigin == PhotometricOrigin.TESS_MARKED_IMPORT || archiveDataUri != null ||
+            timeScale == PhotometricTimeScale.BTJD_APPROX || PhotometryOriginPolicy.hasTessEvidence(timeOriginNote)
+
+    /** Contradictory declarations cannot write an own-ground label into even a generic export. */
+    val effectivePhotometricOrigin: PhotometricOrigin
+        get() = when {
+            photometricOrigin == PhotometricOrigin.TESS_ARCHIVE -> PhotometricOrigin.TESS_ARCHIVE
+            isTessPhotometry -> PhotometricOrigin.TESS_MARKED_IMPORT
+            !isRealImportedData && dataPoints.isNotEmpty() || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK ->
+                PhotometricOrigin.SYNTHETIC_MODEL
+            else -> photometricOrigin
+        }
+
+    /** Positive acquisition declaration and site/instrument metadata are required, not absence of a URI. */
     val isGroundSubmissionEligible: Boolean
-        get() = isRealImportedData && archiveDataUri == null && dataPoints.isNotEmpty()
+        get() = isRealImportedData && effectivePhotometricOrigin == PhotometricOrigin.OBSERVER_DECLARED_OWN_GROUND &&
+            dataPoints.isNotEmpty() &&
+            listOf(observerName, observatoryLocation, telescopeSpecs, cameraModel).all { it.isNotBlank() }
 }
 
 data class PeriodicTransitDetectionResult(

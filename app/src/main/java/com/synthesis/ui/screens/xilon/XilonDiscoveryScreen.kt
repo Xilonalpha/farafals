@@ -544,7 +544,7 @@ fun XilonDiscoveryScreen(
                                         ticInput = event.tic
                                         viewModel.runScan(event.tic, event.periodDays, selectedEvent = event)
                                     }, modifier = Modifier.fillMaxWidth()) {
-                                        Text("${event.sector} / TCE ${event.tce} • ${event.periodDays} d")
+                                        Text("${event.sector} / TCE ${event.tce} • ${event.periodDays} d • BTJD ${event.epochBtjd}")
                                     }
                                 }
                             }

@@ -48,11 +48,15 @@ fun SynthesizedResearchScreen(
     onNavigateBack: () -> Unit,
     viewModel: SynthesizedResearchViewModel = hiltViewModel()
 ) {
-    val researchList by viewModel.filteredResearch.collectAsState()
-    val allResearch by viewModel.allResearch.collectAsState()
-    val searchQuery by viewModel.searchQuery.collectAsState()
-    val selectedCategory by viewModel.selectedCategory.collectAsState()
-    val bookmarkedOnly by viewModel.bookmarkedOnly.collectAsState()
+    val archiveRequest by viewModel.archiveRequest.collectAsState()
+    val archiveResult by viewModel.archiveResult.collectAsState()
+    val archiveCount by viewModel.archiveCount.collectAsState()
+    val result = archiveResult.takeIf { it.request == archiveRequest }
+    val page = result?.page
+    val researchList = page?.rows.orEmpty()
+    val searchQuery = archiveRequest.query
+    val selectedCategory = archiveRequest.category
+    val bookmarkedOnly = archiveRequest.bookmarkedOnly
 
     var showAddDialog by remember { mutableStateOf(false) }
     var itemToDelete by remember { mutableStateOf<SynthesizedResearchEntity?>(null) }
@@ -100,7 +104,7 @@ fun SynthesizedResearchScreen(
                             }
                         }
                         Text(
-                            "${allResearch.size} rapoarte sintetizate offline",
+                            "${archiveCount ?: "…"} rapoarte sintetizate offline",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -241,7 +245,7 @@ fun SynthesizedResearchScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "${researchList.size} rezultate găsite",
+                    text = "${page?.totalMatches ?: "…"} rezultate găsite",
                     style = MaterialTheme.typography.labelMedium,
                     color = TextSecondary
                 )
@@ -261,8 +265,16 @@ fun SynthesizedResearchScreen(
                 }
             }
 
-            // Content List
-            if (researchList.isEmpty()) {
+            // The currently displayed page, never the entire JSON archive.
+            if (page == null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    if (result?.failed == true) {
+                        Button(onClick = viewModel::retryArchive) { Text("Reîncearcă încărcarea arhivei") }
+                    } else {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else if (researchList.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -294,11 +306,7 @@ fun SynthesizedResearchScreen(
                         )
                         Spacer(modifier = Modifier.height(20.dp))
                         Button(
-                            onClick = {
-                                viewModel.onSearchQueryChanged("")
-                                viewModel.onCategorySelected(null)
-                                if (bookmarkedOnly) viewModel.onToggleBookmarkFilter()
-                            },
+                            onClick = viewModel::resetFilters,
                             colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
                             modifier = Modifier.testTag("research_reset_filters")
                         ) {
@@ -314,10 +322,21 @@ fun SynthesizedResearchScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     contentPadding = PaddingValues(top = 8.dp, bottom = 80.dp)
                 ) {
+                    if (page.hasPrevious || page.hasNext) item {
+                        Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()) {
+                            TextButton(onClick = { viewModel.goToPage(page.index - 1) }, enabled = page.hasPrevious,
+                                modifier = Modifier.testTag("research_page_previous")) { Text("‹") }
+                            val start = page.index * page.size + 1
+                            Text("$start–${start + researchList.size - 1} / ${page.totalMatches}", color = TextSecondary)
+                            TextButton(onClick = { viewModel.goToPage(page.index + 1) }, enabled = page.hasNext,
+                                modifier = Modifier.testTag("research_page_next")) { Text("›") }
+                        }
+                    }
                     items(researchList, key = { it.id }) { item ->
                         SynthesizedResearchCard(
                             entity = item,
-                            onToggleBookmark = { viewModel.toggleBookmark(item) },
+                            onToggleBookmark = { viewModel.toggleBookmark(item.id) },
                             onDelete = { itemToDelete = item },
                             onClick = { selectedEntityDetails = item }
                         )

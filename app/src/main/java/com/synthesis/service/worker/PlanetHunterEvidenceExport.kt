@@ -106,7 +106,7 @@ internal object PlanetHunterEvidenceExport {
             addProperty("archive_integrity_scope","RAW_RECEIPT_SHA256_KEYS_CHECKED_CANONICAL_JSON_DEDUP; FITS_BYTES_NOT_RECHECKED")
             addProperty("candidate_product_linkage",candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?: "NONE")
             addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
-            addProperty("catalog_disposition",candidate?.get("catalogDisposition")?.asString ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
+            addProperty("catalog_disposition",candidate?.let { HunterEvidenceIdentity.text(it,"catalogDisposition") } ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
             add("period_uncertainty_days",JsonNull.INSTANCE)
             add("epoch_uncertainty_btjd_days",JsonNull.INSTANCE)
@@ -146,7 +146,9 @@ internal object PlanetHunterEvidenceExport {
         for (mono in monos) {
             if (monoCount++ > 0) output.write(",")
             output.write("\n    ")
-            rawGson.toJson(mono, output)
+            rawGson.toJson(mono.deepCopy().apply {
+                addProperty("exported_product_linkage", HunterEvidenceIdentity.monoProvenance(mono))
+            }, output)
         }
         output.write("\n  ]\n}\n")
     }
@@ -200,8 +202,8 @@ internal object PlanetHunterEvidenceExport {
                     mono?.let { rawGson.toJson(it) }.orEmpty()) +
                 listOf("epochBtjd", "sector", "sha256").map { numberOrText(dip, it) } +
                 monoFields.map { numberOrText(measurement, it) } +
-                listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?: if (mono != null)
-                    "MONO_DECLARED_PRODUCTS_BYTES_NOT_RECHECKED" else "", "false")
+                listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?:
+                    mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
             output.write(payload.joinToString(",",transform=::csv)+"\r\n")
         }
         var written = false

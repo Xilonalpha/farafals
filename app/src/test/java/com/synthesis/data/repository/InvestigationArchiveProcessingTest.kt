@@ -86,6 +86,29 @@ class InvestigationArchiveProcessingTest {
             boundedHorizonsLines("a".repeat(65_537).reader()).iterator().next()
         }
     }
+    @Test fun writerAndVerifierUseSameUtf8LineBoundaryWithoutReplacingPriorArchive() {
+        val dir = folder.newFolder()
+        val acceptedLimit = 1_048_576
+        val overhead = """{"data":""}""".toByteArray(Charsets.UTF_8).size + 1
+        val count = (acceptedLimit - overhead) / 2
+        val tail = "a".repeat((acceptedLimit - overhead) % 2)
+        fun row(value: String) = JsonObject().apply { addProperty("data",value) }
+        val exact = "é".repeat(count) + tail
+        val sealed = InvestigationArchiveWriter(dir, "stable", JsonObject()).use {
+            it.row(row(exact))
+            it.seal(1)
+        }
+        val file = java.io.File(dir,sealed.name)
+        file.inputStream().use(::verifyArchive)
+        val frozen = file.readBytes()
+        InvestigationArchiveWriter(dir, "stable", JsonObject()).use {
+            assertThrows(IllegalStateException::class.java) { it.row(row(exact+"a")) }
+            assertThrows(IllegalStateException::class.java) { it.seal(0) }
+        }
+        assertArrayEquals(frozen,file.readBytes())
+        assertEquals(1,dir.listFiles()!!.size)
+    }
+
     @Test fun smallScopesRetainAllRowsAndLargeOnesNeverFeedBiasedPrefix() {
         val window = InvestigationAnalysisWindow<Int>()
         repeat(1_346) { window.add(it, 700) }

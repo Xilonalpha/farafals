@@ -1,6 +1,7 @@
 package com.synthesis.engine.xilon
 
 import com.synthesis.domain.model.exoplanet.LiveObservationSession
+import com.synthesis.domain.model.exoplanet.PhotometricOrigin
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -23,7 +24,8 @@ class TessArchivePhotometryTest {
     @Test fun archivalCurvesCannotBeExportedAsNewGroundObservations() {
         val points = normalizeTessArchivePhotometry(doubleArrayOf(1801.0), doubleArrayOf(100.0), null)
         val session = LiveObservationSession(isRealImportedData = true, dataPoints = points)
-        assertTrue(session.isGroundSubmissionEligible)
+        assertFalse(session.isGroundSubmissionEligible)
+        assertFalse(session.copy(photometricOrigin = PhotometricOrigin.TESS_ARCHIVE).isGroundSubmissionEligible)
         assertFalse(session.copy(archiveDataUri = "mast:TESS/product/reference-lc.fits").isGroundSubmissionEligible)
         assertFalse(session.copy(isRealImportedData = false).isGroundSubmissionEligible)
     }

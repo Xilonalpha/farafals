@@ -8,12 +8,15 @@ import org.json.JSONObject
 internal object HunterSignalHistory {
     private const val MAX_PER_HOST = 12
 
+    private val receiptFields = listOf("review", "shaA", "shaB", "discoveryProducts", "validationProducts")
+
+    private fun timingOnly(row: com.google.gson.JsonObject) = receiptFields.none(row::has)
+
     private fun usable(row: com.google.gson.JsonObject, expectedTic: Long?): Boolean {
         val e = HunterEvidenceIdentity.ephemeris(row) ?: return false
         if (expectedTic != null && e.tic != expectedTic) return false
         if (HunterEvidenceIdentity.window(row,e) == null) return false
-        if (row.has("review") || row.has("shaA") || row.has("shaB") ||
-            row.has("discoveryProducts") || row.has("validationProducts"))
+        if (!timingOnly(row))
             return HunterEvidenceIdentity.review(row)
         // Historical analytical/cache-only rows may match ephemerides, but cannot export as reviews.
         return true
@@ -55,7 +58,10 @@ internal object HunterSignalHistory {
         val old = HunterEvidenceIdentity.ephemeris(b) ?: return false
         val localWindow = HunterEvidenceIdentity.window(a,local) ?: return false
         val oldWindow = HunterEvidenceIdentity.window(b,old) ?: return false
-        if (sameSources && !HunterEvidenceIdentity.sameProductLineage(a, b)) return false
+        // Old analytical entries can still deduplicate each other by timing; unknown
+        // lineage never asserts sameness of two observational review receipts.
+        if (sameSources && !(timingOnly(a) && timingOnly(b)) &&
+            !HunterEvidenceIdentity.sameProductLineage(a, b)) return false
         // Require consistency over BOTH coverage windows, not just the narrow or latest window.
         return runCatching { HunterTceMatcher.compare(local, old, minOf(localWindow.first, oldWindow.first),
             maxOf(localWindow.second, oldWindow.second))?.multiplier == 1 }.getOrDefault(false)

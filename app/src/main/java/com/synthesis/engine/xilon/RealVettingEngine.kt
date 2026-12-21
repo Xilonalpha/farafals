@@ -106,12 +106,9 @@ class RealVettingEngine @Inject constructor(
     private val gaiaApi: GaiaApi,
     @ApplicationContext private val context: Context,
 ) {
-    suspend fun runFullVettingAudit(
-        detection: XilonDetectionResult,
-        rawFitsBls: RealFitsBlsResult? = null
-    ): RealVettingAuditReport = runAudit(
+    suspend fun runFullVettingAudit(detection: XilonDetectionResult): RealVettingAuditReport = runAudit(
         detection.star.ticId, detection.star.ra ?: detection.astrometry?.raDeg,
-        detection.star.dec ?: detection.astrometry?.decDeg, detection, rawFitsBls
+        detection.star.dec ?: detection.astrometry?.decDeg, detection, null
     )
 
     /** Do not require a TOI/TCE or take an archived ephemeris, depth or disposition as input. */
@@ -178,16 +175,8 @@ class RealVettingEngine @Inject constructor(
         } else {
             Double.NaN
         }
-        // A shared TIC identifies a star, not a particular event. Reuse the repository
-        // period association rule and never assign a different planet's diagnostics.
-        val expected = detection?.orbitalPeriodDays ?: Double.NaN
-        val sector = detection?.sector?.let(::tessSectorRange)
-        val isArchiveTce = detection?.tceName?.startsWith("TCE_") == true
-        val mismatched = !independent && rawFitsBls != null && rawFitsBls.hasUsableTransit && (
-            (isArchiveTce && sector != null && (rawFitsBls.headerSector ?: 0) !in sector) ||
-            ((isArchiveTce || (expected.isFinite() && expected > 0.0)) &&
-                !sameVettingPeriod(expected, rawFitsBls.bestPeriodDays)))
-        val usable = rawFitsBls?.takeIf { it.hasUsableTransit && !mismatched && sourceAvailable }
+        // A same-TIC or same-period raw solution is vetted independently, not merged into archived DV.
+        val usable = rawFitsBls?.takeIf { independent && it.hasUsableTransit && sourceAvailable }
         val controls = usable?.shape?.controls.orEmpty()
         val independentEvidence = if (independent && usable != null) IndependentVettingEvidence(
             fitsUri = usable.dataUri,
@@ -289,8 +278,6 @@ class RealVettingEngine @Inject constructor(
             fieldOnly -> VettingCheckStatus.UNAVAILABLE to "Positional field diagnostics only; not a signal association."
             independentFitsStatus != null && independentFitsStatus != "VERIFIED" ->
                 VettingCheckStatus.UNAVAILABLE to "Evaluarea semnalului FITS nu este disponibilă ($independentFitsStatus)."
-            mismatched -> VettingCheckStatus.UNAVAILABLE to
-                "FITS / TCE • Semnalul BLS nu corespunde evenimentului selectat."
             archivedRejection != null -> VettingCheckStatus.FAIL to archivedRejection.officialDisposition
             rawFitsBls != null && usable == null -> VettingCheckStatus.UNAVAILABLE to
                 "Date FITS insuficiente pentru evaluarea unui tranzit periodic."
@@ -514,5 +501,6 @@ internal fun gaiaAngularSeparationArcsec(ra1: Double, dec1: Double, ra2: Double,
     return Math.toDegrees(2 * kotlin.math.asin(sqrt(h.coerceIn(0.0, 1.0)))) * 3600
 }
 
+/** Legacy numeric proximity only. Not an orbital identity decision. */
 internal fun sameVettingPeriod(expected: Double, measured: Double): Boolean =
     com.synthesis.data.repository.xilon.XilonRepository.uniqueEventIndex(listOf(measured), expected) == 0

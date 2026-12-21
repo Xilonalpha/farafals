@@ -1,5 +1,6 @@
 package com.synthesis.data.repository
 
+import com.synthesis.data.local.dao.ResearchArchivePage
 import com.synthesis.data.local.dao.SynthesizedResearchDao
 import com.synthesis.data.local.entity.SynthesizedResearchEntity
 import kotlinx.coroutines.flow.Flow
@@ -13,17 +14,13 @@ import javax.inject.Singleton
 class SynthesizedResearchRepository @Inject constructor(
     private val synthesizedResearchDao: SynthesizedResearchDao
 ) {
-    val allResearch: Flow<List<SynthesizedResearchEntity>> = synthesizedResearchDao.getAllResearch()
-    val bookmarkedResearch: Flow<List<SynthesizedResearchEntity>> = synthesizedResearchDao.getBookmarkedResearch()
+    val archiveCount: Flow<Long> = synthesizedResearchDao.observeArchiveCount()
 
     fun getResearchById(id: String): Flow<SynthesizedResearchEntity?> =
         synthesizedResearchDao.getResearchById(id)
 
-    fun getResearchByCategory(category: String): Flow<List<SynthesizedResearchEntity>> =
-        synthesizedResearchDao.getResearchByCategory(category)
-
-    fun searchResearch(query: String): Flow<List<SynthesizedResearchEntity>> =
-        synthesizedResearchDao.searchResearch(query)
+    suspend fun readArchivePage(query: String, category: String?, bookmarkedOnly: Boolean, requestedPage: Long): ResearchArchivePage =
+        synthesizedResearchDao.readArchivePage(query, category, bookmarkedOnly, requestedPage)
 
     suspend fun saveResearch(research: SynthesizedResearchEntity) =
         synthesizedResearchDao.insertResearch(research)
@@ -34,8 +31,8 @@ class SynthesizedResearchRepository @Inject constructor(
     suspend fun updateResearch(research: SynthesizedResearchEntity) =
         synthesizedResearchDao.updateResearch(research)
 
-    suspend fun toggleBookmark(id: String, currentStatus: Boolean) =
-        synthesizedResearchDao.setBookmarkStatus(id, !currentStatus)
+    suspend fun toggleBookmark(id: String): Boolean =
+        synthesizedResearchDao.toggleBookmark(id) == 1
 
     suspend fun deleteResearch(research: SynthesizedResearchEntity) =
         synthesizedResearchDao.deleteResearch(research)

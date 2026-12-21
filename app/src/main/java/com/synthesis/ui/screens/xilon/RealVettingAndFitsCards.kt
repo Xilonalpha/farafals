@@ -458,7 +458,7 @@ fun RealVettingAndSkyCutoutCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "Imagine reală CDS HiPS2FITS + Apertură TESS (21\"/px)",
+                        "CDS HiPS2FITS · JPEG · WCS N/A",
                         color = AccentCyan,
                         fontWeight = FontWeight.Bold,
                         fontSize = 11.sp
@@ -500,6 +500,7 @@ fun RealVettingAndSkyCutoutCard(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
+                        // Visual overlay from nominal FOV only; JPEG does not contain FITS WCS.
                         TessApertureAndGaiaOverlay(
                             fovDeg = skyCutout.fovDeg,
                             neighbors = vetting?.neighborsWithin60Arcsec.orEmpty(),

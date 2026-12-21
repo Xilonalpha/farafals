@@ -685,8 +685,8 @@ fun AdvancedDiscoveryScreen(
                 )
                 AdvancedTab.LIVE_PHOTOMETRY -> LivePhotometryView(
                     session = liveSession,
-                    onImportRealData = { text, target, host, timeUnit ->
-                        viewModel.importRealPhotometricFile(text, target ?: "", host ?: "", timeUnit)
+                    onImportRealData = { text, target, host, timeUnit, ownGround ->
+                        viewModel.importRealPhotometricFile(text, target ?: "", host ?: "", timeUnit, ownGround)
                     },
                     onLoadArchiveDataset = viewModel::loadWasp12ArchivePhotometry,
                     onUpdateObserver = { name, code, loc, tel, cam, filt, cStar, cMag, kStar, kMag ->

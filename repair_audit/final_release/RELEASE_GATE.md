@@ -185,3 +185,13 @@ and Android test Kotlin compiled without executing instrumentation here.
 This documentation-only release-gate refresh triggers all ten workflows on
 one audit commit, including the path-scoped Roman and official SPOC jobs. A
 queued workflow or a host FITS replay does not clear the Android release gate.
+
+## Audit independent SCI-001–523: primul lot de reconciliere
+
+See [cumulative evidence register](../audit_registry/README.md). Local/JVM
+results, publicly reproduced observations and Android execution are different
+evidence levels. The release gate stays closed while required Android
+observations, scientific validation or CI are pending. In particular, keep the
+live WASP-12 archive route checking that VOTable remains available and ground
+report controls do not accept TESS photometry. For MAST, period proximity may
+order choices but cannot select a TCE or transfer official SPOC statistics.
