@@ -60,6 +60,10 @@ fun ExoplanetScreen(
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
+    val archiveGeneration by viewModel.archiveGeneration.collectAsState()
+    val browseOffset by viewModel.browseOffset.collectAsState()
+    val browsePage by viewModel.browsePage.collectAsState()
+    val browseLoading by viewModel.browseLoading.collectAsState()
     val syncInfo by viewModel.syncInfo.collectAsState()
     var syncClock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(syncInfo) {
@@ -315,6 +319,23 @@ fun ExoplanetScreen(
                         }
                     }
                 }
+                if (archiveGeneration != null || browseOffset != null) {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                            .testTag("archive_disk_scope")) {
+                            Text(
+                                if (browseOffset == null) "NASA snapshot is available to browse from storage."
+                                else "NASA archive only (cached). Excludes other catalogs; dashboard remains separate.",
+                                color = TextSecondary, style = MaterialTheme.typography.labelMedium
+                            )
+                            OutlinedButton(onClick = {
+                                viewModel.setArchiveBrowseOffset(if (browseOffset == null) 0L else null)
+                            }, modifier = Modifier.testTag("archive_disk_toggle")) {
+                                Text(if (browseOffset == null) "Browse NASA snapshot" else "Back to combined catalog")
+                            }
+                        }
+                    }
+                }
                 item {
                     // Search Bar
                     OutlinedTextField(
@@ -423,7 +444,45 @@ fun ExoplanetScreen(
                         )
                     }
                 }
-                when (val state = uiState) {
+                if (browseOffset != null) {
+                    val page = browsePage?.takeIf { it.retrievedMillis == archiveGeneration && it.offset == browseOffset }
+                    when {
+                        browseLoading -> item {
+                            LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                        }
+                        page == null -> item {
+                            Text("NASA snapshot could not be read. The combined catalog is unchanged.",
+                                color = AccentAmber, modifier = Modifier.padding(horizontal = 16.dp))
+                        }
+                        else -> {
+                            item {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                    .testTag("archive_disk_counts")) {
+                                    val instant = java.time.Instant.ofEpochMilli(page.retrievedMillis).toString()
+                                    val start = if (page.rows.isEmpty()) 0L else page.offset + 1
+                                    Text("${tr("NASA snapshot (UTC)")}: $instant", color = TextSecondary,
+                                        style = MaterialTheme.typography.labelMedium)
+                                    Text("${tr("Matching NASA rows")}: ${page.matchingRows} / ${page.totalRows}", color = TextSecondary)
+                                    Text("${tr("Records shown")}: $start–${page.offset + page.rows.size}", color = TextSecondary)
+                                    ArchiveDiskPageActions(page.offset, page.nextOffset, viewModel::setArchiveBrowseOffset)
+                                }
+                            }
+                            if (page.matchingRows > 0) item {
+                                ArchiveDiskPeriodChart(page.periodBins, page.missingPeriodRows)
+                            }
+                            items(page.rows, key = { "disk:${it.archiveObjectKey}" }) { candidate ->
+                                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp)) {
+                                    ExoplanetCandidateCard(candidate, onScanXilon = { tic -> onViewXilonDiscovery(tic) })
+                                }
+                            }
+                            if (page.rows.isNotEmpty()) item {
+                                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                                    ArchiveDiskPageActions(page.offset, page.nextOffset, viewModel::setArchiveBrowseOffset)
+                                }
+                            }
+                        }
+                    }
+                } else when (val state = uiState) {
                     ExoplanetUiState.Loading -> item {
                         Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -510,6 +569,40 @@ fun ExoplanetScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ArchiveDiskPeriodChart(counts: List<Long>, missing: Long) {
+    val labels = listOf("<1", "1–<10", "10–<100", "100–<1,000", "≥1,000")
+    require(counts.size == labels.size)
+    val largest = (counts.maxOrNull() ?: 0L).coerceAtLeast(1L).toDouble()
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+        .testTag("archive_disk_period_distribution"), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text("Orbital periods across NASA matches (days)", color = AccentCyan,
+            style = MaterialTheme.typography.titleSmall)
+        Text("Bars relative to the most populated interval", color = TextSecondary,
+            style = MaterialTheme.typography.labelSmall)
+        counts.forEachIndexed { index, count ->
+            Text("${labels[index]}: $count", color = TextPrimary, style = MaterialTheme.typography.labelMedium)
+            LinearProgressIndicator(progress = { (count / largest).toFloat() },
+                modifier = Modifier.fillMaxWidth())
+        }
+        Text("${tr("Unknown or invalid period")}: $missing", color = TextSecondary,
+            style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable
+private fun ArchiveDiskPageActions(offset: Long, next: Long?, setOffset: (Long) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        if (offset > 0) OutlinedButton(
+            onClick = { setOffset((offset - com.synthesis.viewmodel.exoplanet.ARCHIVE_BROWSE_PAGE_SIZE).coerceAtLeast(0L)) },
+            modifier = Modifier.testTag("archive_disk_previous")
+        ) { Text("Previous NASA page") }
+        if (next != null) OutlinedButton(
+            onClick = { setOffset(next) }, modifier = Modifier.testTag("archive_disk_next")
+        ) { Text("Next NASA page") }
     }
 }
 

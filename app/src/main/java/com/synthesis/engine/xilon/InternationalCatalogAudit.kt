@@ -29,11 +29,14 @@ data class InternationalCatalogEvidence(
     val restoredPages: Int? = null,
     val continuationReason: String? = null,
     val firstPageAtMillis: Long? = null,
+    val providerAttempts: List<String> = emptyList(),
 ) {
     val coverageNote: String?
         get() = listOfNotNull(
             if (endpoint.startsWith("https://simbad.cfa.harvard.edu/"))
                 "CDS notice 2026-11-09: Harvard mirror through 2026-10-14. Verify freshness." else null,
+            if (catalog == "ESO ObsCore pointings")
+                "ESO publishes pointing centres in FK5/J2000; numeric cone screening is not a precise cross-frame match." else null,
             providerPreviewLimit?.let { "Requested at most $it provider rows; this route is a bounded positional preview." },
             pagesReceived?.let {
                 "Received $it ordered pages; " +
@@ -42,6 +45,7 @@ data class InternationalCatalogEvidence(
             },
             restoredPages?.takeIf { it > 0 }?.let { "$it pages restored from the device checkpoint; original retrieval times retained." },
             continuationReason?.let { "Continuation status: $it." },
+            providerAttempts.takeIf { it.isNotEmpty() }?.let { "Provider attempts: ${it.joinToString("; ")}." },
             responseRows?.let { "Received $it rows; retained ${rows.size} positional records; unusable ${unusableRows ?: 0}." },
         ).takeIf { it.isNotEmpty() }?.joinToString(" ")
 }
@@ -101,6 +105,10 @@ internal object InternationalCatalogAudit {
 
     private fun readRows(s:Source, body:String):List<List<String>> {
         val rows=mutableListOf<List<String>>()
+        require(body.lineSequence().none { line ->
+            line.startsWith("#") && line.contains("QUERY_STATUS", ignoreCase=true) &&
+                (line.contains("OVERFLOW", ignoreCase=true) || line.contains("ERROR", ignoreCase=true))
+        }) { "TAP provider marked the result truncated or invalid" }
         if (s.table != null) {
             val lines=body.lines()
             require(lines.any { it.trim()=="#Name: ${s.table}" } &&
@@ -264,7 +272,11 @@ internal object InternationalCatalogAudit {
                 lastTime=receipt.checkedAt
                 mark=decoded.mark
                 complete=decoded.rows.isEmpty()
-                accepted.addAll(decoded.rows.map { row -> displayIndices.map { row[it] } })
+                accepted.addAll(decoded.rows.map { row ->
+                    val observed = displayIndices.map { row[it] }
+                    // Unlike a cursor such as CDS recno, the ESO DID is a published product identifier.
+                    if (s.cursorColumn == "obs_publisher_did") observed + row.first() else observed
+                })
                 after=decoded.end
             }
             fun result(reason:String?=null) =
@@ -334,9 +346,9 @@ internal object InternationalCatalogAudit {
                 if (pages == 0) throw e
                 if (complete) {
                     complete=false
-                    return@withLock result("STALE_CACHE_REFRESH_FAILED_${e.javaClass.simpleName}")
+                    return@withLock result("STALE_CACHE_REFRESH_FAILED_${failureCode(e)}")
                 }
-                return@withLock result("PAUSED_${e.javaClass.simpleName}")
+                return@withLock result("PAUSED_${failureCode(e)}")
             }
             result("NEXT_SLICE_AVAILABLE")
         }
@@ -344,9 +356,20 @@ internal object InternationalCatalogAudit {
 
     private class CatalogHttpException(val status: Int) : Exception()
 
+    private fun failureCode(e:Exception):String = when(e) {
+        is CatalogHttpException -> "HTTP_${e.status}"
+        is java.net.SocketTimeoutException -> "TRANSPORT_TIMEOUT"
+        is java.net.UnknownHostException -> "DNS_UNAVAILABLE"
+        is javax.net.ssl.SSLException -> "TLS_FAILURE"
+        is java.net.ConnectException -> "CONNECTION_FAILED"
+        is java.io.IOException -> "IO_${e.javaClass.simpleName}"
+        else -> "RESPONSE_${e.javaClass.simpleName}"
+    }
+
     suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
+            val failedAttempts=mutableListOf<String>()
             val ordered = if (checkpointRoot == null || s.cursorColumn == null) s.urls else
                 s.urls.sortedByDescending { InternationalPageJournal(checkpointRoot,scope(s,it)).exists() }
             val attempts = ordered + listOf(s.urls.first(),s.urls.first())
@@ -384,28 +407,33 @@ internal object InternationalCatalogAudit {
                     }
                     if (s.cursorColumn != null) {
                         try {
-                            return@async paged(s,url,ra,dec,checkpointRoot) { query ->
+                            val result=paged(s,url,ra,dec,checkpointRoot) { query ->
                                 ensureActive()
                                 fetch(query)
                             }
+                            return@async result.copy(providerAttempts=failedAttempts.toList())
                         } catch (e:CancellationException) { throw e }
                         catch (e:Exception) {
                             ensureActive()
-                            diagnostic(s.name + " paging unavailable " + e.javaClass.simpleName)
+                            diagnostic(s.name + " paging unavailable " + failureCode(e))
                             if (e is CatalogHttpException || e is java.io.IOException) throw e
+                            failedAttempts += url.toHttpUrl().host + ": paging " + failureCode(e)
                         }
                     }
                     val (body, finalUrl)=fetch(url)
-                    return@async parse(s,body,ra,dec,finalUrl)
+                    return@async parse(s,body,ra,dec,finalUrl).copy(providerAttempts=failedAttempts.toList())
                 } catch (e:CancellationException) { throw e }
                 catch (e:Exception) {
                     ensureActive()
                     if (index == 0 && e is java.io.IOException && !s.bulk) retryAfter = 4000L
-                    diagnostic(s.name + " " + url.toHttpUrl().host + " " + e.javaClass.simpleName)
+                    val attempt=url.toHttpUrl().host + ": " + failureCode(e)
+                    failedAttempts += attempt
+                    diagnostic(s.name + " " + attempt)
                 }
             }
             InternationalCatalogEvidence(s.name, "UNAVAILABLE", emptyList(), last, s.query, System.currentTimeMillis(),
-                providerPreviewLimit = PROVIDER_PREVIEW_LIMIT.takeUnless { s.bulk })
+                providerPreviewLimit = PROVIDER_PREVIEW_LIMIT.takeUnless { s.bulk },
+                continuationReason = "NO_VERIFIED_RESPONSE", providerAttempts = failedAttempts.toList())
         }}.awaitAll()
     }
 }

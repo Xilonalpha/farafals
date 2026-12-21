@@ -44,3 +44,8 @@ Current candidate includes the d298da4 follow-up evidence in
 [Native cadence and persistent catalogue follow-up](../limitations/DEC21_NATIVE_AND_RESUME.md).
 Any queued, absent or skipped workflow is **not verified**. No release is
 published or signed by this gate.
+
+
+Validate the [sensitivity and segmented-storage candidate](../limitations/DEC21_SENSITIVITY_AND_SEGMENTS.md)
+on the exact same commit, including the native-cadence controls, resumed
+Horizons, process-restarted OGLE and NASA disk browser.

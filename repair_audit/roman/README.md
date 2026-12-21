@@ -151,3 +151,28 @@ For the CLI replay, set `ROMAN_PSPL_CHECKPOINT=/private/path/ogle.state`
 to persist the main fit across process stops. Use a dedicated file (one writer)
 outside source and report paths; re-run with exactly the same observations and
 runtime. This option does not bypass the independent regression controls.
+
+The required OGLE replay retrieves either the direct photometry file or the
+official event tarball linked by the [OGLE event page](https://ogle.astrouw.edu.pl/ogle4/ews/2015/blg-0001.html).
+The two serve as delivery alternatives only: the extracted photometry must
+match the same pinned SHA-256 before the fitter runs. Archive members are
+read without extracting to a path. CI records the actual official
+representation URL and the exact photometry digest in `ogle-source.json`;
+failure of both representations is a failure, not a synthetic substitute.
+
+Use the optional Linux fresh-JVM regression to verify a genuine process stop:
+
+```sh
+python3 repair_audit/roman/prove-ogle-process-restart.py roman.jar ogle.dat roman-process-evidence
+```
+
+It checks the pinned public input, sends SIGKILL only to its own test JVM
+after a partial durable checkpoint, then compares a new resumed JVM with
+an uninterrupted one. Fit fields (excluding run UTC) and the residual CSV
+must match exactly. This is a ground OGLE benchmark, not Roman flight science.
+
+The checked [observed receipt](evidence/ogle-process-restart-2026-12-21.json)
+uses 5,025 official OGLE rows. A process stopped after 16 coarse candidates;
+fresh-JVM restart and uninterrupted fit yielded the same scientific fields
+and exact residual file. The receipt excludes the raw photometry; recover it
+from the official SHA-verified source.

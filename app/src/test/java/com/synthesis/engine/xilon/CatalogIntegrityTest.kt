@@ -145,4 +145,41 @@ class CatalogIntegrityTest {
             assertTrue(root.listFiles().orEmpty().any { ".superseded-" in it.name })
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun esoUsesPublishedDatasetIdentityWhenObservationIdRepeats() = kotlinx.coroutines.runBlocking {
+        val eso = audit.sources(0.0,0.0).single { it.name == "ESO ObsCore pointings" }
+        val mirror = eso.urls.single()
+        val csv = "obs_publisher_did,obs_id,target_name,s_ra,s_dec\n"
+        val first = "ivo://eso.org/id?A'1"
+        val second = "ivo://eso.org/id?B2"
+        var n = 0
+        val evidence = audit.paged(eso,mirror,0.0,0.0) { url ->
+            val query = url.toHttpUrl().queryParameter("QUERY").orEmpty()
+            val body = when(n++) {
+                0 -> { assertTrue(query.contains("obs_publisher_did IS NOT NULL")); "$first,observation,X,0,0" }
+                1 -> { assertTrue(query.contains("obs_publisher_did > 'ivo://eso.org/id?A''1'")); "$second,observation,X,0,0" }
+                else -> { assertTrue(query.contains("obs_publisher_did > '$second'")); "" }
+            }
+            (csv + body) to url
+        }
+        assertEquals(2, evidence.rows.size)
+        assertEquals(true,evidence.scopeReachedEnd)
+        assertEquals(listOf(first,second),evidence.rows.map { org.json.JSONArray(it).getString(4) })
+        assertTrue(evidence.coverageNote.orEmpty().contains("FK5/J2000"))
+    }
+
+    @Test fun refusedTapOverflowDoesNotMasqueradeAsEmptyContinuation() = kotlinx.coroutines.runBlocking {
+        val base = source.urls.first()
+        var n=0
+        val result = audit.paged(source,base,0.0,0.0) { url ->
+            val body = if (n++ == 0) "oid,main_id,otype,ra,dec\n1,A,Star,0,0"
+                else "# QUERY_STATUS=OVERFLOW\noid,main_id,otype,ra,dec\n"
+            body to url
+        }
+        assertEquals(1,result.rows.size)
+        assertEquals("INCOMPLETE_POSITIONAL_RESULTS",result.status)
+        assertEquals("1",result.continuationAfter)
+        assertEquals(false,result.scopeReachedEnd)
+        assertEquals("PAUSED_RESPONSE_IllegalArgumentException",result.continuationReason)
+    }
 }

@@ -126,6 +126,9 @@ interface JplHorizonsApi {
         @Query("START_TIME") startTime: String,
         @Query("STOP_TIME") stopTime: String,
         @Query("STEP_SIZE") stepSize: String,
+        @Query("TIME_TYPE") timeType: String? = null,
+        @Query("CAL_FORMAT") calendar: String? = null,
+        @Query("TIME_DIGITS") timeDigits: String? = null,
     ): okhttp3.ResponseBody
 
     @GET("horizons.api")

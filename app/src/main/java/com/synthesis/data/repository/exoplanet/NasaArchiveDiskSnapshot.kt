@@ -99,6 +99,102 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         }.getOrNull()
     }
 
+
+    data class BrowsePage(
+        val retrievedMillis: Long,
+        val rows: List<ExoplanetCandidate>,
+        val matchingRows: Long,
+        val totalRows: Long,
+        val offset: Long,
+        val periodBins: List<Long>,
+        val missingPeriodRows: Long,
+    ) {
+        val nextOffset: Long? get() = (offset + rows.size).takeIf { it < matchingRows }
+    }
+
+    /** Header inspection is only an availability hint. Browse validates complete framing each time. */
+    fun latestGeneration(nowMillis: Long): Long? =
+        listOf(file, diskOnly).mapNotNull { generation(it, nowMillis) }.maxOrNull()
+
+    private fun generation(path: File, nowMillis: Long): Long? {
+        if (!path.isFile || path.length() !in 1..maxBytes) return null
+        return runCatching {
+            path.bufferedReader(Charsets.UTF_8).use {
+                val r = com.google.gson.stream.JsonReader(it)
+                r.beginObject()
+                // Writer and legacy Gson snapshots both put the timestamp before rows.
+                if (!r.hasNext() || r.nextName() != "retrievedMillis") return null
+                r.nextLong().takeIf { instant -> instant in 1..nowMillis }
+            }
+        }.getOrNull()
+    }
+
+    /**
+     * Query over the complete pinned official generation, retaining only this page.
+     * Offset/count are after the caller's filter; the original row order is unchanged.
+     */
+    fun browse(
+        retrievedMillis: Long, offset: Long, size: Int,
+        matches: (ExoplanetCandidate) -> Boolean, checkActive: () -> Unit = {}
+    ): BrowsePage? {
+        require(offset >= 0 && size in 1..ARCHIVE_PAGE_SIZE)
+        for (path in listOf(file, diskOnly)) {
+            if (generation(path, System.currentTimeMillis()) != retrievedMillis) continue
+            val result = try {
+                path.bufferedReader(Charsets.UTF_8).use {
+                    val r = com.google.gson.stream.JsonReader(it)
+                    val page = ArrayList<ExoplanetCandidate>(size)
+                    val adapter = gson.getAdapter(ExoplanetCandidate::class.java)
+                    var sawRows = false
+                    var total = 0L
+                    var matching = 0L
+                    var unknownPeriod = 0L
+                    val periodBins = LongArray(5)
+                    r.beginObject()
+                    check(r.nextName() == "retrievedMillis" && r.nextLong() == retrievedMillis)
+                    while (r.hasNext()) when (r.nextName()) {
+                        "rows" -> {
+                            check(!sawRows)
+                            sawRows = true
+                            r.beginArray()
+                            while (r.hasNext()) {
+                                checkActive()
+                                val row = checkNotNull(adapter.read(r))
+                                check(row.archiveRetrievedAtMillis == retrievedMillis && row.archiveObjectKey != null &&
+                                    row.archiveTable != null && !row.isLocalSnapshot)
+                                total++
+                                if (matches(row)) {
+                                    if (matching >= offset && page.size < size) page.add(row.copy(isLocalSnapshot = true))
+                                    matching++
+                                    val days = row.orbitalPeriodDays
+                                    if (days == null || !days.isFinite() || days <= 0.0) unknownPeriod++
+                                    else periodBins[when {
+                                        days < 1.0 -> 0
+                                        days < 10.0 -> 1
+                                        days < 100.0 -> 2
+                                        days < 1000.0 -> 3
+                                        else -> 4
+                                    }]++
+                                }
+                            }
+                            r.endArray()
+                        }
+                        else -> r.skipValue()
+                    }
+                    r.endObject()
+                    check(r.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT && sawRows && total > 0 && offset <= matching)
+                    BrowsePage(retrievedMillis, page, matching, total, offset, periodBins.toList(), unknownPeriod)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (result != null) return result
+        }
+        return null
+    }
+
     fun newSpool(): NasaArchiveDiskSpool {
         val dir = checkNotNull(file.parentFile)
         check(dir.isDirectory || dir.mkdirs())

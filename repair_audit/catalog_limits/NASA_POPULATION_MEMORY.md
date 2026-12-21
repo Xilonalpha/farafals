@@ -75,3 +75,30 @@ The last good display snapshot is never replaced by that generation. The
 current refresh reports disk-only raw counts and the earlier display state;
 `readPage` can read either verified generation by its retrieval timestamp.
 Older builds can still read the existing published cache unchanged.
+
+
+### Archive disk browser
+
+The Archive has a separate, local **Browse NASA snapshot** view for the newest
+published official NASA generation, including the separately retained
+disk-verified copy. Its source timestamp is UTC (not refreshed on read), and
+the existing search and science filters operate on the complete NASA generation
+before counting and paging. The result count is the number of matches among
+merged NASA rows, not a sum of TAP source counts or a count of the displayed
+page. Only 30 cards are retained at once; this is a UI window, not a data cap.
+A truncated/corrupt snapshot is not reported as an empty match. Switching views
+does not overwrite the previous combined snapshot. This browser intentionally
+excludes other catalogs; the combined view and population graphs still have
+their legacy in-memory source and are not represented as full NASA-disk charts.
+
+Remaining: each filtered page scans the JSON generation linearly (bounded heap,
+not indexed seek). No claim of Android/emulator validation or device throughput.
+The JVM regression uses synthetic inputs solely to check scope, counts, order,
+paging, corruption and previous-generation retention.
+
+The cached-NASA view releases the combined-list view-model subscription
+when selected. In the same single-pass page scan, five orbital-period bins
+and an unavailable-period count summarize **all matching cached rows**.
+Bins describe counts by period in days, not a population density or
+selection-corrected occurrence rate. The chart does not retain every row,
+and is not a replacement for the existing combined-catalogue dashboards.

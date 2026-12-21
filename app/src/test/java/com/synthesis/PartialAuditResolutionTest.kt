@@ -157,12 +157,7 @@ class PartialAuditResolutionTest {
             assertFalse("Local numerical reference must not be marked primary-verified", b.primaryTableVerified)
             assertTrue(b.digitizationMethodNote.contains("nu au proveniență primară verificată"))
             assertTrue(b.uncertaintyMethodNote.contains("nu au proveniență primară verificată"))
-            assertTrue("Expected spectral points for ${b.targetName}", b.spectrumPoints.size >= 6)
-            b.spectrumPoints.forEach { pt ->
-                assertTrue(pt.wavelengthMicrons.isFinite() && pt.wavelengthMicrons > 0.0)
-                assertTrue(pt.fluxOrDepthPpm.isFinite() && pt.fluxOrDepthPpm > 0.0)
-                assertTrue(pt.uncertaintyPpm.isFinite() && pt.uncertaintyPpm > 0.0)
-            }
+            assertTrue("Bibliography must not expose unverified spectral bins", b.spectrumPoints.isEmpty())
         }
     }
 

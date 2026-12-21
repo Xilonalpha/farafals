@@ -567,6 +567,7 @@ class SynthesisRepository @Inject constructor(
                 return "'$value'"
             }
             require(type in setOf("OBSERVER", "VECTORS", "ELEMENTS"))
+            val resumable = HorizonsDailyScope.from(target, center, start, stop, step, type)
             val scope = JsonObject().apply {
                 addProperty("target", target)
                 addProperty("center", center)
@@ -574,41 +575,56 @@ class SynthesisRepository @Inject constructor(
                 addProperty("stop", stop)
                 addProperty("step", step)
                 addProperty("type", type)
+                if (resumable != null) {
+                    addProperty("timeSystem", "UT (NASA JPL Horizons)")
+                    addProperty("transport", "Overlapping validated calendar windows; archived assembly time; response segments can be up to 24h old")
+                }
             }
             val coroutine = currentCoroutineContext()
             archiveWriter(investigationId, "NASA JPL Horizons", scope).use { archive ->
                 val analysis = InvestigationAnalysisWindow<ObservationEntity>()
                 val coverage = InvestigationArchiveCoverage()
-                val count = jplHorizonsApi.streamEphemeris(
+                fun accept(row: String) {
+                    coroutine.ensureActive()
+                    val ordinal = archive.rows
+                    // Raw CSV ephemerides are not calibrated scalar observations; do not infer a measurement or event time.
+                    coverage.row(Double.NaN, hasVerifiedEventTime = false)
+                    archive.row(JsonObject().apply { addProperty("csv", row) })
+                    if (!analysis.deferred) {
+                        val observation = ObservationEntity(
+                        id = "jpl_${target}_${ordinal}_$ordinal",
+                        investigationId = "", sourceId = "jpl", sourceName = "NASA JPL Horizons",
+                        entity = "JPL Target $target", timestamp = 0L,
+                        latitude = null, longitude = null, altitude = null, value = Double.NaN,
+                        unit = "ephem_row", expectedValue = null, deviation = null,
+                        rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $row",
+                        normalizedData = "JPL Horizons [$target]: $row [WINDOW: $start..$stop, STEP=$step, TYPE=$type] [EVENT_TIME_UNKNOWN]",
+                        uncertainty = Float.NaN, observationType = ObservationType.ASTRONOMICAL.name,
+                        )
+                        analysis.add(observation, archiveAnalysisEstimate(observation))
+                    }
+                }
+                val replay = if (resumable != null) walkResumableHorizonsDaily(
+                    java.io.File(investigationArchiveDir(investigationId), "horizons-checkpoints-v1"), resumable,
+                    checkActive = { coroutine.ensureActive() }, fetch = { from, to ->
+                        jplHorizonsApi.streamEphemeris(
+                            checkedParameter(target), checkedParameter(center), type, checkedParameter("$from 00:00"),
+                            checkedParameter("$to 00:00"), checkedParameter(step), timeType = "UT",
+                            calendar = "CAL", timeDigits = "MINUTES",
+                        ).charStream()
+                    }, saveHeader = archive::sourceHeader, saveSource = archive::sourceTrailer, accept = ::accept,
+                ) else null
+                val count = replay?.rows ?: jplHorizonsApi.streamEphemeris(
                     checkedParameter(target), checkedParameter(center), type, checkedParameter(start),
                     checkedParameter(stop), checkedParameter(step),
                 ).use { response ->
                     response.charStream().use { reader ->
                         walkInvestigationHorizonsTable(boundedHorizonsLines(reader) { coroutine.ensureActive() },
-                            type, archive::sourceHeader, archive::sourceTrailer) { row ->
-                            coroutine.ensureActive()
-                            val ordinal = archive.rows
-                            // Raw CSV ephemerides are not calibrated scalar observations; do not infer a measurement or event time.
-                            coverage.row(Double.NaN, hasVerifiedEventTime = false)
-                            archive.row(JsonObject().apply { addProperty("csv", row) })
-                            if (!analysis.deferred) {
-                                val observation = ObservationEntity(
-                                id = "jpl_${target}_${ordinal}_$ordinal",
-                                investigationId = "", sourceId = "jpl", sourceName = "NASA JPL Horizons",
-                                entity = "JPL Target $target", timestamp = 0L,
-                                latitude = null, longitude = null, altitude = null, value = Double.NaN,
-                                unit = "ephem_row", expectedValue = null, deviation = null,
-                                rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $row",
-                                normalizedData = "JPL Horizons [$target]: $row [WINDOW: $start..$stop, STEP=$step, TYPE=$type] [EVENT_TIME_UNKNOWN]",
-                                uncertainty = Float.NaN, observationType = ObservationType.ASTRONOMICAL.name,
-                                )
-                                analysis.add(observation, archiveAnalysisEstimate(observation))
-                            }
-                        }
+                            type, archive::sourceHeader, archive::sourceTrailer, ::accept)
                     }
                 }
                 coroutine.ensureActive()
-                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred, coverage)
+                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred, coverage, replay?.resumedSegments ?: 0)
             }
         }
     }

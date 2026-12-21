@@ -12,7 +12,13 @@ class InternationalLiveTest {
             .writeText(com.google.gson.Gson().toJson(evidence))
         evidence.forEach { println(it.catalog + " " + it.status + " " + it.rows.size) }
         assertEquals(6,evidence.map { it.catalog }.distinct().size)
-        assertTrue(evidence.all { it.status != "UNAVAILABLE" })
+        assertTrue("Official provider diagnostics: ${evidence.filter { it.status == "UNAVAILABLE" }.joinToString { it.catalog + " " + it.providerAttempts }}",
+            evidence.all { it.status != "UNAVAILABLE" })
+        for (name in listOf("SIMBAD","ESO ObsCore pointings")) {
+            val receipt=evidence.single { it.catalog == name }
+            assertEquals("$name official continuation: ${receipt.coverageNote}",true,receipt.scopeReachedEnd)
+            assertTrue("$name must verify at least one result and its empty continuation",(receipt.pagesReceived ?: 0) >= 2)
+        }
         assertTrue(evidence.all { item ->
             item.providerPreviewLimit?.let { item.rows.size <= it } ?: true
         })

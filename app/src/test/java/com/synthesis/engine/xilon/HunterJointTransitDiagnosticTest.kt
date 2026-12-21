@@ -1,0 +1,40 @@
+package com.synthesis.engine.xilon
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class HunterJointTransitDiagnosticTest {
+    private val a = HunterJointTransitDiagnostic.FixedTransit(.81,.25,.10)
+    private val b = HunterJointTransitDiagnostic.FixedTransit(1.62,.26,.08)
+    private val dt = 120.0 / 86400.0
+
+    @Test fun streamingJointFitPreservesAnOverlappingTermWithoutCallingItDetected() {
+        val samples = (0..10000).asSequence().map { i ->
+            val t = (i - 500) * dt
+            HunterJointTransitDiagnostic.Sample(t, .003 - .02*a.exposureProfile(t,dt) -
+                75e-6*b.exposureProfile(t,dt), 1.0 + i % 4)
+        }
+        val fit = requireNotNull(HunterJointTransitDiagnostic.fit(samples,a,b,dt,false))
+        assertEquals(.02, fit.primaryDepth!!, 1e-12)
+        assertEquals(75e-6, fit.secondaryDepth, 1e-12)
+        assertEquals(.003, fit.intercept, 1e-12)
+        assertTrue(fit.overlapRows > 0)
+        val mask = HunterJointTransitDiagnostic.fit(samples,a,b,dt,true)
+        assertTrue(mask == null || mask.secondaryInformation < fit.secondaryInformation)
+    }
+
+    @Test fun identicalTemplatesAreUnidentifiableNotAZeroDepth() {
+        val samples = (0..1000).asSequence().map {
+            val t = it * dt
+            HunterJointTransitDiagnostic.Sample(t, -.02*a.exposureProfile(t,dt), 1.0)
+        }
+        assertNull(HunterJointTransitDiagnostic.fit(samples,a,a,dt,false))
+    }
+
+    @Test fun exposureIntegrationDiffersFromAnInstantaneousSampleAtIngress() {
+        val t = a.epoch + a.durationDays / 2
+        val integrated = a.exposureProfile(t,dt)
+        assertTrue(integrated in 1e-6..0.1)
+        assertTrue(a.intersects(t,dt))
+    }
+}

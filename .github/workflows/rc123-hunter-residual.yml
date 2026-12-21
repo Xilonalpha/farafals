@@ -47,6 +47,13 @@ jobs:
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --pi-mensae --kotlinc "$compiler" | tee hunter-residual-evidence/native-pi-mensae.log
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --lhs3844 --kotlinc "$compiler" | tee hunter-residual-evidence/native-lhs3844.log
           python3 repair_audit/planet_hunter/replay-population.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/independent-sector-population.log
+          python3 repair_audit/planet_hunter/replay-overlap.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/overlap.log
+          python3 repair_audit/planet_hunter/replay-fixed-ephemerides.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/fixed-ephemerides.log
+          python3 repair_audit/planet_hunter/replay-fixed-ephemerides.py "$RUNNER_TEMP/hunter-fits" --parameter-swap --kotlinc "$compiler" | tee hunter-residual-evidence/ephemeris-component-swap.log
+          python3 repair_audit/planet_hunter/replay-gj367.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/gj367.log
+          python3 repair_audit/planet_hunter/replay-toi6255.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/toi6255.log
+          "$compiler" repair_audit/planet_hunter/CircumbinaryTimingReplay.kt -include-runtime -d "$RUNNER_TEMP/hunter-circumbinary.jar"
+          java -jar "$RUNNER_TEMP/hunter-circumbinary.jar" repair_audit/planet_hunter/kepler47-2019-transits.tsv | tee hunter-residual-evidence/circumbinary-timing.log
           python3 repair_audit/planet_hunter/replay-expanded-eligibility.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/eligibility-diagnostic.log
           python3 repair_audit/planet_hunter/replay-sub035.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sub035-diagnostic.log
       - uses: actions/upload-artifact@v4

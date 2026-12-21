@@ -2,6 +2,18 @@ package com.synthesis.ui.i18n
 
 internal object TranslationsExoplanets {
     val entries: List<QuadText> = listOf(
+        QuadText("NASA snapshot is available to browse from storage.", "Poți consulta instantaneul NASA de pe disc.", "Puoi consultare l’istantanea NASA salvata.", "Der gespeicherte NASA-Datenstand kann durchsucht werden."),
+        QuadText("NASA archive only (cached). Excludes other catalogs; dashboard remains separate.", "Doar arhiva NASA (cache). Nu include alte cataloage; tabloul de bord rămâne separat.", "Solo archivio NASA (cache). Esclude gli altri cataloghi; il pannello rimane separato.", "Nur NASA-Archiv (Cache). Andere Kataloge sind nicht enthalten; das Dashboard bleibt getrennt."),
+        QuadText("Browse NASA snapshot", "Consultă instantaneul NASA", "Consulta l’istantanea NASA", "NASA-Datenstand durchsuchen"),
+        QuadText("Back to combined catalog", "Înapoi la catalogul combinat", "Torna al catalogo combinato", "Zurück zum kombinierten Katalog"),
+        QuadText("NASA snapshot could not be read. The combined catalog is unchanged.", "Instantaneul NASA nu a putut fi citit. Catalogul combinat nu a fost modificat.", "Impossibile leggere l’istantanea NASA. Il catalogo combinato non è cambiato.", "NASA-Datenstand konnte nicht gelesen werden. Der kombinierte Katalog ist unverändert."),
+        QuadText("NASA snapshot (UTC)", "Instantaneu NASA (UTC)", "Istantanea NASA (UTC)", "NASA-Datenstand (UTC)"),
+        QuadText("Matching NASA rows", "Înregistrări NASA potrivite", "Record NASA corrispondenti", "Passende NASA-Datensätze"),
+        QuadText("Previous NASA page", "Pagina NASA anterioară", "Pagina NASA precedente", "Vorherige NASA-Seite"),
+        QuadText("Next NASA page", "Pagina NASA următoare", "Pagina NASA successiva", "Nächste NASA-Seite"),
+        QuadText("Orbital periods across NASA matches (days)", "Perioade orbitale în rezultatele NASA (zile)", "Periodi orbitali nei risultati NASA (giorni)", "Umlaufzeiten in den NASA-Treffern (Tage)"),
+        QuadText("Bars relative to the most populated interval", "Barele sunt raportate la intervalul cel mai populat", "Barre relative all’intervallo più popolato", "Balken relativ zum häufigsten Intervall"),
+        QuadText("Unknown or invalid period", "Perioadă necunoscută sau invalidă", "Periodo sconosciuto o non valido", "Unbekannte oder ungültige Umlaufzeit"),
         // Exoplanet Screen & Dashboard
         QuadText("Official import this session", "Import oficial în această sesiune", "Importazione ufficiale nella sessione", "Offizieller Import in dieser Sitzung"),
         QuadText("Verified cached import", "Import verificat din cache", "Importazione verificata dalla cache", "Geprüfter Import aus dem Cache"),

@@ -1,5 +1,6 @@
 package com.synthesis.viewmodel.exoplanet
 
+import com.synthesis.data.repository.exoplanet.NasaArchiveDiskSnapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository
@@ -102,9 +103,37 @@ class ExoplanetViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<ExoplanetUiState>(ExoplanetUiState.Loading)
     val uiState: StateFlow<ExoplanetUiState> = _uiState.asStateFlow()
 
+    private val _archiveGeneration = MutableStateFlow<Long?>(null)
+    val archiveGeneration = _archiveGeneration.asStateFlow()
+    private val _browseOffset = MutableStateFlow<Long?>(null)
+    val browseOffset = _browseOffset.asStateFlow()
+    private val _browsePage = MutableStateFlow<NasaArchiveDiskSnapshot.BrowsePage?>(null)
+    internal val browsePage = _browsePage.asStateFlow()
+    private val _browseLoading = MutableStateFlow(false)
+    val browseLoading = _browseLoading.asStateFlow()
+
+    private var loadJob: kotlinx.coroutines.Job? = null
+
+    fun setArchiveBrowseOffset(offset: Long?) {
+        val wasDiskOnly = _browseOffset.value != null
+        _browseOffset.value = offset
+        if (!wasDiskOnly && offset != null) {
+            loadJob?.cancel()
+            loadJob = null
+            _uiState.value = ExoplanetUiState.Loading
+        } else if (wasDiskOnly && offset == null) {
+            loadCandidates()
+        }
+    }
+
     init {
         viewModelScope.launch {
             repository.refreshState.collect { state ->
+                val generation = repository.latestArchiveDiskGeneration()
+                if (_archiveGeneration.value != generation && _browseOffset.value != null) {
+                    _browseOffset.value = 0L
+                }
+                _archiveGeneration.value = generation
                 val time = state.lastFetchedMs ?: 0L
                 _syncInfo.value = ExoplanetSyncInfo(
                     lastSyncTimeMillis = time,
@@ -117,6 +146,23 @@ class ExoplanetViewModel @Inject constructor(
                 )
             }
         }
+        viewModelScope.launch {
+            combine(_archiveGeneration, _browseOffset, _selectedFilter, _searchQuery) { generation, offset, filter, query ->
+                Triple(generation, offset, archiveFilterAndSearch(filter, query))
+            }.collectLatest { (generation, offset, matches) ->
+                _browsePage.value = null
+                _browseLoading.value = generation != null && offset != null
+                try {
+                    if (generation != null && offset != null) {
+                        val page = repository.browseArchiveDisk(generation, offset, ARCHIVE_BROWSE_PAGE_SIZE, matches)
+                        if (page == null && offset != 0L) _browseOffset.value = 0L
+                        _browsePage.value = page
+                    }
+                } finally {
+                    _browseLoading.value = false
+                }
+            }
+        }
         loadCandidates()
     }
 
@@ -126,9 +172,8 @@ class ExoplanetViewModel @Inject constructor(
         return sdf.format(java.util.Date(millis))
     }
 
-    private var loadJob: kotlinx.coroutines.Job? = null
-
     fun loadCandidates() {
+        if (_browseOffset.value != null) return
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.value = ExoplanetUiState.Loading
@@ -180,10 +225,12 @@ class ExoplanetViewModel @Inject constructor(
     }
 
     fun setSearchQuery(query: String) {
+        if (_browseOffset.value != null && _searchQuery.value != query) _browseOffset.value = 0L
         _searchQuery.value = query
     }
 
     fun setFilter(filter: ExoplanetFilter) {
+        if (_browseOffset.value != null && _selectedFilter.value != filter) _browseOffset.value = 0L
         _selectedFilter.value = filter
     }
 
@@ -191,31 +238,35 @@ class ExoplanetViewModel @Inject constructor(
         list: List<ExoplanetCandidate>,
         filter: ExoplanetFilter,
         query: String
-    ): List<ExoplanetCandidate> {
-        val matchesSearch = matchingArchiveSearch(query)
-        return list.filter { item ->
-            val matchesQuery = matchesSearch(item)
+    ): List<ExoplanetCandidate> = list.filter(archiveFilterAndSearch(filter, query))
+}
 
-            val matchesFilter = when (filter) {
-                ExoplanetFilter.ALL -> true
-                ExoplanetFilter.PURE_TIC_NO_TOI ->
-                    item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PURE_TIC_CATALOG &&
-                        item.officialToiId == null
-                ExoplanetFilter.UNVETTED_NEW_WORLDS -> archivePopulationFlags(item).unvetted
-                ExoplanetFilter.HABITABLE_ZONE -> item.isInHabitableZone
-                // SYN-353: Verify genuine PHL catalog membership rather than any HZ object with ESI > 0.7
-                ExoplanetFilter.PHL_HABITABLE ->
-                    item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PHL_HABITABLE ||
-                        item.disposition == com.synthesis.domain.model.TfopwgDisposition.PHL_HABITABLE
-                ExoplanetFilter.CHEOPS_GAIA -> item.catalogSource.name.contains("CHEOPS") || item.catalogSource.name.contains("GAIA")
-                ExoplanetFilter.KEPLER -> item.catalogSource.name.contains("KEPLER") || item.catalogSource.name.contains("K2")
-                ExoplanetFilter.CONFIRMED -> item.disposition == com.synthesis.domain.model.TfopwgDisposition.CONFIRMED ||
-                    item.disposition == com.synthesis.domain.model.TfopwgDisposition.CP ||
-                    item.disposition == com.synthesis.domain.model.TfopwgDisposition.KP ||
-                    item.disposition == com.synthesis.domain.model.TfopwgDisposition.CONFIRMED_BENCHMARK
-            }
+internal const val ARCHIVE_BROWSE_PAGE_SIZE = 30
 
-            matchesQuery && matchesFilter
+internal fun archiveFilterAndSearch(filter: ExoplanetFilter, query: String): (ExoplanetCandidate) -> Boolean {
+    val matchesSearch = matchingArchiveSearch(query)
+    return { item ->
+        val matchesQuery = matchesSearch(item)
+
+        val matchesFilter = when (filter) {
+            ExoplanetFilter.ALL -> true
+            ExoplanetFilter.PURE_TIC_NO_TOI ->
+                item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PURE_TIC_CATALOG &&
+                    item.officialToiId == null
+            ExoplanetFilter.UNVETTED_NEW_WORLDS -> archivePopulationFlags(item).unvetted
+            ExoplanetFilter.HABITABLE_ZONE -> item.isInHabitableZone
+            // SYN-353: Verify genuine PHL catalog membership rather than any HZ object with ESI > 0.7
+            ExoplanetFilter.PHL_HABITABLE ->
+                item.catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PHL_HABITABLE ||
+                    item.disposition == com.synthesis.domain.model.TfopwgDisposition.PHL_HABITABLE
+            ExoplanetFilter.CHEOPS_GAIA -> item.catalogSource.name.contains("CHEOPS") || item.catalogSource.name.contains("GAIA")
+            ExoplanetFilter.KEPLER -> item.catalogSource.name.contains("KEPLER") || item.catalogSource.name.contains("K2")
+            ExoplanetFilter.CONFIRMED -> item.disposition == com.synthesis.domain.model.TfopwgDisposition.CONFIRMED ||
+                item.disposition == com.synthesis.domain.model.TfopwgDisposition.CP ||
+                item.disposition == com.synthesis.domain.model.TfopwgDisposition.KP ||
+                item.disposition == com.synthesis.domain.model.TfopwgDisposition.CONFIRMED_BENCHMARK
         }
+
+        matchesQuery && matchesFilter
     }
 }

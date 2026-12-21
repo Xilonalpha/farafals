@@ -42,6 +42,17 @@ class ExoplanetCatalogRepository internal constructor(
     @Suppress("UNUSED_PARAMETER")
     constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
 
+    internal suspend fun latestArchiveDiskGeneration(): Long? = withContext(Dispatchers.IO) {
+        disk?.latestGeneration(System.currentTimeMillis())
+    }
+
+    internal suspend fun browseArchiveDisk(
+        generation: Long, offset: Long, size: Int, matches: (ExoplanetCandidate) -> Boolean
+    ): NasaArchiveDiskSnapshot.BrowsePage? = withContext(Dispatchers.IO) {
+        val jobContext = currentCoroutineContext()
+        disk?.browse(generation, offset, size, matches) { jobContext.ensureActive() }
+    }
+
     private val referenceNasaCatalog: List<ExoplanetCandidate> = listOf(
         ExoplanetCandidate(
             toiId = "TOI-700 d",

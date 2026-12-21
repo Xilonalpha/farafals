@@ -130,6 +130,53 @@ class NasaArchiveDiskSnapshotTest {
         assertNull(bounded.readPage(observed, 0, 1))
     }
 
+    @Test fun latestDiskOnlyBrowseCountsAcrossAllMatchesAndKeepsBoundedPages() {
+        val path = folder.root.resolve("browse.json")
+        val disk = NasaArchiveDiskSnapshot(path, restoreByteAllowance = { 0 })
+        val original = fixture()
+        disk.write(original)
+        val oldBytes = path.readBytes()
+        val newest = observed + 1
+        val rows = (1..77).map { i ->
+            fixture(newest).rows.single().copy(toiId = "Fixture $i", archiveObjectKey = "PS:fixture $i",
+                ticId = "TIC $i", officialToiId = null, isInHabitableZone = i % 2 == 0,
+                orbitalPeriodDays = listOf(null,.25,1.0,10.0,100.0,1000.0)[(i / 2) % 6])
+        }
+        val diskOnly = folder.root.resolve("browse.json.diskverified")
+        NasaArchiveDiskSnapshot(diskOnly).write(NasaArchiveSnapshot(newest,
+            mapOf("pscomppars" to 77, "toi" to 1, "cumulative" to 1), rows))
+        assertEquals(newest, disk.latestGeneration(current))
+        assertEquals(observed, disk.latestGeneration(observed))
+        assertNull(disk.read(current))
+        val filter: (com.synthesis.domain.model.ExoplanetCandidate) -> Boolean = { it.isInHabitableZone }
+        val first = requireNotNull(disk.browse(newest, 0, 30, filter))
+        val last = requireNotNull(disk.browse(newest, 30, 30, filter))
+        assertEquals(77L, first.totalRows)
+        assertEquals(38L, first.matchingRows)
+        assertEquals(listOf(7L,7L,6L,6L,6L),first.periodBins)
+        assertEquals(6L, first.missingPeriodRows)
+        assertEquals(first.periodBins,last.periodBins)
+        assertEquals(first.missingPeriodRows,last.missingPeriodRows)
+        assertEquals(first.matchingRows,first.periodBins.sum()+first.missingPeriodRows)
+        assertEquals(30, first.rows.size)
+        assertEquals(30L, first.nextOffset)
+        assertNull(last.nextOffset)
+        assertEquals(rows.filter(filter).map { it.copy(isLocalSnapshot = true) }, first.rows + last.rows)
+        assertArrayEquals(oldBytes, path.readBytes())
+        assertNull(disk.browse(newest + 1, 0, 30, filter))
+        val zero = requireNotNull(disk.browse(newest, 0, 30, { false }))
+        assertEquals(77L, zero.totalRows)
+        assertEquals(0L, zero.matchingRows)
+        assertTrue(zero.rows.isEmpty())
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            disk.browse(newest, 0, 30, filter) { throw kotlinx.coroutines.CancellationException() }
+        }
+        val bytes = diskOnly.readBytes()
+        diskOnly.writeBytes(bytes.copyOf(bytes.size - 2))
+        assertNull(disk.browse(newest, 0, 30, filter))
+        assertEquals(original.offlineRows(), disk.browse(observed, 0, 30, { true })?.rows)
+    }
+
     @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

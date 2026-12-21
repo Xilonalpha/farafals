@@ -379,7 +379,8 @@ class InvestigationViewModel @Inject constructor(
                         (if (result.analysisDeferred) "all archived; scope too large for legacy analysis, not analyzed" else
                                 "${result.analysisRows.size} included in analysis") +
                         "; ${result.coverage.finiteMeasurements} calibrated scalar observations and " +
-                        "${result.coverage.verifiedEventTimes} verified observation event times from these raw ephemeris rows"
+                        "${result.coverage.verifiedEventTimes} verified observation event times from these raw ephemeris rows; " +
+                        "${result.reusedPages} resumed Horizons date windows"
                     refreshCatalogArchives()
                 }
             }
