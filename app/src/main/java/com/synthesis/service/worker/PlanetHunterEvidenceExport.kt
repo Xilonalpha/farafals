@@ -19,7 +19,7 @@ internal object PlanetHunterEvidenceExport {
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","searchPass","minSearchedPeriodDays","maxSearchedPeriodDays","gridPoints","gridPointLimit","gridDriftDaysPerStep","minRequiredEpochs","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
-        "A_secondary","B_secondary","catalogs","catalogDisposition","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
+        "A_secondary","B_secondary","catalogs","catalogDisposition","signalAssessment","campaign","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
     private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision","legacyCursor","legacySameInputs","replayOldCohortSize","replayOldCohortDone")
 
     private fun obj(s: String?): JsonObject? = s?.let {
@@ -79,8 +79,12 @@ internal object PlanetHunterEvidenceExport {
         val candidate=review(s)
         val root=JsonObject().apply {
             addProperty("schema","sintesys-planet-hunter-evidence/2")
-            addProperty("status",if (candidate!=null || receipts(s).any()) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE")
-            addProperty("tess_product_provenance","STScI MAST SPOC native 120-second PDCSAP, QUALITY=0; verify FITS TIC/sector headers")
+            addProperty("status", when {
+                candidate!=null || receipts(s).any() -> "LOCAL_REVIEW_NOT_CONFIRMED"
+                monoScreens(s).any() -> "SINGLE_DIP_SCREEN_ONLY"
+                else -> "NO_REVIEW_AVAILABLE"
+            })
+            addProperty("tess_product_provenance","STScI MAST SPOC 120-second PDCSAP, QUALITY=0; actual sampling recorded per product (native or legacy time-grouped)")
             addProperty("tess_bulk_source","https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html")
             addProperty("eb_catalog_source","https://archive.stsci.edu/hlsp/tess-ebs")
             addProperty("planet_catalog_source","https://exoplanetarchive.ipac.caltech.edu/TAP/")
@@ -117,7 +121,25 @@ internal object PlanetHunterEvidenceExport {
             output.write("\n    ")
             rawGson.toJson(row, output)
         }
-        output.write("\n  ],\n  \"exported_signal_count\": $count\n}\n")
+        output.write("\n  ],\n  \"exported_signal_count\": $count,\n  \"single_dip_screens\": [")
+        var monoCount = 0
+        for (mono in monoScreens(s)) {
+            if (monoCount++ > 0) output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(mono, output)
+        }
+        output.write("\n  ]\n}\n")
+    }
+
+    private fun monoScreens(s: Snapshot): Sequence<JsonObject> = sequence {
+        for ((key, raw) in s.allStoredSignals.toSortedMap()) {
+            if (!key.matches(Regex("mono_screen_[0-9a-f]{64}")) || raw !is String) continue
+            val mono = obj(raw)?.takeIf {
+                it.get("scope")?.asString == "SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT" &&
+                it.get("candidateDips")?.takeIf { a -> a.isJsonArray }?.asJsonArray?.size() == 1
+            } ?: continue
+            yield(mono)
+        }
     }
 
     fun csv(s: Snapshot): String = StringWriter().apply { writeCsv(s, this) }.toString()
@@ -126,26 +148,33 @@ internal object PlanetHunterEvidenceExport {
         val common=listOf("evidence_status","fap_status","period_uncertainty_days","epoch_uncertainty_btjd_days","depth_uncertainty_ppm","duration_uncertainty_hours",
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
-        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json")
+        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
-        fun row(candidate: JsonObject?) {
+        fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
-            val source=if (candidate != null) candidate.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject
-                else obj(s.lastSourceReceipt)
-            val values=listOf(if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED"
+            val source=when {
+                mono != null -> null
+                candidate != null -> candidate.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject
+                else -> obj(s.lastSourceReceipt)
+            }
+            val values=listOf(if (mono!=null) "SINGLE_DIP_SCREEN_ONLY"
+                else if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED"
                 else if (source?.has("scopeNotEvaluated") == true || source?.has("ebWithheld") == true)
                     "RUN_SCOPE_NOT_CANDIDATE" else "NO_REVIEW_AVAILABLE",
-                "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED","BLS SDE and secondary/odd-even descriptive",
+                "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED",
+                if (mono!=null) "Isolated-dip timing only" else "BLS SDE and secondary/odd-even descriptive",
                 s.pair,s.status,s.processed.toString(),s.savedCount.toString(),s.exportedAt.toString(),
-                if (candidate!=null) "candidate_roster" else "last_run")
-            val payload=values+scalars.map { numberOrText(candidate,it) }+provenance.map { numberOrText(source,it) }+
+                if (mono!=null) "single_dip_product" else if (candidate!=null) "candidate_roster" else "last_run")
+            val payload=values+scalars.map { numberOrText(candidate ?: mono,it) }+provenance.map { numberOrText(source,it) }+
                 listOf(candidate?.let { rawGson.toJson(it) }.orEmpty(),
                     source?.get("scopeNotEvaluated")?.let { rawGson.toJson(it) }.orEmpty(),
-                    source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty())
+                    source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty(),
+                    mono?.let { rawGson.toJson(it) }.orEmpty())
             output.write(payload.joinToString(",",transform=::csv)+"\r\n")
         }
         var written = false
         for (candidate in receipts(s)) { row(candidate); written = true }
+        for (mono in monoScreens(s)) { row(null,mono); written = true }
         val lastRun = obj(s.lastSourceReceipt)
         if (!written || lastRun?.has("scopeNotEvaluated") == true || lastRun?.has("ebWithheld") == true)
             row(null)

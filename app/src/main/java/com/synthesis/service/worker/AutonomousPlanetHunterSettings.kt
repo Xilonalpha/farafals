@@ -30,6 +30,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 internal object AutonomousPlanetHunterSettings {
     private const val PREFS = "autonomous_planet_hunter_v1"
     private const val PAIR = "pair"
+    private const val CAMPAIGN = "discovery_campaign"
+    private const val ACTIVE_CAMPAIGN = "active_discovery_campaign"
     private const val PERIODIC = "autonomous_planet_hunter_periodic_v1"
     private const val IMMEDIATE = "autonomous_planet_hunter_once_v1"
     private const val MIGRATED = "execution_constraints_v2_migrated"
@@ -52,13 +54,19 @@ internal object AutonomousPlanetHunterSettings {
     private val gate = Any()
     private var foregroundClaim: Pair<String, Any>? = null // Never persisted as live across restart.
 
-    data class Session(val token: String, val pair: HunterSectorPair)
+    data class Session(val token: String, val pair: HunterSectorPair,
+                       val campaign: HunterDiscoveryCampaign = HunterDiscoveryCampaign.INDEX_ROSTER)
 
     fun prefs(c: Context): SharedPreferences = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun selected(p: SharedPreferences): HunterSectorPair = parsePair(p.getString(PAIR, null))
         ?: HunterSectorPair.SOUTH_97_98
     fun parsePair(value: String?): HunterSectorPair? = HunterSectorPair.entries.firstOrNull { it.name == value }
     fun select(c: Context, pair: HunterSectorPair) { prefs(c).edit().putString(PAIR, pair.name).apply() }
+    fun selectedCampaign(p: SharedPreferences): HunterDiscoveryCampaign =
+        HunterDiscoveryCampaign.fromStored(p.getString(CAMPAIGN, null))
+    fun selectCampaign(c: Context, campaign: HunterDiscoveryCampaign) {
+        prefs(c).edit().putString(CAMPAIGN, campaign.name).apply()
+    }
     fun setAlerts(c: Context, enabled: Boolean) { prefs(c).edit().putBoolean(ALERTS, enabled).apply() }
 
     internal fun constraints() = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED)
@@ -138,7 +146,7 @@ internal object AutonomousPlanetHunterSettings {
 
     fun activeSession(p: SharedPreferences): Session? = synchronized(gate) {
         val token = p.getString(ACTIVE_TOKEN, null) ?: return@synchronized null
-        parsePair(p.getString(ACTIVE_PAIR, null))?.let { Session(token, it) }
+        parsePair(p.getString(ACTIVE_PAIR, null))?.let { Session(token, it, HunterDiscoveryCampaign.fromStored(p.getString(ACTIVE_CAMPAIGN, null))) }
     }
 
     fun current(p: SharedPreferences, session: Session?): Boolean =
@@ -164,8 +172,9 @@ internal object AutonomousPlanetHunterSettings {
             val prior = activeSession(p)
             // A retry/explicit start for the same scope preserves the cursor rather than duplicating a run.
             if (prior != null) return@synchronized prior
-            val next = Session(UUID.randomUUID().toString(), selected(p))
+            val next = Session(UUID.randomUUID().toString(), selected(p), selectedCampaign(p))
             val tx = p.edit().putString(ACTIVE_TOKEN, next.token).putString(ACTIVE_PAIR, next.pair.name)
+                .putString(ACTIVE_CAMPAIGN, next.campaign.name)
                 .putString(STATUS, HunterStatus.of(Kind.QUEUED).encode())
             encode(tx, HunterExecutionSnapshot(phase = HunterRunPhase.STARTING,
                 source = HunterRunSource.MANUAL_FOREGROUND, updatedAtMillis = System.currentTimeMillis()))
@@ -206,7 +215,7 @@ internal object AutonomousPlanetHunterSettings {
         val p = prefs(c)
         synchronized(gate) {
             val session = activeSession(p) ?: return
-            val tx = p.edit().remove(ACTIVE_TOKEN).remove(ACTIVE_PAIR).remove(MANUAL_WORK_ID)
+            val tx = p.edit().remove(ACTIVE_TOKEN).remove(ACTIVE_PAIR).remove(ACTIVE_CAMPAIGN).remove(MANUAL_WORK_ID)
                 .remove("manual_${session.token}_digest")
                 .putString(STATUS, HunterStatus.of(Kind.MANUAL_STOPPED).encode())
             encode(tx, HunterExecutionSnapshot(HunterRunPhase.STOPPED, updatedAtMillis = System.currentTimeMillis()))
@@ -225,7 +234,7 @@ internal object AutonomousPlanetHunterSettings {
 
     fun finish(p: SharedPreferences, session: Session?, value: HunterExecutionSnapshot) =
         commitWhileCurrent(p, session) { tx ->
-            if (session != null) tx.remove(ACTIVE_TOKEN).remove(ACTIVE_PAIR).remove("manual_${session.token}_digest")
+            if (session != null) tx.remove(ACTIVE_TOKEN).remove(ACTIVE_PAIR).remove(ACTIVE_CAMPAIGN).remove("manual_${session.token}_digest")
             encode(tx, value.copy(updatedAtMillis = System.currentTimeMillis()))
         }
 

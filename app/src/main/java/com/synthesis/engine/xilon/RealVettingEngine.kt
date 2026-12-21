@@ -39,6 +39,25 @@ enum class VettingCheckStatus {
     PASS, WARN, FAIL, UNAVAILABLE
 }
 
+/** Scope and provenance of a chronological, independently searched signal. */
+data class IndependentVettingEvidence(
+    val fitsUri: String,
+    val fitsSha256: String,
+    val sector: Int,
+    val periodDays: Double,
+    val epochBtjd: Double,
+    val timeScaleHeader: String,
+    val analyzedCadences: Int,
+    val nativeCadenceMode: Boolean,
+    val fluxColumn: String,
+    val weightingMode: String,
+    val coveredControlPhases: List<Int>,
+    val controlPhasesWithDips: List<Int>,
+    val pixelStatus: String,
+    val additionalSectorStatus: String,
+    val secondaryErrorPpm: Double?
+)
+
 data class RealVettingAuditReport(
     val ticId: String,
     val targetRaDeg: Double?,
@@ -67,14 +86,16 @@ data class RealVettingAuditReport(
     val exoFopUrl: String,
     val usedRawFitsData: Boolean,
     val sourceFitsUri: String? = null,
-    val internationalCatalogs: List<InternationalCatalogEvidence> = emptyList()
+    val internationalCatalogs: List<InternationalCatalogEvidence> = emptyList(),
+    val independentEvidence: IndependentVettingEvidence? = null,
+    val independentFitsStatus: String? = null
 )
 
 /**
  * Performs quantitative anti-False-Positive astrophysical vetting strictly on real measurements:
  * 1. ESA Gaia DR4/DR3 60" neighborhood & 42" (2 TESS pixels) flux dilution audit
  * 2. Gaia DR4/DR3 RUWE astrometric binarity check (RUWE > 1.4 flags probable unresolved binary)
- * 3. Odd vs. Even transit depth comparison (from raw FITS timestamps or phase curve)
+ * 3. Odd vs. Even transit depth comparison (from FITS timestamps only)
  * 4. Secondary eclipse check at orbital phase 0.5
  */
 @Singleton
@@ -85,11 +106,26 @@ class RealVettingEngine @Inject constructor(
     suspend fun runFullVettingAudit(
         detection: XilonDetectionResult,
         rawFitsBls: RealFitsBlsResult? = null
+    ): RealVettingAuditReport = runAudit(
+        detection.star.ticId, detection.star.ra ?: detection.astrometry?.raDeg,
+        detection.star.dec ?: detection.astrometry?.decDeg, detection, rawFitsBls
+    )
+
+    /** Do not require a TOI/TCE or take an archived ephemeris, depth or disposition as input. */
+    suspend fun runIndependentVettingAudit(
+        rawFitsBls: RealFitsBlsResult,
+        targetRaDeg: Double?,
+        targetDecDeg: Double?
+    ): RealVettingAuditReport =
+        runAudit(rawFitsBls.ticId, targetRaDeg, targetDecDeg, null, rawFitsBls)
+
+    private suspend fun runAudit(
+        tic: String, ra: Double?, dec: Double?, detection: XilonDetectionResult?, rawFitsBls: RealFitsBlsResult?
     ): RealVettingAuditReport = withContext(Dispatchers.IO) {
-        val cleanTic = requireNotNull(vettingTic(detection.star.ticId))
+        val cleanTic = requireNotNull(vettingTic(tic))
         require(rawFitsBls == null || vettingTic(rawFitsBls.ticId) == cleanTic) { "FITS target mismatch" }
-        val ra = detection.star.ra ?: detection.astrometry?.raDeg
-        val dec = detection.star.dec ?: detection.astrometry?.decDeg
+        val independent = detection == null
+        val independentFitsStatus = if (independent) assessIndependentFits(rawFitsBls) else null
         val exoFopUrl = "https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic"
 
         // 1. Live ESA Gaia DR4/DR3 60" (0.0167 deg) neighborhood & RUWE query
@@ -97,7 +133,8 @@ class RealVettingEngine @Inject constructor(
         val hasValidCoords = ra != null && dec != null &&
             ra.isFinite() && dec.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0
         val gaiaAttempts = mutableListOf<String>()
-        val rawNeighbors = if (hasValidCoords) {
+        val sourceAvailable = independentFitsStatus == null || independentFitsStatus == "VERIFIED"
+        val rawNeighbors = if (hasValidCoords && sourceAvailable) {
             queryGaiaNeighborhood(ra!!, dec!!, "DR4", gaiaAttempts).ifEmpty { queryGaiaNeighborhood(ra!!, dec!!, "DR3", gaiaAttempts) }
         } else {
             emptyList()
@@ -135,14 +172,34 @@ class RealVettingEngine @Inject constructor(
         }
         // A shared TIC identifies a star, not a particular event. Reuse the repository
         // period association rule and never assign a different planet's diagnostics.
-        val expected = detection.orbitalPeriodDays
-        val sector = tessSectorRange(detection.sector)
-        val mismatched = rawFitsBls != null && rawFitsBls.hasUsableTransit && (
-            (detection.tceName.startsWith("TCE_") && sector != null && (rawFitsBls.headerSector ?: 0) !in sector) ||
-            ((detection.tceName.startsWith("TCE_") || (expected.isFinite() && expected > 0.0)) &&
+        val expected = detection?.orbitalPeriodDays ?: Double.NaN
+        val sector = detection?.sector?.let(::tessSectorRange)
+        val isArchiveTce = detection?.tceName?.startsWith("TCE_") == true
+        val mismatched = !independent && rawFitsBls != null && rawFitsBls.hasUsableTransit && (
+            (isArchiveTce && sector != null && (rawFitsBls.headerSector ?: 0) !in sector) ||
+            ((isArchiveTce || (expected.isFinite() && expected > 0.0)) &&
                 !sameVettingPeriod(expected, rawFitsBls.bestPeriodDays)))
-        val usable = rawFitsBls?.takeIf { it.hasUsableTransit && !mismatched }
-        val measuredDepth = if (rawFitsBls == null) detection.transitDepthPpm else usable?.transitDepthPpm ?: Double.NaN
+        val usable = rawFitsBls?.takeIf { it.hasUsableTransit && !mismatched && sourceAvailable }
+        val controls = usable?.shape?.controls.orEmpty()
+        val independentEvidence = if (independent && usable != null) IndependentVettingEvidence(
+            fitsUri = usable.dataUri,
+            fitsSha256 = requireNotNull(usable.fitsSha256),
+            sector = requireNotNull(usable.headerSector),
+            periodDays = usable.bestPeriodDays,
+            epochBtjd = usable.bestEpochBtjd,
+            timeScaleHeader = usable.timeScaleHeader,
+            analyzedCadences = usable.validCadences,
+            nativeCadenceMode = usable.preserveNativeSampling,
+            fluxColumn = usable.fluxColumnUsed,
+            weightingMode = usable.weightingMode,
+            coveredControlPhases = controls.filter { it.covered > 0 }.map { it.percent },
+            controlPhasesWithDips = controls.filter { it.covered > 0 && it.hits > 0 }.map { it.percent },
+            pixelStatus = usable.pixelAudit.status,
+            additionalSectorStatus = usable.sectorCheck.status,
+            secondaryErrorPpm = usable.secondaryErrorPpm?.takeIf { it.isFinite() && it > 0.0 }
+        ) else null
+        val measuredDepth = (if (rawFitsBls == null) detection?.transitDepthPpm else usable?.transitDepthPpm)
+            ?: Double.NaN
         val rawCorrectedDepth = if (canComputeContamination) {
             estimateSapDilutionDepth(measuredDepth, contaminationRatio,
                 rawFitsBls?.fluxColumnUsed, rawFitsBls?.headerTicIdVerified == true)
@@ -155,13 +212,14 @@ class RealVettingEngine @Inject constructor(
 
         val (crowdingStatus, crowdingNote) = when {
             !hasValidCoords -> VettingCheckStatus.UNAVAILABLE to "Lipsă coordonate ICRS valide (RA/Dec) pentru interogarea Gaia $release."
+            !sourceAvailable -> VettingCheckStatus.UNAVAILABLE to "Interogarea Gaia nu a fost pornită: sursa FITS nu este verificată."
             resolvedNeighbors.isEmpty() -> VettingCheckStatus.UNAVAILABLE to "Gaia TAP: ${gaiaAttempts.joinToString("; ")}. Nicio sursă verificată pe raza de 60\" — adâncimea originală rămâne necorectată."
             isAmbiguousTargetMatch -> VettingCheckStatus.UNAVAILABLE to "Identitate Gaia ambiguă; contaminarea nu poate fi estimată."
             targetG == null -> VettingCheckStatus.UNAVAILABLE to "Ținta nu a fost identificată în Gaia $release (<6\") în banda G (nu se amestecă Tmag cu G) — contaminarea este indisponibilă."
             !canComputeContamination || !contaminationRatio.isFinite() -> VettingCheckStatus.UNAVAILABLE to "Catalog Gaia incomplet sau magnitudini indisponibile; contaminarea nu poate fi estimată."
-            isDilutionModelIncompatible -> VettingCheckStatus.FAIL to
+            isDilutionModelIncompatible -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to
                 "Model de diluție incompatibil: adâncimea corectată ar depăși 100% (${String.format(Locale.US, "%.0f", rawCorrectedDepth)} ppm) — posibil NEB sau model de apertură incompatibil.$approxNote$ambigSuffix"
-            contaminationRatio > 0.50 -> VettingCheckStatus.FAIL to
+            contaminationRatio > 0.50 -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to
                 "Contaminare severă (limită superioară 42\"): ${nonTargetIn42.size} vecini adaugă ${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux parazit (risc mare NEB).$approxNote$ambigSuffix"
             contaminationRatio > 0.10 -> VettingCheckStatus.WARN to
                 "Contaminare moderată (${String.format(Locale.US, "%.1f", contaminationRatio * 100.0)}% flux din ${nonTargetIn42.size} vecini < 42\"); factor ×${String.format(Locale.US, "%.2f", 1.0 + contaminationRatio)}.$approxNote$ambigSuffix"
@@ -172,7 +230,7 @@ class RealVettingEngine @Inject constructor(
         // 2. Gaia DR4/DR3 RUWE astrometric binarity check
         val (ruweStatus, ruweNote) = when {
             targetRuwe == null -> VettingCheckStatus.UNAVAILABLE to "RUWE indisponibil în Gaia $release pentru această țintă."
-            targetRuwe > 2.0 -> VettingCheckStatus.FAIL to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (> 2.0): exces astrometric major — indică o ajustare astrometrică problematică; binaritatea nu este demonstrată."
+            targetRuwe > 2.0 -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (> 2.0): exces astrometric major — indică o ajustare astrometrică problematică; binaritatea nu este demonstrată."
             targetRuwe > 1.4 -> VettingCheckStatus.WARN to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (1.4–2.0): posibil companion stelar apropiat; necesită imagistică speckle."
             else -> VettingCheckStatus.PASS to "RUWE = ${String.format(Locale.US, "%.2f", targetRuwe)} (≤ 1.4): nu depășește pragul euristic; nu exclude un companion."
         }
@@ -186,7 +244,7 @@ class RealVettingEngine @Inject constructor(
         val (oddEvenStatus, oddEvenNote) = when {
             oddEvenSigma == null || oddDepth == null || evenDepth == null -> VettingCheckStatus.UNAVAILABLE to
                 "Date insuficiente. Comparația cere minimum două evenimente pare și două impare, fiecare cu minimum două momente distincte și incertitudine estimabilă."
-            oddEvenSigma >= 3.0 -> VettingCheckStatus.FAIL to
+            oddEvenSigma >= 3.0 -> (if (independent) VettingCheckStatus.WARN else VettingCheckStatus.FAIL) to
                 "Diferență Odd/Even = ${String.format(Locale.US, "%.2f", oddEvenSigma)}σ (≥ 3σ). Verifică o posibilă binară cu eclipse."
             oddEvenSigma > 2.0 -> VettingCheckStatus.WARN to
                 "Diferență Odd/Even = ${String.format(Locale.US, "%.2f", oddEvenSigma)}σ (2–3σ): asimetrie moderată, necesită verificare suplimentară."
@@ -196,7 +254,7 @@ class RealVettingEngine @Inject constructor(
 
         // 4. Secondary eclipse check at phase 0.5
         val secDepth = usable?.secondaryDepthPpm?.takeIf { it.isFinite() && it >= 0.0 && it < 1e6 }
-            ?: detection.secondaryEclipseDepthPpm.takeIf { rawFitsBls == null && detection.secondaryEclipseTested && it.isFinite() && it >= 0.0 }
+            ?: detection?.secondaryEclipseDepthPpm?.takeIf { rawFitsBls == null && detection?.secondaryEclipseTested == true && it.isFinite() && it >= 0.0 }
         val secSnr = usable?.secondarySnr?.takeIf { it.isFinite() && it >= 0.0 }
 
         val (secStatus, secNote) = when {
@@ -216,13 +274,20 @@ class RealVettingEngine @Inject constructor(
         val warnCount = statuses.count { it == VettingCheckStatus.WARN }
         val passCount = statuses.count { it == VettingCheckStatus.PASS }
 
+        val archivedRejection = detection?.archivalCrossMatch?.takeIf {
+            rawFitsBls == null && it.status == com.synthesis.domain.model.xilon.ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED
+        }
         val (overallStatus, overallDisposition) = when {
+            independentFitsStatus != null && independentFitsStatus != "VERIFIED" ->
+                VettingCheckStatus.UNAVAILABLE to "Evaluarea semnalului FITS nu este disponibilă ($independentFitsStatus)."
             mismatched -> VettingCheckStatus.UNAVAILABLE to
                 "FITS / TCE • Semnalul BLS nu corespunde evenimentului selectat."
-            detection.archivalCrossMatch.status == com.synthesis.domain.model.xilon.ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED ->
-                VettingCheckStatus.FAIL to detection.archivalCrossMatch.officialDisposition
+            archivedRejection != null -> VettingCheckStatus.FAIL to archivedRejection.officialDisposition
             rawFitsBls != null && usable == null -> VettingCheckStatus.UNAVAILABLE to
                 "Date FITS insuficiente pentru evaluarea unui tranzit periodic."
+            independent && (usable?.sectorCheck?.status != "REPEATED" ||
+                usable?.pixelAudit?.status != "NEAR_TARGET" || usable?.shape?.hasControlCoverage != true) ->
+                VettingCheckStatus.UNAVAILABLE to "Localizarea, repetarea independentă sau fazele de control sunt incomplete. Verifică și avertizările individuale."
             failCount > 0 -> VettingCheckStatus.FAIL to "RISC RIDICAT DE FALSE POSITIVE ($failCount teste eșuate)"
             statuses.any { it == VettingCheckStatus.UNAVAILABLE } -> VettingCheckStatus.UNAVAILABLE to
                 "DATE INCOMPLETE — unul sau mai multe teste locale sunt indisponibile; verifică și avertizările individuale."
@@ -272,9 +337,13 @@ class RealVettingEngine @Inject constructor(
             overallDisposition = overallDisposition,
             overallStatus = overallStatus,
             exoFopUrl = exoFopUrl,
-            usedRawFitsData = rawFitsBls != null,
+            usedRawFitsData = usable != null,
             sourceFitsUri = rawFitsBls?.dataUri,
-            internationalCatalogs = if (hasValidCoords) InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1")) else emptyList()
+            internationalCatalogs = if (hasValidCoords && sourceAvailable)
+                InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1"))
+            else emptyList(),
+            independentEvidence = independentEvidence,
+            independentFitsStatus = independentFitsStatus
         )
     }
 
@@ -358,6 +427,23 @@ class RealVettingEngine @Inject constructor(
         }
     }
 
+}
+
+/** Acceptance of source evidence, not classification of astrophysical origin. */
+internal fun assessIndependentFits(fits: RealFitsBlsResult?): String = when {
+    fits == null -> "MISSING_FITS"
+    !fits.headerTicIdVerified -> "UNVERIFIED_TIC"
+    fits.qualityFlagStatus != "FILTERED_QUALITY_ZERO" -> "UNVERIFIED_QUALITY"
+    !fits.hasUsableTransit -> "NO_USABLE_PERIODIC_SIGNAL"
+    fits.headerSector?.let { it > 0 } != true || !fits.dataUri.startsWith("mast:") ||
+        fits.fitsSha256?.matches(Regex("[a-f0-9]{64}")) != true ||
+        !fits.timeScaleHeader.matches(Regex("TDB_BJDREF_[0-9]+(?:\\.[0-9]+)?_CONVERTED_TO_BTJD")) ->
+        "MISSING_FITS_PROVENANCE"
+    fits.cadences.size != fits.validCadences || fits.cadences.isEmpty() ||
+        fits.cadences.any { !it.btjd.isFinite() || !it.detrendedFlux.isFinite() } ||
+        (1 until fits.cadences.size).any { fits.cadences[it - 1].btjd >= fits.cadences[it].btjd } ->
+        "UNVERIFIED_CHRONOLOGY"
+    else -> "VERIFIED"
 }
 
 internal fun vettingTic(raw: String): String? =

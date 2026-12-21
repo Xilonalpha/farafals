@@ -459,6 +459,23 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
         metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")
+        vetting?.independentFitsStatus?.let {
+            metricRow("independent_vetting","fits_identity_status",it,"status","local_validation")
+        }
+        vetting?.independentEvidence?.let { e ->
+            metricRow("independent_vetting","source_sha256",e.fitsSha256,"sha256",e.fitsUri)
+            metricRow("independent_vetting","sector",e.sector,"sector",e.fitsUri)
+            metricRow("independent_vetting","period",e.periodDays,"days",e.fitsUri)
+            metricRow("independent_vetting","epoch",e.epochBtjd,"BTJD",e.fitsUri)
+            metricRow("independent_vetting","source_time_reference",e.timeScaleHeader,"text",e.fitsUri)
+            metricRow("independent_vetting","cadences",e.analyzedCadences,"count",e.fitsUri)
+            metricRow("independent_vetting","native_mode",e.nativeCadenceMode,"boolean",e.fitsUri)
+            metricRow("independent_vetting","covered_control_phases",e.coveredControlPhases.joinToString(","),"percent","fixed_ephemeris")
+            metricRow("independent_vetting","control_phases_with_dips",e.controlPhasesWithDips.joinToString(","),"percent","fixed_ephemeris")
+            metricRow("independent_vetting","pixel_status",e.pixelStatus,"status","scoped_pixel_diagnostics")
+            metricRow("independent_vetting","additional_sector_status",e.additionalSectorStatus,"status","independent_sector")
+        }
+
         vetting?.internationalCatalogs?.forEach { evidence ->
             metricRow("international_catalog", evidence.catalog + "_status", evidence.status, "text", evidence.endpoint)
             metricRow("international_catalog", evidence.catalog + "_query", evidence.query, "query", evidence.endpoint)

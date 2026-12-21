@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.synthesis.R
 import com.synthesis.engine.xilon.HunterSectorPair
+import com.synthesis.service.worker.HunterDiscoveryCampaign
 import com.synthesis.service.worker.HunterStatus
 import com.synthesis.service.worker.HunterSignalHistory
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
@@ -56,6 +57,7 @@ internal fun AutonomousPlanetHunterCard() {
     val periodic by remember(context) { Settings.periodicWorkInfo(context) }.collectAsState(initial = null)
 
     var selected by remember(p) { mutableStateOf(Settings.selected(p)) }
+    var campaign by remember(p) { mutableStateOf(Settings.selectedCampaign(p)) }
     var enabled by remember(p) { mutableStateOf(p.getBoolean(Settings.ENABLED,false)) }
     var alerts by remember(p) { mutableStateOf(p.getBoolean(Settings.ALERTS,false)) }
     var status by remember(p) { mutableStateOf(HunterStatus.decode(null)) }
@@ -103,6 +105,22 @@ internal fun AutonomousPlanetHunterCard() {
                         label={ Text(pairLabel(pair)) })
                 }
             }
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+                HunterDiscoveryCampaign.entries.forEach { option ->
+                    val label = when (option) {
+                        HunterDiscoveryCampaign.INDEX_ROSTER -> R.string.hunter_campaign_index
+                        HunterDiscoveryCampaign.NO_RECORDED_EVENTS -> R.string.hunter_campaign_no_events
+                        HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS -> R.string.hunter_campaign_known
+                        HunterDiscoveryCampaign.SINGLE_DIP_REVIEW -> R.string.hunter_campaign_mono
+                    }
+                    FilterChip(campaign == option,
+                        onClick = { campaign = option; Settings.selectCampaign(context, option) },
+                        enabled = Settings.activeSession(p) == null,
+                        modifier = Modifier.testTag("planet_hunter_campaign_" + option.name),
+                        label = { Text(localized.getString(label)) })
+                }
+            }
+            Text(localized.getString(R.string.hunter_campaign_scope))
             if (selected.adaptive) Text(localized.getString(R.string.hunter_adaptive_scope))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Switch(checked=enabled,onCheckedChange={ enabled=it; Settings.repeat(context,it) },
@@ -143,6 +161,9 @@ internal fun AutonomousPlanetHunterCard() {
                 val pairText = ranPair?.let(::pairLabel)
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
+                if (it.has("campaignTargetsProcessed")) Text(localized.getString(R.string.hunter_campaign_counts,
+                    it.optLong("campaignTargetsProcessed"), it.optLong("campaignTargetsScored")))
+
                 it.optJSONObject("scopeNotEvaluated")?.takeIf { ranPair == selected }?.let { unvetted ->
                     when (unvetted.optString("scope")) {
                         "PEAK_NOT_VETTED" -> Text(localized.getString(R.string.hunter_depth_scope_not_vetted))

@@ -29,7 +29,12 @@ data class MastBatchJob(
     val result: PeriodicTransitDetectionResult? = null,
     val measuredCadences: Int = 0,
     val blsSde: Double? = null,
-    val previewBtjdFlux: List<Pair<Double, Double>> = emptyList()
+    val previewBtjdFlux: List<Pair<Double, Double>> = emptyList(),
+    val signalReviews: List<MastBatchSignalReview> = emptyList(),
+    val fitsSha256: String? = null,
+    val fluxColumnUsed: String? = null,
+    val requestedSpoCSector: Int? = null,
+    val verifiedRosterKey: String? = null
 )
 
 data class MastBatchQueueSummary(
@@ -40,7 +45,9 @@ data class MastBatchQueueSummary(
     val failedCount: Int = 0,
     val candidatesDiscoveredCount: Int = 0,
     val totalPhotometricPointsAnalyzed: Long = 0,
-    val averageExecutionTimeMs: Long = 0
+    val averageExecutionTimeMs: Long = 0,
+    val signalsForReview: Int = 0,
+    val redetectedSignals: Int = 0
 )
 
 data class BatchPresetCampaign(
@@ -48,4 +55,22 @@ data class BatchPresetCampaign(
     val title: String,
     val description: String,
     val targets: List<String>
+)
+
+enum class MastBatchSignalStatus(val requiresReview: Boolean) {
+    KNOWN_CONFIRMED(false),
+    KNOWN_TCE(false),
+    POSSIBLE_ALIAS(true),
+    CATALOG_INCOMPLETE(true),
+    NO_MATCH_REVIEW(true)
+}
+
+data class MastBatchSignalReview(
+    val pass: Int,
+    val periodDays: Double,
+    val epochBtjd: Double,
+    val durationHours: Double,
+    val status: MastBatchSignalStatus,
+    val references: List<String>,
+    val catalogLimitations: List<String>
 )

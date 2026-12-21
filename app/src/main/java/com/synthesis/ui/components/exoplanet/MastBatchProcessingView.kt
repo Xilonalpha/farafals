@@ -67,7 +67,7 @@ fun MastBatchProcessingView(
                     it.status == MastBatchJobStatus.ANALYZING
             }
             "COMPLETED" -> jobs.filter { it.status == MastBatchJobStatus.COMPLETED }
-            "DISCOVERIES" -> jobs.filter { it.isCandidateDiscovered }
+            "DISCOVERIES" -> jobs.filter { job -> job.signalReviews.any { it.status.requiresReview } }
             else -> jobs
         }
     }
@@ -140,7 +140,7 @@ fun MastBatchProcessingView(
                             StatTile("FINALIZATE", "${summary.completedCount}", AccentCyan, modifier = it)
                         }
                         val found: @Composable (Modifier) -> Unit = {
-                            StatTile("CANDIDAȚI NOI", "${summary.candidatesDiscoveredCount}", AccentGreen, true, it)
+                            StatTile("SEMNALE DE VERIFICAT", "${summary.signalsForReview}", AccentGreen, true, it)
                         }
                         val points: @Composable (Modifier) -> Unit = {
                             StatTile("PUNCTE FOTO", "${summary.totalPhotometricPointsAnalyzed}", AccentAmber, modifier = it)
@@ -300,7 +300,7 @@ fun MastBatchProcessingView(
                     modifier = Modifier.weight(1f)
                 )
                 FilterTabChip(
-                    title = "★ Candidați (${summary.candidatesDiscoveredCount})",
+                    title = "Semnale de verificat (${summary.signalsForReview})",
                     isSelected = selectedFilterTab == "DISCOVERIES",
                     onClick = { selectedFilterTab = "DISCOVERIES" },
                     activeColor = AccentGreen,
@@ -396,7 +396,7 @@ fun MastBatchProcessingView(
                                         color = AccentCyan.copy(alpha = 0.2f)
                                     ) {
                                         Text(
-                                            "LIVE",
+                                            if (camp.id == "mast_roster") "MAST" else "LIVE",
                                             color = AccentCyan,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
@@ -696,9 +696,30 @@ private fun MastBatchJobCard(
                 )
             }
 
+            for (review in job.signalReviews) {
+                val status = when (review.status) {
+                    com.synthesis.domain.model.exoplanet.MastBatchSignalStatus.KNOWN_CONFIRMED -> "Semnal confirmat redetectat"
+                    com.synthesis.domain.model.exoplanet.MastBatchSignalStatus.KNOWN_TCE -> "TCE NASA redetectat • nu confirmă o planetă"
+                    com.synthesis.domain.model.exoplanet.MastBatchSignalStatus.POSSIBLE_ALIAS -> "Posibil alias • necesită verificare"
+                    com.synthesis.domain.model.exoplanet.MastBatchSignalStatus.CATALOG_INCOMPLETE -> "Verificare incompletă • fără verdict de noutate"
+                    com.synthesis.domain.model.exoplanet.MastBatchSignalStatus.NO_MATCH_REVIEW -> "Fără potrivire în sursele consultate • necesită verificare"
+                }
+                Text(status, style = MaterialTheme.typography.bodyMedium, color = AccentCyan)
+                Text(
+                    String.format(Locale.US, "BLS #%d • P %.8f d • BTJD %.8f • %.3f h",
+                        review.pass, review.periodDays, review.epochBtjd, review.durationHours),
+                    style = MaterialTheme.typography.bodySmall, color = TextSecondary
+                )
+                (review.references + review.catalogLimitations).forEach {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
+            }
+
             // Results details if completed
             if (job.status == MastBatchJobStatus.COMPLETED && (job.hasLightCurveProduct || job.result != null)) {
                 Spacer(modifier = Modifier.height(8.dp))
+                job.fluxColumnUsed?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
+                job.fitsSha256?.let { Text("SHA-256: $it", style = MaterialTheme.typography.bodySmall, color = TextSecondary) }
                 Surface(
                     shape = RoundedCornerShape(6.dp),
                     color = DarkSurfaceVariant,

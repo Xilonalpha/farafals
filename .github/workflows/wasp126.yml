@@ -44,7 +44,7 @@ jobs:
           install -D repair_audit/wasp126/Wasp126Test.kt app/src/test/java/com/synthesis/engine/xilon/Wasp126Test.kt
           install -D repair_audit/advanced_wasp12/Wasp12ArchiveReferenceTest.kt app/src/test/java/com/synthesis/engine/xilon/Wasp12ArchiveReferenceTest.kt
           install -D repair_audit/xilon_photometry/Tic110996418NativeFitsTest.kt app/src/test/java/com/synthesis/engine/xilon/Tic110996418NativeFitsTest.kt
-          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --tests com.synthesis.engine.xilon.Wasp12ArchiveReferenceTest --tests com.synthesis.engine.xilon.Tic110996418NativeFitsTest --tests com.synthesis.XilonPhotometryResolutionTest --info
+          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --tests com.synthesis.engine.xilon.Wasp12ArchiveReferenceTest --tests com.synthesis.engine.xilon.Tic110996418NativeFitsTest --tests com.synthesis.XilonPhotometryResolutionTest --tests com.synthesis.engine.xilon.IndependentRealVettingTest --tests com.synthesis.viewmodel.exoplanet.MastBatchSignalReviewerTest --info
       - name: Independent HDU, timestamp and flux cross-check
         run: |
           python3 -m pip install astropy numpy

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_campaign_index">Obiettivi indicizzati</string>
+    <string name="hunter_campaign_no_events">Senza eventi catalogati</string>
+    <string name="hunter_campaign_known">Stelle ospiti note</string>
+    <string name="hunter_campaign_mono">Cali isolati</string>
+    <string name="hunter_campaign_scope">Le campagne coprono i prodotti SPOC selezionati. I cataloghi non dimostrano la novità.</string>
+    <string name="hunter_campaign_outside">Obiettivo fuori dalla campagna selezionata.</string>
+    <string name="hunter_campaign_unverified">Verifica dei cataloghi incompleta. Assenza non dimostrata.</string>
+    <string name="hunter_campaign_harmonic">Possibile armonica di un evento in archivio. Da verificare.</string>
+    <string name="hunter_campaign_unresolved">La stella è nei cataloghi, ma il segnale non è identificato.</string>
+    <string name="hunter_campaign_mono_positive">Un calo isolato da verificare. Periodo e FAP non disponibili.</string>
+    <string name="hunter_campaign_mono_other">Nessun calo isolato unico nei prodotti selezionati.</string>
+    <string name="hunter_campaign_ctoi">Candidati ExoFOP della comunità</string>
+    <string name="hunter_campaign_counts">Obiettivi elaborati: %1$d · valutati: %2$d</string>
+</resources>

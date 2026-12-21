@@ -21,6 +21,24 @@ import org.junit.runner.RunWith
 class HunterLanguageNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    @Test fun campaignSelectionPersistsWithoutStartingNetworkWork() {
+        val prefs = Settings.prefs(ui.activity)
+        val before = Settings.selectedCampaign(prefs)
+        check(Settings.activeSession(prefs) == null)
+        try {
+            ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+            ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
+            ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+            val campaign = com.synthesis.service.worker.HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
+            ui.onNodeWithTag("planet_hunter_campaign_" + campaign.name)
+                .performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(5_000) { Settings.selectedCampaign(prefs) == campaign }
+            check(Settings.activeSession(prefs) == null)
+        } finally {
+            Settings.selectCampaign(ui.activity,before)
+        }
+    }
+
     @Test fun storedRomanianReceiptRendersInEachSelectedLanguageWithoutRunningBatch() {
         val prefs = Settings.prefs(ui.activity)
         val oldStatus = prefs.getString(Settings.STATUS, null)

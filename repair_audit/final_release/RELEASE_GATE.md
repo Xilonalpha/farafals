@@ -152,3 +152,15 @@ separately in [the reproducible photometry evidence](../xilon_photometry/PATCH_V
 The single-sector benchmark is not an independent set of observations, the
 scores are not calibrated FAP, and the benchmark does not clear device or
 scientific release gates.
+
+## Autonomous discovery acceptance
+
+Treat a blind BLS flag as a measurement to review, not a discovery. The
+[fixed-cohort pilot](../blind_campaign/README.md) records real FITS provenance,
+chronological inputs, catalogue coverage and negative controls. The new
+Hunter campaigns preserve separate cursors, and their period search and
+residual masks use discovery photometry rather than a catalogue ephemeris.
+The catalogue-free roster label refers only to the named checked sources,
+not to all archives or prior human analyses. The mobile campaigns and
+physical device constraints still require instrumentation evidence. Do not
+sign or publish this revision until the full release gate passes.

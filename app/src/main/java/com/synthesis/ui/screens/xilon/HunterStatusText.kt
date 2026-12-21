@@ -40,6 +40,12 @@ internal fun HunterStatus.localizedText(localizedContext: Context): String {
         HunterStatus.Kind.KNOWN_UNCONFIRMED -> R.string.hunter_tce_known_unconfirmed
         HunterStatus.Kind.CATALOGUED_HOST -> R.string.hunter_tce_catalogued_host
         HunterStatus.Kind.NO_CATALOG_MATCH -> R.string.hunter_tce_no_match
+        HunterStatus.Kind.CAMPAIGN_OUT_OF_SCOPE -> R.string.hunter_campaign_outside
+        HunterStatus.Kind.CAMPAIGN_UNVERIFIED -> R.string.hunter_campaign_unverified
+        HunterStatus.Kind.HARMONIC_REVIEW -> R.string.hunter_campaign_harmonic
+        HunterStatus.Kind.CATALOG_EVENT_UNRESOLVED -> R.string.hunter_campaign_unresolved
+        HunterStatus.Kind.MONO_SCREEN_REVIEW -> R.string.hunter_campaign_mono_positive
+        HunterStatus.Kind.MONO_SCREEN_UNRESOLVED -> R.string.hunter_campaign_mono_other
         HunterStatus.Kind.DUPLICATE_REVIEW -> R.string.hunter_duplicate_review
         HunterStatus.Kind.FITS_GONE -> R.string.hunter_fits_gone
         HunterStatus.Kind.FITS_INVALID -> R.string.hunter_fits_invalid

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hunter_campaign_index">All indexed targets</string>
+    <string name="hunter_campaign_no_events">No recorded event</string>
+    <string name="hunter_campaign_known">Known hosts</string>
+    <string name="hunter_campaign_mono">Single-dip review</string>
+    <string name="hunter_campaign_scope">Campaigns cover the selected SPOC products. Catalogue checks are not proof of novelty.</string>
+    <string name="hunter_campaign_outside">Target does not match the selected campaign.</string>
+    <string name="hunter_campaign_unverified">Catalogue coverage incomplete. No absence claim.</string>
+    <string name="hunter_campaign_harmonic">Possible harmonic of an archived event. Review required.</string>
+    <string name="hunter_campaign_unresolved">Host has catalogue entries, but signal identity is unresolved.</string>
+    <string name="hunter_campaign_mono_positive">One isolated dip for review. Period and FAP unavailable.</string>
+    <string name="hunter_campaign_mono_other">No unique isolated dip in the selected products.</string>
+    <string name="hunter_campaign_ctoi">ExoFOP community candidates</string>
+    <string name="hunter_campaign_counts">Campaign targets processed: %1$d · scored: %2$d</string>
+</resources>

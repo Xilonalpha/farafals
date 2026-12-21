@@ -104,7 +104,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     private val synthesizedResearchRepository: SynthesizedResearchRepository,
     val subscriptionManager: SubscriptionManager,
     private val stellarTemplateLibraryService: StellarTemplateLibraryService,
-    private val harmonicFits: com.synthesis.engine.xilon.TessFitsLightCurveEngine
+    private val harmonicFits: com.synthesis.engine.xilon.TessFitsLightCurveEngine,
+    private val mastBatchSignalReviewer: MastBatchSignalReviewer,
+    private val hunterBatchRoster: com.synthesis.service.worker.HunterBatchRoster
 ) : ViewModel() {
 
     private val fitsIngestMutex = Mutex()
@@ -237,9 +239,12 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     val isBatchRunning: StateFlow<Boolean> = _isBatchRunning.asStateFlow()
 
     private var campaignJob: Job? = null
+    private var batchRosterKey: String? = null
+    private var batchRosterCursor = 0L
     val batchCampaigns = listOf(
-        BatchPresetCampaign("c1", "TESS • NASA TAP", "pscomppars • 0.25–2 S⊕ • 0.5–2 R⊕ • ≤40", emptyList()),
-        BatchPresetCampaign("multi", "TESS • N ≥ 2", "pscomppars • sy_pnum ≥ 2 • ≤40", emptyList())
+        BatchPresetCampaign("mast_roster", "TESS • Hunter SPOC", "MAST • index verificat • următoarea pagină TIC", emptyList()),
+        BatchPresetCampaign("c1", "TESS • Control NASA TAP", "pscomppars • 0.25–2 S⊕ • 0.5–2 R⊕ • ≤40", emptyList()),
+        BatchPresetCampaign("multi", "TESS • Sisteme cunoscute N ≥ 2", "pscomppars • sy_pnum ≥ 2 • ≤40", emptyList())
     )
 
     private val _extraterrestrialTargets = MutableStateFlow<List<ExtraterrestrialTarget>>(emptyList())
@@ -638,7 +643,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.MAST_SYNC ->
                     "Sincronizare NASA/MAST (${_mastSyncState.value}): ${_lastMastResult.value ?: "Niciun rezultat interogat"}."
                 AdvancedTab.MAST_BATCH ->
-                    "Procesare MAST Batch: ${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs} finalizate, ${_batchSummary.value.candidatesDiscoveredCount} candidați noi."
+                    "Procesare MAST Batch: ${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs} finalizate, ${_batchSummary.value.signalsForReview} semnale de verificat."
                 AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION ->
                     "FITS Vision: ${_telescopeVisionState.value.totalFramesProcessed} cadre analizate, țintă ${_telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { "N/A" } ?: "N/A"}."
             }
@@ -939,12 +944,23 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                             if (it.id == jobId) it.copy(status = MastBatchJobStatus.DOWNLOADING,
                                 statusMessage = "TIC $tic • MAST FITS / BLS") else it
                         } }
-                        harmonicFits.downloadAndRunBls(tic).getOrThrow()
+                        harmonicFits.downloadAndRunBls(tic, requestedSector = currentJob.requestedSpoCSector,
+                            requestedCadenceSeconds = currentJob.requestedSpoCSector?.let { 120 },
+                            searchResiduals = true, preserveNativeSampling = true).getOrThrow()
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (e: Exception) {
                         failure = e.message ?: failure
                         null
                     }
+                    if (!_isBatchRunning.value || batchProcessingJob != coroutineContext[Job]) break
+                    val reviews = if (fits != null) {
+                        _batchJobs.update { jobs -> jobs.map {
+                            if (it.id == jobId) it.copy(status = MastBatchJobStatus.ANALYZING,
+                                statusMessage = "Exo.MAST TCE / NASA TAP") else it
+                        } }
+                        updateBatchSummary()
+                        mastBatchSignalReviewer.review(fits)
+                    } else emptyList()
                     if (!_isBatchRunning.value || batchProcessingJob != coroutineContext[Job]) break
                     val preview = fits?.cadences?.let { rows ->
                         // Actual observations only, evenly spaced indices for bounded queue memory.
@@ -960,7 +976,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                                 progressFraction = 1f, sectorOrQuarter = fits.sectorLabel,
                                 statusMessage = "${fits.dataUri} • ${fits.detectionStatus}",
                                 hasLightCurveProduct = true, measuredCadences = fits.validCadences,
-                                previewBtjdFlux = preview, isCandidateDiscovered = false,
+                                previewBtjdFlux = preview, signalReviews = reviews,
+                                fluxColumnUsed = fits.fluxColumnUsed, fitsSha256 = fits.fitsSha256,
                                 blsSde = fits.blsSde.takeIf { it.isFinite() },
                                 candidatePeriodDays = fits.bestPeriodDays.takeIf { fits.hasUsableTransit },
                                 candidateDepthPpm = fits.transitDepthPpm.takeIf { fits.hasUsableTransit })
@@ -991,6 +1008,22 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         campaignJob?.cancel()
         campaignJob = viewModelScope.launch {
             try {
+                if (campaign.id == "mast_roster") {
+                    val page = withContext(Dispatchers.IO) { hunterBatchRoster.page(batchRosterKey, batchRosterCursor, 40) }
+                    val prior = _batchJobs.value.mapTo(hashSetOf()) { it.targetName to it.requestedSpoCSector }
+                    val incoming = page.ids.filterNot { ("TIC $it" to page.discoverySector) in prior }.map { tic ->
+                        MastBatchJob(id = "spoc_${page.discoverySector}_${tic}_${System.currentTimeMillis()}",
+                            targetName = "TIC $tic", requestedSpoCSector = page.discoverySector,
+                            verifiedRosterKey = page.rosterKey)
+                    }
+                    _batchJobs.update { it + incoming }
+                    batchRosterKey = page.rosterKey
+                    batchRosterCursor = page.nextAfter
+                    updateBatchSummary()
+                    _alertSuccessMessage.value = "Hunter SPOC S${page.discoverySector} • +${incoming.size}" +
+                        if (page.hasMore) " • selectează din nou pentru pagina următoare" else " • index selectat parcurs"
+                    return@launch
+                }
                 val query = when (campaign.id) {
                     "c1" -> "select top 40 pl_name,hostname,tic_id from pscomppars where tic_id is not null and pl_insol between 0.25 and 2 and pl_rade between 0.5 and 2 order by pl_name"
                     "multi" -> "select top 40 pl_name,hostname,tic_id from pscomppars where tic_id is not null and sy_pnum >= 2 order by pl_name"
@@ -1067,7 +1100,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             },
             completedCount = jobs.count { it.status == MastBatchJobStatus.COMPLETED },
             failedCount = jobs.count { it.status == MastBatchJobStatus.FAILED },
-            candidatesDiscoveredCount = jobs.count { it.isCandidateDiscovered }
+            candidatesDiscoveredCount = jobs.count { it.isCandidateDiscovered },
+            signalsForReview = jobs.sumOf { job -> job.signalReviews.count { it.status.requiresReview } },
+            redetectedSignals = jobs.sumOf { job -> job.signalReviews.count { !it.status.requiresReview } }
         )
     }
 

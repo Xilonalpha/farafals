@@ -832,9 +832,11 @@ class XilonViewModel @Inject constructor(
             _isRealVettingLoading.value = true
             try {
                 _realVettingAudit.value = null
-                val report = realVettingEngine.runFullVettingAudit(detection, fitsOverride)
+                val report = if (fitsOverride == null) realVettingEngine.runFullVettingAudit(detection)
+                else realVettingEngine.runIndependentVettingAudit(fitsOverride,
+                    detection.star.ra ?: detection.astrometry?.raDeg, detection.star.dec ?: detection.astrometry?.decDeg)
                 if (!isActive) return@launch
-            _realVettingAudit.value = report
+                _realVettingAudit.value = report
             } finally {
                 if (isActive) _isRealVettingLoading.value = false
             }
