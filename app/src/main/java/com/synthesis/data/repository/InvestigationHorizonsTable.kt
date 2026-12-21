@@ -1,7 +1,31 @@
 package com.synthesis.data.repository
 
 private const val INVESTIGATION_HORIZONS_MATERIALIZATION_LIMIT = 20_000
-private val horizonCalendar = Regex("""(?:A\.D\. |B\.C\. )?\d{1,6}-[A-Za-z]{3}-\d{2} \d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?""")
+private val horizonCalendar = Regex("""(?:(A\.D\.|B\.C\.) )?(\d{1,6})-([A-Za-z]{3})-(\d{2}) (\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?""")
+private val horizonsMonths = listOf("JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
+
+// Calendar labels are compared in the declared calendar, without conversion to UTC.
+private fun horizonsCalendarOrder(value: String, gregorianOnly: Boolean): Pair<Long, Long>? {
+    val g = horizonCalendar.matchEntire(value)?.groupValues ?: return null
+    val eraYear = g[2].toInt()
+    if (eraYear == 0) return null
+    val year = if (g[1] == "B.C.") 1 - eraYear else eraYear
+    val month = horizonsMonths.indexOf(g[3].uppercase(java.util.Locale.US)) + 1
+    val day = g[4].toInt()
+    val hour = g[5].toInt()
+    val minute = g[6].toInt()
+    val seconds = g[7].toIntOrNull() ?: 0
+    if (month == 0 || hour > 23 || minute > 59 || seconds > 60 ||
+        (seconds == 60 && (hour != 23 || minute != 59))) return null
+    if (!gregorianOnly && year == 1582 && month == 10 && day in 5..14) return null
+    val julian = !gregorianOnly && (year < 1582 || (year == 1582 && (month < 10 || (month == 10 && day < 5))))
+    val leap = year % 4 == 0 && (julian || year % 100 != 0 || year % 400 == 0)
+    val days = when (month) { 2 -> if (leap) 29 else 28; 4, 6, 9, 11 -> 30; else -> 31 }
+    if (day !in 1..days) return null
+    val dayKey = year.toLong() * 512L + month * 32L + day
+    val nanos = g[8].padEnd(9, '0').toLong()
+    return dayKey to ((hour * 3600L + minute * 60L + seconds) * 1_000_000_000L + nanos)
+}
 
 /** Preserve complete CSV records and dates exactly as declared by Horizons, not as UTC. */
 internal fun parseInvestigationHorizonsTable(result: String, ephemerisType: String): List<String> {
@@ -48,7 +72,10 @@ internal fun walkInvestigationHorizonsTable(
     var started = false
     var ended = false
     var count = 0L
-    var previousNumericEpoch = Double.NEGATIVE_INFINITY
+    var previousNumericEpoch: java.math.BigDecimal? = null
+    var previousCalendarEpoch: Pair<Long, Long>? = null
+    var gregorianOnly = false
+    var columnCount: Int? = null
     for (line in lines) {
         val row = line.trim()
         if (row == start) {
@@ -59,12 +86,22 @@ internal fun walkInvestigationHorizonsTable(
             ended = true
         } else if (started && !ended && row.isNotEmpty()) {
             check(',' in row) { "Non-CSV Horizons ephemeris row" }
+            val commas = row.count { it == ',' }
+            val columns = columnCount
+            columnCount = columns ?: commas
+            check(columns == null || commas == columns) { "Inconsistent Horizons CSV row width" }
             val first = row.substringBefore(',').trim()
             if (type == "OBSERVER") {
-                check(horizonCalendar.matches(first)) { "Unrecognized Horizons CSV epoch" }
+                val calendar = horizonsCalendarOrder(first, gregorianOnly)
+                val previous = previousCalendarEpoch
+                check(calendar != null && (previous == null || calendar.first > previous.first ||
+                    (calendar.first == previous.first && calendar.second > previous.second))) {
+                    "Invalid or non-increasing Horizons CSV calendar epoch"
+                }
+                previousCalendarEpoch = calendar
             } else {
-                val numeric = first.toDoubleOrNull()
-                check(numeric != null && numeric.isFinite() && numeric > previousNumericEpoch) {
+                val numeric = first.takeIf { it.length <= 40 }?.toBigDecimalOrNull()
+                check(numeric != null && (previousNumericEpoch?.let { numeric > it } != false)) {
                     "Invalid or non-increasing Horizons CSV Julian epoch"
                 }
                 previousNumericEpoch = numeric
@@ -72,6 +109,8 @@ internal fun walkInvestigationHorizonsTable(
             accept(row)
             count++
         } else if (!started) {
+            if (row.startsWith("Calendar mode")) gregorianOnly = row.substringAfter(':').trim() == "Gregorian"
+            if (row.startsWith("Date__(") || row.startsWith("JDTDB,")) columnCount = row.count { it == ',' }
             preamble(line.trimEnd())
         } else if (ended) {
             trailer(line.trimEnd())

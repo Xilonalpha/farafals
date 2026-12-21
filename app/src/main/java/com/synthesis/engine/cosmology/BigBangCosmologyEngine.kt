@@ -33,14 +33,14 @@ data class CosmicEpochBenchmark(
 
 /**
  * Deterministic Flat FLRW Lambda-CDM Cosmology Solver.
- * Uses Planck 2018 / PR4 published cosmological parameters:
+ * Uses fixed Planck 2018-inspired parameters (no parameter covariance):
  * H0 = 67.4 km/s/Mpc, Omega_m = 0.315, Omega_Lambda = 0.684908, Omega_r = 9.2e-5, T_CMB = 2.7255 K.
  */
 @Singleton
 class BigBangCosmologyEngine @Inject constructor() {
 
     companion object {
-        // Planck 2018 / PR4 TT,TE,EE+lowE+lensing best-fit flat Lambda-CDM constants
+        // Fixed Planck 2018-inspired flat Lambda-CDM teaching parameters
         const val H0_KM_S_MPC = 67.4
         const val OMEGA_M = 0.315
         const val OMEGA_LAMBDA = 0.684908
@@ -97,17 +97,17 @@ class BigBangCosmologyEngine @Inject constructor() {
         ),
         CosmicEpochBenchmark(
             id = "jwst_jades",
-            name = "JWST JADES-GS-z14-0 (z = 14.18)",
-            redshiftZ = 14.18,
+            name = "JADES-GS-z14-0 (z = 14.1793 ± 0.0007)",
+            redshiftZ = 14.1793,
             summary = "Galaxie luminoasă la ~300 mil. ani după Big Bang; NIRSpec z = 14.32 rafinat prin detecția ALMA [O III] la z = 14.18 (2025).",
-            referenceSource = "Carniani et al. (2024) / Schouws & ALMA (2025)"
+            referenceSource = "Schouws et al. (2025), ALMA [O III] • DOI 10.3847/1538-4357/adbf1b"
         ),
         CosmicEpochBenchmark(
             id = "jwst_mom_z14",
-            name = "JWST MoM-z14 (z = 14.44)",
+            name = "JWST MoM-z14 (z = 14.44 ± 0.02)",
             redshiftZ = 14.44,
             summary = "Reper spectroscopic JWST raportat (2025–2026), la doar ~280 milioane de ani după Big Bang.",
-            referenceSource = "Naidu et al. (2025/2026)"
+            referenceSource = "Naidu et al. (2026), JWST/NIRSpec • DOI 10.33232/001c.156033"
         ),
         CosmicEpochBenchmark(
             id = "cmb",
@@ -130,7 +130,7 @@ class BigBangCosmologyEngine @Inject constructor() {
         return result
     }
 
-    fun evaluateAtRedshift(zInput: Double): FlrwCosmologySnapshot {
+    fun evaluateAtRedshift(zInput: Double, checkActive: () -> Unit = {}): FlrwCosmologySnapshot {
         require(zInput.isFinite() && zInput >= 0.0) {
             "Redshift invalid: z=$zInput (trebuie să fie finit și ≥ 0)."
         }
@@ -148,12 +148,12 @@ class BigBangCosmologyEngine @Inject constructor() {
         val omegaMAtZ = (OMEGA_M * zp1.pow(3.0)) / e2
         val omegaLAtZ = OMEGA_LAMBDA / e2
 
-        val comovingMpc = integrateComovingDistanceMpc(z)
+        val comovingMpc = integrateComovingDistanceMpc(z,checkActive)
         val luminosityMpc = comovingMpc * zp1
         val angularMpc = comovingMpc / zp1
 
-        val ageAtZ = integrateAgeGyr(z)
-        val lookback = hubbleTimeGyr * integrateConverged(kotlin.math.ln1p(z)) { u ->
+        val ageAtZ = integrateAgeGyr(z,checkActive)
+        val lookback = hubbleTimeGyr * integrateConverged(kotlin.math.ln1p(z),checkActive) { u ->
             1.0 / dimensionlessHubbleE(kotlin.math.expm1(u))
         }
 
@@ -187,7 +187,7 @@ class BigBangCosmologyEngine @Inject constructor() {
     /** Plot in the declared model domain only, from z=1100 to today.
      * Lazy indexed access does not allocate or integrate every requested point upfront.
      */
-    fun computeExpansionCurve(samples: Int = 40): List<Pair<Double, Double>> {
+    fun computeExpansionCurve(samples: Int = 40, checkActive: () -> Unit = {}): List<Pair<Double, Double>> {
         require(samples > 0) { "Număr de eșantioane invalid" }
         val minA = 1.0 / (1.0 + validatedRedshiftCeiling)
         return object : AbstractList<Pair<Double, Double>>() {
@@ -196,35 +196,39 @@ class BigBangCosmologyEngine @Inject constructor() {
                 if (index !in indices) throw IndexOutOfBoundsException("Expansion index: $index")
                 val a = if (samples == 1) 1.0 else minA + (1.0 - minA) * (index.toDouble() / (samples - 1))
                 val z = (1.0 / a - 1.0).coerceIn(0.0, validatedRedshiftCeiling)
-                return integrateAgeGyr(z) to a
+                return integrateAgeGyr(z,checkActive) to a
             }
         }
     }
 
-    private fun integrateComovingDistanceMpc(z: Double): Double {
+    private fun integrateComovingDistanceMpc(z: Double, checkActive: () -> Unit): Double {
         if (z <= 0.0) return 0.0
         // Integrate in u = ln(1 + z') for high accuracy across both low and high z
         val uMax = kotlin.math.ln1p(z)
-        return hubbleDistanceMpc * integrateConverged(uMax) { u ->
+        return hubbleDistanceMpc * integrateConverged(uMax,checkActive) { u ->
             kotlin.math.exp(u) / dimensionlessHubbleE(kotlin.math.expm1(u))
         }
     }
 
-    private fun integrateAgeGyr(z: Double): Double {
+    private fun integrateAgeGyr(z: Double, checkActive: () -> Unit = {}): Double {
         val upper = 1.0 / (1.0 + z)
         // Rescale to [0,1] and avoid division by a at the origin.
-        return hubbleTimeGyr * upper * upper * integrateConverged(1.0) { x ->
+        return hubbleTimeGyr * upper * upper * integrateConverged(1.0,checkActive) { x ->
             val a = upper * x
             x / sqrt(OMEGA_R + OMEGA_M * a + OMEGA_LAMBDA * a.pow(4.0))
         }
     }
 
-    private fun integrateConverged(upper: Double, f: (Double) -> Double): Double {
+    private fun integrateConverged(upper: Double, checkActive: () -> Unit, f: (Double) -> Double): Double {
+        checkActive()
         if (upper == 0.0) return 0.0
         fun simpson(n: Int): Double {
             val h = upper / n
             var sum = f(0.0) + f(upper)
-            for (i in 1 until n) sum += (if (i % 2 == 0) 2.0 else 4.0) * f(i * h)
+            for (i in 1 until n) {
+                if (i % 256 == 0) checkActive()
+                sum += (if (i % 2 == 0) 2.0 else 4.0) * f(i * h)
+            }
             return sum * (h / 3.0)
         }
         var n = 64

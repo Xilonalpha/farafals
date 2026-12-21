@@ -1076,13 +1076,13 @@ internal object SynthesisDynamicRulesLabAndXilon {
                     else -> "Periodic: $per • Immediate: $imm"
                 }
             },
-            DynamicRule(Regex("^OUT_OF_DOMAIN: z=(.+?) depășește domeniul recombinării CMB \\(z ≤ 1100\\); evaluat fără trunchiere silențioasă, cu precizie redusă la energii pre-recombinare\\.$")) { m, l ->
+            DynamicRule(Regex("^OUT_OF_DOMAIN: z=(.+?) depășește domeniul recombinării CMB \\(z ≤ 1100\\); evaluat în modelul simplificat, fără validare fizică la energii pre-recombinare\\.$")) { m, l ->
                 val z = m.groupValues[1]
                 when (l) {
                     AppLanguage.ROMANIAN -> m.value
-                    AppLanguage.ITALIAN -> "OUT_OF_DOMAIN: z=$z supera il dominio di ricombinazione CMB (z ≤ 1100); valutato senza troncamento silenzioso, con precisione ridotta alle energie pre-ricombinazione."
-                    AppLanguage.GERMAN -> "OUT_OF_DOMAIN: z=$z überschreitet den CMB-Rekombinationsbereich (z ≤ 1100); ohne stilles Abschneiden ausgewertet, mit reduzierter Genauigkeit vor der Rekombination."
-                    else -> "OUT_OF_DOMAIN: z=$z exceeds the CMB recombination domain (z ≤ 1100); evaluated without silent clamping with reduced pre-recombination accuracy."
+                    AppLanguage.ITALIAN -> "OUT_OF_DOMAIN: z=$z supera il dominio di ricombinazione CMB (z ≤ 1100); valutato con il modello semplificato, senza validazione fisica prima della ricombinazione."
+                    AppLanguage.GERMAN -> "OUT_OF_DOMAIN: z=$z überschreitet den CMB-Rekombinationsbereich (z ≤ 1100); im vereinfachten Modell ohne physikalische Validierung vor der Rekombination berechnet."
+                    else -> "OUT_OF_DOMAIN: z=$z exceeds the CMB recombination domain (z ≤ 1100); evaluated with the simplified model, without physical validation before recombination."
                 }
             },
             DynamicRule(Regex("^Parametri fizici invalizi: Rp=(.+?), R\\*=(.+?), Teq=(.+?), J=(.+?), Mp=(.+)$")) { m, l ->

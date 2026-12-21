@@ -5,6 +5,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.synthesis.data.remote.api.requireTapRows
 import java.time.Instant
+import kotlin.math.*
 
 internal data class InvestigationTapPageReceipt(
     val retrievedAt: Instant, val pagesReused: Boolean, val querySha256: String, val receivedRowsSha256: String,
@@ -52,6 +53,21 @@ internal suspend fun <T> readCountedCatalog(
     return all
 }
 
+private const val INVESTIGATION_GAIA_RADIUS_DEG = 0.25
+// Numerical boundary allowance (0.036 milliarcsecond), not an astrometric error budget.
+private const val GAIA_CONE_ROUNDING_DEG = 1e-8
+
+internal fun insideInvestigationGaiaCone(centerRa: Double, centerDec: Double, ra: Double, dec: Double): Boolean {
+    if (!ra.isFinite() || ra < 0.0 || ra >= 360.0 || !dec.isFinite() || dec !in -90.0..90.0) return false
+    val centerLatitude = Math.toRadians(centerDec)
+    val latitude = Math.toRadians(dec)
+    val deltaLongitude = Math.toRadians(Math.IEEEremainder(ra - centerRa, 360.0))
+    val h = sin((latitude - centerLatitude) / 2).pow(2) +
+        cos(centerLatitude) * cos(latitude) * sin(deltaLongitude / 2).pow(2)
+    val limit = sin(Math.toRadians(INVESTIGATION_GAIA_RADIUS_DEG + GAIA_CONE_ROUNDING_DEG) / 2).pow(2)
+    return h <= limit
+}
+
 internal suspend fun readInvestigationGaiaCone(
     ra: Double, dec: Double, dr4: Boolean, query: suspend (String) -> JsonObject,
     pageSize: Int = 500, maxRows: Int = INVESTIGATION_GAIA_MEMORY_LIMIT,
@@ -72,7 +88,7 @@ internal suspend fun walkInvestigationGaiaCone(
 ): Long {
     require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0 && pageSize > 0)
     val schema = if (dr4) "gaiadr4" else "gaiadr3"
-    val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',$ra,$dec,0.25))"
+    val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',$ra,$dec,$INVESTIGATION_GAIA_RADIUS_DEG))"
     suspend fun count(): Long {
         val result = query("SELECT COUNT(*) $region").requireTapRows()
         check(result.size() == 1 && result[0].asJsonArray.size() == 1)
@@ -93,6 +109,10 @@ internal suspend fun walkInvestigationGaiaCone(
             for (item in rows) {
                 val row = item.asJsonArray
                 check(row.size() == 7)
+                check((1..2).all { row[it].isJsonPrimitive && row[it].asJsonPrimitive.isNumber } &&
+                    insideInvestigationGaiaCone(ra, dec, row[1].asDouble, row[2].asDouble)) {
+                    "Gaia row has invalid coordinates or lies outside the requested ICRS cone"
+                }
                 val id = row[0].asString.toLong()
                 check(id > last) { "Non-increasing Gaia source_id" }
                 last = id
@@ -124,20 +144,43 @@ internal suspend fun readInvestigationUsgsWindow(
     query: suspend (oneBasedOffset: Int, limit: Int) -> JsonObject, pageSize: Int = 100
 ): List<JsonElement> {
     require(from < to)
-    var previousTime = to.toEpochMilli()
-    return readCountedCatalog(count, INVESTIGATION_USGS_SERVICE_LIMIT, pageSize, read = { received, limit ->
-        val payload = query(received + 1, limit)
-        check(payload.get("type")?.asString == "FeatureCollection") { "Unexpected USGS envelope" }
-        val rows = requireNotNull(payload.getAsJsonArray("features"))
-        check(rows.size() == limit) { "USGS returned a short page" }
-        rows.map {
-            val obj = it.asJsonObject
-            val epoch = requireNotNull(obj.getAsJsonObject("properties")?.get("time")).asLong
-            check(epoch >= from.toEpochMilli() && epoch <= previousTime) { "USGS event outside requested descending time window" }
-            previousTime = epoch
-            it
+    require(pageSize > 0)
+    suspend fun validatedPass(): List<JsonElement> {
+        var previousTime = to.toEpochMilli()
+        return readCountedCatalog(count, INVESTIGATION_USGS_SERVICE_LIMIT, pageSize, read = { received, limit ->
+            val payload = query(received + 1, limit)
+            check(payload.get("type")?.asString == "FeatureCollection") { "Unexpected USGS envelope" }
+            val rows = requireNotNull(payload.getAsJsonArray("features"))
+            check(rows.size() == limit) { "USGS returned a short page" }
+            rows.map {
+                val obj = it.asJsonObject
+                val epoch = requireNotNull(obj.getAsJsonObject("properties")?.get("time")).asString.toLong()
+                check(epoch >= from.toEpochMilli() && epoch <= previousTime) { "USGS event outside requested descending time window" }
+                previousTime = epoch
+                it
+            }
+        }, key = { it.asJsonObject.get("id").asString.also { id -> check(id.isNotBlank()) } })
+    }
+    val first = validatedPass()
+    // A count cannot detect a same-count replacement between offset pages. Verify the
+    // complete second traversal against the first, without keeping a second population.
+    // Agreement is a consistency check, not an upstream atomic snapshot guarantee.
+    if (first.size > pageSize) {
+        check(count() == first.size) { "USGS count changed before replay" }
+        var offset = 0
+        while (offset < first.size) {
+            val limit = minOf(pageSize, first.size - offset)
+            val payload = query(offset + 1, limit)
+            check(payload.get("type")?.asString == "FeatureCollection") { "Unexpected USGS replay envelope" }
+            val rows = requireNotNull(payload.getAsJsonArray("features"))
+            check(rows.size() == limit && (0 until limit).all { rows[it] == first[offset + it] }) {
+                "USGS event content or ordering changed during the repeated window"
+            }
+            offset += limit
         }
-    }, key = { it.asJsonObject.get("id").asString.also { id -> check(id.isNotBlank()) } })
+        check(count() == first.size) { "USGS count changed after replay" }
+    }
+    return first
 }
 
 /**
@@ -167,11 +210,21 @@ internal suspend fun readInvestigationSimbadMatches(
  * A name can be a SIMBAD cross-identification rather than the canonical main_id. Use a
  * membership predicate (not a many-to-one JOIN in the result) to count each basic.oid once.
  */
+internal fun investigationSimbadExactCanonical(term: String): Boolean =
+    term.any { it == '%' || it == '_' || it == '\\' }
+
+internal const val INVESTIGATION_TAP_SNAPSHOT_QUALIFICATION =
+    "Ordered, count-checked TAP pages; equal counts and page hashes do not establish a provider-pinned snapshot."
+
 internal fun investigationSimbadRegion(target: String): String {
     val term = target.trim()
     require(term.length in 1..200 && term.none { it.isISOControl() }) { "Invalid SIMBAD target" }
     val quoted = term.replace("'", "''")
-    return "FROM basic WHERE (main_id LIKE '%$quoted%' OR oid IN (SELECT oidref FROM ident WHERE id = '$quoted'))"
+    // Avoid broadening a named-object search. Portable exact matching for literal pattern controls
+    // because SIMBAD mirror support for LIKE ... ESCAPE is not established by this client.
+    val mainPredicate = if (investigationSimbadExactCanonical(term)) "main_id = '$quoted'"
+        else "main_id LIKE '%$quoted%'"
+    return "FROM basic WHERE ($mainPredicate OR oid IN (SELECT oidref FROM ident WHERE id = '$quoted'))"
 }
 
 internal suspend fun walkInvestigationSimbadMatches(

@@ -418,11 +418,15 @@ class ScientificIntegrityAuditTest {
         val byId = engine.epochs.associateBy { it.id }
 
         val jades = byId["jwst_jades"]!!
-        assertEquals(14.18, jades.redshiftZ, 1e-6)
+        assertEquals(14.1793, jades.redshiftZ, 1e-8)
         assertTrue(jades.referenceSource.contains("ALMA"))
+        assertTrue(jades.referenceSource.contains("10.3847/1538-4357/adbf1b"))
+        assertTrue(jades.name.contains("± 0.0007"))
 
         val mom = byId["jwst_mom_z14"]!!
         assertEquals(14.44, mom.redshiftZ, 1e-6)
         assertTrue(mom.name.contains("MoM-z14"))
+        assertTrue(mom.referenceSource.contains("10.33232/001c.156033"))
+        assertTrue(mom.name.contains("± 0.02"))
     }
 }

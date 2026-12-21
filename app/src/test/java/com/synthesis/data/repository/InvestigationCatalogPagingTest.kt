@@ -27,7 +27,7 @@ class InvestigationCatalogPagingTest {
                         requested.add(cursor)
                         add(JsonArray().apply {
                             add(JsonPrimitive(ids.first { it > cursor }))
-                            repeat(6) { add(JsonPrimitive(0)) }
+                            add(12.0); add(-3.0); repeat(4) { add(0) }
                         })
                     }
                 })
@@ -36,6 +36,39 @@ class InvestigationCatalogPagingTest {
         assertEquals(ids, rows.map { it[0].asString.toLong() })
         assertEquals(listOf(0L, ids[0], ids[1]), requested)
         assertEquals(2, countCalls)
+    }
+
+    @Test fun gaiaConeGeometryHandlesWrapPoleAndBoundary() {
+        assertTrue(insideInvestigationGaiaCone(359.9, 0.0, 0.05, 0.0))
+        assertTrue(insideInvestigationGaiaCone(0.0, 89.95, 180.0, 89.95))
+        assertTrue(insideInvestigationGaiaCone(0.0, 0.0, 0.25, 0.0))
+        assertFalse(insideInvestigationGaiaCone(0.0, 0.0, 0.25001, 0.0))
+        assertFalse(insideInvestigationGaiaCone(0.0, 0.0, 360.0, 0.0))
+        assertFalse(insideInvestigationGaiaCone(0.0, 0.0, 0.0, Double.NaN))
+    }
+
+    @Test fun gaiaRejectsEntirePageBeforeEmittingIfOneRowIsOutside() = runBlocking {
+        var emissions = 0
+        fun envelope(columns: Int, rows: String) = JsonParser.parseString(
+            """{"metadata":[${List(columns) { "{}" }.joinToString(",")}],"data":$rows}""",
+        ).asJsonObject
+        val error = runCatching {
+            walkInvestigationGaiaCone(359.9, 0.0, false, query = { sql ->
+                if (sql.startsWith("SELECT COUNT")) envelope(1, "[[2]]")
+                else envelope(7, "[[1,0.05,0,0,0,0,0],[2,1.0,0,0,0,0,0]]")
+            }) { emissions++ }
+        }.exceptionOrNull()
+        assertTrue(error?.message.orEmpty().contains("outside the requested ICRS cone"))
+        assertEquals(0, emissions)
+    }
+
+    @Test fun simbadLiteralPatternControlsCannotBroadenSearch() {
+        for (term in listOf("%", "A_B", "A\\B", "A%'B")) {
+            val region = investigationSimbadRegion(term)
+            assertFalse(region.contains("LIKE"))
+            assertTrue(region.contains("main_id = '${term.replace("'", "''")}'"))
+        }
+        assertTrue(investigationSimbadRegion("M 31").contains("LIKE '%M 31%'"))
     }
 
     @Test fun noSuccessForDuplicateOrChangingCounts() = runBlocking {
@@ -62,8 +95,22 @@ class InvestigationCatalogPagingTest {
             ]}""").asJsonObject
         }, 2)
         assertEquals(3, result.size)
-        assertEquals(listOf(1, 3), offsets)
+        assertEquals(listOf(1, 3, 1, 3), offsets)
     }
+    @Test fun sameCountButReplacedUsgsEventDoesNotMakeAVerifiedWindow() = runBlocking {
+        var pageCalls = 0
+        assertTrue(runCatching {
+            readInvestigationUsgsWindow(Instant.ofEpochMilli(1000), Instant.ofEpochMilli(3000), { 2 }, { offset, _ ->
+                pageCalls++
+                val id = if (pageCalls == 4) "replacement" else "eq$offset"
+                JsonParser.parseString("""{"type":"FeatureCollection","features":[
+                    {"id":"$id","properties":{"time":${3000 - offset * 500}}}
+                ]}""").asJsonObject
+            }, pageSize = 1)
+        }.isFailure)
+        assertEquals(4, pageCalls)
+    }
+
     @Test fun simbadEscapesLiteralAndPagesByStableOid() = runBlocking {
         var countCalls = 0
         val ids = listOf(10L, 15L, 20L)

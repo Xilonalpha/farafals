@@ -219,3 +219,7 @@ Kotlin inventory are not completed audit or Android runtime evidence.
 
 [Temporal evidence, TTV, catalogue and Terra checks](../audit_registry/lot-temporal-evidence.md)
 must be distinguished from actual application coverage or calibrated false-alarm probabilities.
+
+## Subsystem validation checkpoint
+
+See [evidence and remaining coverage](../audit_registry/lot-subsystems.md). The engineering lot does not authorize signing or publication.

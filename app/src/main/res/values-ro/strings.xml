@@ -29,4 +29,5 @@
     <string name="theory_kerr_desc">Soluția exactă a ecuațiilor lui Einstein în vid pentru o gaură neagră staționară cu rotație. Determină raza orizontului de evenimente, ergosfera și orbita circulară stabilă cea mai interioară (ISCO).</string>
     <string name="theory_jwst_wasp39_title">Spectroscopie de Transmisie JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Profilul de absorbție atmosferică dezvăluie dioxid de carbon (CO₂ la 4.3 µm), apă (H₂O) și dioxid de sulf (SO₂) format prin procese fotochimice stelare pe gigantul gazos fierbinte.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (model)</string>
 </resources>

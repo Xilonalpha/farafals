@@ -131,7 +131,8 @@ internal object RomanCgiFitsPreview {
     fun auditPinnedL2bAuxiliary(source: RomanFitsSource, image: RomanCgiImagePreview): AuxiliaryAudit {
         require(source.size == RomanCgiDownload.productBytes && image.sha256 == RomanCgiDownload.sha256)
         require(source.digest()==RomanCgiDownload.sha256)
-        require(image.width == 1024 && image.height == 1024 && image.hdu == 1)
+        require(image.width == 1024 && image.height == 1024 && image.hdu == 1 &&
+            image.bitpix == -32 && image.unit == "photoelectron" && image.pixels.size == 1024 * 1024)
         data class Hdu(val headers: Map<String, String>, val dataOffset: Int)
         val hdus = ArrayList<Hdu>(5)
         var offset = 0
@@ -156,7 +157,7 @@ internal object RomanCgiFitsPreview {
         }
         require(hdus.size == 5 && offset == source.size)
 
-        fun calibrated(index: Int, name: String, bitpix: String, axes: List<Int>,
+        fun calibrated(index: Int, name: String?, bitpix: String, axes: List<Int>,
                        bscale: Double = 1.0, bzero: Double = 0.0): Int {
             val (h, offset) = hdus[index]
             require(h["XTENSION"] == "IMAGE" && h["EXTNAME"] == name &&
@@ -166,6 +167,8 @@ internal object RomanCgiFitsPreview {
                 (h["BZERO"]?.let(::number) ?: 0.0) == bzero && h["BLANK"] == null && h["ZIMAGE"] != "T")
             return offset
         }
+        val science = calibrated(1, null, "-32", listOf(1024, 1024))
+        require(hdus[1].headers["BUNIT"] == "photoelectron")
         val errors = calibrated(2, "ERR", "-32", listOf(1024, 1024, 1))
         require(hdus[2].headers["LAYER_1"] == "combined_error" &&
             hdus[2].headers["BUNIT"] == "photoelectron")
@@ -176,8 +179,11 @@ internal object RomanCgiFitsPreview {
         var validError = 0
         var coincident = 0
         var different = 0
-        source.at(errors).use { e -> source.at(quality).use { q ->
+        source.at(science).use { sci -> source.at(errors).use { e -> source.at(quality).use { q ->
         image.pixels.forEach { sample ->
+            val raw = sci.readFloat().toDouble()
+            val decoded = if (raw.isFinite()) raw * 1.0 + 0.0 else Double.NaN
+            require(sample.toBits() == decoded.toBits()) { "Preview pixels do not match the pinned SCI payload" }
             val code = q.readShort().toInt() + 32768
             val err = e.readFloat()
             val usableError = err.isFinite() && err > 0
@@ -188,7 +194,7 @@ internal object RomanCgiFitsPreview {
             if (finite && usableError && code == 0) coincident++
             if (finite != (code == 0)) different++
         }
-        } }
+        } } }
         val finiteBias = source.at(bias).use { input -> (1..1024).count { input.readFloat().isFinite() } }
         return AuxiliaryAudit(observed, finiteScience, validError, coincident, different, finiteBias)
     }

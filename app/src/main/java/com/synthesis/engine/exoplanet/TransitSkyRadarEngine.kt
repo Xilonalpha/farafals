@@ -127,11 +127,22 @@ class TransitSkyRadarEngine @Inject constructor() {
      * Returns null when coordinates are unparseable or out of valid ICRS range (never labels JD_TT as BTJD).
      */
     fun computeTargetBtjdOrNull(unixMs: Long, raStr: String, decStr: String): Double? {
-        val raDeg = parseRaToDegrees(raStr) ?: return null
-        val decDeg = parseDecToDegrees(decStr) ?: return null
-        if (!astrometryEngine.hasValidIcrsCoordinates(raDeg, decDeg)) return null
-        return astrometryEngine.unixMsToBjdTdb(unixMs, raDeg, decDeg) - 2457000.0
+        val coordinates = parseTargetCoordinates(raStr, decStr) ?: return null
+        return computeTargetBtjd(unixMs, coordinates)
     }
+
+    internal data class TargetCoordinates(val raDegrees: Double, val decDegrees: Double)
+
+    /** Bare RA is degrees, while textual sexagesimal RA is in hours. */
+    internal fun parseTargetCoordinates(ra: String, dec: String): TargetCoordinates? {
+        val raDeg = parseRaToDegrees(ra) ?: return null
+        val decDeg = parseDecToDegrees(dec) ?: return null
+        if (!astrometryEngine.hasValidIcrsCoordinates(raDeg, decDeg)) return null
+        return TargetCoordinates(raDeg, decDeg)
+    }
+
+    internal fun computeTargetBtjd(unixMs: Long, coordinates: TargetCoordinates): Double =
+        astrometryEngine.unixMsToBjdTdb(unixMs, coordinates.raDegrees, coordinates.decDegrees) - 2457000.0
 
     /**
      * Target-specific BTJD; throws IllegalArgumentException if coordinates cannot be parsed into valid ICRS.

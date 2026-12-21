@@ -47,8 +47,8 @@ class ExoplanetCatalogRepository internal constructor(
 ) {
     @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository,
         @ApplicationContext context: Context, database: SynthesisDatabase) :
-        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v2.json")),
-            File(context.filesDir, "nasa-verified-ingest-v2"), database)
+        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v3.json")),
+            File(context.filesDir, "nasa-verified-ingest-v3"), database)
 
     @Suppress("UNUSED_PARAMETER")
     constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
@@ -200,8 +200,8 @@ class ExoplanetCatalogRepository internal constructor(
             planetRadiusEarth = 16.2,      // ~1.45 R_J (Carter et al. 2023 JWST)
             planetMassEarth = 2256.0,      // ~7.1 M_J
             insolationEarthFlux = 0.002,
-            equilibriumTempK = null,       // SYN-116: Radiative Teq at 92 AU is ~55 K; 1280 K is self-luminous effective temperature (internal cooling at ~14 Myr)
-            effectiveTempK = 1280.0,
+            equilibriumTempK = null,
+            effectiveTempK = 1500.0, // Archived imaging-model estimate, not irradiation equilibrium.
             stellarTessMagnitude = 6.98,
             stellarDistancePc = 107.5,
             stellarEffTempK = 8840.0,
@@ -580,6 +580,7 @@ private fun ExoplanetCandidate.withCheckedOfflineConfirmedFields(): ExoplanetCan
         stellarRadiusSun = 1.77,
         nasaMassProvenance = "Mass",
         parameterReferences = mapOf(
+            "planet_effective_temperature" to "1500 K (+100/-200 K); NASA PSCompPars imaging model; Chauvin et al. 2017 (https://doi.org/10.1051/0004-6361/201731152)",
             "pl_rade" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
             "pl_bmasse" to "https://ui.adsabs.harvard.edu/abs/2017A&A...605L...9C/abstract",
             "pl_insol" to "https://exoplanetarchive.ipac.caltech.edu/docs/pscp_calc.html",

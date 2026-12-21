@@ -25,8 +25,8 @@ internal data class HorizonsDailyScope(
                 type !in setOf("OBSERVER", "VECTORS") || !target.matches(Regex("[1-9][0-9]{0,2}")) ||
                 center != "500@399" || !start.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")) ||
                 !stop.matches(Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}"))) return null
-            val begin = LocalDate.parse(start)
-            val end = LocalDate.parse(stop)
+            val begin = parseIsoDate(start) ?: return null
+            val end = parseIsoDate(stop) ?: return null
             if (begin < LocalDate.of(1972,1,1) || begin >= end) return null
             return HorizonsDailyScope(target, center, begin, end, type, minutes)
         }
@@ -41,6 +41,12 @@ internal data class HorizonsDailyScope(
     fun inclusiveRows(from: LocalDate, to: LocalDate): Long =
         ChronoUnit.DAYS.between(from, to) * (1440 / stepMinutes) + 1
 
+}
+
+private fun parseIsoDate(input: String): LocalDate? = try {
+    LocalDate.parse(input)
+} catch (_: java.time.format.DateTimeParseException) {
+    null
 }
 
 private val horizonsDay = DateTimeFormatter.ofPattern("uuuu-MMM-dd", Locale.US)
@@ -120,6 +126,7 @@ private fun parseHorizonsDailySegment(
 internal suspend fun walkResumableHorizonsDaily(
     directory: File, scope: HorizonsDailyScope, checkActive: () -> Unit = {},
     fetch: suspend (LocalDate, LocalDate) -> Reader,
+    clock: () -> Instant = Instant::now,
     saveHeader: (String) -> Unit = {}, saveSource: (String) -> Unit = {}, accept: (String) -> Unit,
 ): HorizonsDailyResume {
     check(directory.isDirectory || directory.mkdirs() || directory.isDirectory)
@@ -132,16 +139,17 @@ internal suspend fun walkResumableHorizonsDaily(
             checkActive()
             val read = it.read(block)
             if (read < 0) break
-            check(read <= MAX_HORIZONS_DAILY_SEGMENT_CHARS + 65 - result.length) { "Oversized Horizons daily segment" }
+            check(read <= MAX_HORIZONS_DAILY_SEGMENT_CHARS + 112 - result.length) { "Oversized Horizons daily segment" }
             result.append(block,0,read)
         }
         result.toString()
     }
-    fun save(file: File, text: String) {
+    fun save(file: File, text: String, receivedAt: Instant) {
+        val record = "$receivedAt\n$text"
         val pending = File.createTempFile("horizons-", ".part", journal)
         try {
             FileOutputStream(pending).use { output ->
-                output.write((archiveFileKey(text) + "\n" + text).toByteArray(Charsets.UTF_8))
+                output.write((archiveFileKey(record) + "\n" + record).toByteArray(Charsets.UTF_8))
                 output.fd.sync()
             }
             Files.move(pending.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
@@ -157,18 +165,25 @@ internal suspend fun walkResumableHorizonsDaily(
         checkActive()
         val end = minOf(cursor.plusDays(if (scope.stepMinutes == 1440) 7 else 1), scope.stop)
         val file = File(journal, "$cursor-$end.segment")
-        val touched = Instant.ofEpochMilli(file.lastModified())
-        val now = Instant.now()
-        val cached = if (file.isFile && touched <= now && touched >= now.minusSeconds(HORIZONS_DAILY_SEGMENT_AGE_SECONDS)) {
+        data class Received(val body: String, val segment: HorizonsVerifiedDailySegment, val at: Instant)
+        val checkedAt = clock()
+        val cached = if (file.isFile) {
             try {
                 val sealed = readBounded(file.reader(Charsets.UTF_8))
-                val body = sealed.substringAfter('\n')
-                check(sealed.substringBefore('\n') == archiveFileKey(body))
-                body to parseHorizonsDailySegment(body, scope, cursor, end)
+                val record = sealed.substringAfter('\n')
+                check(sealed.substringBefore('\n') == archiveFileKey(record))
+                // v1 did not bind retrieval time. Refresh instead of inferring it from file mtime.
+                val receivedAt = Instant.parse(record.substringBefore('\n'))
+                check(receivedAt <= checkedAt && receivedAt >= checkedAt.minusSeconds(HORIZONS_DAILY_SEGMENT_AGE_SECONDS))
+                val body = record.substringAfter('\n')
+                Received(body, parseHorizonsDailySegment(body, scope, cursor, end), receivedAt)
             } catch (cancelled: java.util.concurrent.CancellationException) { throw cancelled }
             catch (_: Exception) { null }
         } else null
-        val (body, segment) = cached ?: readBounded(fetch(cursor, end)).let { it to parseHorizonsDailySegment(it, scope, cursor, end) }
+        val (body, segment, receivedAt) = cached ?: readBounded(fetch(cursor, end)).let { body ->
+            val receivedAt = clock()
+            Received(body, parseHorizonsDailySegment(body, scope, cursor, end), receivedAt)
+        }
         val prev = previous
         if (prev != null && (segment.signature != prev.signature || segment.rows.first() != prev.rows.last())) {
             // Provider model/metadata or overlap has changed. Do not mix epochs, and avoid retrying
@@ -176,9 +191,9 @@ internal suspend fun walkResumableHorizonsDaily(
             journal.listFiles { f -> f.name.endsWith(".segment") }?.forEach { it.delete() }
             error("Horizons source metadata or exact overlap row changed across segments; restart the same scope")
         }
-        if (cached != null) reused++ else save(file, body)
+        if (cached != null) reused++ else save(file, body, receivedAt)
         if (prev == null) segment.headers.forEach(saveHeader)
-        saveSource("JPL daily segment $cursor..$end ${scope.timeSystem} (inclusive), response SHA-256 ${archiveFileKey(body)}")
+        saveSource("JPL daily segment $cursor..$end ${scope.timeSystem} (inclusive), retrieved UTC $receivedAt, checkpoint replay ${cached != null}, response SHA-256 ${archiveFileKey(body)}")
         // Retain provider trailer for each segment; subsequent headers contribute their changing
         // bounds/API retrieval lines as source notes, not additional measurements.
         if (prev != null) segment.headers.forEach(saveSource)

@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.synthesis.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -746,7 +748,12 @@ fun ExoplanetCandidateCard(
 
                 candidate.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }?.let {
                     MetricColumn("TEMP", "${it.toInt()} K", if (candidate.isInHabitableZone) AccentCyan else TextPrimary, Modifier.weight(1f))
-                } ?: MetricColumn("TEMP", "N/A", TextSecondary, Modifier.weight(1f))
+                } ?: MetricColumn(
+                    if (candidate.effectiveTempK != null || candidate.discoveryMethod.equals("Imaging", true))
+                        stringResource(R.string.exoplanet_temperature_effective_model) else "TEMP",
+                    candidate.effectiveTempK?.takeIf { it.isFinite() && it > 0 }?.let { "${it.toInt()} K" } ?: "N/A",
+                    TextSecondary, Modifier.weight(1f)
+                )
 
                 MetricColumn("TRIAGE", tr("Not rated"), TextSecondary, Modifier.weight(1f))
             }

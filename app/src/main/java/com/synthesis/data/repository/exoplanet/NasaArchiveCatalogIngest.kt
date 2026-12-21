@@ -14,7 +14,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 internal const val ARCHIVE_PAGE_SIZE = 500
-internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"
+internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,pl_eqterr1,pl_eqterr2,pl_eqtlim,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"
 internal const val TOI_FIELDS = "toi,toi as archive_toi_key,tid,tfopwg_disp,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_rade,pl_eqt,pl_insol,toi_created,rowupdate"
 internal const val KOI_FIELDS = "kepoi_name,kepler_name,kepid,koi_disposition,koi_pdisposition,koi_period,koi_duration,koi_depth,koi_prad,koi_insol,koi_teq,koi_steff,koi_srad,koi_kepmag"
 
@@ -102,7 +102,7 @@ internal fun mapNasaConfirmed(row: ConfirmedExoplanetDto, fetched: Long): Exopla
     val flux = row.plInsol.archivePositive()
     val stellarTemperature = row.stTeff.archivePositive()
     val cb = row.circumbinaryFlag == 1
-    val hz = if (cb) "UNKNOWN" else AstrophysicsConstants.habitableZoneFluxStatus(flux, stellarTemperature)
+    val hz = if (cb || isDirectImaging) "UNKNOWN" else AstrophysicsConstants.habitableZoneFluxStatus(flux, stellarTemperature)
     val mass = row.physicalMassEarth
     val refs = mapOf(
         "pl_orbper" to (row.plOrbPer.archivePositive() to row.periodReference),
@@ -124,6 +124,14 @@ internal fun mapNasaConfirmed(row: ConfirmedExoplanetDto, fetched: Long): Exopla
     timingRecord(row.transitMidpointBjd, row.epochErrorPlus, row.epochErrorMinus, row.epochLimit,
         row.transitMidpointFrame?.takeIf { it.isNotBlank() } ?: "BJD (standard unspecified)")
         ?.let { refs["epoch_timing"] = "$it • ${archiveReference(row.transitMidpointReference) ?: "NASA PSCompPars.pl_tranmid"}" }
+    if (archiveTemperature != null && isDirectImaging) {
+        val reference = refs.remove("pl_eqt")
+        val upper = row.eqTemperatureErrorPlus?.takeIf { it.isFinite() && it >= 0 }
+        val lower = row.eqTemperatureErrorMinus?.takeIf { it.isFinite() && it <= 0 }
+        refs["planet_effective_temperature"] = "$archiveTemperature K (NASA PSCompPars.pl_eqt, imaging convention; " +
+            "luminosity-equivalent model temperature, not irradiation equilibrium). " +
+            "Archive errors upper=${upper ?: "N/A"}, lower=${lower ?: "N/A"}; limit flag=${row.eqTemperatureLimit ?: "N/A"}. $reference"
+    }
     archiveReference(row.discoveryReference)?.let { refs["discovery"] = it }
     val src = when (row.discFacility?.trim()) {
         "Kepler" -> ExoplanetCatalogSource.KEPLER
@@ -143,7 +151,7 @@ internal fun mapNasaConfirmed(row: ConfirmedExoplanetDto, fetched: Long): Exopla
         worthInvestigatingScore = 0f, earthSimilarityIndex = if (radiusProvenance=="NASA_CALCULATED") null
             else AstrophysicsConstants.radiusEquilibriumSimilarity(rate, temperature),
         radiusProvenance=radiusProvenance,
-        effectiveTempK=archiveTemperature.takeIf { isDirectImaging && name == "HIP 65426 b" },
+        effectiveTempK=archiveTemperature.takeIf { isDirectImaging && row.eqTemperatureLimit in listOf(null, 0) },
         isInHabitableZone = hz == "IN_HZ", hzStatus = hz, anomalyType = null,
         discoveryMethod = row.discoveryMethod, discoveryYear = row.discYear,
         archiveTable = "PSCompPars", archiveRetrievedAtMillis = fetched, parameterReferences = refs,

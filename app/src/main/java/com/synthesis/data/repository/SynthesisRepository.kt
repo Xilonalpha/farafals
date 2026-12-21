@@ -5,6 +5,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import com.synthesis.data.remote.api.requireTapRows
+import com.synthesis.data.repository.terra.parseInvestigationMarine
+import com.synthesis.data.repository.terra.parseInvestigationNoaa
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.synthesis.data.local.UserApiKeysStore
@@ -543,6 +545,7 @@ class SynthesisRepository @Inject constructor(
                 addProperty("radiusDegrees", 0.25)
                 addProperty("columns", "source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch")
                 addProperty("retrievalNote", "Archive assembly time; verified ESA TAP pages may be resumed from the preceding 24 hours")
+                addProperty("snapshotIdentity", INVESTIGATION_TAP_SNAPSHOT_QUALIFICATION)
             }
             archiveWriter(investigationId, "ESA Gaia TAP", scope).use { archive ->
                 val analysis = InvestigationAnalysisWindow<ObservationEntity>()
@@ -1054,7 +1057,10 @@ class SynthesisRepository @Inject constructor(
                         val labeledSource = if (provider.isMirror) "CDS SIMBAD mirror (${provider.host})" else "CDS SIMBAD"
                         val scope = JsonObject().apply {
                             addProperty("endpoint", provider.url)
-                            addProperty("queryScope", "Canonical main_id substring or exact ident.id alias, deduplicated by basic.oid; not a SIMBAD exclusion")
+                            val canonical = if (investigationSimbadExactCanonical(target.trim())) "exact canonical main_id (literal pattern controls)"
+                                else "canonical main_id literal substring"
+                            addProperty("queryScope", "$canonical or exact ident.id alias, deduplicated by basic.oid; not a SIMBAD exclusion")
+                            addProperty("snapshotIdentity", INVESTIGATION_TAP_SNAPSHOT_QUALIFICATION)
                             addProperty("target", target.trim())
                             addProperty("providerSnapshot", provider.snapshotNote ?: "Primary provider")
                             addProperty("retrievalNote", "Archive assembly time; verified TAP pages may be resumed from the preceding 24 hours")
@@ -1223,112 +1229,10 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchNoaaSwpcSpaceWeather(): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val list = mutableListOf<ObservationEntity>()
-
-                val kpArr = runCatchingPreservingCancellation { noaaSwpcApi.getPlanetaryKpIndex() }.getOrNull()
-                if (kpArr != null && kpArr.size() > 1) {
-                    val lastRow = kpArr[kpArr.size() - 1].asJsonArray
-                    val timeTagStr = lastRow[0].asString
-                    val kpVal = lastRow[1].asString.toDoubleOrNull()?.takeIf { it.isFinite() }
-                    if (kpVal != null) {
-                        val obsTimeMs = parseNoaaSpaceWeatherTimeMs(timeTagStr)
-                        val tag = if (obsTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
-                        list.add(
-                            ObservationEntity(
-                                id = "swpc_kp_${obsTimeMs ?: timeTagStr.hashCode()}",
-                                investigationId = "",
-                                sourceId = "noaa_swpc",
-                                sourceName = "NOAA SWPC Space Weather",
-                                entity = "Planetary Kp Index ($timeTagStr)",
-                                timestamp = obsTimeMs ?: 0L,
-                                latitude = null,
-                                longitude = null,
-                                altitude = null,
-                                value = kpVal,
-                                unit = "Kp",
-                                expectedValue = 2.0,
-                                deviation = null,
-                                rawData = "https://www.swpc.noaa.gov/products/planetary-k-index",
-                                normalizedData = "Live Geomagnetic Kp = ${String.format(Locale.US, "%.2f", kpVal)} at $timeTagStr UTC$tag",
-                                uncertainty = Float.NaN,
-                                observationType = ObservationType.ASTRONOMICAL.name,
-                                timeRole = ObservationTimeRole.AGGREGATE_PERIOD.name
-                            )
-                        )
-                    }
-                }
-
-                val plasmaArr = runCatchingPreservingCancellation { noaaSwpcApi.getSolarWindPlasma() }.getOrNull()
-                if (plasmaArr != null && plasmaArr.size() > 1) {
-                    for (i in plasmaArr.size() - 1 downTo 1) {
-                        val row = plasmaArr[i].asJsonArray
-                        val speed = row.takeIf { it.size() >= 3 }?.get(2)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() }
-                        val density = row.takeIf { it.size() >= 2 }?.get(1)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() }
-                        if (speed != null) {
-                            val timeTagStr = row[0].asString
-                            val obsTimeMs = timeTagStr.takeIf(::explicitObservationClock)?.let(::parseNoaaSpaceWeatherTimeMs)
-                            val tag = if (obsTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
-                            list.add(
-                                ObservationEntity(
-                                    id = "swpc_wind_${obsTimeMs ?: timeTagStr.hashCode()}",
-                                    investigationId = "",
-                                    sourceId = "noaa_swpc",
-                                    sourceName = "NOAA SWPC DSCOVR",
-                                    entity = "Solar Wind Speed ($timeTagStr)",
-                                    timestamp = obsTimeMs ?: 0L,
-                                    latitude = null,
-                                    longitude = null,
-                                    altitude = null,
-                                    value = speed,
-                                    unit = "km/s",
-                                    expectedValue = 400.0,
-                                    deviation = null,
-                                    rawData = "https://www.swpc.noaa.gov/products/real-time-solar-wind",
-                                    normalizedData = "DSCOVR Solar Wind: v=${String.format(Locale.US, "%.1f", speed)} km/s | n=${density?.let { String.format(Locale.US, "%.2f p/cm³", it) } ?: "N/A"} | source time=$timeTagStr$tag",
-                                    uncertainty = Float.NaN,
-                                    observationType = ObservationType.ASTRONOMICAL.name,
-                                    timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(timeTagStr) }
-                                )
-                            )
-                            break
-                        }
-                    }
-                }
-
-                val xrayArr = runCatchingPreservingCancellation { noaaSwpcApi.getGoesXrayFlux() }.getOrNull()
-                if (xrayArr != null && xrayArr.size() > 0) {
-                    val lastObj = xrayArr[xrayArr.size() - 1].asJsonObject
-                    val flux = lastObj.get("flux")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                    val timeTagStr = lastObj.get("time_tag")?.takeIf { !it.isJsonNull }?.asString ?: ""
-                    if (flux != null) {
-                        val obsTimeMs = parseIsoToEpochMs(timeTagStr) ?: parseNoaaSpaceWeatherTimeMs(timeTagStr)
-                        val tag = if (obsTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
-                        list.add(
-                            ObservationEntity(
-                                id = "swpc_goes_xray_${obsTimeMs ?: timeTagStr.hashCode()}",
-                                investigationId = "",
-                                sourceId = "noaa_swpc",
-                                sourceName = "NOAA GOES X-Ray Flux",
-                                entity = "GOES Primary 0.1-0.8nm (${timeTagStr.ifBlank { "latest" }})",
-                                timestamp = obsTimeMs ?: 0L,
-                                latitude = null,
-                                longitude = null,
-                                altitude = null,
-                                value = flux,
-                                unit = "W/m^2",
-                                expectedValue = null,
-                                deviation = null,
-                                rawData = "https://www.swpc.noaa.gov/products/goes-x-ray-flux",
-                                normalizedData = "GOES Primary X-ray Flux = ${String.format(Locale.US, "%.2e W/m²", flux)} (${timeTagStr.ifBlank { "latest" }})$tag",
-                                uncertainty = Float.NaN,
-                                observationType = ObservationType.ASTRONOMICAL.name,
-                                timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(timeTagStr) }
-                            )
-                        )
-                    }
-                }
-
-                list
+                val kp = runCatchingPreservingCancellation { noaaSwpcApi.getPlanetaryKpIndex() }.getOrNull()
+                val wind = runCatchingPreservingCancellation { noaaSwpcApi.getRtswSolarWind() }.getOrNull()
+                val goes = runCatchingPreservingCancellation { noaaSwpcApi.getGoesXrayFlux() }.getOrNull()
+                parseInvestigationNoaa(kp, wind, goes, Instant.now())
             }
         }
 
@@ -1369,42 +1273,9 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchOpenMeteoMarineData(latitude: Double, longitude: Double): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val json = openMeteoMarineApi.getMarineConditions(latitude = latitude, longitude = longitude)
-                val current = json.getAsJsonObject("current") ?: return@runCatchingPreservingCancellation emptyList()
-                val utcOffsetSec = json.get("utc_offset_seconds")?.takeIf { !it.isJsonNull }?.asInt ?: 0
-                val validTimeStr = current.get("time")?.takeIf { !it.isJsonNull }?.asString
-                val validTimeMs = parseOpenMeteoTimeMs(validTimeStr, utcOffsetSec)
-                val timeTag = if (validTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
-                val list = mutableListOf<ObservationEntity>()
-                val waveH = current.get("wave_height")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                val waveP = current.get("wave_period")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                val sst = current.get("sea_surface_temperature")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                val currV = current.get("ocean_current_velocity")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                if (waveH != null) {
-                    list.add(
-                        ObservationEntity(
-                            id = "marine_wave_${latitude}_${longitude}_${validTimeMs ?: 0L}",
-                            investigationId = "",
-                            sourceId = "open_meteo_marine",
-                            sourceName = "Open-Meteo Marine (NWP Forecast)",
-                            entity = "Ocean Wave & SST (${String.format(Locale.US, "%.2f, %.2f", latitude, longitude)})",
-                            timestamp = validTimeMs ?: 0L,
-                            latitude = json.get("latitude")?.takeIf { !it.isJsonNull }?.asDouble ?: latitude,
-                            longitude = json.get("longitude")?.takeIf { !it.isJsonNull }?.asDouble ?: longitude,
-                            altitude = 0.0,
-                            value = waveH,
-                            unit = "m",
-                            expectedValue = null,
-                            deviation = null,
-                            rawData = "https://open-meteo.com/en/docs/marine-api",
-                            normalizedData = "[NWP_MODEL_FORECAST] Wave=${String.format(Locale.US, "%.2f m", waveH)} (${waveP ?: "N/A"} s) | valid=${validTimeStr ?: "N/A"} | SST=${sst?.let { String.format(Locale.US, "%.1f°C", it) } ?: "N/A"} | Current=${currV?.let { String.format(Locale.US, "%.2f m/s", it) } ?: "N/A"}$timeTag",
-                            uncertainty = Float.NaN,
-                            observationType = ObservationType.GEOLOGICAL.name,
-                            timeRole = ObservationTimeRole.MODEL_VALIDITY.name
-                        )
-                    )
-                }
-                list
+                require(latitude in -90.0..90.0 && longitude in -180.0..180.0) { "Invalid requested marine position" }
+                val json = openMeteoMarineApi.getMarineConditions(latitude=latitude,longitude=longitude)
+                parseInvestigationMarine(json,latitude,longitude,Instant.now())
             }
         }
 

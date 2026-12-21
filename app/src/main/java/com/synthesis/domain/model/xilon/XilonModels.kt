@@ -176,11 +176,14 @@ data class TargetStarCandidate(
     val knownClassification: String,
     val advisoryPriority: String = "MEDIUM", // HIGH_VALUE_UNVETTED, HABITABLE_ZONE_BLINDSPOT, BENCHMARK_CONTROL
     val scientificReason: String = "Candidate star from TESS survey.",
-    val raDeg: Double = 0.0,
-    val decDeg: Double = 0.0,
+    val raDeg: Double? = null,
+    val decDeg: Double? = null,
     val sourceCatalog: String = "TESS"
 ) {
     val targetName: String get() = name
+    val hasValidCoordinates: Boolean get() =
+        raDeg?.let { it.isFinite() && it >= 0.0 && it < 360.0 } == true &&
+            decDeg?.let { it.isFinite() && it in -90.0..90.0 } == true
 }
 
 enum class PureTicCandidateType {

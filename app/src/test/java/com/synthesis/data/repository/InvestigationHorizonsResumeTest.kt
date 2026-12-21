@@ -7,6 +7,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.IOException
 import java.time.LocalDate
+import java.time.Instant
 
 class InvestigationHorizonsResumeTest {
     @get:Rule val folder = TemporaryFolder()
@@ -131,9 +132,37 @@ class InvestigationHorizonsResumeTest {
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),stop.toString(),"30m","OBSERVER"))
     }
 
+    @Test fun retrievalTimeSurvivesReplayAndRejectsFutureStaleOrTamperedReceipts() = runBlocking {
+        val root = folder.newFolder()
+        val from = Instant.parse("2026-12-01T10:00:00Z")
+        var now = from
+        var fetched = 0
+        val notes = mutableListOf<String>()
+        suspend fun run() = walkResumableHorizonsDaily(root, scope, fetch = { a,b ->
+            fetched++
+            fixture(a,b).reader()
+        }, clock = { now }, saveSource = {
+            if (it.startsWith("JPL daily segment")) notes += it
+        }) {}
+        assertEquals(0, run().resumedSegments)
+        now = from.plusSeconds(60)
+        notes.clear()
+        assertEquals(2, run().resumedSegments)
+        assertEquals(2, fetched)
+        assertTrue(notes.all { "retrieved UTC $from, checkpoint replay true" in it })
+        val file = root.walk().first { it.name.endsWith(".segment") }
+        file.writeText(file.readText().replace(from.toString(), from.minusSeconds(1).toString()))
+        assertEquals(1, run().resumedSegments)
+        now = from.minusSeconds(60)
+        assertEquals(0, run().resumedSegments)
+        now = from.plusSeconds(86_400)
+        assertEquals(0, run().resumedSegments)
+    }
+
     @Test fun nonDailyUnpinnedAndNonObserverModesRemainOnOriginalPath() {
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1min","OBSERVER"))
         assertNull(HorizonsDailyScope.from("499","500@399",first.toString(),last.toString(),"1d","ELEMENTS"))
+        assertNull(HorizonsDailyScope.from("499","500@399","2024-02-30",last.toString(),"1d","OBSERVER"))
         assertNull(HorizonsDailyScope.from("Mars","500@399",first.toString(),last.toString(),"1d","OBSERVER"))
     }
 }

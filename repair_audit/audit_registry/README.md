@@ -20,3 +20,5 @@ Baza lotului de preluare extinsă este `19f37e75b24170881603b6a78169920c5718262e
 
 Lot temporal ulterior: [corecții, surse și limite](lot-temporal-evidence.md).
 Inventarul poate fi regenerat din index cu `python3 repair_audit/audit_registry/inventory-kotlin.py --staged`.
+
+Lot pe subsisteme: [corecții, surse și limite](lot-subsystems.md).

@@ -9,9 +9,9 @@ fun main(args: Array<String>) {
     require(args.size <= 1)
     val directory = Files.createTempDirectory("roman-cgi-replay").toFile()
     try {
-        val live = if (args.isEmpty()) RomanCgiDownload.load(directory) else RomanCgiVerifiedCache.load(
+        val live = if (args.isEmpty()) RomanCgiDownload.load(directory) else RomanCgiVerifiedCache.loadFile(
             directory, RomanCgiDownload.product, RomanCgiDownload.productBytes,
-            { File(args.single()).readBytes() }, RomanCgiDownload::verifiedImage, Instant::now
+            { output -> File(args.single()).inputStream().use { it.copyTo(output) } }, RomanCgiDownload::verifiedImage, Instant::now
         )
         val cgi = live.image
         check(live.locality == "LIVE" && cgi.width == 1024 && cgi.height == 1024 &&
@@ -28,7 +28,18 @@ fun main(args: Array<String>) {
             "finiteScienceZeroDqAndPositiveError=${quality.finiteScienceWithZeroQualityAndPositiveError} " +
             "scienceQualityDisagreements=${quality.scienceFinitenessQualityDisagreements} finiteBias=${quality.finiteBiasEntries} " +
             "scope=DETECTOR_PLANE_NOT_PSF_OR_CONTRAST")
-        val cached = RomanCgiVerifiedCache.load(
+        if (args.isNotEmpty()) {
+            val forged = cgi.copy(pixels = cgi.pixels.copyOf().also { pixels ->
+                val first = pixels.indexOfFirst(Double::isFinite)
+                pixels[first] = Double.NaN   // Unchanged byte digest cannot authorize a different decoded image.
+            })
+            val error = runCatching {
+                RomanCgiFitsPreview.auditPinnedL2bAuxiliary(RomanFitsSource.file(File(args.single())), forged)
+            }.exceptionOrNull()
+            check(error?.message == "Preview pixels do not match the pinned SCI payload")
+            println("OBSERVED_CGI_FORGED_PREVIEW_REJECTED")
+        }
+        val cached = RomanCgiVerifiedCache.loadFile(
             directory, RomanCgiDownload.product, RomanCgiDownload.productBytes,
             { error("Offline replay unexpectedly called the network") },
             RomanCgiDownload::verifiedImage, Instant::now
@@ -44,7 +55,7 @@ fun main(args: Array<String>) {
             file.write(byte xor 1)
         }
         check(runCatching {
-            RomanCgiVerifiedCache.load(
+            RomanCgiVerifiedCache.loadFile(
                 directory, RomanCgiDownload.product, RomanCgiDownload.productBytes,
                 { error("Offline – no verified replacement") },
                 RomanCgiDownload::verifiedImage, Instant::now

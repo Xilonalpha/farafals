@@ -29,4 +29,5 @@
     <string name="theory_kerr_desc">The exact vacuum solution to Einstein\'s field equations for a stationary rotating black hole. Determines the event horizon radius, ergosphere, and innermost stable circular orbit (ISCO).</string>
     <string name="theory_jwst_wasp39_title">JWST Transmission Spectroscopy — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">The atmospheric absorption profile reveals carbon dioxide (CO₂ at 4.3 µm), water vapor (H₂O), and sulfur dioxide (SO₂) produced by stellar photochemistry on this hot gas giant.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (model)</string>
 </resources>

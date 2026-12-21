@@ -29,4 +29,5 @@
     <string name="theory_kerr_desc">Die exakte Vakuumlösung der Einsteinschen Feldgleichungen für ein stationäres rotierendes Schwarzes Loch. Bestimmt Ereignishorizontradius, Ergosphäre und innerste stabile Kreisbahn (ISCO).</string>
     <string name="theory_jwst_wasp39_title">JWST-Transmissionsspektroskopie — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Das atmosphärische Absorptionsprofil zeigt Kohlendioxid (CO₂ bei 4.3 µm), Wasserdampf (H₂O) und Schwefeldioxid (SO₂), entstanden durch stellare Photochemie auf diesem heißen Gasriesen.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (Modell)</string>
 </resources>

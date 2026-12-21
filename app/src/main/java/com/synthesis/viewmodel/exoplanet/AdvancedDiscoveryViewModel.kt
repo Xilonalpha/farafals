@@ -804,6 +804,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                             "scenario_input_values" to scenario.scenarioInputValues,
                             "input_provenance" to scenario.assumedScenarioInputsNote,
                             "model_assumptions" to scenario.modelAssumptionsNote,
+                            "modeled_exterior_magnetopause_rp" to scenario.exteriorMagnetopauseRp,
                             "interpretation_limit" to scenario.interpretationLimit
                         )
                     }

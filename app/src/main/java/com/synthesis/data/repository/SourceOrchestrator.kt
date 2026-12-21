@@ -174,7 +174,10 @@ class SourceOrchestrator @Inject constructor(
     }
     private suspend fun checkSimbadHealth(): SourceStatus = safeCheck { simbadTapApi.querySimbadTap(query = "SELECT TOP 1 main_id FROM basic").hasTapProbeRow() }
     private suspend fun checkVizieRHealth(): SourceStatus = safeCheck { vizieRTapApi.queryVizieRTap(query = "SELECT TOP 1 TIC FROM \"IV/39/tic82\"").hasTapProbeRow() }
-    private suspend fun checkJplHealth(): SourceStatus = safeCheck { jplHorizonsApi.getEphemeris(command = "'499'", makeEphem = "NO").horizonsProbe() }
+    private suspend fun checkJplHealth(): SourceStatus = safeCheck { jplHorizonsApi.getEphemeris(
+        command = "'499'", startTime = "'2024-01-01'", stopTime = "'2024-01-02'", stepSize = "'1d'",
+        objData = "NO", csvFormat = "YES",
+    ).horizonsProbe() }
     private suspend fun checkJplCadHealth(): SourceStatus = safeCheck { jplCadApi.getCloseApproaches(limit = 1).probeArray("data") }
     private suspend fun checkNoaaSwpcHealth(): SourceStatus = safeCheck { noaaSwpcApi.getPlanetaryKpIndex().size() > 1 }
     // SYN-313: Valid HTTP 200 payloads with zero active events/alerts are ONLINE, not DEGRADED

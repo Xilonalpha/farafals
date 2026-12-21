@@ -19,6 +19,10 @@ class MagnetosphereProvenanceTest {
         assertEquals(nominal.atmosphericMassLossRateKgS, evaluate(1.0).atmosphericMassLossRateKgS, 0.0)
         val severe = evaluate(0.1, 1e10, 1e12)
         assertEquals(ShieldingVerdict.MODELED_SEVERE_EROSION_RISK, severe.shieldingVerdict)
+        assertNull(severe.exteriorMagnetopauseRp)
+        assertTrue(severe.spaceWeatherAnalysis.contains("indisponibilă"))
+        assertNotNull(nominal.exteriorMagnetopauseRp)
+        assertThrows(IllegalArgumentException::class.java) { evaluate(1.0, atmosphere = 6e24) }
         assertTrue(severe.interpretationLimit.contains("nu confirmă absența"))
         assertTrue(severe.modelAssumptionsNote.contains("1.0E12") && !severe.isEarthScaledAtmosphereScenario)
     }

@@ -911,6 +911,7 @@ class PureTicCatalogRepository @Inject constructor(
 
     fun toTargetStarCandidate(c: PureTicCandidate): TargetStarCandidate {
         val sanitized = sanitizeCandidateSector(c)
+        val hasCoordinates = sanitized.hasValidCoordinates && sanitized.raDeg < 360.0
         val toiId = resolvedOfficialToiId(sanitized)
         val periodStr = sanitized.estimatedPeriodDays?.let { "${String.format(Locale.US, "%.2f", it)} d" } ?: "perioadă necunoscută"
         val snrStr = if (sanitized.snrMeasured && sanitized.snrSigma.isFinite() && sanitized.snrSigma > 0.0) {
@@ -927,17 +928,17 @@ class PureTicCatalogRepository @Inject constructor(
             knownClassification = sanitized.scientificPriority,
             advisoryPriority = sanitized.scientificPriority,
             scientificReason = "${sanitized.potentialPlanetaryType} | Adâncime: ${sanitized.transitDepthPpm.toInt()} ppm, P: $periodStr, SNR: $snrStr",
-            raDeg = sanitized.raDeg,
-            decDeg = sanitized.decDeg,
+            raDeg = sanitized.raDeg.takeIf { hasCoordinates },
+            decDeg = sanitized.decDeg.takeIf { hasCoordinates },
             sourceCatalog = if (toiId != null) "NASA_TOI" else "PURE_TIC"
         )
     }
 
     fun toExoplanetCandidate(c: PureTicCandidate): ExoplanetCandidate {
         val sanitized = sanitizeCandidateSector(c)
-        val validRadiusSun = sanitized.stellarRadiusSun.takeIf { it > 0.0 }
-        val validMassSun = sanitized.stellarMassSun.takeIf { it > 0.0 }
-        val validTeffK = sanitized.stellarTeffK.takeIf { it > 0.0 }
+        val validRadiusSun = sanitized.stellarRadiusSun.takeIf { it.isFinite() && it > 0.0 }
+        val validMassSun = sanitized.stellarMassSun.takeIf { it.isFinite() && it > 0.0 }
+        val validTeffK = sanitized.stellarTeffK.takeIf { it.isFinite() && it > 0.0 }
         val toiId = resolvedOfficialToiId(sanitized)
         val catalogRadius = sanitized.toiCatalogRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }
         val rpEarth = catalogRadius ?: if (validRadiusSun != null && sanitized.transitDepthPpm > 0.0) {

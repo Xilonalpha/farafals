@@ -323,7 +323,7 @@ data class MagnetosphereShieldingResult(
     val dipoleMagneticMomentEarthUnits: Double,
     val surfaceMagneticFieldGauss: Double,
     val solarWindRamPressureNanoPa: Double,
-    val magnetopauseStandoffRadiusRp: Double, // in planetary radii
+    val magnetopauseStandoffRadiusRp: Double, // algebraic pressure-balance solution, in planetary radii
     val atmosphericMassLossRateKgS: Double, // Total = thermal XUV + non-thermal ion pickup
     val estimatedAtmosphericLifetimeGyr: Double,
     val shieldingVerdict: ShieldingVerdict,
@@ -335,6 +335,9 @@ data class MagnetosphereShieldingResult(
     val modelAssumptionsNote: String = "Scenariu modelat: pierderea termică XUV (Owen & Wu 2013, ε=0.12) este separată de eroziunea non-termică modulată magnetic; masă atmosferică inițială scalată după Pământ.",
     val assumedScenarioInputsNote: String = "Rotația, structura nucleului, vântul și fluxul XUV sunt intrări de scenariu; furnizarea unei valori nu dovedește măsurarea ei."
 ) {
+    val exteriorMagnetopauseRp: Double? get() =
+        magnetopauseStandoffRadiusRp.takeIf { it.isFinite() && it > 1.0 }
+
     val scenarioInputValues: String get() =
         "P_rot=$rotationPeriodHours h; f_core=$coreMassFraction; v_wind=$stellarWindVelocityKms km/s; " +
             "n_p=$stellarWindDensityProtonsCm3 cm⁻³; F_XUV=$stellarXuvFluxEarthUnits × 4.5 mW/m²."

@@ -35,7 +35,7 @@ internal object RomanCgiDownload {
 
     internal fun verifiedImage(bytes: ByteArray): RomanCgiImagePreview = verifiedImage(RomanFitsSource.bytes(bytes))
 
-    private fun verifiedImage(source: RomanFitsSource): RomanCgiImagePreview {
+    internal fun verifiedImage(source: RomanFitsSource): RomanCgiImagePreview {
         require(source.size == productBytes && source.digest() == sha256)
         val image = RomanCgiFitsPreview.parse(source)
         require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&

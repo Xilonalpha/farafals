@@ -169,4 +169,40 @@ class NasaArchiveCatalogIngestTest {
         assertTrue(candidate.parameterReferences.getValue("epoch_timing").contains("standard unspecified"))
         assertNull(mapNasaToi(dto.copy(archiveToiKey="123.01001"), 1))
     }
+    @Test fun imagingTemperatureIsEffectiveNotEquilibriumAcrossNames() {
+        val row = ConfirmedExoplanetDto(plName="Imaging fixture b", discoveryMethod="Imaging",
+            plEqt=1250.0, eqTemperatureErrorPlus=50.0, eqTemperatureErrorMinus=-75.0,
+            eqTemperatureLimit=0, plRadE=10.0, plInsol=1.0, stTeff=5700.0)
+        val mapped = requireNotNull(mapNasaConfirmed(row, 1))
+        assertEquals(1250.0, requireNotNull(mapped.effectiveTempK), 0.0)
+        assertNull(mapped.equilibriumTempK)
+        assertNull(mapped.earthSimilarityIndex)
+        assertEquals("UNKNOWN", mapped.hzStatus)
+        assertTrue(mapped.parameterReferences.getValue("planet_effective_temperature").contains("lower=-75.0"))
+        assertNull(mapNasaConfirmed(row.copy(eqTemperatureLimit=1), 1)?.effectiveTempK)
+        assertEquals(1250.0, requireNotNull(mapNasaConfirmed(row.copy(discoveryMethod="Transit"), 1)?.equilibriumTempK), 0.0)
+    }
+
+    @Test fun liveNasaTapSnapshotKeepsImagingTemperatureAndUncertaintySemantics() {
+        val gson = com.google.gson.Gson()
+        val rows = requireNotNull(javaClass.getResourceAsStream("/catalog_limits/nasa-imaging-temperatures.json"))
+            .bufferedReader().use { gson.fromJson(it, Array<ConfirmedExoplanetDto>::class.java) }
+        val mapped = rows.map { requireNotNull(mapNasaConfirmed(it, 1)) }.associateBy { it.candidateName }
+        val hip = mapped.getValue("HIP 65426 b")
+        val hr = mapped.getValue("HR 8799 b")
+        assertEquals(1500.0, requireNotNull(hip.effectiveTempK), 0.0)
+        assertEquals(1200.0, requireNotNull(hr.effectiveTempK), 0.0)
+        for (candidate in mapped.values) {
+            assertNull(candidate.equilibriumTempK)
+            assertNull(candidate.earthSimilarityIndex)
+            assertEquals("UNKNOWN", candidate.hzStatus)
+        }
+        val hipRef = hip.parameterReferences.getValue("planet_effective_temperature")
+        assertTrue(hipRef.contains("upper=100.0, lower=-200.0"))
+        assertTrue(hipRef.contains("2017A&A...605L...9C"))
+        val hrRef = hr.parameterReferences.getValue("planet_effective_temperature")
+        assertTrue(hrRef.contains("upper=N/A, lower=N/A"))
+        assertTrue(hrRef.contains("2016A&A...587A..58B"))
+    }
+
 }

@@ -29,4 +29,5 @@
     <string name="theory_kerr_desc">La soluzione esatta nel vuoto delle equazioni di campo di Einstein per un buco nero stazionario rotante. Determina il raggio dell\'orizzonte degli eventi, l\'ergosfera e l\'orbita circolare stabile più interna (ISCO).</string>
     <string name="theory_jwst_wasp39_title">Spettroscopia di Trasmissione JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Il profilo di assorbimento atmosferico rivela anidride carbonica (CO₂ a 4.3 µm), vapore acqueo (H₂O) e anidride solforosa (SO₂) generati dalla fotochimica stellare su questo gigante gassoso caldo.</string>
+    <string name="exoplanet_temperature_effective_model">T_eff (modello)</string>
 </resources>

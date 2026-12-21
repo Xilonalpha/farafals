@@ -42,6 +42,11 @@ fun main(args: Array<String>) {
     checkReason(read("<!DOCTYPE x []>"+testXml("0.01")),
         Reason.INVALID_XML)
     checkReason(Importer.readVerifiedDvr(byteArrayOf(-1,-1),baseline),Reason.INVALID_XML)
+    for (invalidCount in listOf("0", "-1", "2.5", "NaN", "2147483648", "1e90")) {
+        checkReason(read(testXml("0.02").replace("8.0", invalidCount)), Reason.INVALID_BOOTSTRAP)
+    }
+    checkReason(read(testXml("0.02").replace(" transitCount=\"8.0\"", "")), Reason.INVALID_BOOTSTRAP)
+    check((read(testXml("0.02")) as Evidence.Numeric).bootstrapTransitCount == 8)
     val raw = (read(testXml("1E-800")) as Evidence.Numeric).probabilityText
     check(raw == "1E-800")
     val bucket = "https://stpubdata.s3.us-east-1.amazonaws.com/tess/public/tid/s0012/0000/0003/0721/0830/$SINGLE"

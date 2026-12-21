@@ -71,10 +71,11 @@ class GpsTransitNotifier @Inject constructor(
             return Pair(false, strings.getString(R.string.notif_transit_invalid_ephemeris, targetName))
         }
         val radar = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
-        fun forward(millis: Long) = radar.computeTargetBtjdOrNull(millis, ra, dec)
-        if (forward(nowMillis) == null) {
+        val coordinates = radar.parseTargetCoordinates(ra, dec)
+        if (coordinates == null) {
             return Pair(false, strings.getString(R.string.notif_transit_invalid_coordinates, targetName))
         }
+        fun forward(millis: Long) = radar.computeTargetBtjd(millis, coordinates)
         val halfDurationDays = durationH / 48.0
         val ingressMillis = TransitAlertPolicy.estimateEpochMillis(
             target.nextTransitEpochBtjd - halfDurationDays, nowMillis, ::forward,
@@ -94,13 +95,10 @@ class GpsTransitNotifier @Inject constructor(
         val hasValidObserverCoords = userLatitude != null && userLongitude != null &&
             userLatitude.isFinite() && userLongitude.isFinite() &&
             userLatitude in -90.0..90.0 && userLongitude in -180.0..180.0
-        val raHours = TelescopeMotorControlService.parseRaToHoursOrNull(ra)
-        val decDeg = TelescopeMotorControlService.parseDecToDegreesOrNull(dec)
-
-        val visibilityNote = if (hasValidObserverCoords && raHours != null && decDeg != null) {
+        val visibilityNote = if (hasValidObserverCoords) {
             val (altDeg, azDeg) = ArSkyTrackerService.computeHorizontalCoordinates(
-                raDeg = raHours * 15.0,
-                decDeg = decDeg,
+                raDeg = coordinates.raDegrees,
+                decDeg = coordinates.decDegrees,
                 latDeg = userLatitude!!,
                 lonDeg = userLongitude!!,
                 epochMillis = if (nowMillis in ingressMillis..egressMillis) nowMillis else ingressMillis

@@ -29,7 +29,7 @@ class InvestigationArchiveProcessingTest {
                             largest = maxOf(largest, limit)
                             repeat(limit) { n -> add(JsonArray().apply {
                                 add(after+n+1)
-                                repeat(6) { add(0) }
+                                add(12.0); add(89.9); repeat(4) { add(0) }
                             }) }
                         }
                     })

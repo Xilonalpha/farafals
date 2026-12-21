@@ -180,7 +180,7 @@ fun SpaceWeatherMagnetosphereView(
                         }
                         Surface(color = verdictColor.copy(alpha = 0.18f), shape = RoundedCornerShape(6.dp)) {
                             Text(
-                                "R_mp=${String.format(Locale.US, "%.2f", res.magnetopauseStandoffRadiusRp)} Rp",
+                                res.exteriorMagnetopauseRp?.let { String.format(Locale.US, "R_mp=%.2f Rp", it) } ?: "R_mp: N/A",
                                 color = verdictColor,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,

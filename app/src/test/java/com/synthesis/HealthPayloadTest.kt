@@ -22,8 +22,14 @@ class HealthPayloadTest {
         }
     }
     @Test fun mars() {
-        assertTrue(obj("""{"result":"Mars 499"}""").horizonsProbe())
-        assertFalse(obj("""{"result":"Mars 499","error":"bad request"}""").horizonsProbe())
-        assertFalse(obj("""{"result":"Venus 299"}""").horizonsProbe())
+        val response = requireNotNull(javaClass.getResourceAsStream(
+            "/investigation_horizons_resume/mars-health-probe.json",
+        )).bufferedReader().use { obj(it.readText()) }
+        val sample = response.get("result").asString
+        assertTrue(response.horizonsProbe())
+        assertFalse(response.deepCopy().apply { addProperty("error", "bad request") }.horizonsProbe())
+        assertFalse(response.deepCopy().apply { addProperty("result", sample.replace("Mars (499)", "Venus (299)")) }.horizonsProbe())
+        assertFalse(response.deepCopy().apply { remove("signature") }.horizonsProbe())
+        assertFalse(obj("""{"result":"Mars 499"}""").horizonsProbe())
     }
 }

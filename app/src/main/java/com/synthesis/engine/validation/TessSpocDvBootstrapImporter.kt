@@ -39,7 +39,7 @@ object TessSpocDvBootstrapImporter {
     sealed interface Evidence {
         class Numeric internal constructor(
             val probabilityText: String, val sourceUrl: String, val key: ArchiveKey,
-            val xmlSha256: String, val pipelineTaskId: Long, val bootstrapTransitCount: String?,
+            val xmlSha256: String, val pipelineTaskId: Long, val bootstrapTransitCount: Int,
         ) : Evidence
         data class Unavailable(val reason: Reason) : Evidence
     }
@@ -202,7 +202,11 @@ object TessSpocDvBootstrapImporter {
             return Evidence.Unavailable(Reason.INVALID_BOOTSTRAP)
         // The archive stores rounded finite numeric output. A literal zero is not proof of no risk.
         if (p.signum() == 0) return Evidence.Unavailable(Reason.ARCHIVE_REPORTED_ZERO)
+        // ICD Table 41: actual number of transits used, not a local cadence count.
+        // Official XML writes count as an integral decimal (e.g. 8.0).
+        val transitCount = decimal(c.transitCount)?.let { runCatching { it.intValueExact() }.getOrNull() }
+            ?.takeIf { it > 0 } ?: return Evidence.Unavailable(Reason.INVALID_BOOTSTRAP)
         val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
-        return Evidence.Numeric(c.significance!!, source, key, sha256, h.taskId!!, c.transitCount)
+        return Evidence.Numeric(c.significance!!, source, key, sha256, h.taskId!!, transitCount)
     }
 }

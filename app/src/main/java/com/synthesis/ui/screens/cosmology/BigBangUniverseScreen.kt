@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.sp
 import com.synthesis.engine.cosmology.BigBangCosmologyEngine
 import com.synthesis.ui.theme.*
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlin.math.exp
 import kotlin.math.ln
 
@@ -51,8 +54,17 @@ fun BigBangUniverseScreen(
         (exp(logRedshiftU.toDouble()) - 1.0).coerceIn(0.0, 5000.0)
     }
 
-    val snapshot = remember(currentZ) { solver.evaluateAtRedshift(currentZ) }
-    val expansionCurve = remember(solver) { solver.computeExpansionCurve(samples = 48).toList() }
+    val pendingSnapshot by produceState<com.synthesis.engine.cosmology.FlrwCosmologySnapshot?>(null,solver,currentZ) {
+        value = withContext(Dispatchers.Default) { solver.evaluateAtRedshift(currentZ) { ensureActive() } }
+    }
+    val expansionCurve by produceState(emptyList<Pair<Double,Double>>(),solver) {
+        value = withContext(Dispatchers.Default) { solver.computeExpansionCurve(samples = 48) { ensureActive() }.toList() }
+    }
+    val snapshot = pendingSnapshot
+    if (snapshot == null) {
+        CircularProgressIndicator(modifier=modifier)
+        return
+    }
 
     Column(
         modifier = modifier
@@ -80,7 +92,7 @@ fun BigBangUniverseScreen(
                             fontWeight = FontWeight.ExtraBold
                         )
                         Text(
-                            text = "Integrare numerică Friedmann • Parametri Planck 2018 / PR4",
+                            text = "Integrare numerică Friedmann • Planck 2018 (ΛCDM)",
                             style = MaterialTheme.typography.labelSmall,
                             color = TextSecondary
                         )

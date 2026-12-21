@@ -63,6 +63,11 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
         val mPlanetKg = planetMassEarth * M_EARTH_KG
         val rPlanetM = planetRadiusEarth * R_EARTH_M
 
+        require(mPlanetKg.isFinite() && rPlanetM.isFinite()) { "Planet exceeds numerical range" }
+        require(initialAtmosphereMassKg == null || initialAtmosphereMassKg < mPlanetKg) {
+            "Initial atmosphere mass must be less than the planet mass"
+        }
+
         // 1. Heuristic proxies inspired by Christensen et al. (2009), not published fit coefficients.
         val coreRadiusFractionRatio = (coreMassFraction / 0.32).pow(1.0 / 3.0)
         val coreDensityRatio = (planetMassEarth / planetRadiusEarth.pow(3)).coerceAtLeast(0.05)
@@ -130,22 +135,25 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
                 ShieldingVerdict.MODELED_SEVERE_EROSION_RISK
         }
 
-        val lifeStr = if (rawLifetimeGyr.isFinite()) String.format(Locale.US, "%.2f Gyr", rawLifetimeGyr) else ">1000 Gyr"
+        val lifeStr = String.format(Locale.US, "%.2f Gyr", rawLifetimeGyr)
+        val standoffText = if (rStandoffRp > 1.0)
+            String.format(Locale.US, "%.2f R_p", rStandoffRp)
+        else "indisponibilă (echilibrul idealizat este la sau sub suprafață)"
         val atmNote = if (isEarthScaled) "masă atm. scenariu terestru (5.15e18 kg × M_p)" else "masă atm. furnizată"
         val analysis = when (verdict) {
             ShieldingVerdict.MODELED_LOW_EROSION_RISK ->
                 "SCENARIU RETENTIE FAVORABILĂ (risc modelat scăzut, nu confirmă locuibilitatea): B_eq = ${String.format(Locale.US, "%.2f", bSurfaceGauss)} G, " +
-                    "magnetopauză la ${String.format(Locale.US, "%.1f", rStandoffRp)} R_p (f₀=2.44). " +
+                    "magnetopauză la $standoffText (f₀=2.44). " +
                     "Pierdere termică XUV: ${String.format(Locale.US, "%.2f", thermalXuvLossKgS)} kg/s + non-termică: ${String.format(Locale.US, "%.2f", nonThermalIonLossKgS)} kg/s " +
                     "(timp caracteristic: $lifeStr; $atmNote)."
             ShieldingVerdict.CRITICAL_STRIPPING_WARNING ->
                 "SCENARIU RISC MODERAT/RIDICAT DE EROZIUNE: Vânt stelar (${String.format(Locale.US, "%.1f", pRamNanoPa)} nPa) " +
-                    "comprimă magnetopauza la ${String.format(Locale.US, "%.1f", rStandoffRp)} R_p. " +
+                    "magnetopauză modelată: $standoffText. " +
                     "XUV termic: ${String.format(Locale.US, "%.2f", thermalXuvLossKgS)} kg/s + non-termic: ${String.format(Locale.US, "%.2f", nonThermalIonLossKgS)} kg/s " +
                     "(timp caracteristic: $lifeStr; $atmNote)."
             ShieldingVerdict.MODELED_SEVERE_EROSION_RISK ->
                 "SCENARIU RISC SEVER DE ERODARE (nu confirmă absența atmosferei): Presiunea dinamică (${String.format(Locale.US, "%.1f", pRamNanoPa)} nPa) " +
-                    "comprimă magnetopauza la ${String.format(Locale.US, "%.2f", rStandoffRp)} R_p; " +
+                    "magnetopauză modelată: $standoffText; " +
                     "XUV termic: ${String.format(Locale.US, "%.2f", thermalXuvLossKgS)} kg/s + non-termic: ${String.format(Locale.US, "%.2f", nonThermalIonLossKgS)} kg/s " +
                     "(timp caracteristic instantaneu: $lifeStr; $atmNote)."
         }
