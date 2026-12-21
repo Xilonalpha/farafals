@@ -235,3 +235,10 @@ The baseline `72f39c7` curated radar audit is documented in
 The app withholds alerts for incompatible/unknown timing and uses only coherent
 published ephemeris rows for the curated estimates. The independent Astropy clock
 comparison is not Android instrumentation or a bound on timing uncertainty.
+
+### Observation planner time and coverage
+
+[Transit planner audit](../transit_planner/README.md): explicit site and
+display zone, independently inverted UTC endpoints, labelled sampled visibility,
+and prefiltered NASA row counts. Host regressions do not replace device UI
+instrumentation.

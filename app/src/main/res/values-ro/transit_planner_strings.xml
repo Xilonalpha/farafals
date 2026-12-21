@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="transit_planner_heading">Planificator de tranzituri (%1$d zile)</string>
+    <string name="transit_planner_source_altitude">NASA PSCompPars • altitudine minimă la mijlocul tranzitului %1$s°</string>
+    <string name="transit_planner_manual_site">Observator introdus manual</string>
+    <string name="transit_planner_latitude">Latitudine (° nord)</string>
+    <string name="transit_planner_longitude">Longitudine (° est)</string>
+    <string name="transit_planner_zone_hint">Fus orar, ex. Europe/Rome (gol: UTC)</string>
+    <string name="transit_planner_invalid_site">Introdu coordonate valide și un fus IANA sau lasă fusul gol pentru UTC.</string>
+    <string name="transit_planner_observer_result">Calculat pentru %1$s (%2$s) • fus afișat: %3$s</string>
+    <string name="transit_planner_catalog_scope">%1$d ferestre din %2$d ținte eligibile. Interogare NASA prefiltrată: %3$d rânduri citite, %4$d excluse local. Nu este totalul catalogului.</string>
+    <string name="transit_planner_event_window">%1$s • durată din catalog %2$s h</string>
+    <string name="transit_planner_all_samples">Cele 3 momente respectă limitele</string>
+    <string name="transit_planner_partial_samples">Doar unele momente respectă limitele</string>
+    <string name="transit_planner_timing_model">Fereastră estimată cu o corecție heliocentrică aproximativă. Nu este o efemeridă baricentrică de precizie.</string>
+</resources>

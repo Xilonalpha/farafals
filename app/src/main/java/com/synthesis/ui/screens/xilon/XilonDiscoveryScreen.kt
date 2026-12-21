@@ -1303,15 +1303,15 @@ fun XilonDiscoveryScreen(
                             snapshot = transitPlannerSnapshot,
                             isLoading = isTransitPlannerLoading,
                             errorMessage = transitPlannerError,
-                            onComputeForLocation = { lat, lon, label, filter ->
-                                viewModel.computeUpcomingTransits(lat, lon, label, filter)
+                            onComputeForLocation = { lat, lon, label, filter, zone ->
+                                viewModel.computeUpcomingTransits(lat, lon, label, filter, zone)
                             }
                         )
                     }
                 }
                 items(transitPlannerSnapshot?.events.orEmpty(),
                     key = { event -> "planner:${event.planetName}:${event.midTransitEpochMs}" }) { event ->
-                    ObservableTransitCard(event)
+                    ObservableTransitCard(event, transitPlannerSnapshot?.observerZoneId ?: "UTC")
                 }
             }
         }

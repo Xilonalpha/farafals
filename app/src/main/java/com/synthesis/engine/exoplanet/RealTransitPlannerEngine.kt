@@ -10,10 +10,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.google.gson.JsonParser
 import java.net.URLEncoder
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.synthesis.engine.astrometry.AstrometryEngine
@@ -48,9 +44,7 @@ data class ObservableTransitEvent(
     val moonSeparationDeg: Double,
     val moonIlluminationPct: Double,
     val isFullTransitDark: Boolean,
-    val localWindowLabel: String,
     val propagatedTimingUncertaintyMinutes: Double? = null,
-    val bjdInverseNote: String = "Fereastră estimată: corecție heliocentrică geocentrică aproximativă, nu efemeridă baricentrică validată."
 )
 
 data class TransitPlannerSnapshot(
@@ -63,7 +57,9 @@ data class TransitPlannerSnapshot(
     val events: List<ObservableTransitEvent>,
     val selectionFilterSummary: String = "NASA PSCompPars • BJD-TDB • same ephemeris reference",
     val filter: TransitPlannerFilter = TransitPlannerFilter(),
-    val archiveRowsRead: Int = 0
+    val archiveRowsRead: Int = 0,
+    val minMidpointAltitudeDeg: Double = 25.0,
+    val observerZoneId: String = "UTC",
 )
 
 /**
@@ -97,21 +93,17 @@ class RealTransitPlannerEngine @Inject constructor(
         observerLabel: String,
         lookaheadDays: Int = 7,
         minAltitudeDeg: Double = 25.0,
-        filter: TransitPlannerFilter = TransitPlannerFilter()
+        filter: TransitPlannerFilter = TransitPlannerFilter(),
+        observerZoneId: String? = null,
     ): Result<TransitPlannerSnapshot> = withContext(Dispatchers.IO) {
         try {
             require(lookaheadDays > 0 && observerLatDeg in -90.0..90.0 && observerLonDeg in -180.0..180.0 &&
                 minAltitudeDeg in 0.0..90.0) { "Invalid observer geometry or planning horizon" }
+            val zone = observerZoneId?.let { requireNotNull(parseObserverZone(it)) }
+                ?: transitObserverZone(observerLabel, observerLatDeg, observerLonDeg)
             val (planets, archiveRows) = fetchLiveTransitingEphemerides(filter)
             val nowMs = System.currentTimeMillis()
             val events = mutableListOf<ObservableTransitEvent>()
-            val timeFmt = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).apply {
-                timeZone = TimeZone.getDefault()
-            }
-            val hmFmt = SimpleDateFormat("HH:mm", Locale.getDefault()).apply {
-                timeZone = TimeZone.getDefault()
-            }
-
             for (p in planets) {
                 val depthMmag = depthPpmToMillimag(p.depthPpm) ?: continue
                 val halfDurDays = (p.durationHours / 24.0) * 0.5
@@ -123,9 +115,9 @@ class RealTransitPlannerEngine @Inject constructor(
                     if (midBjd < nowBjd - halfDurDays || midBjd > endBjd) continue
 
                     // SYN-165: Invert the approximate heliocentric timing model for a screening estimate, not precision timing.
-                    val midJd = invertBjdTdbToJdUtc(midBjd, p.raDeg, p.decDeg)
-                    val ingJd = midJd - halfDurDays
-                    val egrJd = midJd + halfDurDays
+                    val (ingJd, midJd, egrJd) = invertTransitWindow(midBjd, halfDurDays) {
+                        invertBjdTdbToJdUtc(it, p.raDeg, p.decDeg)
+                    } ?: continue
 
                     // SYN-163: Screening estimate assuming zero covariance; not total predictive timing uncertainty.
                     val timingUncMin: Double? = if (p.t0ErrDays != null && p.periodErrDays != null &&
@@ -150,6 +142,7 @@ class RealTransitPlannerEngine @Inject constructor(
                             val ingMs = jdToUnixMs(ingJd)
                             val midMs = jdToUnixMs(midJd)
                             val egrMs = jdToUnixMs(egrJd)
+                            if (ingMs >= midMs || midMs >= egrMs) continue
 
                             events.add(
                                 ObservableTransitEvent(
@@ -173,7 +166,6 @@ class RealTransitPlannerEngine @Inject constructor(
                                     moonSeparationDeg = moonSep,
                                     moonIlluminationPct = moon.illuminationPct,
                                     isFullTransitDark = fullDark,
-                                    localWindowLabel = "${timeFmt.format(Date(ingMs))} – ${hmFmt.format(Date(egrMs))}",
                                     propagatedTimingUncertaintyMinutes = timingUncMin
                                 )
                             )
@@ -192,7 +184,9 @@ class RealTransitPlannerEngine @Inject constructor(
                     planetsEvaluated = planets.size,
                     events = events.sortedBy { it.midTransitEpochMs },
                     filter = filter,
-                    archiveRowsRead = archiveRows
+                    archiveRowsRead = archiveRows,
+                    minMidpointAltitudeDeg = minAltitudeDeg,
+                    observerZoneId = zone.id
                 )
             )
         } catch (e: CancellationException) {

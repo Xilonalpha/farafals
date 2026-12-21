@@ -28,6 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import com.synthesis.R
+import java.time.ZoneId
+import com.synthesis.engine.exoplanet.formatTransitObserverWindow
+import com.synthesis.engine.exoplanet.parseObserverCoordinates
+import com.synthesis.engine.exoplanet.parseObserverZone
+import com.synthesis.engine.exoplanet.transitObserverPresets
+import com.synthesis.engine.exoplanet.transitObserverZone
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,27 +48,19 @@ import com.synthesis.engine.exoplanet.TransitTwilight
 import com.synthesis.ui.theme.*
 import java.util.Locale
 
-private data class ObserverPreset(val label: String, val lat: Double, val lon: Double)
-
-private val ROMANIA_OBSERVER_PRESETS = listOf(
-    ObserverPreset("București", 44.4268, 26.1025),
-    ObserverPreset("Cluj-Napoca", 46.7712, 23.6236),
-    ObserverPreset("Timișoara", 45.7489, 21.2087),
-    ObserverPreset("Iași", 47.1585, 27.6014),
-    ObserverPreset("Brașov", 45.6579, 25.6012)
-)
-
 @Composable
 fun RealTransitPlannerPanel(
     snapshot: TransitPlannerSnapshot?,
     isLoading: Boolean,
     errorMessage: String?,
-    onComputeForLocation: (lat: Double, lon: Double, label: String, filter: TransitPlannerFilter) -> Unit
+    onComputeForLocation: (lat: Double, lon: Double, label: String, filter: TransitPlannerFilter, zone: String?) -> Unit
 ) {
     val context = LocalContext.current
     var selectedLabel by remember { mutableStateOf(snapshot?.observerLabel ?: "București") }
     var selectedLat by remember { mutableDoubleStateOf(snapshot?.observerLatDeg ?: 44.4268) }
     var selectedLon by remember { mutableDoubleStateOf(snapshot?.observerLonDeg ?: 26.1025) }
+    var selectedZone by remember { mutableStateOf(snapshot?.observerZoneId) }
+    var editSite by remember { mutableStateOf(false) }
     var locationFallbackNotice by remember { mutableStateOf<String?>(null) }
 
     val filterWords = when (LocalAppLanguage.current.code) {
@@ -88,7 +88,7 @@ fun RealTransitPlannerPanel(
     var editFilter by remember { mutableStateOf(false) }
     var inputError by remember { mutableStateOf(false) }
     val applyLocation: (Double, Double, String) -> Unit = { lat, lon, label ->
-        onComputeForLocation(lat, lon, label, filter)
+        onComputeForLocation(lat, lon, label, filter, selectedZone)
     }
     if (editFilter) {
         var twilight by remember { mutableStateOf(filter.twilight) }
@@ -131,11 +131,52 @@ fun RealTransitPlannerPanel(
                         .onSuccess { next ->
                             filter = next
                             editFilter = false
-                            onComputeForLocation(selectedLat, selectedLon, selectedLabel, next)
+                            onComputeForLocation(selectedLat, selectedLon, selectedLabel, next, selectedZone)
                         }.onFailure { inputError = true }
                 }) { Text(filterWords[8]) }
             },
             dismissButton = { TextButton(onClick = { editFilter = false }) { Text(filterWords[9]) } }
+        )
+    }
+
+    if (editSite) {
+        var latitude by remember { mutableStateOf(selectedLat.toString()) }
+        var longitude by remember { mutableStateOf(selectedLon.toString()) }
+        var timeZone by remember { mutableStateOf(selectedZone.orEmpty()) }
+        var badSite by remember { mutableStateOf(false) }
+        val manualLabel = stringResource(R.string.transit_planner_manual_site)
+        AlertDialog(
+            onDismissRequest = { editSite = false },
+            title = { Text(manualLabel) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    OutlinedTextField(latitude, { latitude = it; badSite = false }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(stringResource(R.string.transit_planner_latitude)) })
+                    OutlinedTextField(longitude, { longitude = it; badSite = false }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(stringResource(R.string.transit_planner_longitude)) })
+                    OutlinedTextField(timeZone, { timeZone = it; badSite = false }, Modifier.fillMaxWidth(),
+                        singleLine = true, label = { Text(stringResource(R.string.transit_planner_zone_hint)) })
+                    if (badSite) Text(stringResource(R.string.transit_planner_invalid_site), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val coords = parseObserverCoordinates(latitude, longitude)
+                    val zone = parseObserverZone(timeZone)
+                    if (coords == null || zone == null) {
+                        badSite = true
+                    } else {
+                        selectedLat = coords.first
+                        selectedLon = coords.second
+                        selectedLabel = manualLabel
+                        selectedZone = zone.id
+                        locationFallbackNotice = null
+                        editSite = false
+                        onComputeForLocation(selectedLat, selectedLon, selectedLabel, filter, zone.id)
+                    }
+                }) { Text(filterWords[8]) }
+            },
+            dismissButton = { TextButton(onClick = { editSite = false }) { Text(filterWords[9]) } },
         )
     }
 
@@ -146,7 +187,8 @@ fun RealTransitPlannerPanel(
             selectedLon = loc.second
             selectedLabel = "GPS (${formatLatLonHemisphere(loc.first, loc.second, decimals = 2)})"
             locationFallbackNotice = null
-            applyLocation(selectedLat, selectedLon, selectedLabel)
+            selectedZone = "UTC"
+            onComputeForLocation(selectedLat, selectedLon, selectedLabel, filter, selectedZone)
         } else {
             locationFallbackNotice = if (userInitiated) {
                 "Semnal GPS recent indisponibil (>15 min sau fără fix). Se folosește locația presetată: $selectedLabel."
@@ -202,13 +244,13 @@ fun RealTransitPlannerPanel(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                "PLANIFICATOR REAL TRANZITURI (7 ZILE)",
+                                stringResource(R.string.transit_planner_heading, snapshot?.lookaheadDays ?: 7),
                                 color = AccentCyan,
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = 12.sp
                             )
                             Text(
-                                "Efemeride NASA pscomppars • Noapte reală (Soare < -12°) • Alt > 25°",
+                                stringResource(R.string.transit_planner_source_altitude, (snapshot?.minMidpointAltitudeDeg ?: 25.0).toString()),
                                 color = TextSecondary,
                                 fontSize = 10.sp
                             )
@@ -261,7 +303,7 @@ fun RealTransitPlannerPanel(
                         Text("GPS", fontWeight = FontWeight.ExtraBold, fontSize = 11.sp)
                     }
 
-                    ROMANIA_OBSERVER_PRESETS.forEach { preset ->
+                    transitObserverPresets.forEach { preset ->
                         val active = selectedLabel == preset.label
                         Surface(
                             modifier = Modifier.clickable(enabled = !isLoading) {
@@ -269,7 +311,8 @@ fun RealTransitPlannerPanel(
                                 selectedLon = preset.lon
                                 selectedLabel = preset.label
                                 locationFallbackNotice = null
-                                applyLocation(preset.lat, preset.lon, preset.label)
+                                selectedZone = preset.zoneId
+                                onComputeForLocation(preset.lat, preset.lon, preset.label, filter, preset.zoneId)
                             },
                             color = if (active) AccentCyan.copy(alpha = 0.2f) else Color(0xFF162033),
                             shape = RoundedCornerShape(8.dp),
@@ -286,20 +329,29 @@ fun RealTransitPlannerPanel(
                     }
                 }
 
+                TextButton(onClick = { editSite = true }, enabled = !isLoading) {
+                    Text(stringResource(R.string.transit_planner_manual_site))
+                }
                 TextButton(onClick = { inputError = false; editFilter = true }) { Text(filterWords[0]) }
                 val displayedLabel = snapshot?.observerLabel ?: selectedLabel
                 val displayedLat = snapshot?.observerLatDeg ?: selectedLat
                 val displayedLon = snapshot?.observerLonDeg ?: selectedLon
-                val isSnapshotStale = snapshot != null && (snapshot.observerLabel != selectedLabel || snapshot.observerLatDeg != selectedLat || snapshot.observerLonDeg != selectedLon || snapshot.filter != filter)
+                val requestedZone = selectedZone ?: transitObserverZone(selectedLabel, selectedLat, selectedLon).id
+                val displayedZone = snapshot?.observerZoneId ?: requestedZone
+                val isSnapshotStale = snapshot != null && (snapshot.observerLabel != selectedLabel || snapshot.observerLatDeg != selectedLat || snapshot.observerLonDeg != selectedLon || snapshot.filter != filter || snapshot.observerZoneId != requestedZone)
 
                 Text(
-                    "Observator rezultat: $displayedLabel (${formatLatLonHemisphere(displayedLat, displayedLon, decimals = 4)})" +
-                        (snapshot?.let { " • ${it.events.size} tranzituri observabile din ${it.planetsEvaluated} ținte eligibile / ${it.archiveRowsRead} înregistrări NASA" } ?: ""),
+                    stringResource(R.string.transit_planner_observer_result, displayedLabel,
+                        formatLatLonHemisphere(displayedLat, displayedLon, decimals = 4), displayedZone),
                     color = TextSecondary,
                     fontSize = 10.5.sp,
                     fontFamily = FontFamily.Monospace
                 )
 
+                snapshot?.let {
+                    Text(stringResource(R.string.transit_planner_catalog_scope, it.events.size, it.planetsEvaluated,
+                        it.archiveRowsRead, it.archiveRowsRead - it.planetsEvaluated), color = TextSecondary, fontSize = 10.5.sp)
+                }
                 Text(twilightLabel(snapshot?.filter?.twilight ?: filter.twilight), color = TextSecondary)
                 if (isSnapshotStale) {
                     Text(
@@ -356,7 +408,11 @@ fun RealTransitPlannerPanel(
 }
 
 @Composable
-internal fun ObservableTransitCard(event: ObservableTransitEvent) {
+internal fun ObservableTransitCard(event: ObservableTransitEvent, observerZoneId: String) {
+    val displayZone = parseObserverZone(observerZoneId) ?: ZoneId.of("UTC")
+    val window = remember(event.ingressEpochMs, event.egressEpochMs, displayZone) {
+        formatTransitObserverWindow(event.ingressEpochMs, event.egressEpochMs, displayZone)
+    }
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -378,7 +434,7 @@ internal fun ObservableTransitCard(event: ObservableTransitEvent) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(event.planetName, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Text(
-                        "${event.localWindowLabel} (estimare, ora locală) • Durată ${String.format(Locale.US, "%.2f", event.durationHours)}h",
+                        stringResource(R.string.transit_planner_event_window, window, String.format(Locale.US, "%.2f", event.durationHours)),
                         color = AccentCyan,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 11.5.sp
@@ -389,7 +445,7 @@ internal fun ObservableTransitCard(event: ObservableTransitEvent) {
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
-                        if (event.isFullTransitDark) "COMPLET NOAPTE (EST.)" else "PARȚIAL (EST.)",
+                        stringResource(if (event.isFullTransitDark) R.string.transit_planner_all_samples else R.string.transit_planner_partial_samples),
                         color = if (event.isFullTransitDark) AccentGreen else AccentAmber,
                         fontWeight = FontWeight.Bold,
                         fontSize = 9.5.sp,
@@ -416,7 +472,7 @@ internal fun ObservableTransitCard(event: ObservableTransitEvent) {
                 )
             }
 
-            Text(event.bjdInverseNote, color = TextSecondary, fontSize = 10.sp)
+            Text(stringResource(R.string.transit_planner_timing_model), color = TextSecondary, fontSize = 10.sp)
             Text(
                 "Altitudine: ${event.ingressAltDeg.toInt()}° → ${event.midAltDeg.toInt()}° → ${event.egressAltDeg.toInt()}° (Az ${event.midAzDeg.toInt()}°) | " +
                     "Soare: ${event.sunAltAtMidDeg.toInt()}° | Lună: ${event.moonIlluminationPct.toInt()}% la ${event.moonSeparationDeg.toInt()}°",
