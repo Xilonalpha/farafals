@@ -35,7 +35,7 @@ or a confirmed NASA Archive ephemeris explicitly in BJD-TDB). A known event can
 be masked despite a local control failure, but is not saved as independently
 recovered in that case. No source or match failure becomes an unmatched alert.
 
-There are at most three BLS passes, and the next pass cannot reuse a matching
+The search stops if no independently validated or catalogued removable signal remains, if the retained photometry is insufficient, if masking no longer removes at least two cadences in each sector, or if the deterministic grid-work budget cannot fund another pass. The next pass cannot reuse a matching
 period/phase harmonic of a previously masked signal. Residual passes require
 four covered and supported held-out events, zero off-phase controls with
 coverage, odd/even and secondary vetoes, and repeatability in both fixed temporal

@@ -15,9 +15,9 @@ internal object PlanetHunterEvidenceExport {
         val signalHistory: String? = null,
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
-        "epoch","duration","searchPass","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
+        "epoch","duration","searchPass","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
         "A_secondary","B_secondary","catalogs","catalogDisposition","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
-    private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision")
+    private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision","legacyCursor","legacySameInputs","replayOldCohortSize","replayOldCohortDone")
 
     private fun obj(s: String?): JsonObject? = s?.let {
         runCatching { JsonParser.parseString(it).asJsonObject }.getOrNull()

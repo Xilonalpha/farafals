@@ -60,4 +60,6 @@
     <string name="hunter_archive_redetected">Signal matched to a published planet ephemeris. Not a new discovery.</string>
     <string name="hunter_residual_insufficient">Too little usable photometry remains after masking; no additional signal was reported.</string>
     <string name="hunter_residual_split_failed">The residual signal did not repeat in both halves of the independent sector.</string>
+    <string name="hunter_residual_work_limit">The residual search reached its computation budget. This does not exclude other signals.</string>
+    <string name="hunter_replay_old_cohort">Previous matching roster rechecked: %1$d / %2$d</string>
 </resources>

@@ -142,6 +142,9 @@ internal fun AutonomousPlanetHunterCard() {
                 val pairText = ranPair?.let { localized.getString(R.string.hunter_sector_pair, it.a, it.b) }
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
+                if (it.optBoolean("legacySameInputs") && it.optInt("replayOldCohortSize") > 0)
+                    Text(localized.getString(R.string.hunter_replay_old_cohort, it.optInt("replayOldCohortDone"),
+                        it.optInt("replayOldCohortSize")))
             }
             last?.let {
                 val classification = runCatching { HunterStatus.Kind.valueOf(it.optString("catalogDisposition")) }.getOrNull()

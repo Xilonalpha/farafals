@@ -1,10 +1,52 @@
 package com.synthesis.engine.xilon
 
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.ln
 import kotlin.math.round
 
 internal object HunterResiduals {
-    const val MAX_PASSES = 3
+    // Bound the total grid work, not the number of transits removed. A work unit
+    // is one cadence fold or one phase-bin/width evaluation in the BLS search.
+    internal const val MAX_GRID_WORK = 120_000_000L
+
+    internal class SearchBudget(private val limit: Long = MAX_GRID_WORK) {
+        var spent: Long = 0
+            private set
+        fun reserve(rows: Int, baselineDays: Double, minimum: Double, maximum: Double): Boolean {
+            if (rows < MIN_RETAINED || !baselineDays.isFinite() || baselineDays <= 0 ||
+                !minimum.isFinite() || !maximum.isFinite() || minimum <= 0 || maximum <= minimum) return false
+            // Mirror the production BLS logarithmic grid and 256 × 25 phase/width cells.
+            val grid = (ceil((ln(maximum) - ln(minimum)) * baselineDays / 0.025) + 1)
+                .coerceIn(220.0, 4096.0).toLong()
+            val cost = grid * (rows.toLong() + 256 * 25)
+            if (cost > limit - spent) return false
+            spent += cost
+            return true
+        }
+    }
+
+    /** If the fitted peak is an alias, mask the identified physical period only. */
+    fun knownTransitMask(local: HunterEphemeris, archive: HunterEphemeris, match: HunterTceMatch): HunterEphemeris {
+        require(local.tic == archive.tic)
+        return if (match.multiplier == 1) archive.copy(durationHours = minOf(
+            maxOf(local.durationHours, archive.durationHours) + 24 * match.maximumPhaseErrorDays,
+            archive.periodDays * 3,
+        )) else archive
+    }
+
+    /** Coverage by predicted cycle, in the same cadence units as held-out checks. */
+    fun transitCoverage(rows: List<RawFitsCadence>, ephemeris: HunterEphemeris): Map<Long, Int> =
+        rows.asSequence().mapNotNull { row ->
+            val t = (row.btjd - ephemeris.epochBtjd) / ephemeris.periodDays
+            val epoch = round(t)
+            val half = ephemeris.durationHours / (48 * ephemeris.periodDays)
+            if (t.isFinite() && t - epoch >= -half && t - epoch < half) epoch.toLong() else null
+        }.groupingBy { it }.eachCount().filterValues { it >= 2 }
+
+    fun progresses(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): Boolean =
+        usable(next, originalSize) && prev.size - next.size >= 2
+
     private const val MIN_RETAINED = 200
     private const val MIN_RETAINED_FRACTION = 0.65
 
@@ -54,6 +96,19 @@ internal object HunterResiduals {
 
     /** New policy namespace intentionally replays exhausted single-signal lots once. */
     fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_v1_${pair.name}_"
+
+    data class ReplayProgress(val cohortSize: Int, val finished: Int)
+
+    /** Old cursor identifies an exact cohort only with byte-identical catalogues. */
+    fun replayProgress(eligible: List<Long>, legacyCursor: Long, newCursor: Long): ReplayProgress {
+        // The roster is sorted and unique; count endpoints without scanning it per target.
+        fun upperBound(tic: Long): Int {
+            val i = eligible.binarySearch(tic)
+            return if (i >= 0) i + 1 else -i - 1
+        }
+        val cohort = upperBound(legacyCursor)
+        return ReplayProgress(cohort, minOf(cohort, upperBound(newCursor)))
+    }
 
     fun resumeCursor(savedDigest: String?, currentDigest: String, savedCursor: Long): Long =
         if (savedDigest == currentDigest) savedCursor.coerceAtLeast(0) else 0L

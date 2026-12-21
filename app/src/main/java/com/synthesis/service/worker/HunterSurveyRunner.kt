@@ -378,10 +378,16 @@ internal class HunterSurveyRunner @Inject constructor(
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList())
-        for (pass in 1..HunterResiduals.MAX_PASSES) {
-            state.analyze(p.tic)
+        val budget = HunterResiduals.SearchBudget()
+        var pass = 0
+        while (true) {
+            currentCoroutineContext().ensureActive()
             val baseline = residualA.last().btjd - residualA.first().btjd
-            val bls = engine.runBoxLeastSquares(residualA, .6, minOf(8.0, baseline * .9))
+            val maxPeriod = minOf(8.0, baseline * .9)
+            if (!budget.reserve(residualA.size, baseline, .6, maxPeriod)) return terminal(Kind.RESIDUAL_WORK_LIMIT)
+            pass++
+            state.analyze(p.tic)
+            val bls = engine.runBoxLeastSquares(residualA, .6, maxPeriod)
             currentCoroutineContext().ensureActive()
             if (!bls.isSignificant || bls.weightingMode != "WEIGHTED_FLUX_ERR" ||
                 !HunterResiduals.coveragePass(pass, bls.distinctTransitEpochsCount) ||
@@ -448,7 +454,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("confirmedPlanetCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "NASA_PSCOMPPARS" }))
                 .put("tceMatches", matchRecords(exoMatches)).put("confirmedPlanetMatches", matchRecords(planetMatches))
                 .put("toiHostEntries", sources.toi).put("confirmedHostEntries", sources.hosts)
-                .put("searchPass", pass).put("retainedA", residualA.size).put("retainedB", independent.size)
+                .put("searchPass", pass).put("gridWorkSpent", budget.spent).put("gridWorkLimit", HunterResiduals.MAX_GRID_WORK)
+                .put("retainedA", residualA.size).put("retainedB", independent.size)
                 .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
                 .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt", System.currentTimeMillis())
@@ -456,18 +463,18 @@ internal class HunterSurveyRunner @Inject constructor(
             // Externally identified signals may be masked even if the local held-out test
             // cannot confirm them. They are not saved as independently recovered in that case.
             // An unmatched signal supplies a mask only after passing its own held-out check.
-            if (pass == HunterResiduals.MAX_PASSES) return Search(failure ?: HunterStatus.of(disposition), rows)
-            masks += local
-            masks += matches.map { it.first.ephemeris }.distinct()
+            val best = matches.minWithOrNull(compareBy<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>(
+                { it.second.multiplier != 1 }, { it.second.relativePeriodError }, { it.second.maximumPhaseErrorDays }
+            ))
+            masks += best?.let { (event, m) -> HunterResiduals.knownTransitMask(local, event.ephemeris, m) } ?: local
             val nextA = HunterResiduals.apply(a.data, masks)
             val nextB = HunterResiduals.apply(holdout.data, masks)
-            if (!HunterResiduals.usable(nextA, a.data.size) || !HunterResiduals.usable(nextB, holdout.data.size) ||
-                nextA.size >= residualA.size || nextB.size >= independent.size)
+            if (!HunterResiduals.progresses(nextA, residualA, a.data.size) ||
+                !HunterResiduals.progresses(nextB, independent, holdout.data.size))
                 return terminal(Kind.RESIDUAL_INSUFFICIENT)
             residualA = nextA
             residualB = nextB
         }
-        return terminal(Kind.A_BELOW_THRESHOLD)
     }
 
     private suspend fun runSurvey(
@@ -524,9 +531,17 @@ internal class HunterSurveyRunner @Inject constructor(
         val initialCursor = HunterResiduals.resumeCursor(prefs.getString(scope + "digest", null), digest,
             prefs.getLong(scope + "cursor", 0))
         // Build the deterministic ordered list once. No number-of-targets limit for a session.
-        val queue = common.asSequence().filter { it > initialCursor && it !in bad }.sorted().iterator()
+        val eligible = common.filterNot { it in bad }.sorted()
+        val queue = eligible.asSequence().filter { it > initialCursor }.iterator()
+        val legacyScope = "scope_${pair.name}_"
+        val legacyCursor = prefs.getLong(legacyScope + "cursor", 0)
+        val sameLegacyInputs = prefs.getString(legacyScope + "digest", null) == digest
+        val replayProgress = if (sameLegacyInputs && legacyCursor > 0)
+            HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
-            .put("indexIntersection", common.size).put("ebExcluded", common.count { it in bad })
+            .put("indexIntersection", common.size).put("ebExcluded", common.size - eligible.size)
+            .put("legacyCursor", legacyCursor).put("legacySameInputs", sameLegacyInputs)
+            .put("replayOldCohortSize", replayProgress.cohortSize).put("replayOldCohortDone", replayProgress.finished)
         val noTargets = !queue.hasNext()
         while (queue.hasNext()) {
             currentCoroutineContext().ensureActive()
@@ -563,6 +578,8 @@ internal class HunterSurveyRunner @Inject constructor(
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
                 else result.status
             val summary = snapshot.put("lastTic", tic).put("decision", reason.encode())
+            if (replayProgress.cohortSize > 0)
+                summary.put("replayOldCohortDone", HunterResiduals.replayProgress(eligible, legacyCursor, tic).finished)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)

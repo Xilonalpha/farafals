@@ -36,6 +36,7 @@ internal fun HunterStatus.localizedText(localizedContext: Context): String {
         HunterStatus.Kind.ARCHIVE_REDETECTED -> R.string.hunter_archive_redetected
         HunterStatus.Kind.RESIDUAL_INSUFFICIENT -> R.string.hunter_residual_insufficient
         HunterStatus.Kind.RESIDUAL_SPLIT_FAILED -> R.string.hunter_residual_split_failed
+        HunterStatus.Kind.RESIDUAL_WORK_LIMIT -> R.string.hunter_residual_work_limit
         HunterStatus.Kind.KNOWN_UNCONFIRMED -> R.string.hunter_tce_known_unconfirmed
         HunterStatus.Kind.CATALOGUED_HOST -> R.string.hunter_tce_catalogued_host
         HunterStatus.Kind.NO_CATALOG_MATCH -> R.string.hunter_tce_no_match

@@ -33,10 +33,11 @@ internal object HunterResidualRegression {
         check(dominant.isSignificant && dominant.weightingMode == "WEIGHTED_FLUX_ERR")
         val local = HunterEphemeris(f.tic, dominant.bestPeriodDays, dominant.bestEpochBtjd, dominant.transitDurationHours)
         val reference = HunterEphemeris(f.tic, f.period, f.epoch, f.duration)
-        check(HunterTceMatcher.compare(local, reference, a.first().btjd, b.last().btjd)?.multiplier == 1)
+        val match = checkNotNull(HunterTceMatcher.compare(local, reference, a.first().btjd, b.last().btjd))
+        check(match.multiplier == 1)
         val primary = predictSector(b, local.epochBtjd, local.periodDays, local.durationHours, dominant.transitDepthPpm / 1e6)
         check(HunterResiduals.canMask(true, HunterResiduals.passesRepeat(1, primary)))
-        val masks = listOf(local, reference)
+        val masks = listOf(HunterResiduals.knownTransitMask(local, reference, match))
         val ra = HunterResiduals.apply(a, masks)
         val rb = HunterResiduals.apply(b, masks)
         check(HunterResiduals.usable(ra, a.size) && HunterResiduals.usable(rb, b.size))
@@ -46,13 +47,58 @@ internal object HunterResidualRegression {
             "primarySupport=${primary.supported}/${primary.covered} retained=${ra.size}/${a.size},${rb.size}/${b.size} " +
             "residual=${peak.bestPeriodDays} SDE=${peak.sde} held=${residual.status} " +
             "support=${residual.supported}/${residual.covered} controls=${residual.control}")
-        // A genuine candidate in A still cannot become a reviewed residual if the frozen B check fails.
+        knownEphemerisAudit(f, b, log)
+        // A candidate in A still cannot become a reviewed residual if the frozen B check fails.
         check(!HunterResiduals.passesRepeat(2, residual))
         check(!HunterResiduals.canMask(false, HunterResiduals.passesRepeat(2, residual)))
         when (f.label) {
             "EXOMAST_231717326" -> check(primary.supported == 17 && HunterResiduals.passesRepeat(1, primary))
             "TOI_270" -> check(primary.supported == 7 && primary.control == 1 && abs(peak.bestPeriodDays - 5.689) < .02)
             "L_98_59" -> check(HunterResiduals.passesRepeat(1, primary) && abs(peak.bestPeriodDays - 2.253) < .01)
+        }
+    }
+
+
+    private data class Known(val name: String, val period: Double, val epoch: Double, val hours: Double, val ppm: Double)
+
+    private fun knownEphemerisAudit(f: Fixture, heldOut: List<RawFitsCadence>, log: (String) -> Unit) {
+        // Exo.MAST DV: TOI-270 S97 TCEs 1/2/3 (none fitted on S98).
+        // L 98-59 S9 TCE1/2 and S1–9 TCE3 (none fitted on S10).
+        val refs = when (f.label) {
+            "TOI_270" -> listOf(
+                Known("c", 5.660618532775812, 3936.7172736122047, 1.6681962617243054, 3768.0711208653906),
+                Known("d", 11.379248316869083, 3938.732100033752, 2.1223425386151025, 3071.773620299112),
+                Known("b", 3.359877006933005, 3934.098286760079, 1.3923059065704617, 1036.4966796383655))
+            "L_98_59" -> listOf(
+                Known("c", 3.6908914657490293, 1544.4243896132423, 1.2042610850321847, 1670.0979863637601),
+                Known("b", 2.2535983007598626, 1544.1644182763312, .9094752736856802, 702.9631815542119),
+                Known("d", 7.450841683697682, 1355.2870638659444, .7702653250792246, 1658.6592380183645))
+            else -> return
+        }
+        fun Known.ephemeris() = HunterEphemeris(f.tic, period, epoch, hours)
+        for (reference in refs) {
+            val e = reference.ephemeris()
+            val others = refs.filter { it != reference }.map { it.ephemeris() }
+            val residual = HunterResiduals.apply(heldOut, others)
+            val before = HunterResiduals.transitCoverage(heldOut, e)
+            val after = HunterResiduals.transitCoverage(residual, e)
+            val test = predictSector(residual, e.epochBtjd, e.periodDays, e.durationHours, reference.ppm / 1e6)
+            check(after.keys.all { it in before } && after.values.sum() <= before.values.sum())
+            log("FROZEN_ARCHIVE ${f.label} ${reference.name} B=S${f.b} period=${e.periodDays} " +
+                "events=${before.size}->${after.size} cadences=${before.values.sum()}->${after.values.sum()} " +
+                "support=${test.supported}/${test.covered} ${test.status} controls=${test.control}")
+            if (f.label == "TOI_270" && reference.name == "d") {
+                check(test.supported == 3 && test.covered == 3 && test.control == 0)
+                check(!HunterResiduals.passesRepeat(2, test)) // measured recovery, too little coverage for an alert
+            }
+        }
+        if (f.label == "TOI_270") {
+            val d = refs.single { it.name == "d" }.ephemeris()
+            val alias = d.copy(periodDays = d.periodDays / 2)
+            val official = HunterResiduals.knownTransitMask(alias, d, checkNotNull(HunterTceMatcher.compare(
+                alias, d, heldOut.first().btjd, heldOut.last().btjd)))
+            check(official.periodDays == d.periodDays)
+            check(HunterResiduals.apply(heldOut, listOf(official)).size >= HunterResiduals.apply(heldOut, listOf(alias)).size)
         }
     }
 

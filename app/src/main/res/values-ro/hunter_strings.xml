@@ -60,4 +60,6 @@
     <string name="hunter_archive_redetected">Semnal asociat unei efemeride planetare publicate. Nu este o descoperire nouă.</string>
     <string name="hunter_residual_insufficient">După mascarea tranzitelor au rămas prea puține date utilizabile; nu s-a raportat un semnal suplimentar.</string>
     <string name="hunter_residual_split_failed">Semnalul rezidual nu s-a repetat în ambele jumătăți ale sectorului de verificare.</string>
+    <string name="hunter_residual_work_limit">Căutarea reziduală a atins bugetul de calcul. Alte semnale nu sunt excluse.</string>
+    <string name="hunter_replay_old_cohort">Ținte din lotul anterior reverificate: %1$d / %2$d</string>
 </resources>

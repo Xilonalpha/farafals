@@ -60,4 +60,6 @@
     <string name="hunter_archive_redetected">Segnale associato a una effemeride planetaria pubblicata. Non è una nuova scoperta.</string>
     <string name="hunter_residual_insufficient">Dopo il mascheramento restano troppo pochi dati utilizzabili; nessun ulteriore segnale segnalato.</string>
     <string name="hunter_residual_split_failed">Il segnale residuo non si è ripetuto in entrambe le metà del settore di verifica.</string>
+    <string name="hunter_residual_work_limit">La ricerca residua ha raggiunto il limite di calcolo. Non si escludono altri segnali.</string>
+    <string name="hunter_replay_old_cohort">Obiettivi del lotto precedente riverificati: %1$d / %2$d</string>
 </resources>
