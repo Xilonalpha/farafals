@@ -9,9 +9,21 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 object RechartsDashboardHtmlBuilder {
+    internal enum class ArchiveOrigin(val labelKey: String) {
+        BUNDLED("bundled"), SAVED_NASA("savedNasa"), SESSION_NASA("sessionNasa"), UNVERIFIED("unverifiedOrigin")
+    }
+
+    internal fun archiveOrigin(candidate: ExoplanetCandidate): ArchiveOrigin = when {
+        candidate.archiveRetrievedAtMillis?.let { it > 0L } == true && candidate.isLocalSnapshot -> ArchiveOrigin.SAVED_NASA
+        candidate.archiveRetrievedAtMillis?.let { it > 0L } == true -> ArchiveOrigin.SESSION_NASA
+        candidate.isLocalSnapshot && candidate.isBundledArchiveRecord -> ArchiveOrigin.BUNDLED
+        else -> ArchiveOrigin.UNVERIFIED
+    }
+
     internal data class PopulationChartScope(
         val inputRows: Int,
         val bundledRows: Int,
+        val originCounts: Map<ArchiveOrigin, Int>,
         val confirmedRows: Int,
         val screeningRows: Int,
         val habitableZoneRows: Int,
@@ -29,7 +41,8 @@ object RechartsDashboardHtmlBuilder {
                 (archiveChartRadius(c) != null || archiveChartMass(c) != null)
         }
         val flags = candidates.map(::archivePopulationFlagsForChart)
-        return PopulationChartScope(candidates.size, candidates.count { it.isLocalSnapshot },
+        val origins = candidates.groupingBy(::archiveOrigin).eachCount()
+        return PopulationChartScope(candidates.size, origins[ArchiveOrigin.BUNDLED] ?: 0, origins,
             flags.count { it.confirmed }, flags.count { it.hasScreeningFlag },
             flags.count { it.inHabitableZone }, flags.count { it.unvetted },
             eligible.size, eligible.count { archiveChartRadius(it) != null },
@@ -74,7 +87,9 @@ object RechartsDashboardHtmlBuilder {
             obj.put("hasScreeningFlag", flags.hasScreeningFlag)
             obj.put("screeningFlag", flags.screeningFlag.orEmpty())
             obj.put("source", c.catalogSource.displayName)
-            obj.put("bundled", c.isLocalSnapshot)
+            val origin = archiveOrigin(c)
+            obj.put("bundled", origin == ArchiveOrigin.BUNDLED)
+            obj.put("origin", origin.labelKey)
             obj.put("table", c.archiveTable.orEmpty())
             obj.put("radiusReference", (c.parameterReferences["pl_rade"] ?: c.parameterReferences["koi_prad"]).orEmpty())
             obj.put("massReference", c.parameterReferences["pl_bmasse"].orEmpty())
@@ -97,34 +112,37 @@ object RechartsDashboardHtmlBuilder {
         return jsonArray
     }
 
+    internal fun archiveOriginLabel(origin: ArchiveOrigin, language: AppLanguage): String =
+        scopeTranslations(language).getValue(origin.labelKey)
+
     private fun scopeTranslations(language: AppLanguage): Map<String, String> {
-        val keys = listOf("loadedScope", "bundled", "catalogCache", "sampleScope",
+        val keys = listOf("loadedScope", "bundled", "sessionNasa", "savedNasa", "unverifiedOrigin", "sampleScope",
             "scopeNote", "chartShown", "axisEligible", "radiusReference", "massReference",
             "shortPeriod", "kpiAnom", "fAnom", "legAnom", "kpiPlot", "kpiConf", "retrieved")
         val values = when (language) {
             AppLanguage.ROMANIAN -> listOf(
-                "Înregistrări încărcate", "Date locale", "Import NASA din sesiune", "Puncte pe pagina curentă",
+                "Înregistrări încărcate", "Catalog inclus", "Import NASA din sesiune", "Import NASA salvat", "Proveniență neconfirmată", "Puncte pe pagina curentă",
                 "Numărătorile se referă doar la pagina curentă. Folosește distribuția pentru întregul catalog combinat.",
                 "Afișate pe axă în această pagină", "Eligibile pe axă", "Referința razei", "Referința masei",
                 "Perioadă de catalog ultra-scurtă (<1 zi)", "Perioade sub o zi", "Sub o zi", "Perioadă de catalog sub o zi",
                 "Eligibile pentru grafic / încărcate", "Confirmate în datele încărcate", "Descărcat la (UTC)"
             )
             AppLanguage.ITALIAN -> listOf(
-                "Record caricati", "Dati locali", "Import NASA della sessione", "Punti della pagina corrente",
+                "Record caricati", "Catalogo incluso", "Import NASA della sessione", "Import NASA salvato", "Provenienza non verificata", "Punti della pagina corrente",
                 "I totali riguardano solo la pagina corrente. Usa la distribuzione per il catalogo combinato.",
                 "Mostrati sull’asse nella pagina", "Idonei per asse", "Riferimento del raggio", "Riferimento della massa",
                 "Periodo catalogato ultra-corto (<1 giorno)", "Periodi sotto un giorno", "Sotto un giorno", "Periodo catalogato sotto un giorno",
                 "Idonei al grafico / caricati", "Confermati nei dati caricati", "Recuperato il (UTC)"
             )
             AppLanguage.GERMAN -> listOf(
-                "Geladene Datensätze", "Lokale Daten", "NASA-Import dieser Sitzung", "Punkte der aktuellen Seite",
+                "Geladene Datensätze", "Mitgelieferter Katalog", "NASA-Import dieser Sitzung", "Gespeicherter NASA-Import", "Herkunft nicht verifiziert", "Punkte der aktuellen Seite",
                 "Die Summen gelten nur für diese Seite. Die Verteilung umfasst den kombinierten Katalog.",
                 "Auf der Achse in dieser Seite angezeigt", "Für Achse geeignet", "Radiusreferenz", "Massenreferenz",
                 "Ultrakurze Katalogperiode (<1 Tag)", "Perioden unter einem Tag", "Unter einem Tag", "Katalogperiode unter einem Tag",
                 "Darstellbar / geladen", "Bestätigt in geladenen Daten", "Abgerufen am (UTC)"
             )
             else -> listOf(
-                "Loaded records", "Local records", "NASA import this session", "Points on current page",
+                "Loaded records", "Bundled catalogue", "NASA import this session", "Saved NASA import", "Origin unverified", "Points on current page",
                 "Counts cover this page only. Use distributions for the combined catalogue.",
                 "Shown on axis on this page", "Axis-eligible records", "Radius reference", "Mass reference",
                 "Ultra-short catalog period (<1 day)", "Periods under one day", "Under one day", "Catalog period under one day",
@@ -392,6 +410,9 @@ object RechartsDashboardHtmlBuilder {
   <script>
     const TOTAL_INPUT_COUNT = ${scope.inputRows};
     const TOTAL_BUNDLED = ${scope.bundledRows};
+    const TOTAL_SAVED_NASA = ${scope.originCounts[ArchiveOrigin.SAVED_NASA] ?: 0};
+    const TOTAL_SESSION_NASA = ${scope.originCounts[ArchiveOrigin.SESSION_NASA] ?: 0};
+    const TOTAL_UNVERIFIED = ${scope.originCounts[ArchiveOrigin.UNVERIFIED] ?: 0};
     const TOTAL_CONFIRMED = ${scope.confirmedRows};
     const TOTAL_SCREENING = ${scope.screeningRows};
     const TOTAL_HZ = ${scope.habitableZoneRows};
@@ -451,7 +472,7 @@ object RechartsDashboardHtmlBuilder {
 
       const sub = document.createElement("div");
       sub.className = "tooltip-tic";
-      sub.textContent = [item.tic, item.kic, item.source, item.table, item.bundled ? I18N.bundled : I18N.catalogCache].filter(Boolean).join(" • ");
+      sub.textContent = [item.tic, item.kic, item.source, item.table, I18N[item.origin]].filter(Boolean).join(" • ");
       box.appendChild(sub);
 
       function addRow(label, value, color) {
@@ -582,7 +603,8 @@ object RechartsDashboardHtmlBuilder {
           '</div>' +
           '<div class="chart-container" style="font-size:10px;color:#94A3B8">' +
             I18N.loadedScope + ': ' + TOTAL_INPUT_COUNT + ' · ' + I18N.bundled + ': ' + TOTAL_BUNDLED + ' · ' +
-            I18N.catalogCache + ': ' + (TOTAL_INPUT_COUNT - TOTAL_BUNDLED) + '<br>' +
+            I18N.sessionNasa + ': ' + TOTAL_SESSION_NASA + ' · ' + I18N.savedNasa + ': ' + TOTAL_SAVED_NASA + ' · ' +
+            I18N.unverifiedOrigin + ': ' + TOTAL_UNVERIFIED + '<br>' +
             I18N.sampleScope + ': ' + RAW_EXOPLANETS.length + ' / ' + TOTAL_CHART_ELIGIBLE + '. ' + I18N.scopeNote +
           '</div>' +
           '<div class="header-bar">' +

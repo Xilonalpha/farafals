@@ -74,8 +74,11 @@ class HunterBlsCheckpointTest {
             }
         }
         HunterFileSpectrum(manifest, key, grid).use {
-            assertEquals(e.runBoxLeastSquares(rows, .6, 18.0, grid),
-                e.scanBoxLeastSquares(rows, .6, 18.0, grid, spectrum = it))
+            val retained = requireNotNull(e.scanBoxLeastSquares(rows, .6, 18.0, grid, spectrum = it, collectShadowRegions = true))
+            val direct = requireNotNull(e.scanBoxLeastSquares(rows, .6, 18.0, grid, collectShadowRegions = true))
+            assertTrue(direct.shadowRegionTrials.isNotEmpty())
+            assertEquals(direct, retained)
+            assertEquals(e.runBoxLeastSquares(rows, .6, 18.0, grid), retained.copy(shadowRegionTrials = emptyList()))
         }
     }
 

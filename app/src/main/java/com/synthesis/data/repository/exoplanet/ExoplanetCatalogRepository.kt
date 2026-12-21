@@ -323,7 +323,7 @@ class ExoplanetCatalogRepository internal constructor(
                 stellarEffTempK=item.stellarEffTempK.takeIf { supported }, stellarTeffK=item.stellarEffTempK.takeIf { supported },
                 stellarRadiusSun=item.stellarRadiusSun.takeIf { supported }, hostStarRadiusSun=item.stellarRadiusSun.takeIf { supported },
                 earthSimilarityIndex=null, esi=null, isInHabitableZone=hz=="IN_HZ", hzStatus=hz)
-        } + verifiedOfflineSupplement()).map { it.copy(timestamp = 0L) }
+        } + verifiedOfflineSupplement()).map { it.copy(timestamp = 0L, isBundledArchiveRecord = true) }
     }
 
     private fun verifiedOfflineSupplement(): List<ExoplanetCandidate> {

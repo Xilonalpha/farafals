@@ -8,6 +8,9 @@ on:
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt'
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvrTransport.kt'
       - 'repair_audit/dv_archive/OfficialDvrReplay.kt'
+      - 'app/src/main/java/com/synthesis/engine/validation/TessSpocEvidenceExport.kt'
+      - 'repair_audit/dv_archive/OfficialDvrExportReplay.kt'
+      - 'repair_audit/dv_archive/verify-spoc-export.py'
       - 'repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md'
       - 'app/src/main/java/com/synthesis/ui/screens/xilon/OfficialSpocDvCard.kt'
   workflow_dispatch:
@@ -43,6 +46,18 @@ jobs:
             curl --proto '=https' --proto-redir '=https' -fLsS --max-time 120 --retry 3 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F$n" -o "dvr-evidence/$n"
           done
           java -jar "$RUNNER_TEMP/dvr.jar" dvr-evidence | tee dvr-evidence/archive-checks.log
+      - name: Verify the archive-only evidence export against the original XML
+        run: |
+          set -o pipefail
+          curl --proto '=https' -fLsS --retry 3 https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.jar -o "$RUNNER_TEMP/gson.jar"
+          printf '%s  %s\n' '57928d6e5a6edeb2abd3770a8f95ba44dce45f3b23b7a9dc2b309c581552a78b' "$RUNNER_TEMP/gson.jar" | sha256sum -c -
+          mkdir -p dvr-evidence/receipts
+          "$RUNNER_TEMP/kotlinc/bin/kotlinc" -cp "$RUNNER_TEMP/gson.jar" \
+            app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt \
+            app/src/main/java/com/synthesis/engine/validation/TessSpocEvidenceExport.kt \
+            repair_audit/dv_archive/OfficialDvrExportReplay.kt -include-runtime -d "$RUNNER_TEMP/dvr-export.jar"
+          java -cp "$RUNNER_TEMP/dvr-export.jar:$RUNNER_TEMP/gson.jar" OfficialDvrExportReplayKt dvr-evidence dvr-evidence/receipts
+          python3 repair_audit/dv_archive/verify-spoc-export.py dvr-evidence dvr-evidence/receipts | tee dvr-evidence/receipt-checks.log
       - name: Package exact source and public archive fixtures
         run: |
           cp repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md dvr-evidence/README.md

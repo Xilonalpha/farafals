@@ -19,6 +19,11 @@ class HunterDiscoveryCampaignTest {
         assertEquals(CampaignEligibility.OUT_OF_SCOPE,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS.eligibility(noEvents))
         assertEquals("legacy_", HunterDiscoveryCampaign.INDEX_ROSTER.checkpoint("legacy_"))
         assertEquals(4,HunterDiscoveryCampaign.entries.map { it.checkpoint("legacy_") }.distinct().size)
+        assertEquals("legacy_campaign_SINGLE_DIP_REVIEW_", HunterDiscoveryCampaign.SINGLE_DIP_REVIEW.checkpoint("legacy_"))
+        for (c in listOf(HunterDiscoveryCampaign.NO_RECORDED_EVENTS,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS)) {
+            assertNotEquals("legacy_campaign_${c.name}_",c.checkpoint("legacy_"))
+            assertTrue(c.checkpoint("legacy_").endsWith("_native_review_v2_"))
+        }
     }
 
     @Test fun archivedCommunitySingleEventDoesNotBecomeAZeroPeriod() {

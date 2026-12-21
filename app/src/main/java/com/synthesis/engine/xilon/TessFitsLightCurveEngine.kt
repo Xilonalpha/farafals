@@ -1455,6 +1455,47 @@ class TessFitsLightCurveEngine @Inject constructor(
         return selected.drop(1)
     }
 
+    /**
+     * Three separated A-ranked trial regions from the entire evaluated grid,
+     * not the top display cells of an oversampled lobe. At most three read-only
+     * passes, constant selection memory, first grid index wins exact ties.
+     */
+    internal fun fullSpectrumShadowTrials(
+        count: Int, baseline: Double, dominant: Double,
+        periodAt: (Int) -> Double,
+        replay: ((Double) -> Unit) -> Unit,
+    ): List<Double> {
+        if (count < 2 || !baseline.isFinite() || baseline <= 0 ||
+            !dominant.isFinite() || dominant <= 0) return emptyList()
+        val frequencies = arrayListOf(1.0 / dominant)
+        if (!frequencies.first().isFinite()) return emptyList()
+        val alternatives = arrayListOf<Double>()
+        repeat(3) {
+            var selected = -1
+            var selectedPower = 0.0
+            var index = 0
+            replay { power ->
+                val i = index++
+                check(i < count)
+                if (power.isFinite() && power > selectedPower) {
+                    val period = periodAt(i)
+                    val frequency = 1.0 / period
+                    if (period.isFinite() && period > 0.0 && frequency.isFinite() &&
+                        frequencies.none { abs(it - frequency) * baseline < 1 }) {
+                        selected = i
+                        selectedPower = power
+                    }
+                }
+            }
+            check(index == count)
+            if (selected < 0) return alternatives
+            val period = periodAt(selected)
+            alternatives += period
+            frequencies += 1.0 / period
+        }
+        return alternatives
+    }
+
     internal data class BlsOutput(
         val bestPeriodDays: Double,
         val bestEpochBtjd: Double,
@@ -1468,7 +1509,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val weightingMode: String,
         val uncensoredSde: Double? = null,
         val maximumSignalResidue: Double? = null,
-        val diagnosticBox: BlsDiagnosticBox? = null
+        val diagnosticBox: BlsDiagnosticBox? = null,
+        val shadowRegionTrials: List<Double> = emptyList(),
     )
 
     /** Powers and the winning box for one contiguous prefix of the exact global grid. */
@@ -1507,6 +1549,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         spectrum: BlsSpectrum? = null,
         onCommit: (Int) -> Unit = {},
         fixedTrialOnly: Boolean = false,
+        collectShadowRegions: Boolean = false,
         checkActive: () -> Unit = {},
     ): BlsOutput? {
         val n = cadences.size
@@ -1729,7 +1772,9 @@ class TessFitsLightCurveEngine @Inject constructor(
             diagnosticBox = if (bestSr.isFinite() && bestSr > 0.0 && bestPeriod.isFinite() && bestPeriod > 0.0 &&
                 durationHours.isFinite() && durationHours > 0 &&
                 bestEpochBtjd.isFinite() && bestDepthFrac.isFinite() && bestDepthFrac in 0.0..1.0 && bestDepthFrac > 0.0)
-                BlsDiagnosticBox(bestPeriod,bestEpochBtjd,durationHours,bestDepthFrac*1e6) else null
+                BlsDiagnosticBox(bestPeriod,bestEpochBtjd,durationHours,bestDepthFrac*1e6) else null,
+            shadowRegionTrials = if (collectShadowRegions && !fixedTrialOnly && bestSr > 0.0)
+                fullSpectrumShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay) else emptyList(),
         )
     }
 

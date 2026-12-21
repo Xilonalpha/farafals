@@ -44,6 +44,21 @@ class ArchivePresentationTest {
         assertTrue(html.contains("fixture"))
     }
 
+    @Test fun archiveChartDoesNotPresentCacheOrUnknownAsLive() {
+        val rows = listOf(catalog.copy(isLocalSnapshot = true, isBundledArchiveRecord = true),
+            catalog.copy(isLocalSnapshot = true, archiveRetrievedAtMillis = 1234),
+            catalog.copy(archiveRetrievedAtMillis = 1234),
+            catalog.copy(archiveRetrievedAtMillis = 0), catalog.copy(isLocalSnapshot = true))
+        val scope = RechartsDashboardHtmlBuilder.chartScope(rows)
+        assertEquals(1, scope.bundledRows)
+        assertEquals(listOf(1, 1, 1, 2), RechartsDashboardHtmlBuilder.ArchiveOrigin.entries.map { scope.originCounts[it] })
+        val data = RechartsDashboardHtmlBuilder.buildPlottableJsonArray(rows)
+        assertEquals(listOf("bundled", "savedNasa", "sessionNasa", "unverifiedOrigin", "unverifiedOrigin"),
+            (0 until data.length()).map { data.getJSONObject(it).getString("origin") })
+        assertFalse(data.getJSONObject(1).getBoolean("bundled"))
+        assertTrue(RechartsDashboardHtmlBuilder.buildHtml(rows).contains("const TOTAL_SAVED_NASA = 1;"))
+    }
+
     @Test fun physicalRadiusAndDerivedRadiusKeepSeparateLabels() {
         val reported = presentedArchiveRadius(catalog)
         assertFalse(reported.estimated)
@@ -60,7 +75,7 @@ class ArchivePresentationTest {
     }
 
     @Test fun fullFlagsAndAxisEligibilityAreIndependentOfBoundedChart() {
-        val bundled = catalog.copy(toiId = "bundled", isLocalSnapshot = true,
+        val bundled = catalog.copy(toiId = "bundled", isLocalSnapshot = true, isBundledArchiveRecord = true,
             disposition = TfopwgDisposition.CONFIRMED, orbitalPeriodDays = 0.7)
         val confirmedWithoutPeriod = catalog.copy(toiId = "no period", disposition = TfopwgDisposition.CP,
             orbitalPeriodDays = null)

@@ -48,7 +48,7 @@ data class ExoplanetCandidate(
     val photometricBand: String = "Tmag",
     /** SYN-115: Explicit HZ classification ("IN_HZ", "OUTSIDE_HZ", "UNKNOWN"). */
     val hzStatus: String = if (isInHabitableZone) "IN_HZ" else "UNKNOWN",
-    /** SYN-047, SYN-334: True when record originates from a static bundled snapshot rather than live TAP query. */
+    /** Whether this row is served locally, including cache; not proof it shipped with the app. */
     val isLocalSnapshot: Boolean = false,
     /** SYN-334: Provenance of planetary radius ("MEASURED_TRANSIT", "ESTIMATED_MR_RELATION", "CATALOG"). */
     val radiusProvenance: String = "CATALOG",
@@ -62,7 +62,9 @@ data class ExoplanetCandidate(
     val isCircumbinary: Boolean = false,
     val officialKoiId: String? = null,
     /** Stable archive row identity; never a host identifier shared by several planets. */
-    val archiveObjectKey: String? = null
+    val archiveObjectKey: String? = null,
+    /** Set only on rows loaded from the packaged, checked Archive population. */
+    val isBundledArchiveRecord: Boolean = false
 )
 
 enum class TfopwgDisposition {

@@ -259,3 +259,5 @@ tests do not substitute for physical Android document-provider validation.
 - Cumulative ledger and phone-only boundary: [evidence and census](../audit_registry/lot-census-2026-12-21.md).
 
 - [Hunter sensitivity scope and unpromoted signal evidence](../planet_hunter/SENSITIVITY_RECONCILIATION.md).
+
+- [Lotul cumulativ Hunter, proveniență și FAP](../planet_hunter/FINALIZATION_LOT1.md).

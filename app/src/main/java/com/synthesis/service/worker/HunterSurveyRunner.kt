@@ -519,22 +519,41 @@ internal class HunterSurveyRunner @Inject constructor(
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         val completedGrids = mutableListOf<JSONObject>()
+        var shortBandReview: JSONObject? = null
+        fun retainShortReview(review: JSONObject): String {
+            val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane","SHORT_PERIOD")
+                .put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
+                .put("discoveryProducts",a.receipt()).put("validationProducts",holdout.receipt())
+                .put("diagnostic",review)
+            val payload = receipt.toString().toByteArray(Charsets.UTF_8)
+            checkResources(payload.size)
+            state.checkActive()
+            return try {
+                HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-unpromoted-v1"),payload)
+            } catch (e: IOException) {
+                throw HunterResumableTransport.LocalStorage(e)
+            }
+        }
         fun terminal(kind: Kind, unvetted: JSONObject? = null): Search {
-            if (unvetted != null) {
-                val fits = unvetted.optJSONObject("dominantTrial") != null ||
-                    (unvetted.optJSONArray("alternateBoxTrials")?.length() ?: 0) > 0
-                unvetted.put("evidenceClass", when {
+            val evidence = unvetted ?: shortBandReview?.let { JSONObject() }
+            shortBandReview?.let { evidence?.put("shortPeriodReview", it) }
+            if (evidence != null) {
+                val hasStandardFit = evidence.optJSONObject("dominantTrial") != null ||
+                    (evidence.optJSONArray("alternateBoxTrials")?.length() ?: 0) > 0
+                val fits = hasStandardFit || shortBandReview?.optJSONObject("dominantTrial") != null
+                evidence.put("evidenceClass", when {
                     kind in setOf(Kind.A_ECLIPSE_WARNING, Kind.B_ECLIPSE_WARNING, Kind.B_CONTROL_ALERT) ->
                         "CONTRARY_INDICATOR_NOT_ASTROPHYSICAL_REJECTION"
                     kind == Kind.RESIDUAL_INSUFFICIENT -> "INSUFFICIENT_OBSERVATIONS_FOR_NEXT_PASS"
                     !fits -> "NO_ESTIMABLE_TRIAL"
                     else -> "INSUFFICIENT_EVIDENCE_FOR_PROMOTION"
                 })
-                if (fits || kind == Kind.RESIDUAL_INSUFFICIENT) {
-                    unvetted.put("discoveryProducts", a.receipt()).put("validationProducts", holdout.receipt())
+                if (hasStandardFit || kind == Kind.RESIDUAL_INSUFFICIENT) {
+                    evidence.put("discoveryProducts", a.receipt()).put("validationProducts", holdout.receipt())
                 }
             }
-            return Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList(), unvetted,
+            return Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList(), evidence,
                 campaignSelection = selection?.second?.put("eligibility", CampaignEligibility.ELIGIBLE.name))
         }
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
@@ -554,71 +573,125 @@ internal class HunterSurveyRunner @Inject constructor(
                     fit.bestPeriodDays.isFinite() && fit.bestPeriodDays in inBand.minimum..inBand.maximum &&
                     fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
                     fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
-            fun gridReceipt(completed: Int) = JSONObject().put("minimumDays", standard.minimum)
-                .put("maximumDays", standard.maximum).put("requestedGridPoints", standard.gridPoints)
-                .put("completedGridPoints", completed).put("remainingGridPoints", standard.gridPoints - completed)
-                .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
-                .put("requiredGridPoints", if (standard.requiredGridPoints.isFinite()) standard.requiredGridPoints else JSONObject.NULL)
-                .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", spent)
-                .put("limitWork", limit).put("executed", completed == standard.gridPoints)
-            fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false) =
-                PendingGrid(gridReceipt(completed).put("reason",reason),completedGrids.toList(),blocked)
-            if (standard.gridPoints < 2 || standard.requiredGridPoints > Int.MAX_VALUE.toDouble())
-                throw pendingGrid(0,"UNREPRESENTABLE_GRID",blocked=true)
-            val costPerPoint = standard.gridWork(residualA.size) / standard.gridPoints
-            if (costPerPoint > limit)
-                throw pendingGrid(0,"SINGLE_GRID_POINT_EXCEEDS_BUDGET",blocked=true)
-            val key = HunterBlsCheckpoint.identity(
-                listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
-                pass, standard.minimum, standard.maximum, standard.gridPoints, residualA,
-            )
-            val manifest = File(checkpoints, "${pass}-ab.spectrum")
-            val (bls, completeCount) = try {
-                checkResources(256 * 8)
-                val old = if (manifest.isFile) null else
-                    HunterBlsCheckpoint(File(checkpoints, "${pass}-ab.bin")).load(key, standard.gridPoints)
-                val resumeContext = currentCoroutineContext()
-                HunterFileSpectrum(manifest, key, standard.gridPoints, old) {
-                    resumeContext.ensureActive()
-                    state.checkActive()
-                }.use { spectrum ->
-                    var output: TessFitsLightCurveEngine.BlsOutput?
-                    do {
-                        val completed = spectrum.count
-                        if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
-                            spent = 0L
-                        val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
-                        val stop = (completed + allowance).coerceAtMost(standard.gridPoints.toLong()).toInt()
-                        if (completed < standard.gridPoints && stop == completed)
-                            throw pendingGrid(completed,"BUDGET")
-                        state.analyze(p.tic)
-                        val context = currentCoroutineContext()
-                        var latest = completed
-                        output = engine.scanBoxLeastSquares(residualA, standard.minimum, standard.maximum,
-                            standard.gridPoints, stopExclusive = stop, spectrum = spectrum, onCommit = { count ->
-                                spent += (count - latest) * costPerPoint
-                                latest = count
-                                if (count < standard.gridPoints) {
-                                    if (sliceExpired()) throw pendingGrid(count,"TIME_SLICE")
-                                    checkResources(256 * 8)
-                                }
-                            },
-                        ) {
-                            context.ensureActive()
-                            state.checkActive()
-                        }
-                        if (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
-                    } while (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
-                    if (output == null)
-                        throw pendingGrid(spectrum.count,"BUDGET")
-                    output to spectrum.count
+            suspend fun scanWindow(wanted: HunterResiduals.Window, shortReview: Boolean): Triple<TessFitsLightCurveEngine.BlsOutput, Int, ByteArray> {
+                fun gridReceipt(completed: Int) = JSONObject().put("band", if (shortReview) "SHORT_REVIEW_ONLY" else "STANDARD").put("minimumDays", wanted.minimum)
+                    .put("maximumDays", wanted.maximum).put("requestedGridPoints", wanted.gridPoints)
+                    .put("completedGridPoints", completed).put("remainingGridPoints", wanted.gridPoints - completed)
+                    .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
+                    .put("requiredGridPoints", if (wanted.requiredGridPoints.isFinite()) wanted.requiredGridPoints else JSONObject.NULL)
+                    .put("requestedWork", wanted.gridWork(residualA.size)).put("spentWork", spent)
+                    .put("limitWork", limit).put("executed", completed == wanted.gridPoints)
+                fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false) =
+                    PendingGrid(gridReceipt(completed).put("reason",reason)
+                        .put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),completedGrids.toList(),blocked)
+                if (wanted.gridPoints < 2 || wanted.requiredGridPoints > Int.MAX_VALUE.toDouble())
+                    throw pendingGrid(0,"UNREPRESENTABLE_GRID",blocked=true)
+                val costPerPoint = wanted.gridWork(residualA.size) / wanted.gridPoints
+                if (costPerPoint > limit)
+                    throw pendingGrid(0,"SINGLE_GRID_POINT_EXCEEDS_BUDGET",blocked=true)
+                val key = HunterBlsCheckpoint.identity(
+                    listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
+                    pass, wanted.minimum, wanted.maximum, wanted.gridPoints, residualA,
+                )
+                val stem = if (shortReview) "${pass}-short-ab" else "${pass}-ab"
+                val manifest = File(checkpoints, "$stem.spectrum")
+                val (bls, completeCount) = try {
+                    checkResources(256 * 8)
+                    val old = if (manifest.isFile) null else
+                        HunterBlsCheckpoint(File(checkpoints, "$stem.bin")).load(key, wanted.gridPoints)
+                    val resumeContext = currentCoroutineContext()
+                    HunterFileSpectrum(manifest, key, wanted.gridPoints, old) {
+                        resumeContext.ensureActive()
+                        state.checkActive()
+                    }.use { spectrum ->
+                        var output: TessFitsLightCurveEngine.BlsOutput?
+                        do {
+                            val completed = spectrum.count
+                            if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
+                                spent = 0L
+                            val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
+                            val stop = (completed + allowance).coerceAtMost(wanted.gridPoints.toLong()).toInt()
+                            if (completed < wanted.gridPoints && stop == completed)
+                                throw pendingGrid(completed,"BUDGET")
+                            state.analyze(p.tic)
+                            val context = currentCoroutineContext()
+                            var latest = completed
+                            output = engine.scanBoxLeastSquares(residualA, wanted.minimum, wanted.maximum,
+                                wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview, onCommit = { count ->
+                                    spent += (count - latest) * costPerPoint
+                                    latest = count
+                                    if (count < wanted.gridPoints) {
+                                        if (sliceExpired()) throw pendingGrid(count,"TIME_SLICE")
+                                        checkResources(256 * 8)
+                                    }
+                                },
+                            ) {
+                                context.ensureActive()
+                                state.checkActive()
+                            }
+                            if (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
+                        } while (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
+                        if (output == null)
+                            throw pendingGrid(spectrum.count,"BUDGET")
+                        output to spectrum.count
+                    }
+                } catch (e: IOException) {
+                    throw HunterResumableTransport.LocalStorage(e)
                 }
-            } catch (e: IOException) {
-                throw HunterResumableTransport.LocalStorage(e)
+                if (completeCount == wanted.gridPoints)
+                    completedGrids += gridReceipt(wanted.gridPoints).put("discoverySpanDays", baseline)
+                        .put("validationSpanDays", spanB).put("gridDriftDays", wanted.gridDriftDays)
+                return Triple(bls, completeCount, key)
             }
-            if (completeCount == standard.gridPoints)
-                completedGrids += gridReceipt(standard.gridPoints).put("discoverySpanDays", baseline)
-                    .put("validationSpanDays", spanB).put("gridDriftDays", standard.gridDriftDays)
+            // Native discovery campaigns cover a separate short band without changing
+            // any automatic acceptance rule or deriving a mask from that fit.
+            if (native && pass == 1) {
+                val short = HunterResiduals.periodWindow(baseline, spanB, pass, shortBand = true)
+                if (short == null) {
+                    shortBandReview = JSONObject().put("scope","SHADOW_ONLY_NO_PROMOTION").put("status","INSUFFICIENT_OBSERVATION_SPAN")
+                } else {
+                    val (fit, count) = scanWindow(short, shortReview = true)
+                    val box = fit.diagnosticBox
+                    val held = box?.let { predictSector(availableB,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
+                    val review = JSONObject().put("scope","SHADOW_ONLY_NO_PROMOTION")
+                        .put("status",fit.detectionStatus).put("minimumDays",short.minimum).put("maximumDays",short.maximum)
+                        .put("requestedGridPoints",short.gridPoints).put("completedGridPoints",count)
+                        .put("dominantTrial",box?.let {
+                            JSONObject().put("trialPeriodDays",it.periodDays).put("epochBtjd",it.epochBtjd)
+                                .put("durationHours",it.durationHours).put("depthPpm",it.depthPpm)
+                                .put("uncalibratedSde",fit.uncensoredSde ?: JSONObject.NULL)
+                        } ?: JSONObject.NULL)
+                        .put("supportedEpochsInA",fit.distinctTransitEpochsCount)
+                        .put("passesStandardNumericalControlsOnThisBand",qualifies(fit, short) &&
+                            HunterResiduals.depthGate(fit.transitDepthPpm) == HunterResiduals.DepthGate.WITHIN &&
+                            held?.let { HunterResiduals.passesRepeat(1,it) } == true)
+                        .put("holdoutStatus",held?.status ?: JSONObject.NULL)
+                        .put("holdoutSupported",held?.supported ?: JSONObject.NULL)
+                        .put("holdoutCovered",held?.covered ?: JSONObject.NULL)
+                        .put("holdoutControlHits",held?.control ?: JSONObject.NULL)
+                        .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                    if (box != null && count == short.gridPoints)
+                        review.put("unpromotedReceiptSha256",retainShortReview(review))
+                    shortBandReview = review
+                }
+            }
+            val (bls, completeCount, key) = scanWindow(standard, shortReview = false)
+            if (completeCount != standard.gridPoints) {
+                // Ineligible input or a collapsed numeric/flat series is not a negative
+                // result from an executed search. A real time slice raises PendingGrid.
+                return terminal(Kind.RESIDUAL_INSUFFICIENT, JSONObject().put("scope","STANDARD_GRID_NOT_EVALUATED")
+                    .put("reason",bls.detectionStatus).put("band","STANDARD")
+                    .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
+                    .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum).put("pass",pass))
+            }
+            fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid =
+                PendingGrid(progress.put("band","STANDARD").put("pass",pass)
+                    .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum)
+                    .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
+                    .put("remainingGridPoints",standard.gridPoints-completeCount)
+                    .put("executed",completeCount==standard.gridPoints)
+                    .put("reason",reason).put("phase",phase).put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),
+                    completedGrids.toList(),false)
             suspend fun unvalidatedAlternatives(reason: String): JSONObject {
                 val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
                     .put("reason",reason).put("pass",pass).put("peakScoreIsNotFap",true)
@@ -635,24 +708,35 @@ internal class HunterSurveyRunner @Inject constructor(
                         JSONObject().put("trialPeriodDays",it.periodDays).put("signalResidue",it.signalResidue)
                     }))
                 val ctx = currentCoroutineContext()
-                val shadow = org.json.JSONArray()
-                // Regions and box fits depend only on A; B is never used to
-                // choose their frequency, epoch, width, or relative order.
-                for (period in engine.shadowTrialPeriods(bls.periodogram,baseline)) {
-                    ctx.ensureActive()
-                    state.checkActive()
-                    if (sliceExpired()) break
-                    val box = engine.refitFixedBoxForReview(residualA, period) { ctx.ensureActive(); state.checkActive() }
-                        ?: continue
-                    val check = predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
-                    shadow.put(JSONObject().put("trialPeriodDays",period).put("epochBtjd",box.epochBtjd)
-                        .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
-                        .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported))
+                val ensureCurrent = { ctx.ensureActive(); state.checkActive() }
+                // Ranking and trial shape depend only on A; B only scores a frozen box.
+                val periods = bls.shadowRegionTrials
+                val review = HunterAlternativeCheckpoint(checkpoints, HunterResumableTransport.sha(key), pass, reason, periods)
+                val results = try {
+                    review.resume(ensureCurrent, sliceExpired) { period ->
+                        checkResources()
+                        val box = engine.refitFixedBoxForReview(residualA, period) {
+                            ensureCurrent()
+                            if (sliceExpired()) throw HunterAlternativeCheckpoint.SliceExpired()
+                        } ?: return@resume null
+                        if (sliceExpired()) throw HunterAlternativeCheckpoint.SliceExpired()
+                        val check = predictSector(availableB, box.epochBtjd, box.periodDays, box.durationHours, box.depthPpm/1e6)
+                        JSONObject().put("trialPeriodDays",period).put("epochBtjd",box.epochBtjd)
+                            .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
+                            .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
+                    }
+                } catch (e: IOException) {
+                    if (e is Unavailable) throw e
+                    throw HunterResumableTransport.LocalStorage(e)
                 }
+                if (!results.complete) throw reviewPending("ALTERNATE_TIME_SLICE","ALTERNATE_REFIT",
+                    JSONObject().put("completedAlternatives",results.outcomes.size).put("requiredAlternatives",results.required))
+                val shadow = org.json.JSONArray(results.outcomes.mapNotNull { it.optJSONObject("box") })
                 return trace.put("alternateBoxTrials",shadow)
-                    .put("alternateScope","AT_MOST_THREE_A_RANKED_REGIONS_FROM_TOP_TWELVE_GRID_CELLS")
+                    .put("alternateRankOutcomes",org.json.JSONArray(results.outcomes))
+                    .put("alternateScope","AT_MOST_THREE_SEPARATED_A_RANKED_REGIONS_FROM_COMPLETE_GRID")
                     .put("alternatePurpose","EXPLORATORY_NOT_VALIDATION_OR_MASK_INPUT")
-                    .put("alternateSliceEnded",sliceExpired())
+                    .put("alternateSliceEnded",false)
             }
             if (!qualifies(bls, standard))
                 return terminal(Kind.A_BELOW_THRESHOLD,unvalidatedAlternatives("DISCOVERY_GATE"))
@@ -794,7 +878,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val observations = a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
                     holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
                 autonomousVetting.review(local, observations, checkpoints, residualSearch = pass > 1, beforeStage = {
-                    if (sliceExpired()) throw pendingGrid(standard.gridPoints,"VETTING_TIME_SLICE")
+                    if (sliceExpired()) throw reviewPending("VETTING_TIME_SLICE","VETTING")
                     checkResources()
                 }, ensureCurrent = state::checkActive)
             } else null

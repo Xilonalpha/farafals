@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material3.*
+import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.i18n.tr
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
@@ -58,6 +59,7 @@ fun ExoplanetScreen(
     viewModel: ExoplanetViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val archiveLanguage = LocalAppLanguage.current
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val selectedFilter by viewModel.selectedFilter.collectAsState()
@@ -520,7 +522,10 @@ fun ExoplanetScreen(
                     }
                     is ExoplanetUiState.Success -> {
                         val displayed = state.displayedCandidates
-                        val displayedBundled = displayed.count { it.isLocalSnapshot && it.archiveRetrievedAtMillis == null }
+                        val originCounts = displayed.groupingBy(RechartsDashboardHtmlBuilder::archiveOrigin).eachCount()
+                        val originSummary = RechartsDashboardHtmlBuilder.ArchiveOrigin.entries.joinToString(" • ") {
+                            RechartsDashboardHtmlBuilder.archiveOriginLabel(it, archiveLanguage) + ": " + (originCounts[it] ?: 0)
+                        }
                         val displayedUnvetted = displayed.count { archivePopulationFlags(it).unvetted }
                         item {
                             Column(
@@ -537,7 +542,7 @@ fun ExoplanetScreen(
                                     color = TextSecondary, style = MaterialTheme.typography.labelSmall)
                                 ArchiveCombinedPageActions(state.offset, state.nextOffset, viewModel::setCombinedArchiveOffset)
                                 Text(
-                                    "${tr("Bundled rows shown")}: $displayedBundled • ${tr("Catalog or cached rows shown")}: ${displayed.size - displayedBundled}",
+                                    originSummary,
                                     color = TextSecondary,
                                     style = MaterialTheme.typography.labelSmall
                                 )
@@ -651,12 +656,9 @@ fun ExoplanetCandidateCard(
     val populationFlags = archivePopulationFlags(candidate, applySingleStarHabitableZone = !candidate.isCircumbinary)
     val similarity = archiveRadiusTemperatureSimilarity(candidate)
     val radius = presentedArchiveRadius(candidate)
-    val provenanceLabel = when {
-        candidate.archiveRetrievedAtMillis != null && !candidate.isLocalSnapshot -> "NASA import this session"
-        candidate.archiveRetrievedAtMillis != null -> "Saved NASA import"
-        candidate.isLocalSnapshot -> "Local record"
-        else -> "Catalog or cache"
-    }
+    val provenanceLabel = RechartsDashboardHtmlBuilder.archiveOriginLabel(
+        RechartsDashboardHtmlBuilder.archiveOrigin(candidate), LocalAppLanguage.current,
+    )
 
     Card(
         modifier = Modifier.fillMaxWidth(),

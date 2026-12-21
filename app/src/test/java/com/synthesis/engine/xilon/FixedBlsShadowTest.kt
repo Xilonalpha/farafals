@@ -48,6 +48,20 @@ class FixedBlsShadowTest {
         assertNull(engine.runBoxLeastSquares(flat, .95, 1.05, 401).diagnosticBox)
     }
 
+    @Test fun completeSpectrumFindsDifferentRegionsHiddenFromTheTwelveDisplayCells() {
+        val points = (0 until 12).map { BlsPeriodogramPoint(2.0 + it * .001, 10.0 - it * .1) } +
+            listOf(BlsPeriodogramPoint(4.0, 7.0), BlsPeriodogramPoint(4.01, 7.0),
+                BlsPeriodogramPoint(6.0, 6.0), BlsPeriodogramPoint(9.0, 3.0))
+        assertTrue(engine.shadowTrialPeriods(points.take(12),30.0).isEmpty())
+        var passes = 0
+        val alternate = engine.fullSpectrumShadowTrials(points.size,30.0,2.0,{ points[it].periodDays }) { accept ->
+            passes++
+            points.forEach { accept(it.signalResidue) }
+        }
+        assertEquals(listOf(4.0,6.0,9.0),alternate)
+        assertEquals(3,passes)
+    }
+
     @Test fun neighboringGridCellsDoNotFillTheShadowRoster() {
         val peaks = listOf(2.0,2.01,2.7,2.72,4.0,7.0,8.0).map { BlsPeriodogramPoint(it,1.0) }
         assertEquals(listOf(2.7,4.0,7.0),engine.shadowTrialPeriods(peaks,30.0))

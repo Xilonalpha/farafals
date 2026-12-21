@@ -15,6 +15,17 @@ for receipt in receipts:
     d = json.loads(receipt.read_bytes())
     original = d["product_filename"]
     sector_a, sector_b, tic = re.fullmatch(r"tess\d{13}-s(\d{4})-s(\d{4})-(\d{16})-\d{5}_dvr\.xml", original).groups()
+    # A routine export change must not smuggle a local score, local p-value,
+    # FAP or publication verdict into archival evidence.
+    assert set(d) == {
+        "schema", "source", "scope", "product_filename", "archive_url", "original_xml_sha256",
+        "tic_id", "search_first_sector", "search_last_sector",
+        "sectors_observed_mask_index_0_is_sector_0", "tce_number",
+        "official_period_days_decimal", "official_epoch_btjd_tdb_decimal",
+        "pipeline_task_id", "bootstrap_transit_count", "bootstrap_significance_decimal",
+    }
+    assert d["source"] == "NASA TESS SPOC / MAST Data Validation Results XML"
+    assert d["scope"] == "Official archived TCE only; not a local detection FAP or a planet probability"
     assert d["schema"] == "syntesys.tess-spoc-dvr-bootstrap-receipt.v1"
     assert d["archive_url"] == "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F" + original
     assert (d["search_first_sector"],d["search_last_sector"],d["tic_id"]) == (int(sector_a),int(sector_b),str(int(tic)))
