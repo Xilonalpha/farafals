@@ -81,3 +81,16 @@ only when all four existing signing inputs are provided. No key is supplied.
 Both repairs still require fresh workflow results. The separate API 30 live FITS
 timeout is not considered fixed; the script now prints coarse acceptance phases
 on failure without changing any required check.
+
+## CGI offline reuse
+
+The same public CGI commissioning reference is stored as one app-private file.
+On reuse, the byte length, pinned SHA-256, FITS shape, BITPIX, and unit are
+checked again. A verified cached copy keeps its original retrieval UTC and
+exports as CACHE, never LIVE. An incomplete or changed copy is not displayed;
+the next request attempts retrieval from official MAST. The completed cache
+replaces its predecessor atomically. A cache-write failure does not invalidate
+a verified live preview. The pinned real CGI regression checks both the exact
+offline copy (network callback forbidden) and rejection after corrupting one byte.
+This is not a Roman science-survey or operational planet detection mode, and
+does not establish Android on-device interoperability or CGI partial-Range support.

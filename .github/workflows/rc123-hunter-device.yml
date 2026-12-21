@@ -6,6 +6,8 @@ on:
     branches: [integration-rc123]
     paths:
       - '.github/workflows/rc123-hunter-device.yml'
+      - 'app/src/main/java/com/synthesis/engine/xilon/**'
+      - 'repair_audit/planet_hunter/verify-android-live.sh'
       - 'app/src/androidTest/java/com/synthesis/HunterRealFitsManualTest.kt'
       - 'app/src/main/java/com/synthesis/service/worker/*Hunter*.kt'
       - 'app/src/main/java/com/synthesis/ui/screens/xilon/*Hunter*.kt'

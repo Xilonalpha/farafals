@@ -121,6 +121,15 @@ describe platform requirements; code alone does not establish Play approval.
 
 ## Variable period envelope and blind multi-sector mode
 
+The production adaptive planner uses at most two products per group (2+2),
+preserving its live index seeds, nearest eligible archived sectors and the
+chronological split. A separately named experimental entry point permits 3+3
+on explicit invocation in tests; it is not selected by the app. Do not mix the
+two groups or treat the metadata snapshot as proof a FITS file is reachable.
+
+The next paragraphs describe the historical fixed-roster regression, retained
+as a benchmark rather than a description of every current production mode.
+
 Hunter now offers two fixed four-sector rosters in addition to the single-sector
 pairs. The leading two verified native-cadence PDCSAP products are detrended
 separately and combined for discovery; the latter two are held out. Membership
@@ -185,3 +194,19 @@ FITS interpretation, not a claim that the full handset worker has rescanned
 the survey or that its false-alarm rate has been calibrated. The L 98-59 blind
 check runs in both JVM and every Android matrix variant. The longer negative
 challenge runs in the JVM replay.
+
+## Durable full-grid execution (v3)
+
+The work allowance is now a slice limit, not a reason to call a partially
+searched target negative. The app persists the evaluated prefix, powers and
+best-fit state with an input identity and checksum. It recomputes the original
+global SDE over the complete grid, never ranking separate chunks as if they were
+independent searches. It commits the target cursor only after the terminal
+analysis. Relaunch/retry reconstructs the same data and resumes the verified
+prefix. If the observations change, old powers cannot be reused. A grid outside
+the representable safety limit is reported as blocked, not covered.
+
+The v3 cursor starts independently of the v2 cursor, because v2 could close a
+target with an unsearched band. Earlier results are retained. The displayed
+legacy replay cohort uses only byte-identical catalogue digests, and this
+migration is not evidence that the earlier cohort has already been rescanned.

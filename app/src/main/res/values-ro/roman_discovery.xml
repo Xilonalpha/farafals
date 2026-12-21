@@ -38,4 +38,6 @@
     <string name="xilon_roman_cgi_scale">Scară de afișare, percentilele 1–99: %1$.4g până la %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">Fișier din cache, cu amprenta verificată din nou.</string>
     <string name="xilon_roman_asdf_resumed">Descărcare reluată de la octetul %1$d.</string>
+    <string name="xilon_roman_cgi_live">Descărcare verificată din arhivă • preluare UTC: %1$s</string>
+    <string name="xilon_roman_cgi_cache">Copie locală verificată • preluare inițială UTC: %1$s</string>
 </resources>

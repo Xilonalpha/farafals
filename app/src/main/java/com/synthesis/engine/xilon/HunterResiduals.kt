@@ -136,8 +136,11 @@ internal object HunterResiduals {
     fun canMask(matchedKnownSignal: Boolean, independentlyVerified: Boolean): Boolean =
         matchedKnownSignal || independentlyVerified
 
-    /** New policy namespace intentionally replays exhausted single-signal lots once. */
-    fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_wide_v2_${pair.name}_"
+    /** v2 could advance after exhausting a work budget: replay rather than inherit that cursor. */
+    fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_durable_v3_${pair.name}_"
+
+    fun previousCheckpointScopes(pair: HunterSectorPair): List<String> =
+        listOf("scope_${pair.name}_", "scope_multiplanet_wide_v2_${pair.name}_")
 
     data class ReplayProgress(val cohortSize: Int, val finished: Int)
 

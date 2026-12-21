@@ -1023,13 +1023,30 @@ class TessFitsLightCurveEngine @Inject constructor(
         val maximumSignalResidue: Double? = null
     )
 
+    /** Powers and the winning box for one contiguous prefix of the exact global grid. */
+    internal data class BlsPrefix(
+        val count: Int, val scores: DoubleArray, val bestIndex: Int,
+        val bestStartBin: Int, val bestWidthBins: Int, val bestDepth: Double,
+    )
+
     internal fun runBoxLeastSquares(
+        cadences: List<RawFitsCadence>, minPeriodDays: Double, maxPeriodDays: Double,
+        exactGridPoints: Int? = null, checkActive: () -> Unit = {},
+    ): BlsOutput = checkNotNull(scanBoxLeastSquares(
+        cadences, minPeriodDays, maxPeriodDays, exactGridPoints, checkActive = checkActive
+    ))
+
+    /** Return no detection until the whole grid is complete; preserve global SDE. */
+    internal fun scanBoxLeastSquares(
         cadences: List<RawFitsCadence>,
         minPeriodDays: Double,
         maxPeriodDays: Double,
         exactGridPoints: Int? = null,
+        prefix: BlsPrefix? = null,
+        stopExclusive: Int? = null,
+        savePrefix: (BlsPrefix) -> Unit = {},
         checkActive: () -> Unit = {},
-    ): BlsOutput {
+    ): BlsOutput? {
         val n = cadences.size
         if (n < 10 || !minPeriodDays.isFinite() || !maxPeriodDays.isFinite() || minPeriodDays <= 0.0 || maxPeriodDays <= minPeriodDays) {
             return BlsOutput(0.0, 0.0, 0.0, 0.0, 0.0, emptyList(), false, "NO_SIGNIFICANT_TRANSIT", 0, "UNWEIGHTED_NO_FLUX_ERR")
@@ -1093,23 +1110,29 @@ class TessFitsLightCurveEngine @Inject constructor(
         val binWeightedFluxSum = DoubleArray(nBins)
         val binCount = IntArray(nBins)
         val srValues = DoubleArray(nPeriods)
-        val periodValues = DoubleArray(nPeriods)
+        fun periodAt(index: Int): Double = when (index) {
+            0 -> maxPeriodDays
+            nPeriods - 1 -> minPeriodDays
+            else -> maxPeriodDays * kotlin.math.exp(-index * logStep)
+        }
+        val start = prefix?.count ?: 0
+        val stop = stopExclusive ?: nPeriods
+        require(start in 0..nPeriods && stop in start..nPeriods)
+        if (prefix != null) {
+            require(prefix.scores.size >= start && prefix.bestIndex in -1 until start)
+            prefix.scores.copyInto(srValues, endIndex = start)
+        }
+        var bestIndex = prefix?.bestIndex ?: -1
+        var bestSr = if (bestIndex >= 0) srValues[bestIndex] else 0.0
+        var bestPeriod = if (bestIndex >= 0) periodAt(bestIndex) else 0.0
+        var bestStartBin = prefix?.bestStartBin ?: 0
+        var bestWidthBins = prefix?.bestWidthBins ?: 1
+        var bestDepthFrac = prefix?.bestDepth ?: 0.0
 
-        var bestSr = 0.0
-        var bestPeriod = 0.0
-        var bestStartBin = 0
-        var bestWidthBins = 1
-        var bestDepthFrac = 0.0
-
-        for (pIdx in 0 until nPeriods) {
+        for (pIdx in start until stop) {
             if ((pIdx and 63) == 0) checkActive()
-            val period = when (pIdx) {
-                0 -> maxPeriodDays
-                nPeriods - 1 -> minPeriodDays
-                else -> maxPeriodDays * kotlin.math.exp(-pIdx * logStep)
-            }
+            val period = periodAt(pIdx)
             val freq = 1.0 / period
-            periodValues[pIdx] = period
 
             binWeightSum.fill(0.0)
             binWeightedFluxSum.fill(0.0)
@@ -1161,12 +1184,19 @@ class TessFitsLightCurveEngine @Inject constructor(
             srValues[pIdx] = periodBestSr
             if (periodBestSr > bestSr) {
                 bestSr = periodBestSr
+                bestIndex = pIdx
                 bestPeriod = period
                 bestStartBin = periodBestStart
                 bestWidthBins = periodBestWidth
                 bestDepthFrac = periodBestDepth
             }
+            if ((pIdx + 1) % 256 == 0 || pIdx + 1 == stop) {
+                if (stopExclusive != null) savePrefix(
+                    BlsPrefix(pIdx + 1, srValues, bestIndex, bestStartBin, bestWidthBins, bestDepthFrac)
+                )
+            }
         }
+        if (stop != nPeriods) return null
 
         val srMean = srValues.average()
         val srVar = srValues.map { (it - srMean) * (it - srMean) }.average()
@@ -1188,7 +1218,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
 
         val periodogram = (0 until nPeriods).map { idx ->
-            BlsPeriodogramPoint(periodDays = periodValues[idx], signalResidue = srValues[idx])
+            BlsPeriodogramPoint(periodDays = periodAt(idx), signalResidue = srValues[idx])
         }.sortedByDescending { it.signalResidue }.take(12)
 
         return BlsOutput(

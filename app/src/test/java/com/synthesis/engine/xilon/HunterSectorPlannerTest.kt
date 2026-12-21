@@ -36,6 +36,10 @@ class HunterSectorPlannerTest {
         assertEquals(listOf(9), first.ambiguousSectors)
         assertEquals(listOf(10, 11), first.pair.discovery.map { it.sector })
         assertEquals(listOf(13, 14), first.pair.validation.map { it.sector })
-        assertEquals(6, HunterSectorPlanner.choose(seed, indexed, 3).pair.let { it.discovery.size + it.validation.size })
+        assertEquals(2, HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
+        val experimental = HunterSectorPlanner.chooseForExperiment(seed, indexed, 3).pair
+        assertEquals(3, experimental.discovery.size)
+        assertEquals(3, experimental.validation.size)
+        assertTrue(experimental.discovery.last().sector < experimental.validation.first().sector)
     }
 }

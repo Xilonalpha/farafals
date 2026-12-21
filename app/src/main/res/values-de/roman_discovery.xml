@@ -38,4 +38,6 @@
     <string name="xilon_roman_cgi_scale">Darstellungsbereich, Perzentile 1–99: %1$.4g bis %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">Cache-Datei, Prüfsumme erneut geprüft.</string>
     <string name="xilon_roman_asdf_resumed">Download ab Byte %1$d fortgesetzt.</string>
+    <string name="xilon_roman_cgi_live">Geprüfter Archivdownload • Abruf UTC: %1$s</string>
+    <string name="xilon_roman_cgi_cache">Geprüfte lokale Kopie • ursprünglicher Abruf UTC: %1$s</string>
 </resources>

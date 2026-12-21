@@ -63,12 +63,25 @@ class HunterRealFitsManualTest {
         val tapUptime = SystemClock.elapsedRealtime()
         var safeStopped = false
         var previousPhase = ""
+        var indexCutFailure: JSONObject? = null
+        var latestFailure: JSONObject? = null
         fun captureProgress(event: String, force: Boolean = false) {
             val state = Settings.snapshot(prefs)
             // Exclude the session token, preferences dump, endpoints and user data.
             val failedAttempt = prefs.getString(Settings.LAST_FAILURE, null)?.let {
                 runCatching { JSONObject(it) }.getOrNull()
             }?.takeIf { it.optLong("at") >= requestedAt }
+            if (failedAttempt != null) {
+                latestFailure = failedAttempt
+                val cut = interruptedOffset.get()
+                if (indexCutFailure == null && cut > 0 &&
+                    failedAttempt.optString("product") == "INDEX_A" &&
+                    failedAttempt.optLong("bytesDownloaded") >= cut &&
+                    !failedAttempt.isNull("exceptionTypes") &&
+                    failedAttempt.optString("exceptionTypes").isNotBlank()) {
+                    indexCutFailure = failedAttempt
+                }
+            }
             val key = "${state.source}/${state.phase}/${state.product}/${state.tic}/" +
                 "${state.errorCode}/${state.httpCode}/${failedAttempt?.optLong("at")}"
             if (!force && (state.updatedAtMillis < requestedAt || key == previousPhase)) return
@@ -80,7 +93,8 @@ class HunterRealFitsManualTest {
                 "http=${state.httpCode} stopReason=${state.stopReason} " +
                 "lastError=${failedAttempt?.optString("errorCode")} " +
                 "lastHttp=${failedAttempt?.opt("httpCode")} " +
-                "lastProduct=${failedAttempt?.opt("product")} lastTIC=${failedAttempt?.opt("tic")}")
+                "lastProduct=${failedAttempt?.opt("product")} lastTIC=${failedAttempt?.opt("tic")} " +
+                "exceptionTypes=${failedAttempt?.optString("exceptionTypes")}")
         }
         try {
             ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
@@ -94,26 +108,35 @@ class HunterRealFitsManualTest {
             val startedAfterMs = SystemClock.elapsedRealtime() - tapUptime
             val activeToken = checkNotNull(Settings.activeSession(prefs)).token
             var evidence: JSONObject? = null
-            ui.waitUntil(360_000) {
-                captureProgress("real_fits")
+            try {
+                ui.waitUntil(360_000) {
+                    captureProgress("real_fits")
+                    val s = Settings.snapshot(prefs)
+                    if (s.updatedAtMillis >= requestedAt && s.phase == HunterRunPhase.FAILED) {
+                        throw AssertionError("Live Hunter failed: ${s.errorCode}, HTTP ${s.httpCode}, product ${s.product}")
+                    }
+                    evidence = prefs.getString(Settings.LAST_VERIFIED_FITS, null)?.let {
+                        runCatching { JSONObject(it) }.getOrNull()
+                    }?.takeIf {
+                        it.optLong("verifiedAt") >= requestedAt &&
+                            it.optString("sessionToken") == activeToken &&
+                            it.optString("source") in setOf("MANUAL_FOREGROUND", "MANUAL_WORK")
+                    }
+                    evidence != null
+                }
+            } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
+                captureProgress("real_fits_timeout", force = true)
                 val s = Settings.snapshot(prefs)
-                if (s.updatedAtMillis >= requestedAt && s.phase == HunterRunPhase.FAILED) {
-                    throw AssertionError("Live Hunter failed: ${s.errorCode}, HTTP ${s.httpCode}, product ${s.product}")
-                }
-                evidence = prefs.getString(Settings.LAST_VERIFIED_FITS, null)?.let {
-                    runCatching { JSONObject(it) }.getOrNull()
-                }?.takeIf {
-                    it.optLong("verifiedAt") >= requestedAt &&
-                        it.optString("sessionToken") == activeToken &&
-                        it.optString("source") in setOf("MANUAL_FOREGROUND", "MANUAL_WORK")
-                }
-                evidence != null
+                throw AssertionError("No current-session FITS receipt after 360 s: phase=${s.phase}, " +
+                    "product=${s.product}, bytes=${s.bytesDownloaded}, error=${s.errorCode}, " +
+                    "exceptionTypes=${latestFailure?.optString("exceptionTypes")}", e)
             }
             val data = checkNotNull(evidence)
             if (forceDrop) {
                 val cut = interruptedOffset.get()
                 assertTrue("The real transfer was never interrupted mid-index", cut >= 1_475_981)
-                val failure = JSONObject(checkNotNull(prefs.getString(Settings.LAST_FAILURE, null)))
+                captureProgress("download_recovered", force = true)
+                val failure = checkNotNull(indexCutFailure) { "No recorded exception for the interrupted index prefix" }
                 assertEquals("INDEX_A", failure.getString("product"))
                 assertTrue("No fresh transport exception", failure.getLong("at") >= requestedAt)
                 assertFalse("No exact exception type", failure.optString("exceptionTypes").isBlank())

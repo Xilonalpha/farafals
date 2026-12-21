@@ -38,4 +38,6 @@
     <string name="xilon_roman_cgi_scale">Display stretch, percentiles 1–99: %1$.4g to %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">Cached file, checksum verified again.</string>
     <string name="xilon_roman_asdf_resumed">Download resumed at byte %1$d.</string>
+    <string name="xilon_roman_cgi_live">Verified archive download • retrieved UTC: %1$s</string>
+    <string name="xilon_roman_cgi_cache">Verified local copy • original retrieval UTC: %1$s</string>
 </resources>

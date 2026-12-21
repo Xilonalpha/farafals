@@ -1,7 +1,10 @@
 package com.synthesis.engine.roman
 
+import java.io.File
 import java.io.IOException
 import java.net.URI
+import java.security.MessageDigest
+import java.time.Instant
 import javax.net.ssl.HttpsURLConnection
 
 /** One pinned public commissioning product, not a general URL downloader. Call off the UI thread. */
@@ -31,8 +34,26 @@ internal object RomanCgiDownload {
         setRequestProperty("Accept-Encoding", "identity")
     }
 
+    internal fun verifiedImage(bytes: ByteArray): RomanCgiImagePreview {
+        require(bytes.size == productBytes)
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
+            "%02x".format(it.toInt() and 255)
+        }
+        require(digest == sha256)
+        val image = RomanCgiFitsPreview.parse(bytes)
+        require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&
+            image.bitpix == -32 && image.unit == "photoelectron")
+        return image
+    }
+
+    /** Diagnostic replay keeps the live path; the app can reuse verified bytes offline. */
     @Throws(IOException::class)
-    fun fetch(): RomanCgiImagePreview {
+    fun fetch(): RomanCgiImagePreview = verifiedImage(download())
+
+    fun load(cacheDirectory: File): RomanCgiCacheResult =
+        RomanCgiVerifiedCache.load(cacheDirectory, product, productBytes, ::download, ::verifiedImage, Instant::now)
+
+    private fun download(): ByteArray {
         try {
             val first = connect(URI(publicUrl))
             val bytes = try {
@@ -49,10 +70,7 @@ internal object RomanCgiDownload {
                     else -> throw IOException("CGI archive did not return this product")
                 }
             } finally { first.disconnect() }
-            val image = RomanCgiFitsPreview.parse(bytes)
-            require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&
-                image.bitpix == -32 && image.unit == "photoelectron")
-            return image
+            return bytes
         } catch (_: Exception) {
             // Do not leak signed temporary URL or token through an exception/log/export.
             throw IOException("Pinned Roman CGI commissioning FITS is unavailable or changed")

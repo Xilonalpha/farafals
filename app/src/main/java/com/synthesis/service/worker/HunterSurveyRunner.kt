@@ -19,6 +19,7 @@ import com.synthesis.R
 import com.synthesis.service.worker.HunterStatus.Kind
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
+import com.synthesis.engine.xilon.HunterBlsCheckpoint
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterTceMatcher
 import com.synthesis.engine.xilon.HunterResiduals
@@ -75,7 +76,11 @@ internal class HunterSurveyRunner @Inject constructor(
 
     /** Type codes only, not raw server messages, URLs, credentials or response bodies. */
     private fun diagnostic(e: Throwable) = generateSequence(e) { it.cause }
-        .take(6).joinToString("/") { it.javaClass.simpleName }
+        .take(8).joinToString("/") { failure ->
+            val reason = (failure as? java.security.cert.CertPathValidatorException)?.reason
+            val code = (reason as? Enum<*>)?.name
+            if (code == null) failure.javaClass.simpleName else "${failure.javaClass.simpleName}:$code"
+        }
 
 
     enum class Outcome { BUSY, YIELDED, COMPLETE, ABORTED, RETRYABLE, FAILED }
@@ -85,7 +90,7 @@ internal class HunterSurveyRunner @Inject constructor(
     private class State(
         private val prefs: SharedPreferences,
         val session: Session?,
-        private val source: HunterRunSource,
+        val source: HunterRunSource,
         private val progress: suspend (HunterExecutionSnapshot) -> Unit,
     ) {
         var current = HunterExecutionSnapshot(HunterRunPhase.STARTING, source = source)
@@ -348,8 +353,7 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
     private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
-    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
-        val gridStop: JSONObject? = null)
+    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList())
 
     private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
         val expected=p.tic
@@ -393,7 +397,11 @@ internal class HunterSurveyRunner @Inject constructor(
         return Catalogue(tceListUrl, compared, toi.size, hosts.size)
     }
 
-    private suspend fun classify(p: HunterPair, state: State): Search {
+    private class PendingGrid(val receipt: JSONObject, val blocked: Boolean = false) : Exception()
+
+    private suspend fun classify(
+        p: HunterPair, state: State, checkpoints: File, inputDigest: String, sliceExpired: () -> Boolean,
+    ): Search {
         val a = photometryGroup(p.discovery, state, HunterDownloadProduct.FITS_A)
         // Multi-sector mode needs both observation spans before setting the grid
         // envelope. Only A fluxes are used to choose a period/epoch.
@@ -405,7 +413,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val masks = mutableListOf<HunterEphemeris>()
         fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList())
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
-        val budget = HunterResiduals.SearchBudget(limit)
+        var spent = 0L
         var pass = 1
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -422,17 +430,58 @@ internal class HunterSurveyRunner @Inject constructor(
                     fit.bestPeriodDays.isFinite() && fit.bestPeriodDays in inBand.minimum..inBand.maximum &&
                     fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
                     fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
-            if (!budget.reserve(residualA.size, standard)) return Search(HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT),
-                rows.toList(), JSONObject().put("minimumDays", standard.minimum).put("maximumDays", standard.maximum)
-                    .put("requestedGridPoints", standard.gridPoints).put("hardGridLimit", HunterResiduals.HARD_GRID_POINTS)
-                    .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", budget.spent)
-                    .put("limitWork", limit).put("executed", false))
-            state.analyze(p.tic)
-            val context = currentCoroutineContext()
-            val bls = engine.runBoxLeastSquares(residualA, standard.minimum, standard.maximum, standard.gridPoints) {
-                context.ensureActive()
-                state.checkActive()
-            }
+            fun gridReceipt(completed: Int) = JSONObject().put("minimumDays", standard.minimum)
+                .put("maximumDays", standard.maximum).put("requestedGridPoints", standard.gridPoints)
+                .put("completedGridPoints", completed).put("remainingGridPoints", standard.gridPoints - completed)
+                .put("pass", pass).put("hardGridLimit", HunterBlsCheckpoint.MAX_POINTS)
+                .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", spent)
+                .put("limitWork", limit).put("executed", completed == standard.gridPoints)
+            if (standard.gridPoints !in 2..HunterBlsCheckpoint.MAX_POINTS)
+                throw PendingGrid(gridReceipt(0).put("reason", "UNREPRESENTABLE_GRID"), blocked = true)
+            val costPerPoint = standard.gridWork(residualA.size) / standard.gridPoints
+            if (costPerPoint > limit)
+                throw PendingGrid(gridReceipt(0).put("reason", "SINGLE_GRID_POINT_EXCEEDS_BUDGET"), blocked = true)
+            val key = HunterBlsCheckpoint.identity(
+                listOf(inputDigest, p.tic, a.hashes.joinToString(","), b?.hashes?.joinToString(",") ?: "A-only").joinToString(":"),
+                pass, standard.minimum, standard.maximum, standard.gridPoints, residualA,
+            )
+            val checkpoint = HunterBlsCheckpoint(File(checkpoints, "${pass}-${if (availableB == null) "a" else "ab"}.bin"))
+            var prefix = checkpoint.load(key, standard.gridPoints)
+            var bls: TessFitsLightCurveEngine.BlsOutput?
+            do {
+                val completed = prefix?.count ?: 0
+                if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
+                    spent = 0L
+                val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
+                val stop = (completed + allowance).coerceAtMost(standard.gridPoints.toLong()).toInt()
+                if (completed < standard.gridPoints && stop == completed)
+                    throw PendingGrid(gridReceipt(completed).put("reason", "BUDGET"))
+                checkResources((standard.gridPoints + 1) * 8)
+                state.analyze(p.tic)
+                val context = currentCoroutineContext()
+                var latest = completed
+                bls = engine.scanBoxLeastSquares(residualA, standard.minimum, standard.maximum,
+                    standard.gridPoints, prefix, stop, savePrefix = { progress ->
+                        context.ensureActive()
+                        state.checkActive()
+                        try {
+                            checkpoint.save(key, standard.gridPoints, progress)
+                        } catch (e: IOException) {
+                            throw HunterResumableTransport.LocalStorage(e)
+                        }
+                        spent += (progress.count - latest) * costPerPoint
+                        latest = progress.count
+                        prefix = progress
+                        if (progress.count < standard.gridPoints && sliceExpired())
+                            throw PendingGrid(gridReceipt(progress.count).put("reason", "TIME_SLICE"))
+                    },
+                ) {
+                    context.ensureActive()
+                    state.checkActive()
+                }
+                if (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
+            } while (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
+            if (bls == null) throw PendingGrid(gridReceipt(prefix?.count ?: 0).put("reason", "BUDGET"))
             if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
             val window = standard
             currentCoroutineContext().ensureActive()
@@ -596,9 +645,10 @@ internal class HunterSurveyRunner @Inject constructor(
             val metadata = if (pair.adaptive) HunterSectorPlanner.snapshotProducts(batch.toSet()) else emptyMap()
             batch.asSequence().map { tic -> tic to metadata[tic].orEmpty() }
         }.iterator()
-        val legacyScope = "scope_${pair.name}_"
-        val legacyCursor = prefs.getLong(legacyScope + "cursor", 0)
-        val sameLegacyInputs = prefs.getString(legacyScope + "digest", null) == digest
+        val legacyScopes = HunterResiduals.previousCheckpointScopes(pair)
+        val exactLegacyScopes = legacyScopes.filter { prefs.getString(it + "digest", null) == digest }
+        val legacyCursor = exactLegacyScopes.maxOfOrNull { prefs.getLong(it + "cursor", 0) } ?: 0L
+        val sameLegacyInputs = exactLegacyScopes.isNotEmpty()
         val replayProgress = if (sameLegacyInputs && legacyCursor > 0)
             HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
@@ -624,7 +674,29 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             val historyKey = "signal_reviews_$tic"
             val history = HunterSignalHistory.read(prefs.getString(historyKey, null), prefs.getString("review_$tic", null))
-            val result = try { classify(p, state) } catch (e: UnusableCurve) {
+            val checkpoints = File(context.noBackupFilesDir, "hunter-bls-v1/$scope")
+            val targetCheckpoints = File(checkpoints, tic.toString())
+            // One unfinished target per scope. Delete completed/obsolete targets only.
+            checkpoints.listFiles()?.filter { it.isDirectory && it.name.toLongOrNull() != tic }
+                ?.forEach { it.deleteRecursively() }
+            val result = try {
+                classify(p, state, targetCheckpoints, digest) {
+                    HunterExecutionPolicy.sliceExpired(SystemClock.elapsedRealtime(), started, sliceMillis)
+                }
+            } catch (pending: PendingGrid) {
+                val pendingSummary = JSONObject(snapshot.toString()).put("lastTic", tic).put("gridStop", pending.receipt)
+                if (!Settings.commitWhileCurrent(prefs, state.session) {
+                    it.putString(Settings.STATUS, HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT).encode())
+                        .putString(Settings.INDEX, pendingSummary.toString())
+                }) return Outcome.ABORTED
+                val phase = if (pending.blocked) HunterRunPhase.FAILED else HunterRunPhase.PAUSED
+                if (pending.blocked) Settings.finish(prefs, state.session, state.current.copy(phase = phase))
+                else state.publish(state.current.copy(phase = phase))
+                return if (pending.blocked) Outcome.FAILED else Outcome.YIELDED
+            } catch (e: UnusableCurve) {
+                    // A previously started numerical scan is not a terminal negative.
+                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") } == true)
+                        throw Unavailable(HunterErrorCode.SOURCE_CHANGED)
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
                     state.publish(state.current.copy(errorCode = code, httpCode = http))
@@ -644,14 +716,13 @@ internal class HunterSurveyRunner @Inject constructor(
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
                 else result.status
             val summary = JSONObject(snapshot.toString()).put("lastTic", tic).put("decision", reason.encode())
-            if (result.gridStop != null) summary.put("gridStop", result.gridStop)
             if (plan != null) summary.put("adaptivePlan", JSONObject()
                 .put("policy", HunterSectorPlanner.POLICY)
                 .put("source", HunterSectorPlanner.SNAPSHOT)
                 .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
                 .put("indexedSectors", org.json.JSONArray(plan.indexedSectors))
                 .put("ambiguousSectors", org.json.JSONArray(plan.ambiguousSectors))
-                .put("maximumFits", 4)
+                .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
                 .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
                 .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector })))
             if (replayProgress.cohortSize > 0)
@@ -675,6 +746,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .putString(Settings.LATEST, row.toString())
                 }
             }) return Outcome.ABORTED
+            targetCheckpoints.deleteRecursively()
             // Persist the signal receipt first; explicit STOP prevents a later alert.
             saved.filter { row ->
                 val kind = Kind.valueOf(row.getString("catalogDisposition"))

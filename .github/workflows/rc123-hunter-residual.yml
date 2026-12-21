@@ -30,7 +30,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Run Hunter JVM unit tests
-        run: bash ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.Hunter*Test' --tests 'com.synthesis.engine.xilon.HunterResidualsTest' --tests 'com.synthesis.engine.xilon.HunterSectorPlannerTest' --tests 'com.synthesis.PlanetHunterEvidenceLifecycleTest'
+        run: bash ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.Hunter*Test' --tests 'com.synthesis.engine.xilon.HunterResidualsTest' --tests 'com.synthesis.engine.xilon.HunterBlsCheckpointTest' --tests 'com.synthesis.engine.xilon.HunterSectorPlannerTest' --tests 'com.synthesis.PlanetHunterEvidenceLifecycleTest'
       - name: Run official TCE and multipletarget FITS replays
         shell: bash
         run: |

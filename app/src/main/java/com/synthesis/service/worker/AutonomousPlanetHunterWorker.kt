@@ -35,8 +35,10 @@ internal class AutonomousPlanetHunterWorker @AssistedInject constructor(
             })) {
                 HunterSurveyRunner.Outcome.BUSY -> if (manual) Result.retry() else Result.success()
                 HunterSurveyRunner.Outcome.YIELDED -> {
-                    if (session != null) Settings.enqueueRecovery(context, session, delaySeconds = 10, replace = false)
-                    Result.success()
+                    if (session != null) {
+                        Settings.enqueueRecovery(context, session, delaySeconds = 10, replace = false)
+                        Result.success()
+                    } else Result.retry()
                 }
                 HunterSurveyRunner.Outcome.RETRYABLE -> Result.retry()
                 HunterSurveyRunner.Outcome.FAILED -> Result.failure()

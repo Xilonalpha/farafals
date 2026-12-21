@@ -11,7 +11,8 @@ internal object HunterSectorPlanner {
     const val SNAPSHOT = "STScI SPOC 120 s sector scripts, sectors 1–100"
     const val MANIFEST_SHA256 = "87fd540617e055af436ca4f4b8ec188c1d9e6d346fea24a2b623433f3c352ed9"
     const val POLICY = "chronological-nearest-anchor-v1"
-    private const val MAX_PER_GROUP = 3
+    const val PRODUCTION_PRODUCTS_PER_GROUP = 2
+    private const val MAX_EXPERIMENT_PRODUCTS_PER_GROUP = 3
     private val filename = Regex("""tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-s_lc\.fits""")
 
     data class Plan(
@@ -61,8 +62,12 @@ internal object HunterSectorPlanner {
      * Keep seeds, then pick the nearest sectors to a seed on each side; ties use sector number.
      * No FITS flux, candidate period, validation score, or ephemeris influences this decision.
      */
-    fun choose(seed: HunterPair, indexed: Iterable<HunterProduct>, perGroup: Int = 2): Plan {
-        require(perGroup in 1..MAX_PER_GROUP)
+    fun choose(seed: HunterPair, indexed: Iterable<HunterProduct>): Plan =
+        chooseForExperiment(seed, indexed, PRODUCTION_PRODUCTS_PER_GROUP)
+
+    /** Offline comparisons only. Production always calls [choose] and cannot opt into 3+3. */
+    fun chooseForExperiment(seed: HunterPair, indexed: Iterable<HunterProduct>, perGroup: Int): Plan {
+        require(perGroup in 1..MAX_EXPERIMENT_PRODUCTS_PER_GROUP)
         val seeds = seed.discovery + seed.validation
         require(seed.discovery.size <= perGroup && seed.validation.size <= perGroup)
         require(seeds.all { readProduct(it.filename, seed.tic) == it })

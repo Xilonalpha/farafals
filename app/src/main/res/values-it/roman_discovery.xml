@@ -38,4 +38,6 @@
     <string name="xilon_roman_cgi_scale">Scala di visualizzazione, percentili 1–99: da %1$.4g a %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">File in cache, con checksum verificato di nuovo.</string>
     <string name="xilon_roman_asdf_resumed">Download ripreso dal byte %1$d.</string>
+    <string name="xilon_roman_cgi_live">Download verificato dall’archivio • acquisizione UTC: %1$s</string>
+    <string name="xilon_roman_cgi_cache">Copia locale verificata • acquisizione iniziale UTC: %1$s</string>
 </resources>
