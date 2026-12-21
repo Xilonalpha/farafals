@@ -47,7 +47,7 @@ internal fun decodeXilonDvtPhotometry(
     val parsed = ArrayList<MastPhotometryPoint>(rows.size())
     for ((idx, elem) in rows.withIndex()) {
         if ((idx and 1023) == 0) checkActive()
-        val row = elem.asJsonObject
+        val row = elem.takeIf { it.isJsonObject }?.asJsonObject ?: continue
         val rawPhase = finite(row, "PHASE") ?: continue
         val flux = finite(row, "LC_DETREND") ?: continue
         val phase = if (encoding == "days") rawPhase / requireNotNull(periodForFold) else rawPhase
@@ -61,7 +61,8 @@ internal fun decodeXilonDvtPhotometry(
     val provenance = DvtPhotometryProvenance(tic, sectors, "TCE_$tce",
         "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/$tic/table/?tce=$tce&sector=$sectors",
         requireNotNull(encoding), "LC_DETREND", finite(header, "TEPOCH").takeIf { btjd },
-        "BTJD (BJD_TDB - 2457000 d)".takeIf { btjd })
+        "BTJD (BJD_TDB - 2457000 d)".takeIf { btjd },
+        tableRowCount = rows.size(), acceptedResidualRowCount = parsed.size)
     return DecodedXilonDvt(parsed, unit, provenance)
 }
 

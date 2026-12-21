@@ -64,7 +64,12 @@ internal object AutonomousPlanetHunterSettings {
     fun selected(p: SharedPreferences): HunterSectorPair = parsePair(p.getString(PAIR, null))
         ?: HunterSectorPair.SOUTH_97_98
     fun parsePair(value: String?): HunterSectorPair? = HunterSectorPair.entries.firstOrNull { it.name == value }
-    fun select(c: Context, pair: HunterSectorPair) { prefs(c).edit().putString(PAIR, pair.name).apply() }
+    fun select(c: Context, pair: HunterSectorPair): Boolean = synchronized(gate) {
+        val p=prefs(c)
+        if (activeSession(p)!=null) return@synchronized false
+        p.edit().putString(PAIR,pair.name).apply()
+        true
+    }
     fun selectedCampaign(p: SharedPreferences): HunterDiscoveryCampaign =
         HunterDiscoveryCampaign.fromStored(p.getString(CAMPAIGN, null))
     fun selectCampaign(c: Context, campaign: HunterDiscoveryCampaign) {

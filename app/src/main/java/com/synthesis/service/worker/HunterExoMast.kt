@@ -29,7 +29,7 @@ internal object HunterExoMast {
         val header = JSONObject(body).getJSONObject("DV Data Header")
         require(header.getLong("TICID") == requestedTic && header.getString("EXTNAME") == "TCE_${ref.number}" &&
             header.getString("SECTORS") == ref.span && header.getString("SIMDATA") == "0" && header.getString("TIMESYS") == "TDB" &&
-            header.getString("TIMEUNIT") == "d" && header.getDouble("BJDREFI") == 2457000.0 &&
+            header.getString("TIMEUNIT") == "d" && header.getString("TIMEREF") == "SOLARSYSTEM" && header.getDouble("BJDREFI") == 2457000.0 &&
             header.getDouble("BJDREFF") == 0.0)
         return HunterEphemeris(requestedTic, header.getDouble("TPERIOD"), header.getDouble("TEPOCH"), header.getDouble("TDUR"))
     }

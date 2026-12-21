@@ -20,7 +20,7 @@ internal object HunterCoherentShadow {
         val n get() = t.size
     }
 
-    private fun prepare(rows: List<RawFitsCadence>): Rows? {
+    private fun prepare(rows: List<RawFitsCadence>, checkCancelled: () -> Unit): Rows? {
         if (rows.size < 30 || rows.size > 200_000) return null
         val t = DoubleArray(rows.size)
         val y = DoubleArray(rows.size)
@@ -29,6 +29,7 @@ internal object HunterCoherentShadow {
         // origin before accumulation without assuming a zero/one flux scale.
         val originFlux = rows.first().detrendedFlux
         for ((i, row) in rows.withIndex()) {
+            if (i % 1024 == 0) checkCancelled()
             val sigma = row.fluxError ?: return null
             val weight = (1/sigma)/sigma
             if (!row.btjd.isFinite() || !row.detrendedFlux.isFinite() || !sigma.isFinite() ||
@@ -51,8 +52,8 @@ internal object HunterCoherentShadow {
             minimumDays<=0 || maximumDays<=minimumDays || seedDays !in minimumDays..maximumDays ||
             durationsDays.size !in 1..8 || durationsDays.any{!it.isFinite() || it<=0 || it>=.2*minimumDays})
             return HunterShadowSearch("INVALID_SEARCH")
-        val a=prepare(discoveryFirst) ?: return HunterShadowSearch("INVALID_FIRST_DISCOVERY")
-        val b=prepare(discoverySecond) ?: return HunterShadowSearch("INVALID_SECOND_DISCOVERY")
+        val a=prepare(discoveryFirst, checkCancelled) ?: return HunterShadowSearch("INVALID_FIRST_DISCOVERY")
+        val b=prepare(discoverySecond, checkCancelled) ?: return HunterShadowSearch("INVALID_SECOND_DISCOVERY")
         // This rejects overlap/reversed time ordering, not correlated noise.
         if (b.t.first()<=a.t.last()) return HunterShadowSearch("NONINDEPENDENT_DISCOVERY")
         val base=a.t.first()
@@ -88,6 +89,7 @@ internal object HunterCoherentShadow {
                 val w=weights[s]; val y=fluxes[s]
                 bw.fill(0.0); bf.fill(0.0)
                 for (j in 0 until rows.n) {
+                    if (j % 1024 == 0) checkCancelled()
                     val cycle=(rows.t[j]-base)*f
                     val k=((cycle-floor(cycle))*BINS).toInt().coerceIn(0,BINS-1)
                     bw[k]+=rows.w[j]
@@ -141,7 +143,7 @@ internal object HunterCoherentShadow {
         if (!phaseOffset.isFinite() || !box.periodDays.isFinite() || !box.midTransitBtjd.isFinite() ||
             !box.durationDays.isFinite() || box.periodDays<=0 || box.durationDays<=0 ||
             box.durationDays>=.2*box.periodDays) return null
-        val data=prepare(rows) ?: return null
+        val data=prepare(rows, checkCancelled) ?: return null
         var iw=0.0; var ow=0.0; var iy=0.0; var oy=0.0; var ni=0; var no=0
         val half=box.durationDays/(2*box.periodDays)
         for (j in 0 until data.n) {

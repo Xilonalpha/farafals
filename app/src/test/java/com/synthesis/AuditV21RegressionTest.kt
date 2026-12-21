@@ -666,7 +666,7 @@ class AuditV21RegressionTest {
         // SYN-377 & SYN-378: buildHtmlFromXilonDetection must preserve null modelFlux AND include model max in Y domain
         val star = MastStarProperties("150428135", 10.9, 3480.0, 0.42, 0.415, 31.1, 97.1, -65.6, 0.023)
         val dummyDetection = XilonDetectionResult(
-            star = star, sector = "Sector 11", tceName = "TCE_1", totalPhotonsAnalyzed = 3,
+            star = star, sector = "Sector 11", tceName = "TCE_1", photometricCadencesAnalyzed = 3,
             orbitalPeriodDays = 10.0, transitDurationHours = 2.0, transitDepthPpm = 500.0,
             signalToNoiseRatio = 10.0, oddEvenTransitDeltaSigma = 0.2, secondaryEclipseDepthPpm = 0.0,
             derivedPlanetRadiusEarth = 1.2, derivedSemiMajorAxisAu = 0.08, derivedPlanetMassEarth = 2.0,

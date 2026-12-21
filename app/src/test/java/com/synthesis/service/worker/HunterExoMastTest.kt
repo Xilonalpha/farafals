@@ -61,5 +61,10 @@ class HunterExoMastTest {
             x.getJSONObject("DV Data Header").put("TIMESYS", "UTC")
             HunterExoMast.ephemeris(x.toString(), tic, s64)
         }
+        invalid {
+            val x = JSONObject(fixture("s0064-s0064-tce1.json"))
+            x.getJSONObject("DV Data Header").put("TIMEREF", "LOCAL")
+            HunterExoMast.ephemeris(x.toString(), tic, s64)
+        }
     }
 }

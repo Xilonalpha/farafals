@@ -7,7 +7,8 @@
     <string name="spark_no_input">No verified full DVT series for this event.</string>
     <string name="spark_no_measurement">No usable box measurement.</string>
     <string name="spark_cadences">Cadences</string>
-    <string name="spark_workers">Local workers</string>
+    <string name="spark_duration_bands">Duration bands</string>
+    <string name="spark_source_unavailable">Source provenance unavailable.</string>
     <string name="spark_empirical_snr">Empirical SNR: %1$.2f</string>
     <string name="xilon_fold_hours">Folded axis: hours from mid-transit</string>
     <string name="xilon_fold_cycles">Folded axis: orbital cycles</string>

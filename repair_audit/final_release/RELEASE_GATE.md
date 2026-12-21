@@ -223,3 +223,7 @@ must be distinguished from actual application coverage or calibrated false-alarm
 ## Subsystem validation checkpoint
 
 See [evidence and remaining coverage](../audit_registry/lot-subsystems.md). The engineering lot does not authorize signing or publication.
+
+## Hunter evidence lot
+
+See [FITS custody, held-out timing and export evidence](../audit_registry/lot-hunter-evidence.md). This requires exact-commit CI; it does not authorize distribution.

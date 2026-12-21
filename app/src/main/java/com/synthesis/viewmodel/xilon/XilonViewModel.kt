@@ -442,7 +442,7 @@ class XilonViewModel @Inject constructor(
                 onSuccess = { detection ->
                     _liveScanSector.value = detection.sector
                     _livePhotonsPerSec.value = computeProcessingThroughputPtsPerSec(
-                        pointsProcessed = detection.totalPhotonsAnalyzed,
+                        pointsProcessed = detection.photometricCadencesAnalyzed,
                         elapsedNs = elapsedNs
                     )
                     _uiState.value = XilonUiState.Success(
@@ -516,7 +516,12 @@ class XilonViewModel @Inject constructor(
             try {
             val radius = discovery.derivedPlanetRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }
             val radiusSummaryText = radius?.let { "${String.format(java.util.Locale.US, "%.2f", it)} R⊕" } ?: "N/A"
-            val isConfirmed = discovery.verdict == XilonDiscoveryVerdict.CONFIRMED_BENCHMARK_VALIDATION
+            val photometry = discovery.matchedDvtPhotometryProvenance()
+            val sourceStatus = when {
+                photometry != null -> "MAST_DV_FOLDED_EVENT_MATCH"
+                discovery.photometricCadencesAnalyzed > 0 -> "UNVERIFIED_PROVENANCE"
+                else -> "PHOTOMETRY_UNAVAILABLE"
+            }
             val validPeriod = discovery.orbitalPeriodDays.takeIf { it.isFinite() && it > 0.0 }
             val periodSummaryText = validPeriod?.let {
                 "${String.format(java.util.Locale.US, "%.3f", it)} zile"
@@ -527,7 +532,7 @@ class XilonViewModel @Inject constructor(
             // SYN-358: Derive sourceCount from identifiable contributing data sources
             val contributingSources = buildSet {
                 
-                if (discovery.totalPhotonsAnalyzed > 0) add("MAST_PHOTOMETRY")
+                if (photometry != null) add("MAST_PHOTOMETRY")
                 if (discovery.archivalCrossMatch.isPresentInNasaArchive && discovery.archivalCrossMatch.status != ArchivalCatalogStatus.UNKNOWN_DISPOSITION) add("ARCHIVE_CROSSMATCH")
 
             }
@@ -535,7 +540,16 @@ class XilonViewModel @Inject constructor(
             // SYN-359: Serialize JSON via Gson with finite value checks (no manual string interpolation)
             val payload = linkedMapOf<String, Any?>(
                 "tic" to discovery.star.ticId,
-                "points" to discovery.totalPhotonsAnalyzed,
+                "points" to discovery.photometricCadencesAnalyzed,
+                "photometry_source_status" to sourceStatus,
+                "photometry_is_chronological_time_series" to false,
+                "photometry_provenance" to photometry?.let {
+                    mapOf("tic" to it.tic, "sectors" to it.sectors, "tce" to it.tce,
+                        "table_url" to it.tableUrl, "archive_phase_unit" to it.archivePhaseUnit,
+                        "flux_column" to it.fluxColumn,
+                        "epoch_btjd" to it.epochBtjd?.takeIf(Double::isFinite),
+                        "time_reference" to it.timeReference)
+                },
                 "period_d" to validPeriod,
                 "depth_ppm" to validDepth,
                 "radius_earth" to radius,
@@ -553,13 +567,13 @@ class XilonViewModel @Inject constructor(
                 title = "Xilon Fotometrie: TIC ${discovery.star.ticId} (${discovery.tceName})",
                 targetName = discovery.archivalCrossMatch.canonicalName,
                 researchCategory = "EXOPLANET",
-                summary = "Analiză fotometrică pe ${discovery.totalPhotonsAnalyzed} puncte MAST. Verdict: ${discovery.verdictTitle}. Perioadă: $periodSummaryText, Adâncime: ${validDepth?.toInt()?.toString() ?: "N/A"} ppm, SNR: ${validSnr?.let { String.format(java.util.Locale.US, "%.2fσ", it) } ?: "N/A"}, Rază: $radiusSummaryText.",
+                summary = "Analiză fotometrică pe ${discovery.photometricCadencesAnalyzed} cadențe. Sursă: $sourceStatus. Verdict: ${discovery.verdictTitle}. Perioadă: $periodSummaryText, Adâncime: ${validDepth?.toInt()?.toString() ?: "N/A"} ppm, SNR: ${validSnr?.let { String.format(java.util.Locale.US, "%.2fσ", it) } ?: "N/A"}, Rază: $radiusSummaryText.",
                 synthesizedDataJson = archiveGson.toJson(payload),
                 confidenceScore = 0.0f,
                 sourceCount = contributingSources.size,
                 observerNotes = discovery.verdictSummary,
                 timestamp = System.currentTimeMillis(),
-                isVerified = isConfirmed,
+                isVerified = false, // A catalogue match is not independent validation of this analysis.
                 isBookmarked = false
             )
             synthesizedResearchRepository.saveResearch(entity)

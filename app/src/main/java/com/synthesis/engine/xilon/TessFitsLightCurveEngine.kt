@@ -862,6 +862,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         var primaryTicId: String? = null
         var primaryHeader: Map<String, String> = emptyMap()
         var sector: Int? = null
+        var parsed: ParsedFitsTable? = null
 
         while (offset + 2880L <= totalLen) {
             checkActive()
@@ -893,7 +894,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                 blockStart += 2880L
             }
 
-            if (!headerEnded) break
+            if (!headerEnded) return null
             val dataStart = blockStart
 
             if (offset == 0L) {
@@ -918,6 +919,11 @@ class TessFitsLightCurveEngine @Inject constructor(
             if (headerMap["SIMDATA"]?.uppercase() in setOf("T", "TRUE", "1")) return null
             if (headerMap["TELESCOP"]?.uppercase()?.let { it != "TESS" } == true) return null
 
+            if (parsed != null) {
+                if (xtension.isEmpty() || headerMap["EXTNAME"].equals("LIGHTCURVE", ignoreCase = true)) return null
+                offset = dataStart + paddedDataBlocks
+                continue
+            }
             if (xtension.equals("BINTABLE", ignoreCase = true)) {
                 // A verified DVT Statistics table also exposes TIME, PDCSAP_FLUX and
                 // QUALITY. It is not the independent LC product, even at matching TIC/sector.
@@ -1081,7 +1087,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                         if (timesList.isNotEmpty()) {
                             val qStatus = if (qualCol != null) "FILTERED_QUALITY_ZERO" else "UNKNOWN_NO_QUALITY_COLUMN"
                             val hasValidErrors = errList != null && errList.any { it.isFinite() && it > 0.0 }
-                            return ParsedFitsTable(
+                            parsed = ParsedFitsTable(
                                 times = timesList.toDoubleArray(),
                                 fluxes = fluxList.toDoubleArray(),
                                 fluxErrors = if (hasValidErrors) errList!!.toDoubleArray() else null,
@@ -1110,7 +1116,8 @@ class TessFitsLightCurveEngine @Inject constructor(
 
             offset = dataStart + paddedDataBlocks
         }
-        return null
+        // An early science table does not certify the physical completeness of trailing HDUs.
+        return parsed.takeIf { offset == totalLen }
     }
 
     internal fun fitsIdentityColumn(header: Map<String, String>, n: Int): Boolean {

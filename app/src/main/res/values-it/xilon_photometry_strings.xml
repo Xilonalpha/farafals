@@ -7,7 +7,8 @@
     <string name="spark_no_input">Nessuna serie DVT completa e verificata per questo evento.</string>
     <string name="spark_no_measurement">Nessuna misura utilizzabile.</string>
     <string name="spark_cadences">Cadenze</string>
-    <string name="spark_workers">Processi locali</string>
+    <string name="spark_duration_bands">Intervalli di durata</string>
+    <string name="spark_source_unavailable">Provenienza della fonte non disponibile.</string>
     <string name="spark_empirical_snr">SNR empirico: %1$.2f</string>
     <string name="xilon_fold_hours">Asse ripiegato: ore dal centro del transito</string>
     <string name="xilon_fold_cycles">Asse ripiegato: cicli orbitali</string>

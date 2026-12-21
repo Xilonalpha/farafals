@@ -22,3 +22,5 @@ Lot temporal ulterior: [corecții, surse și limite](lot-temporal-evidence.md).
 Inventarul poate fi regenerat din index cu `python3 repair_audit/audit_registry/inventory-kotlin.py --staged`.
 
 Lot pe subsisteme: [corecții, surse și limite](lot-subsystems.md).
+
+Lot Hunter: [FITS, ephemeride și exporturi](lot-hunter-evidence.md).

@@ -55,11 +55,45 @@ class PlanetHunterEvidenceLifecycleTest {
         assertEquals(listOf(42L,42L,170L), rows.map { it.asJsonObject["tic"].asLong }.sorted())
         val csv = Export.csv(s)
         val lines = csv.lineSequence().filter { it.isNotBlank() }.toList()
-        assertEquals(4, lines.size)
+        assertEquals(5, lines.size)
+        assertTrue(lines.last().startsWith("\"RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT\""))
+        assertEquals(1, json["rejected_legacy_storage_key_count"].asInt)
         assertTrue(csv.contains("full_signal_record_json"))
         assertTrue(csv.contains("104.5") && csv.contains("another.fits") && csv.contains("candidate-index"))
         assertFalse(csv.contains("never export this"))
         assertFalse(Export.json(s).contains("never export this"))
+    }
+
+    @Test fun malformedStoredKeysAreReportedSeparatelyInBothFormats() {
+        val wrongIndependentEvidence = candidate.replace(hashB, hash)
+        val s = snapshot(wrongIndependentEvidence).copy(allStoredSignals = mapOf(
+            "signal_archive_${"0".repeat(64)}" to candidate,
+            "signal_reviews_42" to "[$candidate,$wrongIndependentEvidence]",
+            "review_51" to 123,
+            "mono_screen_${"0".repeat(64)}" to "{",
+        ))
+        val json = JsonParser.parseString(Export.json(s)).asJsonObject
+        assertTrue(json["candidate"].isJsonNull)
+        assertEquals(1, json["exported_signal_count"].asInt)
+        assertEquals(1, json["rejected_archive_receipt_count"].asInt)
+        assertEquals(2, json["rejected_legacy_storage_key_count"].asInt)
+        assertEquals(1, json["rejected_mono_storage_key_count"].asInt)
+        val diagnostic = Export.csv(s).lineSequence().single { it.contains("RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT") }
+        assertTrue(diagnostic.endsWith("\"1\",\"2\",\"1\""))
+    }
+
+    @Test fun exportsHoldoutGridSensitivityWithoutImplyingCovariance() {
+        val raw = JsonParser.parseString(candidate).asJsonObject.apply {
+            addProperty("holdoutEpochAnchoredGridHalfStepDriftMinutes", 12.5)
+            addProperty("holdoutDriftScope", "GRID_ONLY_NOT_EPHEMERIS_UNCERTAINTY")
+            addProperty("holdoutEphemerisCovarianceStatus", "NOT_ESTIMATED")
+        }.toString()
+        val csv = Export.csv(snapshot(raw))
+        assertTrue(csv.contains("\"holdoutEpochAnchoredGridHalfStepDriftMinutes\",\"holdoutDriftScope\",\"holdoutEphemerisCovarianceStatus\""))
+        assertTrue(csv.contains("\"12.5\",\"GRID_ONLY_NOT_EPHEMERIS_UNCERTAINTY\",\"NOT_ESTIMATED\""))
+        val json = JsonParser.parseString(Export.json(snapshot(raw))).asJsonObject
+        assertTrue(json["epoch_uncertainty_btjd_days"].isJsonNull)
+        assertEquals(12.5, json["candidate"].asJsonObject["holdoutEpochAnchoredGridHalfStepDriftMinutes"].asDouble, 0.0)
     }
 
     @Test fun excludedCoverageIsExportedAsScopeNotCandidate() {

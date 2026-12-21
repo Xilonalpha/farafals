@@ -461,6 +461,11 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("mast_dvt", "event", "${dv.tic}/${dv.sectors}/${dv.tce}", "id", dv.tableUrl)
             metricRow("mast_dvt", "folded_coordinate", dv.archivePhaseUnit, "unit", dv.tableUrl)
             metricRow("mast_dvt", "flux_column", dv.fluxColumn, "column", dv.tableUrl)
+            metricRow("mast_dvt", "table_rows", dv.tableRowCount, "rows", dv.tableUrl)
+            metricRow("mast_dvt", "accepted_residual_rows", dv.acceptedResidualRowCount, "rows", dv.tableUrl)
+            metricRow("mast_dvt", "rejected_residual_rows", dv.rejectedResidualRowCount, "rows", dv.tableUrl)
+            metricRow("mast_dvt", "chronological_time_vector", "not present in folded archive projection", "text", dv.tableUrl)
+            metricRow("mast_dvt", "flux_uncertainty_vector", "not present in folded archive projection", "text", dv.tableUrl)
             metricRow("mast_dvt", "fold_epoch", dv.epochBtjd, dv.timeReference ?: "unknown", dv.tableUrl)
         }
         fitsBls?.let {

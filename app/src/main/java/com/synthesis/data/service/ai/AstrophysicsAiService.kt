@@ -981,7 +981,7 @@ class AstrophysicsAiService @Inject constructor(
         return """
             Date fotometrice reale analizate:
             - Stea Gazdă: TIC ${res.star.ticId} (Teff = $starTeff, Rază = $starRadius, Tmag = $starMag)
-            - Număr puncte fotometrice MAST analizate: ${res.totalPhotonsAnalyzed}
+            - Număr puncte fotometrice MAST analizate: ${res.photometricCadencesAnalyzed}
             - Semnal Tranzit măsurat: Perioadă = ${String.format(Locale.US, "%.4f", res.orbitalPeriodDays)} zile, Adâncime = ${res.transitDepthPpm.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { "${it.toInt()} ppm" } ?: "N/A"}, Durată = ${String.format(Locale.US, "%.2f", res.transitDurationHours)} ore
             - Rază Planetară Dedusă: $radiusEarth R_Earth | Semiaxă Mare: $semiMajor | Teq: $teq
             - Proveniență rază: ${res.radiusProvenance}; masă: ${res.derivedPlanetMassEarth ?: "N/A"} M_Earth; estimată: ${res.isMassEstimated}; proveniență: ${res.massProvenance}
@@ -998,7 +998,7 @@ class AstrophysicsAiService @Inject constructor(
      * NOT a calibrated statistical posterior probability.
      */
     internal fun calculateDiagnosticConfidence(res: XilonDetectionResult): Int {
-        if (res.totalPhotonsAnalyzed <= 0 || !res.signalToNoiseRatio.isFinite() || res.signalToNoiseRatio <= 0.0) return 0
+        if (res.photometricCadencesAnalyzed <= 0 || !res.signalToNoiseRatio.isFinite() || res.signalToNoiseRatio <= 0.0) return 0
         if (res.verdict == XilonDiscoveryVerdict.POSSIBLE_BLEND || res.verdict == XilonDiscoveryVerdict.REVIEW_REQUIRED ||
             res.verdict == XilonDiscoveryVerdict.ECLIPSING_BINARY_FALSE_POSITIVE ||
             res.verdict == XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT
@@ -1020,7 +1020,7 @@ class AstrophysicsAiService @Inject constructor(
                 appendLine("Diagnostic determinist local (indice screening euristic, nu probabilitate bayesiană):\n")
             }
 
-            if (res.totalPhotonsAnalyzed == 0) {
+            if (res.photometricCadencesAnalyzed == 0) {
                 appendLine("1. DATE FOTOMETRICE INDISPONIBILE:")
                 appendLine("MAST nu a returnat puncte fotometrice DV pentru TIC ${res.star.ticId}. Nu s-a generat nicio curbă sintetică; nu se poate afirma existența unui tranzit.")
                 appendLine()
@@ -1030,7 +1030,7 @@ class AstrophysicsAiService @Inject constructor(
             }
 
             appendLine("1. VALIDAREA SEMNALULUI:")
-            appendLine("Au fost analizate ${res.totalPhotonsAnalyzed} puncte MAST pentru TIC ${res.star.ticId}. Adâncime măsurată: ${res.transitDepthPpm.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { "${it.toInt()} ppm" } ?: "N/A"}, SNR = ${res.signalToNoiseRatio.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} σ, asimetrie Ingress/Egress = ${res.oddEvenTransitDeltaSigma.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"}, eclipsă secundară = ${res.secondaryEclipseDepthPpm.takeIf { res.secondaryEclipseTested && it.isFinite() }?.let { "${it.toInt()} ppm" } ?: "N/A"}.")
+            appendLine("Au fost analizate ${res.photometricCadencesAnalyzed} puncte MAST pentru TIC ${res.star.ticId}. Adâncime măsurată: ${res.transitDepthPpm.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { "${it.toInt()} ppm" } ?: "N/A"}, SNR = ${res.signalToNoiseRatio.takeIf { res.verdict != XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT && it.isFinite() && it >= 0.0 }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} σ, asimetrie Ingress/Egress = ${res.oddEvenTransitDeltaSigma.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f sigma", it) } ?: "N/A"}, eclipsă secundară = ${res.secondaryEclipseDepthPpm.takeIf { res.secondaryEclipseTested && it.isFinite() }?.let { "${it.toInt()} ppm" } ?: "N/A"}.")
             appendLine("Verdict: ${res.verdictTitle} — ${res.verdictSummary}")
             appendLine()
 

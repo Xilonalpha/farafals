@@ -14,11 +14,15 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
 data class TessMastPollingStatus(
-    val isPeriodicEnabled: Boolean = false,
+    val isPeriodicEnabled: Boolean? = null,
     val lastRunTimestampMs: Long = 0L,
     val lastRunStatus: String = "STANDBY (Neprogramat)",
     val immediateRunStatus: String = "IDLE",
@@ -101,7 +105,7 @@ class TessMastPollingWorkManager @Inject constructor() {
         Log.i(TAG, "Cancelled immediate MAST polling task.")
     }
 
-    fun getPollingStatus(context: Context): TessMastPollingStatus {
+    suspend fun getPollingStatus(context: Context): TessMastPollingStatus {
         val prefs = context.getSharedPreferences(TessMastPollingWorker.PREFS_NAME, Context.MODE_PRIVATE)
         val ts = prefs.getLong(TessMastPollingWorker.KEY_LAST_MAST_POLL_TIMESTAMP, 0L)
         val storedStatus = prefs.getString(TessMastPollingWorker.KEY_LAST_MAST_POLL_STATUS, "STANDBY (Neprogramat)") ?: "STANDBY"
@@ -111,12 +115,16 @@ class TessMastPollingWorkManager @Inject constructor() {
         val latestTic = prefs.getString(TessMastPollingWorker.KEY_LATEST_POLLED_TIC, "") ?: ""
 
         val wm = WorkManager.getInstance(context)
-        val periodicInfos = runCatching {
-            wm.getWorkInfosForUniqueWork(UNIQUE_PERIODIC_WORK_NAME).get(500, TimeUnit.MILLISECONDS)
-        }.getOrNull()
-        val immediateInfos = runCatching {
-            wm.getWorkInfosForUniqueWork(UNIQUE_IMMEDIATE_WORK_NAME).get(500, TimeUnit.MILLISECONDS)
-        }.getOrNull()
+        val (periodicInfos,immediateInfos) = coroutineScope {
+            fun lookup(name: String) = async {
+                try { withTimeoutOrNull(500L) { wm.getWorkInfosForUniqueWorkFlow(name).first() } }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+            }
+            val periodic=lookup(UNIQUE_PERIODIC_WORK_NAME)
+            val immediate=lookup(UNIQUE_IMMEDIATE_WORK_NAME)
+            periodic.await() to immediate.await()
+        }
 
         val workManagerEnabled: Boolean? = periodicInfos?.any {
             it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.BLOCKED
@@ -150,11 +158,11 @@ class TessMastPollingWorkManager @Inject constructor() {
                     storedImmediate
                 }
             }
-            null -> if (storedImmediate.startsWith("POLLING MAST ÎN CURS")) "STARE NECONFIRMATĂ" else storedImmediate
+            null -> if (immediateInfos == null) "STARE NECONFIRMATĂ" else if (storedImmediate.startsWith("POLLING MAST ÎN CURS")) "STARE NECONFIRMATĂ" else storedImmediate
         }
 
         return TessMastPollingStatus(
-            isPeriodicEnabled = periodicActive,
+            isPeriodicEnabled = workManagerEnabled,
             lastRunTimestampMs = ts,
             lastRunStatus = resolvedPeriodicStatus,
             immediateRunStatus = resolvedImmediateStatus,

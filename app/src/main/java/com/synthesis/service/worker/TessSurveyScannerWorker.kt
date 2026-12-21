@@ -50,31 +50,18 @@ class TessSurveyScannerWorker @AssistedInject constructor(
         try {
             Log.d(TAG, "Starting background periodic TESS survey scan...")
 
-            // Read configured criteria from preferences
-            val maxTmag = prefs.getFloat(KEY_CRITERIA_MAX_TMAG, 12.0f).toDouble()
-            val minSnr = prefs.getFloat(KEY_CRITERIA_MIN_SNR, 7.1f).toDouble()
-            val minDepth = prefs.getFloat(KEY_CRITERIA_MIN_DEPTH_PPM, 400.0f).toDouble()
-            val dwarfOnly = prefs.getBoolean(KEY_CRITERIA_DWARF_ONLY, true)
-            val unvettedOnly = prefs.getBoolean(KEY_CRITERIA_UNVETTED_ONLY, true)
-            val batchSize = prefs.getInt(KEY_CRITERIA_BATCH_SIZE, 6)
-
-            val criteria = TessSurveyCriteria(
-                maxTmag = maxTmag,
-                minSnr = minSnr,
-                minDepthPpm = minDepth,
-                dwarfStarsOnly = dwarfOnly,
-                unvettedNonToiPreferred = unvettedOnly,
-                scanBatchSize = batchSize
-            )
-
+            val criteria = surveyWorkCriteria(inputData) {
+                TessSurveyWorkManager().loadCriteria(appContext)
+            }
+            fun checkpoint(key: String) = if (immediate) "${key}_immediate" else key
             val coverageKey = toiSurveyCoverageKey(criteria)
-            val knownExpected = prefs.getLong(KEY_TOI_EXPECTED, -1L)
-            val knownExamined = prefs.getLong(KEY_TOI_EXAMINED, -1L)
-            val storedLower = prefs.getLong(KEY_TOI_LOWER, -1L)
-            val storedUpper = prefs.getLong(KEY_TOI_UPPER, -1L)
+            val knownExpected = prefs.getLong(checkpoint(KEY_TOI_EXPECTED), -1L)
+            val knownExamined = prefs.getLong(checkpoint(KEY_TOI_EXAMINED), -1L)
+            val storedLower = prefs.getLong(checkpoint(KEY_TOI_LOWER), -1L)
+            val storedUpper = prefs.getLong(checkpoint(KEY_TOI_UPPER), -1L)
             val resume = knownExpected > 0L && knownExamined in 1L until knownExpected &&
                 storedLower >= 0L && storedLower < storedUpper && storedUpper <= 1_000_000_000_000L &&
-                prefs.getString(KEY_TOI_CRITERIA, null) == coverageKey
+                prefs.getString(checkpoint(KEY_TOI_CRITERIA), null) == coverageKey
             val (pending, expected) = when {
                 !criteria.isValid() -> null to -1L
                 resume -> ToiInterval(storedLower, storedUpper) to knownExpected
@@ -142,17 +129,17 @@ class TessSurveyScannerWorker @AssistedInject constructor(
                 putInt(KEY_TOTAL_STARS_EVALUATED, currentTotal)
                 putInt(KEY_DISCOVERIES_COUNT, currentDiscTotal)
                 putStringSet(KEY_SEEN_DISCOVERY_KEYS, seenKeys)
-                putString(KEY_TOI_CRITERIA, coverageKey)
+                putString(checkpoint(KEY_TOI_CRITERIA), coverageKey)
                 if (scanResult.reachedEnd) {
-                    remove(KEY_TOI_LOWER)
-                    remove(KEY_TOI_UPPER)
-                    remove(KEY_TOI_EXPECTED)
-                    remove(KEY_TOI_EXAMINED)
+                    remove(checkpoint(KEY_TOI_LOWER))
+                    remove(checkpoint(KEY_TOI_UPPER))
+                    remove(checkpoint(KEY_TOI_EXPECTED))
+                    remove(checkpoint(KEY_TOI_EXAMINED))
                 } else {
-                    putLong(KEY_TOI_LOWER, checkNotNull(scanResult.nextIntervalStart))
-                    putLong(KEY_TOI_UPPER, checkNotNull(pending).endExclusive)
-                    putLong(KEY_TOI_EXPECTED, expected)
-                    putLong(KEY_TOI_EXAMINED, examined)
+                    putLong(checkpoint(KEY_TOI_LOWER), checkNotNull(scanResult.nextIntervalStart))
+                    putLong(checkpoint(KEY_TOI_UPPER), checkNotNull(pending).endExclusive)
+                    putLong(checkpoint(KEY_TOI_EXPECTED), expected)
+                    putLong(checkpoint(KEY_TOI_EXAMINED), examined)
                 }
                 if (newDiscoveries.isNotEmpty()) putString(KEY_LAST_DISCOVERED_TIC, newDiscoveries.first().ticId)
             }.commit()) { "TOI survey checkpoint was not saved" }

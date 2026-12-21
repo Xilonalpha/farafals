@@ -33,4 +33,21 @@ class HunterWindowEvidenceTest {
         assertTrue(baseline.bothHalvesAndAdjacentBaseline > 0)
         assertEquals(0,masked.inWindowCadences)
     }
+    @Test fun conflictingFluxOrErrorAtSameCenterDoesNotSupportWindowGeometry() {
+        val e = HunterEphemeris(1L, 2.0, 1000.0, 2.4)
+        val rows = listOf(999.92,999.94,999.98,1000.02,1000.06,1000.08)
+            .map { RawFitsCadence(it,1.0,0.0,0.001) }
+        val clean = checkNotNull(HunterWindowEvidence.sampling(rows, e))
+        assertEquals(1, clean.bothHalvesAndTwoBaselineCentersOnEachSide)
+        for (different in listOf(rows[2].copy(detrendedFlux = 0.01), rows[2].copy(fluxError = 0.004))) {
+            val conflicted = rows.toMutableList().apply { add(3,different) }
+            val forward = checkNotNull(HunterWindowEvidence.sampling(conflicted,e))
+            val swap = conflicted.toMutableList().apply { this[2] = different; this[3] = rows[2] }
+            assertEquals(forward, HunterWindowEvidence.sampling(swap,e))
+            assertEquals(1, forward.conflictingTimestampGroups)
+            assertEquals(1, forward.inWindowCadences)
+            assertEquals(0, forward.bothHalvesSampled)
+        }
+    }
+
 }

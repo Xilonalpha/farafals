@@ -7,7 +7,8 @@
     <string name="spark_no_input">Keine vollständige verifizierte DVT-Reihe für dieses Ereignis.</string>
     <string name="spark_no_measurement">Keine verwertbare Messung.</string>
     <string name="spark_cadences">Messpunkte</string>
-    <string name="spark_workers">Lokale Prozesse</string>
+    <string name="spark_duration_bands">Dauerbereiche</string>
+    <string name="spark_source_unavailable">Quellenherkunft nicht verfügbar.</string>
     <string name="spark_empirical_snr">Empirisches SNR: %1$.2f</string>
     <string name="xilon_fold_hours">Gefaltete Achse: Stunden ab Transitmitte</string>
     <string name="xilon_fold_cycles">Gefaltete Achse: Umlaufzyklen</string>

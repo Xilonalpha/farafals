@@ -445,6 +445,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 val record = JSONObject().put("source", "EXOMAST_TCE").put("event", ref.label).put("url", url)
                     .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
+                    .put("ephemerisTimingBasis", "BJD_TDB_MINUS_2457000")
+                    .put("ephemerisUncertaintyStatus", "NOT_REPORTED_IN_EXOMAST_HEADER")
                     .put("durationHours", ephemeris.durationHours).put("sha256", sha(body))
                 compared += CatalogueEvent(ephemeris, record, ref.span.takeLast(4).toInt())
             }
@@ -457,6 +459,8 @@ internal class HunterSurveyRunner @Inject constructor(
             compared += CatalogueEvent(ephemeris, JSONObject().put("source", "NASA_PSCOMPPARS")
                 .put("event", name).put("url", "https://exoplanetarchive.ipac.caltech.edu/TAP/")
                 .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
+                    .put("ephemerisTimingBasis", "BJD_TDB_MINUS_2457000")
+                    .put("ephemerisUncertaintyStatus", "NOT_REPORTED_IN_EXOMAST_HEADER")
                 .put("durationHours", ephemeris.durationHours).put("epochFrame", host.transitMidpointFrame)
                 .put("periodReference", host.periodReference ?: JSONObject.NULL)
                 .put("epochReference", host.transitMidpointReference ?: JSONObject.NULL)
@@ -704,8 +708,15 @@ internal class HunterSurveyRunner @Inject constructor(
                 !PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff, bf.secondarySnr) -> HunterStatus.of(Kind.B_ECLIPSE_WARNING)
                 else -> null
             }
+            val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
+            val maskEligibleMatches = trustedMatches.filter { (event, _) ->
+                HunterWindowEvidence.catalogFitPredatesHoldout(event.fitLastSector, firstHoldoutSector)
+            }
+            val hasTrustedDirect = trustedMatches.any { it.second.multiplier == 1 }
+            val uniqueEarlierAlias = if (hasTrustedDirect) null else
+                maskEligibleMatches.filter { it.second.multiplier > 1 }.singleOrNull()
             val canContinue = if (campaign == HunterDiscoveryCampaign.INDEX_ROSTER)
-                HunterResiduals.canMask(trustedMatches.isNotEmpty(), failure == null)
+                HunterResiduals.canMask(maskEligibleMatches.any { it.second.multiplier == 1 } || uniqueEarlierAlias != null, failure == null)
                 else failure == null
             val samplingContext = currentCoroutineContext()
             fun samplingEvidence(): JSONObject {
@@ -720,6 +731,8 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("bothHalvesAndAdjacentBaseline",it.bothHalvesAndAdjacentBaseline)
                         .put("inWindowCadences",it.inWindowCadences)
                         .put("duplicateTimestamps",it.duplicateTimes).put("invalidRows",it.invalidCadences)
+                        .put("conflictingTimestampGroupsExcluded",it.conflictingTimestampGroups)
+                        .put("bothHalvesAndTwoBaselineCentersOnEachSide",it.bothHalvesAndTwoBaselineCentersOnEachSide)
                 } ?: JSONObject.NULL
                 val resolution = HunterWindowEvidence.resolution(standard,baseline,local.periodDays,
                     local.durationHours,HUNTER_BLS_PHASE_BINS)
@@ -794,6 +807,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("gridWorkSpent", completedGrids.sumOf { it.optLong("requestedWork", 0L) })
                 .put("gridWorkLimit", limit).put("gridWorkLimitScope", "EXECUTION_SLICE")
                 .put("gridDriftDaysPerStep", window.gridDriftDays)
+                .put("holdoutEpochAnchoredGridHalfStepDriftMinutes",
+                    HunterWindowEvidence.holdoutGridHalfStepDriftMinutes(window, baseline, local.epochBtjd,
+                        independent.first().btjd, independent.last().btjd) ?: JSONObject.NULL)
+                .put("holdoutDriftScope", "GRID_ONLY_NOT_EPHEMERIS_UNCERTAINTY")
+                .put("holdoutEphemerisCovarianceStatus", "NOT_ESTIMATED")
                 .put("retainedA", residualA.size).put("retainedB", independent.size)
                 .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
@@ -802,21 +820,18 @@ internal class HunterSurveyRunner @Inject constructor(
             // Externally identified signals may be masked even if the local held-out test
             // cannot confirm them. They are not saved as independently recovered in that case.
             // An unmatched signal supplies a mask only after passing its own held-out check.
-            val best = trustedMatches.minWithOrNull(compareBy<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>(
-                { it.second.multiplier != 1 }, { it.second.relativePeriodError }, { it.second.maximumPhaseErrorDays }
-            ))
             val mask = if (campaign != HunterDiscoveryCampaign.INDEX_ROSTER) {
                 // In the blind campaigns the residual series is defined solely by the
                 // fit in A, not by catalogue ephemerides or by flux from B.
                 if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
                     return terminal(Kind.HARMONIC_REVIEW)
                 local
-            } else if (best == null || (p.multi && best.second.multiplier == 1)) local else {
-                val (event, match) = best
-                // A catalogue fit that may use B is never used to define a multi-sector
-                // alias mask. Without an A-earlier physical ephemeris, stop conservatively.
-                if (p.multi && event.fitLastSector?.let { it < p.b.sector } != true)
-                    return terminal(Kind.RESIDUAL_INSUFFICIENT)
+            } else if (uniqueEarlierAlias == null) {
+                if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
+                    return terminal(Kind.HARMONIC_REVIEW)
+                local
+            } else {
+                val (event, match) = uniqueEarlierAlias
                 HunterResiduals.knownTransitMask(local, event.ephemeris, match)
             }
             masks += mask

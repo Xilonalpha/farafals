@@ -139,11 +139,33 @@ internal object HunterResiduals {
      */
     fun splitHoldout(rows: List<RawFitsCadence>, ephemeris: HunterEphemeris, depth: Double): List<SectorCheck> {
         if (rows.size < MIN_RETAINED) return emptyList()
-        val middle = (rows.first().btjd + rows.last().btjd) / 2
-        val (left, right) = rows.partition { it.btjd < middle }
+        val (left, right) = splitRowsWithoutSharedWindows(rows, ephemeris) ?: return emptyList()
         return listOf(left, right).map {
             predictSector(it, ephemeris.epochBtjd, ephemeris.periodDays, ephemeris.durationHours, depth)
         }
+    }
+
+    /** Never count one boundary-straddling transit or quarter-phase control in both halves. */
+    fun splitRowsWithoutSharedWindows(
+        rows: List<RawFitsCadence>, ephemeris: HunterEphemeris,
+    ): Pair<List<RawFitsCadence>, List<RawFitsCadence>>? {
+        if (rows.isEmpty()) return null
+        val start = rows.first().btjd
+        val end = rows.last().btjd
+        val period = ephemeris.periodDays
+        val half = ephemeris.durationHours / (48.0 * period)
+        if (!start.isFinite() || !end.isFinite() || end <= start ||
+            !period.isFinite() || period <= 0.0 || !half.isFinite() || half <= 0.0 || half >= 0.125 ||
+            !ephemeris.epochBtjd.isFinite() ||
+            rows.indices.any { i -> !rows[i].btjd.isFinite() || (i > 0 && rows[i].btjd <= rows[i - 1].btjd) }
+        ) return null
+        val middle = start + (end - start) / 2
+        val splitCycle = (middle - ephemeris.epochBtjd) / period
+        if (!splitCycle.isFinite() || abs(splitCycle) >= 4503599627370496.0) return null
+        val closestWindow = round(splitCycle * 4.0) / 4.0
+        if (abs(splitCycle - closestWindow) >= half) return rows.partition { it.btjd < middle }
+        val remaining = rows.filter { abs((it.btjd - ephemeris.epochBtjd) / period - closestWindow) >= half }
+        return remaining.partition { it.btjd < middle }
     }
 
     fun passesSplit(checks: List<SectorCheck>): Boolean = checks.size == 2 && checks.all {

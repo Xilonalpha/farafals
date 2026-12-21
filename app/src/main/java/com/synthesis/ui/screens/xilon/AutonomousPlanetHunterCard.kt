@@ -81,17 +81,19 @@ internal fun AutonomousPlanetHunterCard() {
     }
     LaunchedEffect(p) {
         while (true) {
-            status=HunterStatus.decode(p.getString(Settings.STATUS, null))
-            execution=Settings.snapshot(p)
-            processed=p.getLong(Settings.PROCESSED,0)
-            reviews=p.getLong(Settings.REVIEWS,0)
-            val latest = HunterSignalHistory.latestReview(p.getString(Settings.LATEST,null))
-            last = latest
-            hostSignals = latest?.optLong("tic")?.takeIf { it > 0 }?.let {
-                HunterSignalHistory.read(p.getString("signal_reviews_$it", null), p.getString("review_$it", null),
-                    expectedTic = it).filterNot { row -> HunterSignalHistory.sameReceipt(latest, row) }
-            }.orEmpty()
-            receipt=p.getString(Settings.INDEX,null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+            val refreshed = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val latest = HunterSignalHistory.latestReview(p.getString(Settings.LATEST,null))
+                val related = latest?.optLong("tic")?.takeIf { it > 0 }?.let {
+                    HunterSignalHistory.read(p.getString("signal_reviews_$it", null),p.getString("review_$it",null),
+                        expectedTic=it).filterNot { row -> HunterSignalHistory.sameReceipt(latest,row) }
+                }.orEmpty()
+                Triple(latest,related,p.getString(Settings.INDEX,null)?.let { runCatching { JSONObject(it) }.getOrNull() }) to
+                    (HunterStatus.decode(p.getString(Settings.STATUS,null)) to Settings.snapshot(p))
+            }
+            val (items, run) = refreshed
+            status=run.first; execution=run.second
+            processed=p.getLong(Settings.PROCESSED,0); reviews=p.getLong(Settings.REVIEWS,0)
+            last=items.first; hostSignals=items.second; receipt=items.third
             delay(1800)
         }
     }
@@ -103,8 +105,8 @@ internal fun AutonomousPlanetHunterCard() {
                 localized.getString(R.string.hunter_adaptive_pair, pair.label) else pair.label
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 HunterSectorPair.entries.forEach { pair ->
-                    FilterChip(selected==pair,onClick={ selected=pair; Settings.select(context,pair) },
-                        label={ Text(pairLabel(pair)) })
+                    FilterChip(selected==pair,onClick={ if (Settings.select(context,pair)) selected=pair },
+                        enabled=Settings.activeSession(p)==null, label={ Text(pairLabel(pair)) })
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
@@ -162,9 +164,15 @@ internal fun AutonomousPlanetHunterCard() {
                 val ranPair = HunterSectorPair.entries.firstOrNull { pair -> pair.name == it.optString("pair") }
                 val pairText = ranPair?.let(::pairLabel)
                     ?: localized.getString(R.string.hunter_unknown_pair)
-                Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
-                if (it.has("campaignTargetsProcessed")) Text(localized.getString(R.string.hunter_campaign_counts,
-                    it.optLong("campaignTargetsProcessed"), it.optLong("campaignTargetsScored")))
+                val intersection=it.optInt("indexIntersection",-1)
+                val excluded=it.optInt("ebExcluded",-1)
+                if (intersection>=0 && excluded>=0)
+                    Text(localized.getString(R.string.hunter_last_batch,pairText,intersection,excluded))
+                else Text("$pairText • N/A")
+                val campaignProcessed=it.optLong("campaignTargetsProcessed",-1)
+                val campaignScored=it.optLong("campaignTargetsScored",-1)
+                if (campaignProcessed>=0 && campaignScored>=0) Text(localized.getString(R.string.hunter_campaign_counts,
+                    campaignProcessed,campaignScored))
 
                 it.optJSONObject("scopeNotEvaluated")?.takeIf { ranPair == selected }?.let { unvetted ->
                     when (unvetted.optString("scope")) {

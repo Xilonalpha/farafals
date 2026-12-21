@@ -734,7 +734,7 @@ class AuditV49Lots58To63Test {
             star = MastStarProperties("150428135", 12.0, 3480.0, 0.42, 0.41, 31.1, 97.1, -65.3, 0.02),
             sector = "Sector 61",
             tceName = "TCE-1",
-            totalPhotonsAnalyzed = 18000,
+            photometricCadencesAnalyzed = 18000,
             transitDepthPpm = 620.0,
             transitDurationHours = 3.2,
             orbitalPeriodDays = 27.8,

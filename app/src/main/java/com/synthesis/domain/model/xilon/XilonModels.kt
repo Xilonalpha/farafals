@@ -31,8 +31,13 @@ data class DvtPhotometryProvenance(
     val archivePhaseUnit: String,
     val fluxColumn: String,
     val epochBtjd: Double? = null,
-    val timeReference: String? = null
-)
+    val timeReference: String? = null,
+    val tableRowCount: Int? = null,
+    val acceptedResidualRowCount: Int? = null
+) {
+    val rejectedResidualRowCount: Int?
+        get() = tableRowCount?.let { total -> acceptedResidualRowCount?.let { total - it } }
+}
 
 /** Complete unbinned fractional DVT residuals in an explicitly folded coordinate system.
  * This is not a chronology and cannot be used to search for independent periods or temporal autocorrelation.
@@ -123,13 +128,13 @@ data class ArchivalCrossMatch(
 }
 
 /**
- * Complete astrophysical discovery output generated directly from raw telescope photons
+ * Analysis of accepted cadence measurements in archived DV residual photometry
  */
 data class XilonDetectionResult(
     val star: MastStarProperties,
     val sector: String,
     val tceName: String,
-    val totalPhotonsAnalyzed: Int,
+    val photometricCadencesAnalyzed: Int,
     val transitDepthPpm: Double,
     val transitDurationHours: Double,
     val orbitalPeriodDays: Double,
@@ -161,6 +166,21 @@ data class XilonDetectionResult(
     val habitableZoneEvaluated: Boolean = false,
     val foldedPhotometry: XilonFoldedPhotometry? = null
 )
+
+/** A matching catalogue event does not authenticate photometry or turn folded phases into TIME. */
+internal fun XilonDetectionResult.matchedDvtPhotometryProvenance(): DvtPhotometryProvenance? {
+    val source = foldedPhotometry?.provenance ?: return null
+    if (photometricCadencesAnalyzed <= 0 ||
+        source.tic != star.ticId || source.sectors != sector || source.tce != tceName ||
+        !source.tic.matches(Regex("[1-9][0-9]{0,15}")) ||
+        !source.sectors.matches(Regex("s[0-9]{4}-s[0-9]{4}")) ||
+        !source.tce.matches(Regex("TCE_[1-9][0-9]*")) ||
+        source.archivePhaseUnit !in setOf("days", "hours", "cycles") || source.fluxColumn != "LC_DETREND"
+    ) return null
+    val expected = "https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/${source.tic}/table/" +
+        "?tce=${source.tce.removePrefix("TCE_")}&sector=${source.sectors}"
+    return source.takeIf { it.tableUrl == expected }
+}
 
 /**
  * Presets of unvetted or high-priority candidate stars available for immediate scan

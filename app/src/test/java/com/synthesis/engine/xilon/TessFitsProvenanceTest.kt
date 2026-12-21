@@ -42,6 +42,19 @@ class TessFitsProvenanceTest {
         }
     }
 
+    @Test fun rejectsFullBlockOfTruncatedTrailingExtensionAfterLightCurve() {
+        val existing = official()
+        val trailingHeader = "XTENSION= 'IMAGE   '".padEnd(80) + "BITPIX  =                    8".padEnd(80) +
+            "NAXIS   =                    1".padEnd(80) + "NAXIS1  =                 2880".padEnd(80) +
+            "PCOUNT  =                    0".padEnd(80) + "GCOUNT  =                    1".padEnd(80) + "END".padEnd(80)
+        val malformed = existing + trailingHeader.padEnd(2880).toByteArray(Charsets.US_ASCII)
+        assertNull(engine.parseTessFitsLightCurve(malformed))
+        withFitsFile(malformed) { assertNull(engine.parseTessFitsLightCurve(it)) }
+        val complete = malformed + ByteArray(2880)
+        assertNotNull(engine.parseTessFitsLightCurve(complete))
+        withFitsFile(complete) { assertNotNull(engine.parseTessFitsLightCurve(it)) }
+    }
+
     @Test fun fileWindowAndByteArrayPreserveAllArchivedSampleBitsAndMetadata() {
         val bytes = official()
         assertTrue(bytes.size > 2 * 65_536)

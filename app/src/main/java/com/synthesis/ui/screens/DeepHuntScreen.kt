@@ -878,7 +878,7 @@ fun TessSurveyScoutView(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        if (isPeriodicActive) "SCOUT ACTIV (6h)" else "SCOUT OPRIT",
+                                        when (status?.isPeriodicEnabled) { true -> "SCOUT ACTIV (6h)"; false -> "SCOUT OPRIT"; null -> "STARE NECONFIRMATĂ" },
                                         color = badgeColor,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp

@@ -4,6 +4,9 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.synthesis.data.repository.xilon.decodeXilonDvtPhotometry
 import com.synthesis.domain.model.spark.SparkPhaseUnit
+import com.synthesis.domain.model.spark.SparkFitStatus
+import com.synthesis.domain.model.xilon.MastPhotometryPoint
+import com.synthesis.domain.model.xilon.matchedDvtPhotometryProvenance
 import com.synthesis.domain.model.xilon.ArchivalCatalogStatus
 import com.synthesis.domain.model.xilon.ArchivalCrossMatch
 import com.synthesis.domain.model.xilon.MastStarProperties
@@ -58,6 +61,10 @@ class XilonPhotometryResolutionTest {
             phaseUnit = input.phaseUnit, provenance = input.provenance, displayPointLimit = plotCount
         )
         val noPlot = detect(0)
+        assertSame(input.provenance, noPlot.matchedDvtPhotometryProvenance())
+        assertNull(noPlot.copy(sector = "s0045-s0045").matchedDvtPhotometryProvenance())
+        assertNull(noPlot.copy(tceName = "TCE_2").matchedDvtPhotometryProvenance())
+        assertNull(noPlot.copy(foldedPhotometry = null).matchedDvtPhotometryProvenance())
         val baseline = scanner.scanDvResiduals(noPlot, 3.5)
         val fit = spark.fitFolded(tic, requireNotNull(noPlot.foldedPhotometry))
         assertEquals(11300.530166, noPlot.transitDepthPpm, 1e-4)
@@ -65,9 +72,11 @@ class XilonPhotometryResolutionTest {
         assertEquals(15_617, baseline.analyzedCadences)
         assertEquals(15_617, fit.totalCadences)
         assertSame(input.provenance, fit.provenance)
-        assertEquals(0.0, fit.fittedCenterCycles!!, 1e-12)
-        assertEquals(9738.979, fit.transitDepthPpm, 0.02)
-        assertEquals(15.173877, fit.signalToNoise, 1e-5)
+        val fitBox = requireNotNull(fit.box)
+        assertEquals(SparkFitStatus.AVAILABLE, fit.status)
+        assertEquals(0.0, fitBox.centerCycles, 1e-12)
+        assertEquals(9738.979, fitBox.depthPpm, 0.02)
+        assertEquals(15.173877, fitBox.empiricalSignalToNoise, 1e-5)
         assertFalse(fit.isTransitDetected)
         assertNull(baseline.recurrencePeriodCandidateDays)
         for (limit in listOf(80, 160, 320, 16_000)) {
@@ -78,9 +87,7 @@ class XilonPhotometryResolutionTest {
             val testedFit = spark.fitFolded(tic, requireNotNull(result.foldedPhotometry))
             assertEquals(baseline.allDips, dip.allDips)
             assertEquals(baseline.noiseFloorPpm, dip.noiseFloorPpm, 0.0)
-            assertEquals(fit.signalToNoise, testedFit.signalToNoise, 0.0)
-            assertEquals(fit.transitDepthPpm, testedFit.transitDepthPpm, 0.0)
-            assertEquals(fit.fittedCenterCycles, testedFit.fittedCenterCycles)
+            assertEquals(fitBox, testedFit.box)
         }
         // Artificial rendering-only mutation of a real archive: never use this as input.
         val hours = XilonFoldedPhotometry(noPlot.foldedPhotometry!!.points.map {
@@ -88,13 +95,37 @@ class XilonPhotometryResolutionTest {
         }, PhaseUnit.HOURS_FROM_MID_TRANSIT, period, input.provenance)
         val hoursFit = spark.fitFolded(tic, hours)
         assertEquals(SparkPhaseUnit.HOURS, hoursFit.phaseUnitUsed)
-        assertEquals(fit.transitDepthPpm, hoursFit.transitDepthPpm, 0.001)
-        assertEquals(fit.signalToNoise, hoursFit.signalToNoise, 1e-8)
+        assertEquals(fitBox.depthPpm, requireNotNull(hoursFit.box).depthPpm, 0.001)
+        assertEquals(fitBox.empiricalSignalToNoise, requireNotNull(hoursFit.box).empiricalSignalToNoise, 1e-8)
         val chartOnly = noPlot.copy(foldedPhotometry = null, lightCurveSample = detect(160).lightCurveSample)
         assertEquals(0, scanner.scanDvResiduals(chartOnly, 3.5).analyzedCadences)
         assertNull(scanner.scanDvResiduals(chartOnly, 3.5).primaryDip)
         val dip = requireNotNull(baseline.primaryDip)
-        println("TIC_S46_VALID=${fit.totalCadences} DIP=${dip.depthPpm},${dip.snrSigma},${dip.centerPhase} SPARK=${fit.transitDepthPpm},${fit.signalToNoise} workers=${fit.partitionCount}")
+        println("TIC_S46_VALID=${fit.totalCadences} DIP=${dip.depthPpm},${dip.snrSigma},${dip.centerPhase} SPARK=${fitBox.depthPpm},${fitBox.empiricalSignalToNoise} bands=${fit.durationBandsEvaluated}")
+    }
+
+    @Test
+    fun sparkSeparatesMissingPeriodOrEstimableBoxFromAZeroMeasurement() = runBlocking {
+        // Deliberately flat synthetic residuals; not observational evidence or a false alarm.
+        val points = (0 until 200).map { MastPhotometryPoint(phase = it / 200.0, detrendedFlux = 0.0, modelFlux = null) }
+        val spark = SynthesisSparkEngine()
+        fun series(count: Int, period: Double?) = XilonFoldedPhotometry(
+            points.take(count), PhaseUnit.ORBITAL_PHASE, period, provenance = null,
+        )
+        val unavailable = spark.fitFolded(tic, series(200, null))
+        assertEquals(SparkFitStatus.PERIOD_UNAVAILABLE, unavailable.status)
+        assertNull(unavailable.suppliedFoldingPeriodDays)
+        assertNull(unavailable.box)
+        val short = spark.fitFolded(tic, series(19, 3.0))
+        assertEquals(SparkFitStatus.NOT_ENOUGH_VALID_CADENCES, short.status)
+        assertNull(short.box)
+        val flat = spark.fitFolded(tic, series(200, 3.0))
+        assertEquals(SparkFitStatus.NO_ESTIMABLE_BOX, flat.status)
+        assertEquals(200, flat.totalCadences)
+        assertTrue(flat.durationBandsEvaluated > 0)
+        assertFalse(flat.isTransitDetected)
+        assertNull(flat.box)
+        assertNull(flat.provenance)
     }
 
     @Test

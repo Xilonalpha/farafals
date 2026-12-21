@@ -107,7 +107,9 @@ internal fun HunterLiveTelemetry(
         }
         val product = strings.getString(resource)
         val total = data.bytesTotal?.takeIf { it > 0L }
-        if (total == null) {
+        if (data.bytesDownloaded < 0 || (total != null && data.bytesDownloaded > total)) {
+            Text("$product • N/A",modifier = Modifier.testTag("planet_hunter_inconsistent_progress"))
+        } else if (total == null) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             Text(strings.getString(R.string.hunter_exec_download_unknown, product, data.bytesDownloaded),
                 modifier = Modifier.testTag("planet_hunter_download_progress"))

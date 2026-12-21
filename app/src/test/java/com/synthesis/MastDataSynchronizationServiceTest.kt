@@ -61,7 +61,7 @@ class MastDataSynchronizationServiceTest {
             dvDurationHours = 3.40
         )
 
-        assertEquals(points.size, result.totalPhotonsAnalyzed)
+        assertEquals(points.size, result.photometricCadencesAnalyzed)
         assertTrue("Measured depth should be near 6100 ppm (got ${result.transitDepthPpm})", result.transitDepthPpm in 5000.0..7200.0)
         val radius = result.derivedPlanetRadiusEarth
         assertNotNull("Derived planet radius must not be null", radius)
@@ -79,7 +79,7 @@ class MastDataSynchronizationServiceTest {
             tceName = "TCE_1",
             archivalMatch = benchmarkMatch
         )
-        assertEquals(0, emptyResult.totalPhotonsAnalyzed)
+        assertEquals(0, emptyResult.photometricCadencesAnalyzed)
         assertEquals("NO USABLE PHOTOMETRY", emptyResult.verdictTitle)
 
         // Flat photometry with no dip and no DV duration must report NO SIGNIFICANT TRANSIT + actual point count
@@ -99,7 +99,7 @@ class MastDataSynchronizationServiceTest {
             archivalMatch = benchmarkMatch,
             dvDurationHours = null
         )
-        assertEquals(flatPoints.size, flatResult.totalPhotonsAnalyzed)
+        assertEquals(flatPoints.size, flatResult.photometricCadencesAnalyzed)
         assertEquals("PHOTOMETRY INCONCLUSIVE", flatResult.verdictTitle)
     }
 

@@ -47,7 +47,7 @@ data class TessSurveyDiscovery(
  * Telemetry and status of the background WorkManager survey worker.
  */
 data class TessSurveyScoutStatus(
-    val isPeriodicEnabled: Boolean,
+    val isPeriodicEnabled: Boolean?,
     val lastRunTimestampMs: Long,
     val lastRunStatus: String,
     val totalStarsEvaluated: Int,
@@ -56,7 +56,7 @@ data class TessSurveyScoutStatus(
     val immediateRunStatus: String = "IDLE"
 ) {
     fun formatLastRunAt(nowMs: Long = System.currentTimeMillis()): String {
-        if (lastRunTimestampMs <= 0L) return if (isPeriodicEnabled) "Programat (Așteptare ciclu)" else "Neexecutat"
+        if (lastRunTimestampMs <= 0L) return when(isPeriodicEnabled) { true -> "Programat (Așteptare ciclu)"; false -> "Neexecutat"; null -> "STARE NECONFIRMATĂ" }
         val diffSec = (nowMs - lastRunTimestampMs) / 1000L
         val utcFormatted = java.text.SimpleDateFormat("dd MMM, HH:mm 'UTC'", java.util.Locale.US).apply {
             timeZone = java.util.TimeZone.getTimeZone("UTC")

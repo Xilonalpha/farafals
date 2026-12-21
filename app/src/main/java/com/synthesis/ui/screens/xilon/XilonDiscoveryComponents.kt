@@ -118,7 +118,7 @@ fun LightCurveVisualizerCard(
                         fontSize = 12.sp
                     )
                     Text(
-                        "TIC ${res.star.ticId} • ${res.totalPhotonsAnalyzed} cadences • P = ${String.format(Locale.US, "%.4f", res.orbitalPeriodDays)} d",
+                        "TIC ${res.star.ticId} • ${res.photometricCadencesAnalyzed} cadences • P = ${String.format(Locale.US, "%.4f", res.orbitalPeriodDays)} d",
                         color = TextSecondary,
                         fontSize = 10.sp
                     )
@@ -1756,12 +1756,16 @@ fun SynthesisSparkEngineCard(
             val note = when {
                 failed -> R.string.spark_error
                 !hasFullSeries -> R.string.spark_no_input
-                report != null && (!report.isDistributedSuccess || report.fittedCenterCycles == null) ->
+                report != null && report.box == null ->
                     R.string.spark_no_measurement
                 else -> null
             }
             if (note != null) Text(strings.getString(note), color = TextSecondary, fontSize = 11.sp)
-            if (report?.fittedCenterCycles != null) {
+            val box = report?.box
+            if (report != null && box != null) {
+                if (report.provenance == null) {
+                    Text(strings.getString(R.string.spark_source_unavailable), color = TextSecondary, fontSize = 11.sp)
+                }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetricItem(
@@ -1771,9 +1775,9 @@ fun SynthesisSparkEngineCard(
                         valueColor = Color(0xFFFF9100), modifier = Modifier.weight(1f)
                     )
                     MetricItem(
-                        label = strings.getString(R.string.spark_workers),
-                        value = report.partitionCount.toString(),
-                        subValue = strings.getString(R.string.spark_empirical_snr, report.signalToNoise),
+                        label = strings.getString(R.string.spark_duration_bands),
+                        value = report.durationBandsEvaluated.toString(),
+                        subValue = strings.getString(R.string.spark_empirical_snr, box.empiricalSignalToNoise),
                         valueColor = AccentCyan, modifier = Modifier.weight(1f)
                     )
                 }

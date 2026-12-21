@@ -8,6 +8,10 @@ import androidx.work.*
 import com.synthesis.domain.model.exoplanet.TessSurveyCriteria
 import com.synthesis.domain.model.exoplanet.TessSurveyScoutStatus
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -53,7 +57,7 @@ class TessSurveyWorkManager @Inject constructor() {
         criteria: TessSurveyCriteria = TessSurveyCriteria(),
         existingPolicy: ExistingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.UPDATE
     ) {
-        saveCriteria(context, criteria)
+        if (existingPolicy != ExistingPeriodicWorkPolicy.KEEP) saveCriteria(context, criteria)
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit {
             putBoolean(KEY_AUTO_INIT_DONE, true)
@@ -72,6 +76,7 @@ class TessSurveyWorkManager @Inject constructor() {
             flexTimeInterval = 15,
             flexTimeIntervalUnit = TimeUnit.MINUTES
         )
+            .setInputData(surveyWorkCriteriaData(criteria))
             .setConstraints(constraints)
             .setBackoffCriteria(
                 BackoffPolicy.EXPONENTIAL,
@@ -93,17 +98,12 @@ class TessSurveyWorkManager @Inject constructor() {
         context: Context,
         criteria: TessSurveyCriteria = TessSurveyCriteria()
     ) {
-        saveCriteria(context, criteria)
-        val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit {
-            putString(KEY_IMMEDIATE_RUN_STATUS, "ÎN AȘTEPTARE (Programat imediat)")
-        }
-
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
         val oneTimeRequest = OneTimeWorkRequestBuilder<TessSurveyScannerWorker>()
+            .setInputData(surveyWorkCriteriaData(criteria))
             .setConstraints(constraints)
             .addTag(TAG_TESS_SCOUT)
             .addTag(TAG_IMMEDIATE)
@@ -136,18 +136,22 @@ class TessSurveyWorkManager @Inject constructor() {
         Log.i(TAG, "Cancelled immediate TESS survey scan task.")
     }
 
-    fun getScoutStatus(context: Context): TessSurveyScoutStatus {
+    suspend fun getScoutStatus(context: Context): TessSurveyScoutStatus {
         val prefs = context.getSharedPreferences(TessSurveyScannerWorker.PREFS_NAME, Context.MODE_PRIVATE)
         val storedLastStatus = prefs.getString(TessSurveyScannerWorker.KEY_LAST_RUN_STATUS, "STANDBY (Oprit)") ?: "STANDBY (Oprit)"
         val storedImmediateStatus = prefs.getString(KEY_IMMEDIATE_RUN_STATUS, "IDLE") ?: "IDLE"
 
         val wm = WorkManager.getInstance(context)
-        val periodicInfos = runCatching {
-            wm.getWorkInfosForUniqueWork(UNIQUE_PERIODIC_WORK_NAME).get(500, TimeUnit.MILLISECONDS)
-        }.getOrNull()
-        val immediateInfos = runCatching {
-            wm.getWorkInfosForUniqueWork(UNIQUE_IMMEDIATE_WORK_NAME).get(500, TimeUnit.MILLISECONDS)
-        }.getOrNull()
+        val (periodicInfos,immediateInfos) = coroutineScope {
+            fun lookup(name: String) = async {
+                try { withTimeoutOrNull(500L) { wm.getWorkInfosForUniqueWorkFlow(name).first() } }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+            }
+            val periodic=lookup(UNIQUE_PERIODIC_WORK_NAME)
+            val immediate=lookup(UNIQUE_IMMEDIATE_WORK_NAME)
+            periodic.await() to immediate.await()
+        }
 
         val workManagerEnabled: Boolean? = periodicInfos?.any {
             it.state == WorkInfo.State.ENQUEUED || it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.BLOCKED
@@ -181,11 +185,11 @@ class TessSurveyWorkManager @Inject constructor() {
                     storedImmediateStatus
                 }
             }
-            null -> if (storedImmediateStatus.startsWith("SCANARE IMEDIATĂ")) "STARE NECONFIRMATĂ" else storedImmediateStatus
+            null -> if (immediateInfos == null) "STARE NECONFIRMATĂ" else if (storedImmediateStatus.startsWith("SCANARE IMEDIATĂ")) "STARE NECONFIRMATĂ" else storedImmediateStatus
         }
 
         return TessSurveyScoutStatus(
-            isPeriodicEnabled = isEnabled,
+            isPeriodicEnabled = workManagerEnabled,
             lastRunTimestampMs = prefs.getLong(TessSurveyScannerWorker.KEY_LAST_RUN_TIMESTAMP, 0L),
             lastRunStatus = resolvedLastStatus,
             totalStarsEvaluated = prefs.getInt(TessSurveyScannerWorker.KEY_TOTAL_STARS_EVALUATED, 0),
@@ -229,3 +233,17 @@ class TessSurveyWorkManager @Inject constructor() {
         const val KEY_AUTO_INIT_DONE = "key_auto_init_done_v1"
     }
 }
+
+
+internal fun surveyWorkCriteriaData(c: TessSurveyCriteria): Data = workDataOf(
+    "scout_snapshot_version" to 1, "tmag" to c.maxTmag, "snr" to c.minSnr,
+    "depth" to c.minDepthPpm, "dwarf" to c.dwarfStarsOnly,
+    "unvetted" to c.unvettedNonToiPreferred, "batch" to c.scanBatchSize,
+)
+
+internal fun surveyWorkCriteria(data: Data, legacy: () -> TessSurveyCriteria): TessSurveyCriteria =
+    if (data.getInt("scout_snapshot_version",0)==1) TessSurveyCriteria(
+        maxTmag=data.getDouble("tmag",Double.NaN), minSnr=data.getDouble("snr",Double.NaN),
+        minDepthPpm=data.getDouble("depth",Double.NaN), dwarfStarsOnly=data.getBoolean("dwarf",true),
+        unvettedNonToiPreferred=data.getBoolean("unvetted",true), scanBatchSize=data.getInt("batch",0),
+    ) else legacy()

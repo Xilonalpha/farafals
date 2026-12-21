@@ -174,7 +174,7 @@ class ScientificIntegrityAuditTest {
             ),
             sector = "Sector 1",
             tceName = "TCE_1",
-            totalPhotonsAnalyzed = 500,
+            photometricCadencesAnalyzed = 500,
             orbitalPeriodDays = 5.0,
             transitDurationHours = 2.0,
             transitDepthPpm = 1000.0,

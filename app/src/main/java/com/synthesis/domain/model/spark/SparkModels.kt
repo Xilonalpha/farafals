@@ -7,36 +7,33 @@ data class SparkStageInfo(
     val description: String
 )
 
-data class SparkPartitionTelemetry(
-    val partitionId: Int,
-    val cadenceCount: Int,
-    val localRmsNoise: Double,
-    val outliersRejected: Int
-)
+enum class SparkPhaseUnit { ORBITAL_CYCLES, HOURS }
 
-enum class SparkPhaseUnit {
-    ORBITAL_CYCLES,
-    HOURS
+enum class SparkFitStatus {
+    AVAILABLE, PERIOD_UNAVAILABLE, NOT_ENOUGH_VALID_CADENCES, NO_ESTIMABLE_BOX
 }
+
+data class SparkBoxEstimate(
+    val centerCycles: Double,
+    val depthPpm: Double,
+    val empiricalSignalToNoise: Double,
+    val durationHours: Double,
+)
 
 data class SparkExecutionReport(
     val ticId: String,
     val totalCadences: Int,
-    val partitionCount: Int,
+    val durationBandsEvaluated: Int,
     val throughputCadencesPerSec: Double,
     val executionDurationMs: Long,
-    val speedupFactor: Double, // Concurrency factor (sum worker time / wall time), NOT benchmarked serial speedup
-    val bestPeriodDays: Double, // Caller-supplied folding period (box search fits phase & duration at supplied period)
-    val transitDepthPpm: Double,
-    val signalToNoise: Double,
-    val transitDurationHours: Double,
+    val concurrencyFactor: Double, // worker time / wall time, not measured speedup
+    val suppliedFoldingPeriodDays: Double?,
     val stages: List<SparkStageInfo>,
-    val partitions: List<SparkPartitionTelemetry>,
-    val isDistributedSuccess: Boolean,
-    val isTransitDetected: Boolean = false, // No calibrated transit verdict from this exploratory fit.
-    val concurrencyFactor: Double = speedupFactor,
-    val suppliedFoldingPeriodDays: Double? = bestPeriodDays.takeIf { it > 0.0 },
-    val phaseUnitUsed: SparkPhaseUnit = SparkPhaseUnit.ORBITAL_CYCLES,
-    val provenance: com.synthesis.domain.model.xilon.DvtPhotometryProvenance? = null,
-    val fittedCenterCycles: Double? = null
-)
+    val phaseUnitUsed: SparkPhaseUnit,
+    val provenance: com.synthesis.domain.model.xilon.DvtPhotometryProvenance?,
+    val status: SparkFitStatus,
+    val box: SparkBoxEstimate?,
+) {
+    init { require((status == SparkFitStatus.AVAILABLE) == (box != null)) }
+    val isTransitDetected: Boolean get() = false // A fixed-period exploratory fit is never an independent detection.
+}

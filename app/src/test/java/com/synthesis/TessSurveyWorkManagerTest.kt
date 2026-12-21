@@ -33,6 +33,18 @@ class TessSurveyWorkManagerTest {
     }
 
     @Test
+    fun newSurveyRequestUsesFrozenCriteriaAndDoesNotReadLegacyMutablePreferences() {
+        val frozen = TessSurveyCriteria(maxTmag = 11.5, minSnr = 8.0, scanBatchSize = 12)
+        val newer = frozen.copy(maxTmag = 10.1, minSnr = 9.0, scanBatchSize = 4)
+        val input = com.synthesis.service.worker.surveyWorkCriteriaData(frozen)
+        assertEquals(frozen, com.synthesis.service.worker.surveyWorkCriteria(input) {
+            fail("A request with an immutable snapshot must not load mutable preferences.")
+            newer
+        })
+        assertEquals(newer, com.synthesis.service.worker.surveyWorkCriteria(androidx.work.Data.EMPTY) { newer })
+    }
+
+    @Test
     fun testTessSurveyScoutStatusFormatting() {
         val now = System.currentTimeMillis()
 
