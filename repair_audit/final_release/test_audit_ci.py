@@ -34,11 +34,68 @@ class AuditCiTest(unittest.TestCase):
             if "head_sha" in url:
                 return {"total_count": 1, "workflow_runs": [{"id": 7, "name": "APK", "head_sha": "a" * 40,
                     "event": "push", "status": "queued", "run_attempt": 2}]}, ""
-            return {"total_count": 1, "jobs": [{"id": 2, "name": "build", "status": "queued"}]}, ""
+            return {"total_count": 1, "jobs": [{"id": 2, "name": "build", "status": "queued",
+                    "run_id": 7, "run_attempt": 2, "head_sha": "a" * 40}]}, ""
         snapshot = ci.audit("example/demo", "a" * 40, get)
         self.assertIn("/attempts/2/jobs", calls[1])
         self.assertEqual({"queued": 1}, snapshot["job_counts"])
         self.assertTrue(snapshot["runs"][0]["jobs"][0]["without_observed_runner"])
+
+    def test_job_from_another_attempt_cannot_pass(self):
+        def get(url):
+            if "head_sha" in url:
+                return {"total_count": 1, "workflow_runs": [{"id": 7, "name": "APK", "head_sha": "a" * 40,
+                    "event": "push", "status": "completed", "run_attempt": 2}]}, ""
+            return {"total_count": 1, "jobs": [{"id": 2, "name": "build", "status": "completed",
+                    "conclusion": "success", "run_id": 7, "run_attempt": 1, "head_sha": "a" * 40}]}, ""
+        with self.assertRaisesRegex(ValueError, "exact commit and attempt"):
+            ci.audit("example/demo", "a" * 40, get)
+
+
+    def fixture_successful_release(self):
+        return {"runs": [
+            {"id": i, "attempt": 1, "path": ".github/workflows/" + path,
+             "head_branch": "integration-rc123", "event": "push",
+             "status": "completed", "conclusion": "success",
+             "jobs": [{"name": name, "status": "completed", "conclusion": "success"}
+                      for name in sorted(jobs)]}
+            for i, (path, jobs) in enumerate(ci.sintesys_expected_jobs().items(), 1)
+        ]}
+
+    def test_exact_release_requires_every_configuration(self):
+        snapshot = self.fixture_successful_release()
+        verdict = ci.sintesys_ci_gate(snapshot)
+        self.assertTrue(verdict["passed"])
+        self.assertEqual((9, 59), (verdict["expected_workflows"], verdict["expected_jobs"]))
+        visual = snapshot["runs"][-1]
+        key = "visual (360, 35, 2.0, landscape, ro)"
+        lost = next(job for job in visual["jobs"] if job["name"] == key)
+        visual["jobs"].remove(lost)
+        verdict = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(verdict["passed"])
+        self.assertEqual([key], verdict["checks"]["rc123-visual-audit.yml"]["missing_jobs"])
+
+    def test_queued_rerun_cannot_inherit_success_or_mix_other_branches(self):
+        snapshot = self.fixture_successful_release()
+        old_run = snapshot["runs"][0]
+        new_run = {**old_run, "id": 99, "status": "queued", "conclusion": None,
+                   "jobs": [{"name": "build", "status": "queued", "conclusion": None}]}
+        irrelevant = {**old_run, "id": 100, "head_branch": "main"}
+        snapshot["runs"].extend([new_run, irrelevant])
+        gate = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(gate["passed"])
+        self.assertEqual(99, gate["checks"]["android.yml"]["run_id"])
+        self.assertEqual(["build"], gate["checks"]["android.yml"]["jobs_not_succeeded"])
+
+    def test_duplicate_or_skipped_is_not_green(self):
+        snapshot = self.fixture_successful_release()
+        visual = snapshot["runs"][-1]
+        job = visual["jobs"][0]
+        visual["jobs"].append({**job, "conclusion": "skipped"})
+        gate = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(gate["passed"])
+        self.assertEqual([job["name"]], gate["checks"]["rc123-visual-audit.yml"]["duplicate_jobs"])
+
 
 if __name__ == "__main__":
     unittest.main()

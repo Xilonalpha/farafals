@@ -12,6 +12,10 @@ import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.nio.file.Files
 
+internal interface PureTicRosterReplay {
+    fun <T> read(consume: (Iterable<PureTicCandidate>) -> T): T
+}
+
 /**
  * Disk-backed exact roster; nothing is published before one pinned Room transaction
  * has read every physical live row. Consumers must finish before this method returns.
@@ -23,6 +27,15 @@ internal suspend fun <T> readPinnedPureTicRoster(
     pageSize: Int = 128,
     normalize: (PureTicCandidate) -> PureTicCandidate,
     consume: (Iterable<PureTicCandidate>) -> T,
+): T = readReplayablePureTicRoster(database, directory, bundled, pageSize, normalize) { it.read(consume) }
+
+internal suspend fun <T> readReplayablePureTicRoster(
+    database: SynthesisDatabase,
+    directory: File,
+    bundled: List<PureTicCandidate>,
+    pageSize: Int = 128,
+    normalize: (PureTicCandidate) -> PureTicCandidate,
+    consume: (PureTicRosterReplay) -> T,
 ): T = withContext(Dispatchers.IO) {
     require(pageSize in 1..512)
     val context = currentCoroutineContext()
@@ -75,24 +88,28 @@ internal suspend fun <T> readPinnedPureTicRoster(
                     SELECT ?,?,1,?,? WHERE NOT EXISTS (SELECT 1 FROM live_name WHERE tic=? AND name=?)""".trimIndent(),
                     arrayOf(row.candidateKey, row.ingestionTimestamp, order, gson.toJson(row), row.ticId, row.name))
             }
-            return@withContext scratch.rawQuery("SELECT payload FROM roster ORDER BY stamp DESC,tier ASC,ord ASC", null).use { cursor ->
-                var used = false
-                consume(Iterable {
-                    check(!used)
-                    used = true
-                    object : Iterator<PureTicCandidate> {
-                        private var more = cursor.moveToNext()
-                        override fun hasNext() = more
-                        override fun next(): PureTicCandidate {
-                            if (!more) throw NoSuchElementException()
-                            context.ensureActive()
-                            val row = checkNotNull(gson.fromJson(cursor.getString(0), PureTicCandidate::class.java))
-                            more = cursor.moveToNext()
-                            return row
-                        }
+            return@withContext consume(object : PureTicRosterReplay {
+                override fun <T> read(consume: (Iterable<PureTicCandidate>) -> T): T {
+                    return scratch.rawQuery("SELECT payload FROM roster ORDER BY stamp DESC,tier ASC,ord ASC", null).use { cursor ->
+                        var used = false
+                        consume(Iterable {
+                            check(!used)
+                            used = true
+                            object : Iterator<PureTicCandidate> {
+                                private var more = cursor.moveToNext()
+                                override fun hasNext() = more
+                                override fun next(): PureTicCandidate {
+                                    if (!more) throw NoSuchElementException()
+                                    context.ensureActive()
+                                    val row = checkNotNull(gson.fromJson(cursor.getString(0), PureTicCandidate::class.java))
+                                    more = cursor.moveToNext()
+                                    return row
+                                }
+                            }
+                        })
                     }
-                })
-            }
+                }
+            })
         }
     } finally { spool.deleteRecursively() }
 }

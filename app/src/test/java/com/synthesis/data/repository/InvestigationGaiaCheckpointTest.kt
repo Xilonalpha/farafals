@@ -34,6 +34,7 @@ class InvestigationGaiaCheckpointTest {
         val resumedIds = mutableListOf<Int>()
         var fail = true
         var liveCounts = 0
+        val receipts = mutableListOf<InvestigationTapPageReceipt>()
         suspend fun runQuery() {
             walkInvestigationGaiaCone(12.0, 89.9, false, query = {
                 if (it.startsWith("SELECT COUNT")) liveCounts++ else {
@@ -41,16 +42,27 @@ class InvestigationGaiaCheckpointTest {
                     networkPages.add(it)
                 }
                 response(it, expected = 5)
-            }, pageSize = 2, checkpoint = InvestigationGaiaCheckpoint(root)) { resumedIds.add(it[0].asInt) }
+            }, pageSize = 2, checkpoint = InvestigationGaiaCheckpoint(root),
+                onPageReceipt = { receipts.add(it) }) { resumedIds.add(it[0].asInt) }
         }
         try {
             runQuery()
             fail("Expected interruption")
         } catch (_: IOException) {}
         assertEquals(listOf(1, 2), resumedIds)
+        val firstReceipt = receipts.single()
+        assertFalse(firstReceipt.pagesReused)
+        receipts.clear()
         resumedIds.clear()
         fail = false
         runQuery()
+        assertEquals(firstReceipt.copy(pagesReused = true), receipts.first())
+        assertEquals(listOf(0L, 2L, 4L), receipts.map { it.afterExclusive })
+        assertEquals(listOf(2L, 4L, 5L), receipts.map { it.lastInclusive })
+        assertEquals(5, receipts.sumOf { it.numberOfRows })
+        val note = com.google.gson.JsonParser.parseString(receipts.first().asArchiveNote()).asJsonObject
+        assertEquals(firstReceipt.retrievedAt.toString(), note.get("pageRetrievedAtUtc").asString)
+        assertTrue(note.get("replayedFromCheckpoint").asBoolean)
         val cold = mutableListOf<Int>()
         walkInvestigationGaiaCone(12.0, 89.9, false, query = { response(it, expected = 5) },
             pageSize = 2) { cold.add(it[0].asInt) }
@@ -71,6 +83,26 @@ class InvestigationGaiaCheckpointTest {
         val page = root.listFiles()!!.single()
         page.writeText(page.readText().replace("[[12]]", "[[13]]"))
         assertNull(checkpoint.read("query", 42))
+    }
+
+    @Test fun expiredPageCleanupDoesNotTouchSealedArchiveOrUnrelatedFiles() {
+        val root = folder.newFolder()
+        val checkpoint = InvestigationGaiaCheckpoint(root)
+        val rows = JsonArray().apply { add(JsonArray().apply { add(12) }) }
+        checkpoint.write("old", 1, rows)
+        val old = root.listFiles()!!.single()
+        val staleTime = java.time.Instant.now().minusSeconds(25 * 60 * 60L).toEpochMilli()
+        assertTrue(old.setLastModified(staleTime))
+        checkpoint.write("recent", 1, rows)
+        val unrelated = java.io.File(root, "unrelated.json").apply { writeText("{}") }
+        val archive = java.io.File(root, "${"0".repeat(64)}.jsonl").apply { writeText("{}") }
+        assertTrue(unrelated.setLastModified(staleTime))
+        assertTrue(archive.setLastModified(staleTime))
+        checkpoint.pruneExpired()
+        assertFalse(old.exists())
+        assertTrue(unrelated.exists())
+        assertTrue(archive.exists())
+        assertEquals(rows, checkpoint.read("recent",1))
     }
 
     @Test fun streamedEligibilityIsExactAcrossLegacyWindowBoundary() {

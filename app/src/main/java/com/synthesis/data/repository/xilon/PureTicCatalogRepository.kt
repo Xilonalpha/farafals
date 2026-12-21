@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -294,9 +295,16 @@ class PureTicCatalogRepository @Inject constructor(
     private val _dynamicCatalogFlow = MutableStateFlow<List<PureTicCandidate>>(
         baseCatalog.map { sanitizeCandidateSector(it) }
     )
-    val dynamicCatalogFlow: StateFlow<List<PureTicCandidate>> = _dynamicCatalogFlow.asStateFlow()
+    private val legacyStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val legacyReady = kotlinx.coroutines.CompletableDeferred<Unit>()
+    val dynamicCatalogFlow: StateFlow<List<PureTicCandidate>>
+        get() {
+            ensureLegacyObserver()
+            return _dynamicCatalogFlow.asStateFlow()
+        }
 
-    init {
+    private fun ensureLegacyObserver() {
+        if (!legacyStarted.compareAndSet(false, true)) return
         repositoryScope.launch {
             // Static snapshots are supplied from this build. Never revive obsolete Room seeds.
             try {
@@ -311,10 +319,14 @@ class PureTicCatalogRepository @Inject constructor(
                     _dynamicCatalogFlow.value = (dbCandidates + missingDefaults)
                         .distinctBy { it.candidateKey }
                         .sortedByDescending { it.ingestionTimestamp }
+                    legacyReady.complete(Unit)
                 }
+                check(legacyReady.isCompleted) { "Pure TIC roster did not emit an initial value" }
             } catch (e: CancellationException) {
+                legacyReady.completeExceptionally(e)
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                legacyReady.completeExceptionally(e)
             }
         }
     }
@@ -328,6 +340,17 @@ class PureTicCatalogRepository @Inject constructor(
         directory: java.io.File,
         consume: (Iterable<PureTicCandidate>) -> T,
     ): T = readPinnedPureTicRoster(database, directory, baseCatalog, normalize = ::sanitizeCandidateSector, consume = consume)
+
+    internal suspend fun <T> readBoundedRosterReplay(
+        database: com.synthesis.data.local.SynthesisDatabase,
+        directory: java.io.File,
+        consume: (PureTicRosterReplay) -> T,
+    ): T = readReplayablePureTicRoster(database, directory, baseCatalog,
+        normalize = ::sanitizeCandidateSector, consume = consume)
+
+    /** Polling keys are structured TOI identifiers, never the synthesized blank-source fallback. */
+    internal suspend fun containsPolledToiKey(candidateKey: String): Boolean =
+        baseCatalog.any { it.candidateKey == candidateKey } || pureTicDao.containsLiveProviderKey(candidateKey)
 
     private fun sanitizeCandidateSector(candidate: PureTicCandidate): PureTicCandidate {
         // SYN-031 / SYN-259: Accept valid (0,0) and near-zero ICRS coordinates via hasValidIcrsCoordinates;
@@ -376,11 +399,11 @@ class PureTicCatalogRepository @Inject constructor(
         )
     }
 
-    fun getPureTicCatalog(): List<PureTicCandidate> = _dynamicCatalogFlow.value
+    fun getPureTicCatalog(): List<PureTicCandidate> = dynamicCatalogFlow.value
 
     fun getCandidateByTic(ticId: String): PureTicCandidate? {
         val clean = extractStrictTicDigits(ticId) ?: return null
-        return _dynamicCatalogFlow.value.firstOrNull { it.ticId == clean }
+        return dynamicCatalogFlow.value.firstOrNull { it.ticId == clean }
             ?: baseCatalog.firstOrNull { it.ticId == clean }
 
     }
@@ -392,6 +415,8 @@ class PureTicCatalogRepository @Inject constructor(
     @Suppress("UNUSED_PARAMETER") // Retain caller compatibility; neither catalogue is a sector query.
     suspend fun fetchNextLiveCandidate(sectorHint: Int? = null): PureTicCandidate? = withContext(Dispatchers.IO) {
         liveFetchMutex.withLock {
+            ensureLegacyObserver()
+            legacyReady.await()
             val remoteCand = inFlightLiveCandidate ?: fetchNextRealCandidateFromRemoteCatalogs()
                 ?: return@withLock null
             inFlightLiveCandidate = remoteCand
@@ -859,9 +884,12 @@ class PureTicCatalogRepository @Inject constructor(
         if (candidates.isEmpty()) return@withContext
         val sanitized = candidates.map { sanitizeCandidateSector(it) }
         pureTicDao.insertAll(sanitized.map { PureTicEntity.fromDomainModel(it) })
-        val sanitizedKeys = sanitized.map { it.candidateKey }.toSet()
-        val current = _dynamicCatalogFlow.value.filter { c -> c.candidateKey !in sanitizedKeys }
-        _dynamicCatalogFlow.value = (sanitized + current).distinctBy { it.candidateKey }
+        if (legacyStarted.get()) {
+            val sanitizedKeys = sanitized.map { it.candidateKey }.toSet()
+            _dynamicCatalogFlow.update { current ->
+                (sanitized + current.filter { it.candidateKey !in sanitizedKeys }).distinctBy { it.candidateKey }
+            }
+        }
     }
 
     fun toTargetStarCandidate(c: PureTicCandidate): TargetStarCandidate {
@@ -974,6 +1002,8 @@ class PureTicCatalogRepository @Inject constructor(
             candidateName = sanitized.name,
             photometricBand = "Tmag",
             isLocalSnapshot = true,
+            // A rebuild is not a new acquisition. Use persisted ingestion UTC, or unknown.
+            timestamp = if (sanitized.isLiveIngested) sanitized.ingestionTimestamp.coerceAtLeast(0L) else 0L,
             radiusProvenance = when {
                 catalogRadius != null -> "CATALOG_TRANSIT_RADIUS"
                 rpEarth != null -> "DERIVED_FROM_CATALOG_DEPTH"

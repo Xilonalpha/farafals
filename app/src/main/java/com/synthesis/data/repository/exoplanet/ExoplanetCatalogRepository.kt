@@ -1,6 +1,13 @@
 package com.synthesis.data.repository.exoplanet
 
 import android.content.Context
+import androidx.room.InvalidationTracker
+import com.synthesis.data.local.SynthesisDatabase
+import com.synthesis.data.repository.xilon.PureTicRosterReplay
+import com.synthesis.domain.model.xilon.PureTicCandidate
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.data.remote.api.NasaArchivePopulationApi
 import com.synthesis.data.remote.dto.TessObjectOfInterestDto
@@ -36,10 +43,12 @@ class ExoplanetCatalogRepository internal constructor(
     private val pureTicCatalogRepo: PureTicCatalogRepository,
     private val disk: NasaArchiveDiskSnapshot?,
     private val recoverableStaging: File? = null,
+    private val mixedSourceDatabase: SynthesisDatabase? = null,
 ) {
-    @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository, @ApplicationContext context: Context) :
+    @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository,
+        @ApplicationContext context: Context, database: SynthesisDatabase) :
         this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v1.json")),
-            File(context.filesDir, "nasa-verified-ingest-v1"))
+            File(context.filesDir, "nasa-verified-ingest-v1"), database)
 
     @Suppress("UNUSED_PARAMETER")
     constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
@@ -292,7 +301,7 @@ class ExoplanetCatalogRepository internal constructor(
     private val updateLock = Mutex()
     private var didLoadCache = false
     private val offlineReference by lazy {
-        referenceNasaCatalog.map { original ->
+        (referenceNasaCatalog.map { original ->
             val item = original.withCheckedOfflineConfirmedFields()
             val supported = item.parameterReferences.isNotEmpty()
             val mass = item.planetMassEarth.takeIf { item.nasaMassProvenance == "Mass" }
@@ -314,7 +323,7 @@ class ExoplanetCatalogRepository internal constructor(
                 stellarEffTempK=item.stellarEffTempK.takeIf { supported }, stellarTeffK=item.stellarEffTempK.takeIf { supported },
                 stellarRadiusSun=item.stellarRadiusSun.takeIf { supported }, hostStarRadiusSun=item.stellarRadiusSun.takeIf { supported },
                 earthSimilarityIndex=null, esi=null, isInHabitableZone=hz=="IN_HZ", hzStatus=hz)
-        } + verifiedOfflineSupplement()
+        } + verifiedOfflineSupplement()).map { it.copy(timestamp = 0L) }
     }
 
     private fun verifiedOfflineSupplement(): List<ExoplanetCandidate> {
@@ -359,8 +368,19 @@ class ExoplanetCatalogRepository internal constructor(
         }
     }
 
-    internal val mixedSourcesChanged: Flow<Unit> =
-        combine(pureTicCatalogRepo.dynamicCatalogFlow, refreshState) { _, _ -> Unit }
+    internal val mixedSourcesChanged: Flow<Unit> get() {
+        val database = mixedSourceDatabase ?: return combine(pureTicCatalogRepo.dynamicCatalogFlow, refreshState) { _, _ -> Unit }
+        val invalidations = callbackFlow {
+            val tracker = database.invalidationTracker
+            val observer = object : InvalidationTracker.Observer("pure_tic_candidates") {
+                override fun onInvalidated(tables: Set<String>) { trySend(Unit) }
+            }
+            tracker.addObserver(observer)
+            trySend(Unit)
+            awaitClose { tracker.removeObserver(observer) }
+        }.conflate().flowOn(Dispatchers.IO)
+        return combine(invalidations, refreshState) { _, _ -> Unit }
+    }
 
     /** Bounded join for the Archive and Dashboard; legacy list access remains explicit. */
     internal suspend fun <T> readMixedDashboard(
@@ -368,7 +388,6 @@ class ExoplanetCatalogRepository internal constructor(
         useRows: (String, Iterable<ExoplanetCandidate>, () -> Unit) -> T,
     ): T = withContext(Dispatchers.IO) {
         val ctx = currentCoroutineContext()
-        val local = pureTicCatalogRepo.dynamicCatalogFlow.value
         val refresh = state.value
         val officialIsLive = !refresh.isStale && refresh.liveCount > 0 && refresh.lastFetchedMs == generation
         val sha = java.security.MessageDigest.getInstance("SHA-256")
@@ -383,25 +402,40 @@ class ExoplanetCatalogRepository internal constructor(
             fingerprint.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
         }
         val officialSource = officialDigest()
-        encode("SINTESYS|exoplanet-mixed-join-v1|$generation|$officialIsLive|${officialSource.orEmpty()}")
+        encode("SINTESYS|exoplanet-mixed-join-v2|$generation|$officialIsLive|${officialSource.orEmpty()}")
         val gson = com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create()
         encode("bundled:${offlineReference.size}")
         offlineReference.forEach { ctx.ensureActive(); encode(gson.toJson(it)) }
-        encode("pure:${local.size}")
-        local.forEach { ctx.ensureActive(); encode(gson.toJson(pureTicCatalogRepo.toExoplanetCandidate(it))) }
-        val scope = sha.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
-        reuse(scope, ctx::ensureActive)?.let { return@withContext it }
-        MixedCatalogDiskJoin(directory).use { join ->
-            join.build {
-                generation?.let { pinned ->
-                    checkNotNull(disk).visitForMix(pinned, ctx::ensureActive,
-                        { official(if (officialIsLive) it else it.copy(isLocalSnapshot = true)) }, ::sourceToi)
-                }
-                offlineReference.forEach { ctx.ensureActive(); offline(it) }
-                local.forEach { ctx.ensureActive(); pure(pureTicCatalogRepo.toExoplanetCandidate(it)) }
+        encode("pure")
+        fun complete(local: PureTicRosterReplay): T {
+            local.read { rows ->
+                rows.forEach { ctx.ensureActive(); encode(gson.toJson(pureTicCatalogRepo.toExoplanetCandidate(it))) }
             }
-            check(officialDigest() == officialSource) { "NASA source changed while constructing the combined chart" }
-            join.read { useRows(scope, it, ctx::ensureActive) }
+            val scope = sha.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+            reuse(scope, ctx::ensureActive)?.let { return it }
+            return MixedCatalogDiskJoin(directory).use { join ->
+                join.build {
+                    generation?.let { pinned ->
+                        checkNotNull(disk).visitForMix(pinned, ctx::ensureActive,
+                            { official(if (officialIsLive) it else it.copy(isLocalSnapshot = true)) }, ::sourceToi)
+                    }
+                    offlineReference.forEach { ctx.ensureActive(); offline(it) }
+                    local.read { rows ->
+                        rows.forEach { ctx.ensureActive(); pure(pureTicCatalogRepo.toExoplanetCandidate(it)) }
+                    }
+                }
+                check(officialDigest() == officialSource) { "NASA source changed while constructing the combined chart" }
+                join.read { useRows(scope, it, ctx::ensureActive) }
+            }
+        }
+        val database = mixedSourceDatabase
+        if (database != null) pureTicCatalogRepo.readBoundedRosterReplay(database, directory, ::complete)
+        else {
+            // Non-Android compatibility constructor used by the legacy test/client API.
+            val rows = pureTicCatalogRepo.dynamicCatalogFlow.value
+            complete(object : PureTicRosterReplay {
+                override fun <R> read(consume: (Iterable<PureTicCandidate>) -> R): R = consume(rows)
+            })
         }
     }
 

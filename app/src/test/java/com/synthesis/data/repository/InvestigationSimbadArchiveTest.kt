@@ -59,8 +59,10 @@ class InvestigationSimbadArchiveTest {
         val requests = mutableListOf<String>()
         var failTransfer = true
         var restored = 0
+        val receipts = mutableListOf<InvestigationTapPageReceipt>()
         suspend fun run(): InvestigationArchiveWriter.Seal = InvestigationArchiveWriter(archiveDir, "sim", JsonObject()).use { store ->
             val count = walkInvestigationSimbadMatches("M 31", pageSize = 1000, checkpoint = cache, onPage = { if (it) restored++ },
+                onPageReceipt = { receipts.add(it); store.sourceTrailer(it.asArchiveNote()) },
                 query = { sql ->
                     if (!sql.startsWith("SELECT COUNT")) {
                         if (failTransfer && "oid > 1000 " in sql) throw IOException("deliberate interruption")
@@ -75,9 +77,13 @@ class InvestigationSimbadArchiveTest {
             fail("Expected interruption")
         } catch (_: IOException) {}
         assertTrue(archiveDir.listFiles()!!.isEmpty())
+        val firstReceipt = receipts.single()
+        receipts.clear()
         failTransfer = false
         val sealed = run()
         assertEquals(1, restored)
+        assertEquals(firstReceipt.copy(pagesReused = true), receipts.first())
+        assertEquals(20_001, receipts.sumOf { it.numberOfRows })
         assertEquals(21, requests.size)
         assertEquals(20_001L, sealed.rows)
         java.io.File(archiveDir, sealed.name).inputStream().use { verifyInvestigationArchive(it) }

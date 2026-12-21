@@ -7,6 +7,7 @@ import com.synthesis.data.repository.xilon.readPinnedPureTicRoster
 import com.synthesis.domain.model.xilon.PureTicCandidate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -101,4 +102,83 @@ class PureTicRoomRosterTest {
             assertEquals(41, dao.getCount())
         } finally { db.close() }
     }
+    @Test fun archiveAndDashboardUseTheSamePinnedRowsWithoutStartingLegacyObserver() = runBlocking {
+        val db = database()
+        try {
+            val dao = db.pureTicDao()
+            val observed = java.util.concurrent.atomic.AtomicInteger()
+            val proxyDao = object : com.synthesis.data.local.dao.PureTicDao by dao {
+                override fun observeAll(): kotlinx.coroutines.flow.Flow<List<PureTicEntity>> {
+                    observed.incrementAndGet()
+                    return dao.observeAll()
+                }
+            }
+            fun <T> unusedApi(api: Class<T>): T = api.cast(java.lang.reflect.Proxy.newProxyInstance(
+                api.classLoader, arrayOf(api)
+            ) { _, _, _ -> error("The offline mixed catalogue must not access the network") })
+            val astrometry = com.synthesis.engine.astrometry.AstrometryEngine()
+            val pure = com.synthesis.data.repository.xilon.PureTicCatalogRepository(proxyDao, db.cachedExoplanetDao(),
+                astrometry, com.synthesis.engine.validation.TessHeasarcValidationEngine(astrometry),
+                unusedApi(com.synthesis.data.remote.api.ExoplanetArchiveApi::class.java),
+                unusedApi(com.synthesis.data.remote.api.SimbadTapApi::class.java),
+                unusedApi(com.synthesis.data.remote.api.VizieRTapApi::class.java), okhttp3.OkHttpClient())
+            val repo = com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository(null, pure, null,
+                mixedSourceDatabase = db)
+            val row = entity("987654321", "987654321_TOI_9123.01", "Fixture TOI 9123.01", 38)
+                .copy(discoveryOrigin = "NASA Exoplanet Archive TAP Live Polling")
+            val sibling = row.copy(name = "Fixture TOI 9123.02", sourceKey = "987654321_TOI_9123.02")
+            dao.insertAll(listOf(row, sibling))
+            assertTrue(pure.containsPolledToiKey(row.sourceKey))
+            assertFalse(pure.containsPolledToiKey("987654321_TOI_9123.03"))
+            var scope0 = ""
+            val archiveRoot = folder.root.resolve("archive-index")
+            val index = repo.readMixedDashboard(folder.root, null, { _, _ -> null }) { scope, rows, checkActive ->
+                scope0 = scope
+                com.synthesis.ui.screens.MixedDashboardDiskChart.publishArchive(archiveRoot, scope, rows, checkActive)
+            }
+            index.use {
+                val rows = it.filterPage(0, 30, { c -> c.ticId.endsWith("987654321") }).rows
+                assertEquals(2, rows.size)
+                assertEquals(setOf(38L), rows.map { candidate -> candidate.timestamp }.toSet())
+                assertEquals(setOf("TOI-9123.01", "TOI-9123.02"), rows.map { candidate -> candidate.officialToiId }.toSet())
+            }
+            val dashboard = repo.readMixedDashboard(folder.root, null, { scope, checkActive ->
+                assertEquals(scope0, scope)
+                com.synthesis.ui.screens.MixedDashboardDiskChart.reopenArchive(archiveRoot, scope, checkActive)
+            }) { _, _, _ -> error("Unchanged scope must not perform the mixed join") }
+            dashboard.close()
+            val reopenedRepository = com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository(
+                null, pure, null, mixedSourceDatabase = db)
+            reopenedRepository.readMixedDashboard(folder.root, null, { scope, checkActive ->
+                assertEquals(scope0, scope)
+                com.synthesis.ui.screens.MixedDashboardDiskChart.reopenArchive(archiveRoot, scope, checkActive)
+            }) { _, _, _ -> error("Recreating the repository must keep the same scope") }.close()
+            assertEquals(0, observed.get())
+
+            val listening = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val changed = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val observer = launch(Dispatchers.IO) {
+                var notifications = 0
+                repo.mixedSourcesChanged.collect {
+                    if (++notifications == 1) listening.complete(Unit)
+                    else if (dao.containsLiveProviderKey("new")) changed.complete(Unit)
+                }
+            }
+            try {
+                kotlinx.coroutines.withTimeout(5_000) { listening.await() }
+                dao.insert(entity("987654322", "new", "New receipt", 39))
+                kotlinx.coroutines.withTimeout(5_000) { changed.await() }
+            } finally {
+                observer.cancel()
+                observer.join()
+            }
+            val scopes = repo.readMixedDashboard(folder.root, null, { _, _ -> null }) { scope, rows, _ ->
+                scope to rows.map { it }
+            }
+            assertNotEquals(scope0, scopes.first)
+            assertTrue(scopes.second.any { it.ticId.endsWith("987654322") })
+            assertEquals(0, observed.get())
+        } finally { db.close() }
+    }
+
 }

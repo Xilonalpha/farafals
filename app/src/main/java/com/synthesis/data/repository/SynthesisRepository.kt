@@ -528,6 +528,7 @@ class SynthesisRepository @Inject constructor(
             val release = if (useDr4) "DR4" else "DR3"
             val scope = JsonObject().apply {
                 addProperty("release", release)
+                addProperty("endpoint", "https://gea.esac.esa.int/tap-server/tap/sync")
                 addProperty("raIcrsDegrees", longitude)
                 addProperty("decIcrsDegrees", latitude)
                 addProperty("radiusDegrees", 0.25)
@@ -539,10 +540,11 @@ class SynthesisRepository @Inject constructor(
                 val coverage = InvestigationArchiveCoverage()
                 var reusedPages = 0
                 val checkpoint = InvestigationGaiaCheckpoint(java.io.File(investigationArchiveDir(investigationId),
-                    "gaia-page-checkpoints-v1"))
+                    "gaia-page-checkpoints-v1")).also { it.pruneExpired() }
                 val count = walkInvestigationGaiaCone(longitude, latitude, useDr4,
                     query = { gaiaApi.queryGaiaTap(query = it) }, checkpoint = checkpoint,
-                    onPage = { if (it) reusedPages++ }) { row ->
+                    onPage = { if (it) reusedPages++ },
+                    onPageReceipt = { archive.sourceTrailer(it.asArchiveNote()) }) { row ->
                     currentCoroutineContext().ensureActive()
                     val observation = gaiaObservation(row, useDr4)
                     coverage.row(observation.value, hasVerifiedEventTime = false)
@@ -1041,14 +1043,15 @@ class SynthesisRepository @Inject constructor(
                             addProperty("retrievalNote", "Archive assembly time; verified TAP pages may be resumed from the preceding 24 hours")
                         }
                         val checkpoint = InvestigationGaiaCheckpoint(java.io.File(investigationArchiveDir(investigationId),
-                            "simbad-page-${archiveFileKey(provider.url)}"))
+                            "simbad-page-${archiveFileKey(provider.url)}")).also { it.pruneExpired() }
                         archiveWriter(investigationId, labeledSource, scope).use { archive ->
                             val analysis = InvestigationAnalysisWindow<ObservationEntity>()
                             val coverage = InvestigationArchiveCoverage()
                             var reused = 0
                             val count = walkInvestigationSimbadMatches(target,
                                 query = { simbadTapApi.querySimbadTapAt(provider.url, query = it) },
-                                checkpoint = checkpoint, onPage = { if (it) reused++ }) { row ->
+                                checkpoint = checkpoint, onPage = { if (it) reused++ },
+                                onPageReceipt = { archive.sourceTrailer(it.asArchiveNote()) }) { row ->
                                 currentCoroutineContext().ensureActive()
                                 val observation = simbadObservation(row, labeledSource, provider.host)
                                 coverage.row(observation.value, hasVerifiedEventTime = false)

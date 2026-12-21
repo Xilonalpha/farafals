@@ -41,6 +41,9 @@ interface PureTicDao {
     @Query("SELECT * FROM pure_tic_candidates WHERE ticId = :ticId ORDER BY ingestionTimestamp DESC")
     suspend fun getAllByTicId(ticId: String): List<PureTicEntity>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM pure_tic_candidates WHERE isLiveIngested = 1 AND sourceKey = :candidateKey)")
+    suspend fun containsLiveProviderKey(candidateKey: String): Boolean
+
     @Query("SELECT COUNT(*) FROM pure_tic_candidates")
     suspend fun getCount(): Int
 

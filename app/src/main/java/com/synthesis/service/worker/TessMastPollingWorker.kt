@@ -87,7 +87,7 @@ class TessMastPollingWorker @AssistedInject constructor(
                     val tidStr = dto.tid?.takeIf { it > 0 }?.toString() ?: continue
                     if (toiNum == null || !toiNum.isFinite() || toiNum <= 0.0) continue
                     val candidateKey = "${tidStr}_TOI_$toiNum"
-                    if (pureTicCatalogRepo.getPureTicCatalog().any { it.candidateKey == candidateKey } ||
+                    if (pureTicCatalogRepo.containsPolledToiKey(candidateKey) ||
                         candidateKey in seenCandidateKeys || "TIC:$tidStr:TOI:$toiNum" in seenCandidateKeys) continue
                     val raVal = dto.ra?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: continue
                     val decVal = dto.dec?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: continue

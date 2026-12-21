@@ -5,3 +5,38 @@
 - A temporary disk-backed SQLite roster preserves logical provider/fallback identity, highest ingestion timestamp, deterministic physical first on ties, exact suppression of a bundled seed by live key or matching TIC/name, and stable full output ordering. All seen live TIC/name pairs are recorded even if that physical row lost a logical-key comparison. Distinct TOIs sharing one TIC are not collapsed by host identity.
 - Rows are streamed from the finished scratch roster; failed/canceled reads delete the scratch and expose no partial population. Integrating a consumer will still need to account for Room transaction occupancy (writes queue during the source spool; duration must be profiled) and available storage. Snapshot construction does not persist restart checkpoints.
 - References: [Android SQLite performance best practices](https://developer.android.com/topic/performance/sqlite-performance-best-practices) and [RoomDatabase.withTransaction](https://developer.android.com/reference/kotlin/androidx/room/RoomDatabase#withTransaction(kotlin.coroutines.SuspendFunction0)).
+
+## Production activation: mixed Archive and Dashboard
+
+Both mixed routes now use one transaction-pinned Room roster snapshot. Two
+close-scoped reads of the same immutable scratch roster supply (1) the exact
+transformed fingerprint and (2) the mixed join, only on a cache miss. This
+prevents an insertion, rename, update or deletion between source fingerprint
+and chart/archive preparation from being assigned the wrong cache scope. Pure
+TIC table invalidations wake the routes without querying and retaining a list.
+The official NASA cached/live bit and official byte fingerprint remain in the
+scope; old index versions automatically miss the updated scope. Dirty/canceled
+builds expose no partial catalogue.
+
+The legacy XILON list API is preserved, including bundled seeds until the
+observer emits. Its eager observer now starts only when a legacy list or
+candidate consumer uses it; ingestion that still needs legacy dedup awaits
+the initial snapshot. Automatic MAST polling uses a Room existence probe for
+its explicitly shaped TOI provider key and exact bundled key fallback; this
+does not materialize the full Pure TIC list. XILON consumers that intentionally
+request the legacy list still materialize it. Filtering the combined Archive
+still scans its on-disk list, and an unchanged scope must still stage and hash
+the local source before reopen. Room writes queue during the transaction-bound
+Pure TIC spool; no full-app memory/throughput or client UI claim is made from
+the source migration alone.
+
+
+The first combined regression exposed a pre-existing acquisition-time bug:
+the generic candidate constructor assigned the current instant when mapping
+a Pure TIC row. Identical contents therefore had different digests, and an
+unchanged index would be rebuilt. The transformation now carries each
+persisted live ingestion time forward; bundled candidates use the unknown
+sentinel, never a new acquisition. The integration test checks the explicit
+timestamp, reuse after recreating the catalog repository, and invalidation
+after a real Room write. A receipt without an original recorded timestamp
+does not become live merely because the UI has been reopened.

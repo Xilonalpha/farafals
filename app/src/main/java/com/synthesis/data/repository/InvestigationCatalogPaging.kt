@@ -6,6 +6,22 @@ import com.google.gson.JsonObject
 import com.synthesis.data.remote.api.requireTapRows
 import java.time.Instant
 
+internal data class InvestigationTapPageReceipt(
+    val retrievedAt: Instant, val pagesReused: Boolean, val querySha256: String, val receivedRowsSha256: String,
+    val afterExclusive: Long, val lastInclusive: Long, val numberOfRows: Int,
+) {
+    fun asArchiveNote(): String = JsonObject().apply {
+        addProperty("recordType", "validated_tap_page_v1")
+        addProperty("pageRetrievedAtUtc", retrievedAt.toString())
+        addProperty("replayedFromCheckpoint", pagesReused)
+        addProperty("adqlSha256", querySha256)
+        addProperty("receivedRowsSha256", receivedRowsSha256)
+        addProperty("afterExclusive", afterExclusive.toString())
+        addProperty("lastInclusive", lastInclusive.toString())
+        addProperty("numberOfRows", numberOfRows)
+    }.toString()
+}
+
 internal const val INVESTIGATION_GAIA_MEMORY_LIMIT = 20_000
 internal const val INVESTIGATION_USGS_SERVICE_LIMIT = 20_000
 
@@ -51,6 +67,7 @@ internal suspend fun walkInvestigationGaiaCone(
     pageSize: Int = 500, materializationLimit: Long? = null,
     checkpoint: InvestigationGaiaCheckpoint? = null,
     onPage: (reused: Boolean) -> Unit = {},
+    onPageReceipt: ((InvestigationTapPageReceipt) -> Unit)? = null,
     accept: suspend (JsonArray) -> Unit,
 ): Long {
     require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0 && pageSize > 0)
@@ -81,18 +98,22 @@ internal suspend fun walkInvestigationGaiaCone(
                 last = id
             }
         }
-        val cached = checkpoint?.read(sql, expected)?.takeIf {
-            try { validate(it); true } catch (_: Exception) { false }
+        val after = cursor
+        val cached = checkpoint?.readReceipt(sql, expected)?.takeIf {
+            try { validate(it.rows); true } catch (_: Exception) { false }
         }
-        val page = cached ?: query(sql).requireTapRows().also { validate(it) }
+        val page = cached?.rows ?: query(sql).requireTapRows().also { validate(it) }
+        val retrievedAt = cached?.retrievedAt ?: Instant.now()
         for (item in page) {
             val row = item.asJsonArray
             accept(row)
             cursor = row[0].asString.toLong()
             seen++
         }
-        if (cached == null) checkpoint?.write(sql, expected, page)
+        if (cached == null) checkpoint?.write(sql, expected, page, retrievedAt)
         onPage(cached != null)
+        onPageReceipt?.invoke(InvestigationTapPageReceipt(retrievedAt, cached != null, archiveFileKey(sql),
+            cached?.rowsSha256 ?: archiveFileKey(page.toString()), after, cursor, page.size()))
     }
     check(count() == expected) { "Gaia catalog count changed during pagination" }
     return seen
@@ -156,7 +177,8 @@ internal fun investigationSimbadRegion(target: String): String {
 internal suspend fun walkInvestigationSimbadMatches(
     target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200,
     materializationLimit: Long? = null, checkpoint: InvestigationGaiaCheckpoint? = null,
-    onPage: (Boolean) -> Unit = {}, accept: suspend (JsonArray) -> Unit,
+    onPage: (Boolean) -> Unit = {},
+    onPageReceipt: ((InvestigationTapPageReceipt) -> Unit)? = null, accept: suspend (JsonArray) -> Unit,
 ): Long {
     require(pageSize > 0)
     val region = investigationSimbadRegion(target)
@@ -183,18 +205,22 @@ internal suspend fun walkInvestigationSimbadMatches(
                 last = id
             }
         }
-        val cached = checkpoint?.read(sql, expected)?.takeIf {
-            try { validate(it); true } catch (_: Exception) { false }
+        val after = cursor
+        val cached = checkpoint?.readReceipt(sql, expected)?.takeIf {
+            try { validate(it.rows); true } catch (_: Exception) { false }
         }
-        val rows = cached ?: query(sql).requireTapRows().also { validate(it) }
+        val rows = cached?.rows ?: query(sql).requireTapRows().also { validate(it) }
+        val retrievedAt = cached?.retrievedAt ?: Instant.now()
         for (item in rows) {
             val row = item.asJsonArray
             accept(row)
             cursor = row[0].asString.toLong()
             emitted++
         }
-        if (cached == null) checkpoint?.write(sql, expected, rows)
+        if (cached == null) checkpoint?.write(sql, expected, rows, retrievedAt)
         onPage(cached != null)
+        onPageReceipt?.invoke(InvestigationTapPageReceipt(retrievedAt, cached != null, archiveFileKey(sql),
+            cached?.rowsSha256 ?: archiveFileKey(rows.toString()), after, cursor, rows.size()))
     }
     check(count() == expected) { "SIMBAD source count changed during paging" }
     return emitted

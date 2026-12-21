@@ -24,7 +24,11 @@ internal class InvestigationGaiaCheckpoint(private val directory: File) {
     private fun path(sql: String, expected: Long) =
         File(directory, "${archiveFileKey("gaia-cone-page.v1\n$expected\n$sql")}.json")
 
-    fun read(sql: String, expected: Long): JsonArray? {
+    data class AcceptedPage(val rows: JsonArray, val retrievedAt: Instant, val rowsSha256: String)
+
+    fun read(sql: String, expected: Long): JsonArray? = readReceipt(sql, expected)?.rows
+
+    fun readReceipt(sql: String, expected: Long): AcceptedPage? {
         val file = path(sql, expected)
         if (!file.isFile || file.length() !in 1..MAX_PAGE_BYTES) return null
         return try {
@@ -45,19 +49,20 @@ internal class InvestigationGaiaCheckpoint(private val directory: File) {
             check(retrieved <= now && retrieved >= now.minusSeconds(MAX_AGE_SECONDS))
             check(envelope.get("sql").asString == sql && envelope.get("count").asLong == expected)
             val rows = envelope.getAsJsonArray("rows")
-            check(envelope.get("digest").asString == archiveFileKey(rows.toString()))
-            rows
+            val digest = envelope.get("digest").asString
+            check(digest == archiveFileKey(rows.toString()))
+            AcceptedPage(rows, retrieved, digest)
         } catch (_: Exception) {
             null
         }
     }
 
-    fun write(sql: String, expected: Long, rows: JsonArray) {
+    fun write(sql: String, expected: Long, rows: JsonArray, retrievedAt: Instant = Instant.now()) {
         val file = path(sql, expected)
         val payload = JsonObject().apply {
             addProperty("sql", sql)
             addProperty("count", expected)
-            addProperty("retrievedAtUtc", Instant.now().toString())
+            addProperty("retrievedAtUtc", retrievedAt.toString())
             addProperty("digest", archiveFileKey(rows.toString()))
             add("rows", rows)
         }.toString().toByteArray(Charsets.UTF_8)
@@ -73,6 +78,27 @@ internal class InvestigationGaiaCheckpoint(private val directory: File) {
         } finally {
             pending.delete()
         }
+    }
+
+    /** Best-effort eviction of entries already outside the replay TTL, never of sealed archives. */
+    fun pruneExpired(now: Instant = Instant.now()) {
+        if (!directory.isDirectory) return
+        val cutoff = now.minusSeconds(MAX_AGE_SECONDS).toEpochMilli()
+        val knownCheckpoint = Regex("(?:[0-9a-f]{64}\\.json|gaia-page-[0-9]+\\.part)")
+        try {
+            Files.newDirectoryStream(directory.toPath()).use { entries ->
+                for (entry in entries) {
+                    val name = entry.fileName.toString()
+                    if (!knownCheckpoint.matches(name)) continue
+                    try {
+                        if (Files.isRegularFile(entry, java.nio.file.LinkOption.NOFOLLOW_LINKS) &&
+                            Files.getLastModifiedTime(entry, java.nio.file.LinkOption.NOFOLLOW_LINKS).toMillis() < cutoff) {
+                            Files.deleteIfExists(entry)
+                        }
+                    } catch (_: java.io.IOException) { /* A concurrent replay can replace or remove the cache entry. */ }
+                }
+            }
+        } catch (_: java.io.IOException) { /* A cache-cleanup error is not loss of catalog coverage. */ }
     }
 
 }

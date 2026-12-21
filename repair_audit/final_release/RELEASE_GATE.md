@@ -89,3 +89,14 @@ The experimental comparisons in `repair_audit/reference_methods/README.md`
 are research-only. They do not replace the exact-commit Android matrix,
 qualify a detection engine for deployment, or transfer an official Kepler
 statistic to an uncalibrated TESS search.
+
+## Exact CI matrix precheck
+
+`python3 repair_audit/final_release/audit-ci.py --require-sintesys-matrix <full-sha>`
+returns a nonzero result until all 9 required workflows and 59 named
+configurations on `integration-rc123` have succeeded. Each workflow uses
+its latest observed run and pinned attempt; a missing, duplicated, skipped
+or queued configuration is evidence of an unmet gate, not a pass. Update
+the reviewed expected matrix when deliberately changing CI coverage.
+The command neither signs nor publishes and does not replace scientific,
+physical device, or artifact review.
