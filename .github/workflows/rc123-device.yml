@@ -4,6 +4,7 @@ on:
   push:
     branches: [integration-rc123]
     paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - '.github/workflows/rc123-device.yml'
       - 'app/build.gradle.kts'
       - 'app/src/androidTest/**'

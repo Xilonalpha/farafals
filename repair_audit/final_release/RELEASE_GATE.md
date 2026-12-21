@@ -31,3 +31,16 @@ Then run:
     bash repair_audit/final_release/prepare-signed-aab.sh VERIFIED_COMMIT PLAY_MAX_VERSION NEW_VERSION UPLOAD_CERT_SHA256
 
 The command only produces local artifacts; it never uploads to Play.
+
+
+### One commit, all release matrices
+
+Changing this gate on `integration-rc123` requests all the required Android,
+visual, Roman, Hunter, WASP-126 and international catalogue workflows on the
+same commit, even if a path-specific workflow would otherwise skip the
+candidate. This changes neither the matrices nor their assertions.
+
+Current candidate includes the d298da4 follow-up evidence in
+[Native cadence and persistent catalogue follow-up](../limitations/DEC21_NATIVE_AND_RESUME.md).
+Any queued, absent or skipped workflow is **not verified**. No release is
+published or signed by this gate.

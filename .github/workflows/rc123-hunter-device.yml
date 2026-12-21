@@ -5,6 +5,7 @@ on:
   push:
     branches: [integration-rc123]
     paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - '.github/workflows/rc123-hunter-device.yml'
       - 'app/src/main/java/com/synthesis/engine/xilon/**'
       - 'repair_audit/planet_hunter/verify-android-live.sh'

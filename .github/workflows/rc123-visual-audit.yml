@@ -3,11 +3,13 @@ on:
   push:
     branches: [integration-rc123]
     paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - '.github/workflows/rc123-visual-audit.yml'
       - 'app/build.gradle.kts'
       - 'app/src/androidTest/java/com/synthesis/VisualAuditCaptureTest.kt'
       - 'repair_audit/ui_visual/**'
       - 'app/src/main/java/com/synthesis/ui/**'
+      - 'app/src/main/java/com/synthesis/viewmodel/**'
   workflow_dispatch:
 permissions:
   contents: read

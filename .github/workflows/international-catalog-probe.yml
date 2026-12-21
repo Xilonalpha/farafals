@@ -4,6 +4,7 @@ on:
   push:
     branches: [integration-rc123]
     paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - '.github/workflows/international-catalog-probe.yml'
       - 'repair_audit/international_catalog_probe.py'
       - 'repair_audit/InternationalLiveTest.kt'
