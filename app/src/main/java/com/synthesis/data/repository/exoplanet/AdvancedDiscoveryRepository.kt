@@ -208,21 +208,23 @@ class AdvancedDiscoveryRepository @Inject constructor(
 
     suspend fun scanHarmonicTarget(tic: String, fits: com.synthesis.engine.xilon.TessFitsLightCurveEngine): List<HarmonicStitchCandidate> {
         val epochs = fits.findSectorDipEpochs(tic).sortedBy { it.second }
-        val provenance = "MAST FITS • " + epochs.joinToString(" | ") {
-            "S${it.first} BTJD ${it.second} ${it.third}"
-        } + ". No sensitivity-qualified alias exclusion."
         return epochs.flatMapIndexed { i, first ->
-            epochs.drop(i + 1).map { second ->
-                harmonicStitcherEngine.stitchHarmonics(
-                    candidateName = "TIC $tic — isolated dip pair (unconfirmed)",
-                    ticId = tic, epoch1Btjd = first.second, sector1 = "Sector ${first.first}",
-                    epoch2Btjd = second.second, sector2 = "Sector ${second.first}",
-                    stellarMassSun = Double.NaN, stellarRadiusSun = Double.NaN, stellarTeffK = Double.NaN,
-                    maxHarmonicK = 1, // Reference only. No timing page has been requested yet.
-                    allowUnknownStellar = true,
-                    observedRecipe = com.synthesis.domain.model.exoplanet.HarmonicObservedRecipe(first, second, epochs),
-                ).copy(preconfiguredWindowsNote = provenance)
-            }
+            epochs.asSequence().drop(i + 1)
+                .filter { second -> first.first != second.first && first.third != second.third && first.second < second.second }
+                .mapNotNull { second ->
+                    val provenance = "MAST FITS • " + listOf(first, second).joinToString(" | ") {
+                        "S${it.first} BTJD ${it.second} ${it.third}"
+                    } + ". Product coverage may be partial; no sensitivity-qualified alias exclusion or event identity."
+                    harmonicStitcherEngine.stitchHarmonics(
+                        candidateName = "TIC $tic — isolated dip pair (unconfirmed)",
+                        ticId = tic, epoch1Btjd = first.second, sector1 = "Sector ${first.first}",
+                        epoch2Btjd = second.second, sector2 = "Sector ${second.first}",
+                        stellarMassSun = Double.NaN, stellarRadiusSun = Double.NaN, stellarTeffK = Double.NaN,
+                        maxHarmonicK = 1, // Reference only. No timing page has been requested yet.
+                        allowUnknownStellar = true,
+                        observedRecipe = com.synthesis.domain.model.exoplanet.HarmonicObservedRecipe(first, second, epochs),
+                    ).takeIf { it.observedRecipe != null }?.copy(preconfiguredWindowsNote = provenance)
+                }.toList()
         }
     }
 

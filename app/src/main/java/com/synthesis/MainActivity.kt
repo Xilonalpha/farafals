@@ -1,5 +1,8 @@
 package com.synthesis
 
+import android.content.Intent
+import com.synthesis.ui.navigation.ScoutNotificationRoute
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -30,6 +33,8 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var subscriptionManager: SubscriptionManager
 
+    private val scoutTic = MutableStateFlow<String?>(null)
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguageManager.wrapContext(newBase))
     }
@@ -38,22 +43,36 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AppLanguageManager.init(this)
         enableEdgeToEdge()
+        if (savedInstanceState == null) acceptScoutIntent(intent)
 
         startTrialTickLoop()
 
         setContent {
             val effectiveLanguage by AppLanguageManager.effectiveLanguage.collectAsState()
+            val target by scoutTic.collectAsState()
             CompositionLocalProvider(LocalAppLanguage provides effectiveLanguage) {
                 SynthesisTheme {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        SynthesisNavHost(subscriptionManager = subscriptionManager)
+                        SynthesisNavHost(subscriptionManager = subscriptionManager, scoutTic = target,
+                            onScoutTicConsumed = { scoutTic.compareAndSet(it, null) })
                     }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        acceptScoutIntent(intent)
+    }
+
+    private fun acceptScoutIntent(intent: Intent) {
+        ScoutNotificationRoute.parse(intent.getStringExtra(ScoutNotificationRoute.SCREEN_EXTRA),
+            intent.getStringExtra(ScoutNotificationRoute.TIC_EXTRA))?.let { scoutTic.value = it }
     }
 
     override fun onResume() {

@@ -164,3 +164,7 @@ The catalogue-free roster label refers only to the named checked sources,
 not to all archives or prior human analyses. The mobile campaigns and
 physical device constraints still require instrumentation evidence. Do not
 sign or publish this revision until the full release gate passes.
+
+The [cumulative science correction](../science_correction/) requires the same
+Android/API and astronomy matrix. Host-only production FITS and injection replays
+do not establish Android completion, detector-wide sensitivity or a calibrated FAP.

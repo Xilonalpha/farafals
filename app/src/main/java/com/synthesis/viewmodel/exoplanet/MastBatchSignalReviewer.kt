@@ -4,6 +4,9 @@ import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.data.remote.api.MastExoApi
 import com.synthesis.domain.model.exoplanet.MastBatchSignalReview
 import com.synthesis.domain.model.exoplanet.MastBatchSignalStatus
+import com.synthesis.engine.xilon.ConfirmedCatalogTiming
+import com.synthesis.engine.xilon.NASA_CONFIRMED_TIMING_COLUMNS
+import com.synthesis.engine.xilon.catalogTiming
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterTceMatcher
 import com.synthesis.engine.xilon.RealFitsBlsResult
@@ -12,7 +15,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
-internal data class BatchCatalogEvent(val ephemeris: HunterEphemeris, val reference: String, val confirmed: Boolean)
+internal data class BatchCatalogEvent(val ephemeris: HunterEphemeris, val reference: String, val confirmed: Boolean,
+    val timing: ConfirmedCatalogTiming? = null)
 internal data class BatchSignal(val pass: Int, val ephemeris: HunterEphemeris)
 
 internal object MastBatchReviewPolicy {
@@ -24,19 +28,27 @@ internal object MastBatchReviewPolicy {
             }
         }
         val exact = matches.filter { it.second == 1 }
+        val confirmed = exact.filter { (event, _) ->
+            event.confirmed && event.timing?.supportsDirectMatch(signal.ephemeris, start, end) == true
+        }.map { it.first.reference }.distinct()
+        val knownTce = exact.any { !it.first.confirmed }
+        val uncertainConfirmed = exact.any { it.first.confirmed } && confirmed.size != 1
+        val limitations = if (uncertainConfirmed) problems +
+            "NASA PSCompPars • concordanță de epocă sau incertitudine neconcludentă" else problems
         val alias = signals.filter { it.pass < signal.pass }.filter {
             HunterTceMatcher.compare(signal.ephemeris, it.ephemeris, start, end) != null
         }
         val references = (matches.map { it.first.reference } + alias.map { "BLS #${it.pass}" }).distinct()
         val status = when {
-            exact.any { it.first.confirmed } -> MastBatchSignalStatus.KNOWN_CONFIRMED
-            exact.isNotEmpty() -> MastBatchSignalStatus.KNOWN_TCE
-            references.isNotEmpty() -> MastBatchSignalStatus.POSSIBLE_ALIAS
-            problems.isNotEmpty() -> MastBatchSignalStatus.CATALOG_INCOMPLETE
+            alias.isNotEmpty() -> MastBatchSignalStatus.POSSIBLE_ALIAS
+            confirmed.size == 1 -> MastBatchSignalStatus.KNOWN_CONFIRMED
+            knownTce -> MastBatchSignalStatus.KNOWN_TCE
+            matches.any { it.second != 1 } -> MastBatchSignalStatus.POSSIBLE_ALIAS
+            limitations.isNotEmpty() -> MastBatchSignalStatus.CATALOG_INCOMPLETE
             else -> MastBatchSignalStatus.NO_MATCH_REVIEW
         }
         signal.ephemeris.run {
-            MastBatchSignalReview(signal.pass, periodDays, epochBtjd, durationHours, status, references, problems)
+            MastBatchSignalReview(signal.pass, periodDays, epochBtjd, durationHours, status, references, limitations)
         }
     }
 }
@@ -81,19 +93,16 @@ class MastBatchSignalReviewer @Inject constructor(
         }
         val hosts = catalogCall {
             archive.queryConfirmedTable(
-                "SELECT pl_name,hostname,tic_id,pl_orbper,pl_tranmid,pl_tranmid_systemref,pl_trandur " +
+                "SELECT pl_name,hostname,tic_id,$NASA_CONFIRMED_TIMING_COLUMNS " +
                     "FROM pscomppars WHERE tic_id='TIC $tic' OR tic_id='$tic'"
             )
         }
         if (hosts == null) problems += "NASA PSCompPars"
         for (host in hosts.orEmpty()) {
             val name = host.plName
-            val epochBjd = host.transitMidpointBjd
-            val ephemeris = if (host.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == tic &&
-                host.transitMidpointFrame == "BJD-TDB" && epochBjd != null && epochBjd in 2450000.0..2600000.0
-            ) ephemeris(tic, host.plOrbPer, epochBjd - 2457000.0, host.plTranDur) else null
-            if (ephemeris == null || name.isNullOrBlank()) problems += "NASA PSCompPars • ${name.orEmpty()}"
-            else events += BatchCatalogEvent(ephemeris, "NASA PSCompPars • $name", true)
+            val timing = host.catalogTiming()?.takeIf { it.ephemeris.tic == tic }
+            if (timing == null || name.isNullOrBlank()) problems += "NASA PSCompPars • ${name.orEmpty()}"
+            else events += BatchCatalogEvent(timing.ephemeris, "NASA PSCompPars • $name", true, timing)
         }
         // The archive TOI table does not supply an explicit epoch time scale.
         // Entries are host annotations and must not be used to identify a specific signal.

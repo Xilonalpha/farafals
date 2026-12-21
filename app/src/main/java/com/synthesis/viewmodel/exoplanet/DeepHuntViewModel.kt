@@ -308,34 +308,45 @@ class DeepHuntViewModel @Inject constructor(
         ticId: String,
         candidateName: String,
         sector: String,
-        epochBtjd: Double,
+        epochBtjd: Double?,
         durationHours: Double,
         depthPpm: Double,
         teffK: Double,
         radSun: Double,
         massSun: Double,
         distPc: Double?,
-        vMag: Double,
-        impactB: Double = 0.0
+        vMag: Double?,
+        impactB: Double = 0.0,
+        onFinished: (Boolean) -> Unit = {}
     ) {
         viewModelScope.launch {
-            val result = repository.analyzeCustomSingleTransit(
-                ticId = ticId,
-                candidateName = candidateName,
-                sector = sector,
-                epochBtjd = epochBtjd,
-                durationHours = durationHours,
-                depthPpm = depthPpm,
-                teffK = teffK,
-                radSun = radSun,
-                massSun = massSun,
-                distPc = distPc,
-                vMag = vMag,
-                impactB = impactB
-            ).copy(enteredManually = true)
+            val result = try {
+                repository.analyzeCustomSingleTransit(
+                    ticId = ticId,
+                    candidateName = candidateName,
+                    sector = sector,
+                    epochBtjd = epochBtjd,
+                    durationHours = durationHours,
+                    depthPpm = depthPpm,
+                    teffK = teffK,
+                    radSun = radSun,
+                    massSun = massSun,
+                    distPc = distPc,
+                    vMag = vMag,
+                    impactB = impactB
+                ).copy(enteredManually = true)
+            } catch (_: IllegalArgumentException) {
+                onFinished(false)
+                return@launch
+            }
             _customCandidate.value = result
             // Prepend to list
-            _monoTransits.value = listOf(result) + _monoTransits.value.filter { it.ticId != ticId }
+            _monoTransits.value = listOf(result) + _monoTransits.value.filterNot {
+                it.enteredManually && it.ticId == result.ticId && it.candidateName == result.candidateName &&
+                    it.epochBtjd == result.epochBtjd && it.transitDurationHours == result.transitDurationHours &&
+                    it.transitDepthPpm == result.transitDepthPpm
+            }
+            onFinished(true)
         }
     }
 
@@ -347,28 +358,36 @@ class DeepHuntViewModel @Inject constructor(
                 candidate.sector.contains("Manual", ignoreCase = true) ||
                 candidate.sector.contains("Custom", ignoreCase = true) ||
                 candidate.ticId.startsWith("SIM", ignoreCase = true)
-            val provenance = if (isManualInversion) "MANUAL_ANALYTICAL_INVERSION" else "BUNDLED_MONO_TRANSIT_EXAMPLE"
+            val provenance = if (isManualInversion) "MANUAL_ANALYTICAL_INVERSION" else "PUBLISHED_MONO_TRANSIT_INPUTS"
             val payload = linkedMapOf<String, Any?>(
                 "tic" to candidate.ticId,
                 "provenance" to provenance,
                 "is_manual_input" to isManualInversion,
-                "sector" to candidate.sector,
+                "sector" to candidate.sector.takeIf { it.isNotBlank() },
+                "epoch_btjd_tdb" to candidate.epochBtjd,
+                "time_reference_bjd_tdb" to candidate.epochBtjd?.let { 2457000.0 },
+                "source_citation" to candidate.sourceCitation,
+                "source_url" to candidate.sourceUrl,
+                "period_is_observed" to false,
+                "uncertainty_status" to candidate.uncertaintyStatus,
+                "circular_geometry_duration_relative_difference" to candidate.circularGeometryDurationRelativeDifference,
+                "impact_parameter_assumed" to candidate.impactParameter,
                 "duration_h" to finiteOrNull(candidate.transitDurationHours),
                 "depth_ppm" to finiteOrNull(candidate.transitDepthPpm),
-                "period_min_d" to finiteOrNull(candidate.minimumPeriodDays),
+                "conditional_apoastron_model_period_d" to finiteOrNull(candidate.minimumPeriodDays).takeIf { candidate.apoastronScenarioClearsPhotosphere },
                 "period_min_assumptions" to candidate.lowerPeriodBoundAssumptions,
                 "period_circ_is_upper_bound" to false,
                 "period_circ_d" to finiteOrNull(candidate.circularEstimatedPeriodDays),
                 "radius_earth" to finiteOrNull(candidate.planetRadiusEarth),
-                "hz" to candidate.isHabitableZone
+                "conditional_hz_screening" to candidate.habitableZoneScreeningStatus
             )
             val originSummary = if (isManualInversion) {
                 "Inversiune analitică mono-tranzit introdusă manual (parametri utilizator, neconfirmată observațional în backlog TESS)."
             } else {
-                "Exemplu local, fără verificare TESS în această analiză."
+                "Exemplu cu parametri din literatură; fotometria FITS nu a fost verificată în această analiză. ${candidate.sourceCitation.orEmpty()}"
             }
-            val periodMinLabel = finiteOrNull(candidate.minimumPeriodDays)?.toInt()?.toString() ?: "N/A"
-            val periodCircLabel = finiteOrNull(candidate.circularEstimatedPeriodDays)?.toInt()?.toString() ?: "N/A"
+            val periodMinLabel = finiteOrNull(candidate.minimumPeriodDays).takeIf { candidate.apoastronScenarioClearsPhotosphere }?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A"
+            val periodCircLabel = finiteOrNull(candidate.circularEstimatedPeriodDays)?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A"
             val radiusLabel = finiteOrNull(candidate.planetRadiusEarth)?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "N/A"
             val entity = com.synthesis.data.local.entity.SynthesizedResearchEntity(
                 id = java.util.UUID.randomUUID().toString(),
@@ -377,11 +396,11 @@ class DeepHuntViewModel @Inject constructor(
                 researchCategory = "EXOPLANET",
                 summary = "$originSummary " +
                         "Estimare inferioară condiționată (apoastru): $periodMinLabel zile; referință circulară: $periodCircLabel zile (nu limită superioară). " +
-                        "Rază planetară estimată: $radiusLabel R⊕. Zonă habitabilă (screening): ${if (candidate.isHabitableZone) "DA" else "NU"}.",
+                        "Rază planetară estimată: $radiusLabel R⊕. Screening orbital HZ, condiționat de model: ${candidate.habitableZoneScreeningStatus}.",
                 synthesizedDataJson = gson.toJson(payload),
                 // Single-transit inversions have no multi-transit periodicity verification yet; do not assign an arbitrary confidence score
                 confidenceScore = 0.0f,
-                sourceCount = 0,
+                sourceCount = if (candidate.sourceUrl == null) 0 else 1,
                 observerNotes = if (isManualInversion) {
                     "Calcul analitic manual pe parametri de intrare (sector indicat: ${candidate.sector.ifBlank { "nespecificat" }}). Nu este detecție automată TESS."
                 } else {

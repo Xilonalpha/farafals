@@ -13,6 +13,10 @@ import com.synthesis.domain.model.xilon.*
 import com.synthesis.engine.astrometry.AstrometryEngine
 import com.synthesis.engine.validation.TessHeasarcValidationEngine
 import com.synthesis.engine.xilon.XilonTransitDetector
+import com.synthesis.engine.xilon.HunterEphemeris
+import com.synthesis.engine.xilon.NASA_CONFIRMED_TIMING_COLUMNS
+import com.synthesis.engine.xilon.catalogTiming
+import com.synthesis.service.worker.HunterExoMast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -300,7 +304,12 @@ class XilonRepository @Inject constructor(
                 XilonDiagnostic.record(XilonStage.MAST_TCE, e)
                 null
             }
-            val tceArray = tcesJson?.getAsJsonArray("TCE")
+            val tceRefs = try {
+                tcesJson?.let { HunterExoMast.list(it.toString()) }
+            } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.MAST_TCE, e)
+                null
+            }
 
             val fallbackSectorStr = resolveFallbackSectorForTid(cleanTic, finalStarProps.ra, finalStarProps.dec)
             val requestedPeriod = targetPeriodDays ?: selected?.estimatedPeriodDays
@@ -308,16 +317,7 @@ class XilonRepository @Inject constructor(
                 "Perioadă orbitală invalidă"
             }
             val headers = linkedMapOf<Pair<String, String>, JsonObject>()
-            val events = linkedSetOf<Pair<String, String>>()
-            if (tceArray != null) for (entry in tceArray) {
-                if (!entry.isJsonPrimitive) continue
-                val parts = entry.asString.split(":")
-                if (parts.size != 2) continue
-                val sector = parts[0].trim().takeIf { it.isNotEmpty() } ?: continue
-                val number = parts[1].trim().removePrefix("TCE_")
-                if ((number.toIntOrNull() ?: 0) <= 0) continue
-                events.add(sector to number)
-            }
+            val events = tceRefs.orEmpty().map { it.span to it.number.toString() }
             fun positive(header: JsonObject?, field: String): Double? =
                 header?.get(field)?.takeIf { it.isJsonPrimitive }?.asString?.toDoubleOrNull()
                     ?.takeIf { it.isFinite() && it > 0.0 }
@@ -381,9 +381,21 @@ class XilonRepository @Inject constructor(
                 XilonDiagnostic.record(XilonStage.MAST_PHOTOMETRY, e)
             }
 
-            // 2. Multi-catalog cross-match using the observed/target period for multi-planet systems (Audit Finding 03)
+            // A requested period is a lookup hint, not an observed ephemeris.
             val signalPeriodHint = dvTperiod ?: targetPeriodDays ?: pureCandidate?.estimatedPeriodDays
-            val archivalCrossMatch = crossMatchArchivalDatabases(cleanTic, signalPeriodHint, selected)
+            val timedSignal = if (chosen != null && header != null && photometryProvenance != null) {
+                val start = positive(header, "TSTART")
+                val end = positive(header, "TSTOP")
+                val ephemeris = runCatching {
+                    val data = JsonObject().apply { add("DV Data Header", header) }
+                    HunterExoMast.ephemeris(data.toString(), cleanTic.toLong(),
+                        HunterExoMast.Ref(chosen.first, chosen.second.toInt()))
+                }.getOrNull()
+                if (ephemeris != null && start != null && end != null && end > start)
+                    Triple(ephemeris, start, end) else null
+            } else null
+            val archivalCrossMatch = crossMatchArchivalDatabases(cleanTic, signalPeriodHint, selected, timedSignal,
+                exoMastComplete = tceRefs != null && headers.size == events.size)
 
             // Audit Finding 06: Preserve the observed MAST/catalog sector verbatim without overwriting via geometric FOV.
             var sectorResolved = sectorStr
@@ -426,10 +438,12 @@ class XilonRepository @Inject constructor(
      * Checks selected astronomical databases. A non-match is limited to queried catalogs,
      * not evidence of worldwide novelty.
      */
-    suspend fun crossMatchArchivalDatabases(
+    private suspend fun crossMatchArchivalDatabases(
         cleanTic: String,
         targetPeriodDays: Double? = null,
-        selected: PureTicCandidate? = null
+        selected: PureTicCandidate? = null,
+        timedSignal: Triple<HunterEphemeris, Double, Double>?,
+        exoMastComplete: Boolean
     ): ArchivalCrossMatch = withContext(Dispatchers.IO) {
         require(cleanTic.matches(Regex("[0-9]+")) && (cleanTic.toLongOrNull() ?: 0L) > 0L) { "Invalid TIC identifier" }
         // 0. Check SIMBAD for canonical star/system name (HD, HIP, WASP, TOI, TYC)
@@ -444,11 +458,16 @@ class XilonRepository @Inject constructor(
 
         // 1. Check NASA Confirmed Exoplanets (pscomppars)
         try {
-            val queryConfirmed = "SELECT pl_name,hostname,hd_name,hip_name,tic_id,disc_year,disc_facility,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_eqt FROM pscomppars WHERE tic_id='TIC $cleanTic' OR tic_id='$cleanTic'"
+            val queryConfirmed = "SELECT pl_name,hostname,hd_name,hip_name,tic_id,disc_year,disc_facility,$NASA_CONFIRMED_TIMING_COLUMNS,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_eqt FROM pscomppars WHERE tic_id='TIC $cleanTic' OR tic_id='$cleanTic'"
             val confirmedList = exoplanetArchiveApi.queryConfirmedTable(queryConfirmed)
             require(confirmedList.all { it.ticId?.trim()?.uppercase()?.removePrefix("TIC")?.trim()?.toLongOrNull() == cleanTic.toLong() }) { "TIC mismatch in pscomppars" }
             if (confirmedList.isNotEmpty()) {
-                val matched = selectMatchingConfirmedPlanet(confirmedList, targetPeriodDays)
+                val matched = timedSignal?.let { (signal, start, end) ->
+                    confirmedList.filter { row ->
+                        !row.plName.isNullOrBlank() &&
+                            row.catalogTiming()?.supportsDirectMatch(signal, start, end) == true
+                    }.singleOrNull()
+                }
                 if (matched != null) {
                     val depthPpm = pscompparsDepthPercentToPpm(matched.plTranDep)
                     val altNames = listOfNotNull(matched.hdName, matched.hipName, simbadAlias).distinct().joinToString(" / ")
@@ -482,86 +501,12 @@ class XilonRepository @Inject constructor(
         try {
             val numericTic = cleanTic.filter { it.isDigit() }
             if (numericTic.isNotBlank()) {
-                val queryToi = "SELECT toi,tid,tfopwg_disp,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_eqt,toi_created FROM toi WHERE tid=$numericTic"
+                // TOI reports a BJD but does not publish an explicit per-row time
+                // scale in this table. Keep host annotations, not signal dispositions.
+                val queryToi = "SELECT toi,tid FROM toi WHERE tid=$numericTic"
                 val toiList = exoplanetArchiveApi.queryToiTable(queryToi)
                 require(toiList.all { it.tid == cleanTic.toLong() }) { "TIC mismatch in TOI" }
-                if (toiList.isNotEmpty()) {
-                    unmatchedToi = true
-                    val matchedToi = selectMatchingToi(toiList, targetPeriodDays)
-                    if (matchedToi != null) {
-                        val disp = matchedToi.tfopwgDisp?.trim()?.uppercase()?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
-                        val aliasSuffix = if (!simbadAlias.isNullOrBlank()) " ($simbadAlias)" else ""
-                        val parsedYear = matchedToi.toiCreated?.trim()?.take(4)?.toIntOrNull()
-                        return@withContext when (disp) {
-                            // NASA TOI table only defines FP and FA as negative dispositions.
-                            "FP", "FA" -> ArchivalCrossMatch(
-                                status = ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED,
-                                canonicalName = "TOI-${matchedToi.toi} ($disp)",
-                                officialDisposition = "NASA TOI-$disp (RESPINS / FALS POZITIV)",
-                                discoveryYear = parsedYear,
-                                discoveryFacility = "NASA TESS / TFOPWG",
-                                literaturePeriodDays = matchedToi.plOrbPer,
-                                literatureDurationHours = matchedToi.plTranDurH,
-                                literatureDepthPpm = matchedToi.plTranDep,
-                                literatureRadiusEarth = matchedToi.plRadE,
-                                literatureMassEarth = null,
-                                isBenchmarkTarget = false
-                            )
-                            "CP", "KP" -> ArchivalCrossMatch(
-                                status = ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION,
-                                canonicalName = "TOI-${matchedToi.toi}$aliasSuffix",
-                                officialDisposition = "NASA TOI-$disp (PLANETĂ CONFIRMATĂ)",
-                                discoveryYear = parsedYear,
-                                discoveryFacility = "NASA TESS / TFOPWG",
-                                literaturePeriodDays = matchedToi.plOrbPer,
-                                literatureDurationHours = matchedToi.plTranDurH,
-                                literatureDepthPpm = matchedToi.plTranDep,
-                                literatureRadiusEarth = matchedToi.plRadE,
-                                literatureMassEarth = null,
-                                isBenchmarkTarget = true
-                            )
-                            "PC" -> ArchivalCrossMatch(
-                                status = ArchivalCatalogStatus.NASA_TOI_CANDIDATE,
-                                canonicalName = "TOI-${matchedToi.toi}$aliasSuffix",
-                                officialDisposition = "NASA TOI-PC (CANDIDAT OFICIAL TOI)",
-                                discoveryYear = parsedYear,
-                                discoveryFacility = "NASA TESS / TFOPWG",
-                                literaturePeriodDays = matchedToi.plOrbPer,
-                                literatureDurationHours = matchedToi.plTranDurH,
-                                literatureDepthPpm = matchedToi.plTranDep,
-                                literatureRadiusEarth = matchedToi.plRadE,
-                                literatureMassEarth = null,
-                                isBenchmarkTarget = false
-                            )
-                            "APC" -> ArchivalCrossMatch(
-                                status = ArchivalCatalogStatus.AMBIGUOUS_CANDIDATE,
-                                canonicalName = "TOI-${matchedToi.toi}$aliasSuffix",
-                                officialDisposition = "NASA TOI-APC (CANDIDAT AMBIGUU)",
-                                discoveryYear = parsedYear,
-                                discoveryFacility = "NASA TESS / TFOPWG",
-                                literaturePeriodDays = matchedToi.plOrbPer,
-                                literatureDurationHours = matchedToi.plTranDurH,
-                                literatureDepthPpm = matchedToi.plTranDep,
-                                literatureRadiusEarth = matchedToi.plRadE,
-                                literatureMassEarth = null,
-                                isBenchmarkTarget = false
-                            )
-                            else -> ArchivalCrossMatch(
-                                status = ArchivalCatalogStatus.UNKNOWN_DISPOSITION,
-                                canonicalName = "TOI-${matchedToi.toi}$aliasSuffix",
-                                officialDisposition = "NASA TOI-$disp (DISPOZIȚIE NECUNOSCUTĂ)",
-                                discoveryYear = parsedYear,
-                                discoveryFacility = "NASA TESS / TFOPWG",
-                                literaturePeriodDays = matchedToi.plOrbPer,
-                                literatureDurationHours = matchedToi.plTranDurH,
-                                literatureDepthPpm = matchedToi.plTranDep,
-                                literatureRadiusEarth = matchedToi.plRadE,
-                                literatureMassEarth = null,
-                                isBenchmarkTarget = false
-                            )
-                        }
-                    }
-                }
+                unmatchedToi = toiList.isNotEmpty()
             }
         } catch (e: CancellationException) {
             throw e
@@ -604,11 +549,26 @@ class XilonRepository @Inject constructor(
                 isBenchmarkTarget = false
             )
         }
+        if (!exoMastComplete) {
+            return@withContext ArchivalCrossMatch(
+                status = ArchivalCatalogStatus.INCOMPLETE_CATALOG_CHECK,
+                canonicalName = "TIC $cleanTic",
+                officialDisposition = "VERIFICARE INCOMPLETĂ • Exo.MAST TCE",
+                discoveryYear = null,
+                discoveryFacility = null,
+                literaturePeriodDays = null,
+                literatureDurationHours = null,
+                literatureDepthPpm = null,
+                literatureRadiusEarth = null,
+                literatureMassEarth = null,
+                isBenchmarkTarget = false
+            )
+        }
         if (unmatchedConfirmedHost || unmatchedToi) {
             return@withContext ArchivalCrossMatch(
                 status = ArchivalCatalogStatus.AMBIGUOUS_CANDIDATE,
-                canonicalName = "TIC $cleanTic (unmatched period)",
-                officialDisposition = "ASOCIERE NECONCLUDENTĂ • Verifică perioadele și armonicile din TOI și pscomppars",
+                canonicalName = "TIC $cleanTic",
+                officialDisposition = "GAZDĂ CATALOGATĂ • Identitatea semnalului nu este verificată prin efemeridă",
                 discoveryYear = null,
                 discoveryFacility = null,
                 literaturePeriodDays = null,
@@ -632,8 +592,8 @@ class XilonRepository @Inject constructor(
                 discoveryYear = null,
                 discoveryFacility = pureCand.discoveryOrigin,
                 literaturePeriodDays = pureCand.estimatedPeriodDays,
-                literatureDurationHours = pureCand.transitDurationHours.takeIf { it.isFinite() && it > 0.0 },
-                literatureDepthPpm = pureCand.transitDepthPpm.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 },
+                literatureDurationHours = null,
+                literatureDepthPpm = null,
                 literatureRadiusEarth = null,
                 isBenchmarkTarget = false
             )
@@ -879,7 +839,7 @@ class XilonRepository @Inject constructor(
         }
 
         /**
-         * Audit Finding 03: Deterministic multi-planet matching by orbital period.
+         * Legacy lookup helper (not association evidence; not used by the live cross-match).
          * Never blindly picks `rows[0]` (which depends on TAP row ordering and breaks multi-planet hosts).
          * When [targetPeriodDays] is supplied, requires a match within [relativePeriodTolerance] (default 5%).
          */
@@ -904,7 +864,7 @@ class XilonRepository @Inject constructor(
         }
 
         /**
-         * Audit Finding 03: Deterministic multi-TOI matching by orbital period.
+         * Legacy period-only lookup. No TOI disposition is inferred from this helper.
          */
         fun selectMatchingToi(
             rows: List<com.synthesis.data.remote.dto.TessObjectOfInterestDto>,

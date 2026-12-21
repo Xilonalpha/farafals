@@ -1,6 +1,7 @@
 package com.synthesis.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
@@ -35,11 +36,20 @@ import com.synthesis.ui.theme.DarkBackground
 @Composable
 fun SynthesisNavHost(
     subscriptionManager: SubscriptionManager,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
+    scoutTic: String? = null,
+    onScoutTicConsumed: (String) -> Unit = {}
 ) {
     val hasProAccess by subscriptionManager.hasProAccess.collectAsState()
     val isPro by subscriptionManager.isPro.collectAsState()
     val remainingTrialDays by subscriptionManager.remainingTrialDays.collectAsState()
+
+    LaunchedEffect(scoutTic) {
+        scoutTic?.let { tic ->
+            navController.navigate("xilon_discovery?tic=$tic&prefill=true")
+            onScoutTicConsumed(tic)
+        }
+    }
 
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {
@@ -150,16 +160,20 @@ fun SynthesisNavHost(
             )
         }
         composable(
-            "xilon_discovery?tic={tic}",
+            "xilon_discovery?tic={tic}&prefill={prefill}",
             arguments = listOf(navArgument("tic") {
                 type = NavType.StringType
                 nullable = true
                 defaultValue = null
+            }, navArgument("prefill") {
+                type = NavType.BoolType
+                defaultValue = false
             })
         ) { backStackEntry ->
             val tic = backStackEntry.arguments?.getString("tic")
             XilonDiscoveryScreen(
                 initialScanTic = tic,
+                scanInitialTic = backStackEntry.arguments?.getBoolean("prefill") != true,
                 onNavigateBack = { navController.popBackStack() }
             )
         }

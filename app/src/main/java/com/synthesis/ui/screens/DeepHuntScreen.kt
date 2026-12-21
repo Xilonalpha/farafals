@@ -237,8 +237,10 @@ fun DeepHuntScreen(
                     massSun = mass,
                     distPc = dist,
                     vMag = vmag
-                )
-                showSolverDialog = false
+                ) { solved ->
+                    if (solved) showSolverDialog = false
+                    else Toast.makeText(context, trNow("Geometry or inputs are outside this model's domain."), Toast.LENGTH_LONG).show()
+                }
             }
         )
     }
@@ -329,12 +331,12 @@ private fun MonoTransitsView(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                (if (candidate.enteredManually) "[Manual] " else "[Offline] ") + candidate.candidateName,
+                                (if (candidate.enteredManually) "[Manual] " else "[Published input] ") + candidate.candidateName,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White
                             )
                             val sectorLabel = if (candidate.sector.isNotBlank()) "Sector ${candidate.sector}" else "Custom"
-                            val magLabel = if (candidate.apparentMagV > 0.0) "V = ${candidate.apparentMagV} mag" else "V = N/A"
+                            val magLabel = candidate.apparentMagV?.let { "V = $it mag" } ?: "V = N/A"
                             Text(
                                 "TIC ${candidate.ticId.ifBlank { "N/A" }} • $sectorLabel • $magLabel",
                                 style = MaterialTheme.typography.bodySmall,
@@ -347,7 +349,7 @@ private fun MonoTransitsView(
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    "★ HABITABLE ZONE",
+                                    "★ CIRCULAR HZ SCREEN",
                                     color = AccentGreen,
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
@@ -362,7 +364,7 @@ private fun MonoTransitsView(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         MetricItem("Transit Duration", "${String.format(Locale.US, "%.1f", candidate.transitDurationHours)} h", modifier = Modifier.weight(1f))
-                        MetricItem("Transit Depth", "${candidate.transitDepthPpm.roundToInt()} ppm", modifier = Modifier.weight(1f))
+                        MetricItem("Transit Depth", "${String.format(Locale.US, "%.1f", candidate.transitDepthPpm)} ppm", modifier = Modifier.weight(1f))
                         MetricItem("Derived Radius", "${String.format(Locale.US, "%.2f", candidate.planetRadiusEarth)} R⊕", modifier = Modifier.weight(1f))
                     }
 
@@ -371,8 +373,8 @@ private fun MonoTransitsView(
                     FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
-                        MetricItem("Estimated Period", "~${candidate.circularEstimatedPeriodDays.roundToInt()} d", highlightColor = AccentCyan, modifier = Modifier.weight(1f))
-                        MetricItem("Semi-Major Axis", "${String.format(Locale.US, "%.3f", candidate.semiMajorAxisAu)} AU", modifier = Modifier.weight(1f))
+                        MetricItem("Circular Reference Period", "~${String.format(Locale.US, "%.2f", candidate.circularEstimatedPeriodDays)} d", highlightColor = AccentCyan, modifier = Modifier.weight(1f))
+                        MetricItem("Model Semi-Major Axis", "${String.format(Locale.US, "%.3f", candidate.semiMajorAxisAu)} AU", modifier = Modifier.weight(1f))
                         MetricItem("Equilibrium Temp", "${candidate.equilibriumTempK.roundToInt()} K", modifier = Modifier.weight(1f))
                     }
 
@@ -380,6 +382,19 @@ private fun MonoTransitsView(
                     HorizontalDivider(color = DarkBorder)
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    candidate.epochBtjd?.let { epoch ->
+                        Text("BTJD (TDB) = ${String.format(Locale.US, "%.4f", epoch)}",
+                            style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    }
+                    candidate.sourceCitation?.let { citation ->
+                        Text("$citation • ${candidate.sourceUrl.orEmpty()}",
+                            style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    }
+                    Text(
+                        candidate.lowerPeriodBoundAssumptions,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
                     Text(
                         candidate.detectionNotes,
                         style = MaterialTheme.typography.bodySmall,
@@ -674,10 +689,11 @@ private fun MetricItem(
 @Composable
 private fun SingleTransitSolverDialog(
     onDismiss: () -> Unit,
-    onSolve: (tic: String, name: String, sec: String, epoch: Double, dur: Double, dep: Double, teff: Double, rad: Double, mass: Double, dist: Double?, vmag: Double) -> Unit
+    onSolve: (tic: String, name: String, sec: String, epoch: Double?, dur: Double, dep: Double, teff: Double, rad: Double, mass: Double, dist: Double?, vmag: Double?) -> Unit
 ) {
     var tic by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
+    var epoch by remember { mutableStateOf("") }
     var duration by remember { mutableStateOf("") }
     var depth by remember { mutableStateOf("") }
     var teff by remember { mutableStateOf("") }
@@ -685,11 +701,12 @@ private fun SingleTransitSolverDialog(
     var mass by remember { mutableStateOf("") }
 
     val parsedDur = duration.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
-    val parsedDep = depth.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+    val parsedEpoch = epoch.trim().toDoubleOrNull()?.takeIf { it.isFinite() }
+    val parsedDep = depth.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 && it < 1_000_000.0 }
     val parsedTeff = teff.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
     val parsedRad = rad.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
     val parsedMass = mass.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
-    val canSolve = parsedDur != null && parsedDep != null && parsedTeff != null && parsedRad != null && parsedMass != null
+    val canSolve = parsedDur != null && parsedDep != null && parsedTeff != null && parsedRad != null && parsedMass != null && (epoch.isBlank() || parsedEpoch != null)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -698,7 +715,7 @@ private fun SingleTransitSolverDialog(
             Column(modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Inverts single transit duration and depth into semi-major axis, period, and habitability.",
+                    "A central, circular model provides reference values, not a measured period or a habitability verdict.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -718,6 +735,12 @@ private fun SingleTransitSolverDialog(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                OutlinedTextField(
+                    value = epoch,
+                    onValueChange = { epoch = it },
+                    label = { Text("Mid-transit BTJD (optional)") },
+                    modifier = Modifier.fillMaxWidth()
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2) {
@@ -767,7 +790,7 @@ private fun SingleTransitSolverDialog(
                     val t = parsedTeff ?: return@Button
                     val r = parsedRad ?: return@Button
                     val m = parsedMass ?: return@Button
-                    onSolve(tic.trim(), name.trim().ifBlank { "Mono-Transit Target" }, "", 0.0, dur, dep, t, r, m, null, 0.0)
+                    onSolve(tic.trim(), name.trim().ifBlank { "Mono-Transit Target" }, "", parsedEpoch, dur, dep, t, r, m, null, null)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = AccentCyan, contentColor = Color.Black)
             ) {

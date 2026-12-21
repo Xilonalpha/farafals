@@ -158,6 +158,10 @@ fun RealFitsBlsCard(
                             Text("Produse FITS omise înainte de analiză: " + fitsResult.rejectedProducts.joinToString(" • "),
                                 color = AccentAmber, fontSize = 11.sp)
                         }
+                        if (fitsResult.mastPrimaryRosterComplete == false) {
+                            Text("MAST product list incomplete; only available observations were used.",
+                                color = AccentAmber, fontSize = 11.sp)
+                        }
                         val supported = fitsResult.hasUsableTransit
                         val status = when {
                             supported && TessEbSnapshot.contains(fitsResult.ticId) -> "Semnal periodic pe o țintă TESS EB. Verifică eclipsele"

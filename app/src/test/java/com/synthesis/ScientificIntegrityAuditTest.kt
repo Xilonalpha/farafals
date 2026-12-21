@@ -381,9 +381,11 @@ class ScientificIntegrityAuditTest {
         )
 
         val toi2180 = repo.getCuratedMonoTransits().first { it.ticId == "298663873" }
-        assertEquals(1830.8, toi2180.epochBtjd, 1e-6)
-        assertEquals(24.08, toi2180.transitDurationHours, 1e-6)
-        assertEquals(4748.0, toi2180.transitDepthPpm, 1e-6)
+        // Dalba et al. (2022), Table 3, not the previously rounded/mixed seed.
+        assertEquals(1830.7652, toi2180.epochBtjd!!, 1e-6)
+        assertEquals(24.096, toi2180.transitDurationHours, 1e-6)
+        assertEquals(4766.0, toi2180.transitDepthPpm, 1e-6)
+        assertEquals("https://doi.org/10.3847/1538-3881/ac415b", toi2180.sourceUrl)
     }
 
     @Test

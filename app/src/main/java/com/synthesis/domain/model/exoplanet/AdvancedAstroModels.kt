@@ -94,11 +94,10 @@ data class HarmonicStitchCandidate(
     val sector2: String,
     val deltaDays: Double,
     val candidateHarmonics: List<HarmonicPeriodHypothesis>,
-    val bestUniquePeriodDays: Double,
-    val bestSemiMajorAxisAu: Double,
+    val referenceAliasPeriodDays: Double, // k=1, not a measured period or a unique solution
+    val referenceSemiMajorAxisAu: Double, // conditional on the reference period and an assumed stellar mass
     val stellarTeffK: Double,
     val isHabitableZone: Boolean,
-    val solutionConfidence: Double,
     val coverageStatus: String = "UNKNOWN_NO_VERIFIED_FITS_COVERAGE",
     val maxHarmonicKChecked: Int = 25,
     val preconfiguredWindowsNote: String = "",

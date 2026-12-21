@@ -579,7 +579,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE ->
                     "Exemple locale de corecție a diluției: ${_dilutionRescues.value.size}."
                 AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH ->
-                    "Candidați multi-sector analizați: ${_harmonicStitches.value.size}."
+                    "Perechi de scăderi fotometrice analizate: ${_harmonicStitches.value.size}. Aliasuri temporale, fără confirmarea perioadei, fără excluderi sau FAP."
                 AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA ->
                     "Modele de transmisie JWST: ${_jwstSpectra.value.size}."
                 AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> {

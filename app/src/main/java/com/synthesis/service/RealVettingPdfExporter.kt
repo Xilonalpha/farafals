@@ -203,7 +203,15 @@ class RealVettingPdfExporter @Inject constructor() {
         canvas.drawText("3. PHASE-FOLDED PHOTOMETRIC LIGHT CURVE [$transitSourceTag]", 32f, y, sectionPaint)
         y += 10f
         val plotPts = if (fitsBls == null) detection.lightCurveSample else if (fitsBls.hasUsableTransit) fitsBls.phaseFoldedPoints else emptyList()
-        drawLightCurveBox(canvas, plotPts, 32f, y, 531f, 165f)
+        val phaseAxisUnit = when (if (fitsBls != null) com.synthesis.domain.model.xilon.PhaseUnit.ORBITAL_PHASE
+            else detection.foldedPhotometry?.phaseUnit) {
+            com.synthesis.domain.model.xilon.PhaseUnit.ORBITAL_PHASE -> "cycles"
+            com.synthesis.domain.model.xilon.PhaseUnit.HOURS_FROM_MID_TRANSIT -> "h from mid-transit"
+            else -> "unit unavailable"
+        }
+        drawLightCurveBox(canvas, plotPts, phaseAxisUnit,
+            if (fitsBls != null || detection.foldedPhotometry != null) "relative flux delta" else "flux unit unavailable",
+            32f, y, 531f, 165f)
         y += 182f
 
         // Section 4: Gaia DR4/DR3 Neighbor Table (within 60 arcsec)
@@ -296,6 +304,8 @@ class RealVettingPdfExporter @Inject constructor() {
     private fun drawLightCurveBox(
         canvas: Canvas,
         points: List<MastPhotometryPoint>,
+        phaseUnit: String,
+        fluxUnit: String,
         left: Float,
         top: Float,
         width: Float,
@@ -382,7 +392,7 @@ class RealVettingPdfExporter @Inject constructor() {
 
         // Top header & legend
         canvas.drawText(
-            "Flux vs Phase [${String.format(Locale.US, "%.2f", minP)} .. ${String.format(Locale.US, "%.2f", maxP)}] | N=${sorted.size} | Legend: Cyan=Flux, Red=Model",
+            "$fluxUnit vs folded coordinate ($phaseUnit) | N=${sorted.size} | Cyan=data, Red=model",
             left + 6f, top + 11f, textPaint
         )
         // Bottom X-axis ticks
@@ -445,7 +455,8 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("target", "depth_ppm", (fitsBls?.transitDepthPpm ?: detection.transitDepthPpm).takeIf { fitsMetricsAllowed && it.isFinite() && it > 0.0 && it < 1e6 }, "ppm", transitProv)
         metricRow("target", "duration_hours", (fitsBls?.transitDurationHours ?: detection.transitDurationHours).takeIf { fitsMetricsAllowed && it.isFinite() && it > 0.0 }, "hours", transitProv)
         metricRow("target", "sector", fitsBls?.sectorLabel ?: detection.sector, "text", transitProv)
-        metricRow("target", "verdict", detection.verdict.name, "text", "original_detection")
+        if (fitsBls == null) metricRow("target", "verdict", detection.verdict.name, "text", "original_detection")
+        else metricRow("catalog_reference", "verdict", detection.verdict.name, "text", "catalog_reference_only")
         detection.foldedPhotometry?.provenance?.let { dv ->
             metricRow("mast_dvt", "event", "${dv.tic}/${dv.sectors}/${dv.tce}", "id", dv.tableUrl)
             metricRow("mast_dvt", "folded_coordinate", dv.archivePhaseUnit, "unit", dv.tableUrl)
@@ -455,6 +466,9 @@ class RealVettingPdfExporter @Inject constructor() {
         fitsBls?.let {
             metricRow("fits_bls", "product_sha256", it.fitsSha256, "sha256", it.dataUri)
             metricRow("fits_bls", "cadence_mode", if (it.preserveNativeSampling) "NATIVE" else "LEGACY_GROUPED", "mode", it.dataUri)
+            metricRow("fits_bls", "mast_primary_query_fully_paged", it.mastPrimaryRosterComplete, "boolean", "MAST")
+            if (it.preserveNativeSampling)
+                metricRow("fits_bls", "detrending", "EXACT_CENTERED_24H_MEDIAN", "method", it.dataUri)
         }
         metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
@@ -553,6 +567,10 @@ class RealVettingPdfExporter @Inject constructor() {
             }
             metricRow("fits_bls", "data_uri", fitsBls.dataUri, "text", "raw_fits_bls")
             metricRow("fits_bls", "flux_column", fitsBls.fluxColumnUsed, "text", "raw_fits_bls")
+            metricRow("fits_bls", "source_flux_unit", fitsBls.sourceFluxUnit, "unit", "FITS")
+            metricRow("fits_bls", "source_flux_uncertainty_status", fitsBls.sourceFluxUncertaintyStatus, "status", "FITS")
+            metricRow("fits_bls", "detrended_flux_unit", "relative_flux_delta", "unit", "raw_fits_bls")
+            if (fitsBls.hasUsableTransit) metricRow("fits_bls", "folded_coordinate_unit", "cycles", "unit", "raw_fits_bls")
             metricRow("fits_bls", "time_scale_header", fitsBls.timeScaleHeader, "text", "raw_fits_bls")
             metricRow("fits_bls", "weighting_mode", fitsBls.weightingMode, "text", "raw_fits_bls")
             metricRow("fits_bls", "provenance", fitsBls.provenance, "text", "raw_fits_bls")
@@ -569,7 +587,7 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("fits_bls", "bls_sde", fitsBls.blsSde.takeIf { fitsMetricsAllowed }, "SDE", "raw_fits_bls")
             metricRow("fits_bls","timedel_seconds",fitsBls.nativeCadenceSeconds,"s","FITS_TIMEDEL")
             metricRow("fits_bls","median_bls_spacing_seconds",fitsBls.analyzedMedianSpacingSeconds,"s","ANALYZED_TIMESTAMPS")
-            metricRow("fits_bls","bls_samples",fitsBls.validCadences,"count","detrended_binned")
+            metricRow("fits_bls","bls_samples",fitsBls.validCadences,"count",if (fitsBls.preserveNativeSampling) "native_detrended" else "detrended_binned")
             metricRow("fits_bls","raw_rows",fitsBls.totalRawRows,"count","raw_fits_bls")
             metricRow("fits_bls","accepted_before_binning",fitsBls.acceptedBeforeBinning,"count","raw_fits_bls")
             metricRow("fits_bls","secondary_depth_nonnegative",fitsBls.secondaryDepthPpm,"ppm","phase_0.5")

@@ -1,5 +1,6 @@
 package com.synthesis.service.worker
 
+import com.synthesis.ui.navigation.ScoutNotificationRoute
 import androidx.core.content.edit
 
 import android.app.NotificationChannel
@@ -205,9 +206,9 @@ class TessSurveyScannerWorker @AssistedInject constructor(
         }
 
         val intent = Intent(appContext, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("target_tic_id", primary.ticId)
-            putExtra("open_screen", "xilon")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(ScoutNotificationRoute.TIC_EXTRA, primary.ticId)
+            putExtra(ScoutNotificationRoute.SCREEN_EXTRA, ScoutNotificationRoute.XILON)
         }
 
         val pendingIntent = PendingIntent.getActivity(

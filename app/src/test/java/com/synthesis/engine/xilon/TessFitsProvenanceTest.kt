@@ -1,0 +1,81 @@
+package com.synthesis.engine.xilon
+
+import com.synthesis.data.remote.api.MastPortalApi
+import java.io.File
+import java.lang.reflect.Proxy
+import java.util.concurrent.CancellationException
+import okhttp3.OkHttpClient
+import org.junit.Assert.*
+import org.junit.Test
+
+class TessFitsProvenanceTest {
+    private val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
+        arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline parser test") } as MastPortalApi
+    private val engine = TessFitsLightCurveEngine(api, OkHttpClient())
+
+    private fun official(): ByteArray = listOf(".", "..").map { File(it, "repair_audit/lot101/sector3.fits") }
+        .first { it.isFile }.readBytes()
+
+    // Mutation tests only. Remove the extension's CHECKSUM so the asserted
+    // rejection exercises specific malformed metadata rather than checksum failure.
+    private fun mutated(vararg edits: Pair<String, String>): ByteArray {
+        val b = official()
+        val primaryEnd = (0 until b.size step 80).first { String(b, it, 8, Charsets.US_ASCII).trim() == "END" }
+        val extension = ((primaryEnd + 80 + 2879) / 2880) * 2880
+        val end = (extension until b.size step 80).first { String(b, it, 8, Charsets.US_ASCII).trim() == "END" }
+        val updates = listOf("CHECKSUM" to "COMMENT checksum intentionally absent in mutation") + edits
+        for ((key, card) in updates) {
+            val p = (extension until end step 80)
+                .first { String(b, it, 8, Charsets.US_ASCII).trim() == key }
+            card.padEnd(80).toByteArray(Charsets.US_ASCII).copyInto(b, p)
+        }
+        return b
+    }
+
+    @Test fun archivedSPOCRetainsPositiveErrorsAndAlignedCadenceIdentity() {
+        val actual = requireNotNull(engine.parseTessFitsLightCurve(official()))
+        assertEquals(12370, actual.times.size)
+        assertEquals(1385.9481910522495, actual.times.first(), 1e-10)
+        assertEquals("PDCSAP_FLUX", actual.fluxColumnName)
+        assertEquals(TessFluxUnit.ELECTRONS_PER_SECOND, actual.fluxUnit)
+        assertEquals("COMPLETE", actual.fluxUncertaintyStatus)
+        assertTrue(requireNotNull(actual.fluxErrors).all { it.isFinite() && it > 0.0 })
+        val ids = requireNotNull(actual.cadenceNumbers)
+        assertEquals(actual.times.size, ids.size)
+        assertTrue((1 until ids.size).all { ids[it] > ids[it-1] })
+    }
+
+    @Test fun columnOverridesCannotCreateSpuriousBarycentricChronology() {
+        assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "TCTYP1  = 'UTC'")))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "TRPOS1  = 'GEOCENTER'")))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "TREFPOS = 'TOPOCENTER'")))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "TCRVL1  =                    1")))
+        val valid = requireNotNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "TCTYP1  = 'TDB'")))
+        assertEquals(1385.9481910522495, valid.times.first(), 1e-10)
+    }
+
+    @Test fun incompatibleUncertaintyDoesNotBecomeAWeightAndMagnitudeIsNotFlux() {
+        val samePhotometry = requireNotNull(engine.parseTessFitsLightCurve(
+            mutated("TUNIT9" to "TUNIT9  = 'dimensionless'")))
+        assertEquals("UNVERIFIED_ERROR_UNIT_OR_TYPE", samePhotometry.fluxUncertaintyStatus)
+        assertNull(samePhotometry.fluxErrors)
+        assertEquals(12370, samePhotometry.times.size)
+        assertNull(engine.parseTessFitsLightCurve(mutated("TUNIT8" to "TUNIT8  = 'mag'")))
+    }
+
+    @Test fun productRoleAndMissionAreNotInferredFromSharedColumnNames() {
+        assertNull(engine.parseTessFitsLightCurve(mutated("EXTNAME" to "EXTNAME = 'Statistics'")))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TELESCOP" to "TELESCOP= 'KEPLER'")))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "SECTOR  =                   46")))
+    }
+
+    @Test fun cancellationPropagatesFromParser() {
+        var probes = 0
+        assertThrows(CancellationException::class.java) {
+            engine.parseTessFitsLightCurve(official()) {
+                if (++probes >= 4) throw CancellationException("test cancelled")
+            }
+        }
+        assertEquals(4, probes)
+    }
+}

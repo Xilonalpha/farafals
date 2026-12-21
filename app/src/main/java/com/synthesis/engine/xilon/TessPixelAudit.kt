@@ -13,28 +13,40 @@ data class PixelAudit(
     val diagnostic: String? = null,
     val totalRows: Int = 0,
     val usableRows: Int = 0,
-    val controlEvents: Int = 0
+    val controlEvents: Int = 0,
+    val collectedPixels: Int? = null,
+    val photometricAperturePixels: Int? = null,
+    val controlPhase: Double? = null
 )
 
 // Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
 internal object TessPixelAudit {
     private class Image {
         val sum = DoubleArray(121)
-        var count = 0
+        private val count = IntArray(121)
+        private var rows = 0
         fun add(row: ByteBuffer) {
-            for (i in sum.indices) sum[i] += row.getFloat(500 + i*4).toDouble()
-            count++
+            for (i in sum.indices) {
+                val flux = row.getFloat(500 + i*4).toDouble()
+                if (flux.isFinite()) {
+                    sum[i] += flux
+                    count[i]++
+                }
+            }
+            rows++
         }
+
+        // Do not compare images whose different pixels represent different cadence subsets.
+        fun completeMean(i: Int): Double =
+            if (count[i] >= 3 && count[i] == rows) sum[i] / count[i] else Double.NaN
     }
     private class Event {
         val bins = Array(3) { Image() }
-        fun difference(): DoubleArray? {
-            if (bins.any { it.count < 3 }) return null
-            return DoubleArray(121) { i ->
-                (bins[1].sum[i]/bins[1].count + bins[2].sum[i]/bins[2].count)/2 -
-                    bins[0].sum[i]/bins[0].count
-            }
-        }
+        fun difference(collected: BooleanArray): DoubleArray? =
+            DoubleArray(121) { i ->
+                if (!collected[i]) Double.NaN
+                else (bins[1].completeMean(i) + bins[2].completeMean(i))/2 - bins[0].completeMean(i)
+            }.takeIf { image -> image.count { it.isFinite() } >= 3 }
     }
     internal fun offset(images: List<DoubleArray>, x: Double, y: Double): Double? {
         val n = images.size
@@ -44,6 +56,7 @@ internal object TessPixelAudit {
         var sx = 0.0
         var sy = 0.0
         for (i in 0 until 121) {
+            if (images.any { !it[i].isFinite() }) continue
             val mean = images.sumOf { it[i] } / n
             val se = sqrt(images.sumOf { (it[i]-mean)*(it[i]-mean) } / (n-1) / n)
             if (se > 0 && mean > 3 * se) {
@@ -54,6 +67,21 @@ internal object TessPixelAudit {
             }
         }
         return if (hits < 3 || weight <= 0) null else hypot(sx/weight-x,sy/weight-y).takeIf { it.isFinite() }
+    }
+
+    // Complete windows extend through ±3 transit half-durations. Require disjoint
+    // support, including all baseline bins, circularly; 0.5 is reserved for cases
+    // where the quarter phase is infeasible and may reveal a genuine secondary.
+    internal fun separateControlPhase(half: Double): Double? = when {
+        !half.isFinite() || half <= 0 -> null
+        6 * half < 0.25 -> 0.25
+        6 * half < 0.5 -> 0.5
+        else -> null
+    }
+
+    internal fun pixelTablePadding(rows: Int): Int {
+        require(rows > 0) { "Invalid PIXELS row count" }
+        return ((2880L - rows.toLong() * 2448 % 2880) % 2880).toInt()
     }
 
     private fun readHeader(input: DataInputStream): ByteArray {
@@ -100,9 +128,10 @@ internal object TessPixelAudit {
 
     fun read(input: DataInputStream, tic: String, sector: Int, epoch: Double, period: Double,
              hours: Double, checkActive: () -> Unit): PixelAudit {
-        require(epoch.isFinite() && period.isFinite() && period >= 0.35 && hours.isFinite())
-        val half = hours / (48.0 * period)
-        require(half > 0 && half < 0.125)
+        require(epoch.isFinite() && period.isFinite() && period > 0 && hours.isFinite())
+        val half = hours / 48.0 / period
+        val controlPhase = separateControlPhase(half)
+            ?: return PixelAudit("INSUFFICIENT", diagnostic = "NO_DISJOINT_CONTROL_WINDOWS")
         val primary = readHeader(input)
         val a = header(primary)
         require(a["SIMPLE"] == "T" && a["NAXIS"] == "0" && a["SIMDATA"] == "F")
@@ -112,6 +141,9 @@ internal object TessPixelAudit {
         val h = header(ext)
         require(h["XTENSION"] == "BINTABLE" && h["EXTNAME"] == "PIXELS" && h["SIMDATA"] == "F")
         require(h["TICID"] == tic && h["NAXIS1"] == "2448" && h["TFIELDS"] == "11")
+        for (key in listOf("SECTOR", "CAMERA", "CCD")) {
+            h[key]?.let { require(it == a[key]) { "PIXELS $key identity" } }
+        }
         require(h["BITPIX"] == "8" && h["NAXIS"] == "2" && h["PCOUNT"] == "0" && h["GCOUNT"] == "1")
         require(h["TTYPE1"] == "TIME" && h["TTYPE5"] == "FLUX" && h["TTYPE9"] == "QUALITY")
         require(h["TUNIT5"] == "e-/s" && h["TDIM5"] == "(11,11)" && "CHECKSUM" in h)
@@ -133,7 +165,7 @@ internal object TessPixelAudit {
         require(ra >= 0 && ra < 360 && dec in -90.0..90.0 &&
             ra == h.getValue("1CRVL5").toDouble() && dec == h.getValue("2CRVL5").toDouble()) { "PIXELS WCS" }
         val n = h.getValue("NAXIS2").toInt()
-        require(n in 1..60000) { "Unsupported pixel row count: $n (limit 60000)" }
+        val paddingSize = pixelTablePadding(n)
         var checksum = 0L
         fun update(b: ByteBuffer) {
             for (i in 0 until b.capacity() step 4) {
@@ -155,10 +187,11 @@ internal object TessPixelAudit {
             if (!t.isFinite() || row.getInt(2436) != 0) return@repeat
             require(t > previous)
             previous = t
-            if ((0 until 121).any { !row.getFloat(500+4*it).isFinite() }) return@repeat
+            if ((0 until 121).none { row.getFloat(500+4*it).isFinite() }) return@repeat
             usable++
             for (j in 0..1) {
-                val phase = (t-epoch)/period - j*0.25
+                val phase = (t-epoch)/period - j*controlPhase
+                require(phase.isFinite() && abs(phase) < (1L shl 52)) { "PIXELS unresolved numerical phase" }
                 val k = floor(phase+0.5).toLong()
                 val u = (phase-k)/half
                 val bin = when {
@@ -171,7 +204,7 @@ internal object TessPixelAudit {
                 windows[j].getOrPut(k) { Event() }.bins[bin].add(row)
             }
         }
-        val padding = ByteArray((2880 - n*2448%2880)%2880)
+        val padding = ByteArray(paddingSize)
         input.readFully(padding)
         update(ByteBuffer.wrap(padding))
         require(checksum == 0xffffffffL) { "PIXELS CHECKSUM" }
@@ -184,6 +217,18 @@ internal object TessPixelAudit {
         val block = ByteArray(2880)
         input.readFully(block)
         require("CHECKSUM" in mask && validFitsChecksum(aperture + block,0,aperture.size + block.size)) { "APERTURE CHECKSUM" }
+        for (key in listOf("SECTOR", "CAMERA", "CCD")) {
+            mask[key]?.let { require(it == a[key]) { "APERTURE $key identity" } }
+        }
+        // TESS Science Data Products Description, Table 15: the collation
+        // footprint and the optimal photometry aperture are distinct. Include
+        // collected neighbors when localizing a possible contaminant.
+        require(listOf("BSCALE", "BZERO", "BLANK").none { it in mask }) { "APERTURE non-native image values" }
+        val bitmap = ByteBuffer.wrap(block)
+        val flags = IntArray(121) { bitmap.getInt(4 * it) }
+        val collected = BooleanArray(121) { flags[it] and 1 != 0 }
+        val optimal = BooleanArray(121) { flags[it] and 2 != 0 }
+        require(flags.all { it >= 0 } && optimal.indices.all { !optimal[it] || collected[it] }) { "APERTURE flags" }
         // Older products may end at APERTURE.
         val first = input.read()
         if (first >= 0) {
@@ -206,17 +251,29 @@ internal object TessPixelAudit {
             require("CHECKSUM" !in cr || checksum == 0xffffffffL) { "Cosmic ray CHECKSUM" }
             require(input.read() == -1) { "Unexpected trailing FITS data" }
         }
-        val signal = windows[0].values.mapNotNull { it.difference() }
-        val control = windows[1].values.mapNotNull { it.difference() }
+        val signal = windows[0].values.mapNotNull { it.difference(collected) }
+        val control = windows[1].values.mapNotNull { it.difference(collected) }
+        val collectedCount = collected.count { it }
+        val optimalCount = optimal.count { it }
+        val adequateMask = collectedCount >= 3 && optimalCount > 0 && collected[(y.roundToInt() - 1) * 11 + x.roundToInt() - 1]
         val distance = offset(signal,x,y)
         val comparison = offset(control,x,y)
         val state = when {
+            !adequateMask -> "INSUFFICIENT"
             comparison != null -> "CONTROL_ALERT"
             distance == null || control.size < 3 -> "INSUFFICIENT"
             distance >= 1.0 -> "OFFSET_ALERT"
             else -> "NEAR_TARGET"
         }
-        return PixelAudit(state,events=signal.size,offset=distance,controlOffset=comparison,
-            totalRows=n,usableRows=usable,controlEvents=control.size)
+        val diagnostic = when {
+            !adequateMask -> "INSUFFICIENT_APERTURE_COVERAGE"
+            signal.size < 3 || control.size < 3 -> "INSUFFICIENT_COMPLETE_WINDOWS"
+            distance == null && comparison == null -> "UNRESOLVED_DIFFERENCE_IMAGE"
+            else -> null
+        }
+        return PixelAudit(state,events=signal.size,offset=distance.takeIf { adequateMask },
+            controlOffset=comparison.takeIf { adequateMask }, diagnostic=diagnostic, totalRows=n,
+            usableRows=usable,controlEvents=control.size,collectedPixels=collectedCount,
+            photometricAperturePixels=optimalCount,controlPhase=controlPhase)
     }
 }

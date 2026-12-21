@@ -107,7 +107,12 @@ data class ConfirmedExoplanetDto(
     @SerializedName("st_teff_reflink") val stellarTeffReference: String? = null,
     @SerializedName("st_rad_reflink") val stellarRadiusReference: String? = null,
     @SerializedName("pl_tranmid") val transitMidpointBjd: Double? = null,
-    @SerializedName("pl_tranmid_systemref") val transitMidpointFrame: String? = null
+    @SerializedName("pl_tranmid_systemref") val transitMidpointFrame: String? = null,
+    @SerializedName("pl_orbpererr1") val periodErrorPlus: Double? = null,
+    @SerializedName("pl_orbpererr2") val periodErrorMinus: Double? = null,
+    @SerializedName("pl_tranmiderr1") val epochErrorPlus: Double? = null,
+    @SerializedName("pl_tranmiderr2") val epochErrorMinus: Double? = null,
+    @SerializedName("pl_tranmid_reflink") val transitMidpointReference: String? = null
 ) {
     val physicalMassEarth: Double? get() = plBmassE?.takeIf { it.isFinite() && it > 0.0 && plBmassProv?.trim()?.equals("Mass", ignoreCase = true) == true }
 }

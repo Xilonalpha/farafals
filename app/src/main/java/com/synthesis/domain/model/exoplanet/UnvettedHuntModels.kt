@@ -4,16 +4,17 @@ data class MonoTransitCandidate(
     val ticId: String,
     val candidateName: String,
     val sector: String,
-    val epochBtjd: Double,
+    val epochBtjd: Double?,
     val transitDurationHours: Double,
     val transitDepthPpm: Double,
     val stellarTeffK: Double,
     val stellarRadiusSun: Double,
     val stellarMassSun: Double,
     val stellarDistancePc: Double?,
-    val apparentMagV: Double,
+    val apparentMagV: Double?,
     val impactParameter: Double = 0.0,
     val planetRadiusEarth: Double,
+    /** Apoastron short-arc scenario at the assumed eccentricity cap; not a measured period. */
     val minimumPeriodDays: Double,
     val circularEstimatedPeriodDays: Double,
     val semiMajorAxisAu: Double,
@@ -23,6 +24,12 @@ data class MonoTransitCandidate(
     val earthSimilarityIndex: Float?,
     val detectionNotes: String,
     val enteredManually: Boolean = false,
+    val sourceCitation: String? = null,
+    val sourceUrl: String? = null,
+    val circularGeometryDurationRelativeDifference: Double? = null,
+    val habitableZoneScreeningStatus: String = "UNKNOWN",
+    val apoastronScenarioClearsPhotosphere: Boolean = false,
+    val uncertaintyStatus: String = "NO_PROPAGATED_UNCERTAINTY",
     val lowerPeriodBoundAssumptions: String = "Estimare inferioară sub ipoteza e ≤ 0.25, viteză proiectată constantă și tranzit la apoastru. Referința circulară nu este limită superioară."
 )
 

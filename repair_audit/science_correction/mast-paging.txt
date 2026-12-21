@@ -1,0 +1,1 @@
+TIC=110996418 pages=7 rows=13 sectors=[10, 46, 91, 92] complete=true identities=true

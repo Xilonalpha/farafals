@@ -73,6 +73,7 @@ enum class BinningMode(val binCount: Int) {
 fun XilonDiscoveryScreen(
     onNavigateBack: () -> Unit,
     initialScanTic: String? = null,
+    scanInitialTic: Boolean = true,
     viewModel: XilonViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
@@ -146,7 +147,7 @@ fun XilonDiscoveryScreen(
     LaunchedEffect(initialScanTic) {
         if (!initialScanTic.isNullOrBlank()) {
             ticInput = initialScanTic
-            viewModel.runScan(initialScanTic)
+            if (scanInitialTic) viewModel.runScan(initialScanTic)
         }
     }
 

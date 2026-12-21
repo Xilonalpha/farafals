@@ -6,6 +6,7 @@ import com.synthesis.domain.model.exoplanet.*
 import com.synthesis.engine.exoplanet.AtmosphericTsmEngine
 import com.synthesis.engine.exoplanet.ExoplanetCandidateFinder
 import com.synthesis.engine.exoplanet.MonoTransitHunterEngine
+import com.synthesis.engine.exoplanet.PublishedMonoTransitInputs
 import com.synthesis.engine.exoplanet.TtvInversionEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,65 +23,8 @@ class UnvettedHuntRepository @Inject constructor(
     private val vizieRTapApi: VizieRTapApi
 ) {
 
-    /**
-     * Curated catalog of real TESS long-period / single-transit targets with verified TIC identifiers.
-     */
-    fun getCuratedMonoTransits(): List<MonoTransitCandidate> {
-        return listOf(
-            monoTransitHunterEngine.analyzeSingleTransit(
-                ticId = "384159646",
-                candidateName = "TOI-1895.01 (Long-Period TESS Candidate • Planet Hunters TESS)",
-                sector = "s0012",
-                epochBtjd = 1662.41,
-                transitDurationHours = 11.8,
-                transitDepthPpm = 4065.0,
-                stellarTeffK = 6762.0,
-                stellarRadiusSun = 1.37,
-                stellarMassSun = 1.35,
-                stellarDistancePc = 205.12,
-                apparentMagV = 10.20
-            ),
-            monoTransitHunterEngine.analyzeSingleTransit(
-                ticId = "27491137",
-                candidateName = "TOI-2076 d (Young Multi-Planet Sub-Neptune • Osborn et al. 2022)",
-                sector = "s0016",
-                epochBtjd = 1748.69,
-                transitDurationHours = 4.32,
-                transitDepthPpm = 1180.0,
-                stellarTeffK = 5187.0,
-                stellarRadiusSun = 0.76,
-                stellarMassSun = 0.82,
-                stellarDistancePc = 41.9,
-                apparentMagV = 9.14
-            ),
-            monoTransitHunterEngine.analyzeSingleTransit(
-                ticId = "307958020",
-                candidateName = "TOI-4633 c / Percival (Habitable-Zone Binary Host • Eisner et al. 2024)",
-                sector = "s0014",
-                epochBtjd = 1683.15,
-                transitDurationHours = 16.2,
-                transitDepthPpm = 780.0,
-                stellarTeffK = 5800.0,
-                stellarRadiusSun = 1.05,
-                stellarMassSun = 1.04,
-                stellarDistancePc = 95.2,
-                apparentMagV = 8.95
-            ),
-            monoTransitHunterEngine.analyzeSingleTransit(
-                ticId = "298663873",
-                candidateName = "TOI-2180 b (Planet Hunters Single-Transit Giant • Dalba et al. 2022)",
-                sector = "s0019",
-                epochBtjd = 1830.8,
-                transitDurationHours = 24.08,
-                transitDepthPpm = 4748.0,
-                stellarTeffK = 5695.0,
-                stellarRadiusSun = 1.636,
-                stellarMassSun = 1.111,
-                stellarDistancePc = 116.3,
-                apparentMagV = 9.16
-            )
-        )
-    }
+    fun getCuratedMonoTransits(): List<MonoTransitCandidate> =
+        listOf(PublishedMonoTransitInputs.toi2180(monoTransitHunterEngine))
 
     /**
      * Curated real systems exhibiting major Transit Timing Variations (TTVs):
@@ -237,14 +181,14 @@ class UnvettedHuntRepository @Inject constructor(
         ticId: String,
         candidateName: String,
         sector: String,
-        epochBtjd: Double,
+        epochBtjd: Double?,
         durationHours: Double,
         depthPpm: Double,
         teffK: Double,
         radSun: Double,
         massSun: Double,
         distPc: Double?,
-        vMag: Double,
+        vMag: Double?,
         impactB: Double
     ): MonoTransitCandidate = withContext(Dispatchers.Default) {
         monoTransitHunterEngine.analyzeSingleTransit(

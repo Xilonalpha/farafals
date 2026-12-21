@@ -60,7 +60,15 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         allowUnknownStellar: Boolean = false,
         observedRecipe: HarmonicObservedRecipe? = null,
     ): HarmonicStitchCandidate {
-        if (!epoch1Btjd.isFinite() || !epoch2Btjd.isFinite() ||
+        val validRecipe = observedRecipe == null || with(observedRecipe) {
+            first.first > 0 && second.first > 0 && first.first != second.first &&
+                first.third.isNotBlank() && second.third.isNotBlank() && first.third != second.third &&
+                first.second == epoch1Btjd && second.second == epoch2Btjd && first.second < second.second &&
+                epochs.count { it.first == first.first } == 1 && epochs.count { it.first == second.first } == 1 &&
+                epochs.count { it.third == first.third } == 1 && epochs.count { it.third == second.third } == 1 &&
+                first in epochs && second in epochs
+        }
+        if (!validRecipe || !epoch1Btjd.isFinite() || !epoch2Btjd.isFinite() ||
             (!allowUnknownStellar && (!stellarMassSun.isFinite() || stellarMassSun <= 0.0 ||
             !stellarRadiusSun.isFinite() || stellarRadiusSun <= 0.0 ||
             !stellarTeffK.isFinite() || stellarTeffK <= 0.0))
@@ -74,11 +82,10 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
                 sector2 = sector2,
                 deltaDays = Double.NaN,
                 candidateHarmonics = emptyList(),
-                bestUniquePeriodDays = Double.NaN,
-                bestSemiMajorAxisAu = Double.NaN,
+                referenceAliasPeriodDays = Double.NaN,
+                referenceSemiMajorAxisAu = Double.NaN,
                 stellarTeffK = stellarTeffK,
                 isHabitableZone = false,
-                solutionConfidence = 0.0,
                 coverageStatus = "INVALID_INPUT",
                 maxHarmonicKChecked = 0
             )
@@ -95,18 +102,17 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
                 sector2 = sector2,
                 deltaDays = 0.0,
                 candidateHarmonics = emptyList(),
-                bestUniquePeriodDays = Double.NaN,
-                bestSemiMajorAxisAu = Double.NaN,
+                referenceAliasPeriodDays = Double.NaN,
+                referenceSemiMajorAxisAu = Double.NaN,
                 stellarTeffK = stellarTeffK,
                 isHabitableZone = false,
-                solutionConfidence = 0.0,
                 coverageStatus = "IDENTICAL_EPOCHS_NO_BASELINE",
                 maxHarmonicKChecked = 0
             )
         }
 
         val verifiedWindows = monitoredGaps.filter { (s, e) -> s.isFinite() && e.isFinite() && e > s }
-        val hasVerifiedCoverage = verifiedWindows.isNotEmpty()
+        val hasVerifiedCoverage = verifiedWindows.isNotEmpty() // Window presence is not a sensitivity test.
         require(maxHarmonicK > 0) { "Harmonic count must be positive" }
         val kLimit = minOf(maxHarmonicK, ALIAS_PAGE_SIZE)
         val hypotheses = mutableListOf<HarmonicPeriodHypothesis>()
@@ -114,11 +120,8 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
         for (k in 1..kLimit) {
             val periodDays = deltaDays / k.toDouble()
             val semiMajorAxisAu = if (stellarMassSun.isFinite() && stellarMassSun > 0) AstrophysicsConstants.semiMajorAxisAu(stellarMassSun, periodDays) else Double.NaN
-            val isHz = semiMajorAxisAu.isFinite() && stellarRadiusSun.isFinite() && stellarTeffK.isFinite() && AstrophysicsConstants.isInHabitableZone(stellarTeffK, stellarRadiusSun, semiMajorAxisAu, optimistic = true)
-
-            // Coverage alone does not establish a nondetection at sufficient sensitivity.
-            val isRuledOut = false
-            val ruleOutReason: String? = null
+            val isHz = semiMajorAxisAu.isFinite() && stellarRadiusSun.isFinite() && stellarRadiusSun > 0 &&
+                stellarTeffK.isFinite() && stellarTeffK > 0 && AstrophysicsConstants.isInHabitableZone(stellarTeffK, stellarRadiusSun, semiMajorAxisAu, optimistic = true)
 
             hypotheses.add(
                 HarmonicPeriodHypothesis(
@@ -126,29 +129,19 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
                     periodDays = periodDays,
                     semiMajorAxisAu = semiMajorAxisAu,
                     isHabitableZone = isHz,
-                    isRuledOutBySurveyCoverage = isRuledOut,
-                    ruleOutReason = ruleOutReason
+                    isRuledOutBySurveyCoverage = false,
+                    ruleOutReason = null
                 )
             )
         }
 
-        val surviving = hypotheses.filter { !it.isRuledOutBySurveyCoverage }
-        // Longest surviving period (smallest k) is reported as reference alias, NOT proven unique unless surviving.size == 1 with verified coverage
-        val referenceHypothesis = surviving.minByOrNull { it.harmonicIndexK } ?: hypotheses.first()
-        // Multiplicity index 100 / N_surviving (degeneracy indicator over k <= kLimit, NOT calibrated Bayesian uniqueness)
-        val degeneracyIndex = if (surviving.isNotEmpty()) {
-            (100.0 / surviving.size.toDouble()).coerceIn(0.0, 100.0)
-        } else {
-            0.0
-        }
-
+        // A timing pair defines aliases but supplies no preference, probability, or sensitivity.
+        val referenceHypothesis = hypotheses.first()
         val coverageStatus = when {
             observedRecipe != null -> "OBSERVED_DIP_PAIR_NOT_VALIDATED"
             maxHarmonicK > kLimit -> "PARTIAL_ALIAS_PREVIEW_NO_UNIQUENESS"
             !hasVerifiedCoverage -> "UNKNOWN_NO_VERIFIED_FITS_COVERAGE"
-            surviving.size == 1 -> "SINGLE_TESTED_ALIAS_NOT_CONFIRMED"
-            surviving.isEmpty() -> "ALL_TESTED_HARMONICS_EXCLUDED"
-            else -> "COVERAGE_ONLY_NO_DETECTION_TEST_MULTIPLE_ALIASES (${surviving.size} / $kLimit)"
+            else -> "COVERAGE_ONLY_NO_DETECTION_TEST"
         }
 
         return HarmonicStitchCandidate(
@@ -160,11 +153,10 @@ class MultiSectorHarmonicStitcherEngine @Inject constructor() {
             sector2 = sector2,
             deltaDays = deltaDays,
             candidateHarmonics = hypotheses,
-            bestUniquePeriodDays = referenceHypothesis.periodDays,
-            bestSemiMajorAxisAu = referenceHypothesis.semiMajorAxisAu,
+            referenceAliasPeriodDays = referenceHypothesis.periodDays,
+            referenceSemiMajorAxisAu = referenceHypothesis.semiMajorAxisAu,
             stellarTeffK = stellarTeffK,
             isHabitableZone = referenceHypothesis.isHabitableZone,
-            solutionConfidence = if (observedRecipe == null && maxHarmonicK == kLimit) degeneracyIndex else 0.0,
             coverageStatus = coverageStatus,
             maxHarmonicKChecked = kLimit,
             observedRecipe = observedRecipe
@@ -193,6 +185,8 @@ internal fun independentTimingResiduals(
         val cycles = (event.second - first.second) / periodDays
         if (!cycles.isFinite() || kotlin.math.abs(cycles) >= 4503599627370496.0) return@mapNotNull null
         val n = kotlin.math.round(cycles)
+        // The signed residual is not defined when two cycles are equally close.
+        if (abs(cycles - n) == 0.5) return@mapNotNull null
         if (n == 0.0 || n == kotlin.math.round((second.second-first.second)/periodDays))
             return@mapNotNull null
         val minutes = (event.second - first.second - n * periodDays) * 1440.0

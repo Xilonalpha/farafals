@@ -3,6 +3,7 @@ package com.synthesis.ui.i18n
 internal object TranslationsDiscoveryAndObservatory {
     val entries: List<QuadText> = listOf(
         // ExoplanetScreen & ExoplanetDashboardScreen
+        QuadText("MAST product list incomplete; only available observations were used.", "Lista de produse MAST este incompletă; au fost folosite doar observațiile disponibile.", "Elenco dei prodotti MAST incompleto; sono state utilizzate solo le osservazioni disponibili.", "MAST-Produktliste unvollständig; nur verfügbare Beobachtungen wurden verwendet."),
         QuadText("Population Dashboard", "Tablou Populație", "Dashboard Popolazione", "Populations-Dashboard"),
         QuadText("Refresh Archive", "Reîmprospătează Arhiva", "Aggiorna Archivio", "Archiv aktualisieren"),
         QuadText("Terra Lab", "Terra Lab", "Laboratorio Terra", "Terra-Labor"),

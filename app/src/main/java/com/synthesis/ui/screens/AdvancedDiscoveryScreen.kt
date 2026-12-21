@@ -1750,8 +1750,8 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                     FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
-                        AstroMetricItem("Reference Alias", if (stitch.bestUniquePeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.bestUniquePeriodDays)} days" else "N/A", highlightColor = AccentCyan)
-                        AstroMetricItem("Semi-Major Axis", stitch.bestSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
+                        AstroMetricItem("Reference alias (k=1)", if (stitch.referenceAliasPeriodDays.isFinite()) "${String.format(Locale.US, "%.2f", stitch.referenceAliasPeriodDays)} days" else "N/A", highlightColor = AccentCyan)
+                        AstroMetricItem("Modeled axis (k=1)", stitch.referenceSemiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.3f AU", it) } ?: "N/A")
                         if (stitch.observedRecipe == null)
                             AstroMetricItem("Preview aliases", stitch.candidateHarmonics.size.takeIf { it > 0 }?.toString() ?: "N/A", highlightColor = AccentGreen)
                     }
@@ -1777,7 +1777,7 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                         else stitch.candidateHarmonics
                     }
                     if (observed) {
-                        Text("Only the displayed aliases are evaluated here. No orbital identity is confirmed.",
+                        Text("Only the displayed aliases are computed. O−C uses the nearest cycle; timing errors are unavailable. No alias is selected or excluded.",
                             color = TextSecondary)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1804,15 +1804,11 @@ private fun HarmonicStitcherView(stitches: List<HarmonicStitchCandidate>, status
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             val axis = h.semiMajorAxisAu.takeIf { it.isFinite() }?.let { String.format(Locale.US, " (%.3f AU)", it) }.orEmpty()
-                            Text("k=${h.harmonicIndexK} • P = ${String.format(Locale.US, "%.6f", h.periodDays)} d$axis", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.White)
-                            if (h.isRuledOutBySurveyCoverage) {
-                                Text("RULED OUT", color = Color(0xFFEF4444), style = MaterialTheme.typography.labelSmall)
-                            } else {
-                                Text(if (h.timingResidualsMinutes.isEmpty()) "UNTESTED ALIAS"
-                                    else h.timingResidualsMinutes.entries.joinToString("\n") { (s, residual) ->
-                                        String.format(Locale.US, "S%d O−C %+.2f min", s, residual)
-                                    }, color = AccentAmber, style = MaterialTheme.typography.labelSmall)
-                            }
+                            Text("k=${h.harmonicIndexK} • P = ${String.format(Locale.US, "%.9g", h.periodDays)} d$axis", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.White)
+                            Text(if (h.timingResidualsMinutes.isEmpty()) "NO TIMING TEST"
+                                else h.timingResidualsMinutes.entries.joinToString("\n") { (s, residual) ->
+                                    String.format(Locale.US, "S%d O−C %+.2f min", s, residual)
+                                }, color = AccentAmber, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
