@@ -51,4 +51,10 @@
     <string name="hunter_last_signal">Letztes zu prüfendes Signal: TIC %1$d, %2$d → %3$d; Periode %4$s Tage. In B: %5$d/%6$d Fenster.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">Dies ist ein Filter zur Nachprüfung, keine Planetenbestätigung oder Fehlalarmwahrscheinlichkeit. Das Veto nutzt NASA TOI, pscomppars und TESS-EBs v1 mit begrenzter Abdeckung.</string>
+    <string name="hunter_exec_product_exomast">Exo.MAST-TCE-Katalog</string>
+    <string name="hunter_tce_redetected">Signal in Exo.MAST wiedergefunden; keine Neuentdeckung und keine Planetenbestätigung.</string>
+    <string name="hunter_tce_known_unconfirmed">Stern im TOI-Katalog bekannt; kein passendes Exo.MAST-TCE. Das Signal ist nicht bestätigt.</string>
+    <string name="hunter_tce_catalogued_host">Für diesen Stern ist ein bestätigter Planet katalogisiert; dieses Signal wurde ihm nicht zugeordnet.</string>
+    <string name="hunter_tce_no_match">Keine Entsprechung in den geprüften Katalogen. Dies ist keine Entdeckung.</string>
+    <string name="hunter_tce_not_checked">Älterer Eintrag: Exo.MAST nicht geprüft.</string>
 </resources>

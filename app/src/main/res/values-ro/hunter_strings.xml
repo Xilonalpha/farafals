@@ -51,4 +51,10 @@
     <string name="hunter_last_signal">Ultimul semnal pentru revizie: TIC %1$d, %2$d → %3$d; perioadă %4$s zile. În B: %5$d/%6$d ferestre.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">Este un filtru de revizie, nu confirmare de planetă sau probabilitate de alarmă falsă. Veto-ul utilizează NASA TOI, pscomppars și catalogul TESS-EBs v1, a cărui acoperire este limitată.</string>
+    <string name="hunter_exec_product_exomast">Catalogul de evenimente Exo.MAST</string>
+    <string name="hunter_tce_redetected">Semnal redetectat în Exo.MAST; nu este o descoperire nouă sau o confirmare planetară.</string>
+    <string name="hunter_tce_known_unconfirmed">Gazdă cunoscută în catalogul TOI; semnalul nu are corespondent Exo.MAST și rămâne neconfirmat.</string>
+    <string name="hunter_tce_catalogued_host">Gazda are o planetă confirmată în catalog; semnalul nu a fost identificat ca aparținând acelei planete.</string>
+    <string name="hunter_tce_no_match">Fără corespondent în cataloagele consultate. Nu este o descoperire.</string>
+    <string name="hunter_tce_not_checked">Înregistrare anterioară: Exo.MAST nu a fost verificat.</string>
 </resources>

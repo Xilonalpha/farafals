@@ -15,7 +15,7 @@ internal object PlanetHunterEvidenceExport {
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
-        "A_secondary","B_secondary","catalogs","ebSha","reviewedAt","review")
+        "A_secondary","B_secondary","catalogs","catalogDisposition","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
     private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision")
 
     private fun obj(s: String?): JsonObject? = s?.let {
@@ -49,6 +49,8 @@ internal object PlanetHunterEvidenceExport {
             addProperty("eb_catalog_source","https://archive.stsci.edu/hlsp/tess-ebs")
             addProperty("planet_catalog_source","https://exoplanetarchive.ipac.caltech.edu/TAP/")
             addProperty("record_scope",if (candidate!=null) "Frozen most recent saved candidate; latest run receipt is separate" else "Provenance and progress only, no candidate")
+            addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
+            addProperty("catalog_disposition",candidate?.get("catalogDisposition")?.asString ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
             add("period_uncertainty_days",JsonNull.INSTANCE)
             add("epoch_uncertainty_btjd_days",JsonNull.INSTANCE)

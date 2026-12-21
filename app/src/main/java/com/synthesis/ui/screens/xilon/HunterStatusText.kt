@@ -32,6 +32,10 @@ internal fun HunterStatus.localizedText(localizedContext: Context): String {
         HunterStatus.Kind.B_ECLIPSE_WARNING -> R.string.hunter_b_eclipse_warning
         HunterStatus.Kind.KNOWN_TARGET -> R.string.hunter_known_target
         HunterStatus.Kind.REVIEW_SAVED -> R.string.hunter_review_saved
+        HunterStatus.Kind.TCE_REDETECTED -> R.string.hunter_tce_redetected
+        HunterStatus.Kind.KNOWN_UNCONFIRMED -> R.string.hunter_tce_known_unconfirmed
+        HunterStatus.Kind.CATALOGUED_HOST -> R.string.hunter_tce_catalogued_host
+        HunterStatus.Kind.NO_CATALOG_MATCH -> R.string.hunter_tce_no_match
         HunterStatus.Kind.DUPLICATE_REVIEW -> R.string.hunter_duplicate_review
         HunterStatus.Kind.FITS_GONE -> R.string.hunter_fits_gone
         HunterStatus.Kind.FITS_INVALID -> R.string.hunter_fits_invalid

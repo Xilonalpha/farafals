@@ -136,6 +136,13 @@ internal fun AutonomousPlanetHunterCard() {
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
             }
             last?.let {
+                val classification = runCatching { HunterStatus.Kind.valueOf(it.optString("catalogDisposition")) }.getOrNull()
+                Text(if (classification != null) HunterStatus.of(classification).localizedText(localized)
+                    else localized.getString(R.string.hunter_tce_not_checked))
+                it.optJSONArray("tceMatches")?.let { matches ->
+                    val names = (0 until matches.length()).mapNotNull { index -> matches.optJSONObject(index)?.optString("event") }
+                    if (names.isNotEmpty()) Text("Exo.MAST: ${names.joinToString(", ")}")
+                }
                 val decimalSeparator = DecimalFormatSymbols.getInstance(Locale.forLanguageTag(language.code)).decimalSeparator
                 val period = it.optString("period").replace('.', decimalSeparator)
                 Text(localized.getString(R.string.hunter_last_signal, it.optLong("tic"), it.optInt("sectorA"),

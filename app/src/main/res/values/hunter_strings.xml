@@ -51,4 +51,10 @@
     <string name="hunter_last_signal">Last signal for review: TIC %1$d, %2$d → %3$d; period %4$s days. In B: %5$d/%6$d windows.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">This is a screening filter for review, not a planet confirmation or false-alarm probability. The veto uses NASA TOI, pscomppars and TESS-EBs v1, which has limited coverage.</string>
+    <string name="hunter_exec_product_exomast">Exo.MAST TCE catalogue</string>
+    <string name="hunter_tce_redetected">Signal redetected in Exo.MAST; this is not a new discovery or a planet confirmation.</string>
+    <string name="hunter_tce_known_unconfirmed">Known host in the TOI catalogue; no matching Exo.MAST TCE for this signal. The signal is not confirmed.</string>
+    <string name="hunter_tce_catalogued_host">A confirmed planet is listed for this host; this signal has not been identified as that planet.</string>
+    <string name="hunter_tce_no_match">No counterpart found in the catalogues checked. This is not a discovery.</string>
+    <string name="hunter_tce_not_checked">Previous record: Exo.MAST not checked.</string>
 </resources>

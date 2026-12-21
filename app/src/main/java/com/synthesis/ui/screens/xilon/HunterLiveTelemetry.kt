@@ -101,6 +101,7 @@ internal fun HunterLiveTelemetry(
             HunterDownloadProduct.FITS_B -> R.string.hunter_exec_product_fits_b
             HunterDownloadProduct.NASA_TOI -> R.string.hunter_exec_product_toi
             HunterDownloadProduct.NASA_CONFIRMED -> R.string.hunter_exec_product_confirmed
+            HunterDownloadProduct.EXOMAST_TCE -> R.string.hunter_exec_product_exomast
             null -> R.string.hunter_exec_download_generic
         }
         val product = strings.getString(resource)

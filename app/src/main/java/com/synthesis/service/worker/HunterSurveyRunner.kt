@@ -19,6 +19,8 @@ import com.synthesis.R
 import com.synthesis.service.worker.HunterStatus.Kind
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
+import com.synthesis.engine.xilon.HunterEphemeris
+import com.synthesis.engine.xilon.HunterTceMatcher
 import com.synthesis.engine.xilon.HunterPair
 import com.synthesis.engine.xilon.HunterProduct
 import com.synthesis.engine.xilon.HunterSectorPair
@@ -354,8 +356,34 @@ internal class HunterSurveyRunner @Inject constructor(
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
-        if (toi.isNotEmpty() || hosts.isNotEmpty()) return HunterStatus.of(Kind.KNOWN_TARGET) to null
-        return HunterStatus.of(Kind.REVIEW_SAVED) to JSONObject()
+        val local = HunterEphemeris(expected, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
+        val matched = org.json.JSONArray()
+        val compared = org.json.JSONArray()
+        val tceListUrl = HunterExoMast.listUrl(expected)
+        withTimeout(95_000) {
+            val listing = bytes(tceListUrl, 64 * 1024, state, HunterDownloadProduct.EXOMAST_TCE, tic = expected)
+            val refs = HunterExoMast.parseChecked { HunterExoMast.list(listing.toString(Charsets.UTF_8)) }
+            for (ref in refs) {
+                val url = HunterExoMast.infoUrl(expected, ref)
+                val body = bytes(url, 512 * 1024, state, HunterDownloadProduct.EXOMAST_TCE, tic = expected)
+                val ephemeris = HunterExoMast.parseChecked {
+                    HunterExoMast.ephemeris(body.toString(Charsets.UTF_8), expected, ref)
+                }
+                val record = JSONObject().put("event", ref.label).put("url", url)
+                    .put("periodDays", ephemeris.periodDays).put("epochBtjd", ephemeris.epochBtjd)
+                    .put("durationHours", ephemeris.durationHours).put("sha256", sha(body))
+                compared.put(record)
+                HunterTceMatcher.compare(local, ephemeris, a.data.first().btjd, b.data.last().btjd)?.let { match ->
+                    matched.put(JSONObject(record.toString()).put("multiple", match.multiplier)
+                        .put("localPeriodIsLonger", match.localPeriodIsLonger)
+                        .put("relativePeriodError", match.relativePeriodError)
+                        .put("phaseErrorDays", match.maximumPhaseErrorDays).put("phaseToleranceDays", match.allowedPhaseErrorDays))
+                }
+            }
+        }
+        // Host matches are not signal identifications. Keep them separate from a matching event.
+        val disposition = HunterExoMast.disposition(matched.length(), toi.size, hosts.size)
+        return HunterStatus.of(disposition) to JSONObject()
             .put("tic",p.tic).put("sectorA",p.a.sector).put("sectorB",p.b.sector)
             .put("fileA",p.a.filename).put("fileB",p.b.filename).put("shaA",a.digest).put("shaB",b.digest)
             .put("nA",a.rawCadences).put("nB",b.rawCadences).put("period",bls.bestPeriodDays)
@@ -364,7 +392,9 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("B_control_support",held.controls.joinToString("/") { "${it.hits}/${it.covered}" })
             .put("A_oddEven",af.oddEvenSigmaDiff).put("B_oddEven",bf.oddEvenSigmaDiff)
             .put("A_secondary",af.secondarySnr).put("B_secondary",bf.secondarySnr)
-            .put("catalogs","NASA TOI and pscomppars: no TIC match; MAST TESS-EBs v1: no TIC match")
+            .put("catalogDisposition", disposition.name).put("catalogs","NASA TOI; NASA pscomppars; MAST TESS-EBs v1; Exo.MAST TCE")
+            .put("tceListUrl", tceListUrl).put("tceCompared", compared).put("tceMatches", matched)
+            .put("toiHostEntries", toi.size).put("confirmedHostEntries", hosts.size)
             .put("review","LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt",System.currentTimeMillis())
     }
 
@@ -441,7 +471,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())
             }
             val flag = "seen_review_$tic"
-            val (reason,row) = if (prefs.getBoolean(flag,false)) HunterStatus.of(Kind.DUPLICATE_REVIEW) to null
+            val (reason,row) = if (prefs.getBoolean(flag,false) && prefs.getString("review_$tic", null)?.let {
+                runCatching { JSONObject(it).has("catalogDisposition") }.getOrDefault(false)
+            } == true) HunterStatus.of(Kind.DUPLICATE_REVIEW) to null
                 else try { classify(p, state) } catch (e: UnusableCurve) {
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
@@ -467,7 +499,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
             }) return Outcome.ABORTED
             // The durable seen flag is committed first; explicit STOP prevents any later alert.
-            if (row != null) Settings.whileCurrent(prefs, state.session) { alert(tic, prefs) }
+            if (row != null && reason.kind == Kind.NO_CATALOG_MATCH) Settings.whileCurrent(prefs, state.session) { alert(tic, prefs) }
         }
         if (noTargets) Settings.commitWhileCurrent(prefs, state.session) { tx ->
             tx.putString(scope + "digest", digest).putLong(scope + "cursor", initialCursor)
