@@ -1026,7 +1026,9 @@ class TessFitsLightCurveEngine @Inject constructor(
     internal fun runBoxLeastSquares(
         cadences: List<RawFitsCadence>,
         minPeriodDays: Double,
-        maxPeriodDays: Double
+        maxPeriodDays: Double,
+        exactGridPoints: Int? = null,
+        checkActive: () -> Unit = {},
     ): BlsOutput {
         val n = cadences.size
         if (n < 10 || !minPeriodDays.isFinite() || !maxPeriodDays.isFinite() || minPeriodDays <= 0.0 || maxPeriodDays <= minPeriodDays) {
@@ -1083,7 +1085,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val minWidthBins = 1
         val maxWidthBins = 25
         val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)
-        val nPeriods = (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
+        val nPeriods = exactGridPoints?.also { require(it in 2..65536) }
+            ?: (ceil(logSpan * baseline / 0.025) + 1.0).coerceIn(220.0, 4096.0).toInt()
         val logStep = logSpan / (nPeriods - 1)
 
         val binWeightSum = DoubleArray(nBins)
@@ -1099,6 +1102,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         var bestDepthFrac = 0.0
 
         for (pIdx in 0 until nPeriods) {
+            if ((pIdx and 63) == 0) checkActive()
             val period = when (pIdx) {
                 0 -> maxPeriodDays
                 nPeriods - 1 -> minPeriodDays

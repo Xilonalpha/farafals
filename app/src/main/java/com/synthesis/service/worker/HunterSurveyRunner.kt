@@ -25,6 +25,7 @@ import com.synthesis.engine.xilon.HunterResiduals
 import com.synthesis.engine.xilon.HunterPair
 import com.synthesis.engine.xilon.HunterProduct
 import com.synthesis.engine.xilon.HunterSectorPair
+import com.synthesis.engine.xilon.HunterSectorPlanner
 import com.synthesis.engine.xilon.PlanetHunterPolicy
 import com.synthesis.engine.xilon.RawFitsCadence
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
@@ -347,7 +348,8 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
     private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
-    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList())
+    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
+        val gridStop: JSONObject? = null)
 
     private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
         val expected=p.tic
@@ -410,21 +412,30 @@ internal class HunterSurveyRunner @Inject constructor(
             val baseline = residualA.last().btjd - residualA.first().btjd
             val availableB = residualB ?: b?.data
             val spanB = availableB?.let { it.last().btjd - it.first().btjd } ?: baseline
-            val window = HunterResiduals.periodWindow(baseline, spanB, pass)
+            val standard = HunterResiduals.periodWindow(baseline, spanB, pass)
                 ?: return terminal(Kind.RESIDUAL_INSUFFICIENT)
-            if (!budget.reserve(residualA.size, baseline, HunterResiduals.MIN_PERIOD_DAYS, window.maximum, window.gridLimit))
-                return terminal(Kind.RESIDUAL_WORK_LIMIT)
+            fun qualifies(fit: TessFitsLightCurveEngine.BlsOutput, inBand: HunterResiduals.Window): Boolean =
+                fit.isSignificant && fit.weightingMode == "WEIGHTED_FLUX_ERR" &&
+                    HunterResiduals.coveragePass(pass, fit.distinctTransitEpochsCount) &&
+                    fit.sde.isFinite() && fit.sde >= HunterResiduals.minimumSde(pass) &&
+                    fit.transitDepthPpm.isFinite() && fit.transitDepthPpm in 100.0..30_000.0 &&
+                    fit.bestPeriodDays.isFinite() && fit.bestPeriodDays in inBand.minimum..inBand.maximum &&
+                    fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
+                    fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
+            if (!budget.reserve(residualA.size, standard)) return Search(HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT),
+                rows.toList(), JSONObject().put("minimumDays", standard.minimum).put("maximumDays", standard.maximum)
+                    .put("requestedGridPoints", standard.gridPoints).put("hardGridLimit", HunterResiduals.HARD_GRID_POINTS)
+                    .put("requestedWork", standard.gridWork(residualA.size)).put("spentWork", budget.spent)
+                    .put("limitWork", limit).put("executed", false))
             state.analyze(p.tic)
-            val bls = engine.runBoxLeastSquares(residualA, HunterResiduals.MIN_PERIOD_DAYS, window.maximum)
+            val context = currentCoroutineContext()
+            val bls = engine.runBoxLeastSquares(residualA, standard.minimum, standard.maximum, standard.gridPoints) {
+                context.ensureActive()
+                state.checkActive()
+            }
+            if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
+            val window = standard
             currentCoroutineContext().ensureActive()
-            if (!bls.isSignificant || bls.weightingMode != "WEIGHTED_FLUX_ERR" ||
-                !HunterResiduals.coveragePass(pass, bls.distinctTransitEpochsCount) ||
-                !bls.sde.isFinite() || bls.sde < HunterResiduals.minimumSde(pass) ||
-                !bls.transitDepthPpm.isFinite() || bls.transitDepthPpm !in 100.0..30_000.0 ||
-                !bls.bestPeriodDays.isFinite() || bls.bestPeriodDays !in HunterResiduals.MIN_PERIOD_DAYS..window.maximum ||
-                !bls.bestEpochBtjd.isFinite() || !bls.transitDurationHours.isFinite() ||
-                bls.transitDurationHours <= 0.0 || bls.transitDurationHours >= 6 * bls.bestPeriodDays)
-                return terminal(Kind.A_BELOW_THRESHOLD)
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
             val holdout = b ?: photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B).also { b = it }
             if (holdout.data.first().btjd <= a.data.last().btjd || a.hashes.any { it in holdout.hashes })
@@ -487,7 +498,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("confirmedPlanetCompared", org.json.JSONArray(sources.events.map { it.record }.filter { it.optString("source") == "NASA_PSCOMPPARS" }))
                 .put("tceMatches", matchRecords(exoMatches)).put("confirmedPlanetMatches", matchRecords(planetMatches))
                 .put("toiHostEntries", sources.toi).put("confirmedHostEntries", sources.hosts)
-                .put("searchPass", pass).put("maxSearchedPeriodDays", window.maximum).put("gridPointLimit", window.gridLimit)
+                .put("searchPass", pass).put("minSearchedPeriodDays", window.minimum).put("maxSearchedPeriodDays", window.maximum)
+                .put("gridPoints", window.gridPoints).put("gridPointLimit", HunterResiduals.HARD_GRID_POINTS)
                 .put("minRequiredEpochs", window.events).put("gridWorkSpent", budget.spent).put("gridWorkLimit", limit)
                 .put("gridDriftDaysPerStep", window.gridDriftDays)
                 .put("retainedA", residualA.size).put("retainedB", independent.size)
@@ -561,7 +573,9 @@ internal class HunterSurveyRunner @Inject constructor(
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
         val bad = PlanetHunterPolicy.ebCatalog(eb.toString(Charsets.UTF_8))
-        val digest = (indexesAll.map { it.second } + ebSha).joinToString(":")
+        val planningDigest = if (pair.adaptive) listOf(HunterSectorPlanner.POLICY, HunterSectorPlanner.MANIFEST_SHA256)
+            else emptyList()
+        val digest = (indexesAll.map { it.second } + ebSha + planningDigest).joinToString(":")
         val pinned = tokenKey?.let { prefs.getString(it, null) }
         if (pinned != null && pinned != digest) {
             Settings.commitWhileCurrent(prefs, state.session) {
@@ -577,7 +591,11 @@ internal class HunterSurveyRunner @Inject constructor(
             prefs.getLong(scope + "cursor", 0))
         // Build the deterministic ordered list once. No number-of-targets limit for a session.
         val eligible = common.filterNot { it in bad }.sorted()
-        val queue = eligible.asSequence().filter { it > initialCursor }.iterator()
+        val queue = eligible.asSequence().filter { it > initialCursor }.chunked(24).flatMap { batch ->
+            // The archive scan is by TIC shard; retain metadata for one small batch only.
+            val metadata = if (pair.adaptive) HunterSectorPlanner.snapshotProducts(batch.toSet()) else emptyMap()
+            batch.asSequence().map { tic -> tic to metadata[tic].orEmpty() }
+        }.iterator()
         val legacyScope = "scope_${pair.name}_"
         val legacyCursor = prefs.getLong(legacyScope + "cursor", 0)
         val sameLegacyInputs = prefs.getString(legacyScope + "digest", null) == digest
@@ -596,8 +614,10 @@ internal class HunterSurveyRunner @Inject constructor(
                 state.publish(state.current.copy(phase = HunterRunPhase.PAUSED))
                 return Outcome.YIELDED
             }
-            val tic = queue.next()
-            val p = HunterPair(ixA.map { it.first.getValue(tic) }, ixB.map { it.first.getValue(tic) })
+            val (tic, indexedProducts) = queue.next()
+            val seed = HunterPair(ixA.map { it.first.getValue(tic) }, ixB.map { it.first.getValue(tic) })
+            val plan = if (pair.adaptive) HunterSectorPlanner.choose(seed, indexedProducts) else null
+            val p = plan?.pair ?: seed
             state.analyze(tic)
             Settings.commitWhileCurrent(prefs, state.session) {
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())
@@ -623,7 +643,17 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
                 else result.status
-            val summary = snapshot.put("lastTic", tic).put("decision", reason.encode())
+            val summary = JSONObject(snapshot.toString()).put("lastTic", tic).put("decision", reason.encode())
+            if (result.gridStop != null) summary.put("gridStop", result.gridStop)
+            if (plan != null) summary.put("adaptivePlan", JSONObject()
+                .put("policy", HunterSectorPlanner.POLICY)
+                .put("source", HunterSectorPlanner.SNAPSHOT)
+                .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
+                .put("indexedSectors", org.json.JSONArray(plan.indexedSectors))
+                .put("ambiguousSectors", org.json.JSONArray(plan.ambiguousSectors))
+                .put("maximumFits", 4)
+                .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
+                .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector })))
             if (replayProgress.cohortSize > 0)
                 summary.put("replayOldCohortDone", HunterResiduals.replayProgress(eligible, legacyCursor, tic).finished)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
@@ -632,7 +662,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 if (saved.isNotEmpty()) {
                     saved.forEach { receipt ->
-                        receipt.put("roster", snapshot).put("ebSha", ebSha)
+                        receipt.put("roster", summary).put("ebSha", ebSha)
                         val json = receipt.toString()
                         // The recent per-host cache stays bounded for matching; this append-only
                         // receipt key keeps older evidence available for complete exports.

@@ -95,12 +95,15 @@ internal fun AutonomousPlanetHunterCard() {
         Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Text(localized.getString(R.string.hunter_module_title), modifier=Modifier.semantics { heading() })
             Text(localized.getString(R.string.hunter_search_explanation))
+            fun pairLabel(pair: HunterSectorPair): String = if (pair.adaptive)
+                localized.getString(R.string.hunter_adaptive_pair, pair.label) else pair.label
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
                 HunterSectorPair.entries.forEach { pair ->
                     FilterChip(selected==pair,onClick={ selected=pair; Settings.select(context,pair) },
-                        label={ Text(pair.label) })
+                        label={ Text(pairLabel(pair)) })
                 }
             }
+            if (selected.adaptive) Text(localized.getString(R.string.hunter_adaptive_scope))
             Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 Switch(checked=enabled,onCheckedChange={ enabled=it; Settings.repeat(context,it) },
                     modifier=Modifier.testTag("planet_hunter_periodic"))
@@ -137,7 +140,7 @@ internal fun AutonomousPlanetHunterCard() {
             Text(localized.getString(R.string.hunter_counter, processed, reviews))
             receipt?.let {
                 val ranPair = HunterSectorPair.entries.firstOrNull { pair -> pair.name == it.optString("pair") }
-                val pairText = ranPair?.label
+                val pairText = ranPair?.let(::pairLabel)
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
                 if (it.optBoolean("legacySameInputs") && it.optInt("replayOldCohortSize") > 0)

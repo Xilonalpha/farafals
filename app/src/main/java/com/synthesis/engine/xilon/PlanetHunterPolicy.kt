@@ -1,12 +1,15 @@
 package com.synthesis.engine.xilon
 
 /** Static, reproducible STScI/Mission archive series; never treated as an all-sky census. */
-internal enum class HunterSectorPair(val discovery: List<Int>, val validation: List<Int>) {
+internal enum class HunterSectorPair(
+    val discovery: List<Int>, val validation: List<Int>, val adaptive: Boolean = false,
+) {
     SOUTH_1_2(listOf(1), listOf(2)),
     SOUTH_64_69(listOf(64), listOf(69)),
     SOUTH_97_98(listOf(97), listOf(98)),
     SOUTH_9_12(listOf(9, 10), listOf(11, 12)),
-    SOUTH_3_30(listOf(3, 4), listOf(5, 30));
+    SOUTH_3_30(listOf(3, 4), listOf(5, 30)),
+    SOUTH_ADAPTIVE_10_11(listOf(10), listOf(11), adaptive = true);
 
     val a: Int get() = discovery.first()
     val b: Int get() = validation.first()

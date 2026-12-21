@@ -3,7 +3,8 @@ package com.synthesis.engine.xilon
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.ln
-import kotlin.math.exp
+import kotlin.math.expm1
+import kotlin.math.ln1p
 import kotlin.math.round
 
 internal object HunterResiduals {
@@ -12,38 +13,53 @@ internal object HunterResiduals {
     internal const val MAX_GRID_WORK = 120_000_000L
     internal const val MULTI_GRID_WORK = 420_000_000L
     internal const val MIN_PERIOD_DAYS = .6
-    internal const val BLS_GRID_POINTS = 4096
-    // Maximum engineering envelope for cumulative phase drift per logarithmic
-    // grid step. Not a data precision or FAP guarantee.
+    internal const val SHORT_MIN_PERIOD_DAYS = .35
+    private const val LEGACY_GRID_POINTS = 4096
+    internal const val HARD_GRID_POINTS = 65536
+    // Conservative span-wide grid drift envelopes, not a FAP or completeness guarantee.
     private const val MAX_GRID_STEP_DRIFT_DAYS = .075
+    private const val SHORT_GRID_STEP_DRIFT_DAYS = .01
 
-    data class Window(val maximum: Double, val gridLimit: Int, val events: Int, val gridDriftDays: Double)
-    /**
-     * Reserve room for N centers within each observed group: (N-1)P <= span.
-     * This conservative envelope may omit edge-only events. It does not fill
-     * gaps, guarantee coverage, or admit a transit. Bound the log-grid drift.
-     */
-    fun periodWindow(spanA: Double, spanB: Double, pass: Int): Window? {
-        if (!spanA.isFinite() || !spanB.isFinite() || spanA <= 0 || spanB <= 0) return null
-        val events = requiredEvents(pass)
-        val samplingMax = MIN_PERIOD_DAYS * exp((BLS_GRID_POINTS - 2) * MAX_GRID_STEP_DRIFT_DAYS / spanA)
-        val max = minOf(minOf(spanA, spanB) / (events - 1), samplingMax)
-        if (!max.isFinite() || max <= MIN_PERIOD_DAYS) return null
-        val spanLog = ln(max / MIN_PERIOD_DAYS)
-        val actualPoints = (ceil(spanLog * spanA / .025) + 1).coerceIn(220.0, BLS_GRID_POINTS.toDouble())
-        return Window(max, BLS_GRID_POINTS, events, spanA * spanLog / (actualPoints - 1))
+    data class Window(val minimum: Double, val maximum: Double, val gridPoints: Int,
+        val events: Int, val gridDriftDays: Double) {
+        fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + 256 * 25)
     }
 
+    /** At least N centers must fit in each group. Gaps do not count as coverage. */
+    fun periodWindow(spanA: Double, spanB: Double, pass: Int, shortBand: Boolean = false): Window? {
+        if (!spanA.isFinite() || !spanB.isFinite() || spanA <= 0 || spanB <= 0) return null
+        val events = requiredEvents(pass)
+        val min = if (shortBand) SHORT_MIN_PERIOD_DAYS else MIN_PERIOD_DAYS
+        val max = (minOf(spanA, spanB) / (events - 1)).let {
+            if (shortBand) minOf(it, MIN_PERIOD_DAYS) else it
+        }
+        if (!max.isFinite() || max <= min) return null
+        val spanLog = ln(max) - ln(min)
+        val standard = (ceil(spanLog * spanA / .025) + 1.0).coerceIn(220.0, LEGACY_GRID_POINTS.toDouble())
+        val driftLimit = if (shortBand) SHORT_GRID_STEP_DRIFT_DAYS else MAX_GRID_STEP_DRIFT_DAYS
+        val required = ceil(spanLog / ln1p(driftLimit / spanA)) + 1.0
+        val exact = maxOf(standard, required)
+        // Reject unrepresentable plans. Never quietly reduce period coverage/resolution.
+        val points = exact.coerceAtMost(Int.MAX_VALUE.toDouble()).toInt()
+        return Window(min, max, points, events, spanA * expm1(spanLog / (points - 1)))
+    }
 
     internal class SearchBudget(private val limit: Long = MAX_GRID_WORK) {
         var spent: Long = 0
             private set
-        fun reserve(rows: Int, baselineDays: Double, minimum: Double, maximum: Double, gridLimit: Int = 4096): Boolean {
-            if (gridLimit !in 220..BLS_GRID_POINTS || rows < MIN_RETAINED || !baselineDays.isFinite() || baselineDays <= 0 ||
-                !minimum.isFinite() || !maximum.isFinite() || minimum <= 0 || maximum <= minimum) return false
-            // Mirror the production BLS logarithmic grid and 256 × 25 phase/width cells.
+        fun reserve(rows: Int, window: Window): Boolean = reservePoints(rows, window.gridPoints)
+
+        /** Legacy callers in replay diagnostics use the historical capped grid. */
+        fun reserve(rows: Int, baselineDays: Double, minimum: Double, maximum: Double): Boolean {
+            if (!baselineDays.isFinite() || baselineDays <= 0 || !minimum.isFinite() ||
+                !maximum.isFinite() || minimum <= 0 || maximum <= minimum) return false
             val grid = (ceil((ln(maximum) - ln(minimum)) * baselineDays / 0.025) + 1)
-                .coerceIn(220.0, gridLimit.toDouble()).toLong()
+                .coerceIn(220.0, LEGACY_GRID_POINTS.toDouble()).toInt()
+            return reservePoints(rows, grid)
+        }
+
+        private fun reservePoints(rows: Int, grid: Int): Boolean {
+            if (grid !in 2..HARD_GRID_POINTS || rows < MIN_RETAINED) return false
             val cost = grid * (rows.toLong() + 256 * 25)
             if (cost > limit - spent) return false
             spent += cost

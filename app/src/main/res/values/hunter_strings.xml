@@ -62,4 +62,6 @@
     <string name="hunter_residual_split_failed">The residual signal did not repeat in both halves of the independent sector.</string>
     <string name="hunter_residual_work_limit">The residual search reached its computation budget. This does not exclude other signals.</string>
     <string name="hunter_replay_old_cohort">Previous matching roster rechecked: %1$d / %2$d</string>
+    <string name="hunter_adaptive_pair">Adaptive (%1$s)</string>
+    <string name="hunter_adaptive_scope">Uses an archived index of sectors 1–100 to select up to two FITS files per group. Only targets in both anchor sectors are searched.</string>
 </resources>

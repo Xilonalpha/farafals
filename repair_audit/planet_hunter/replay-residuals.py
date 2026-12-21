@@ -14,6 +14,8 @@ sys.path.insert(0, str(HERE.parent / "residual_replay"))
 from fap_method_pilot import ENGINE, engine_slice
 
 PRODUCTS = {
+    "tess2020186164531-s0027-0000000410153553-0189-s_lc.fits": "f9e90d1ae6fa725b8701ae4d40b8a686c7eb70ef44d6a4c68fa924b69f2622ce",
+    "tess2020212050318-s0028-0000000410153553-0190-s_lc.fits": "b946f5c144ba27f2c9cab8a5132d6f77047b508d9a2b986a36d9895947f416f3",
     "tess2019112060037-s0011-0000000307210830-0143-s_lc.fits": "00e2770b10decdc5a58b6d091eae35ec4c07cf1b710c0f510de6de715ae03bfd",
     "tess2019140104343-s0012-0000000307210830-0144-s_lc.fits": "371f78fb988ed811c84dd5eefcb2a9efebab3a68aa2ff63f7c72393cac7b4edb",
     "tess2018263035959-s0003-0000000259377017-0123-s_lc.fits": "edaa0de029f6fde3d045352887ef1a2950bb9b38fc18075066c81d7638feb695",
@@ -72,6 +74,7 @@ fun main(args: Array<String>) {
     HunterResidualRegression.injectedControls(engine, ::println)
     HunterBlindWideRegression.positive(engine, { File(args.single(), it).readBytes() }, ::println)
     HunterBlindWideRegression.overEightChallenge(engine, { File(args.single(), it).readBytes() }, ::println)
+    HunterBlindWideRegression.shortBandChallenge(engine, { File(args.single(), it).readBytes() }, ::println)
 }
 """)
         harness = ROOT / "app/src/androidTest/java/com/synthesis/engine/xilon/HunterResidualRegression.kt"

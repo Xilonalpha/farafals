@@ -47,9 +47,8 @@ internal object HunterBlindWideRegression {
             val aSpan = inputA.last().btjd - inputA.first().btjd
             val bSpan = inputB.last().btjd - inputB.first().btjd
             val window = checkNotNull(HunterResiduals.periodWindow(aSpan, bSpan, pass))
-            check(window.maximum > 8 && budget.reserve(inputA.size, aSpan, HunterResiduals.MIN_PERIOD_DAYS,
-                window.maximum, window.gridLimit))
-            val fit = engine.runBoxLeastSquares(inputA, HunterResiduals.MIN_PERIOD_DAYS, window.maximum)
+            check(window.maximum > 8 && budget.reserve(inputA.size, window))
+            val fit = engine.runBoxLeastSquares(inputA, window.minimum, window.maximum, window.gridPoints)
             check(fit.isSignificant && fit.weightingMode == "WEIGHTED_FLUX_ERR")
             val local = HunterEphemeris(tic, fit.bestPeriodDays, fit.bestEpochBtjd, fit.transitDurationHours)
             val depth = fit.transitDepthPpm / 1e6
@@ -94,4 +93,25 @@ internal object HunterBlindWideRegression {
         check(second.ephemeris.periodDays > 8 && abs(second.ephemeris.periodDays - 11.379) < .12)
         check(!second.accepted(2))
     }
+    /** Diagnostic only: a match to a known period is not enough to pass held-out checks. */
+    fun shortBandChallenge(engine: TessFitsLightCurveEngine, read: (String) -> ByteArray, log: (String) -> Unit) {
+        val tic = 410153553L
+        val files = listOf("tess2020186164531-s0027-0000000410153553-0189-s_lc.fits",
+            "tess2020212050318-s0028-0000000410153553-0190-s_lc.fits")
+        val (a, b) = load(engine, files, tic, listOf(27, 28), read)
+        val window = checkNotNull(HunterResiduals.periodWindow(a.last().btjd-a.first().btjd,
+            b.last().btjd-b.first().btjd, 1, shortBand = true))
+        val budget = HunterResiduals.SearchBudget()
+        check(budget.reserve(a.size, window))
+        val fit = engine.runBoxLeastSquares(a, window.minimum, window.maximum, window.gridPoints)
+        check(fit.weightingMode == "WEIGHTED_FLUX_ERR" && fit.isSignificant)
+        val prediction = predictSector(b, fit.bestEpochBtjd, fit.bestPeriodDays,
+            fit.transitDurationHours, fit.transitDepthPpm / 1e6)
+        check(abs(fit.bestPeriodDays - .4629296) < .001) // NASA reference, post-hoc only.
+        check(prediction.supported > 0 && !HunterResiduals.passesRepeat(1, prediction))
+        log("HUNTER_SHORT_DIAGNOSTIC TIC=$tic period=${fit.bestPeriodDays} " +
+            "SDE=${fit.sde} A_epochs=${fit.distinctTransitEpochsCount} B=${prediction.supported}/${prediction.covered} " +
+            "${prediction.status} controls=${prediction.control} points=${window.gridPoints} work=${budget.spent}")
+    }
+
 }

@@ -17,6 +17,19 @@ import retrofit2.Retrofit
 
 @RunWith(AndroidJUnit4::class)
 class HunterResidualDeviceTest {
+    @Test fun adaptiveArchiveIndexIsPackagedAndReproducesKnownSplit() {
+        val tic = 307210830L
+        val profile = HunterSectorPair.SOUTH_ADAPTIVE_10_11
+        val index = com.synthesis.engine.xilon.HunterSectorPlanner.snapshotProducts(setOf(tic)).getValue(tic)
+        val seed = com.synthesis.engine.xilon.HunterPair(
+            index.single { it.sector == profile.a }, index.single { it.sector == profile.b })
+        val plan = com.synthesis.engine.xilon.HunterSectorPlanner.choose(seed, index)
+        check(plan.pair.discovery.map { it.sector } == listOf(9, 10))
+        check(plan.pair.validation.map { it.sector } == listOf(11, 12))
+        check(plan.indexedSectors.size > 20)
+        Log.i("HunterResidualCI", "HUNTER_ADAPTIVE_INDEX_PACKAGED")
+    }
+
     @Test fun exhaustedCursorMigrationUsesAnIndependentPersistentScope() {
         val context = InstrumentationRegistry.getInstrumentation().context
         val prefs = context.getSharedPreferences("hunter-regression-cursor-fixture", 0)
@@ -59,6 +72,9 @@ class HunterResidualDeviceTest {
         }, log)
         HunterResidualRegression.injectedControls(engine, log)
         HunterBlindWideRegression.positive(engine, { name ->
+            assets.open("hunterResidual/$name").use { it.readBytes() }
+        }, log)
+        HunterBlindWideRegression.shortBandChallenge(engine, { name ->
             assets.open("hunterResidual/$name").use { it.readBytes() }
         }, log)
         Log.i("HunterResidualCI", "HUNTER_RESIDUAL_DEVICE_TEST_EXECUTED")

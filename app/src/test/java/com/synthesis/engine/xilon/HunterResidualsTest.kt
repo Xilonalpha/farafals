@@ -63,17 +63,21 @@ class HunterResidualsTest {
     @Test fun determinesPeriodEnvelopeByBothSpansAndGridResolution() {
         val single = checkNotNull(HunterResiduals.periodWindow(26.0, 25.0, 1))
         assertEquals(12.5, single.maximum, 1e-10)
-        assertEquals(4096, single.gridLimit)
+        assertTrue(single.gridPoints in 220..4096)
         val multi = checkNotNull(HunterResiduals.periodWindow(54.0, 51.0, 2))
         assertEquals(17.0, multi.maximum, 1e-10)
         assertEquals(4, multi.events)
-        assertEquals(4096, multi.gridLimit)
+        assertEquals(4096, multi.gridPoints)
         val hugeGap = checkNotNull(HunterResiduals.periodWindow(730.0, 730.0, 1))
-        assertTrue(hugeGap.maximum < 1.0)
+        assertEquals(365.0, hugeGap.maximum, 1e-10)
+        assertTrue(hugeGap.gridPoints > 4096)
+        assertFalse(HunterResiduals.SearchBudget().reserve(12000, hugeGap))
+        assertTrue(HunterResiduals.SearchBudget(HunterResiduals.MULTI_GRID_WORK).reserve(1000,
+            checkNotNull(HunterResiduals.periodWindow(95.0, 94.0, 1))))
         assertNull(HunterResiduals.periodWindow(25.0, .9, 2))
         assertTrue(multi.gridDriftDays <= .075 && hugeGap.gridDriftDays <= .075)
         val budget = HunterResiduals.SearchBudget(HunterResiduals.MULTI_GRID_WORK)
-        assertTrue(budget.reserve(7000, 54.0, HunterResiduals.MIN_PERIOD_DAYS, multi.maximum, multi.gridLimit))
+        assertTrue(budget.reserve(7000, multi))
         assertTrue(budget.spent <= HunterResiduals.MULTI_GRID_WORK)
     }
 
