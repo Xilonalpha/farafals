@@ -57,6 +57,89 @@ class HunterResumableTransportTest {
             .callTimeout(4, TimeUnit.SECONDS).build(), dir,
     )
 
+    @Test fun simultaneousAtomicWritersNeverShareTempOrMixPublishedBytes() {
+        val dir = java.nio.file.Files.createTempDirectory("hunter-atomic").toFile()
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(4)
+        try {
+            val file = java.io.File(dir, "snapshot")
+            val candidates = (1..16).map { id -> ByteArray(65_536) { id.toByte() } }
+            val failures = pool.invokeAll(candidates.map { b ->
+                java.util.concurrent.Callable { HunterResumableTransport.atomicWrite(file, b) }
+            })
+            failures.forEach { it.get() }
+            val published = file.readBytes()
+            assertTrue(candidates.any { it.contentEquals(published) })
+            assertEquals(listOf(file.name), dir.listFiles()?.map { it.name })
+        } finally {
+            pool.shutdownNow()
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test fun sameLengthDamagedPrefixRequiresFullFreshTransfer() {
+        val dir = folder.newFolder()
+        server({ peer, _ ->
+            peer.accept().use { c -> c.headers(); c.send("200 OK", payload.size, payload.copyOf(split), "ETag: $etag\r\n") }
+            peer.accept().use { c ->
+                assertNull(c.headers()["range"])
+                c.send("200 OK", payload.size, payload)
+            }
+        }) { url ->
+            val t = transport(dir)
+            val result = runBlocking {
+                t.download(url, payload.size, { _, _ -> }, failure = {
+                    val part = dir.listFiles()!!.single { it.name.startsWith("part-") }
+                    java.io.RandomAccessFile(part, "rw").use { it.writeByte(99) }
+                }, asFile = true)
+            } as HunterResumableTransport.Result.FileData
+            result.use {
+                assertEquals(payload.size.toLong(), it.length)
+                assertEquals(HunterResumableTransport.sha(payload), it.sha256)
+                assertArrayEquals(payload, it.file.readBytes())
+                assertFalse(dir.listFiles()!!.any { staged -> staged.name.startsWith("part-") || staged.name.startsWith("meta-") })
+            }
+            result.close()
+            assertFalse(result.file.exists())
+        }
+    }
+
+    @Test fun retryAfterLargerThanMinuteIsNotClampedAndFutureHttpDateIsNotFloored() {
+        val ref = java.time.Instant.parse("2026-01-01T00:00:00.600Z").toEpochMilli()
+        assertEquals(120_000L, HunterResumableTransport.retryDelayMs("120", ref))
+        assertEquals(400L, HunterResumableTransport.retryDelayMs("Thu, 01 Jan 2026 00:00:01 GMT", ref))
+        assertEquals(0L, HunterResumableTransport.retryDelayMs("-2", ref))
+    }
+
+    @Test fun originRetrySurvivesFreshTransportAndAbandonedFilesAreReclaimed() {
+        val dir = folder.newFolder()
+        val orphan = File(dir, "ready-hunter-abandoned.fits").apply { writeBytes(payload.copyOf(20)) }
+        var sentAt = 0L
+        server({ peer, _ ->
+            peer.accept().use { c ->
+                c.headers()
+                sentAt = System.nanoTime()
+                c.send("503 Service Unavailable", 0, byteArrayOf(), "Retry-After: 2\r\n")
+            }
+            peer.accept().use { c ->
+                c.headers()
+                assertTrue(System.nanoTime() - sentAt >= 1_800_000_000L)
+                c.send("200 OK", payload.size, payload)
+            }
+        }) { url ->
+            assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+                runBlocking {
+                    transport(dir).download(url, payload.size, { _, _ -> },
+                        failure = { throw kotlinx.coroutines.CancellationException() })
+                }
+            }
+            val result = runBlocking { transport(dir).download(url, payload.size, { _, _ -> }) }
+                as HunterResumableTransport.Result.Data
+            assertArrayEquals(payload, result.body)
+            assertFalse(orphan.exists())
+            assertFalse(dir.listFiles()!!.any { it.name.startsWith("retry-") })
+        }
+    }
+
     @Test fun brokenSocketResumesOnlyMissingBytes() {
         server({ peer, _ ->
             peer.accept().use { connection ->

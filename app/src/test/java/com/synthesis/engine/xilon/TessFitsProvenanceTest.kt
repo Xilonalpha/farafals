@@ -32,6 +32,53 @@ class TessFitsProvenanceTest {
         return b
     }
 
+    private fun withFitsFile(bytes: ByteArray, block: (File) -> Unit) {
+        val file = File.createTempFile("tess-fits-provenance-", ".fits")
+        try {
+            file.writeBytes(bytes)
+            block(file)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun fileWindowAndByteArrayPreserveAllArchivedSampleBitsAndMetadata() {
+        val bytes = official()
+        assertTrue(bytes.size > 2 * 65_536)
+        val expected = requireNotNull(engine.parseTessFitsLightCurve(bytes))
+        withFitsFile(bytes) { file ->
+            val got = requireNotNull(engine.parseTessFitsLightCurve(file))
+            assertEquals(expected.times.map(Double::toRawBits), got.times.map(Double::toRawBits))
+            assertEquals(expected.fluxes.map(Double::toRawBits), got.fluxes.map(Double::toRawBits))
+            assertEquals(expected.fluxErrors?.map(Double::toRawBits), got.fluxErrors?.map(Double::toRawBits))
+            assertArrayEquals(expected.cadenceNumbers, got.cadenceNumbers)
+            assertEquals(expected.copy(times = got.times, fluxes = got.fluxes,
+                fluxErrors = got.fluxErrors, cadenceNumbers = got.cadenceNumbers), got)
+        }
+    }
+
+    @Test fun fileWindowPreservesChecksumAndTruncationRejections() {
+        val bytes = official()
+        val corrupted = bytes.copyOf().apply { this[72_000] = (this[72_000].toInt() xor 1).toByte() }
+        assertNull(engine.parseTessFitsLightCurve(corrupted))
+        withFitsFile(corrupted) { assertNull(engine.parseTessFitsLightCurve(it)) }
+        val truncated = bytes.copyOf(bytes.size / 2)
+        assertNull(engine.parseTessFitsLightCurve(truncated))
+        withFitsFile(truncated) { assertNull(engine.parseTessFitsLightCurve(it)) }
+    }
+
+    @Test fun fileWindowHonorsCancellationDuringChecksumOrCadenceScan() {
+        withFitsFile(official()) { file ->
+            var probes = 0
+            assertThrows(CancellationException::class.java) {
+                engine.parseTessFitsLightCurve(file) {
+                    if (++probes >= 14) throw CancellationException("test cancelled")
+                }
+            }
+            assertEquals(14, probes)
+        }
+    }
+
     @Test fun archivedSPOCRetainsPositiveErrorsAndAlignedCadenceIdentity() {
         val actual = requireNotNull(engine.parseTessFitsLightCurve(official()))
         assertEquals(12370, actual.times.size)

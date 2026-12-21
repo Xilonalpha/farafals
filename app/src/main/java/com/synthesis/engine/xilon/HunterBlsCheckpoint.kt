@@ -44,6 +44,7 @@ internal class HunterBlsCheckpoint(private val file: File) {
 
     fun load(key: ByteArray, grid: Int): TessFitsLightCurveEngine.BlsPrefix? {
         val n = file.length()
+        if (key.size != 32 || grid !in 2..MAX_POINTS) return null
         if (n !in 92L..(92L + MAX_POINTS * 8L)) return null
         return try {
             val bytes = file.readBytes()
@@ -62,11 +63,8 @@ internal class HunterBlsCheckpoint(private val file: File) {
                     width !in 1..25 || !depth.isFinite() || depth !in 0.0..1.0 ||
                     data.available() != count * 8) return null
                 val scores = DoubleArray(count) { data.readDouble() }
-                if (scores.any { !it.isFinite() || it < 0 } ||
-                    scores.indices.fold(-1) { winner, i ->
-                        if (scores[i] > (if (winner < 0) 0.0 else scores[winner])) i else winner
-                    } != best || ((best < 0) != (depth == 0.0))) return null
                 TessFitsLightCurveEngine.BlsPrefix(count, scores, best, start, width, depth)
+                    .takeIf { HunterScorePrefix.legacyPeak(it) != null }
             }
         } catch (_: IOException) {
             null
@@ -74,7 +72,8 @@ internal class HunterBlsCheckpoint(private val file: File) {
     }
 
     fun save(key: ByteArray, grid: Int, prefix: TessFitsLightCurveEngine.BlsPrefix) {
-        require(key.size == 32 && grid in 2..MAX_POINTS && prefix.count in 1..grid)
+        require(key.size == 32 && grid in 2..MAX_POINTS && prefix.count in 1..grid &&
+            HunterScorePrefix.legacyPeak(prefix) != null)
         val buffer = ByteArrayOutputStream(92 + prefix.count * 8)
         DataOutputStream(buffer).use { data ->
             data.write(key)

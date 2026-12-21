@@ -195,3 +195,11 @@ observations, scientific validation or CI are pending. In particular, keep the
 live WASP-12 archive route checking that VOTable remains available and ground
 report controls do not accept TESS photometry. For MAST, period proximity may
 order choices but cannot select a TCE or transfer official SPOC statistics.
+
+## Hunter FITS delivery and BLS resume consistency
+
+The [Hunter transfer replay](../planet_hunter/TRANSPORT_RECOVERY.md#file-delivery-and-recovery-validation)
+and [checkpoint validation](../bls_checkpoint_semantics/README.md) are local
+checks, not a replacement for the complete, exact-commit CI matrix. Keep the
+dedicated FITS Android tests and the Android process-restart check. No local
+FAP, confirmation, release AAB signing or publication follows from these checks.

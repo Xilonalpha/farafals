@@ -745,9 +745,66 @@ class TessFitsLightCurveEngine @Inject constructor(
         val cadenceNumbers: LongArray? = null
     )
 
-    internal fun parseTessFitsLightCurve(bytes: ByteArray, checkActive: () -> Unit = {}): ParsedFitsTable? {
+    /**
+     * The FITS parser uses one implementation for byte-array compatibility and an
+     * owned file. File reads use a bounded, reusable window, not mmap or readBytes().
+     */
+    private class LightCurveFitsInput(
+        val size: Int,
+        private val buffer: ByteBuffer,
+        private val channel: java.nio.channels.FileChannel? = null,
+    ) {
+        private var windowStart = -1
+        private val scratch = ByteArray(80)
+
+        constructor(bytes: ByteArray) : this(bytes.size, ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN))
+        constructor(channel: java.nio.channels.FileChannel, size: Int) :
+            this(size, ByteBuffer.allocate(65_536 + 80).order(ByteOrder.BIG_ENDIAN), channel)
+
+        fun at(position: Int, bytes: Int): Int {
+            check(position >= 0 && bytes in 1..80 && position <= size - bytes)
+            val file = channel ?: return position
+            if (windowStart < 0 || position < windowStart || position - windowStart > buffer.limit() - bytes) {
+                val start = position / 65_536 * 65_536
+                buffer.clear()
+                buffer.limit(minOf(buffer.capacity(), size - start))
+                while (buffer.hasRemaining()) {
+                    if (file.read(buffer, start.toLong() + buffer.position()) <= 0)
+                        throw java.io.EOFException("FITS staging file changed or is truncated")
+                }
+                buffer.flip()
+                windowStart = start
+            }
+            return position - windowStart
+        }
+
+        fun card(position: Int): String {
+            val offset = at(position, scratch.size)
+            // Use an absolute bulk copy so checksum and numeric reads share the same cursor.
+            System.arraycopy(buffer.array(), offset, scratch, 0, scratch.size)
+            return String(scratch, Charsets.US_ASCII)
+        }
+
+        inline fun <T> scalar(position: Int, read: (ByteBuffer, Int) -> T): T =
+            read(buffer, at(position, minOf(8, size - position)))
+
+        fun int(position: Int): Int = buffer.getInt(at(position, 4))
+    }
+
+    internal fun parseTessFitsLightCurve(bytes: ByteArray, checkActive: () -> Unit = {}): ParsedFitsTable? =
+        parseLightCurve(LightCurveFitsInput(bytes), checkActive)
+
+    internal fun parseTessFitsLightCurve(file: java.io.File, checkActive: () -> Unit = {}): ParsedFitsTable? =
+        java.io.FileInputStream(file).channel.use { channel ->
+            val length = channel.size().takeIf { it in 1..Int.MAX_VALUE.toLong() } ?: return@use null
+            parseLightCurve(LightCurveFitsInput(channel, length.toInt()), checkActive).also {
+                if (channel.size() != length) throw java.io.EOFException("FITS staging length changed")
+            }
+        }
+
+    private fun parseLightCurve(input: LightCurveFitsInput, checkActive: () -> Unit): ParsedFitsTable? {
         var offset = 0L
-        val totalLen = bytes.size.toLong()
+        val totalLen = input.size.toLong()
         var primaryTicId: String? = null
         var primaryHeader: Map<String, String> = emptyMap()
         var sector: Int? = null
@@ -759,16 +816,17 @@ class TessFitsLightCurveEngine @Inject constructor(
             var blockStart = offset
 
             while (blockStart + 2880L <= totalLen && !headerEnded) {
+                checkActive()
                 for (cardIdx in 0 until 36) {
                     val cardStart = (blockStart + cardIdx * 80L).toInt()
-                    val card = String(bytes, cardStart, 80, Charsets.US_ASCII)
+                    val card = input.card(cardStart)
                     val key = card.substring(0, 8).trim()
                     if (key == "END") {
                         headerEnded = true
                         break
                     }
                     if (card.length >= 10 && card[8] == '=' && card[9] == ' ') {
-                        val rawVal = tessCardValue(card, bytes, cardStart + 80)
+                        val rawVal = tessCardValue(card, input.size, cardStart + 80, input::card)
                         if (key.isNotEmpty()) {
                             if (key in headerMap && key !in setOf("HISTORY", "COMMENT") &&
                                 headerMap[key] != rawVal) return null
@@ -799,8 +857,8 @@ class TessFitsLightCurveEngine @Inject constructor(
             val paddedDataBlocks = ((dataBytes + 2879L) / 2880L) * 2880L
             if (paddedDataBlocks > totalLen - dataStart) return null
 
-            if ("CHECKSUM" in headerMap && !validFitsChecksum(bytes, offset.toInt(),
-                    (dataStart + paddedDataBlocks).toInt())) return null
+            if ("CHECKSUM" in headerMap && !validFitsChecksum(input.size, offset.toInt(),
+                    (dataStart + paddedDataBlocks).toInt(), checkActive, input::int)) return null
             if (headerMap["SIMDATA"]?.uppercase() in setOf("T", "TRUE", "1")) return null
             if (headerMap["TELESCOP"]?.uppercase()?.let { it != "TESS" } == true) return null
 
@@ -907,7 +965,6 @@ class TessFitsLightCurveEngine @Inject constructor(
                         timeCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B') &&
                         fluxCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B')
                     ) {
-                        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
                         val timesList = ArrayList<Double>(min(rowCount, 30000))
                         val fluxList = ArrayList<Double>(min(rowCount, 30000))
                         val errList = usableError?.let { ArrayList<Double>(min(rowCount, 30000)) }
@@ -922,11 +979,17 @@ class TessFitsLightCurveEngine @Inject constructor(
                             val rowBase = rowBaseLong.toInt()
                             // SYN-089 & SYN-090: Preserve 64-bit Long QUALITY flags (1L shl 32) and NEVER default unknown type to 0
                             if (qualCol != null) {
-                                val q = readFitsLong(buf, rowBase + qualCol.byteOffset, qualCol.typeCode) ?: return null
+                                val q = input.scalar(rowBase + qualCol.byteOffset) { buf, pos ->
+                                    readFitsLong(buf, pos, qualCol.typeCode)
+                                } ?: return null
                                 if (q != 0L) continue
                             }
-                            val rawT = readCalibratedFitsNumber(buf, rowBase + timeCol.byteOffset, timeCol.typeCode, calibration.getValue(timeCol))
-                            val f = readCalibratedFitsNumber(buf, rowBase + fluxCol.byteOffset, fluxCol.typeCode, calibration.getValue(fluxCol))
+                            val rawT = input.scalar(rowBase + timeCol.byteOffset) { buf, pos ->
+                                readCalibratedFitsNumber(buf, pos, timeCol.typeCode, calibration.getValue(timeCol))
+                            }
+                            val f = input.scalar(rowBase + fluxCol.byteOffset) { buf, pos ->
+                                readCalibratedFitsNumber(buf, pos, fluxCol.typeCode, calibration.getValue(fluxCol))
+                            }
                             if (!rawT.isFinite() || !f.isFinite()) continue
                             if (f <= 0.0) {
                                 nonPositiveCount++
@@ -935,7 +998,9 @@ class TessFitsLightCurveEngine @Inject constructor(
                             val btjd = clock.btjd(rawT)
                             if (!btjd.isFinite()) continue
                             if (cadenceCol != null && cadences != null && cadenceIds != null) {
-                                val id = readFitsLong(buf, rowBase + cadenceCol.byteOffset, cadenceCol.typeCode)
+                                val id = input.scalar(rowBase + cadenceCol.byteOffset) { buf, pos ->
+                                    readFitsLong(buf, pos, cadenceCol.typeCode)
+                                }
                                     ?.takeIf {
                                         when (cadenceCol.typeCode) {
                                             'J' -> it in 0L..Int.MAX_VALUE.toLong()
@@ -949,7 +1014,9 @@ class TessFitsLightCurveEngine @Inject constructor(
                             timesList.add(btjd)
                             fluxList.add(f)
                             if (errList != null) {
-                                val fe = readCalibratedFitsNumber(buf, rowBase + usableError.byteOffset, usableError.typeCode, calibration.getValue(usableError))
+                                val fe = input.scalar(rowBase + usableError.byteOffset) { buf, pos ->
+                                    readCalibratedFitsNumber(buf, pos, usableError.typeCode, calibration.getValue(usableError))
+                                }
                                 errList.add(if (fe.isFinite() && fe > 0.0) fe else Double.NaN)
                             }
                         }
@@ -1854,11 +1921,18 @@ internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: 
 
 // FITS 32-bit one's-complement checksum over the complete padded HDU.
 internal fun validFitsChecksum(bytes: ByteArray, start: Int, end: Int): Boolean {
-    if (start < 0 || end > bytes.size || end <= start || (end - start) % 2880 != 0) return false
     val data = ByteBuffer.wrap(bytes).order(ByteOrder.BIG_ENDIAN)
+    return validFitsChecksum(bytes.size, start, end, {}, data::getInt)
+}
+
+private inline fun validFitsChecksum(
+    size: Int, start: Int, end: Int, checkActive: () -> Unit, readInt: (Int) -> Int,
+): Boolean {
+    if (start < 0 || end > size || end <= start || (end - start) % 2880 != 0) return false
     var sum = 0L
     for (i in start until end step 4) {
-        sum += (data.getInt(i).toLong() and 0xffffffffL)
+        if (((i - start) and 65_535) == 0) checkActive()
+        sum += (readInt(i).toLong() and 0xffffffffL)
         sum = (sum and 0xffffffffL) + (sum ushr 32)
     }
     return sum == 0xffffffffL
@@ -1866,11 +1940,16 @@ internal fun validFitsChecksum(bytes: ByteArray, start: Int, end: Int): Boolean 
 
 // Some SPOC products split a long comment onto CONTINUE with an empty value.
 // Only drop '&' when the immediately following card explicitly closes the string.
-internal fun tessCardValue(card: String, bytes: ByteArray, next: Int): String {
+internal fun tessCardValue(card: String, bytes: ByteArray, next: Int): String =
+    tessCardValue(card, bytes.size, next) { String(bytes, it, 80, Charsets.US_ASCII) }
+
+private inline fun tessCardValue(
+    card: String, size: Int, next: Int, readCard: (Int) -> String,
+): String {
     val value = card.substring(10).substringBefore(" /").trim().trim('\'').trim()
     if (!value.endsWith('&') || !card.substring(10).trimStart().startsWith("'") ||
-        next < 0 || next > bytes.size - 80) return value
-    val more = String(bytes, next, 80, Charsets.US_ASCII)
+        next < 0 || next > size - 80) return value
+    val more = readCard(next)
     return if (more.startsWith("CONTINUE  ") && more.substring(10).substringBefore('/').trim() == "''")
         value.dropLast(1).trimEnd() else value
 }

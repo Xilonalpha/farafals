@@ -15,6 +15,7 @@ def main():
     parser.add_argument("--kotlinc", default="kotlinc")
     parser.add_argument("--classpath", required=True, help="Classpath with pinned OkHttp, Okio, Kotlin stdlib and coroutines jars")
     parser.add_argument("--jvm-option", action="append", default=[], help="Optional trusted system proxy, e.g. --jvm-option=-Dhttps.proxyHost=...")
+    parser.add_argument("--file-only", action="store_true", help="Verify a pinned real FITS file; do not claim a live Range recovery")
     options = parser.parse_args()
     base = ENGINE.parents[2]
     worker = base / "service" / "worker"
@@ -34,7 +35,8 @@ def main():
         subprocess.run([options.kotlinc, "-jvm-target", "17", "-classpath", options.classpath, str(harness),
                         str(engine), *map(str, compiler_inputs), "-d", str(jar)], check=True)
         subprocess.run(["java", *options.jvm_option, "-classpath", str(jar) + os.pathsep + options.classpath,
-                        "com.synthesis.engine.xilon.HunterLiveRecoveryKt"], check=True)
+                        "com.synthesis.engine.xilon.HunterLiveRecoveryKt",
+                        *(["--file-only"] if options.file_only else [])], check=True)
 
 if __name__ == "__main__":
     main()

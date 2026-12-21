@@ -9,13 +9,19 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-fun main() = runBlocking {
+fun main(args: Array<String>) = runBlocking {
     val directory = Files.createTempDirectory("live-hunter-transport").toFile()
     try {
         val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .callTimeout(90, TimeUnit.SECONDS).retryOnConnectionFailure(false).followRedirects(false)
             .followSslRedirects(false).build()
         val io = HunterResumableTransport(client, File(directory,"parts"))
+        if ("--file-only" in args) {
+            val product = HunterProduct(150428135L, 3,
+                "tess2018263035959-s0003-0000000150428135-0123-s_lc.fits")
+            verifyFitsDelivery(io, product, "8fc37ca3d0e9f065f74505aaad536554b171627792f22bacb442e515603ed241")
+            return@runBlocking
+        }
         val url = "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_97_lc.sh"
         var cut = 0L
         var sawFailure = false
@@ -52,26 +58,46 @@ fun main() = runBlocking {
         check(HunterMastIndexCache(cacheDir).read(97, 10 * 1024 * 1024)!!.contentEquals(clean))
         println("LIVE_RANGE_VERIFIED resumedAt=$acceptedRange bytes=${index.size} products=${products.size} sha256=$digest persistentCache=true")
         val product = products.getValue(25078523L)
-        val max = 18 * 1024 * 1024
-        val body = when (val fromMast = io.download(product.url, max, { _, _ -> })) {
-            is HunterResumableTransport.Result.Data -> fromMast.body
-            is HunterResumableTransport.Result.Redirect -> {
-                val u = requireNotNull(fromMast.location?.toHttpUrlOrNull())
-                require(u.isHttps && u.host == "stpubdata.s3.us-east-1.amazonaws.com" && u.port == 443 &&
-                    u.username.isEmpty() && u.password.isEmpty() && u.query == null && u.fragment == null &&
-                    u.encodedPath.startsWith("/tess/public/tid/") && u.encodedPath.substringAfterLast('/') == product.filename &&
-                    u.encodedPath.split('/').drop(1).all { it.matches(Regex("[A-Za-z0-9._-]+")) && it !in setOf(".", "..") })
-                (io.download(u.toString(), max, { _, _ -> }) as HunterResumableTransport.Result.Data).body
-            }
+        verifyFitsDelivery(io, product, null)
+    } finally { directory.deleteRecursively() }
+}
+
+private suspend fun verifyFitsDelivery(io: HunterResumableTransport, product: HunterProduct, pinnedSha: String?) {
+    val max = 18 * 1024 * 1024
+    val download = when (val fromMast = io.download(product.url, max, { _, _ -> }, asFile = true)) {
+        is HunterResumableTransport.Result.FileData -> fromMast
+        is HunterResumableTransport.Result.Data -> error("FITS delivery must own a file")
+        is HunterResumableTransport.Result.Redirect -> {
+            val u = requireNotNull(fromMast.location?.toHttpUrlOrNull())
+            require(u.isHttps && u.host == "stpubdata.s3.us-east-1.amazonaws.com" && u.port == 443 &&
+                u.username.isEmpty() && u.password.isEmpty() && u.query == null && u.fragment == null &&
+                u.encodedPath.startsWith("/tess/public/tid/") && u.encodedPath.substringAfterLast('/') == product.filename &&
+                u.encodedPath.split('/').drop(1).all { it.matches(Regex("[A-Za-z0-9._-]+")) && it !in setOf(".", "..") })
+            io.download(u.toString(), max, { _, _ -> }, asFile = true) as HunterResumableTransport.Result.FileData
         }
+    }
+    val path = download.file
+    download.use { owned ->
+        check(pinnedSha == null || owned.sha256 == pinnedSha)
         val engine = Engine()
-        val table = requireNotNull(engine.parseTessFitsLightCurve(body))
-        check(table.headerTicId?.trim()?.toLongOrNull() == product.tic && table.sector == 97)
+        val table = requireNotNull(engine.parseTessFitsLightCurve(owned.file))
+        check(table.headerTicId?.trim()?.toLongOrNull() == product.tic && table.sector == product.sector)
         check(table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO")
         check(matchesTessCadence(table.nativeCadenceSeconds,120))
+        // Host replay only: compare against the pre-existing in-memory parser entry.
+        val legacyBytes = owned.file.readBytes()
+        check(owned.length == legacyBytes.size.toLong() && owned.sha256 == HunterResumableTransport.sha(legacyBytes))
+        val legacy = requireNotNull(engine.parseTessFitsLightCurve(legacyBytes))
+        check(table.times.map(Double::toRawBits) == legacy.times.map(Double::toRawBits))
+        check(table.fluxes.map(Double::toRawBits) == legacy.fluxes.map(Double::toRawBits))
+        check(table.fluxErrors?.map(Double::toRawBits) == legacy.fluxErrors?.map(Double::toRawBits))
+        check(table.cadenceNumbers.contentEquals(legacy.cadenceNumbers))
+        check(table.copy(times=legacy.times, fluxes=legacy.fluxes,
+            fluxErrors=legacy.fluxErrors, cadenceNumbers=legacy.cadenceNumbers) == legacy)
         val retained = engine.detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
         check(retained.size in 200..3800)
         val bls = engine.runBoxLeastSquares(retained, .6, minOf(8.0, (retained.last().btjd - retained.first().btjd)*.9))
-        println("LIVE_REAL_FITS_PROCESSED tic=${product.tic} sector=97 bytes=${body.size} raw=${table.times.size} retained=${retained.size} BLS=${bls.detectionStatus} sha256=${HunterResumableTransport.sha(body)}")
-    } finally { directory.deleteRecursively() }
+        println("LIVE_REAL_FITS_PROCESSED tic=${product.tic} sector=${product.sector} bytes=${owned.length} fitsRows=${table.totalRows} raw=${table.times.size} retained=${retained.size} BLS=${bls.detectionStatus} sha256=${owned.sha256} fileParity=true")
+    }
+    check(!path.exists())
 }

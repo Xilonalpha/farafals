@@ -109,6 +109,110 @@ class HunterBlsCheckpointTest {
         HunterFileSpectrum(manifest,differentPlan,grid).use { assertEquals(0,it.count) }
     }
 
+    @Test fun checksumConsistentButScientificallyInvalidManifestRecomputes() {
+        val key = ByteArray(32) { it.toByte() }
+        val manifest = File(temp.root, "consistency.spectrum")
+        val scoreFile = File(manifest.path + ".scores")
+        val fixture = doubleArrayOf(0.125, 0.5, 0.5, 0.1)
+        val valid = TessFitsLightCurveEngine.BlsPeak(1, 0.5, 8, 3, 0.019)
+        HunterFileSpectrum(manifest,key,5).use { spectrum ->
+            fixture.forEach(spectrum::append)
+            spectrum.commit(fixture.size, valid)
+        }
+        val originalManifest = manifest.readBytes()
+        val originalScores = scoreFile.readBytes()
+
+        fun mutateManifest(update: java.nio.ByteBuffer.() -> Unit) {
+            val payload = originalManifest.copyOf(76)
+            java.nio.ByteBuffer.wrap(payload).update()
+            // An internally inconsistent checkpoint can still carry valid storage checksums.
+            manifest.writeBytes(payload + java.security.MessageDigest.getInstance("SHA-256").digest(payload))
+        }
+
+        for (mutation in listOf<java.nio.ByteBuffer.() -> Unit>(
+            { putInt(40,2) }, // equally high but later grid index
+            { putInt(40,0); putDouble(44,0.125) }, // self-consistent selected cell, not global max
+            { putDouble(44,0.49) }, // score disagrees with indexed cell
+            { putDouble(60,0.0) }, // impossible positive-power box
+        )) {
+            scoreFile.writeBytes(originalScores)
+            mutateManifest(mutation)
+            HunterFileSpectrum(manifest,key,5).use {
+                assertEquals(0,it.count)
+                assertEquals(-1,it.peak.index)
+                assertEquals(0L,scoreFile.length())
+            }
+        }
+
+        for (bad in listOf(Double.NaN, Double.POSITIVE_INFINITY, -0.5)) {
+            val invalidScores = originalScores.copyOf()
+            java.nio.ByteBuffer.wrap(invalidScores).putDouble(8 * 3,bad)
+            scoreFile.writeBytes(invalidScores)
+            val checksum = java.util.zip.CRC32().apply { update(invalidScores) }.value
+            mutateManifest { putLong(68,checksum) }
+            HunterFileSpectrum(manifest,key,5).use { assertEquals(0,it.count) }
+        }
+
+        scoreFile.writeBytes(originalScores)
+        manifest.writeBytes(originalManifest)
+        HunterFileSpectrum(manifest,key,5).use { spectrum ->
+            assertEquals(valid,spectrum.peak)
+            val restored = mutableListOf<Double>()
+            spectrum.replay(restored::add)
+            assertEquals(fixture.toList(),restored)
+            spectrum.append(0.6)
+            assertThrows(IllegalArgumentException::class.java) { spectrum.commit(5,valid) }
+        }
+        HunterFileSpectrum(manifest,key,5).use { assertEquals(4,it.count) }
+    }
+
+    @Test fun zeroSpectrumRequiresCanonicalEmptyWinnerAndCancellationKeepsCommittedPair() {
+        val key = ByteArray(32)
+        val manifest = File(temp.root,"cancel.spectrum")
+        val scoreFile = File(manifest.path + ".scores")
+        val count = 4_097  // more than one 16 KiB validation block
+        val noPeak = TessFitsLightCurveEngine.BlsPeak(-1,0.0,0,1,0.0)
+        HunterFileSpectrum(manifest,key,count).use { spectrum ->
+            repeat(count) { spectrum.append(0.0) }
+            assertThrows(IllegalArgumentException::class.java) {
+                spectrum.commit(count,noPeak.copy(start=1))
+            }
+            spectrum.commit(count,noPeak)
+        }
+        val committedManifest = manifest.readBytes()
+        val committedScores = scoreFile.readBytes()
+        var activeChecks = 0
+        assertThrows(kotlin.coroutines.cancellation.CancellationException::class.java) {
+            HunterFileSpectrum(manifest,key,count) {
+                if (++activeChecks == 3) throw kotlin.coroutines.cancellation.CancellationException()
+            }.close()
+        }
+        assertArrayEquals(committedManifest,manifest.readBytes())
+        assertArrayEquals(committedScores,scoreFile.readBytes())
+        HunterFileSpectrum(manifest,key,count).use {
+            assertEquals(noPeak,it.peak)
+            assertEquals(count,it.count)
+        }
+    }
+
+    @Test fun legacyPrefixCannotBeImportedWithInvalidFirstMaximumOrEmptySentinel() {
+        val key = ByteArray(32)
+        val file = File(temp.root,"legacy.bin")
+        val manifest = File(temp.root,"migrated.spectrum")
+        val scores = doubleArrayOf(0.3,0.5,0.5)
+        val valid = TessFitsLightCurveEngine.BlsPrefix(3,scores,1,0,1,0.03)
+        val wrongIndex = valid.copy(bestIndex=2)
+        assertThrows(IllegalArgumentException::class.java) { HunterBlsCheckpoint(file).save(key,5,wrongIndex) }
+        HunterFileSpectrum(manifest,key,5,wrongIndex).use { assertEquals(0,it.count) }
+        val impossibleEmpty = TessFitsLightCurveEngine.BlsPrefix(3,DoubleArray(3),-1,4,1,0.0)
+        assertThrows(IllegalArgumentException::class.java) { HunterBlsCheckpoint(file).save(key,5,impossibleEmpty) }
+        HunterBlsCheckpoint(file).save(key,5,valid)
+        HunterFileSpectrum(manifest,key,5,HunterBlsCheckpoint(file).load(key,5)).use {
+            assertEquals(3,it.count)
+            assertEquals(1,it.peak.index)
+        }
+    }
+
     @Test fun archivedFitsReplayIsExactlyEqualAcrossRestarts() {
         val api = Proxy.newProxyInstance(MastPortalApi::class.java.classLoader,
             arrayOf(MastPortalApi::class.java)) { _, _, _ -> error("offline") } as MastPortalApi

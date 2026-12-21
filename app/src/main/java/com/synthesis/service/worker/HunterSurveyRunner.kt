@@ -130,10 +130,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 product = product, bytesDownloaded = if (product == null) 0 else current.bytesDownloaded,
                 bytesTotal = if (product == null) null else current.bytesTotal))
 
-        fun recordVerified(product: HunterProduct, file: ByteArray, sha256: String, raw: Int, retained: Int) {
+        fun recordVerified(product: HunterProduct, byteCount: Long, sha256: String, fitsTableRows: Int, raw: Int, retained: Int) {
             val receipt = JSONObject().put("tic", product.tic).put("sector", product.sector)
                 .put("filename", product.filename).put("sha256", sha256)
-                .put("downloadBytes", file.size).put("rawCadences", raw).put("retainedCadences", retained)
+                .put("downloadBytes", byteCount).put("fitsTableRows", fitsTableRows)
+                .put("rawCadences", raw).put("retainedCadences", retained)
                 .put("verifiedAt", System.currentTimeMillis())
                 .put("source", source.name).put("sessionToken", session?.token ?: JSONObject.NULL)
             if (!Settings.commitWhileCurrent(prefs, session) { it.putString(Settings.LAST_VERIFIED_FITS, receipt.toString()) })
@@ -252,9 +253,17 @@ internal class HunterSurveyRunner @Inject constructor(
     private fun sha(bytes: ByteArray) = HunterResumableTransport.sha(bytes)
 
     private suspend fun bytes(
+        url: String, max: Int, state: State, product: HunterDownloadProduct, tic: Long? = null,
+    ): ByteArray = when (val result = downloadProduct(url, max, state, product, tic = tic)) {
+        is HunterResumableTransport.Result.Data -> result.body
+        is HunterResumableTransport.Result.FileData -> result.use { error("Unexpected file delivery") }
+        is HunterResumableTransport.Result.Redirect -> error("Unresolved product redirect")
+    }
+
+    private suspend fun downloadProduct(
         url: String, max: Int, state: State, product: HunterDownloadProduct,
-        filename: String? = null, tic: Long? = null,
-    ): ByteArray {
+        filename: String? = null, tic: Long? = null, asFile: Boolean = false,
+    ): HunterResumableTransport.Result {
         state.checkActive()
         checkResources()
         state.data(product, tic)
@@ -286,7 +295,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     latestTotal = null
                 }, afterChunk = { call, count, total ->
                     if (BuildConfig.DEBUG) HunterTransportAcceptance.afterChunk?.invoke(product, call, count, total)
-                })
+                }, asFile = asFile)
             } catch (e: HunterResumableTransport.Http) {
                 if (filename != null && e.status in setOf(404, 410))
                     throw UnusableCurve(HunterStatus.of(Kind.FITS_GONE, e.status.toLong()))
@@ -295,7 +304,17 @@ internal class HunterSurveyRunner @Inject constructor(
             when (result) {
                 is HunterResumableTransport.Result.Data -> {
                     state.publish(state.current)
-                    return result.body
+                    return result
+                }
+                is HunterResumableTransport.Result.FileData -> {
+                    var delivered = false
+                    try {
+                        state.publish(state.current)
+                        delivered = true
+                        return result
+                    } finally {
+                        if (!delivered) result.close()
+                    }
                 }
                 is HunterResumableTransport.Result.Redirect -> {
                     if (filename == null) throw Unavailable(HunterErrorCode.HTTP, result.status)
@@ -327,22 +346,27 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private suspend fun photometry(p: HunterProduct, state: State, product: HunterDownloadProduct,
                                   nativeSampling: Boolean): Observed {
-        val file=bytes(p.url,18*1024*1024,state, product, p.filename, p.tic)
-        state.analyze(p.tic, product)
-        val ctx = currentCoroutineContext()
-        val table=engine.parseTessFitsLightCurve(file) { ctx.ensureActive(); state.checkActive() }
-            ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
-        if (!(table.sector == p.sector && table.headerTicId?.trim()?.toLongOrNull() == p.tic &&
-            table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
-            matchesTessCadence(table.nativeCadenceSeconds,120) && table.times.size in 1200..50_000 &&
-            table.fluxErrors != null && table.fluxErrors.all { it.isFinite() && it > 0.0 })) throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
-        val points=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors,
-            preserveNativeSampling = nativeSampling, checkActive = { ctx.ensureActive(); state.checkActive() })
-        if (points.size < 200 || (!nativeSampling && points.size > 3800) || points.first().btjd >= points.last().btjd)
-            throw UnusableCurve(HunterStatus.of(Kind.FITS_TOO_FEW))
-        val digest = sha(file)
-        state.recordVerified(p, file, digest, table.times.size, points.size)
-        return Observed(points,digest,table.times.size,nativeSampling)
+        val delivery = downloadProduct(p.url, 18*1024*1024, state, product, p.filename, p.tic, asFile = true)
+        val file = delivery as? HunterResumableTransport.Result.FileData ?: error("Expected owned FITS delivery")
+        return file.use { owned ->
+            state.analyze(p.tic, product)
+            val ctx = currentCoroutineContext()
+            val table = try {
+                engine.parseTessFitsLightCurve(owned.file) { ctx.ensureActive(); state.checkActive() }
+            } catch (e: IOException) {
+                throw HunterResumableTransport.LocalStorage(e)
+            } ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
+            if (!(table.sector == p.sector && table.headerTicId?.trim()?.toLongOrNull() == p.tic &&
+                table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
+                matchesTessCadence(table.nativeCadenceSeconds,120) && table.times.size in 1200..50_000 &&
+                table.fluxErrors != null && table.fluxErrors.all { it.isFinite() && it > 0.0 })) throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
+            val points = engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors,
+                preserveNativeSampling = nativeSampling, checkActive = { ctx.ensureActive(); state.checkActive() })
+            if (points.size < 200 || (!nativeSampling && points.size > 3800) || points.first().btjd >= points.last().btjd)
+                throw UnusableCurve(HunterStatus.of(Kind.FITS_TOO_FEW))
+            state.recordVerified(p, owned.length, owned.sha256, table.totalRows, table.times.size, points.size)
+            Observed(points, owned.sha256, table.times.size, nativeSampling)
+        }
     }
 
     private data class SectorData(val product: HunterProduct, val observation: Observed)
@@ -530,7 +554,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 checkResources(256 * 8)
                 val old = if (manifest.isFile) null else
                     HunterBlsCheckpoint(File(checkpoints, "${pass}-ab.bin")).load(key, standard.gridPoints)
-                HunterFileSpectrum(manifest, key, standard.gridPoints, old).use { spectrum ->
+                val resumeContext = currentCoroutineContext()
+                HunterFileSpectrum(manifest, key, standard.gridPoints, old) {
+                    resumeContext.ensureActive()
+                    state.checkActive()
+                }.use { spectrum ->
                     var output: TessFitsLightCurveEngine.BlsOutput?
                     do {
                         val completed = spectrum.count

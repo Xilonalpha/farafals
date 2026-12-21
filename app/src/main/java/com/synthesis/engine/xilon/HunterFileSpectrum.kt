@@ -14,15 +14,53 @@ import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.zip.CRC32
 
+/** Exact first-maximum summary shared by legacy and disk checkpoints. */
+internal class HunterScorePrefix {
+    var count: Int = 0
+        private set
+    private var bestIndex = -1
+    private var bestScore = 0.0
+
+    fun add(score: Double): Boolean {
+        if (!score.isFinite() || score < 0.0) return false
+        // Same strict > comparison as scanBoxLeastSquares: exact ties retain the earliest index.
+        if (score > bestScore) {
+            bestIndex = count
+            bestScore = score
+        }
+        count++
+        return true
+    }
+
+    fun agreesWith(peak: TessFitsLightCurveEngine.BlsPeak): Boolean {
+        if (peak.index != bestIndex || peak.score.toRawBits() != bestScore.toRawBits()) return false
+        return if (bestIndex < 0) peak.start == 0 && peak.width == 1 && peak.depth.toRawBits() == 0L
+        else peak.start in 0..255 && peak.width in 1..25 && peak.depth.isFinite() &&
+            peak.depth > 0.0 && peak.depth < 1.0
+    }
+
+    companion object {
+        fun legacyPeak(prefix: TessFitsLightCurveEngine.BlsPrefix): TessFitsLightCurveEngine.BlsPeak? {
+            if (prefix.count !in 1..prefix.scores.size || prefix.bestIndex !in -1 until prefix.count) return null
+            val summary = HunterScorePrefix()
+            for (i in 0 until prefix.count) if (!summary.add(prefix.scores[i])) return null
+            val winner = prefix.bestIndex
+            return TessFitsLightCurveEngine.BlsPeak(winner, if (winner >= 0) prefix.scores[winner] else 0.0,
+                prefix.bestStartBin, prefix.bestWidthBins, prefix.bestDepth).takeIf(summary::agreesWith)
+        }
+    }
+}
+
 /** A score file plus an atomic commit record. Uncommitted tails are never reused. */
 internal class HunterFileSpectrum(
     private val manifest: File, private val key: ByteArray, private val grid: Int,
     legacy: TessFitsLightCurveEngine.BlsPrefix? = null,
+    private val checkActive: () -> Unit = {},
 ) : TessFitsLightCurveEngine.BlsSpectrum, AutoCloseable {
     private val data = File(manifest.path + ".scores")
     private val crc = CRC32()
     private val pending = ByteBuffer.allocate(256 * 8)
-    private var appended = 0
+    private var summary = HunterScorePrefix()
     override var count = 0
         private set
     override var peak = TessFitsLightCurveEngine.BlsPeak(-1, 0.0, 0, 1, 0.0)
@@ -33,19 +71,26 @@ internal class HunterFileSpectrum(
     init {
         require(key.size == 32 && grid >= 2)
         Files.createDirectories(dir.toPath())
+        checkActive()
         val valid = loadCommit()
-        if (!valid) manifest.delete()
+        checkActive()
+        if (!valid) {
+            crc.reset()
+            manifest.delete()
+        }
         scores = RandomAccessFile(data, "rw")
         try {
             scores.setLength(count * 8L)
             scores.seek(count * 8L)
-            appended = count
-            if (count == 0 && legacy != null) {
-                repeat(legacy.count) { append(legacy.scores[it]) }
-                val best = legacy.bestIndex
-                commit(legacy.count, TessFitsLightCurveEngine.BlsPeak(best,
-                    if (best >= 0) legacy.scores[best] else 0.0,
-                    legacy.bestStartBin, legacy.bestWidthBins, legacy.bestDepth))
+            if (count == 0 && legacy != null && legacy.count in 1..grid) {
+                HunterScorePrefix.legacyPeak(legacy)?.let { accepted ->
+                    repeat(legacy.count) {
+                        if ((it and 2047) == 0) checkActive()
+                        append(legacy.scores[it])
+                    }
+                    checkActive()
+                    commit(legacy.count, accepted)
+                }
             }
         } catch (e: Exception) {
             scores.close()
@@ -66,34 +111,34 @@ internal class HunterFileSpectrum(
         val candidate = TessFitsLightCurveEngine.BlsPeak(input.readInt(), input.readDouble(), input.readInt(),
             input.readInt(), input.readDouble())
         val expectedCrc = input.readLong()
-        if (size !in 1..grid || data.length() < size * 8L ||
-            candidate.index !in -1 until size || candidate.start !in 0..255 || candidate.width !in 1..25 ||
-            !candidate.score.isFinite() || candidate.score < 0 || !candidate.depth.isFinite() ||
-            candidate.depth !in 0.0..1.0) return false
+        if (size !in 1..grid || data.length() < size * 8L || expectedCrc !in 0L..0xffffffffL) return false
 
+        val proven = HunterScorePrefix()
         var remaining = size * 8L
-        data.inputStream().buffered().use { file ->
-            val block = ByteArray(16_384)
+        val block = ByteArray(16_384)
+        val decoded = ByteBuffer.wrap(block)
+        DataInputStream(BufferedInputStream(data.inputStream())).use { file ->
             while (remaining > 0) {
-                val n = file.read(block, 0, minOf(remaining, block.size.toLong()).toInt())
-                if (n <= 0) return false
+                checkActive()
+                val n = minOf(remaining, block.size.toLong()).toInt() // aligned to 8 bytes
+                file.readFully(block, 0, n)
                 crc.update(block, 0, n)
+                decoded.clear()
+                decoded.limit(n)
+                while (decoded.hasRemaining()) if (!proven.add(decoded.getDouble())) return false
                 remaining -= n
             }
         }
-        if (crc.value != expectedCrc) {
-            crc.reset()
-            return false
-        }
+        if (crc.value != expectedCrc || proven.count != size || !proven.agreesWith(candidate)) return false
+        summary = proven
         count = size
         peak = candidate
         return true
     }
 
     override fun append(score: Double) {
-        require(score.isFinite() && score >= 0 && appended < grid)
+        require(summary.count < grid && summary.add(score))
         pending.putDouble(score)
-        appended++
         if (!pending.hasRemaining()) flush()
     }
 
@@ -106,7 +151,9 @@ internal class HunterFileSpectrum(
     }
 
     override fun commit(count: Int, peak: TessFitsLightCurveEngine.BlsPeak) {
-        require(count == appended && count > this.count)
+        require(count == summary.count && count > this.count && summary.agreesWith(peak)) {
+            "BLS manifest peak disagrees with ordered score prefix"
+        }
         flush()
         scores.fd.sync()
         val bytes = ByteArrayOutputStream(76)
