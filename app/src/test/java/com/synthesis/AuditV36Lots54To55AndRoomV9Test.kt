@@ -82,7 +82,7 @@ class AuditV36Lots54To55AndRoomV9Test {
             """
             SELECT name, sql FROM sqlite_master
             WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'
-              AND name NOT IN ('room_master_table', 'cached_exoplanets', 'pure_tic_candidates', 'anomalies')
+              AND name NOT IN ('room_master_table', 'cached_exoplanets', 'pure_tic_candidates', 'anomalies', 'observations')
               AND sql IS NOT NULL
             """.trimIndent()
         ).use { c ->
@@ -98,6 +98,14 @@ class AuditV36Lots54To55AndRoomV9Test {
         val rawV8 = SQLiteDatabase.openOrCreateDatabase(dbFile, null)
         try {
             otherTableDdls.forEach { rawV8.execSQL(it) }
+            // Use the checked-in historical observations DDL, not the latest Room schema
+            // relabelled as v8; otherwise v12 provenance columns already exist before migration.
+            val schemaPath = listOf(File("schemas"), File("app/schemas"))
+                .map { it.resolve("com.synthesis.data.local.SynthesisDatabase/8.json") }.first(File::isFile)
+            val archivedObservations = com.google.gson.JsonParser.parseString(schemaPath.readText())
+                .asJsonObject.getAsJsonObject("database").getAsJsonArray("entities")
+                .single { it.asJsonObject.get("tableName").asString == "observations" }.asJsonObject
+            rawV8.execSQL(archivedObservations.get("createSql").asString.replace("\${TABLE_NAME}", "observations"))
             rawV8.execSQL("CREATE INDEX IF NOT EXISTS index_observations_investigationId ON observations(investigationId)")
             rawV8.execSQL(
                 """
@@ -190,7 +198,7 @@ class AuditV36Lots54To55AndRoomV9Test {
 
         // Migrate v8 -> v9 through Room
         val db = Room.databaseBuilder(context, SynthesisDatabase::class.java, migDbName)
-            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11)
+            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11, SynthesisDatabase.MIGRATION_11_12)
             .allowMainThreadQueries()
             .build()
         try {

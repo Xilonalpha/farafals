@@ -25,5 +25,9 @@ data class ObservationEntity(
     val rawData: String,
     val normalizedData: String,
     val uncertainty: Float,
-    val observationType: String
+    val observationType: String,
+    val timeRole: String? = null,
+    val coordinateFrame: String? = null,
+    val reportedUncertainty: Float? = null,
+    val retrievedAtMs: Long? = null,
 )

@@ -43,7 +43,8 @@ enum class AnomalySeverity {
     LOW,
     MEDIUM,
     HIGH,
-    CRITICAL
+    CRITICAL,
+    UNKNOWN
 }
 
 data class Anomaly(

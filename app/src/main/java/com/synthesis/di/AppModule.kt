@@ -30,7 +30,7 @@ object AppModule {
             SynthesisDatabase::class.java,
             "synthesis_database"
         )
-            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11)
+            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11, SynthesisDatabase.MIGRATION_11_12)
             .build()
     }
 

@@ -18,7 +18,7 @@ import com.synthesis.data.local.entity.*
         DiscoveryEntity::class,
         PureTicEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 abstract class SynthesisDatabase : RoomDatabase() {
@@ -38,6 +38,17 @@ abstract class SynthesisDatabase : RoomDatabase() {
          * SYN-125: Explicit non-destructive Room migration ensuring persisted scientific
          * investigations, observations, and vetted candidates are never silently wiped on upgrade.
          */
+        // A legacy timestamp/zero/text label cannot securely specify the source provenance.
+        // Leave the new fields NULL and retain the original date, numeric value, and source text.
+        val MIGRATION_11_12 = object : androidx.room.migration.Migration(11, 12) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE observations ADD COLUMN timeRole TEXT")
+                db.execSQL("ALTER TABLE observations ADD COLUMN coordinateFrame TEXT")
+                db.execSQL("ALTER TABLE observations ADD COLUMN reportedUncertainty REAL")
+                db.execSQL("ALTER TABLE observations ADD COLUMN retrievedAtMs INTEGER")
+            }
+        }
+
         // Old rows lack a provider key. Preserve them without guessing an identifier.
         val MIGRATION_10_11 = object : androidx.room.migration.Migration(10, 11) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {

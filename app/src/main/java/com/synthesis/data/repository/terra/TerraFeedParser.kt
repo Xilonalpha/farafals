@@ -7,10 +7,11 @@ import com.synthesis.domain.model.terra.*
 import java.net.URI
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
-import java.util.Locale
+import kotlin.math.*
 
 internal fun JsonElement?.obj(): JsonObject? = this?.takeIf { it.isJsonObject }?.asJsonObject
 internal fun JsonElement?.arr(): JsonArray? = this?.takeIf { it.isJsonArray }?.asJsonArray
@@ -28,13 +29,18 @@ internal fun utcTime(raw: String?): Instant? {
     val text=raw?.trim()?.replace(' ','T') ?: return null
     return runCatching { Instant.parse(text) }.getOrNull()
         ?: runCatching { OffsetDateTime.parse(text).toInstant() }.getOrNull()
-        ?: runCatching { LocalDateTime.parse(text).toInstant(ZoneOffset.UTC) }.getOrNull()
 }
+
+// Offsetless interpretations are explicit, source-specific rather than a generic fallback.
+private fun providerUtcTime(raw: String?): Instant? = utcTime(raw)
+    ?: raw?.trim()?.replace(' ', 'T')?.let {
+        runCatching { LocalDateTime.parse(it).toInstant(ZoneOffset.UTC) }.getOrNull()
+    }
 
 internal fun parseTerraKp(rows: JsonArray, now: Instant): TerraTimedScalar? =
     rows.mapNotNull { item ->
         val obj=item.obj() ?: return@mapNotNull null
-        val time=utcTime(obj["time_tag"].string())?.takeIf { !it.isAfter(now) } ?: return@mapNotNull null
+        val time=providerUtcTime(obj["time_tag"].string())?.takeIf { !it.isAfter(now) } ?: return@mapNotNull null
         val value=obj["Kp"].number()?.takeIf { it in 0.0..9.0 } ?: return@mapNotNull null
         time to TerraTimedScalar(value,time.toString())
     }.maxByOrNull { it.first }?.second
@@ -44,6 +50,7 @@ internal fun parseTerraWind(rows: JsonArray, now: Instant): TerraTimedScalar? =
         val obj=item.obj() ?: return@mapNotNull null
         val active=obj["active"]?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isBoolean }?.asBoolean
         if (active!=true) return@mapNotNull null
+        // The current RTSW JSON does not carry an offset; do not certify its naive time.
         val time=utcTime(obj["time_tag"].string())?.takeIf { !it.isAfter(now) } ?: return@mapNotNull null
         val value=obj["proton_speed"].number()?.takeIf { it>0 } ?: return@mapNotNull null
         val platform=obj["source"].string() ?: return@mapNotNull null
@@ -55,7 +62,7 @@ internal fun parseTerraBulletins(rows: JsonArray, now: Instant): TerraAlertListi
     val messages=rows.map { item ->
         val obj=checkNotNull(item.obj()) { "NOAA alert is not an object" }
         val id=checkNotNull(obj["product_id"].string()) { "NOAA bulletin product incomplete" }
-        val date=checkNotNull(utcTime(obj["issue_datetime"].string())) { "NOAA bulletin date missing" }
+        val date=checkNotNull(providerUtcTime(obj["issue_datetime"].string())) { "NOAA bulletin date missing" }
         require(!date.isAfter(now.plusSeconds(60)))
         Triple(id,date,checkNotNull(obj["message"].string()) { "NOAA bulletin text missing" })
     }.distinct()
@@ -141,6 +148,9 @@ private fun eonetGeometry(obj: JsonObject?): GeometryStamp? {
 internal fun parseTerraEonet(
     root: JsonObject, fromUtcDay: String, toUtcDay: String
 ): TerraEonetWindow {
+    val from=LocalDate.parse(fromUtcDay).atStartOfDay().toInstant(ZoneOffset.UTC)
+    val endExclusive=LocalDate.parse(toUtcDay).plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)
+    require(from < endExclusive)
     val events=checkNotNull(root["events"].arr()) { "NASA EONET events missing" }
     val ids=hashSetOf<String>()
     val parsed=events.map { el ->
@@ -154,7 +164,10 @@ internal fun parseTerraEonet(
         val sources=obj["sources"].arr()?.mapNotNull { it.obj() }.orEmpty()
         val originalShapes=obj["geometry"].arr()?.toList().orEmpty()
         val stamps=originalShapes.mapNotNull { eonetGeometry(it.obj()) }
-        val latest=stamps.maxByOrNull { it.time }
+        // EONET returns full event histories even when filtering by date.
+        val inWindow=stamps.filter { it.time >= from && it.time < endExclusive }
+        require(stamps.isEmpty() || inWindow.isNotEmpty()) { "EONET dated geometry outside requested window" }
+        val latest=inWindow.maxByOrNull { it.time }
         EonetEvent(title,category.ifBlank{"N/A"},latest?.time?.toString() ?: "N/A",
             https(obj["link"].string()) ?: "https://eonet.gsfc.nasa.gov/",
             id=id, latitude=latest?.point?.second, longitude=latest?.point?.first,
@@ -165,7 +178,9 @@ internal fun parseTerraEonet(
     return TerraEonetWindow(fromUtcDay,toUtcDay,parsed)
 }
 
-internal fun parseTerraMarine(root: JsonObject): TerraMarineSample? {
+internal fun parseTerraMarine(root: JsonObject, requestedLat: Double, requestedLon: Double,
+                             now: Instant): TerraMarineSample? {
+    if (requestedLat !in -90.0..90.0 || requestedLon !in -180.0..180.0) return null
     val current=root["current"].obj() ?: return null
     val units=root["current_units"].obj() ?: return null
     fun converted(name: String, unit: String) = current[name].number()?.takeIf { units[name].string()==unit }
@@ -179,9 +194,24 @@ internal fun parseTerraMarine(root: JsonObject): TerraMarineSample? {
         "kn" -> rawSpeed?.times(1852.0/3600.0)
         else -> null
     }
-    val utc=utcTime(current["time"].string())?.takeIf { root["utc_offset_seconds"].number()==0.0 } ?: return null
+    if (root["utc_offset_seconds"].number()!=0.0 || root["timezone"].string() !in setOf("GMT","UTC") ||
+        units["time"].string()!="iso8601" || units["interval"].string()!="seconds") return null
+    val interval=current["interval"].number()?.takeIf { it in 1.0..3600.0 && it==it.toLong().toDouble() }
+        ?.toLong() ?: return null
+    val timeText=current["time"].string()
+    val utc=(utcTime(timeText)?.takeIf {
+        runCatching { OffsetDateTime.parse(timeText).offset==ZoneOffset.UTC }.getOrDefault(false)
+    } ?: runCatching { LocalDateTime.parse(timeText).toInstant(ZoneOffset.UTC) }.getOrNull()) ?: return null
+    // "Current" is a model validity timestamp, not an observation or model issuance time.
+    if (utc>now || Duration.between(utc, now)>Duration.ofSeconds(2*interval)) return null
     val latitude=root["latitude"].number()?.takeIf { it in -90.0..90.0 } ?: return null
     val longitude=root["longitude"].number()?.takeIf { it in -180.0..180.0 } ?: return null
+    val a=sin(Math.toRadians(latitude-requestedLat)/2).pow(2) +
+        cos(Math.toRadians(latitude))*cos(Math.toRadians(requestedLat))*
+        sin(Math.toRadians(longitude-requestedLon)/2).pow(2)
+    // Provider gives the grid-cell centre, not exact coordinates; 100 km is a local
+    // plausibility guard allowing sea-cell selection, never an accuracy guarantee.
+    if (2*6371.0088*asin(sqrt(a.coerceIn(0.0,1.0)))>100.0) return null
     if (listOf(wave,period,temp,speed).all { it==null }) return null
     return TerraMarineSample(wave,period,temp,speed,utc.toString(),latitude,longitude)
 }

@@ -49,8 +49,14 @@ class NasaArchiveDiskIndexedTest {
             assertArrayEquals(original,file.readBytes())
             val archive = dir.resolve("nasa.json.diskverified")
             assertEquals(rejection.stagedBytes, archive.length())
-            val diskOnlyPage = NasaArchiveDiskSnapshot(archive, restoreByteAllowance={0}).readPage(now,0,3)
-            assertEquals(published.offlineRows(),diskOnlyPage?.rows)
+            val diskOnly = NasaArchiveDiskSnapshot(archive, restoreByteAllowance={0})
+            val page = requireNotNull(diskOnly.readPage(now, 0, 3))
+            val tail = requireNotNull(diskOnly.readPage(now, requireNotNull(page.nextOffset), 3))
+            assertEquals(3L, page.nextOffset)
+            assertNull(tail.nextOffset)
+            assertEquals(published.offlineRows(), page.rows + tail.rows)
+            assertEquals(4, (page.rows + tail.rows).map { it.archiveObjectKey }.toSet().size)
+            assertEquals("TOI-101.01", tail.rows.single().officialToiId)
         }
     }
     @Test fun archiveRefreshPublicationDoesNotConsultTheCompatibilityMaterializationBudget() {

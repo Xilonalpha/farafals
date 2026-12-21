@@ -290,7 +290,11 @@ class AstrophysicsAiService @Inject constructor(
 
             val obsPreview = shownObs.joinToString("; ") { o ->
                 val uncStr = if (o.uncertaintyKnown && o.uncertainty.isFinite()) "±${o.uncertainty}" else "unc=N/A"
-                val timeNote = if (o.timestampIsEventTime) "event_ts=${o.timestamp}" else "fetch_only"
+                val timeNote = when {
+                    o.timestampIsEventTime -> "event_ts=${o.timestamp}"
+                    o.fetchedAtMs > 0L -> "retrieved_ts=${o.fetchedAtMs}; event_time_unverified"
+                    else -> "time_role=${o.timeRole.name}; event_time_unverified"
+                }
                 "[obs:${o.id}] ${o.sourceName}/${o.entity}: ${o.measurement.value} ${o.measurement.unit} ($uncStr, $timeNote)"
             }
             val anomPreview = shownAnom.joinToString("; ") { a ->

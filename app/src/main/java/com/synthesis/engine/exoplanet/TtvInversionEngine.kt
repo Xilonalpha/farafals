@@ -103,65 +103,44 @@ class TtvInversionEngine @Inject constructor() {
             0.0
         }
 
-        // Empirical semi-amplitude from RMS of centered residuals (sqrt(2) * RMS for sinusoid)
-        val rmsResidualMin = sqrt(centeredResiduals.map { it * it }.average())
-        val amplitudeMin = sqrt(2.0) * rmsResidualMin
-
-        // Estimate TTV super-period via weighted DFT / sine-fit on epoch times t_i = epoch * P_1
-        val timesDays = observedTransits.map { it.epochIndex.toDouble() * primaryPeriodDays }
-        val baselineDays = ((timesDays.maxOrNull() ?: 0.0) - (timesDays.minOrNull() ?: 0.0))
-            .coerceAtLeast(primaryPeriodDays * 2.0)
-
+        // Floating linear trend + sinusoid: weighted Frisch–Waugh–Lovell projection.
+        // Project both periodic basis vectors against the same intercept/slope as the data.
+        val timesDays = epochs.map { (it - meanX) * primaryPeriodDays }
+        val baselineDays = timesDays.max() - timesDays.min()
         val minSuperP = (primaryPeriodDays * 3.0).coerceAtLeast(5.0)
         val maxSuperP = (baselineDays * 2.5).coerceAtLeast(minSuperP * 2.0)
-        var bestSuperPeriod = baselineDays
-        var bestFittedAmpMin = amplitudeMin
-        var bestPower = -1.0
-
+        var bestSuperPeriod = Double.NaN
+        var effectiveAmpMin = Double.NaN
+        var bestPower = 0.0
         val steps = 80
+        fun projectBasis(values: DoubleArray): DoubleArray {
+            val mean = epochs.indices.sumOf { weights[it] * values[it] } / sumW
+            val trend = epochs.indices.sumOf { weights[it] * (epochs[it] - meanX) * (values[it] - mean) } / xx
+            return DoubleArray(values.size) { values[it] - mean - trend * (epochs[it] - meanX) }
+        }
         for (k in 0..steps) {
-            val frac = k.toDouble() / steps.toDouble()
-            val pTrial = minSuperP * (maxSuperP / minSuperP).pow(frac)
+            val pTrial = minSuperP * (maxSuperP / minSuperP).pow(k.toDouble() / steps)
             val omega = 2.0 * PI / pTrial
-            var wCos = 0.0
-            var wSin = 0.0
-            var wCos2 = 0.0
-            var wSin2 = 0.0
-            var wCosSin = 0.0
-            for (i in centeredResiduals.indices) {
-                val w = 1.0 / (errors[i] * errors[i])
-                val c = cos(omega * timesDays[i])
-                val s = sin(omega * timesDays[i])
-                wCos += w * centeredResiduals[i] * c
-                wSin += w * centeredResiduals[i] * s
-                wCos2 += w * c * c
-                wSin2 += w * s * s
-                wCosSin += w * c * s
-            }
-            val det = wCos2 * wSin2 - wCosSin * wCosSin
-            val aCos: Double
-            val aSin: Double
-            if (abs(det) > 1e-12) {
-                aCos = (wSin2 * wCos - wCosSin * wSin) / det
-                aSin = (wCos2 * wSin - wCosSin * wCos) / det
-            } else {
-                aCos = if (wCos2 > 1e-9) wCos / wCos2 else 0.0
-                aSin = if (wSin2 > 1e-9) wSin / wSin2 else 0.0
-            }
+            val c = projectBasis(DoubleArray(epochs.size) { cos(omega * timesDays[it]) })
+            val s = projectBasis(DoubleArray(epochs.size) { sin(omega * timesDays[it]) })
+            val cc = epochs.indices.sumOf { weights[it] * c[it] * c[it] }
+            val ss = epochs.indices.sumOf { weights[it] * s[it] * s[it] }
+            val cs = epochs.indices.sumOf { weights[it] * c[it] * s[it] }
+            val det = cc * ss - cs * cs
+            if (cc <= 1e-12 * sumW || ss <= 1e-12 * sumW || det <= 1e-10 * cc * ss) continue
+            val cy = epochs.indices.sumOf { weights[it] * centeredResiduals[it] * c[it] }
+            val sy = epochs.indices.sumOf { weights[it] * centeredResiduals[it] * s[it] }
+            val aCos = (ss * cy - cs * sy) / det
+            val aSin = (cc * sy - cs * cy) / det
             val ampTrial = hypot(aCos, aSin)
-            val power = aCos * wCos + aSin * wSin
+            val power = aCos * cy + aSin * sy
             if (power.isFinite() && ampTrial.isFinite() && power > bestPower) {
                 bestPower = power
                 bestSuperPeriod = pTrial
-                bestFittedAmpMin = ampTrial
+                effectiveAmpMin = ampTrial
             }
         }
-
-        val effectiveAmpMin = if (bestFittedAmpMin.isFinite() && bestFittedAmpMin > 0.0) {
-            min(bestFittedAmpMin, (centeredResiduals.maxOrNull()!! - centeredResiduals.minOrNull()!!).coerceAtLeast(amplitudeMin))
-        } else {
-            amplitudeMin
-        }
+        val deltaChiSquared = (bestPower / scale / scale).takeIf { bestPower > 0.0 && it.isFinite() }
 
         if (bestPower <= 0.0 || !chi2.isFinite() || !effectiveAmpMin.isFinite() || confidenceSigma < 2.0 || effectiveAmpMin <= 0.05 || bestSuperPeriod > baselineDays || primaryPeriodDays / (bestSuperPeriod - primaryPeriodDays) !in 0.005..0.15) {
             return TtvCompanionAnalysis(
@@ -177,6 +156,8 @@ class TtvInversionEngine @Inject constructor() {
                 companionEquilibriumTempK = 0.0,
                 isCompanionInHabitableZone = false,
                 confidenceSigma = confidenceSigma,
+                linearEphemerisChiSquared = chi2.takeIf(Double::isFinite),
+                scannedPeriodDeltaChiSquared = deltaChiSquared,
                 observedTransits = observedTransits,
                 isModelHypothesisDegenerate = true
             )
@@ -224,6 +205,8 @@ class TtvInversionEngine @Inject constructor() {
             companionEquilibriumTempK = teq,
             isCompanionInHabitableZone = inHz,
             confidenceSigma = confidenceSigma,
+                linearEphemerisChiSquared = chi2.takeIf(Double::isFinite),
+                scannedPeriodDeltaChiSquared = deltaChiSquared,
             observedTransits = observedTransits,
             isModelHypothesisDegenerate = true
         )

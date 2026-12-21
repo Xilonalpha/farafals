@@ -27,7 +27,14 @@ data class TessObjectOfInterestDto(
     @SerializedName("dec") val dec: Double? = null,
     @SerializedName("toi_created") val toiCreated: String? = null,
     @SerializedName("rowupdate") val rowUpdate: String? = null,
-    @SerializedName("archive_toi_key") val archiveToiKey: String? = null
+    @SerializedName("archive_toi_key") val archiveToiKey: String? = null,
+    @SerializedName("pl_tranmid") val transitMidpointBjd: Double? = null,
+    @SerializedName("pl_tranmiderr1") val epochErrorPlus: Double? = null,
+    @SerializedName("pl_tranmiderr2") val epochErrorMinus: Double? = null,
+    @SerializedName("pl_tranmidlim") val epochLimit: Int? = null,
+    @SerializedName("pl_orbpererr1") val periodErrorPlus: Double? = null,
+    @SerializedName("pl_orbpererr2") val periodErrorMinus: Double? = null,
+    @SerializedName("pl_orbperlim") val periodLimit: Int? = null
 )
 
 data class KeplerKoiDto(

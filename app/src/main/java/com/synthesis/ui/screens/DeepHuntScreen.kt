@@ -494,10 +494,14 @@ private fun TtvInversionView(systems: List<TtvCompanionAnalysis>) {
                     FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
-                        MetricItem("TTV Amplitude", "±${String.format(Locale.US, "%.1f", sys.ttvAmplitudeMinutes)} min", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
-                        MetricItem("Super-Period", "${sys.superPeriodDays.roundToInt()} d", modifier = Modifier.weight(1f))
-                        MetricItem("Respingere nul (aprox.)", "${String.format(Locale.US, "%.1f", sys.confidenceSigma)}σ", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
+                        MetricItem("TTV Amplitude", sys.ttvAmplitudeMinutes.takeIf(Double::isFinite)?.let { String.format(Locale.US, "±%.1f min", it) } ?: "N/A", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
+                        MetricItem("Super-Period", sys.superPeriodDays.takeIf(Double::isFinite)?.let { "${it.roundToInt()} d" } ?: "N/A", modifier = Modifier.weight(1f))
+                        MetricItem("Efemeridă liniară (aprox.)", "${String.format(Locale.US, "%.1f", sys.confidenceSigma)}σ", highlightColor = AccentAmber, modifier = Modifier.weight(1f))
                     }
+                    sys.scannedPeriodDeltaChiSquared?.let { deltaChi2 ->
+                        Text("Δχ² căutare periodică: ${String.format(Locale.US, "%.2f", deltaChi2)} (fără FAP calibrată)")
+                    }
+
                     Text(
                         "Notă: σ măsoară respingerea efemeridei liniare (test nul aproximativ); nu confirmă gravitațional companionul.",
                         style = MaterialTheme.typography.labelSmall,

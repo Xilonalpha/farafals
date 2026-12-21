@@ -149,7 +149,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = "$jplUrl | ${obj.toString().take(350)}",
                                 normalizedData = "NEO $name | date=$dateKey | H=${absMagH?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | miss_km=${missKm?.let { String.format(Locale.US, "%.0f", it) } ?: "N/A"} | v_rel=${velKps?.let { String.format(Locale.US, "%.2f km/s", it) } ?: "N/A"} | PHA=${hazardous?.toString() ?: "UNKNOWN"}$timeTag",
                                 uncertainty = Float.NaN, // SYN-061: API omits uncertainty
-                                observationType = ObservationType.ASTRONOMICAL.name
+                                observationType = ObservationType.ASTRONOMICAL.name,
+                                timeRole = ObservationTimeRole.MODEL_PREDICTION.name
                             )
                         )
                     }
@@ -206,7 +207,9 @@ class SynthesisRepository @Inject constructor(
                             rawData = "$usgsUrl | ${props.toString().take(350)}",
                             normalizedData = "M${mag?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"} ($magType) earthquake at $place (depth ${depthKm?.let { String.format(Locale.US, "%.1f km", it) } ?: "N/A"}) | USGS UTC $from – $to, minimum magnitude $minMagnitude$timeTag",
                             uncertainty = Float.NaN, // SYN-061: Do not fabricate 0.1f uncertainty
-                            observationType = ObservationType.GEOLOGICAL.name
+                            observationType = ObservationType.GEOLOGICAL.name,
+                            timeRole = ObservationTimeRole.OBSERVED_EVENT.name,
+                            coordinateFrame = "WGS84"
                         )
                     )
                 }
@@ -243,7 +246,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = c.toString(),
                                 normalizedData = "[NWP_MODEL_FORECAST] T2m=${temp}°C | valid=${c.time ?: "N/A"} | RH=${c.relativeHumidity2m?.let { "$it%" } ?: "N/A"} | P_msl=${c.pressureMsl?.let { "$it hPa" } ?: "N/A"} | Wind=${c.windSpeed10m?.let { "$it km/h" } ?: "N/A"}$timeTag",
                                 uncertainty = Float.NaN,
-                                observationType = ObservationType.ATMOSPHERIC.name
+                                observationType = ObservationType.ATMOSPHERIC.name,
+                                timeRole = ObservationTimeRole.MODEL_VALIDITY.name
                             )
                         )
                     }
@@ -266,7 +270,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = c.toString(),
                                 normalizedData = "[NWP_MODEL_FORECAST] Mean sea-level barometric pressure = $pressure hPa (valid=${c.time ?: "N/A"}, ISA ref 1013.25 hPa)$timeTag",
                                 uncertainty = Float.NaN,
-                                observationType = ObservationType.ATMOSPHERIC.name
+                                observationType = ObservationType.ATMOSPHERIC.name,
+                                timeRole = ObservationTimeRole.MODEL_VALIDITY.name
                             )
                         )
                     }
@@ -316,7 +321,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = "$dayKey:$temp",
                                 normalizedData = "Daily 2m air temperature on $dayKey = $temp °C$timeTag",
                                 uncertainty = Float.NaN,
-                                observationType = ObservationType.ATMOSPHERIC.name
+                                observationType = ObservationType.ATMOSPHERIC.name,
+                                timeRole = ObservationTimeRole.AGGREGATE_PERIOD.name
                             )
                         )
                     }
@@ -407,7 +413,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = url,
                         normalizedData = "arXiv: $title ($url, published=${publishedStr ?: "N/A"})$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.HISTORICAL.name
+                        observationType = ObservationType.HISTORICAL.name,
+                        timeRole = ObservationTimeRole.PUBLICATION.name
                     )
                 }.toList()
             }
@@ -448,7 +455,9 @@ class SynthesisRepository @Inject constructor(
             rawData = arr.toString(),
             normalizedData = "[ICRS] Gaia $release $sourceId | RA=${String.format(Locale.US, "%.4f", starRa)}° Dec=${String.format(Locale.US, "%.4f", starDec)}° | G=${gMag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | plx=${plx?.let { String.format(Locale.US, "%.3f mas", it) } ?: "N/A"}${plxErr?.let { " ± ${String.format(Locale.US, "%.3f mas", it)}" } ?: ""} | epoch=${arr.get(6).takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: "N/A"} TCB [EVENT_TIME_UNKNOWN]",
             uncertainty = Float.NaN,
-            observationType = ObservationType.ASTRONOMICAL.name
+            observationType = ObservationType.ASTRONOMICAL.name,
+            timeRole = ObservationTimeRole.CATALOG_EPOCH.name,
+            coordinateFrame = "ICRS"
         )
     }
 
@@ -604,6 +613,7 @@ class SynthesisRepository @Inject constructor(
                         rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $row",
                         normalizedData = "JPL Horizons [$target]: $row [WINDOW: $start..$stop, STEP=$step, TYPE=$type] [EVENT_TIME_UNKNOWN]",
                         uncertainty = Float.NaN, observationType = ObservationType.ASTRONOMICAL.name,
+                        timeRole = ObservationTimeRole.MODEL_PREDICTION.name
                         )
                         analysis.add(observation, archiveAnalysisEstimate(observation))
                     }
@@ -663,7 +673,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = cernUrl,
                         normalizedData = "CERN [${rec.metadata?.experiment?.name ?: "OpenData"}]: $title$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.HISTORICAL.name
+                        observationType = ObservationType.HISTORICAL.name,
+                        timeRole = ObservationTimeRole.PUBLICATION.name
                     )
                 }
             }
@@ -717,7 +728,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = props.toString().take(400),
                         normalizedData = "Sentinel-2 product $title | cloudCover=${String.format(Locale.US, "%.1f", cloudCover)}% | acquired=${acqTimeStr ?: "N/A"}$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.SATELLITE.name
+                        observationType = ObservationType.SATELLITE.name,
+                        timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(acqTimeStr) }
                     )
                 }
             }
@@ -802,7 +814,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = obj.toString().take(400),
                         normalizedData = "Sentinel OData product $name (${sizeBytes?.let { String.format(Locale.US, "%.1f MiB", it / (1024.0 * 1024.0)) } ?: "size N/A"}, acquired=${startDateStr ?: "N/A"}) [Sentinel-2 intersects WGS84 point, UTC $from – $to]$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.SATELLITE.name
+                        observationType = ObservationType.SATELLITE.name,
+                        timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(startDateStr) }
                     )
                 }
             }
@@ -872,7 +885,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = obj.toString().take(400),
                         normalizedData = "World Bank [$country, $year] $indName = $value$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.HISTORICAL.name
+                        observationType = ObservationType.HISTORICAL.name,
+                        timeRole = ObservationTimeRole.AGGREGATE_PERIOD.name
                     )
                 }
             }
@@ -942,7 +956,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $line",
                         normalizedData = "JPL Horizons [$target]: $line$windowTag$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
+                        observationType = ObservationType.ASTRONOMICAL.name,
+                        timeRole = ObservationTimeRole.MODEL_PREDICTION.name
                     )
                 }
             }
@@ -985,7 +1000,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = "https://exoplanetarchive.ipac.caltech.edu/overview/$encoded",
                         normalizedData = "$plName (host ${dto.hostName ?: "N/A"}) | R=${dto.plRadE?.let { String.format(Locale.US, "%.2f R⊕", it) } ?: "N/A"} | P=${dto.plOrbPer?.let { String.format(Locale.US, "%.2f d", it) } ?: "N/A"} | Teq=${dto.plEqt?.toInt()?.let { "$it K" } ?: "N/A"} | d=${dto.syDist?.let { String.format(Locale.US, "%.1f pc", it) } ?: "N/A"}$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
+                        observationType = ObservationType.ASTRONOMICAL.name,
+                        timeRole = ObservationTimeRole.CATALOG_EPOCH.name
                     )
                 }
             }
@@ -1015,7 +1031,8 @@ class SynthesisRepository @Inject constructor(
             rawData = "https://$host/simbad/sim-id?Ident=$encoded",
             normalizedData = "[ICRS] SIMBAD $mainId [$otype, Sp=$spType] | RA=${ra?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} Dec=${dec?.let { String.format(Locale.US, "%.4f°", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN]",
             uncertainty = Float.NaN,
-            observationType = ObservationType.ASTRONOMICAL.name
+            observationType = ObservationType.ASTRONOMICAL.name,
+            coordinateFrame = "ICRS"
         )
     }
 
@@ -1160,7 +1177,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = "https://exofop.ipac.caltech.edu/tess/target.php?id=$tic",
                         normalizedData = "[ICRS] VizieR TIC $tic | Tmag=${tmag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | Teff=${teff?.toInt() ?: "N/A"} K | R=${rad?.let { String.format(Locale.US, "%.2f R☉", it) } ?: "N/A"} [EVENT_TIME_UNKNOWN] [$coverage]",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
+                        observationType = ObservationType.ASTRONOMICAL.name,
+                        coordinateFrame = "ICRS"
                     )
                 }
             }
@@ -1233,7 +1251,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = "https://www.swpc.noaa.gov/products/planetary-k-index",
                                 normalizedData = "Live Geomagnetic Kp = ${String.format(Locale.US, "%.2f", kpVal)} at $timeTagStr UTC$tag",
                                 uncertainty = Float.NaN,
-                                observationType = ObservationType.ASTRONOMICAL.name
+                                observationType = ObservationType.ASTRONOMICAL.name,
+                                timeRole = ObservationTimeRole.AGGREGATE_PERIOD.name
                             )
                         )
                     }
@@ -1247,7 +1266,7 @@ class SynthesisRepository @Inject constructor(
                         val density = row.takeIf { it.size() >= 2 }?.get(1)?.takeIf { !it.isJsonNull }?.asString?.toDoubleOrNull()?.takeIf { it.isFinite() }
                         if (speed != null) {
                             val timeTagStr = row[0].asString
-                            val obsTimeMs = parseNoaaSpaceWeatherTimeMs(timeTagStr)
+                            val obsTimeMs = timeTagStr.takeIf(::explicitObservationClock)?.let(::parseNoaaSpaceWeatherTimeMs)
                             val tag = if (obsTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
                             list.add(
                                 ObservationEntity(
@@ -1265,9 +1284,10 @@ class SynthesisRepository @Inject constructor(
                                     expectedValue = 400.0,
                                     deviation = null,
                                     rawData = "https://www.swpc.noaa.gov/products/real-time-solar-wind",
-                                    normalizedData = "DSCOVR Solar Wind: v=${String.format(Locale.US, "%.1f", speed)} km/s | n=${density?.let { String.format(Locale.US, "%.2f p/cm³", it) } ?: "N/A"}$tag",
+                                    normalizedData = "DSCOVR Solar Wind: v=${String.format(Locale.US, "%.1f", speed)} km/s | n=${density?.let { String.format(Locale.US, "%.2f p/cm³", it) } ?: "N/A"} | source time=$timeTagStr$tag",
                                     uncertainty = Float.NaN,
-                                    observationType = ObservationType.ASTRONOMICAL.name
+                                    observationType = ObservationType.ASTRONOMICAL.name,
+                                    timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(timeTagStr) }
                                 )
                             )
                             break
@@ -1301,7 +1321,8 @@ class SynthesisRepository @Inject constructor(
                                 rawData = "https://www.swpc.noaa.gov/products/goes-x-ray-flux",
                                 normalizedData = "GOES Primary X-ray Flux = ${String.format(Locale.US, "%.2e W/m²", flux)} (${timeTagStr.ifBlank { "latest" }})$tag",
                                 uncertainty = Float.NaN,
-                                observationType = ObservationType.ASTRONOMICAL.name
+                                observationType = ObservationType.ASTRONOMICAL.name,
+                                timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(timeTagStr) }
                             )
                         )
                     }
@@ -1337,7 +1358,9 @@ class SynthesisRepository @Inject constructor(
                             "lat=${event.latitude ?: "N/A"}, lon=${event.longitude ?: "N/A"} | " +
                             "provider scope: open, UTC dates $from – $through inclusive",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.SATELLITE.name
+                        observationType = ObservationType.SATELLITE.name,
+                        timeRole = ObservationTimeRole.CATALOG_EPOCH.name,
+                        coordinateFrame = "WGS84"
                     )
                 }
             }
@@ -1376,7 +1399,8 @@ class SynthesisRepository @Inject constructor(
                             rawData = "https://open-meteo.com/en/docs/marine-api",
                             normalizedData = "[NWP_MODEL_FORECAST] Wave=${String.format(Locale.US, "%.2f m", waveH)} (${waveP ?: "N/A"} s) | valid=${validTimeStr ?: "N/A"} | SST=${sst?.let { String.format(Locale.US, "%.1f°C", it) } ?: "N/A"} | Current=${currV?.let { String.format(Locale.US, "%.2f m/s", it) } ?: "N/A"}$timeTag",
                             uncertainty = Float.NaN,
-                            observationType = ObservationType.GEOLOGICAL.name
+                            observationType = ObservationType.GEOLOGICAL.name,
+                            timeRole = ObservationTimeRole.MODEL_VALIDITY.name
                         )
                     )
                 }
@@ -1416,7 +1440,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=$encoded",
                         normalizedData = "JPL CAD [$des] | Date=$cd | dist=${String.format(Locale.US, "%.5f AU", distAu)} | v_rel=${vRel?.let { String.format(Locale.US, "%.2f km/s", it) } ?: "N/A"}$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
+                        observationType = ObservationType.ASTRONOMICAL.name,
+                        timeRole = ObservationTimeRole.MODEL_PREDICTION.name
                     )
                 }
             }
@@ -1492,7 +1517,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = doiUrl,
                         normalizedData = "CrossRef DOI $doi | $reviewDisclosure | Citations: ${citations?.toInt()?.toString() ?: "N/A"} | $doiUrl | $coverageTag$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.HISTORICAL.name
+                        observationType = ObservationType.HISTORICAL.name,
+                        timeRole = ObservationTimeRole.PUBLICATION.name
                     )
                 }
             }
@@ -1557,7 +1583,8 @@ class SynthesisRepository @Inject constructor(
                         rawData = doiUrl,
                         normalizedData = "OpenAlex (${year ?: "N/A"}) | $reviewDisclosure | Cited: ${cited?.toInt()?.toString() ?: "N/A"} | $doiUrl | $coverageTag$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.HISTORICAL.name
+                        observationType = ObservationType.HISTORICAL.name,
+                        timeRole = ObservationTimeRole.PUBLICATION.name
                     )
                 }
             }
@@ -1578,7 +1605,9 @@ class SynthesisRepository @Inject constructor(
                     val peakTime = obj.get("peakTime")?.takeIf { !it.isJsonNull }?.asString ?: ""
                     val beginTime = obj.get("beginTime")?.takeIf { !it.isJsonNull }?.asString ?: ""
                     val link = obj.get("link")?.takeIf { !it.isJsonNull }?.asString ?: "https://kauai.ccmc.gsfc.nasa.gov/DONKI/"
-                    val eventTimeMs = parseIsoToEpochMs(peakTime) ?: parseIsoToEpochMs(beginTime)
+                    val peakEpochMs = parseIsoToEpochMs(peakTime)
+                    val eventTimeMs = peakEpochMs ?: parseIsoToEpochMs(beginTime)
+                    val eventTimeLabel = if (peakEpochMs != null) peakTime else beginTime
                     val timeTag = if (eventTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
                     // SYN-059: Convert GOES flare class (e.g. X2.1, M5.0, C3.4) to physical peak X-ray flux in W/m^2
                     val peakFluxWm2 = parseGoesFlareClassToFluxWm2(cls)
@@ -1599,11 +1628,16 @@ class SynthesisRepository @Inject constructor(
                         rawData = link,
                         normalizedData = "NASA DONKI Flare $cls (peak_flux=${peakFluxWm2?.let { String.format(Locale.US, "%.2e W/m²", it) } ?: "N/A"}) at $peakTime | $link$timeTag",
                         uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
+                        observationType = ObservationType.ASTRONOMICAL.name,
+                        timeRole = ObservationTimeRole.OBSERVED_EVENT.name.takeIf { explicitObservationClock(eventTimeLabel) }
                     )
                 }
             }
         }
+
+    private fun explicitObservationClock(raw: String?): Boolean = raw?.trim()?.takeIf(String::isNotBlank)?.let {
+        runCatching { java.time.OffsetDateTime.parse(it.replaceFirst(' ', 'T')).toInstant() }.isSuccess
+    } ?: false
 
     /**
      * SYN-386: Namespace observation IDs by investigationId when saving so identical upstream
@@ -1611,11 +1645,14 @@ class SynthesisRepository @Inject constructor(
      */
     suspend fun saveObservations(observations: List<ObservationEntity>) {
         val scoped = observations.map { obs ->
-            if (obs.investigationId.isNotBlank() && !obs.id.startsWith("${obs.investigationId}_")) {
+            val identified = if (obs.investigationId.isNotBlank() && !obs.id.startsWith("${obs.investigationId}_")) {
                 obs.copy(id = "${obs.investigationId}_${obs.id}")
             } else {
                 obs
             }
+            // Legacy Float column is NOT NULL; SQLite binds NaN as NULL.
+            // Never make that compatibility placeholder reported uncertainty.
+            if (identified.uncertainty.isFinite()) identified else identified.copy(uncertainty = 0f)
         }
         observationDao.insertAll(scoped)
     }

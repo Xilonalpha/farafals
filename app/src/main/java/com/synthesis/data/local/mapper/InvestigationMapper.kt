@@ -37,57 +37,48 @@ fun Investigation.toEntity(): InvestigationEntity = InvestigationEntity(
 )
 
 // Observation
-private val celestialSourceIds = setOf("gaia", "simbad", "vizier", "exoplanet_archive", "mast_exo")
+private fun provenFrame(raw: String?, latitude: Double, longitude: Double): String =
+    when {
+        latitude !in -90.0..90.0 -> "UNKNOWN"
+        raw.equals("ICRS", ignoreCase = true) && longitude >= 0.0 && longitude < 360.0 -> "ICRS"
+        raw.equals("WGS84", ignoreCase = true) && longitude in -180.0..180.0 -> "WGS84"
+        else -> "UNKNOWN"
+    }
 
 fun ObservationEntity.toDomain(): Observation {
     val obsType = runCatching { ObservationType.valueOf(observationType) }.getOrDefault(ObservationType.HISTORICAL)
-    val frame = if (sourceId.lowercase() in celestialSourceIds || normalizedData.contains("ICRS", ignoreCase = true)) {
-        "ICRS"
-    } else {
-        "WGS84"
-    }
-    val fetchedAt = Regex("\\[FETCHED_AT_MS=(\\d+)\\]").findAll(normalizedData).lastOrNull()?.groupValues?.get(1)?.toLongOrNull() ?: 0L
-    val hasVerifiedEventTime = timestamp > 0L && !normalizedData.contains("EVENT_TIME_UNKNOWN")
-    val hasKnownUnc = uncertainty.isFinite() && uncertainty >= 0f && !normalizedData.contains("[UNCERTAINTY_UNKNOWN]")
+    val role = timeRole?.let { runCatching { ObservationTimeRole.valueOf(it) }.getOrNull() }
+        ?.takeIf { timestamp > 0L } ?: ObservationTimeRole.UNKNOWN
+    val knownUncertainty = reportedUncertainty?.takeIf { it.isFinite() && it >= 0f }
     return Observation(
         id = id,
         investigationId = investigationId,
         sourceId = sourceId,
         sourceName = sourceName,
         entity = entity,
-        timestamp = timestamp,
-        location = if (latitude != null && longitude != null) {
-            GeoLocation(latitude = latitude, longitude = longitude, altitude = altitude, coordinateFrame = frame)
+        timestamp = timestamp, // Legacy numeric value is retained, not relabeled as an event time.
+        location = if (latitude != null && longitude != null && latitude.isFinite() && longitude.isFinite()) {
+            GeoLocation(latitude, longitude, altitude?.takeIf(Double::isFinite),
+                provenFrame(coordinateFrame, latitude, longitude))
         } else null,
-        measurement = Measurement(
-            value = value,
-            unit = unit,
-            expectedValue = expectedValue,
-            deviation = deviation
-        ),
+        measurement = Measurement(value = value, unit = unit, expectedValue = expectedValue, deviation = deviation),
         rawData = rawData,
         normalizedData = normalizedData,
-        uncertainty = uncertainty,
+        uncertainty = knownUncertainty ?: Float.NaN,
         observationType = obsType,
-        timestampIsEventTime = hasVerifiedEventTime,
-        uncertaintyKnown = hasKnownUnc,
-        fetchedAtMs = fetchedAt
+        timestampIsEventTime = role == ObservationTimeRole.OBSERVED_EVENT,
+        uncertaintyKnown = knownUncertainty != null,
+        fetchedAtMs = retrievedAtMs?.takeIf { it > 0L } ?: 0L,
+        timeRole = role,
     )
 }
 
 fun Observation.toEntity(): ObservationEntity {
-    val taggedNormalized = buildString {
-        append(normalizedData.replace(Regex("\\[FETCHED_AT_MS=\\d+\\]"), ""))
-        if (fetchedAtMs > 0L) append(" [FETCHED_AT_MS=$fetchedAtMs]")
-        if (!timestampIsEventTime && !normalizedData.contains("EVENT_TIME_UNKNOWN")) {
-            append(" [EVENT_TIME_UNKNOWN]")
-        }
-        if ((!uncertaintyKnown || !uncertainty.isFinite() || uncertainty < 0f) && !normalizedData.contains("[UNCERTAINTY_UNKNOWN]")) {
-            append(" [UNCERTAINTY_UNKNOWN]")
-        }
-        if (location?.coordinateFrame.equals("ICRS", ignoreCase = true) && !normalizedData.contains("ICRS", ignoreCase = true)) {
-            append(" [ICRS]")
-        }
+    val knownUncertainty = uncertainty.takeIf { uncertaintyKnown && it.isFinite() && it >= 0f }
+    val role = when {
+        timestamp <= 0L -> ObservationTimeRole.UNKNOWN
+        timeRole == ObservationTimeRole.OBSERVED_EVENT && !timestampIsEventTime -> ObservationTimeRole.UNKNOWN
+        else -> timeRole
     }
     return ObservationEntity(
         id = id,
@@ -104,9 +95,13 @@ fun Observation.toEntity(): ObservationEntity {
         expectedValue = measurement.expectedValue,
         deviation = measurement.deviation,
         rawData = rawData,
-        normalizedData = taggedNormalized,
-        uncertainty = if (uncertaintyKnown && uncertainty.isFinite() && uncertainty >= 0f) uncertainty else 0f, // Unknown flag is persisted above; SQLite NOT NULL cannot safely store NaN.
-        observationType = observationType.name
+        normalizedData = normalizedData,
+        uncertainty = knownUncertainty ?: 0f, // Legacy NOT NULL column; consumers must use the nullable evidence field.
+        observationType = observationType.name,
+        timeRole = role.name,
+        coordinateFrame = location?.let { provenFrame(it.coordinateFrame, it.latitude, it.longitude) },
+        reportedUncertainty = knownUncertainty,
+        retrievedAtMs = fetchedAtMs.takeIf { it > 0L },
     )
 }
 
@@ -126,7 +121,7 @@ fun AnomalyEntity.toDomain(): Anomaly = Anomaly(
     deviationPercent = deviationPercent ?: Double.NaN,
     anomalyScore = anomalyScore.toDouble(),
     possibleCauses = runCatching { gson.fromJson<List<PossibleCause>>(possibleCauses, possibleCauseType) }.getOrNull() ?: emptyList(),
-    severity = runCatching { AnomalySeverity.valueOf(severity) }.getOrDefault(AnomalySeverity.MEDIUM),
+    severity = runCatching { AnomalySeverity.valueOf(severity) }.getOrDefault(AnomalySeverity.UNKNOWN),
     deviationPercentDefined = deviationPercent?.isFinite() == true
 )
 

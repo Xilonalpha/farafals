@@ -14,14 +14,27 @@ import kotlin.math.abs
 import kotlin.math.max
 
 internal const val ARCHIVE_PAGE_SIZE = 500
-internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"
-internal const val TOI_FIELDS = "toi,toi as archive_toi_key,tid,tfopwg_disp,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_rade,pl_eqt,pl_insol,toi_created,rowupdate"
+internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"
+internal const val TOI_FIELDS = "toi,toi as archive_toi_key,tid,tfopwg_disp,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_rade,pl_eqt,pl_insol,toi_created,rowupdate"
 internal const val KOI_FIELDS = "kepoi_name,kepler_name,kepid,koi_disposition,koi_pdisposition,koi_period,koi_duration,koi_depth,koi_prad,koi_insol,koi_teq,koi_steff,koi_srad,koi_kepmag"
 
 internal fun toiNumber(value: Double?): String? = value?.takeIf { it.isFinite() && it >= 1 }?.let {
     val canonical = BigDecimal.valueOf(it).setScale(2, RoundingMode.HALF_UP)
     if (abs(canonical.toDouble() - it) > 1e-7) null else canonical.toPlainString()
 }
+// Production paged rows provide the textual TAP identity, never reconstructed from Double.
+internal fun toiArchiveNumber(dto: TessObjectOfInterestDto): String? {
+    val raw = dto.archiveToiKey ?: return toiNumber(dto.toi) // Unkeyed legacy/synthetic callers only.
+    if (!raw.matches(Regex("[1-9][0-9]{0,15}([.][0-9]{1,14})?"))) return null
+    return runCatching { raw.toBigDecimal().setScale(2, RoundingMode.UNNECESSARY).toPlainString() }.getOrNull()
+}
+
+private fun timingRecord(value: Double?, plus: Double?, minus: Double?, limit: Int?, unit: String): String? =
+    value?.takeIf { it.isFinite() && it > 0 }?.let {
+        "$it $unit; archive errors upper=${plus?.takeIf { v -> v.isFinite() && v >= 0 } ?: "N/A"}, " +
+            "lower=${minus?.takeIf { v -> v.isFinite() && v <= 0 } ?: "N/A"}; limit flag=${limit ?: "N/A"}"
+    }
+
 internal fun archivePageQuery(table: String, key: String, fields: String, after: String?): String =
     "select $fields from $table where $key is not null" +
         (after?.let { " and $key > '${it.replace("'", "''")}'" } ?: "") + " order by $key asc"
@@ -106,6 +119,11 @@ internal fun mapNasaConfirmed(row: ConfirmedExoplanetDto, fetched: Long): Exopla
     ).filterValues { it.first != null }.mapValues { (field, pair) ->
         archiveReference(pair.second) ?: "NASA Exoplanet Archive PSCompPars.$field (publication reference not supplied)"
     }.toMutableMap()
+    timingRecord(row.plOrbPer, row.periodErrorPlus, row.periodErrorMinus, row.periodLimit, "days")
+        ?.let { refs["period_timing"] = "$it • ${refs["pl_orbper"]}" }
+    timingRecord(row.transitMidpointBjd, row.epochErrorPlus, row.epochErrorMinus, row.epochLimit,
+        row.transitMidpointFrame?.takeIf { it.isNotBlank() } ?: "BJD (standard unspecified)")
+        ?.let { refs["epoch_timing"] = "$it • ${archiveReference(row.transitMidpointReference) ?: "NASA PSCompPars.pl_tranmid"}" }
     archiveReference(row.discoveryReference)?.let { refs["discovery"] = it }
     val src = when (row.discFacility?.trim()) {
         "Kepler" -> ExoplanetCatalogSource.KEPLER
@@ -171,38 +189,25 @@ internal fun mergeNasaArchive(
     toi: List<ExoplanetCandidate>,
     koi: List<ExoplanetCandidate>
 ): List<ExoplanetCandidate> {
-    val byTic = confirmed.filter { it.ticId.archiveTicDigits()!=null }.groupBy { it.ticId.archiveTicDigits()!! }
     val byKoiName = koi.filter { it.disposition == TfopwgDisposition.CONFIRMED && it.candidateName.archivePlanetNameKey()!=null }
         .groupBy { it.candidateName.archivePlanetNameKey()!! }
-    val matchedTois = mutableMapOf<String, ExoplanetCandidate>()
-    val usedToi = hashSetOf<String>()
     val usedKoi = hashSetOf<String>()
     fun compatible(a: ExoplanetCandidate, b: ExoplanetCandidate): Boolean {
         val p = a.orbitalPeriodDays.archivePositive() ?: return false
         val q = b.orbitalPeriodDays.archivePositive() ?: return false
         return abs(p-q)/max(p,q) <= 0.01
     }
-    val knownMatches = toi.filter { it.disposition in setOf(TfopwgDisposition.CP, TfopwgDisposition.KP) && it.officialToiId!=null }
-        .mapNotNull { t ->
-            val linked=byTic[t.ticId.archiveTicDigits()].orEmpty().filter { compatible(it,t) }.singleOrNull() ?: return@mapNotNull null
-            val key=linked.archiveObjectKey ?: return@mapNotNull null
-            key to t
-        }.groupBy({it.first},{it.second})
-    for ((key, choices) in knownMatches) if (choices.size==1) {
-        val found=choices.single();matchedTois[key]=found;found.officialToiId?.let(usedToi::add)
-    }
+    // TOI reports BJD without a per-row standard; a nearby period does not identify a planet.
     val merged=confirmed.map { p ->
         val k=byKoiName[p.candidateName.archivePlanetNameKey()].orEmpty().filter{compatible(p,it)}.singleOrNull()
-        val t=matchedTois[p.archiveObjectKey]
         k?.officialKoiId?.let(usedKoi::add)
-        p.copy(officialToiId=t?.officialToiId, officialKoiId=k?.officialKoiId, kicId=k?.kicId,
+        p.copy(officialKoiId=k?.officialKoiId, kicId=k?.kicId,
             parameterReferences=p.parameterReferences + listOfNotNull(
-                t?.officialToiId?.let { "toi_alias" to "$it • NASA TOI matched by TIC and unique consistent confirmed period" },
                 k?.officialKoiId?.let { "kepid" to "$it • NASA Kepler cumulative confirmed name and consistent period" }
             ))
     }
     val circumbinaryHosts = confirmed.filter { it.isCircumbinary }.mapNotNull { it.ticId.archiveTicDigits() }.toSet()
-    return merged + toi.filterNot { it.officialToiId in usedToi }.map{
+    return merged + toi.map{
         if (it.ticId.archiveTicDigits() in circumbinaryHosts) it.copy(isCircumbinary=true,isInHabitableZone=false,hzStatus="UNKNOWN") else it
     } + koi.filterNot { it.officialKoiId in usedKoi }
 }
@@ -220,7 +225,7 @@ internal fun parseNasaTfopwgDisposition(raw: String?): TfopwgDisposition = when 
 
 internal fun mapNasaToi(dto: TessObjectOfInterestDto, fetched: Long?): ExoplanetCandidate? {
     val tid=dto.tid?.takeIf { it>0 } ?: return null
-    val n=toiNumber(dto.toi) ?: return null
+    val n=toiArchiveNumber(dto) ?: return null
     val id="TOI-$n"
     val disp=parseNasaTfopwgDisposition(dto.tfopwgDisp)
     if (disp == TfopwgDisposition.FP || disp == TfopwgDisposition.FA) return null
@@ -240,6 +245,13 @@ internal fun mapNasaToi(dto: TessObjectOfInterestDto, fetched: Long?): Exoplanet
     val refs=fields.filterValues { it!=null }.mapValues { (field,_) ->
         "NASA Exoplanet Archive TOI.$field ($id; TFOPWG/ExoFOP; https://exofop.ipac.caltech.edu/tess/target.php?id=$tid)"
     }
+    val timing = buildMap {
+        timingRecord(dto.plOrbPer, dto.periodErrorPlus, dto.periodErrorMinus, dto.periodLimit, "days")
+            ?.let { put("period_timing", "$it • NASA TOI.pl_orbper") }
+        timingRecord(dto.transitMidpointBjd, dto.epochErrorPlus, dto.epochErrorMinus, dto.epochLimit,
+            "BJD (standard unspecified; not used for ephemeris association)")
+            ?.let { put("epoch_timing", "$it • NASA TOI.pl_tranmid") }
+    }
     return ExoplanetCandidate(
         toiId=id,ticId="TIC $tid",disposition=disp,catalogSource=ExoplanetCatalogSource.TESS,
         orbitalPeriodDays=period,transitDurationHours=duration,transitDepthPpm=depth,planetRadiusEarth=rad,planetMassEarth=null,
@@ -248,6 +260,6 @@ internal fun mapNasaToi(dto: TessObjectOfInterestDto, fetched: Long?): Exoplanet
         earthSimilarityIndex=AstrophysicsConstants.radiusEquilibriumSimilarity(rad,teq),isInHabitableZone=hz=="IN_HZ",hzStatus=hz,
         isUnvettedCandidate=disp==TfopwgDisposition.PC || disp==TfopwgDisposition.APC,anomalyType=null,
         discoveryMethod="TESS Objects of Interest",officialToiId=id,archiveObjectKey="TOI:$id",archiveTable="TOI",
-        archiveRetrievedAtMillis=fetched,parameterReferences=refs
+        archiveRetrievedAtMillis=fetched,parameterReferences=refs + timing
     )
 }

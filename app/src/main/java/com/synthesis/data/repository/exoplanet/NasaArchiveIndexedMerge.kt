@@ -35,31 +35,20 @@ internal fun mergeNasaArchiveIndexed(index: NasaArchiveMergeIndex, checkActive: 
         }
         return item.takeUnless { ambiguous }
     }
-    index.forEach("toi") { row ->
-        checkActive()
-        if (row.disposition in setOf(TfopwgDisposition.CP, TfopwgDisposition.KP) && row.officialToiId != null) {
-            match(row, "pscomppars", "tic", row.ticId.archiveTicDigits())?.archiveObjectKey?.let {
-                index.offerToi(it, requireNotNull(row.archiveObjectKey))
-            }
-        }
-    }
     index.forEach("pscomppars") { p ->
         checkActive()
         val k = match(p, "cumulative", "name_key", p.candidateName.archivePlanetNameKey()) {
             it.disposition == TfopwgDisposition.CONFIRMED
         }
-        val t = index.uniqueToi(requireNotNull(p.archiveObjectKey))
         k?.officialKoiId?.let { index.useAlias("KOI:$it") }
-        t?.officialToiId?.let { index.useAlias("TOI:$it") }
-        emit(p.copy(officialToiId=t?.officialToiId, officialKoiId=k?.officialKoiId, kicId=k?.kicId,
+        emit(p.copy(officialKoiId=k?.officialKoiId, kicId=k?.kicId,
             parameterReferences=p.parameterReferences + listOfNotNull(
-                t?.officialToiId?.let { "toi_alias" to "$it • NASA TOI matched by TIC and unique consistent confirmed period" },
                 k?.officialKoiId?.let { "kepid" to "$it • NASA Kepler cumulative confirmed name and consistent period" }
             )))
     }
     index.forEach("toi") { row ->
         checkActive()
-        if (!index.aliasUsed("TOI:${row.officialToiId}")) {
+        run { // Retain every valid TOI source row, independent of PS host membership.
             val circumbinary = row.ticId.archiveTicDigits()?.let(index::circumbinaryHost) == true
             emit(if (circumbinary) row.copy(isCircumbinary=true,isInHabitableZone=false,hzStatus="UNKNOWN") else row)
         }

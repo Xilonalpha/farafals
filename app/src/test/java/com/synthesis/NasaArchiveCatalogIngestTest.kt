@@ -2,6 +2,7 @@ package com.synthesis
 
 import com.synthesis.data.remote.dto.ConfirmedExoplanetDto
 import com.synthesis.data.remote.dto.KeplerKoiDto
+import com.synthesis.data.remote.dto.TessObjectOfInterestDto
 import com.synthesis.data.repository.exoplanet.*
 import com.synthesis.domain.model.ExoplanetCatalogSource
 import com.synthesis.domain.model.TfopwgDisposition
@@ -136,7 +137,7 @@ class NasaArchiveCatalogIngestTest {
         assertNull(mapNasaKoi(KeplerKoiDto(kepoiName="K00042.02",koiDisposition="FALSE POSITIVE"),time))
     }
 
-    @Test fun mergeUsesStatusAndUniqueConsistentPeriodNotHostOrNameAlone() {
+    @Test fun keepsToiAndPsSeparateEvenWhenPeriodAndHostAgree() {
         val time=1L
         fun confirmed(name:String,p:Double) = requireNotNull(mapNasaConfirmed(
             ConfirmedExoplanetDto(plName=name,ticId="TIC 192790476",plOrbPer=p),time))
@@ -148,8 +149,8 @@ class NasaArchiveCatalogIngestTest {
         val pendingSameHost=alias.copy(disposition=TfopwgDisposition.PC, officialToiId="2459.02",
             archiveObjectKey="TOI:2459.02",orbitalPeriodDays=31.0)
         val merged=mergeNasaArchive(listOf(first,second),listOf(alias,pendingSameHost),emptyList())
-        assertEquals(3,merged.size)
-        assertEquals("2459.01",merged.single { it.candidateName=="TOI-2459 b" && it.archiveTable=="PSCompPars" }.officialToiId)
+        assertEquals(4,merged.size)
+        assertNull(merged.single { it.candidateName=="TOI-2459 b" && it.archiveTable=="PSCompPars" }.officialToiId)
         assertTrue(merged.any { it.archiveObjectKey=="TOI:2459.02" && it.disposition==TfopwgDisposition.PC })
         assertNull(merged.single { it.archiveObjectKey==second.archiveObjectKey }.officialToiId)
         val ambiguousResult=mergeNasaArchive(listOf(first,ambiguous),listOf(alias),emptyList())
@@ -159,5 +160,13 @@ class NasaArchiveCatalogIngestTest {
             officialToiId="2459.03",archiveObjectKey="TOI:2459.03")),emptyList())
         assertEquals(3,duplicateMatch.size)
         assertNull(duplicateMatch.single { it.archiveTable=="PSCompPars" }.officialToiId)
+    }
+    @Test fun textualToiKeyWinsAndEpochIsOnlyProvenance() {
+        val dto = TessObjectOfInterestDto(toi=9999.99, tid=1, archiveToiKey="123.010000",
+            transitMidpointBjd=2459000.5, epochErrorPlus=0.01, epochErrorMinus=-0.02, epochLimit=0)
+        val candidate = requireNotNull(mapNasaToi(dto, 1))
+        assertEquals("TOI-123.01", candidate.officialToiId)
+        assertTrue(candidate.parameterReferences.getValue("epoch_timing").contains("standard unspecified"))
+        assertNull(mapNasaToi(dto.copy(archiveToiKey="123.01001"), 1))
     }
 }

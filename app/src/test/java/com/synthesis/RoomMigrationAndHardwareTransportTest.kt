@@ -72,7 +72,7 @@ class RoomMigrationAndHardwareTransportTest {
 
         // 3. Open the v7 database through Room WITH MIGRATION_7_8 + MIGRATION_8_9 (NO fallbackToDestructiveMigration!)
         val migratedDb = Room.databaseBuilder(context, SynthesisDatabase::class.java, migDbName)
-            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11)
+            .addMigrations(SynthesisDatabase.MIGRATION_7_8, SynthesisDatabase.MIGRATION_8_9, SynthesisDatabase.MIGRATION_9_10, SynthesisDatabase.MIGRATION_10_11, SynthesisDatabase.MIGRATION_11_12)
             .allowMainThreadQueries()
             .build()
         try {
@@ -85,10 +85,14 @@ class RoomMigrationAndHardwareTransportTest {
             assertEquals("Pre-existing observation row must survive v7->v8->v9 migration", 1, obsList.size)
             assertEquals("obs-001", obsList.first().id)
             assertEquals(624.0, obsList.first().value, 1e-6)
+            assertNull(obsList.first().timeRole)
+            assertNull(obsList.first().coordinateFrame)
+            assertNull(obsList.first().reportedUncertainty)
+            assertNull(obsList.first().retrievedAtMs)
 
-            // Verify schema version upgraded to 11 and both indexes exist
+            // Verify schema version upgraded to 12 and both indexes exist
             val supportDb = migratedDb.openHelper.readableDatabase
-            assertEquals(11, supportDb.version)
+            assertEquals(12, supportDb.version)
             assertTrue(supportDb.query("SELECT name FROM sqlite_master WHERE name='legacy_cache_metadata_v7'").use { it.moveToFirst() })
             val indexExists = supportDb.query(
                 "SELECT name FROM sqlite_master WHERE type='index' AND name='index_observations_investigationId'"

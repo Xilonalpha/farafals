@@ -47,8 +47,8 @@ class ExoplanetCatalogRepository internal constructor(
 ) {
     @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository,
         @ApplicationContext context: Context, database: SynthesisDatabase) :
-        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v1.json")),
-            File(context.filesDir, "nasa-verified-ingest-v1"), database)
+        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v2.json")),
+            File(context.filesDir, "nasa-verified-ingest-v2"), database)
 
     @Suppress("UNUSED_PARAMETER")
     constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
@@ -486,7 +486,7 @@ class ExoplanetCatalogRepository internal constructor(
                         }
                         val toi = spool.stage("toi") { emit ->
                             fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
-                                emit(mapNasaToi(it,now), toiNumber(it.toi)?.let { n -> "TOI-$n" })
+                                emit(mapNasaToi(it,now), toiArchiveNumber(it)?.let { n -> "TOI-$n" })
                             }
                         }
                         val koi = spool.stage("cumulative") { emit ->

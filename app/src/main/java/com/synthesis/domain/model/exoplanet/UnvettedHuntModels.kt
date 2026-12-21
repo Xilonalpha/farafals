@@ -56,7 +56,9 @@ data class TtvCompanionAnalysis(
     val observedTransits: List<TtvObservedTransit>,
     val theoreticalExplanation: String = "Ipoteză de model analitic ~2:1 MMR (Lithwick et al. 2012); degenerată în masă–excentricitate–ordin de rezonanță, nu confirmă existența companionului.",
     val isModelHypothesisDegenerate: Boolean = true,
-    val modelAssumptions: String = "Orbită circulară coplanară, rezonanță exterioară presupusă 2:1 (j=2, |f|=1.19), fără incertitudine de excentricitate liberă"
+    val modelAssumptions: String = "Orbită circulară coplanară, rezonanță exterioară presupusă 2:1 (j=2, |f|=1.19), fără incertitudine de excentricitate liberă",
+    val linearEphemerisChiSquared: Double? = null,
+    val scannedPeriodDeltaChiSquared: Double? = null // Descriptive improvement after searching; not a calibrated FAP.
 ) {
     val companionHabitableZone: Boolean get() = isCompanionInHabitableZone
 }

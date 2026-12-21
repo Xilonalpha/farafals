@@ -106,7 +106,7 @@ class TerraTelemetryRepository internal constructor(
     suspend fun marineAt(lat:Double,lon:Double): TerraMarineSample? = withContext(Dispatchers.IO) {
         if (!mayHaveInternet() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return@withContext null
         try {
-            parseTerraMarine(marine.getMarineConditions(latitude=lat,longitude=lon))
+            parseTerraMarine(marine.getMarineConditions(latitude=lat,longitude=lon),lat,lon,Instant.now())
         } catch(e: CancellationException) { throw e }
         catch(_: Exception) { null }
     }

@@ -127,6 +127,7 @@ fun SeverityBadge(severity: AnomalySeverity) {
         AnomalySeverity.HIGH -> AccentAmber to "HIGH"
         AnomalySeverity.MEDIUM -> Color(0xFFFCD34D) to "MEDIUM"
         AnomalySeverity.LOW -> AccentGreen to "LOW"
+        AnomalySeverity.UNKNOWN -> TextSecondary to "UNKNOWN"
     }
     Surface(color = color.copy(alpha = 0.2f), shape = MaterialTheme.shapes.small) {
         Text(text, color = color, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.labelLarge)

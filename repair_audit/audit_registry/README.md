@@ -17,3 +17,6 @@ Baza lotului de preluare extinsă este `19f37e75b24170881603b6a78169920c5718262e
 - [NASA/TESS Science Data Products Description](https://ntrs.nasa.gov/citations/20205008729): metadatele DV sunt asociate evenimentului, nu unui TIC sau unei valori de perioadă luate separat.
 - [CDS HiPS2FITS](https://alasky.cds.unistra.fr/hips-image-services/hips2fits) și [Android: decodare cu verificarea prealabilă a dimensiunii](https://developer.android.com/topic/performance/graphics/load-bitmap): JPEG este produs vizual; nu este o măsurătoare fotometrică sau o soluție WCS.
 - [Holczer et al. (2016), sursa publicată Kepler-9 b](https://doi.org/10.3847/0067-0049/225/1/9): incertitudinile observate la timpi sunt diferite de covarianța ajustării unei efemeride liniare. Niciuna nu justifică o eroare predictivă fără un model adecvat reziduurilor.
+
+Lot temporal ulterior: [corecții, surse și limite](lot-temporal-evidence.md).
+Inventarul poate fi regenerat din index cu `python3 repair_audit/audit_registry/inventory-kotlin.py --staged`.

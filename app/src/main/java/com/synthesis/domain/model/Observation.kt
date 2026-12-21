@@ -24,8 +24,15 @@ data class Observation(
      */
     val uncertaintyKnown: Boolean = true,
     /** SYN-053: Fetch wall-clock timestamp kept distinct from physical event time. */
-    val fetchedAtMs: Long = timestamp
+    val fetchedAtMs: Long = 0L,
+    val timeRole: ObservationTimeRole = if (timestampIsEventTime) ObservationTimeRole.OBSERVED_EVENT
+        else ObservationTimeRole.UNKNOWN,
 )
+
+/** Distinguishes observation/event times from source records, model dates and unknown provenance. */
+enum class ObservationTimeRole {
+    UNKNOWN, OBSERVED_EVENT, MODEL_VALIDITY, MODEL_PREDICTION, CATALOG_EPOCH, PUBLICATION, AGGREGATE_PERIOD
+}
 
 data class GeoLocation(
     val latitude: Double,

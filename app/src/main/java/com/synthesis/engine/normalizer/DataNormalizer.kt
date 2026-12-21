@@ -26,7 +26,8 @@ class DataNormalizer @Inject constructor() {
         val observationType: ObservationType,
         val uncertaintyIsRelative: Boolean = false,
         val timestampIsEventTime: Boolean = false,
-        val fetchedAtMs: Long? = null
+        val fetchedAtMs: Long? = null,
+        val timeRole: ObservationTimeRole = ObservationTimeRole.UNKNOWN,
     )
 
     /**
@@ -69,7 +70,8 @@ class DataNormalizer @Inject constructor() {
             source = observation.sourceName,
             observationType = observation.observationType,
             timestampIsEventTime = observation.timestampIsEventTime,
-            fetchedAtMs = observation.fetchedAtMs
+            fetchedAtMs = observation.fetchedAtMs.takeIf { it > 0L },
+            timeRole = observation.timeRole,
         )
     }
 

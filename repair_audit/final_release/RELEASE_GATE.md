@@ -214,3 +214,8 @@ No local FAP, physical mount certification, signing or publication.
 
 [Integrated audit and limits](../audit_registry/lot-1276.md). Intake and static
 Kotlin inventory are not completed audit or Android runtime evidence.
+
+## Observation-time and orbital identity integrity
+
+[Temporal evidence, TTV, catalogue and Terra checks](../audit_registry/lot-temporal-evidence.md)
+must be distinguished from actual application coverage or calibrated false-alarm probabilities.

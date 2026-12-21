@@ -35,7 +35,7 @@ class TerraFeedContractsTest {
 
     @Test fun noaaRtswSelectsTrustedActiveSpacecraftAndCorrectSpeedField() {
         val observations=array("""[
-            {"time_tag":"2026-12-18T22:24:11","active":false,"source":"IMAP","proton_speed":950.0},
+            {"time_tag":"2026-12-18T22:24:11","active":true,"source":"IMAP","proton_speed":950.0},
             {"time_tag":"2026-12-18T22:23:00Z","active":true,"source":"SOLAR1","proton_speed":337.7,"proton_density":4.1},
             {"time_tag":"2026-12-18T22:24:00Z","active":true,"source":"SOLAR1","proton_speed":null},
             {"time_tag":"2026-12-18T21:20:00Z","active":true,"source":"ACE","proton_speed":412.0}
@@ -135,17 +135,34 @@ class TerraFeedContractsTest {
         assertEquals("N/A",parsed.events[2].date)
     }
 
+    @Test fun eonetNeverSelectsHistoryOutsideInclusiveRequestedDays() {
+        val event="""{"events":[{"id":"A","title":"A","geometry":[
+           {"type":"Point","date":"2026-12-01T22:30:00-02:00","coordinates":[10,20]},
+           {"type":"Point","date":"2026-12-04T00:00:00Z","coordinates":[11,21]},
+           {"type":"Point","date":"2026-12-03T23:59:59","coordinates":[12,22]}]}]}"""
+        val result=parseTerraEonet(obj(event),"2026-12-02","2026-12-03").events.single()
+        assertEquals("2026-12-02T00:30:00Z",result.date)
+        assertThrows(IllegalArgumentException::class.java) {
+            parseTerraEonet(obj(event),"2026-11-28","2026-11-30")
+        }
+    }
+
     @Test fun oceanCurrentSpeedConvertsOriginalProviderUnitAndUnknownStaysMissing() {
-        val raw="""{"latitude":11.375,"longitude":142.20836,"utc_offset_seconds":0,
-            "current":{"ocean_current_velocity":1.5,"sea_surface_temperature":28.7,"time":"2026-12-18T22:15"},
-            "current_units":{"ocean_current_velocity":"km/h","sea_surface_temperature":"°C"}}"""
-        val marine=checkNotNull(parseTerraMarine(obj(raw)))
+        val raw="""{"latitude":11.375,"longitude":142.20836,"utc_offset_seconds":0,"timezone":"GMT",
+            "current":{"interval":900,"ocean_current_velocity":1.5,"sea_surface_temperature":28.7,"time":"2026-12-18T22:15"},
+            "current_units":{"time":"iso8601","interval":"seconds","ocean_current_velocity":"km/h","sea_surface_temperature":"°C"}}"""
+        fun parseMarine(json: com.google.gson.JsonObject) = parseTerraMarine(json,11.37,142.59,now)
+        val marine=checkNotNull(parseMarine(obj(raw)))
         assertEquals(1.5/3.6,marine.currentVelocityMs!!,1e-12)
         assertEquals("2026-12-18T22:15:00Z",marine.modelTimestampUtc)
-        assertNull(parseTerraMarine(obj(raw.replace("km/h","arbitrary")))?.currentVelocityMs)
-        assertNull(parseTerraMarine(obj(raw.replace(":0,",":3600,"))))
-        assertNull(parseTerraMarine(obj(raw.replace("2026-12-18T22:15","invalid"))))
-        assertNull(parseTerraMarine(obj(raw.replace("142.20836","184.0"))))
+        assertNull(parseMarine(obj(raw.replace("km/h","arbitrary")))?.currentVelocityMs)
+        assertNull(parseMarine(obj(raw.replace(":0,",":3600,"))))
+        assertNull(parseMarine(obj(raw.replace("2026-12-18T22:15","invalid"))))
+        assertNull(parseMarine(obj(raw.replace("142.20836","184.0"))))
+        assertNull(parseMarine(obj(raw.replace("142.20836","133.0"))))
+        assertNull(parseMarine(obj(raw.replace("22:15","21:15"))))
+        assertNull(parseMarine(obj(raw.replace("22:15","23:15"))))
+        assertNull(parseMarine(obj(raw.replace("22:15","22:15+01:00"))))
     }
 
     @Test fun diskCopyHasCacheOriginAndCannotProduceInventedTelemetry() {
