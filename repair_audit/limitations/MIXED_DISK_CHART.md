@@ -25,3 +25,24 @@ refresh may still allocate the independently retained NASA display view.
 The separate official NASA source JSON remains sequential for direct queries.
 No cross-source transactional catalogue snapshot or full restart of the
 mixed chart/index after app exit is claimed.
+
+
+## Durable, scope-bound chart publication
+
+The mixed dashboard now attempts to restore its application-private complete index
+before running the SQLite join. Scope identity binds the chart/join version,
+the selected NASA generation and live/cached provenance, a streamed digest of
+the exact NASA file, and the transformed bundled/Pure TIC publications captured
+for the request. A persistent chart includes the count matrices, a checksummed
+manifest, and SHA-256 integrity digests for record and seek files. Validation
+scans both files with one fixed byte buffer before reuse; page access remains
+indexed. A mismatch fails closed and triggers rebuild, without displaying a
+previous scope as current. Process cancellation cannot expose an incomplete
+generation; durable cache updates stage data/offsets/manifest before atomic
+directory publication. The app keeps the latest and a previous generation where
+possible, plus in-process active leases. Reopen validates file bytes, not a
+claim that the source census is complete; cache is disposable and rebuildable.
+Unchanged scopes skip the temporary SQLite join; a changed scope still needs
+a fresh bounded join. The Pure TIC source flow and Archive list remain
+materialized as before. No cross-process checkpoint of an incomplete build is
+claimed.

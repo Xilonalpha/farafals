@@ -223,4 +223,63 @@ class NasaArchiveDiskSnapshotTest {
         path.writeText("null")
         assertNull(NasaArchiveDiskSnapshot(path).read(current))
     }
+
+    @Test fun persistentBrowseMatchesFullScanAcrossOffsetsAndRejectsStaleAndCorruptInputs() {
+        val file=folder.root.resolve("indexed.json")
+        val cache=folder.root.resolve("indexed.json.browse-index")
+        val sample=fixture()
+        val rows=(1..1205).map { ordinal ->
+            sample.rows.single().copy(toiId="Indexed ${ordinal.toString().padStart(4,'0')}",
+                archiveObjectKey="fixture:$ordinal",orbitalPeriodDays=ordinal.toDouble(), officialToiId=null)
+        }
+        val snapshot=sample.copy(rawTableCounts=sample.rawTableCounts + ("pscomppars" to 1205),rows=rows)
+        val disk=NasaArchiveDiskSnapshot(file,restoreByteAllowance={0})
+        disk.write(snapshot)
+        val expected=disk.browse(observed,1199,20,{ true })
+        assertEquals(expected,disk.browseUnfiltered(observed,1199,20))
+        assertTrue(cache.isFile)
+        val initial=cache.readBytes()
+
+        val opened=NasaArchiveDiskSnapshot(file,restoreByteAllowance={0})
+        var checks=0
+        assertEquals(expected,opened.browseUnfiltered(observed,1199,20) { checks++ })
+        assertTrue("Persistent seek decoded all rows: $checks checks",checks < 40)
+        assertArrayEquals(initial,cache.readBytes())
+        assertEquals(1205L,opened.browseUnfiltered(observed,1205,1)?.offset)
+        assertNull(opened.browseUnfiltered(observed,1206,1))
+        assertEquals(2L,opened.browse(observed,0,20,{ (it.orbitalPeriodDays ?: 0.0) in 1204.0..1205.0 })?.matchingRows)
+
+        cache.writeBytes(initial.copyOf(initial.size-2))
+        assertEquals(expected,opened.browseUnfiltered(observed,1199,20))
+        assertArrayEquals(initial,cache.readBytes())
+        java.io.RandomAccessFile(cache,"rw").use { raf ->
+            // Tamper with the requested row in the derived data, not its metadata.
+            raf.seek(8)
+            val indexStart=raf.readLong()
+            raf.seek(indexStart+1199*44L)
+            val pos=raf.readLong()
+            raf.seek(pos); raf.writeByte('!'.code)
+        }
+        assertEquals(expected,opened.browseUnfiltered(observed,1199,20))
+        disk.write(snapshot.copy(rows=rows.map { it.copy(toiId=it.toiId.replace("Indexed","Updated")) }))
+        assertTrue(opened.browseUnfiltered(observed,1199,20)!!.rows.first().toiId.startsWith("Updated"))
+        val data=file.readBytes()
+        file.writeBytes(data.copyOf(data.size-2))
+        assertNull(opened.browseUnfiltered(observed,1199,20))
+    }
+
+    @Test fun cancellationDoesNotPublishBrowseIndex() {
+        val file=folder.root.resolve("cancel.json")
+        val disk=NasaArchiveDiskSnapshot(file)
+        disk.write(fixture())
+        var checks=0
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            disk.browseUnfiltered(observed,0,1) {
+                if (++checks > 2) throw kotlinx.coroutines.CancellationException("test")
+            }
+        }
+        assertFalse(folder.root.resolve("cancel.json.browse-index").exists())
+        assertTrue(folder.root.listFiles()!!.none { it.name.endsWith(".pending") })
+        assertEquals(1L,disk.browseUnfiltered(observed,0,1)?.totalRows)
+    }
 }

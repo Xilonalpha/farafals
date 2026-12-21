@@ -34,10 +34,12 @@ import kotlin.math.sqrt
 class ExoplanetCatalogRepository internal constructor(
     private val populationApi: NasaArchivePopulationApi?,
     private val pureTicCatalogRepo: PureTicCatalogRepository,
-    private val disk: NasaArchiveDiskSnapshot?
+    private val disk: NasaArchiveDiskSnapshot?,
+    private val recoverableStaging: File? = null,
 ) {
     @Inject constructor(api: NasaArchivePopulationApi, pure: PureTicCatalogRepository, @ApplicationContext context: Context) :
-        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v1.json")))
+        this(api,pure,NasaArchiveDiskSnapshot(File(context.filesDir,"nasa_archive_v1.json")),
+            File(context.filesDir, "nasa-verified-ingest-v1"))
 
     @Suppress("UNUSED_PARAMETER")
     constructor(legacyOfflineApi: ExoplanetArchiveApi, pure: PureTicCatalogRepository) : this(null,pure,null)
@@ -51,6 +53,13 @@ class ExoplanetCatalogRepository internal constructor(
     ): NasaArchiveDiskSnapshot.BrowsePage? = withContext(Dispatchers.IO) {
         val jobContext = currentCoroutineContext()
         disk?.browse(generation, offset, size, matches) { jobContext.ensureActive() }
+    }
+
+    internal suspend fun browseUnfilteredArchiveDisk(
+        generation: Long, offset: Long, size: Int,
+    ): NasaArchiveDiskSnapshot.BrowsePage? = withContext(Dispatchers.IO) {
+        val jobContext = currentCoroutineContext()
+        disk?.browseUnfiltered(generation,offset,size) { jobContext.ensureActive() }
     }
 
     private val referenceNasaCatalog: List<ExoplanetCandidate> = listOf(
@@ -355,12 +364,33 @@ class ExoplanetCatalogRepository internal constructor(
 
     /** Dashboard-only bounded join; the older list route retains its original behavior. */
     internal suspend fun <T> readMixedDashboard(
-        directory: File, generation: Long?, useRows: (Iterable<ExoplanetCandidate>, () -> Unit) -> T,
+        directory: File, generation: Long?, reuse: (String, () -> Unit) -> T?,
+        useRows: (String, Iterable<ExoplanetCandidate>, () -> Unit) -> T,
     ): T = withContext(Dispatchers.IO) {
         val ctx = currentCoroutineContext()
         val local = pureTicCatalogRepo.dynamicCatalogFlow.value
         val refresh = state.value
         val officialIsLive = !refresh.isStale && refresh.liveCount > 0 && refresh.lastFetchedMs == generation
+        val sha = java.security.MessageDigest.getInstance("SHA-256")
+        fun encode(text: String) {
+            val bytes = text.toByteArray(Charsets.UTF_8)
+            sha.update(java.nio.ByteBuffer.allocate(4).putInt(bytes.size).array())
+            sha.update(bytes)
+        }
+        fun officialDigest(): String? = generation?.let { pinned ->
+            val fingerprint = java.security.MessageDigest.getInstance("SHA-256")
+            checkNotNull(disk).addMixedSourceDigest(pinned, fingerprint, ctx::ensureActive)
+            fingerprint.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+        }
+        val officialSource = officialDigest()
+        encode("SINTESYS|exoplanet-mixed-join-v1|$generation|$officialIsLive|${officialSource.orEmpty()}")
+        val gson = com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create()
+        encode("bundled:${offlineReference.size}")
+        offlineReference.forEach { ctx.ensureActive(); encode(gson.toJson(it)) }
+        encode("pure:${local.size}")
+        local.forEach { ctx.ensureActive(); encode(gson.toJson(pureTicCatalogRepo.toExoplanetCandidate(it))) }
+        val scope = sha.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+        reuse(scope, ctx::ensureActive)?.let { return@withContext it }
         MixedCatalogDiskJoin(directory).use { join ->
             join.build {
                 generation?.let { pinned ->
@@ -370,7 +400,8 @@ class ExoplanetCatalogRepository internal constructor(
                 offlineReference.forEach { ctx.ensureActive(); offline(it) }
                 local.forEach { ctx.ensureActive(); pure(pureTicCatalogRepo.toExoplanetCandidate(it)) }
             }
-            join.read { useRows(it, ctx::ensureActive) }
+            check(officialDigest() == officialSource) { "NASA source changed while constructing the combined chart" }
+            join.read { useRows(scope, it, ctx::ensureActive) }
         }
     }
 
@@ -403,31 +434,53 @@ class ExoplanetCatalogRepository internal constructor(
                 val now=System.currentTimeMillis()
                 val storage = checkNotNull(disk) { "Persistent NASA catalog storage unavailable" }
                 val refreshContext = currentCoroutineContext()
-                val snapshot = storage.newSpool().use { spool ->
-                    val ps = spool.stage("pscomppars") { emit ->
-                        fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
-                            emit(mapNasaConfirmed(it,now), null)
+                val pending = recoverableStaging?.let(storage::newRecoverableSpool)
+                var acquisitionMillis = now
+                var restored = false
+                val snapshot = (pending ?: storage.newSpool()).use { spool ->
+                    val recovery = if (pending == null) null else
+                        spool.restoreVerifiedCohort(now, storage.latestGeneration(now), refreshContext::ensureActive)
+                    val counts = if (recovery != null) {
+                        restored = true
+                        acquisitionMillis = recovery.retrievedMillis
+                        recovery.counts
+                    } else {
+                        val ps = spool.stage("pscomppars") { emit ->
+                            fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
+                                emit(mapNasaConfirmed(it,now), null)
+                            }
                         }
-                    }
-                    val toi = spool.stage("toi") { emit ->
-                        fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
-                            emit(mapNasaToi(it,now), toiNumber(it.toi)?.let { n -> "TOI-$n" })
+                        val toi = spool.stage("toi") { emit ->
+                            fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
+                                emit(mapNasaToi(it,now), toiNumber(it.toi)?.let { n -> "TOI-$n" })
+                            }
                         }
-                    }
-                    val koi = spool.stage("cumulative") { emit ->
-                        fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
-                            emit(mapNasaKoi(it,now), null)
+                        val koi = spool.stage("cumulative") { emit ->
+                            fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
+                                emit(mapNasaKoi(it,now), null)
+                            }
                         }
+                        val fetched = mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi)
+                        if (pending != null) spool.retainVerifiedCohort(now, refreshContext::ensureActive)
+                        fetched
                     }
-                    val counts = mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi)
-                    spool.withMergeIndex(counts, refreshContext::ensureActive) { index ->
-                        storage.writeMerged(now, counts, index, refreshContext::ensureActive)
+                    val result = try {
+                        spool.withMergeIndex(counts, refreshContext::ensureActive) { index ->
+                            storage.writeMerged(acquisitionMillis, counts, index, refreshContext::ensureActive)
+                        }
+                    } catch (e: NasaArchiveDiskOnlyException) {
+                        if (pending != null) spool.published()
+                        throw e
                     }
+                    if (pending != null) spool.published()
+                    result
                 }
-                remote.value=Population(snapshot.rows,snapshot.sourceToiIds)
-                state.value=CatalogRefreshState(lastFetchedMs=now,isStale=false,liveCount=snapshot.rows.size,
-                    rawTableCounts=snapshot.rawTableCounts)
-                true
+                remote.value = Population(if (restored) snapshot.offlineRows() else snapshot.rows, snapshot.sourceToiIds)
+                state.value = CatalogRefreshState(lastFetchedMs = acquisitionMillis, isStale = restored,
+                    liveCount = if (restored) 0 else snapshot.rows.size,
+                    cachedCount = if (restored) snapshot.rows.size else 0,
+                    rawTableCounts = snapshot.rawTableCounts)
+                !restored
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

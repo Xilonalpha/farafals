@@ -109,4 +109,42 @@ class ArchivePresentationTest {
             }
         } finally { root.deleteRecursively() }
     }
+    @Test fun durableChartReopensReconcilesAndRejectsChangedScopeOrCorruption() {
+        val root = java.nio.file.Files.createTempDirectory("mixed-chart-durable-test").toFile()
+        val firstScope = "a".repeat(64)
+        val newScope = "b".repeat(64)
+        val rows = List(711) { catalog.copy(toiId = "fixture-$it") }
+        val cache = com.synthesis.ui.screens.MixedDashboardDiskChart
+        try {
+            cache.publish(root, firstScope, rows).close()
+            assertNull(cache.reopen(root, newScope))
+            val preserved = root.listFiles().orEmpty().single()
+            // The producer must not ask for catalogue rows when unchanged.
+            cache.publish(root, firstScope, Iterable { error("must reopen the durable cache before joining") }).use { restored ->
+                assertEquals(711L, restored.rows)
+                assertEquals(711L, restored.radius.sumOf { it.sum() })
+                assertEquals(rows[700], restored.page(700).first())
+                assertEquals(11, restored.page(700).size)
+                assertTrue(RechartsDashboardHtmlBuilder.buildHtml(restored.page(700)).contains("fixture-710"))
+            }
+            assertTrue(preserved.isDirectory)
+            assertThrows(java.util.concurrent.CancellationException::class.java) {
+                cache.publish(root, newScope, rows) { throw java.util.concurrent.CancellationException() }
+            }
+            cache.reopen(root, firstScope)?.close() ?: error("previous generation lost on canceled replacement")
+            assertEquals(1, root.listFiles().orEmpty().size)
+            val index = preserved.resolve("offsets")
+            java.io.RandomAccessFile(index, "rw").use { it.seek(9); it.writeByte(123) }
+            assertNull(cache.reopen(root, firstScope)) // same length offset mutation
+            cache.publish(root, firstScope, rows).close()
+            val records = preserved.resolve("records")
+            java.io.RandomAccessFile(records, "rw").use { it.setLength(it.length() - 1) }
+            assertNull(cache.reopen(root, firstScope))
+            cache.publish(root, firstScope, rows).close()
+            val manifest = preserved.resolve("manifest")
+            manifest.appendText(" ")
+            assertNull(cache.reopen(root, firstScope))
+        } finally { root.deleteRecursively() }
+    }
+
 }

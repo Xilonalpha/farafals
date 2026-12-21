@@ -30,7 +30,7 @@ def header(data, offset):
     raise ValueError('missing FITS END')
 
 
-def read(path, code, quarter):
+def read(path, code, quarter, include_error=False):
     data=path.read_bytes()
     if hashlib.sha256(data).hexdigest()!=PINS[code]:
         raise ValueError(f'wrong official FITS pin: {path}')
@@ -49,6 +49,8 @@ def read(path, code, quarter):
                         offsets=[0,32,36,40],itemsize=int(h['NAXIS1'])))
     r=np.frombuffer(data,dtype=dtype,count=int(h['NAXIS2']),offset=rows)
     good=(r['q']==0)&np.isfinite(r['t'])&np.isfinite(r['f'])&np.isfinite(r['e'])&(r['e']>0)
+    if include_error:
+        return r['t'][good]-167.,r['f'][good],r['e'][good],float(h['TIMEDEL'])
     return r['t'][good]-167.,r['f'][good],int(len(r)),int(good.sum())
 
 

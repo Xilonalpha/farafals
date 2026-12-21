@@ -70,7 +70,7 @@ SENSITIVITIES = {'b': {'period':.040,'conjunction':.011,'inclination_deg':.50,'n
                  'c': {'period':.072,'conjunction':.016,'inclination_deg':.010,'node_deg':.50}}
 
 
-def predict(key, op, tolerance=1e-10, spacing=SCAN_SPACING, binary=BINARY, mass_a=GMA, mass_ratio=Q):
+def integrate_geometry(op, tolerance=1e-10, binary=BINARY, mass_a=GMA, mass_ratio=Q):
     mu = mass_a*(1+mass_ratio)
 
     def components(t):
@@ -95,6 +95,12 @@ def predict(key, op, tolerance=1e-10, spacing=SCAN_SPACING, binary=BINARY, mass_
         state = sol.sol(t)
         A, _, velA = components(t)
         return state[:3]-A, state[3:]-velA
+
+    return geometry
+
+
+def predict(key, op, tolerance=1e-10, spacing=SCAN_SPACING, binary=BINARY, mass_a=GMA, mass_ratio=Q):
+    geometry = integrate_geometry(op, tolerance, binary, mass_a, mass_ratio)
 
     def derivative(t):
         r, v = geometry(t)

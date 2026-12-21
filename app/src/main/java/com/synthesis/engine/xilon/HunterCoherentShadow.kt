@@ -1,0 +1,144 @@
+package com.synthesis.engine.xilon
+
+import kotlin.math.*
+
+internal data class HunterShadowBox(val periodDays: Double, val midTransitBtjd: Double, val durationDays: Double,
+                                    val commonDepth: Double, val improvement: Double)
+internal data class HunterShadowSearch(val state: String, val trialPeriods: Int = 0,
+    val best: HunterShadowBox? = null, val rivalPhaseSeparatedImprovement: Double? = null)
+
+internal data class HunterShadowSignedDepth(val inRows: Int, val outRows: Int,
+                                           val depth: Double, val weightedContrast: Double)
+
+// Offline shadow-only: this helper can never return a production alert/candidate type.
+internal object HunterCoherentShadow {
+    private const val BINS = 512
+    private const val MAX_PERIODS = 40_000
+    private const val MAX_ROW_VISITS = 500_000_000L
+
+    private data class Rows(val t: DoubleArray, val y: DoubleArray, val w: DoubleArray) {
+        val n get() = t.size
+    }
+
+    private fun prepare(rows: List<RawFitsCadence>): Rows? {
+        if (rows.size < 30 || rows.size > 200_000) return null
+        val t = DoubleArray(rows.size)
+        val y = DoubleArray(rows.size)
+        val w = DoubleArray(rows.size)
+        for ((i, row) in rows.withIndex()) {
+            val sigma = row.fluxError ?: return null
+            val weight = 1/(sigma*sigma)
+            if (!row.btjd.isFinite() || !row.detrendedFlux.isFinite() || !sigma.isFinite() ||
+                sigma<=0 || !weight.isFinite() || weight<=0 || (i>0 && row.btjd<=t[i-1])) return null
+            t[i]=row.btjd
+            y[i]=row.detrendedFlux-1
+            w[i]=weight
+        }
+        return Rows(t,y,w)
+    }
+
+    // One common fitted depth; project out a separate constant from each discovery sector.
+    // The full declared local frequency grid is scanned, or else the function abstains.
+    fun search(discoveryFirst: List<RawFitsCadence>, discoverySecond: List<RawFitsCadence>,
+               seedDays: Double, minimumDays: Double, maximumDays: Double,
+               durationsDays: DoubleArray): HunterShadowSearch {
+        if (!seedDays.isFinite() || !minimumDays.isFinite() || !maximumDays.isFinite() ||
+            minimumDays<=0 || maximumDays<=minimumDays || seedDays !in minimumDays..maximumDays ||
+            durationsDays.size !in 1..8 || durationsDays.any{!it.isFinite() || it<=0 || it>=.2*minimumDays})
+            return HunterShadowSearch("INVALID_SEARCH")
+        val a=prepare(discoveryFirst) ?: return HunterShadowSearch("INVALID_FIRST_DISCOVERY")
+        val b=prepare(discoverySecond) ?: return HunterShadowSearch("INVALID_SECOND_DISCOVERY")
+        if (b.t.first()<=a.t.last()) return HunterShadowSearch("NONINDEPENDENT_DISCOVERY")
+        val base=a.t.first()
+        val span=b.t.last()-base
+        val localMin=max(minimumDays,seedDays*.997)
+        val localMax=min(maximumDays,seedDays*1.003)
+        val firstF=1/localMax
+        val lastF=1/localMin
+        val minD=durationsDays.minOrNull()!!
+        val maxStep=minD/(5*localMax*span)
+        val count=ceil((lastF-firstF)/maxStep)+1
+        if (!count.isFinite() || count>MAX_PERIODS || count*(a.n+b.n)>MAX_ROW_VISITS)
+            return HunterShadowSearch("UNSEARCHED_BUDGET")
+        val n=count.toInt()
+        if (n<2 || minD/localMax*BINS<2) return HunterShadowSearch("INVALID_GRID")
+        val slope=(lastF-firstF)/(n-1)
+        val weights=Array(2){DoubleArray(2*BINS+1)}
+        val fluxes=Array(2){DoubleArray(2*BINS+1)}
+        val binWeights=Array(2){DoubleArray(BINS)}
+        val binFluxes=Array(2){DoubleArray(BINS)}
+        val scoreByF=DoubleArray(n)
+        val durationBins=IntArray(durationsDays.size)
+        val samples=arrayOf(a,b)
+        var best:HunterShadowBox?=null
+        for (i in 0 until n) {
+            val f=firstF+i*slope
+            for (s in 0..1) {
+                val rows=samples[s]
+                val bw=binWeights[s]; val bf=binFluxes[s]
+                val w=weights[s]; val y=fluxes[s]
+                bw.fill(0.0); bf.fill(0.0)
+                for (j in 0 until rows.n) {
+                    val cycle=(rows.t[j]-base)*f
+                    val k=((cycle-floor(cycle))*BINS).toInt().coerceIn(0,BINS-1)
+                    bw[k]+=rows.w[j]
+                    bf[k]+=rows.w[j]*rows.y[j]
+                }
+                for (j in 0 until 2*BINS) {
+                    val k=j and (BINS-1)
+                    w[j+1]=w[j]+bw[k]
+                    y[j+1]=y[j]+bf[k]
+                }
+            }
+            for (k in durationBins.indices) durationBins[k]=(durationsDays[k]*f*BINS).roundToInt()
+            for (l in durationBins) for (j in 0 until BINS) {
+                var info=0.0; var rhs=0.0; var valid=true
+                val q=j+l
+                for (s in 0..1) {
+                    val w=weights[s]; val y=fluxes[s]
+                    val ws=w[BINS]; val ys=y[BINS]
+                    val iW=w[q]-w[j]
+                    if (iW<=0 || iW>=ws) { valid=false; break }
+                    info+=iW*(ws-iW)/ws
+                    rhs+=iW*ys/ws-(y[q]-y[j])
+                }
+                if (!valid || info<=0 || rhs<=0) continue
+                val gain=rhs*rhs/info
+                if (!gain.isFinite()) return HunterShadowSearch("NUMERICAL_FAILURE")
+                if (gain>scoreByF[i]) scoreByF[i]=gain
+                if (best==null || gain>best.improvement) {
+                    val p=1/f
+                    best=HunterShadowBox(p,base+(j+.5*l)/BINS*p,l.toDouble()/BINS*p,rhs/info,gain)
+                }
+            }
+        }
+        val fit=best ?: return HunterShadowSearch("NO_POSITIVE_BOX",n)
+        val aliasGap=2*fit.durationDays/fit.periodDays
+        val rival=scoreByF.indices.asSequence()
+            .filter { abs(firstF+it*slope-1/fit.periodDays)*span>aliasGap }
+            .maxOfOrNull { scoreByF[it] }
+        return HunterShadowSearch("SHADOW_LOCAL_ONLY",n,fit,rival)
+    }
+
+    // Freeze candidate shape and timing; this records signed evidence, never standard deviations/FAP.
+    fun signedDepth(rows: List<RawFitsCadence>, box: HunterShadowBox, phaseOffset: Double): HunterShadowSignedDepth? {
+        if (!phaseOffset.isFinite() || !box.periodDays.isFinite() || !box.midTransitBtjd.isFinite() ||
+            !box.durationDays.isFinite() || box.periodDays<=0 || box.durationDays<=0 ||
+            box.durationDays>=.2*box.periodDays) return null
+        val data=prepare(rows) ?: return null
+        var iw=0.0; var ow=0.0; var iy=0.0; var oy=0.0; var ni=0; var no=0
+        val half=box.durationDays/(2*box.periodDays)
+        for (j in 0 until data.n) {
+            val c=(data.t[j]-box.midTransitBtjd)/box.periodDays-phaseOffset
+            if (abs(c-round(c))<half) {
+                iw+=data.w[j]; iy+=data.w[j]*data.y[j]; ni++
+            } else {
+                ow+=data.w[j]; oy+=data.w[j]*data.y[j]; no++
+            }
+        }
+        if (iw<=0 || ow<=0) return null
+        val depth=oy/ow-iy/iw
+        val score=depth*sqrt(iw*ow/(iw+ow))
+        return if(depth.isFinite() && score.isFinite()) HunterShadowSignedDepth(ni,no,depth,score) else null
+    }
+}

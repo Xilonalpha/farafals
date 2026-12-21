@@ -64,21 +64,57 @@ def merge_registers(root: Path, output: Path) -> int:
     return len(result)
 
 
-def file_review_index(manifest: dict, output: Path) -> None:
+SEMANTIC_FIELDS = ("file", "sha256", "invariant_checked", "evidence", "unresolved")
+
+
+def read_semantic_receipts(root: Path, ledger: Path) -> dict:
+    """Receipt rows describe scoped human review, never a proof of whole-file correctness."""
+    entries = {}
+    if not ledger.is_file():
+        return entries
+    with ledger.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, dialect="excel-tab")
+        if tuple(reader.fieldnames or ()) != SEMANTIC_FIELDS:
+            raise ValueError("Invalid semantic receipt schema")
+        for row in reader:
+            name = row["file"]
+            p = Path(name)
+            if (not all(row.get(k, "").strip() for k in SEMANTIC_FIELDS) or p.is_absolute() or
+                    ".." in p.parts or p.suffix != ".kt" or not name.startswith("app/src/main/") or
+                    not re.fullmatch(r"[a-f0-9]{64}", row["sha256"]) or name in entries):
+                raise ValueError(f"Invalid or duplicate semantic receipt: {name}")
+            artifact = Path(row["evidence"].split("#", 1)[0])
+            if artifact.is_absolute() or ".." in artifact.parts or not (root / artifact).is_file():
+                raise ValueError(f"Missing or out-of-project evidence for {name}")
+            entries[name] = row
+    return entries
+
+
+def file_review_index(manifest: dict, output: Path, receipts: dict | None = None) -> None:
     """Map reviewed findings to each file, without promoting a partial review to full."""
     by_file = {}
     with (output / "reviewed-limits.tsv").open(encoding="utf-8", newline="") as handle:
         for row in csv.DictReader(handle, dialect="excel-tab"):
             by_file.setdefault(row["file"], []).append(row)
-    keys = ("file", "sha256", "lines", "candidate_lines", "reviewed_rows", "evidence_registers", "state")
+    receipts = receipts or {}
+    keys = ("file", "sha256", "lines", "candidate_lines", "reviewed_rows", "evidence_registers", "state",
+            "semantic_state", "invariant_checked", "semantic_evidence", "semantic_unresolved")
     with (output / "file-review-index.tsv").open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=keys, dialect="excel-tab", lineterminator="\n")
         writer.writeheader()
         for item in manifest["file_manifest"]:
             reviewed = by_file.get(item["file"], [])
+            receipt = receipts.get(item["file"], {})
+            current = receipt.get("sha256") == item["sha256"]
+            semantic = ("SCOPED_REVIEW_EXACT_BYTES" if current else "STALE_REVIEW_NOT_CURRENT"
+                        if receipt else "NO_SCOPED_SEMANTIC_REVIEW")
             writer.writerow({**item, "reviewed_rows": len(reviewed),
                              "evidence_registers": ",".join(sorted({row["register"] for row in reviewed})),
-                             "state": "REVIEWED_FINDINGS_ONLY" if reviewed else "SOURCE_INVENTORY_ONLY"})
+                             "state": "REVIEWED_FINDINGS_ONLY" if reviewed else "SOURCE_INVENTORY_ONLY",
+                             "semantic_state": semantic,
+                             "invariant_checked": receipt.get("invariant_checked", "") if current else "",
+                             "semantic_evidence": receipt.get("evidence", "") if current else "",
+                             "semantic_unresolved": receipt.get("unresolved", "") if current else ""})
 
 
 def scan(root: Path, output: Path) -> dict:
@@ -125,6 +161,12 @@ if __name__ == "__main__":
     root = arguments.root.resolve()
     result = scan(root, arguments.out)
     result["reviewed_rows"] = merge_registers(root, arguments.out)
-    file_review_index(result, arguments.out)
+    receipts = read_semantic_receipts(root, root / "repair_audit/limitations/semantic-receipts.tsv")
+    file_review_index(result, arguments.out, receipts)
+    current = sum(receipts.get(row["file"], {}).get("sha256") == row["sha256"]
+                  for row in result["file_manifest"])
+    result["scoped_semantic_reviews_current"] = current
+    result["semantic_receipts_not_current"] = len(receipts) - current
+    result["without_current_scoped_review"] = result["files"] - current
     (arguments.out / "inventory.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({key: value for key, value in result.items() if key != "file_manifest"}, ensure_ascii=False))

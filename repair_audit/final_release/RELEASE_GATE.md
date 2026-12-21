@@ -68,3 +68,9 @@ The dashboard reuses the canonical case-normalized “loaded records” entry
 instead of adding a second differently capitalized translation. Keep both
 existing collision assertions enabled; the exact candidate must pass them
 before declaring the local JVM or localization gates clean.
+
+For the [persistent-scope candidate](../limitations/DEC21_PERSISTENT_SCOPE_AND_PHYSICS.md),
+require exact-SHA visual and instrumented evidence again. Reopened persisted
+indexes do not waive raw source provenance. A bright validated known-planet
+benchmark does not authorize promoting other targets or adopting uncalibrated
+FAP. No publication is performed by these checks.

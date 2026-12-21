@@ -143,6 +143,23 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         }.getOrNull()
     }
 
+    /** Adds the exact pinned source bytes to the caller's chart scope without retaining rows. */
+    fun addMixedSourceDigest(retrievedMillis: Long, digest: java.security.MessageDigest, checkActive: () -> Unit) {
+        val path = listOf(file, diskOnly).firstOrNull {
+            generation(it, System.currentTimeMillis()) == retrievedMillis
+        } ?: error("NASA generation is no longer available")
+        digest.update(java.nio.ByteBuffer.allocate(8).putLong(path.length()).array())
+        path.inputStream().use { input ->
+            val bytes = ByteArray(64 * 1024)
+            while (true) {
+                checkActive()
+                val count = input.read(bytes)
+                if (count < 0) break
+                digest.update(bytes, 0, count)
+            }
+        }
+    }
+
     /** Stream one pinned generation into a transactional consumer, or fail before it is published. */
     fun visitForMix(
         retrievedMillis: Long, checkActive: () -> Unit,
@@ -151,6 +168,12 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         val path = listOf(file, diskOnly).firstOrNull {
             generation(it, System.currentTimeMillis()) == retrievedMillis
         } ?: error("NASA generation is no longer available")
+        visitFrom(path,retrievedMillis,checkActive,visitRow,visitSourceToi)
+    }
+
+    private fun visitFrom(path: File, retrievedMillis: Long, checkActive: () -> Unit,
+        visitRow: (ExoplanetCandidate) -> Unit, visitSourceToi: (String) -> Unit,
+    ) {
         path.bufferedReader(Charsets.UTF_8).use {
             val r = com.google.gson.stream.JsonReader(it)
             val rowAdapter = gson.getAdapter(ExoplanetCandidate::class.java)
@@ -206,69 +229,74 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
     fun browse(
         retrievedMillis: Long, offset: Long, size: Int,
         matches: (ExoplanetCandidate) -> Boolean, checkActive: () -> Unit = {}
+    ): BrowsePage? = browseInternal(retrievedMillis,offset,size,matches,checkActive)
+
+    /** Use the persistent seek path only when selection is provably the full generation. */
+    fun browseUnfiltered(retrievedMillis: Long, offset: Long, size: Int,
+        checkActive: () -> Unit = {}
+    ): BrowsePage? = browseInternal(retrievedMillis,offset,size,null,checkActive)
+
+    private fun browseInternal(retrievedMillis: Long, offset: Long, size: Int,
+        matches: ((ExoplanetCandidate) -> Boolean)?, checkActive: () -> Unit
     ): BrowsePage? {
         require(offset >= 0 && size in 1..ARCHIVE_PAGE_SIZE)
-        for (path in listOf(file, diskOnly)) {
-            if (generation(path, System.currentTimeMillis()) != retrievedMillis) continue
-            val result = try {
-                path.bufferedReader(Charsets.UTF_8).use {
-                    val r = com.google.gson.stream.JsonReader(it)
-                    val page = ArrayList<ExoplanetCandidate>(size)
-                    val adapter = gson.getAdapter(ExoplanetCandidate::class.java)
-                    var sawRows = false
-                    var total = 0L
-                    var matching = 0L
-                    var unknownPeriod = 0L
-                    val periodBins = LongArray(5)
-                    val radiusBins = LongArray(5)
-                    val pairCounts = Array(6) { LongArray(6) }
-                    var unknownRadius = 0L
-                    var confirmed = 0L
-                    var unvetted = 0L
-                    r.beginObject()
-                    check(r.nextName() == "retrievedMillis" && r.nextLong() == retrievedMillis)
-                    while (r.hasNext()) when (r.nextName()) {
-                        "rows" -> {
-                            check(!sawRows)
-                            sawRows = true
-                            r.beginArray()
-                            while (r.hasNext()) {
-                                checkActive()
-                                val row = checkNotNull(adapter.read(r))
-                                check(row.archiveRetrievedAtMillis == retrievedMillis && row.archiveObjectKey != null &&
-                                    row.archiveTable != null && !row.isLocalSnapshot)
-                                total++
-                                if (matches(row)) {
-                                    if (matching >= offset && page.size < size) page.add(row.copy(isLocalSnapshot = true))
-                                    matching++
-                                    val flags = com.synthesis.domain.model.archivePopulationFlags(row)
-                                    if (flags.confirmed) confirmed++
-                                    if (flags.unvetted) unvetted++
-                                    val rawRadiusBin = radiusBin(row.planetRadiusEarth)
-                                    if (rawRadiusBin == 5) unknownRadius++ else radiusBins[rawRadiusBin]++
-                                    val periodBin = periodBin(row.orbitalPeriodDays)
-                                    if (periodBin == 5) unknownPeriod++ else periodBins[periodBin]++
-                                    pairCounts[periodBin][radiusBin(archiveChartRadius(row))]++
-                                }
-                            }
-                            r.endArray()
-                        }
-                        else -> r.skipValue()
+        for (path in listOf(file,diskOnly)) {
+            checkActive()
+            if (generation(path,System.currentTimeMillis()) != retrievedMillis) continue
+            if (matches == null) {
+                val indexed = try {
+                    NasaArchiveSeekIndex(path,gson).page(retrievedMillis,offset,size,checkActive) { save ->
+                        scanBrowse(path,retrievedMillis,0,0,{ true },checkActive,save)
                     }
-                    r.endObject()
-                    check(r.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT && sawRows && total > 0 && offset <= matching)
-                    BrowsePage(retrievedMillis, page, matching, total, offset, periodBins.toList(), unknownPeriod,
-                        radiusBins.toList(), unknownRadius, confirmed, unvetted,
-                        PeriodRadiusDensity(pairCounts.map { it.toList() }))
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
+                if (indexed != null) return indexed
             }
+            // Index unavailable (e.g. low storage): run the exact full scan instead
+            // of returning an incomplete page or suppressing an arbitrary predicate.
+            val result = try {
+                NasaArchiveSeekIndex(path,gson).readPinned(checkActive) {
+                    scanBrowse(path,retrievedMillis,offset,size,matches ?: { true },checkActive) {}
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { null }
             if (result != null) return result
         }
         return null
+    }
+
+    private fun scanBrowse(path:File,retrievedMillis:Long,offset:Long,size:Int,
+        matches:(ExoplanetCandidate)->Boolean,checkActive:()->Unit,
+        matchedRow:(ExoplanetCandidate)->Unit):BrowsePage {
+        val page = ArrayList<ExoplanetCandidate>(size)
+        var total = 0L
+        var matching = 0L
+        var unknownPeriod = 0L
+        val periodBins = LongArray(5)
+        val radiusBins = LongArray(5)
+        val pairCounts = Array(6) { LongArray(6) }
+        var unknownRadius = 0L
+        var confirmed = 0L
+        var unvetted = 0L
+        visitFrom(path,retrievedMillis,checkActive,{ row ->
+            total++
+            if (matches(row)) {
+                if (matching >= offset && page.size < size) page.add(row.copy(isLocalSnapshot = true))
+                matching++
+                val flags = com.synthesis.domain.model.archivePopulationFlags(row)
+                if (flags.confirmed) confirmed++
+                if (flags.unvetted) unvetted++
+                val rawRadiusBin = radiusBin(row.planetRadiusEarth)
+                if (rawRadiusBin == 5) unknownRadius++ else radiusBins[rawRadiusBin]++
+                val periodBin = periodBin(row.orbitalPeriodDays)
+                if (periodBin == 5) unknownPeriod++ else periodBins[periodBin]++
+                pairCounts[periodBin][radiusBin(archiveChartRadius(row))]++
+                matchedRow(row)
+            }
+        },{})
+        check(offset <= matching)
+        return BrowsePage(retrievedMillis,page,matching,total,offset,periodBins.toList(),unknownPeriod,
+            radiusBins.toList(),unknownRadius,confirmed,unvetted,PeriodRadiusDensity(pairCounts.map { it.toList() }))
     }
 
     private fun periodBin(days: Double?): Int = when {
@@ -288,6 +316,9 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         radius < 4.0 -> 3
         else -> 4
     }
+
+    fun newRecoverableSpool(directory: File): NasaArchiveDiskSpool =
+        NasaArchiveDiskSpool(directory, maxBytes, recoverable = true)
 
     fun newSpool(): NasaArchiveDiskSpool {
         val dir = checkNotNull(file.parentFile)

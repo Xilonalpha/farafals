@@ -109,7 +109,9 @@ fun ExoplanetDashboardScreen(
 
 @Composable
 private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?) {
-    val directory = androidx.compose.ui.platform.LocalContext.current.cacheDir
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val directory = context.cacheDir
+    val persisted = remember(context.filesDir) { context.filesDir.resolve("mixed-dashboard-index") }
     val revision by produceState<Long?>(null, viewModel) {
         var next = 0L
         viewModel.mixedSourcesChanged.collect { value = ++next }
@@ -119,8 +121,13 @@ private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?)
         if (revision == null) return@produceState
         var built: MixedDashboardDiskChart? = null
         try {
-            viewModel.readMixedDashboard(directory, generation) { candidates, checkActive ->
-                built = MixedDashboardDiskChart.create(directory, candidates, checkActive)
+            viewModel.readMixedDashboard(
+                directory, generation,
+                reuse = { scope, checkActive ->
+                    MixedDashboardDiskChart.reopen(persisted, scope, checkActive)?.also { built = it }
+                }
+            ) { scope, candidates, checkActive ->
+                MixedDashboardDiskChart.publish(persisted, scope, candidates, checkActive).also { built = it }
             }
             value = Result.success(checkNotNull(built))
             kotlinx.coroutines.awaitCancellation()

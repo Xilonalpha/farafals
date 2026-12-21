@@ -109,12 +109,13 @@ class ExoplanetViewModel @Inject constructor(
     val archiveGenerationChecked = _archiveGenerationChecked.asStateFlow()
 
     internal suspend fun summarizeNasaDashboard(generation: Long): NasaArchiveDiskSnapshot.BrowsePage? =
-        repository.browseArchiveDisk(generation, 0L, 1) { true }
+        repository.browseUnfilteredArchiveDisk(generation, 0L, 1)
 
     internal val mixedSourcesChanged get() = repository.mixedSourcesChanged
     internal suspend fun <T> readMixedDashboard(
-        directory: java.io.File, generation: Long?, read: (Iterable<ExoplanetCandidate>, () -> Unit) -> T,
-    ): T = repository.readMixedDashboard(directory, generation, read)
+        directory: java.io.File, generation: Long?, reuse: (String, () -> Unit) -> T?,
+        read: (String, Iterable<ExoplanetCandidate>, () -> Unit) -> T,
+    ): T = repository.readMixedDashboard(directory, generation, reuse, read)
 
     fun stopCombinedCatalog() {
         loadJob?.cancel()
@@ -165,13 +166,16 @@ class ExoplanetViewModel @Inject constructor(
         }
         viewModelScope.launch {
             combine(_archiveGeneration, _browseOffset, _selectedFilter, _searchQuery) { generation, offset, filter, query ->
-                Triple(generation, offset, archiveFilterAndSearch(filter, query))
+                Triple(generation, offset,
+                    if (filter == ExoplanetFilter.ALL && query.isBlank()) null else archiveFilterAndSearch(filter, query))
             }.collectLatest { (generation, offset, matches) ->
                 _browsePage.value = null
                 _browseLoading.value = generation != null && offset != null
                 try {
                     if (generation != null && offset != null) {
-                        val page = repository.browseArchiveDisk(generation, offset, ARCHIVE_BROWSE_PAGE_SIZE, matches)
+                        val page = if (matches == null)
+                            repository.browseUnfilteredArchiveDisk(generation,offset,ARCHIVE_BROWSE_PAGE_SIZE)
+                        else repository.browseArchiveDisk(generation,offset,ARCHIVE_BROWSE_PAGE_SIZE,matches)
                         if (page == null && offset != 0L) _browseOffset.value = 0L
                         _browsePage.value = page
                     }

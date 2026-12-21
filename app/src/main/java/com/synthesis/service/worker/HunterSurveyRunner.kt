@@ -20,6 +20,7 @@ import com.synthesis.service.worker.HunterStatus.Kind
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.engine.xilon.HunterChronologicalWindows
+import com.synthesis.engine.xilon.HunterChronologicalSpace
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
 import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
@@ -749,15 +750,27 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("completedGrids", org.json.JSONArray(result.completedGrids))
                 .put("coverageClaim", "EVALUATED_GRIDS_ONLY")
                 .put("shortBandPromoted", false)
-            if (plan != null) summary.put("adaptivePlan", JSONObject()
+            if (plan != null) {
+                val standard = indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation
+                val fast = cadenceInventory?.fastProducts.orEmpty()
+                val metadataSpace = runCatching { HunterChronologicalSpace.from(standard, fast) }.getOrNull()
+                summary.put("adaptivePlan", JSONObject()
                 .put("policy", HunterSectorPlanner.POLICY)
                 .put("source", HunterSectorPlanner.SNAPSHOT)
                 .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
                 .put("cadenceSupplementSha256", HunterSectorPlanner.CADENCE_INDEX_SHA256)
-                .put("alternateChronologicalCuts", HunterChronologicalWindows.windows(
-                    indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation,
-                    cadenceInventory?.fastProducts.orEmpty(),
-                ).count())
+                .put("alternateChronologicalCuts", HunterChronologicalWindows.windows(standard, fast).count())
+                .put("chronologicalMetadataSpace", metadataSpace?.let {
+                    JSONObject().put("policy", HunterChronologicalSpace.POLICY)
+                        .put("scope", "METADATA_ONLY_NOT_OBSERVED_OR_SCORED")
+                        .put("identitySha256", it.identity)
+                        .put("sectorCount", it.sectorCount)
+                        .put("distinctCadenceProducts", it.productCount)
+                        .put("ambiguousCadenceSlotsNotSelected", it.ambiguousCadenceSlots)
+                        .put("clockOrCampaignProductsNotSelected", it.excludedCampaignProducts)
+                        .put("plansDecimal", it.count.toString())
+                        .put("currentProductionPlanOrdinalDecimal", it.ordinalOf(p)?.toString() ?: JSONObject.NULL)
+                } ?: JSONObject().put("scope", "UNVERIFIED_METADATA"))
                 .put("alternateCutStatus", "RESEARCH_NOT_EVALUATED")
                 .put("fast20sMetadataOnly", org.json.JSONArray(cadenceInventory?.fastIndexedSectors.orEmpty()))
                 .put("nonChronologicalMetadataOnly", org.json.JSONArray(cadenceInventory?.unsequencedCampaigns.orEmpty()))
@@ -768,6 +781,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
                 .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
                 .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector })))
+            }
             result.unvetted?.let { summary.put("scopeNotEvaluated", it) }
             if (replayProgress.cohortSize > 0)
                 summary.put("replayOldCohortDone", HunterResiduals.replayProgress(eligible, legacyCursor, tic).finished)
