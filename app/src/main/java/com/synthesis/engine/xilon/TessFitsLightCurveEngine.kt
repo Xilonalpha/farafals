@@ -79,7 +79,9 @@ data class RealFitsBlsResult(
     val residualPeaks: List<ResidualBlsPeak> = emptyList(),
     val acceptedBeforeBinning: Int? = null,
     val secondaryErrorPpm: Double? = null,
-    val residualSearchRequested: Boolean = false
+    val residualSearchRequested: Boolean = false,
+    val fitsSha256: String? = null,
+    val preserveNativeSampling: Boolean = false
 ) {
     // Descriptive frequency separations over the original observing span.
     // No false-alarm interpretation or veto. Compare against every earlier pass.
@@ -145,9 +147,11 @@ class TessFitsLightCurveEngine @Inject constructor(
 
     private class RejectedCurve(reason: String) : Exception(reason)
     private data class VerifiedCurve(val product: MastProductRef, val table: ParsedFitsTable,
-                                     val rows: List<RawFitsCadence>, val bytes: Int)
+                                     val rows: List<RawFitsCadence>, val bytes: Int, val sha256: String)
 
-    private suspend fun loadVerifiedCurve(product: MastProductRef, tic: String): VerifiedCurve {
+    private suspend fun loadVerifiedCurve(
+        product: MastProductRef, tic: String, preserveNativeSampling: Boolean = false
+    ): VerifiedCurve {
         val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" +
             URLEncoder.encode(product.dataUri, "UTF-8")
         val bytes = downloadBoundedBytes(url, 18 * 1024 * 1024)
@@ -160,10 +164,13 @@ class TessFitsLightCurveEngine @Inject constructor(
             throw RejectedCurve("TIC_MISMATCH")
         if (table.qualityFlagStatus != "FILTERED_QUALITY_ZERO") throw RejectedCurve("UNVERIFIED_QUALITY")
         if (table.times.size < 40) throw RejectedCurve("INSUFFICIENT_CADENCES")
-        val rows = detrendLightCurve(table.times, table.fluxes, table.fluxErrors)
+        val ctx = kotlinx.coroutines.currentCoroutineContext()
+        val rows = detrendLightCurve(table.times, table.fluxes, table.fluxErrors,
+            preserveNativeSampling = preserveNativeSampling, checkActive = { ctx.ensureActive() })
         if (rows.size < 20 || !rows.first().btjd.isFinite() || !rows.last().btjd.isFinite() ||
             rows.last().btjd <= rows.first().btjd) throw RejectedCurve("INSUFFICIENT_BASELINE")
-        return VerifiedCurve(product, table, rows, bytes.size)
+        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        return VerifiedCurve(product, table, rows, bytes.size, sha)
     }
 
     /** The published WASP-12 reference uses sector 20 two-minute SPOC observations. */
@@ -219,7 +226,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         requestedSector: Int? = null,
         requestedCadenceSeconds: Int? = null,
         searchResiduals: Boolean = false,
-        allowedSectors: IntRange? = null
+        allowedSectors: IntRange? = null,
+        preserveNativeSampling: Boolean = false
     ): Result<RealFitsBlsResult> = withContext(Dispatchers.IO) {
         try {
             val cleanTic = vettingTic(ticId)?.trimStart('0')
@@ -237,7 +245,7 @@ class TessFitsLightCurveEngine @Inject constructor(
             for (candidate in products) {
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 try {
-                    val verified = loadVerifiedCurve(candidate, cleanTic)
+                    val verified = loadVerifiedCurve(candidate, cleanTic, preserveNativeSampling)
                     if ((requestedSector != null && verified.table.sector != requestedSector) ||
                         (allowedSectors != null && (verified.table.sector ?: 0) !in allowedSectors))
                         throw RejectedCurve("SECTOR_MISMATCH")
@@ -265,15 +273,16 @@ class TessFitsLightCurveEngine @Inject constructor(
             val effectiveMaxP = min(maxPeriodDays, baselineDays * 0.9)
 
             // 5. Run Box Least Squares (BLS) periodogram on detrended cadences
+            val searchContext = kotlinx.coroutines.currentCoroutineContext()
             val bls = runBoxLeastSquares(
                 cadences = cadences,
                 minPeriodDays = minPeriodDays.coerceAtLeast(0.35),
-                maxPeriodDays = effectiveMaxP
+                maxPeriodDays = effectiveMaxP,
+                checkActive = { searchContext.ensureActive() }
             )
 
             // Secondary peaks are exploratory only. Never mix their vetting or
             // period with the original peak and never impute masked observations.
-            val searchContext = kotlinx.coroutines.currentCoroutineContext()
             val residuals = if (searchResiduals)
                 searchMaskedPeaks(cadences, bls, minPeriodDays, maxPeriodDays) { searchContext.ensureActive() }
             else emptyList()
@@ -340,6 +349,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                     nativeCadenceSeconds = parsed.nativeCadenceSeconds,
                     residualPeaks = residuals,
                     residualSearchRequested = searchResiduals,
+                    fitsSha256 = curve.sha256,
+                    preserveNativeSampling = preserveNativeSampling,
                     shape = if (bls.isSignificant) compareTransitShape(cadences, bls.bestPeriodDays,
                         bls.bestEpochBtjd, bls.transitDurationHours, bls.transitDepthPpm / 1e6) else null,
                     sectorCheck = if (bls.isSignificant) checkOtherSector(cleanTic, raDeg, decDeg, parsed, cadences, bls) else SectorCheck()
@@ -920,8 +931,9 @@ class TessFitsLightCurveEngine @Inject constructor(
         times: DoubleArray,
         fluxes: DoubleArray,
         fluxErrors: DoubleArray? = null,
-        // Research only. The production search keeps its established grouped inputs.
+        // Native search retains the original timestamps; legacy grouped callers opt out.
         preserveNativeSampling: Boolean = false,
+        checkActive: () -> Unit = {},
     ): List<RawFitsCadence> {
         if (times.isEmpty() || times.size != fluxes.size || (fluxErrors != null && fluxErrors.size != times.size)) return emptyList()
         // SYN-093: Sort chronologically and deduplicate identical timestamps BEFORE binning or detrending
@@ -1000,6 +1012,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         var left = 0
         var right = 0
         for (i in 0 until m) {
+            if ((i and 255) == 0) checkActive()
             val ti = binnedTimes[i]
             while (left < m && binnedTimes[left] < ti - windowDays * 0.5) left++
             while (right < m && binnedTimes[right] <= ti + windowDays * 0.5) right++

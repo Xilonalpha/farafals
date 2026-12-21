@@ -10,7 +10,7 @@ import kotlin.math.*
 /**
  * Real Photometric Dip Scanner Utility.
  * Scans actual phase-folded or time-series light curve samples for statistically significant
- * flux depressions above the empirical MAD noise floor, without dummy fallback injections.
+ * flux depressions above an exploratory MAD noise floor (not calibrated significance), without dummy fallback injections.
  */
 @Singleton
 class TransitDipScannerUtility @Inject constructor() {
@@ -22,10 +22,20 @@ class TransitDipScannerUtility @Inject constructor() {
 
     // MAST DV LC_DETREND/LC_INIT are fractional residuals around zero.
     // Convert before the positive relative-flux scanner; never discard negative residuals.
-    fun scanDvResiduals(detection: XilonDetectionResult, thresholdSigma: Double): TransitDipScanReport {
-        val points = detection.lightCurveSample.map { NormalizedPoint(it.phase, 1.0 + it.detrendedFlux) }
-        return scanNormalizedPoints(detection.star.ticId, points, detection.orbitalPeriodDays,
-            detection.transitDurationHours, thresholdSigma, true)
+    fun scanDvResiduals(
+        detection: XilonDetectionResult,
+        thresholdSigma: Double,
+        checkActive: () -> Unit = {}
+    ): TransitDipScanReport {
+        val series = detection.foldedPhotometry
+        val points = series?.points.orEmpty().mapIndexed { i, point ->
+            if ((i and 1023) == 0) checkActive()
+            NormalizedPoint(point.phase, 1.0 + point.detrendedFlux)
+        }
+        return scanNormalizedPoints(detection.star.ticId, points, series?.periodDays ?: 0.0,
+            detection.transitDurationHours, thresholdSigma, true,
+            phaseUnit = series?.phaseUnit ?: PhaseUnit.UNKNOWN,
+            checkActive = checkActive).copy(provenance = series?.provenance)
     }
 
     fun scanForRecurringDips(
@@ -41,7 +51,7 @@ class TransitDipScannerUtility @Inject constructor() {
         for (pt in points) {
             when (pt) {
                 is MastPhotometryPoint -> {
-                    if (pt.detrendedFlux.isFinite() && pt.phase.isFinite()) {
+                    if (!pt.displayOnly && !pt.isBinnedVisualAggregate && pt.detrendedFlux.isFinite() && pt.phase.isFinite()) {
                         extracted.add(NormalizedPoint(pt.phase, 1.0 + pt.detrendedFlux))
                     }
                 }
@@ -83,9 +93,16 @@ class TransitDipScannerUtility @Inject constructor() {
         nominalPeriodDays: Double,
         expectedDurationHours: Double,
         sigmaThreshold: Double,
-        isPhaseDomain: Boolean
+        isPhaseDomain: Boolean,
+        phaseUnit: PhaseUnit = PhaseUnit.ORBITAL_PHASE,
+        checkActive: () -> Unit = {}
     ): TransitDipScanReport {
-        val valid = points.filter { it.x.isFinite() && it.flux.isFinite() && it.flux > 0.0 }.groupBy { it.x }.filterValues { it.size == 1 }.values.flatten()
+        val finite = points.filter { it.x.isFinite() && it.flux.isFinite() && it.flux > 0.0 }
+        // Two separate chronological cadences can have exactly the same folded phase.
+        // Deduplication by phase would silently remove both measurements.
+        val valid = if (isPhaseDomain) finite else finite.groupBy { it.x }.values.mapNotNull { it.singleOrNull() }
+        val reportedUnit = phaseUnit.takeIf { isPhaseDomain && it != PhaseUnit.UNKNOWN }
+        checkActive()
         if (valid.size < 8 || !sigmaThreshold.isFinite() || sigmaThreshold < 2.0) {
             return TransitDipScanReport(
                 ticId = ticId,
@@ -100,7 +117,9 @@ class TransitDipScannerUtility @Inject constructor() {
                 noiseFloorPpm = Double.NaN,
                 detectionThresholdSigma = sigmaThreshold,
                 scientificDiagnosis = "Date fotometrice insuficiente (${points.size} puncte) pentru scanarea scăderilor de tranzit.",
-                overallConfidenceScore = 0.0
+                overallConfidenceScore = 0.0,
+                analyzedCadences = valid.size,
+                foldedPhaseUnit = reportedUnit
             )
         }
 
@@ -110,12 +129,13 @@ class TransitDipScannerUtility @Inject constructor() {
         val baseline = sortedFluxes[sortedFluxes.size / 2].takeIf { it > 0.0 } ?: 1.0
         val normPoints = sorted.map { NormalizedPoint(it.x, it.flux / baseline) }
 
-        // Robust out-of-transit noise floor via MAD
+        // Descriptive all-curve scale via MAD; includes the in-transit points.
         val absDevs = normPoints.map { abs(it.flux - 1.0) }.sorted()
         val sigmaPoint = 1.4826 * absDevs[absDevs.size / 2]
         if (!sigmaPoint.isFinite() || sigmaPoint <= 0.0) return TransitDipScanReport(
             ticId, 0, null, null, emptyList(), DipRecurrenceVerdict.IRREGULAR_NOISE_OR_STELLAR_VARIATION,
-            null, null, null, Double.NaN, sigmaThreshold, "Zgomot MAD neestimabil; detecția nu a fost evaluată."
+            null, null, null, Double.NaN, sigmaThreshold, "Zgomot MAD neestimabil; detecția nu a fost evaluată.",
+            analyzedCadences = valid.size, foldedPhaseUnit = reportedUnit
         )
         val noiseFloorPpm = sigmaPoint * 1e6
 
@@ -123,10 +143,11 @@ class TransitDipScannerUtility @Inject constructor() {
         val dipSegments = mutableListOf<List<NormalizedPoint>>()
         val current = mutableListOf<NormalizedPoint>()
         val perPointTrigger = 1.0 - 1.5 * sigmaPoint
-        val gaps = normPoints.zipWithNext { a, b -> b.x - a.x }.sorted()
-        val maxGap = 3.0 * gaps[gaps.size / 2]
+        val gaps = normPoints.zipWithNext { a, b -> b.x - a.x }.filter { it > 0.0 }.sorted()
+        val maxGap = 3.0 * (gaps.getOrNull(gaps.size / 2) ?: 0.0)
 
-        for (pt in normPoints) {
+        for ((index, pt) in normPoints.withIndex()) {
+            if ((index and 1023) == 0) checkActive()
             if (current.isNotEmpty() && pt.x - current.last().x > maxGap) {
                 if (current.size >= 2) dipSegments.add(current.toList())
                 current.clear()
@@ -145,7 +166,8 @@ class TransitDipScannerUtility @Inject constructor() {
         val detectedDips = mutableListOf<DetectedDipSignal>()
         val periodHours = if (nominalPeriodDays > 0.0) nominalPeriodDays * 24.0 else 0.0
 
-        for (seg in dipSegments) {
+        for ((index, seg) in dipSegments.withIndex()) {
+            if ((index and 127) == 0) checkActive()
             val meanFlux = seg.map { it.flux }.average()
             val depthFrac = (1.0 - meanFlux).coerceAtLeast(0.0)
             val nIn = seg.size.toDouble()
@@ -175,12 +197,14 @@ class TransitDipScannerUtility @Inject constructor() {
 
             val depthPpm = depthFrac * 1e6
             val magDelta = -2.5 * log10(meanFlux)
-            val durationHours = if (isPhaseDomain) {
-                if (periodHours > 0.0) (spanX * periodHours) else Double.NaN
-            } else {
-                (spanX * 24.0)
+            val hoursPerUnit = when {
+                !isPhaseDomain -> 24.0
+                phaseUnit == PhaseUnit.HOURS_FROM_MID_TRANSIT -> 1.0
+                periodHours > 0.0 && phaseUnit == PhaseUnit.ORBITAL_PHASE -> periodHours
+                else -> Double.NaN
             }
-            val centerTimeHours = if (isPhaseDomain) centerX * periodHours else (centerX - sorted.first().x) * 24.0
+            val durationHours = spanX * hoursPerUnit
+            val centerTimeHours = if (isPhaseDomain) centerX * hoursPerUnit else (centerX - sorted.first().x) * 24.0
             // Heuristic SNR-derived ranking score (NOT a calibrated statistical probability)
             val snrRankingScore = (100.0 * (1.0 - exp(-snr / 8.0))).coerceIn(0.0, 99.5)
 
@@ -228,7 +252,7 @@ class TransitDipScannerUtility @Inject constructor() {
             val isPrimary = idx == 0
             dip.copy(
                 dipIndex = idx + 1,
-                label = if (isPrimary) "Tranzit Principal" else "Scădere Secundară #${idx + 1}",
+                label = if (isPrimary) "Scăderea cu scorul maxim" else "Scădere #${idx + 1}",
                 isPrimaryTransit = isPrimary,
                 isPeriodicMatch = dip.centerPhase in periodicCenters && dip.snrSigma >= 7.1
             )
@@ -267,7 +291,10 @@ class TransitDipScannerUtility @Inject constructor() {
 
         val verdict = when {
             primary == null -> DipRecurrenceVerdict.IRREGULAR_NOISE_OR_STELLAR_VARIATION
-            secondary != null && isPhaseDomain && abs(abs(secondary.centerPhase - primary.centerPhase) - 0.5) < 0.1 ->
+            secondary != null && reportedUnit != null &&
+                (reportedUnit == PhaseUnit.ORBITAL_PHASE || periodHours > 0.0) &&
+                abs(abs(secondary.centerPhase - primary.centerPhase) /
+                    (if (reportedUnit == PhaseUnit.ORBITAL_PHASE) 1.0 else periodHours) - 0.5) < 0.1 ->
                 DipRecurrenceVerdict.PRIMARY_AND_SECONDARY_OCCULTATION
             !isPhaseDomain && ranked.count { it.isPeriodicMatch } >= 2 && oddEvenSigma != null && oddEvenSigma < 3.0 ->
                 DipRecurrenceVerdict.PERIODIC_TRANSIT_SERIES
@@ -280,11 +307,11 @@ class TransitDipScannerUtility @Inject constructor() {
         val overallConfidence = primary?.confidenceScore ?: 0.0
         val diagnosis = when {
             primary == null ->
-                "Nicio scădere fotometrică nu depășește pragul de ${String.format(Locale.US, "%.1f", sigmaThreshold)}σ " +
+                "Nicio scădere fotometrică nu depășește pragul de ${String.format(Locale.US, "%.1f", sigmaThreshold)} " +
                     "(zgomot MAD măsurat: ${noiseFloorPpm.toInt()} ppm pe ${normPoints.size} puncte)."
             else ->
                 "Detectate ${ranked.size} scăderi fotometrice reale: semnal principal ΔF = ${primary.depthPpm.toInt()} ppm " +
-                    "(SNR = ${String.format(Locale.US, "%.1f", primary.snrSigma)}σ, formă ${primary.shapeClassification.label}, " +
+                    "(SNR = ${String.format(Locale.US, "%.1f", primary.snrSigma)}, formă ${primary.shapeClassification.label}, " +
                     "zgomot MAD = ${noiseFloorPpm.toInt()} ppm)."
         }
 
@@ -301,7 +328,9 @@ class TransitDipScannerUtility @Inject constructor() {
             noiseFloorPpm = noiseFloorPpm,
             detectionThresholdSigma = sigmaThreshold,
             scientificDiagnosis = diagnosis,
-            overallConfidenceScore = overallConfidence
+            overallConfidenceScore = overallConfidence,
+            analyzedCadences = valid.size,
+            foldedPhaseUnit = reportedUnit
         )
     }
 }

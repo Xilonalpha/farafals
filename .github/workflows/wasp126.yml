@@ -35,11 +35,16 @@ jobs:
           curl -fsSL --retry 4 --max-time 180 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019357164649-s0020-0000000086396382-0165-s_lc.fits" -o wasp12-s20.fits
           echo 'bf74a16f6e0c40b693a66de922e142d446cb44cee5bb7f26843062e436957f63  wasp12-s20.fits' | sha256sum -c
           python3 repair_audit/advanced_wasp12/verify.py wasp12-s20.fits
+      - name: Verify the original TIC 110996418 sector 46 FITS
+        run: |
+          curl -fsSL --retry 4 --max-time 180 "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2021336043614-s0046-0000000110996418-0217-s_lc.fits" -o tic110996418-s46-lc.fits
+          echo '939adcf57af0bd9b8ca1a1e4adbf5f467e871138d4bf19e74142c8d0e32072f0  tic110996418-s46-lc.fits' | sha256sum -c
       - name: Exercise production Kotlin on complete and truncated streams
         run: |
           install -D repair_audit/wasp126/Wasp126Test.kt app/src/test/java/com/synthesis/engine/xilon/Wasp126Test.kt
           install -D repair_audit/advanced_wasp12/Wasp12ArchiveReferenceTest.kt app/src/test/java/com/synthesis/engine/xilon/Wasp12ArchiveReferenceTest.kt
-          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --tests com.synthesis.engine.xilon.Wasp12ArchiveReferenceTest --info
+          install -D repair_audit/xilon_photometry/Tic110996418NativeFitsTest.kt app/src/test/java/com/synthesis/engine/xilon/Tic110996418NativeFitsTest.kt
+          bash gradlew :app:testDebugUnitTest --tests com.synthesis.engine.xilon.Wasp126Test --tests com.synthesis.engine.xilon.Wasp12ArchiveReferenceTest --tests com.synthesis.engine.xilon.Tic110996418NativeFitsTest --tests com.synthesis.XilonPhotometryResolutionTest --info
       - name: Independent HDU, timestamp and flux cross-check
         run: |
           python3 -m pip install astropy numpy

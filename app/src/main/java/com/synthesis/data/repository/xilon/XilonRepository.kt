@@ -15,6 +15,7 @@ import com.synthesis.engine.validation.TessHeasarcValidationEngine
 import com.synthesis.engine.xilon.XilonTransitDetector
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.channels.awaitClose
 import androidx.room.InvalidationTracker
@@ -361,36 +362,18 @@ class XilonRepository @Inject constructor(
             val dvTsnr = positive(header, "TSNR")
             val dvTperiod = positive(header, "TPERIOD")
             var phaseUnit = PhaseUnit.UNKNOWN
-            val points = mutableListOf<MastPhotometryPoint>()
+            var points = emptyList<MastPhotometryPoint>()
+            var photometryProvenance: DvtPhotometryProvenance? = null
 
-            if (tceNum != "N/A") try {
-                val tableJson = mastExoApi.getLightCurveTable(
-                    ticId = cleanTic,
-                    tce = tceNum,
-                    sector = sectorStr
-                )
-
-                // Audit Finding 08: Read PHASE column unit explicitly from MAST table metadata instead of guessing by value range.
-                val periodForFold = dvTperiod
-                val inDays = phaseEncoding(tableJson, header != null) == "days"
-                phaseUnit = if (inDays && periodForFold != null) PhaseUnit.ORBITAL_PHASE
-                    else detectMastPhaseUnit(tableJson)
-
-                val dataRows = tableJson.getAsJsonArray("data")
-                if (dataRows != null) {
-                    for (elem in dataRows) {
-                        val obj = elem.asJsonObject
-                        val rawPhase = obj.get("PHASE")?.takeIf { !it.isJsonNull }?.asDouble ?: continue
-                        val phase = if (inDays && periodForFold != null) rawPhase / periodForFold else rawPhase
-                        if (!phase.isFinite()) continue
-                        val detrend = obj.get("LC_DETREND")?.takeIf { !it.isJsonNull }?.asDouble
-                            ?: obj.get("LC_INIT")?.takeIf { !it.isJsonNull }?.asDouble
-                            ?: continue
-                        val model = obj.get("MODEL_INIT")?.takeIf { !it.isJsonNull }?.asDouble
-
-                        if (!phase.isFinite() || !detrend.isFinite()) continue
-                        points.add(MastPhotometryPoint(phase = phase, detrendedFlux = detrend, modelFlux = model?.takeIf { it.isFinite() }))
-                    }
+            if (tceNum != "N/A" && header != null) try {
+                val table = mastExoApi.getLightCurveTable(cleanTic, tceNum, sectorStr)
+                val current = kotlinx.coroutines.currentCoroutineContext()
+                decodeXilonDvtPhotometry(cleanTic, sectorStr, tceNum, header, table, dvTperiod) {
+                    current.ensureActive()
+                }?.let {
+                    phaseUnit = it.phaseUnit
+                    points = it.points
+                    photometryProvenance = it.provenance
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -424,7 +407,8 @@ class XilonRepository @Inject constructor(
                 dvDurationHours = dvTdur ?: archivalCrossMatch.literatureDurationHours,
                 dvDepthPpm = dvTdepth,
                 dvSnr = dvTsnr,
-                phaseUnit = phaseUnit
+                phaseUnit = phaseUnit,
+                provenance = photometryProvenance
             )
 
             Result.success(result)
@@ -956,23 +940,8 @@ class XilonRepository @Inject constructor(
 
         // NASA TESS Science Data Products Description, table 56. PHASE is in days
         // only for the verified DVT schema when the API omits units.
-        internal fun phaseEncoding(table: JsonObject?, verifiedDvt: Boolean): String? {
-            val fields = table?.get("fields")?.takeIf { it.isJsonArray }?.asJsonArray ?: return null
-            val columns = fields.filter { it.isJsonObject }.map { it.asJsonObject }
-            fun label(o: JsonObject, key: String) = o.get(key)?.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
-            fun name(o: JsonObject) = label(o, "colname").ifBlank { label(o, "name") }.uppercase(Locale.US)
-            val column = columns.singleOrNull { name(it) == "PHASE" } ?: return null
-            return when (label(column, "unit").lowercase(Locale.US)) {
-                "h", "hr", "hrs", "hour", "hours" -> "hours"
-                "phase", "cycle", "cycles", "1", "dimensionless", "orbital phase" -> "cycles"
-                "d", "day", "days" -> "days"
-                "" -> if (verifiedDvt && label(column, "colname") == "PHASE" &&
-                    columns.map { name(it) }.containsAll(listOf("LC_DETREND", "MODEL_INIT")) &&
-                    label(column, "description").contains("Phase using period and epoch", ignoreCase = true))
-                    "days" else null
-                else -> null
-            }
-        }
+        internal fun phaseEncoding(table: JsonObject?, verifiedDvt: Boolean): String? =
+            xilonDvtPhaseEncoding(table, verifiedDvt)
     }
 }
 

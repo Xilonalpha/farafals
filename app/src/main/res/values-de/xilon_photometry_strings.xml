@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spark_scope">Box-Anpassung an die Archivperiode, keine unabhängige Suche oder Fehlalarmwahrscheinlichkeit.</string>
+    <string name="spark_start">Starten</string>
+    <string name="spark_running">Läuft…</string>
+    <string name="spark_error">Die Anpassung konnte nicht abgeschlossen werden.</string>
+    <string name="spark_no_input">Keine vollständige verifizierte DVT-Reihe für dieses Ereignis.</string>
+    <string name="spark_no_measurement">Keine verwertbare Messung.</string>
+    <string name="spark_cadences">Messpunkte</string>
+    <string name="spark_workers">Lokale Prozesse</string>
+    <string name="spark_empirical_snr">Empirisches SNR: %1$.2f</string>
+    <string name="xilon_fold_hours">Gefaltete Achse: Stunden ab Transitmitte</string>
+    <string name="xilon_fold_cycles">Gefaltete Achse: Umlaufzyklen</string>
+    <string name="xilon_dip_scope">Wissenschaftliche Auswertung: %1$d Messpunkte. Das Screening-SNR ist keine kalibrierte Signifikanz.</string>
+    <string name="xilon_plot_sample">Stichprobe</string>
+    <string name="xilon_plot_bins">%1$d Gruppen</string>
+</resources>

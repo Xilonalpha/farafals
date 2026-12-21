@@ -64,10 +64,8 @@ enum class ChartEngine(val label: String) {
     NATIVE_CANVAS("Canvas Nativ")
 }
 
-enum class BinningMode(val label: String, val binCount: Int) {
-    RAW("Raw (2-min)", 0),
-    BIN_15M("Bin 15m", 64),
-    BIN_30M("Bin 30m", 32)
+enum class BinningMode(val binCount: Int) {
+    RAW(0), BIN_64(64), BIN_32(32)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,6 +94,7 @@ fun XilonDiscoveryScreen(
     val isMistralConfigured by viewModel.isMistralConfigured.collectAsState()
     val activeAiModel by viewModel.activeAiModel.collectAsState()
     val sparkReport by viewModel.sparkReport.collectAsState()
+    val sparkFailed by viewModel.sparkFailed.collectAsState()
     val isSparkRunning by viewModel.isSparkRunning.collectAsState()
 
     val dipScanReport by viewModel.dipScanReport.collectAsState()
@@ -680,6 +679,8 @@ fun XilonDiscoveryScreen(
                         SynthesisSparkEngineCard(
                             report = sparkReport,
                             isRunning = isSparkRunning,
+                            failed = sparkFailed,
+                            hasFullSeries = res.foldedPhotometry?.points?.isNotEmpty() == true,
                             onRunSpark = { viewModel.runSparkAnalysis() }
                         )
                     }

@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -26,6 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import com.synthesis.R
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.i18n.tr
 import com.synthesis.ui.i18n.trNow
@@ -65,6 +69,13 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Composable
+private fun photometryResources(): Context {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val language = LocalAppLanguage.current
+    return remember(context, language) { localizedAppContext(context) }
+}
+
+@Composable
 fun LightCurveVisualizerCard(
     res: XilonDetectionResult,
     dipScanReport: TransitDipScanReport?,
@@ -75,6 +86,7 @@ fun LightCurveVisualizerCard(
     onToggleHighlight: () -> Unit,
     onSensitivityChange: (Double) -> Unit
 ) {
+    val strings = photometryResources()
     var selectedEngine by remember { mutableStateOf(ChartEngine.NATIVE_CANVAS) }
     var binningMode by remember { mutableStateOf(BinningMode.RAW) }
 
@@ -140,7 +152,10 @@ fun LightCurveVisualizerCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     BinningMode.entries.forEach { mode ->
                         val isSel = binningMode == mode
                         Surface(
@@ -150,7 +165,8 @@ fun LightCurveVisualizerCard(
                             border = BorderStroke(1.dp, if (isSel) AccentPurple else DarkBorder)
                         ) {
                             Text(
-                                mode.label,
+                                if (mode == BinningMode.RAW) strings.getString(R.string.xilon_plot_sample)
+                                else strings.getString(R.string.xilon_plot_bins, mode.binCount),
                                 color = if (isSel) AccentPurple else TextSecondary,
                                 fontWeight = if (isSel) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = 10.sp,
@@ -274,6 +290,11 @@ fun LightCurveVisualizerCard(
                 }
             }
 
+            res.foldedPhotometry?.phaseUnit?.let { unit ->
+                Text(strings.getString(if (unit == PhaseUnit.HOURS_FROM_MID_TRANSIT)
+                    R.string.xilon_fold_hours else R.string.xilon_fold_cycles),
+                    color = TextSecondary, fontSize = 11.sp)
+            }
             if (dipScanReport != null) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Surface(
@@ -295,7 +316,7 @@ fun LightCurveVisualizerCard(
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
-                                "Prag: ${String.format(Locale.US, "%.1f", dipSensitivitySigma)}σ",
+                                "Prag: ${String.format(Locale.US, "%.1f", dipSensitivitySigma)}",
                                 color = AccentCyan,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp
@@ -310,6 +331,8 @@ fun LightCurveVisualizerCard(
                                 activeTrackColor = AccentCyan
                             )
                         )
+                        Text(strings.getString(R.string.xilon_dip_scope, dipScanReport.analyzedCadences),
+                            color = TextSecondary, fontSize = 11.sp)
                         Text(
                             dipScanReport.scientificDiagnosis,
                             color = TextSecondary,
@@ -317,11 +340,8 @@ fun LightCurveVisualizerCard(
                         )
                         if (dipScanReport.allDips.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                dipScanReport.allDips.forEach { dip ->
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(dipScanReport.allDips, key = { it.dipIndex }) { dip ->
                                     val isSel = selectedDip?.dipIndex == dip.dipIndex
                                     Surface(
                                         modifier = Modifier.clickable { onSelectDip(dip) },
@@ -337,7 +357,7 @@ fun LightCurveVisualizerCard(
                                                 fontSize = 10.sp
                                             )
                                             Text(
-                                                "Adâncime: ${dip.depthPpm.toInt()} ppm • SNR: ${String.format(Locale.US, "%.1f", dip.snrSigma)}σ",
+                                                "Adâncime: ${dip.depthPpm.toInt()} ppm • SNR: ${String.format(Locale.US, "%.1f", dip.snrSigma)}",
                                                 color = TextPrimary,
                                                 fontSize = 10.sp
                                             )
@@ -1684,8 +1704,11 @@ fun AiModelConfigDialog(
 fun SynthesisSparkEngineCard(
     report: SparkExecutionReport?,
     isRunning: Boolean,
+    failed: Boolean,
+    hasFullSeries: Boolean,
     onRunSpark: () -> Unit
 ) {
+    val strings = photometryResources()
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
@@ -1706,7 +1729,7 @@ fun SynthesisSparkEngineCard(
                         fontSize = 12.sp
                     )
                     Text(
-                        "Căutare paralelă locală BLS/TLS pe serii fotometrice",
+                        strings.getString(R.string.spark_scope),
                         color = TextSecondary,
                         fontSize = 10.sp
                     )
@@ -1714,7 +1737,7 @@ fun SynthesisSparkEngineCard(
 
                 Button(
                     onClick = onRunSpark,
-                    enabled = !isRunning,
+                    enabled = !isRunning && hasFullSeries,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFFF9100),
                         contentColor = Color.Black
@@ -1723,29 +1746,35 @@ fun SynthesisSparkEngineCard(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(
-                        if (isRunning) "RULARE..." else "EXECUTE SPARK",
+                        strings.getString(if (isRunning) R.string.spark_running else R.string.spark_start),
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 11.sp
                     )
                 }
             }
 
-            if (report != null) {
+            val note = when {
+                failed -> R.string.spark_error
+                !hasFullSeries -> R.string.spark_no_input
+                report != null && (!report.isDistributedSuccess || report.fittedCenterCycles == null) ->
+                    R.string.spark_no_measurement
+                else -> null
+            }
+            if (note != null) Text(strings.getString(note), color = TextSecondary, fontSize = 11.sp)
+            if (report?.fittedCenterCycles != null) {
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetricItem(
-                        label = "THROUGHPUT",
-                        value = "${report.throughputCadencesPerSec.toInt()} cad/s",
-                        subValue = "${report.partitionCount} partiții • ${report.executionDurationMs} ms",
-                        valueColor = Color(0xFFFF9100),
-                        modifier = Modifier.weight(1f)
+                        label = strings.getString(R.string.spark_cadences),
+                        value = report.totalCadences.toString(),
+                        subValue = "${report.throughputCadencesPerSec.toInt()} cad/s • ${report.executionDurationMs} ms",
+                        valueColor = Color(0xFFFF9100), modifier = Modifier.weight(1f)
                     )
                     MetricItem(
-                        label = "SPEEDUP FACTOR",
-                        value = "${String.format(Locale.US, "%.2f", report.speedupFactor)}x",
-                        subValue = "SNR: ${String.format(Locale.US, "%.1f", report.signalToNoise)}σ",
-                        valueColor = Color(0xFF00E676),
-                        modifier = Modifier.weight(1f)
+                        label = strings.getString(R.string.spark_workers),
+                        value = report.partitionCount.toString(),
+                        subValue = strings.getString(R.string.spark_empirical_snr, report.signalToNoise),
+                        valueColor = AccentCyan, modifier = Modifier.weight(1f)
                     )
                 }
             }

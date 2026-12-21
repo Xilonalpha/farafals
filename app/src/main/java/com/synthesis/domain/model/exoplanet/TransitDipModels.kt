@@ -73,7 +73,7 @@ data class DetectedDipSignal(
     val isPrimaryTransit: Boolean,
     val phaseRangeStart: Double,
     val phaseRangeEnd: Double,
-    val confidenceScore: Double = 0.0, // 0.0 - 100.0% confidence based on SNR and depth consistency
+    val confidenceScore: Double = 0.0, // Heuristic ranking on [0,100], not a probability
     val bayesianUncertainty: BayesianUncertaintyMetrics? = null
 )
 
@@ -93,7 +93,10 @@ data class TransitDipScanReport(
     val noiseFloorPpm: Double,
     val detectionThresholdSigma: Double,
     val scientificDiagnosis: String,
-    val overallConfidenceScore: Double = 0.0, // 0.0 - 100.0% signal confidence based on SNR & depth consistency
+    val overallConfidenceScore: Double = 0.0, // Heuristic ranking on [0,100], not a probability
     val bayesianUncertainty: BayesianUncertaintyMetrics? = null,
-    val timestampMs: Long = System.currentTimeMillis()
+    val timestampMs: Long = System.currentTimeMillis(),
+    val analyzedCadences: Int = 0,
+    val foldedPhaseUnit: com.synthesis.domain.model.xilon.PhaseUnit? = null,
+    val provenance: com.synthesis.domain.model.xilon.DvtPhotometryProvenance? = null
 )

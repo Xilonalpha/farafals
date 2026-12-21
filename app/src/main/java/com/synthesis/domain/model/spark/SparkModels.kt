@@ -33,8 +33,10 @@ data class SparkExecutionReport(
     val stages: List<SparkStageInfo>,
     val partitions: List<SparkPartitionTelemetry>,
     val isDistributedSuccess: Boolean,
-    val isTransitDetected: Boolean = signalToNoise >= 7.1 && transitDepthPpm > 0.0,
+    val isTransitDetected: Boolean = false, // No calibrated transit verdict from this exploratory fit.
     val concurrencyFactor: Double = speedupFactor,
     val suppliedFoldingPeriodDays: Double? = bestPeriodDays.takeIf { it > 0.0 },
-    val phaseUnitUsed: SparkPhaseUnit = SparkPhaseUnit.ORBITAL_CYCLES
+    val phaseUnitUsed: SparkPhaseUnit = SparkPhaseUnit.ORBITAL_CYCLES,
+    val provenance: com.synthesis.domain.model.xilon.DvtPhotometryProvenance? = null,
+    val fittedCenterCycles: Double? = null
 )

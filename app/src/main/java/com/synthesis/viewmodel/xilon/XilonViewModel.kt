@@ -19,7 +19,11 @@ import com.synthesis.domain.model.exoplanet.TransitDipScanReport
 import com.synthesis.engine.exoplanet.TransitDipScannerUtility
 import com.synthesis.domain.model.xilon.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -122,7 +126,24 @@ class XilonViewModel @Inject constructor(
     private var fitsJob: Job? = null
     private var vettingJob: Job? = null
     private var skyJob: Job? = null
+    private var sparkJob: Job? = null
+    private var dipJob: Job? = null
+    private val sparkFence = XilonPhotometryFence()
+    private val dipFence = XilonPhotometryFence()
+
+    private fun cancelPhotometryTasks() {
+        sparkFence.invalidate()
+        dipFence.invalidate()
+        sparkJob?.cancel()
+        dipJob?.cancel()
+        _isSparkRunning.value = false
+        _sparkReport.value = null
+        _sparkFailed.value = false
+        _dipScanReport.value = null
+        _selectedDip.value = null
+    }
     private fun cancelTargetTasks() {
+        cancelPhotometryTasks()
         listOf(analysisJob, chatJob, fitsJob, vettingJob, skyJob).forEach { it?.cancel() }
         _isAnalyzingWithAi.value = false
         _isChatResponding.value = false
@@ -187,6 +208,8 @@ class XilonViewModel @Inject constructor(
 
     private val _isSparkRunning = MutableStateFlow<Boolean>(false)
     val isSparkRunning: StateFlow<Boolean> = _isSparkRunning.asStateFlow()
+    private val _sparkFailed = MutableStateFlow(false)
+    val sparkFailed: StateFlow<Boolean> = _sparkFailed.asStateFlow()
 
     // Real TESS FITS Light Curve + BLS State
     private val _fitsBlsResult = MutableStateFlow<com.synthesis.engine.xilon.RealFitsBlsResult?>(null)
@@ -258,24 +281,25 @@ class XilonViewModel @Inject constructor(
     }
 
     fun runSparkAnalysis() {
-        val current = _uiState.value
-        if (current !is XilonUiState.Success || current.result.lightCurveSample.isEmpty()) {
-            return
-        }
-        val points = current.result.lightCurveSample.map { it.copy(detrendedFlux = 1.0 + it.detrendedFlux, modelFlux = it.modelFlux?.plus(1.0)) }
-        val ticId = current.result.star.ticId
-        val period = current.result.orbitalPeriodDays?.takeIf { it > 0.0 }
-
-        viewModelScope.launch {
-            _isSparkRunning.value = true
-            val report = synthesisSparkEngine.executeDistributedTransitSearch(
-                ticId = ticId,
-                points = points,
-                nominalPeriodDays = period,
-                phaseUnit = com.synthesis.domain.model.spark.SparkPhaseUnit.ORBITAL_CYCLES
-            )
-            _sparkReport.value = report
-            _isSparkRunning.value = false
+        val current = _uiState.value as? XilonUiState.Success ?: return
+        val series = current.result.foldedPhotometry ?: return
+        if (series.points.isEmpty()) return
+        val ticket = sparkFence.renew()
+        sparkJob?.cancel()
+        _sparkReport.value = null
+        _sparkFailed.value = false
+        _isSparkRunning.value = true
+        sparkJob = viewModelScope.launch {
+            try {
+                val report = synthesisSparkEngine.fitFolded(current.result.star.ticId, series)
+                if (isActive && sparkFence.accepts(ticket)) _sparkReport.value = report
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (isActive && sparkFence.accepts(ticket)) _sparkFailed.value = true
+            } finally {
+                if (sparkFence.accepts(ticket)) _isSparkRunning.value = false
+            }
         }
     }
 
@@ -451,11 +475,18 @@ class XilonViewModel @Inject constructor(
     }
 
     private fun runDipScanInternal(detection: XilonDetectionResult, sigma: Double) {
-        viewModelScope.launch {
-            val report = transitDipScannerUtility.scanDvResiduals(detection, sigma)
-            _dipScanReport.value = report
-            _selectedDip.value = report.primaryDip
-            _isDipHighlightActive.value = true
+        val ticket = dipFence.renew()
+        dipJob?.cancel()
+        dipJob = viewModelScope.launch {
+            val report = withContext(Dispatchers.Default) {
+                val context = currentCoroutineContext()
+                transitDipScannerUtility.scanDvResiduals(detection, sigma) { context.ensureActive() }
+            }
+            if (isActive && dipFence.accepts(ticket)) {
+                _dipScanReport.value = report
+                _selectedDip.value = report.primaryDip
+                _isDipHighlightActive.value = true
+            }
         }
     }
 
@@ -473,6 +504,7 @@ class XilonViewModel @Inject constructor(
     }
 
     fun resetToIdle() {
+        cancelPhotometryTasks()
         scanJob?.cancel()
         val current = _uiState.value
         val lastResult = if (current is XilonUiState.Success) current.result else null
@@ -742,7 +774,8 @@ class XilonViewModel @Inject constructor(
                     requestedSector = eventSector ?: sector,
                     requestedCadenceSeconds = cadenceSeconds,
                     searchResiduals = true,
-                    allowedSectors = eventRange
+                    allowedSectors = eventRange,
+                    preserveNativeSampling = true
                 )
                 if (!isActive) return@launch
                 res.fold(

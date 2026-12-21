@@ -18,8 +18,37 @@ data class MastPhotometryPoint(
     val detrendedFlux: Double,  // Fractional or relative flux delta (ppm or norm)
     val modelFlux: Double?,     // Fitted transit box/trapezoid model value
     val binCount: Int? = null,  // Number of underlying observations if this point is a visual bin average
-    val isBinnedVisualAggregate: Boolean = false
+    val isBinnedVisualAggregate: Boolean = false,
+    val displayOnly: Boolean = false
 )
+
+/** Exact archive identity, separate from inferred stellar/catalog properties. */
+data class DvtPhotometryProvenance(
+    val tic: String,
+    val sectors: String,
+    val tce: String,
+    val tableUrl: String,
+    val archivePhaseUnit: String,
+    val fluxColumn: String,
+    val epochBtjd: Double? = null,
+    val timeReference: String? = null
+)
+
+/** Complete unbinned fractional DVT residuals in an explicitly folded coordinate system.
+ * This is not a chronology and cannot be used to search for independent periods or temporal autocorrelation.
+ */
+class XilonFoldedPhotometry internal constructor(
+    val points: List<MastPhotometryPoint>,
+    val phaseUnit: PhaseUnit,
+    val periodDays: Double?,
+    val provenance: DvtPhotometryProvenance?
+) {
+    init {
+        require(phaseUnit != PhaseUnit.UNKNOWN)
+        require(points.all { !it.isBinnedVisualAggregate && !it.displayOnly &&
+            it.phase.isFinite() && it.detrendedFlux.isFinite() })
+    }
+}
 
 /**
  * Host star astrophysical properties retrieved from MAST TESS Input Catalog (TIC)
@@ -122,14 +151,15 @@ data class XilonDetectionResult(
     val verdictTitle: String,
     val verdictSummary: String,
     val archivalCrossMatch: ArchivalCrossMatch,
-    val lightCurveSample: List<MastPhotometryPoint>,
+    val lightCurveSample: List<MastPhotometryPoint>, // Display only; never use for scientific estimates.
     val analysisLog: List<String>,
     val astrometry: com.synthesis.engine.astrometry.AstrometryEngine.AstrometricTargetDossier? = null,
     val secondaryEclipseTested: Boolean = false,
     val radiusProvenance: String = "UNKNOWN",
     val massProvenance: String = "UNKNOWN",
     val compositionIsPreliminaryHypothesis: Boolean = isMassEstimated,
-    val habitableZoneEvaluated: Boolean = false
+    val habitableZoneEvaluated: Boolean = false,
+    val foldedPhotometry: XilonFoldedPhotometry? = null
 )
 
 /**

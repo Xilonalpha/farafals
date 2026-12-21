@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spark_scope">Ajustare la perioada din arhivă, nu căutare independentă sau probabilitate de alarmă falsă.</string>
+    <string name="spark_start">Rulează</string>
+    <string name="spark_running">În lucru…</string>
+    <string name="spark_error">Ajustarea nu a putut fi terminată.</string>
+    <string name="spark_no_input">Nu există o serie DVT integrală verificată pentru acest eveniment.</string>
+    <string name="spark_no_measurement">Nu s-a obținut o măsurătoare utilizabilă.</string>
+    <string name="spark_cadences">Cadențe</string>
+    <string name="spark_workers">Procese locale</string>
+    <string name="spark_empirical_snr">SNR empiric: %1$.2f</string>
+    <string name="xilon_fold_hours">Axă pliată: ore față de mijlocul tranzitului</string>
+    <string name="xilon_fold_cycles">Axă pliată: cicluri orbitale</string>
+    <string name="xilon_dip_scope">Scanare științifică: %1$d cadențe. SNR-ul de screening nu este o semnificație calibrată.</string>
+    <string name="xilon_plot_sample">Eșantion</string>
+    <string name="xilon_plot_bins">%1$d grupe</string>
+</resources>

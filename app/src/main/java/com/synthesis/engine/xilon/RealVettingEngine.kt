@@ -358,23 +358,6 @@ class RealVettingEngine @Inject constructor(
         }
     }
 
-    private fun computeSecondarySnrFromPhaseCurve(detection: XilonDetectionResult): Double? {
-        val pts = detection.lightCurveSample
-        if (pts.size < 20) return null
-        val maxAbsPhase = pts.maxOfOrNull { abs(it.phase) } ?: return null
-        if (maxAbsPhase < 0.45 || maxAbsPhase > 1.2) return null // only valid when phase is dimensionless [-0.5..0.5]
-
-        val secPts = pts.filter { abs(abs(it.phase) - 0.5) <= 0.04 }.map { it.detrendedFlux }
-        val basePts = pts.filter { abs(it.phase) in 0.12..0.38 }.map { it.detrendedFlux }
-        if (secPts.size < 3 || basePts.size < 8) return null
-
-        val baseMean = basePts.average()
-        val baseStd = sqrt(basePts.sumOf { (it - baseMean) * (it - baseMean) } / (basePts.size - 1).toDouble())
-        if (!baseStd.isFinite() || baseStd <= 0.0 || secPts.any { !it.isFinite() }) return null
-        val dip = (baseMean - secPts.average()).coerceAtLeast(0.0)
-        val se = baseStd * sqrt(1.0 / secPts.size.toDouble() + 1.0 / basePts.size.toDouble())
-        return if (se.isFinite() && se > 0.0) (dip / se).takeIf { it.isFinite() } else null
-    }
 }
 
 internal fun vettingTic(raw: String): String? =

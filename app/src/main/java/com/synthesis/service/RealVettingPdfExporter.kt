@@ -446,6 +446,16 @@ class RealVettingPdfExporter @Inject constructor() {
         metricRow("target", "duration_hours", (fitsBls?.transitDurationHours ?: detection.transitDurationHours).takeIf { fitsMetricsAllowed && it.isFinite() && it > 0.0 }, "hours", transitProv)
         metricRow("target", "sector", fitsBls?.sectorLabel ?: detection.sector, "text", transitProv)
         metricRow("target", "verdict", detection.verdict.name, "text", "original_detection")
+        detection.foldedPhotometry?.provenance?.let { dv ->
+            metricRow("mast_dvt", "event", "${dv.tic}/${dv.sectors}/${dv.tce}", "id", dv.tableUrl)
+            metricRow("mast_dvt", "folded_coordinate", dv.archivePhaseUnit, "unit", dv.tableUrl)
+            metricRow("mast_dvt", "flux_column", dv.fluxColumn, "column", dv.tableUrl)
+            metricRow("mast_dvt", "fold_epoch", dv.epochBtjd, dv.timeReference ?: "unknown", dv.tableUrl)
+        }
+        fitsBls?.let {
+            metricRow("fits_bls", "product_sha256", it.fitsSha256, "sha256", it.dataUri)
+            metricRow("fits_bls", "cadence_mode", if (it.preserveNativeSampling) "NATIVE" else "LEGACY_GROUPED", "mode", it.dataUri)
+        }
         metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")
         metricRow("vetting", "overall_note", vetting?.overallDisposition, "text", "local_vetting")

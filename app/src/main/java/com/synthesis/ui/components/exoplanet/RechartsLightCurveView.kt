@@ -174,13 +174,13 @@ internal fun buildHtmlFromXilonDetection(
       <div class="title">$titlePrefix • TIC ${res.star.ticId}</div>
       <div class="sub">${res.archivalCrossMatch.canonicalName} • $dipsWord: $dipsCount</div>
     </div>
-    <span class="pill">SNR ${snrStr}σ</span>
+    <span class="pill">SNR ${snrStr}</span>
   </div>
   <div class="metrics">
     <div class="m-card"><div class="m-lbl">$periodLbl</div><div class="m-val">${periodStr} $dayUnit</div></div>
     <div class="m-card"><div class="m-lbl">$depthLbl</div><div class="m-val">${depthStr} ppm</div></div>
     <div class="m-card"><div class="m-lbl">$radiusLbl</div><div class="m-val">${radStr} R⊕</div></div>
-    <div class="m-card"><div class="m-lbl">SNR</div><div class="m-val">${snrStr} σ</div></div>
+    <div class="m-card"><div class="m-lbl">SNR</div><div class="m-val">${snrStr}</div></div>
   </div>
   <svg id="chart" viewBox="0 0 500 190" preserveAspectRatio="none"></svg>
   <script>

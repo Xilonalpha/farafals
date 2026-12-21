@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spark_scope">Adattamento al periodo di archivio, non una ricerca indipendente o una probabilità di falso allarme.</string>
+    <string name="spark_start">Esegui</string>
+    <string name="spark_running">In corso…</string>
+    <string name="spark_error">Impossibile completare l’adattamento.</string>
+    <string name="spark_no_input">Nessuna serie DVT completa e verificata per questo evento.</string>
+    <string name="spark_no_measurement">Nessuna misura utilizzabile.</string>
+    <string name="spark_cadences">Cadenze</string>
+    <string name="spark_workers">Processi locali</string>
+    <string name="spark_empirical_snr">SNR empirico: %1$.2f</string>
+    <string name="xilon_fold_hours">Asse ripiegato: ore dal centro del transito</string>
+    <string name="xilon_fold_cycles">Asse ripiegato: cicli orbitali</string>
+    <string name="xilon_dip_scope">Scansione scientifica: %1$d cadenze. Il rapporto SNR di selezione non è una significatività calibrata.</string>
+    <string name="xilon_plot_sample">Campione</string>
+    <string name="xilon_plot_bins">%1$d gruppi</string>
+</resources>

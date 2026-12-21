@@ -35,7 +35,9 @@ class XilonTransitDetector @Inject constructor(
         dvDurationHours: Double? = null,
         dvDepthPpm: Double? = null,
         dvSnr: Double? = null,
-        phaseUnit: PhaseUnit = PhaseUnit.ORBITAL_PHASE
+        phaseUnit: PhaseUnit = PhaseUnit.ORBITAL_PHASE,
+        provenance: DvtPhotometryProvenance? = null,
+        displayPointLimit: Int = 160
     ): XilonDetectionResult {
         val logs = mutableListOf<String>()
 
@@ -46,7 +48,7 @@ class XilonTransitDetector @Inject constructor(
         }
 
         val usable = rawPoints.filter {
-            !it.isBinnedVisualAggregate && it.phase.isFinite() && it.detrendedFlux.isFinite()
+            !it.isBinnedVisualAggregate && !it.displayOnly && it.phase.isFinite() && it.detrendedFlux.isFinite()
         }
         logs.add("Usable photometric samples: ${usable.size}/${rawPoints.size} (phase unit: ${phaseUnit.name}).")
         if (usable.isEmpty() || phaseUnit == PhaseUnit.UNKNOWN ||
@@ -68,6 +70,11 @@ class XilonTransitDetector @Inject constructor(
             }.sortedBy { it.phase }
         }
 
+        val samplePoints = downsampleLightCurve(normalizedPoints, displayPointLimit.coerceAtLeast(0))
+            .map { it.copy(displayOnly = true) }
+        val foldedPhotometry = XilonFoldedPhotometry(normalizedPoints, phaseUnit,
+            periodDays.takeIf { it.isFinite() && it > 0.0 }, provenance)
+
         // 1. Duration & Transit Window
         val durationHours: Double
         val inTransitHalfWidth: Double
@@ -75,7 +82,7 @@ class XilonTransitDetector @Inject constructor(
         if (dvDurationHours != null && (!dvDurationHours.isFinite() || dvDurationHours < 0.0 ||
                 (periodDays > 0.0 && dvDurationHours >= periodDays * 24.0))) {
             logs.add("Invalid DV duration. Photometry not classified.")
-            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
         }
         if (isPhaseInHours) {
             val resolvedDur = dvDurationHours?.takeIf { it > 0.0 } ?: run {
@@ -92,7 +99,7 @@ class XilonTransitDetector @Inject constructor(
             }
             if (resolvedDur == null) {
                 logs.add("No measurable transit duration dip found in hour-indexed photometry and DV TDUR is missing.")
-                return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+                return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
             }
             durationHours = resolvedDur
             inTransitHalfWidth = durationHours * 0.5
@@ -113,7 +120,7 @@ class XilonTransitDetector @Inject constructor(
             }
             if (durationFraction == null) {
                 logs.add("Cannot establish a valid transit window in orbital cycles.")
-                return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+                return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
             }
             durationHours = if (periodDays > 0.0) durationFraction * periodDays * 24.0 else 0.0
             inTransitHalfWidth = durationFraction * 0.5
@@ -128,7 +135,7 @@ class XilonTransitDetector @Inject constructor(
 
         if (outOfTransit.size < 5 || inTransitCandidates.size < 3) {
             logs.add("Insufficient out-of-transit baseline (${outOfTransit.size}) or in-transit samples (${inTransitCandidates.size}).")
-            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
         }
 
         // Calculate robust baseline mean and out-of-transit RMS noise floor
@@ -137,7 +144,7 @@ class XilonTransitDetector @Inject constructor(
         val rmsNoise = sqrt(variance)
         if (!rmsNoise.isFinite() || rmsNoise <= 0.0) {
             logs.add("Photometric dispersion unavailable; SNR not evaluated.")
-            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
         }
 
         // Measure transit depth strictly from observed flux inside central transit core (inner 60% of duration)
@@ -170,7 +177,8 @@ class XilonTransitDetector @Inject constructor(
         if (dvDepthPpm != null) {
             logs.add("MAST DV header reference depth: ${String.format(Locale.US, "%.1f", dvDepthPpm)} ppm")
         }
-        logs.add("Photometric out-of-transit RMS: ${String.format(Locale.US, "%.1f", rmsNoise * 1_000_000)} ppm | Measured SNR: ${String.format(Locale.US, "%.2f", measuredSnr)} σ")
+        logs.add("Photometric out-of-transit RMS: ${String.format(Locale.US, "%.1f", rmsNoise * 1_000_000)} ppm | Empirical SNR: ${String.format(Locale.US, "%.2f", measuredSnr)}")
+        logs.add("Empirical box SNR assumes independent, equal-variance cadences. It is not a calibrated significance or false-alarm probability.")
         if (dvSnr != null) {
             logs.add("MAST DV header reference SNR: ${String.format(Locale.US, "%.2f", dvSnr)} σ")
         }
@@ -342,7 +350,7 @@ class XilonTransitDetector @Inject constructor(
         // AND a positive measured/supplied orbital period consistent with the archival period (never pass when periodDays <= 0).
         if (!measuredSnr.isFinite() || !measuredDepthPpm.isFinite() || measuredDepthPpm >= 1e6) {
             logs.add("Invalid photometric depth or signal-to-noise ratio.")
-            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size)
+            return fallbackNoDetection(star, sector, tceName, archivalMatch, logs, periodDays, usable.size, foldedPhotometry, samplePoints)
         }
         val hasMeasuredTransit = measuredSnr >= 7.1 && measuredDepthPpm > 0.0
         val litPeriod = archivalMatch.literaturePeriodDays?.takeIf { it.isFinite() && it > 0.0 }
@@ -360,7 +368,7 @@ class XilonTransitDetector @Inject constructor(
             archivalMatch.status == ArchivalCatalogStatus.FALSE_POSITIVE_REJECTED && periodMatchesArchive -> {
                 verdict = XilonDiscoveryVerdict.ECLIPSING_BINARY_FALSE_POSITIVE
                 verdictTitle = "ARCHIVAL FALSE POSITIVE: ${archivalMatch.canonicalName}"
-                verdictSummary = "NASA TFOPWG disposition marks this target as ${archivalMatch.officialDisposition} (measured SNR = ${String.format(Locale.US, "%.2f", measuredSnr)} σ)."
+                verdictSummary = "NASA TFOPWG disposition marks this target as ${archivalMatch.officialDisposition} (measured SNR = ${String.format(Locale.US, "%.2f", measuredSnr)})."
                 logs.add("Archival Vetting: Target rejected as ${archivalMatch.officialDisposition} in NASA TOI table.")
             }
             isBinaryByAsymmetry || isBinaryBySecondary || isDeepStellarEclipse -> {
@@ -387,54 +395,52 @@ class XilonTransitDetector @Inject constructor(
             archivalMatch.status == ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION && hasMeasuredTransit && periodMatchesArchive -> {
                 verdict = XilonDiscoveryVerdict.CONFIRMED_BENCHMARK_VALIDATION
                 verdictTitle = "PERIOD MATCH WITH CATALOG PLANET — ${archivalMatch.canonicalName}"
-                verdictSummary = "Period consistent with catalog object ${archivalMatch.canonicalName} (measured SNR = ${String.format(Locale.US, "%.1f", measuredSnr)} σ, depth = ${measuredDepthPpm.toInt()} ppm)."
+                verdictSummary = "Period consistent with catalog object ${archivalMatch.canonicalName} (measured SNR = ${String.format(Locale.US, "%.1f", measuredSnr)}, depth = ${measuredDepthPpm.toInt()} ppm)."
                 logs.add("Period match only. Check epoch, duration and source identity independently.")
             }
             archivalMatch.status == ArchivalCatalogStatus.CONFIRMED_PLANET_VALIDATION && !hasMeasuredTransit -> {
                 if (measuredSnr in 5.0..7.1 && measuredDepthPpm > 0.0) {
                     verdict = XilonDiscoveryVerdict.MARGINAL_DETECTION
                     verdictTitle = "SUB-THRESHOLD SIGNAL ON CONFIRMED HOST (${archivalMatch.canonicalName})"
-                    verdictSummary = "Catalog lists ${archivalMatch.canonicalName}, but analyzed photometry only shows a marginal dip (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)} σ < 7.1 σ); recovery not verified."
+                    verdictSummary = "Catalog lists ${archivalMatch.canonicalName}, but analyzed photometry only shows a marginal dip (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)} < 7.1 screening threshold); recovery not verified."
                 } else {
                     verdict = XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT
                     verdictTitle = "NO TRANSIT RECOVERED (CATALOG HOST: ${archivalMatch.canonicalName})"
-                    verdictSummary = "Catalog lists ${archivalMatch.canonicalName}, but no significant transit dip was measured in this photometry (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)} σ, depth = ${measuredDepthPpm.toInt()} ppm)."
+                    verdictSummary = "Catalog lists ${archivalMatch.canonicalName}, but no significant transit dip was measured in this photometry (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)}, depth = ${measuredDepthPpm.toInt()} ppm)."
                 }
-                logs.add("Photometric verification failed to recover ${archivalMatch.canonicalName} (SNR=${String.format(Locale.US, "%.2f", measuredSnr)} σ, depth=${measuredDepthPpm.toInt()} ppm).")
+                logs.add("Photometric verification failed to recover ${archivalMatch.canonicalName} (SNR=${String.format(Locale.US, "%.2f", measuredSnr)}, depth=${measuredDepthPpm.toInt()} ppm).")
             }
             archivalMatch.status == ArchivalCatalogStatus.NASA_TOI_CANDIDATE && isHz && hasMeasuredTransit -> {
                 verdict = XilonDiscoveryVerdict.HABITABLE_ZONE_CANDIDATE
                 verdictTitle = "TOI CANDIDATE AUDIT: HABITABLE ZONE (${archivalMatch.canonicalName})"
-                verdictSummary = "Measured transit signal in Kopparapu habitable zone with S/N = ${String.format(Locale.US, "%.1f", measuredSnr)} σ."
+                verdictSummary = "Measured transit signal in Kopparapu habitable zone with S/N = ${String.format(Locale.US, "%.1f", measuredSnr)}."
             }
             archivalMatch.status == ArchivalCatalogStatus.NASA_TOI_CANDIDATE && periodMatchesArchive && measuredSnr >= 5.0 && measuredDepthPpm > 0.0 -> {
                 verdict = if (hasMeasuredTransit) XilonDiscoveryVerdict.PRIMARY_EXOPLANET_CANDIDATE else XilonDiscoveryVerdict.MARGINAL_DETECTION
                 verdictTitle = "TOI CANDIDATE AUDIT: ${archivalMatch.canonicalName}"
-                verdictSummary = "Photometric analysis measured dip for NASA TOI candidate (${String.format(Locale.US, "%.1f", measuredSnr)} σ)."
+                verdictSummary = "Photometric analysis measured dip for NASA TOI candidate (${String.format(Locale.US, "%.1f", measuredSnr)})."
             }
             hasMeasuredTransit && isHz -> {
                 verdict = XilonDiscoveryVerdict.HABITABLE_ZONE_CANDIDATE
                 verdictTitle = "CANDIDATE: TEMPERATE HABITABLE ZONE SIGNAL"
-                verdictSummary = "Measured transit signal (${String.format(Locale.US, "%.1f", measuredSnr)} σ) within Kopparapu habitable zone. Requires RV/imaging follow-up to rule out background blends."
+                verdictSummary = "Measured transit signal (${String.format(Locale.US, "%.1f", measuredSnr)}) within Kopparapu habitable zone. Requires RV/imaging follow-up to rule out background blends."
             }
             hasMeasuredTransit -> {
                 verdict = XilonDiscoveryVerdict.PRIMARY_EXOPLANET_CANDIDATE
                 verdictTitle = "CANDIDATE: TRANSIT SIGNAL DETECTED"
-                verdictSummary = "Measured transit signal (${String.format(Locale.US, "%.1f", measuredSnr)} σ) above 7.1 σ threshold. Requires ground-based follow-up."
+                verdictSummary = "Measured transit signal (${String.format(Locale.US, "%.1f", measuredSnr)}) above the empirical 7.1 screening threshold. Requires ground-based follow-up."
             }
             measuredSnr in 5.0..7.1 && measuredDepthPpm > 0.0 -> {
                 verdict = XilonDiscoveryVerdict.MARGINAL_DETECTION
                 verdictTitle = "MARGINAL TRANSIT (SUB-THRESHOLD)"
-                verdictSummary = "Dip detected at ${String.format(Locale.US, "%.1f", measuredSnr)} σ, below canonical 7.1 σ TESS/Kepler threshold."
+                verdictSummary = "Dip detected at ${String.format(Locale.US, "%.1f", measuredSnr)}, below the empirical 7.1 screening threshold."
             }
             else -> {
                 verdict = XilonDiscoveryVerdict.NO_SIGNIFICANT_TRANSIT
                 verdictTitle = "NO SIGNIFICANT TRANSIT"
-                verdictSummary = "Measured flux scatter (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)} σ) is consistent with photometric noise."
+                verdictSummary = "Measured flux scatter (SNR = ${String.format(Locale.US, "%.2f", measuredSnr)}) did not pass the empirical screening threshold."
             }
         }
-
-        val samplePoints = downsampleLightCurve(normalizedPoints, 160)
 
         val astrometryDossier = if (astrometryEngine.hasValidIcrsCoordinates(star.ra, star.dec)) {
             astrometryEngine.buildAstrometricDossier(
@@ -478,6 +484,7 @@ class XilonTransitDetector @Inject constructor(
             verdictSummary = verdictSummary,
             archivalCrossMatch = archivalMatch,
             lightCurveSample = samplePoints,
+            foldedPhotometry = foldedPhotometry,
             analysisLog = logs,
             astrometry = astrometryDossier,
             secondaryEclipseTested = secondaryEclipseTested,
@@ -510,6 +517,7 @@ class XilonTransitDetector @Inject constructor(
     }
 
     private fun downsampleLightCurve(points: List<MastPhotometryPoint>, targetCount: Int): List<MastPhotometryPoint> {
+        if (targetCount == 0) return emptyList()
         if (points.size <= targetCount) return points
         val step = points.size.toDouble() / targetCount.toDouble()
         val result = mutableListOf<MastPhotometryPoint>()
@@ -527,7 +535,9 @@ class XilonTransitDetector @Inject constructor(
         archivalMatch: ArchivalCrossMatch,
         logs: List<String>,
         periodDays: Double,
-        rawPointCount: Int = 0
+        rawPointCount: Int = 0,
+        foldedPhotometry: XilonFoldedPhotometry? = null,
+        plotSample: List<MastPhotometryPoint> = emptyList()
     ): XilonDetectionResult {
         val astrometryDossier = if (astrometryEngine.hasValidIcrsCoordinates(star.ra, star.dec)) {
             astrometryEngine.buildAstrometricDossier(star.ticId, star.ra, star.dec)
@@ -562,7 +572,8 @@ class XilonTransitDetector @Inject constructor(
                 "No usable samples for TIC ${star.ticId} in this analysis. Archive availability is unverified."
             },
             archivalCrossMatch = archivalMatch,
-            lightCurveSample = emptyList(),
+            lightCurveSample = plotSample,
+            foldedPhotometry = foldedPhotometry,
             analysisLog = logs + "Secondary eclipse check: NOT TESTED (photometric significance unavailable).",
             astrometry = astrometryDossier,
             secondaryEclipseTested = false,

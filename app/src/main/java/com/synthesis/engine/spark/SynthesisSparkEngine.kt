@@ -1,368 +1,144 @@
 package com.synthesis.engine.spark
 
 import com.synthesis.domain.model.spark.SparkExecutionReport
-import com.synthesis.domain.model.spark.SparkPartitionTelemetry
 import com.synthesis.domain.model.spark.SparkPhaseUnit
 import com.synthesis.domain.model.spark.SparkStageInfo
-import com.synthesis.domain.model.xilon.MastPhotometryPoint
+import com.synthesis.domain.model.xilon.PhaseUnit
+import com.synthesis.domain.model.xilon.XilonFoldedPhotometry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.util.Locale
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.*
+import kotlin.math.ceil
+import kotlin.math.sqrt
 
 /**
- * SYNTHESIS SPARK: Parallel In-Memory Photometric Analytics Engine.
- *
- * Operates exclusively on real ingested light-curve cadences (never synthesizes missing points):
- * - Upward-flare sigma-clipping (preserves genuine downward transit dips — SYN-167)
- * - Explicit phase-unit validation (HOURS vs ORBITAL_CYCLES — SYN-169)
- * - Adaptive phase-center & duration box fit at caller-supplied period (SYN-170, SYN-171)
- * - Relative depth (F_out - F_in) / F_out (SYN-172)
- * - Measured aggregation duration & concurrency factor (SYN-173, SYN-174)
- * - Clear separation of execution success vs transit detection (SYN-175)
+ * Exploratory box fit at an already supplied ephemeris. It does NOT estimate the period,
+ * run TLS, infer a false-alarm probability, or treat phase-adjacent rows as a time series.
  */
 @Singleton
 class SynthesisSparkEngine @Inject constructor() {
+    private data class Point(val phase: Double, val flux: Double)
+    private data class Trial(val snr: Double, val depth: Double, val width: Double, val center: Double)
+    private data class Worker(val best: Trial?, val nanos: Long)
 
-    suspend fun executeDistributedTransitSearch(
-        ticId: String,
-        points: List<MastPhotometryPoint>,
-        nominalPeriodDays: Double? = null,
-        phaseUnit: SparkPhaseUnit? = null
-    ): SparkExecutionReport = coroutineScope {
-        val totalStartNs = System.nanoTime()
-        val stages = mutableListOf<SparkStageInfo>()
-
-        val validPoints = points.filter { it.detrendedFlux.isFinite() && it.detrendedFlux > 0.0 && it.phase.isFinite() }
-        if (validPoints.size < 20) {
-            val durMs = ((System.nanoTime() - totalStartNs) / 1_000_000L).coerceAtLeast(1L)
-            stages.add(
-                SparkStageInfo(
-                    stageNumber = 0,
-                    stageName = "Input Validation",
-                    durationMs = durMs,
-                    description = "Insufficient real finite photometric cadences (${validPoints.size} < 20 minimum). No synthetic data generated."
-                )
-            )
-            return@coroutineScope SparkExecutionReport(
-                ticId = ticId,
-                totalCadences = validPoints.size,
-                partitionCount = 0,
-                throughputCadencesPerSec = 0.0,
-                executionDurationMs = durMs,
-                speedupFactor = 1.0,
-                bestPeriodDays = nominalPeriodDays ?: 0.0,
-                transitDepthPpm = 0.0,
-                signalToNoise = 0.0,
-                transitDurationHours = 0.0,
-                stages = stages,
-                partitions = emptyList(),
-                isDistributedSuccess = false,
-                isTransitDetected = false
-            )
-        }
-
-        val totalCadences = validPoints.size
-        val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
-        val partitionCount = minOf(cores.coerceIn(1, 8), (totalCadences / 10).coerceAtLeast(1))
-
-        // Stage 0: Partitioning real cadences
-        val stage0Start = System.nanoTime()
-        val chunkSize = ceil(totalCadences.toDouble() / partitionCount).toInt().coerceAtLeast(1)
-        val rawPartitions = validPoints.chunked(chunkSize)
-        val stage0Ms = ((System.nanoTime() - stage0Start) / 1_000_000L).coerceAtLeast(1L)
-        stages.add(
-            SparkStageInfo(
-                stageNumber = 0,
-                stageName = "Partitioning Real Photometry",
-                durationMs = stage0Ms,
-                description = "Partitioned $totalCadences real cadences across ${rawPartitions.size} worker partitions."
-            )
-        )
-
-        // Stage 1: Upward-flare sigma-clipping ONLY (SYN-167: do NOT clip real downward transit dips;
-        // SYN-168: never silently re-inject rejected points if a partition empties)
-        val stage1Start = System.nanoTime()
-        val stage1Results = rawPartitions.mapIndexed { idx, chunk ->
-            async(Dispatchers.Default) {
-                val workerStartNs = System.nanoTime()
-                val sorted = chunk.map { it.detrendedFlux }.sorted()
-                val median = sorted[sorted.size / 2]
-                val mad = sorted.map { abs(it - median) }.sorted().let { it[it.size / 2] }
-                val robustSigma = (1.4826 * mad).coerceAtLeast(1e-6)
-                // Clip only extreme upward cosmic-ray flares (> median + 5*sigma); preserve ALL positive physical dips
-                val upperCutoff = median + 5.0 * robustSigma
-
-                var rejected = 0
-                val filtered = chunk.filter { pt ->
-                    val keep = pt.detrendedFlux > 0.0 && pt.detrendedFlux <= upperCutoff
-                    if (!keep) rejected++
-                    keep
-                }
-
-                val cleanRms = if (filtered.size >= 2) {
-                    val cleanMean = filtered.map { it.detrendedFlux }.average()
-                    sqrt(filtered.map { (it.detrendedFlux - cleanMean).pow(2) }.sum() / (filtered.size - 1)).coerceAtLeast(1e-6)
-                } else {
-                    Double.NaN
-                }
-                val workerNs = (System.nanoTime() - workerStartNs).coerceAtLeast(1L)
-
-                Triple(
-                    SparkPartitionTelemetry(
-                        partitionId = idx,
-                        cadenceCount = filtered.size,
-                        localRmsNoise = if (cleanRms.isFinite()) cleanRms else 0.0,
-                        outliersRejected = rejected
-                    ),
-                    filtered,
-                    workerNs
-                )
+    suspend fun fitFolded(ticId: String, series: XilonFoldedPhotometry): SparkExecutionReport =
+        withContext(Dispatchers.Default) {
+            require(series.provenance == null || series.provenance.tic == ticId)
+            val begin = System.nanoTime()
+            val period = series.periodDays?.takeIf { it.isFinite() && it > 0.0 && (24.0 * it).isFinite() }
+            val unit = when (series.phaseUnit) {
+                PhaseUnit.ORBITAL_PHASE -> SparkPhaseUnit.ORBITAL_CYCLES
+                PhaseUnit.HOURS_FROM_MID_TRANSIT -> SparkPhaseUnit.HOURS
+                PhaseUnit.UNKNOWN -> error("SPARK phase unit not verified")
             }
-        }.awaitAll()
-
-        val stage1WorkerNs = stage1Results.sumOf { it.third }
-        val cleanedPartitions = stage1Results.map { it.first to it.second }
-        val totalRemaining = cleanedPartitions.sumOf { it.second.size }
-        val stage1Ms = ((System.nanoTime() - stage1Start) / 1_000_000L).coerceAtLeast(1L)
-        val partitionTelemetry = cleanedPartitions.map { it.first }
-        stages.add(
-            SparkStageInfo(
-                stageNumber = 1,
-                stageName = "Upward-Flare MAD Filtering",
-                durationMs = stage1Ms,
-                description = "Clipped ${partitionTelemetry.sumOf { it.outliersRejected }} upward flares across ${rawPartitions.size} partitions; retained $totalRemaining cadences."
+            fun elapsedMs() = ((System.nanoTime() - begin) / 1_000_000L).coerceAtLeast(1L)
+            fun unavailable(count: Int) = SparkExecutionReport(
+                ticId, count, 0, 0.0, elapsedMs(), 0.0, period ?: 0.0,
+                0.0, 0.0, 0.0, emptyList(), emptyList(), false,
+                isTransitDetected = false, phaseUnitUsed = unit, provenance = series.provenance
             )
-        )
-
-        if (totalRemaining < 10) {
-            val durMs = ((System.nanoTime() - totalStartNs) / 1_000_000L).coerceAtLeast(1L)
-            return@coroutineScope SparkExecutionReport(
-                ticId = ticId,
-                totalCadences = totalCadences,
-                partitionCount = rawPartitions.size,
-                throughputCadencesPerSec = 0.0,
-                executionDurationMs = durMs,
-                speedupFactor = 1.0,
-                bestPeriodDays = 0.0,
-                transitDepthPpm = 0.0,
-                signalToNoise = 0.0,
-                transitDurationHours = 0.0,
-                stages = stages,
-                partitions = partitionTelemetry,
-                isDistributedSuccess = false,
-                isTransitDetected = false
-            )
-        }
-
-        // Stage 2: Explicit Phase Unit & Folding (SYN-169)
-        val stage2Start = System.nanoTime()
-        val realPeriodDays = nominalPeriodDays?.takeIf { it.isFinite() && it > 0.0 }
-        val resolvedPhaseUnit = phaseUnit ?: if (validPoints.any { abs(it.phase) > 1.0 }) {
-            SparkPhaseUnit.HOURS
-        } else {
-            SparkPhaseUnit.ORBITAL_CYCLES
-        }
-        val isPhaseInHours = resolvedPhaseUnit == SparkPhaseUnit.HOURS
-
-        if (isPhaseInHours && realPeriodDays == null) {
-            val durMs = ((System.nanoTime() - totalStartNs) / 1_000_000L).coerceAtLeast(1L)
-            stages.add(
-                SparkStageInfo(
-                    stageNumber = 2,
-                    stageName = "Phase Folding Validation",
-                    durationMs = durMs,
-                    description = "Orbital period is missing; cannot fold HOURS-indexed light curve without assuming a fake period."
-                )
-            )
-            return@coroutineScope SparkExecutionReport(
-                ticId = ticId,
-                totalCadences = totalCadences,
-                partitionCount = rawPartitions.size,
-                throughputCadencesPerSec = 0.0,
-                executionDurationMs = durMs,
-                speedupFactor = 1.0,
-                bestPeriodDays = 0.0,
-                transitDepthPpm = 0.0,
-                signalToNoise = 0.0,
-                transitDurationHours = 0.0,
-                stages = stages,
-                partitions = partitionTelemetry,
-                isDistributedSuccess = false,
-                isTransitDetected = false,
-                phaseUnitUsed = resolvedPhaseUnit
-            )
-        }
-
-        val stage2Results = cleanedPartitions.map { (_, chunk) ->
-            async(Dispatchers.Default) {
-                val workerStartNs = System.nanoTime()
-                val mapped = chunk.map { pt ->
-                    val normPhase = if (isPhaseInHours && realPeriodDays != null) {
-                        var frac = (pt.phase / (realPeriodDays * 24.0)) % 1.0
-                        if (frac > 0.5) frac -= 1.0
-                        if (frac < -0.5) frac += 1.0
-                        frac
-                    } else {
-                        var frac = pt.phase % 1.0
-                        if (frac > 0.5) frac -= 1.0
-                        if (frac < -0.5) frac += 1.0
-                        frac
-                    }
-                    pt.copy(phase = normPhase)
-                }
-                mapped to (System.nanoTime() - workerStartNs).coerceAtLeast(1L)
+            if (period == null) return@withContext unavailable(series.points.size)
+            val scale = if (unit == SparkPhaseUnit.HOURS) period * 24.0 else 1.0
+            val points = ArrayList<Point>(series.points.size)
+            for ((i, pt) in series.points.withIndex()) {
+                if ((i and 1023) == 0) ensureActive()
+                val flux = 1.0 + pt.detrendedFlux // Verified DVT residual, not e-/s.
+                val phase = phaseCycle(pt.phase / scale)
+                if (flux.isFinite() && flux > 0.0 && phase.isFinite()) points.add(Point(phase, flux))
             }
-        }.awaitAll()
-        val stage2WorkerNs = stage2Results.sumOf { it.second }
-        val foldedPoints = stage2Results.flatMap { it.first }
-
-        val stage2Ms = ((System.nanoTime() - stage2Start) / 1_000_000L).coerceAtLeast(1L)
-        stages.add(
-            SparkStageInfo(
-                stageNumber = 2,
-                stageName = "Phase Folding (${resolvedPhaseUnit.name})",
-                durationMs = stage2Ms,
-                description = if (realPeriodDays != null) {
-                    "Folded ${foldedPoints.size} cadences at caller-supplied P = ${String.format(Locale.US, "%.4f", realPeriodDays)} d."
-                } else {
-                    "Normalized ${foldedPoints.size} pre-folded cadences (unit=${resolvedPhaseUnit.name})."
-                }
-            )
-        )
-
-        // Stage 3: Adaptive Phase-Center & Duration Box Fit at Supplied Period (SYN-170, SYN-171, SYN-172)
-        val stage3Start = System.nanoTime()
-        val sortedPhases = foldedPoints.map { it.phase }.sorted()
-        val medianSpacing = if (sortedPhases.size >= 3) {
-            val diffs = (1 until sortedPhases.size).map { sortedPhases[it] - sortedPhases[it - 1] }.filter { it > 1e-6 }.sorted()
-            if (diffs.isNotEmpty()) diffs[diffs.size / 2] else 0.005
-        } else 0.005
-        val minQ = maxOf(0.002, 2.5 * medianSpacing).coerceAtMost(0.05)
-        val durationFractions = listOf(minQ, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12)
-            .filter { it >= minQ * 0.99 }
-            .distinct()
-            .sorted()
-
-        data class BlsTrial(
-            val snr: Double,
-            val relativeDepthFrac: Double,
-            val durationFrac: Double,
-            val centerPhase: Double
-        )
-
-        val stage3Results = durationFractions.map { q ->
-            async(Dispatchers.Default) {
-                val workerStartNs = System.nanoTime()
-                var localBest = BlsTrial(0.0, 0.0, 0.0, 0.0)
-                val halfQ = q * 0.5
-                // SYN-171: Adaptive phase step <= q/2 so narrow transits are never missed
-                val step = (q * 0.5).coerceIn(0.002, 0.02)
-                val nSteps = ceil(1.0 / step).toInt().coerceAtLeast(10)
-                for (s in 0 until nSteps) {
-                    val center = -0.5 + (s.toDouble() / nSteps.toDouble())
-                    var sumIn = 0.0
-                    var nIn = 0
-                    var sumOut = 0.0
-                    var nOut = 0
-                    for (pt in foldedPoints) {
-                        var dPhi = abs(pt.phase - center)
-                        if (dPhi > 0.5) dPhi = 1.0 - dPhi
-                        if (dPhi <= halfQ) {
-                            sumIn += pt.detrendedFlux
-                            nIn++
-                        } else {
-                            sumOut += pt.detrendedFlux
-                            nOut++
+            if (points.size < 20) return@withContext unavailable(points.size)
+            points.sortBy { it.phase }
+            ensureActive()
+            val n = points.size
+            val fluxOrigin = points.sumOf { it.flux } / n
+            val values = DoubleArray(n * 3)
+            val sums = DoubleArray(values.size + 1)
+            val squares = DoubleArray(values.size + 1)
+            // Three ordered periods make every circular box one contiguous range.
+            // Center values before forming prefix moments to avoid subtracting O(n) unit flux terms.
+            for (i in values.indices) {
+                if ((i and 1023) == 0) ensureActive()
+                val p = points[i % n]
+                val f = p.flux - fluxOrigin
+                values[i] = p.phase + (i / n - 1)
+                sums[i + 1] = sums[i] + f
+                squares[i + 1] = squares[i] + f * f
+            }
+            val total = sums[n]
+            val totalSquares = squares[n]
+            val gaps = (1 until n).map { points[it].phase - points[it - 1].phase }.filter { it > 1e-6 }.sorted()
+            val medianSpacing = gaps.getOrNull(gaps.size / 2) ?: 0.005
+            val minQ = maxOf(0.002, 2.5 * medianSpacing).coerceAtMost(0.05)
+            val widths = listOf(minQ, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12)
+                .filter { it >= minQ * 0.99 }.distinct().sorted()
+            val prepared = elapsedMs()
+            val gridStart = System.nanoTime()
+            val workers = coroutineScope {
+                widths.map { width ->
+                    async {
+                        val start = System.nanoTime()
+                        val steps = ceil(1.0 / (width * 0.5).coerceIn(0.002, 0.02)).toInt().coerceAtLeast(10)
+                        var best: Trial? = null
+                        for (i in 0 until steps) {
+                            if ((i and 31) == 0) ensureActive()
+                            val center = -0.5 + i.toDouble() / steps
+                            val first = bound(values, center - width / 2.0, upper = false)
+                            val end = bound(values, center + width / 2.0, upper = true)
+                            val nIn = end - first
+                            val nOut = n - nIn
+                            if (nIn < 3 || nOut < 5) continue
+                            val sumIn = sums[end] - sums[first]
+                            val sumOut = total - sumIn
+                            val meanIn = sumIn / nIn
+                            val meanOut = sumOut / nOut
+                            val baseline = fluxOrigin + meanOut
+                            val drop = meanOut - meanIn
+                            if (drop <= 0.0 || baseline <= 0.0) continue
+                            val outSquares = totalSquares - (squares[end] - squares[first])
+                            val rms = sqrt((outSquares - sumOut * meanOut) / (nOut - 1))
+                            if (!rms.isFinite() || rms <= 0.0) continue
+                            val snr = drop / (rms * sqrt(1.0 / nIn + 1.0 / nOut))
+                            if (snr.isFinite() && snr > (best?.snr ?: 0.0)) {
+                                best = Trial(snr, drop / baseline, width, center)
+                            }
                         }
+                        Worker(best, System.nanoTime() - start)
                     }
-                    if (nIn < 3 || nOut < 5) continue
-                    val meanIn = sumIn / nIn
-                    val meanOut = sumOut / nOut
-                    if (meanOut <= 0.0) continue
-                    val rawDrop = meanOut - meanIn
-                    if (rawDrop <= 0.0) continue
-                    // SYN-172: Normalize depth strictly by out-of-transit reference flux (F_out - F_in) / F_out
-                    val relativeDepth = rawDrop / meanOut
-
-                    var varSum = 0.0
-                    for (pt in foldedPoints) {
-                        var dPhi = abs(pt.phase - center)
-                        if (dPhi > 0.5) dPhi = 1.0 - dPhi
-                        if (dPhi > halfQ) {
-                            val diff = pt.detrendedFlux - meanOut
-                            varSum += diff * diff
-                        }
-                    }
-                    val rmsOut = sqrt(varSum / (nOut - 1).toDouble())
-                    if (!rmsOut.isFinite() || rmsOut <= 0.0) continue
-                    val snr = rawDrop / (rmsOut * sqrt(1.0 / nIn + 1.0 / nOut))
-                    if (snr.isFinite() && snr > localBest.snr) {
-                        localBest = BlsTrial(snr, relativeDepth, q, center)
-                    }
-                }
-                localBest to (System.nanoTime() - workerStartNs).coerceAtLeast(1L)
+                }.awaitAll()
             }
-        }.awaitAll()
-        val stage3WorkerNs = stage3Results.sumOf { it.second }
-        val bestTrial = stage3Results.map { it.first }.maxByOrNull { it.snr } ?: BlsTrial(0.0, 0.0, 0.0, 0.0)
-
-        val stage3Ms = ((System.nanoTime() - stage3Start) / 1_000_000L).coerceAtLeast(1L)
-        stages.add(
-            SparkStageInfo(
-                stageNumber = 3,
-                stageName = "Parallel Phase/Duration Box Fit",
-                durationMs = stage3Ms,
-                description = "Evaluated adaptive (q, φ₀) box models at supplied period; peak SNR = ${String.format(Locale.US, "%.2f", bestTrial.snr)} σ."
+            val peak = workers.mapNotNull { it.best }.maxByOrNull { it.snr }
+            val gridNs = (System.nanoTime() - gridStart).coerceAtLeast(1L)
+            val concurrency = workers.sumOf { it.nanos }.toDouble() / gridNs
+            val elapsed = elapsedMs()
+            SparkExecutionReport(
+                ticId, n, workers.size, n * 1000.0 / elapsed, elapsed, concurrency, period,
+                (peak?.depth ?: 0.0) * 1e6, peak?.snr ?: 0.0, (peak?.width ?: 0.0) * period * 24.0,
+                listOf(
+                    SparkStageInfo(0, "Full DVT series", prepared, "Analyzed $n valid folded residuals in ${unit.name}."),
+                    SparkStageInfo(1, "Fixed-period boxes", (gridNs / 1_000_000L).coerceAtLeast(1L),
+                        "Empirical white-noise score maximized over phase and duration; no calibrated significance.")
+                ), emptyList(), true, isTransitDetected = false, phaseUnitUsed = unit,
+                provenance = series.provenance, fittedCenterCycles = peak?.center
             )
-        )
+        }
 
-        // Stage 4: Measure real aggregation duration (SYN-174) and separate execution success from transit detection (SYN-175)
-        val stage4Start = System.nanoTime()
-        val detected = bestTrial.snr >= 7.1 && bestTrial.relativeDepthFrac > 0.0
-        val measuredDepthPpm = if (detected) bestTrial.relativeDepthFrac * 1_000_000.0 else 0.0
-        val measuredDurationHours = if (detected && realPeriodDays != null) bestTrial.durationFrac * realPeriodDays * 24.0 else 0.0
+    private fun phaseCycle(x: Double): Double {
+        val wrapped = Math.IEEEremainder(x, 1.0)
+        return if (wrapped == 0.5) -0.5 else wrapped
+    }
 
-        val totalWallNs = (System.nanoTime() - totalStartNs).coerceAtLeast(100_000L)
-        val totalElapsedSec = totalWallNs / 1_000_000_000.0
-        val totalDurationMs = (totalElapsedSec * 1000.0).toLong().coerceAtLeast(1L)
-        val realThroughput = totalCadences.toDouble() / totalElapsedSec
-        // SYN-173: Concurrency factor (worker time / wall time), NOT benchmarked serial speedup
-        val totalWorkerNs = (stage0Ms * 1_000_000L) + stage1WorkerNs + stage2WorkerNs + stage3WorkerNs
-        val concurrencyFactor = (totalWorkerNs.toDouble() / totalWallNs.toDouble()).coerceIn(1.0, cores.toDouble())
-        val stage4Ms = ((System.nanoTime() - stage4Start) / 1_000_000L)
-
-        stages.add(
-            SparkStageInfo(
-                stageNumber = 4,
-                stageName = "Map-Reduce Aggregation",
-                durationMs = stage4Ms,
-                description = "Reduced ${partitionTelemetry.size} partitions: detected=$detected, depth=${String.format(Locale.US, "%.1f", measuredDepthPpm)} ppm, throughput=${realThroughput.toLong()} cadences/s, concurrencyFactor=${String.format(Locale.US, "%.2f", concurrencyFactor)}x."
-            )
-        )
-
-        SparkExecutionReport(
-            ticId = ticId,
-            totalCadences = totalCadences,
-            partitionCount = rawPartitions.size,
-            throughputCadencesPerSec = realThroughput,
-            executionDurationMs = totalDurationMs,
-            speedupFactor = concurrencyFactor,
-            bestPeriodDays = realPeriodDays ?: 0.0,
-            transitDepthPpm = measuredDepthPpm,
-            signalToNoise = if (detected) bestTrial.snr else 0.0,
-            transitDurationHours = measuredDurationHours,
-            stages = stages,
-            partitions = partitionTelemetry,
-            isDistributedSuccess = true,
-            isTransitDetected = detected,
-            concurrencyFactor = concurrencyFactor,
-            suppliedFoldingPeriodDays = realPeriodDays,
-            phaseUnitUsed = resolvedPhaseUnit
-        )
+    private fun bound(xs: DoubleArray, x: Double, upper: Boolean): Int {
+        var lo = 0
+        var hi = xs.size
+        while (lo < hi) {
+            val mid = (lo + hi) ushr 1
+            if (xs[mid] < x || (upper && xs[mid] == x)) lo = mid + 1 else hi = mid
+        }
+        return lo
     }
 }

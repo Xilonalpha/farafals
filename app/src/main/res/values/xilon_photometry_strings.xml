@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spark_scope">Box fit at the archived period; not an independent search or false-alarm probability.</string>
+    <string name="spark_start">Run fit</string>
+    <string name="spark_running">Running…</string>
+    <string name="spark_error">This fit could not be completed.</string>
+    <string name="spark_no_input">No verified full DVT series for this event.</string>
+    <string name="spark_no_measurement">No usable box measurement.</string>
+    <string name="spark_cadences">Cadences</string>
+    <string name="spark_workers">Local workers</string>
+    <string name="spark_empirical_snr">Empirical SNR: %1$.2f</string>
+    <string name="xilon_fold_hours">Folded axis: hours from mid-transit</string>
+    <string name="xilon_fold_cycles">Folded axis: orbital cycles</string>
+    <string name="xilon_dip_scope">Scientific scan: %1$d cadences. Screened SNR is not a calibrated significance.</string>
+    <string name="xilon_plot_sample">Sample</string>
+    <string name="xilon_plot_bins">%1$d bins</string>
+</resources>
