@@ -27,3 +27,21 @@ Source protocol: [NASA Exoplanet Archive TAP guide](https://exoplanetarchive.ipa
 The service page size is independent of total eligible rows. A matching count
 alone cannot prove transaction isolation against same-size concurrent NASA
 mutations; the client does not claim that guarantee.
+
+## Disk-first ingestion (d6c3cc2 follow-up)
+
+The fixed 100,000 row admission was removed. The client now writes projected
+verified rows and all official TOI identifiers to app-private staging files,
+one TAP page at a time; it does not allocate a mapped population until the
+three count/ordering checks have passed. A completed merged snapshot still uses
+the existing atomic fsync/replace path and compatible JSON format. A cancelled
+or failed fetch never replaces it. Incomplete spools are not treated as
+observations or resumed across runs, because TAP does not expose a transaction
+snapshot token proving the catalogue remained unchanged between sessions.
+
+Byte/resource protections remain: private staging and published JSON have a
+100 MiB byte budget, and the full-list UI has a heap-based materialization guard
+for both initial merge and offline restore, rather than a fixed row count.
+This guards the current eager UI but does not make it an unbounded page reader.
+When the heap guard stops publication, the previous good file remains. The
+staging allocation and snapshot are local only, not Google Play publications.

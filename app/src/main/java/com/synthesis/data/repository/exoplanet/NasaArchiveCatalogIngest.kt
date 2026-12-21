@@ -26,9 +26,6 @@ internal fun archivePageQuery(table: String, key: String, fields: String, after:
     "select $fields from $table where $key is not null" +
         (after?.let { " and $key > '${it.replace("'", "''")}'" } ?: "") + " order by $key asc"
 
-// The final catalogue is still a Flow<List<...>> and cannot safely publish arbitrary populations.
-internal const val MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE = 100_000
-
 internal suspend fun <T> visitVerifiedArchivePages(
     expectedCount: Int,
     pageSize: Int = ARCHIVE_PAGE_SIZE,
@@ -36,9 +33,7 @@ internal suspend fun <T> visitVerifiedArchivePages(
     visit: (T) -> Unit,
     fetchPage: suspend (after: String?) -> List<T>
 ) {
-    require(expectedCount in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE && pageSize > 0) {
-        "Archive row count $expectedCount outside supported in-memory range 1..$MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE; prior snapshot retained"
-    }
+    require(expectedCount > 0 && pageSize > 0) { "Invalid archive count or page size: $expectedCount / $pageSize" }
     var visited = 0
     var after: String? = null
     while (true) {

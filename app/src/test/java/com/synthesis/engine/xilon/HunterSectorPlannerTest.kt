@@ -23,6 +23,22 @@ class HunterSectorPlannerTest {
         assertEquals(listOf(5, 30), toi.pair.validation.map { it.sector })
     }
 
+    @Test fun currentOfficialSnapshotSeparatesFastCadenceAndNonChronologicalCampaign() {
+        val overlappingTic = 590241L // MAST sector 109, both official LC variants
+        val campaignTic = 15899779L
+        val inventory = HunterSectorPlanner.cadenceInventory(setOf(overlappingTic, campaignTic))
+        val row = inventory.getValue(overlappingTic)
+        assertTrue(109 in row.fastIndexedSectors)
+        assertEquals(
+            "tess2026277215959-s0109-0000000000590241-0311-s_lc.fits",
+            row.standardSupplement.single { it.sector == 109 }.filename,
+        )
+        val campaign = inventory.getValue(campaignTic)
+        assertEquals(listOf(1751), campaign.unsequencedCampaigns)
+        assertTrue(campaign.standardSupplement.none { it.sector == 1751 })
+        assertTrue(1751 !in campaign.fastIndexedSectors)
+    }
+
     @Test fun frozenPlanIgnoresOrderAndDuplicatesAndRefusesAmbiguousUnseededSector() {
         fun product(sector: Int, revision: String = "0120", tic: Long = 1): HunterProduct {
             val name = "tess2018206045859-s${sector.toString().padStart(4,'0')}-${tic.toString().padStart(16,'0')}-$revision-s_lc.fits"

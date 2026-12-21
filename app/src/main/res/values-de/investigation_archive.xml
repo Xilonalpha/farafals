@@ -1,0 +1,5 @@
+<resources>
+    <string name="investigation_catalog_archives">Katalogarchive</string>
+    <string name="investigation_catalog_preview">Das Archiv enthält alle validierten Datensätze. Zu große Datensätze werden archiviert, aber nicht analysiert.</string>
+    <string name="investigation_catalog_export">Archiv exportieren: %1$s · %2$s</string>
+</resources>

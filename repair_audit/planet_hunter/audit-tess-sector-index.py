@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import urlopen
 
 SOURCE = "https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html"
-LC_PATH = re.compile(r"/missions/tess/download_scripts/sector/tesscurl_sector_([1-9][0-9]*)_lc\.sh")
+LC_PATH = re.compile(r"/missions/tess/download_scripts/sector/tesscurl_sector_([1-9][0-9]*)_(lc|fast-lc)\.sh")
 MAX_INDEX_PAGE_BYTES = 16 * 1024 * 1024  # reject incomplete page, never a partial census
 
 
@@ -29,14 +29,14 @@ class SectorLinks(HTMLParser):
             return
         match = LC_PATH.fullmatch(url.path)
         if match:
-            self.links[int(match[1])] = url.geturl()
+            self.links[int(match[1]), 20 if match[2] == "fast-lc" else 120] = url.geturl()
 
 
 def inventory(raw):
     parser = SectorLinks()
     parser.feed(raw.decode("utf-8"))
     parser.close()
-    sectors = sorted(parser.links)
+    sectors = sorted(n for n, cadence in parser.links if cadence == 120)
     if not sectors:
         raise ValueError("No matching official LC script links; check the STScI page schema")
     return {
@@ -47,7 +47,9 @@ def inventory(raw):
         "sectorCount": len(sectors),
         "greatestListedSector": sectors[-1],
         "notInBundled1Through100": [s for s in sectors if s > 100],
-        "products": [{"sector": n, "script": parser.links[n]} for n in sectors],
+        "products": [{"sector": n, "script": parser.links[n, 120]} for n in sectors],
+        "cadenceProducts": [{"sector": n, "cadenceSeconds": cadence, "script": url}
+                            for (n, cadence), url in sorted(parser.links.items())],
     }
 
 

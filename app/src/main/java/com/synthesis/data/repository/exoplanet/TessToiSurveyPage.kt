@@ -32,9 +32,14 @@ internal fun toiSurveyPageQuery(criteria: TessSurveyCriteria, afterToi: String?)
     """.trimIndent()
 }
 
+internal fun toiSurveyBoundedQuery(criteria: TessSurveyCriteria, interval: ToiInterval): String =
+    toiSurveyPageQuery(criteria, null)
+        .replaceFirst("select top ${criteria.scanBatchSize} ", "select ")
+        .replace("\norder by", "\n${interval.adql()}\norder by")
+
 /** Page size may change without redoing work; any scientific criteria change restarts coverage. */
 internal fun toiSurveyCoverageKey(criteria: TessSurveyCriteria): String =
-    listOf("toi-cast-text-keyset-v2", criteria.maxTmag, criteria.minSnr, criteria.minDepthPpm,
+    listOf("toi-counted-interval-v3", criteria.maxTmag, criteria.minSnr, criteria.minDepthPpm,
         criteria.dwarfStarsOnly, criteria.unvettedNonToiPreferred).joinToString("|")
 
 internal fun nextToiSurveyCursor(previous: String?, keys: List<String?>): String? {
@@ -46,4 +51,46 @@ internal fun nextToiSurveyCursor(previous: String?, keys: List<String?>): String
         last = key
     }
     return last
+}
+
+/** Interval coordinates in thousandths of a TOI number, not in row offsets. */
+internal data class ToiInterval(val start: Long, val endExclusive: Long) {
+    init { require(start >= 0L && start < endExclusive && endExclusive <= 1_000_000_000_000L) }
+    fun contains(key: String) = toiMilli(key) in start until endExclusive
+}
+
+internal fun toiMilli(key: String): Long {
+    require(validToiSurveyKey(key))
+    return java.math.BigDecimal(key).movePointRight(3).longValueExact()
+}
+
+internal fun ToiInterval.adql(): String {
+    fun decimal(milli: Long) = java.math.BigDecimal.valueOf(milli, 3).toPlainString()
+    return "and cast(toi as float) >= ${decimal(start)} and cast(toi as float) < ${decimal(endExclusive)}"
+}
+
+/** Return the first nonempty bounded leaf, proving empty prefixes by counts, not by short pages. */
+internal suspend fun nextCountedToiInterval(
+    pending: ToiInterval,
+    remaining: Long,
+    batchSize: Int,
+    count: suspend (ToiInterval) -> Long
+): Pair<ToiInterval, Long> {
+    require(remaining > 0 && batchSize > 0)
+    var interval = pending
+    var candidates = remaining
+    while (candidates > batchSize) {
+        check(interval.endExclusive - interval.start > 1L) { "Indivisible TOI number exceeds batch budget" }
+        val midpoint = interval.start + (interval.endExclusive - interval.start) / 2L
+        val left = ToiInterval(interval.start, midpoint)
+        val leftCount = count(left)
+        check(leftCount in 0..candidates) { "TOI split count contradicts parent interval" }
+        if (leftCount > 0L) {
+            interval = left
+            candidates = leftCount
+        } else {
+            interval = ToiInterval(midpoint, interval.endExclusive)
+        }
+    }
+    return interval to candidates
 }

@@ -1,6 +1,8 @@
 package com.synthesis.engine.xilon
 
 import java.io.InputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 
 /**
@@ -13,6 +15,12 @@ internal object HunterSectorPlanner {
     const val POLICY = "chronological-nearest-anchor-v1"
     const val PRODUCTION_PRODUCTS_PER_GROUP = 2
     private const val MAX_EXPERIMENT_PRODUCTS_PER_GROUP = 3
+    // 1751 is the separately numbered Comet 3I campaign, not chronological
+    // "sector 1751"; the ordered A/B planner must never interpret it as such.
+    const val LAST_ORDINARY_SUPPLEMENTAL_SECTOR = 109
+    const val CADENCE_RESOURCE = "/tess-cadence/supplement.txt.gz"
+    const val CADENCE_INDEX_SHA256 = "dc4a35e0d794d64ebbeee8acae78bc0ecd17290229830e12526297be442e731a"
+    private val fastFilename = Regex("""tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-a_fast-lc\.fits""")
     private val filename = Regex("""tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-s_lc\.fits""")
 
     data class Plan(
@@ -47,6 +55,54 @@ internal object HunterSectorPlanner {
             }
         }
         return found
+    }
+
+    data class CadenceInventory(
+        val standardSupplement: List<HunterProduct>,
+        val fastIndexedSectors: List<Int>,
+        val unsequencedCampaigns: List<Int>,
+    )
+
+    /** Only finite per-batch results are retained. The resource lists metadata, not FITS checks. */
+    fun cadenceInventory(
+        targets: Set<Long>,
+        open: (String) -> InputStream? = { HunterSectorPlanner::class.java.getResourceAsStream(it) },
+    ): Map<Long, CadenceInventory> {
+        if (targets.isEmpty()) return emptyMap()
+        require(targets.all { it in 1..9_999_999_999_999_999 })
+        val standard = mutableMapOf<Long, MutableList<HunterProduct>>()
+        val fast = mutableMapOf<Long, MutableSet<Int>>()
+        val campaigns = mutableMapOf<Long, MutableSet<Int>>()
+        val digest = MessageDigest.getInstance("SHA-256")
+        val raw = checkNotNull(open(CADENCE_RESOURCE)) { "Missing SPOC cadence metadata supplement" }
+        DigestInputStream(raw, digest).use { hashed ->
+            GZIPInputStream(hashed).bufferedReader(Charsets.US_ASCII).useLines { lines ->
+                for (line in lines) {
+                    val tic = if (line.length >= 40) line.substring(24, 40).toLongOrNull() else null
+                    if (tic == null || tic !in targets) continue
+                    val normal = readProduct(line, tic)
+                    val sector = normal?.sector ?: checkNotNull(fastFilename.matchEntire(line)) {
+                        "Invalid SPOC cadence supplement row"
+                    }.groupValues[1].toInt()
+                    if (sector == 1751) {
+                        campaigns.getOrPut(tic, ::mutableSetOf).add(sector)
+                    } else if (normal != null) {
+                        check(sector in 101..LAST_ORDINARY_SUPPLEMENTAL_SECTOR)
+                        standard.getOrPut(tic, ::mutableListOf).add(normal)
+                    } else {
+                        check(sector in 27..LAST_ORDINARY_SUPPLEMENTAL_SECTOR)
+                        fast.getOrPut(tic, ::mutableSetOf).add(sector)
+                    }
+                }
+            }
+        }
+        check(digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) } == CADENCE_INDEX_SHA256) {
+            "SPOC cadence supplement failed its pinned digest"
+        }
+        return targets.associateWith { tic ->
+            CadenceInventory(standard[tic].orEmpty(), fast[tic].orEmpty().sorted(),
+                campaigns[tic].orEmpty().sorted())
+        }
     }
 
     private fun readProduct(name: String, tic: Long): HunterProduct? {

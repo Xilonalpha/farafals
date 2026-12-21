@@ -17,9 +17,9 @@ internal data class NasaArchiveSnapshot(
     fun validate(nowMillis: Long) {
         require(retrievedMillis in 1..nowMillis)
         require(rawTableCounts.keys == setOf("pscomppars", "toi", "cumulative"))
-        require(rawTableCounts.values.all { it in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE })
+        require(rawTableCounts.values.all { it > 0 })
         require(sourceToiIds.size <= rawTableCounts.getValue("toi"))
-        require(rows.isNotEmpty() && rows.size <= rawTableCounts.values.sum())
+        require(rows.isNotEmpty() && rows.size.toLong() <= rawTableCounts.values.sumOf { it.toLong() })
         require(rows.all { it.archiveObjectKey != null && it.archiveTable != null &&
             it.archiveRetrievedAtMillis == retrievedMillis && !it.isLocalSnapshot })
         require(rows.mapNotNull { it.officialToiId }.all { it in sourceToiIds })
@@ -28,14 +28,24 @@ internal data class NasaArchiveSnapshot(
     fun offlineRows() = rows.map { it.copy(isLocalSnapshot = true) }
 }
 
-internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBytes: Long = MAX_BYTES) {
+internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBytes: Long = MAX_BYTES,
+    private val restoreByteAllowance: () -> Long = ::nasaMaterializationByteAllowance,
+) {
     private val gson = Gson()
     fun read(nowMillis: Long): NasaArchiveSnapshot? {
-        if (!file.isFile || file.length() !in 1..maxBytes) return null
+        if (!file.isFile || file.length() !in 1..minOf(maxBytes, restoreByteAllowance())) return null
         return runCatching {
             file.bufferedReader(Charsets.UTF_8).use { gson.fromJson(it, NasaArchiveSnapshot::class.java) }
                 .also { it.validate(nowMillis) }
         }.getOrNull()
+    }
+
+    fun newSpool(): NasaArchiveDiskSpool {
+        val dir = checkNotNull(file.parentFile)
+        check(dir.isDirectory || dir.mkdirs())
+        // Partial remote sessions lack an upstream transaction token; never reuse them as a snapshot.
+        dir.listFiles()?.filter { it.isDirectory && it.name.startsWith("nasa-spool-") }?.forEach { it.deleteRecursively() }
+        return NasaArchiveDiskSpool(Files.createTempDirectory(dir.toPath(), "nasa-spool-").toFile(), maxBytes)
     }
 
     /** Do not replace a good cache unless the full new snapshot is durable. */

@@ -26,26 +26,14 @@ class NasaArchiveCatalogIngestTest {
             assertEquals(listOf("A b","A c","B b","B c","C b"),rows)
         }
 
-    @Test fun visitsInPageOrderAndRejectsOverBudgetBeforeFetchingAnything() = runBlocking {
-        val observations = mutableListOf<String>()
-        visitVerifiedArchivePages(3, pageSize=2, key={ it: String -> it },
-            visit={ observations.add(it) }) { after ->
-            if (after == null) listOf("A", "B") else {
-                assertEquals(listOf("A", "B"), observations)
-                listOf("C")
-            }
+    @Test fun visitsMoreThanOneHundredThousandWithoutMaterializingRows() = runBlocking {
+        var seen = 0
+        visitVerifiedArchivePages(100_001, pageSize=500, key={ it: String -> it },
+            visit={ check(it.toInt() == ++seen) }) { after ->
+            val start = (after?.toInt() ?: 0) + 1
+            (start..minOf(start + 499,100_001)).map { it.toString().padStart(6,'0') }
         }
-        assertEquals(listOf("A", "B", "C"), observations)
-        assertThrows(IllegalArgumentException::class.java) {
-            runBlocking {
-                visitVerifiedArchivePages(MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE + 1, key={ it: String -> it },
-                    visit={ fail("Unadmitted rows cannot enter a snapshot") }) {
-                    fail("Over-budget table must not be fetched")
-                    emptyList()
-                }
-            }
-        }
-        Unit
+        assertEquals(100_001, seen)
     }
 
     @Test fun toiPaginationUsesRawTextKeyInTapLexicalOrder() = runBlocking {

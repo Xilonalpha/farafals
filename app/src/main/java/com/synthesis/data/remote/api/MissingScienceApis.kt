@@ -117,6 +117,17 @@ interface WorldBankApi {
 }
 
 interface JplHorizonsApi {
+    @retrofit2.http.Streaming
+    @GET("horizons.api?format=text&MAKE_EPHEM=YES&OBJ_DATA=NO&CSV_FORMAT=YES")
+    suspend fun streamEphemeris(
+        @Query("COMMAND") command: String,
+        @Query("CENTER") center: String,
+        @Query("EPHEM_TYPE") ephemType: String,
+        @Query("START_TIME") startTime: String,
+        @Query("STOP_TIME") stopTime: String,
+        @Query("STEP_SIZE") stepSize: String,
+    ): okhttp3.ResponseBody
+
     @GET("horizons.api")
     suspend fun getEphemeris(
         @Query("COMMAND") command: String,

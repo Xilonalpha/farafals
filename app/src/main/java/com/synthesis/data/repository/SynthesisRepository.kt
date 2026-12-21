@@ -1,5 +1,9 @@
 package com.synthesis.data.repository
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import com.synthesis.data.remote.api.requireTapRows
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -55,7 +59,8 @@ class SynthesisRepository @Inject constructor(
     private val openMeteoMarineApi: OpenMeteoMarineApi,
     private val jplCadApi: JplCadApi,
     private val crossRefApi: CrossRefApi,
-    private val openAlexApi: OpenAlexApi
+    private val openAlexApi: OpenAlexApi,
+    @ApplicationContext private val archiveContext: Context? = null,
 ) {
 
     fun getAllInvestigations(): Flow<List<InvestigationEntity>> = investigationDao.getAll()
@@ -411,43 +416,190 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchGaiaData(latitude: Double, longitude: Double, useDr4: Boolean = true): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                require(longitude.isFinite() && longitude >= 0.0 && longitude < 360.0 && latitude in -90.0..90.0) { "Invalid ICRS coordinates" }
-                val ra = longitude
-                val dec = latitude
-                val release = if (useDr4) "DR4" else "DR3"
-                val rows = readInvestigationGaiaCone(ra, dec, useDr4, query = { gaiaApi.queryGaiaTap(query = it) })
-                // Reference epoch is supplied by the selected catalogue.
-                val gaiaEpochMs = 0L // Reference epoch is not an observation event timestamp.
-                rows.map { arr ->
-                    val sourceId = arr[0].takeIf { !it.isJsonNull }?.asString?.takeIf { it.toLongOrNull()?.let { id -> id > 0 } == true } ?: error("Invalid Gaia sourceId")
-                    val starRa = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: error("Invalid Gaia starRa")
-                    val starDec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: error("Invalid Gaia starDec")
-                    val gMag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                    val plx = if (arr.size() >= 5 && !arr[4].isJsonNull) arr[4].asDouble.takeIf { it.isFinite() } else null
-                    val plxErr = if (arr.size() >= 6 && !arr[5].isJsonNull) arr[5].asDouble.takeIf { it.isFinite() } else null
-                    ObservationEntity(
-                        id = if (useDr4) "gaia_dr4_$sourceId" else "gaia_$sourceId",
-                        investigationId = "",
-                        sourceId = if (useDr4) "gaia_dr4" else "gaia",
-                        sourceName = "ESA Gaia $release",
-                        entity = "Gaia $release $sourceId",
-                        timestamp = gaiaEpochMs,
-                        // SYN-058: Tag [ICRS] explicitly and do NOT store parallax (mas) in WGS84 altitude (meters)
-                        latitude = starDec,
-                        longitude = starRa,
-                        altitude = null,
-                        value = gMag ?: Double.NaN,
-                        unit = if (gMag == null) "G_mag_unavailable" else "G_mag",
-                        expectedValue = null,
-                        deviation = null,
-                        rawData = arr.toString(),
-                        normalizedData = "[ICRS] Gaia $release $sourceId | RA=${String.format(Locale.US, "%.4f", starRa)}° Dec=${String.format(Locale.US, "%.4f", starDec)}° | G=${gMag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | plx=${plx?.let { String.format(Locale.US, "%.3f mas", it) } ?: "N/A"}${plxErr?.let { " ± ${String.format(Locale.US, "%.3f mas", it)}" } ?: ""} | epoch=${arr.get(6).takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: "N/A"} TCB [EVENT_TIME_UNKNOWN]",
-                        uncertainty = Float.NaN,
-                        observationType = ObservationType.ASTRONOMICAL.name
-                    )
+                readInvestigationGaiaCone(longitude, latitude, useDr4, query = { gaiaApi.queryGaiaTap(query = it) })
+                    .map { gaiaObservation(it, useDr4) }
+            }
+        }
+
+    private fun gaiaObservation(arr: com.google.gson.JsonArray, useDr4: Boolean): ObservationEntity {
+        val release = if (useDr4) "DR4" else "DR3"
+        val gaiaEpochMs = 0L // Reference epoch is not an observation event timestamp.
+        val sourceId = arr[0].takeIf { !it.isJsonNull }?.asString?.takeIf { it.toLongOrNull()?.let { id -> id > 0 } == true } ?: error("Invalid Gaia sourceId")
+        val starRa = arr[1].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: error("Invalid Gaia starRa")
+        val starDec = arr[2].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 } ?: error("Invalid Gaia starDec")
+        val gMag = arr[3].takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
+        val plx = if (arr.size() >= 5 && !arr[4].isJsonNull) arr[4].asDouble.takeIf { it.isFinite() } else null
+        val plxErr = if (arr.size() >= 6 && !arr[5].isJsonNull) arr[5].asDouble.takeIf { it.isFinite() } else null
+        return ObservationEntity(
+            id = if (useDr4) "gaia_dr4_$sourceId" else "gaia_$sourceId",
+            investigationId = "",
+            sourceId = if (useDr4) "gaia_dr4" else "gaia",
+            sourceName = "ESA Gaia $release",
+            entity = "Gaia $release $sourceId",
+            timestamp = gaiaEpochMs,
+            // SYN-058: Tag [ICRS] explicitly and do NOT store parallax (mas) in WGS84 altitude (meters)
+            latitude = starDec,
+            longitude = starRa,
+            altitude = null,
+            value = gMag ?: Double.NaN,
+            unit = if (gMag == null) "G_mag_unavailable" else "G_mag",
+            expectedValue = null,
+            deviation = null,
+            rawData = arr.toString(),
+            normalizedData = "[ICRS] Gaia $release $sourceId | RA=${String.format(Locale.US, "%.4f", starRa)}° Dec=${String.format(Locale.US, "%.4f", starDec)}° | G=${gMag?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A"} | plx=${plx?.let { String.format(Locale.US, "%.3f mas", it) } ?: "N/A"}${plxErr?.let { " ± ${String.format(Locale.US, "%.3f mas", it)}" } ?: ""} | epoch=${arr.get(6).takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() } ?: "N/A"} TCB [EVENT_TIME_UNKNOWN]",
+            uncertainty = Float.NaN,
+            observationType = ObservationType.ASTRONOMICAL.name
+        )
+    }
+
+    internal data class ArchivedCatalog(
+        val archive: InvestigationArchiveWriter.Seal,
+        val analysisRows: List<ObservationEntity>,
+        val analysisDeferred: Boolean,
+    )
+
+    private fun archiveAnalysisEstimate(row: ObservationEntity): Long =
+        256L + 2L * (row.rawData.length.toLong() + row.normalizedData.length +
+            row.id.length + row.sourceId.length + row.sourceName.length + row.entity.length + row.unit.length)
+
+    private fun investigationArchiveDir(investigationId: String): java.io.File {
+        require(investigationId.isNotBlank())
+        val context = requireNotNull(archiveContext) { "Archive storage unavailable" }
+        return java.io.File(context.filesDir, "investigation-catalogs/${archiveFileKey(investigationId)}")
+    }
+
+    private fun archiveWriter(investigationId: String, provider: String, scope: JsonObject): InvestigationArchiveWriter {
+        scope.addProperty("provider", provider)
+        scope.addProperty("investigationId", investigationId)
+        scope.addProperty("retrievedAtUtc", Instant.now().toString())
+        return InvestigationArchiveWriter(investigationArchiveDir(investigationId), scope.toString(), scope)
+    }
+
+    internal suspend fun listInvestigationArchives(investigationId: String): List<InvestigationArchiveListing> =
+        withContext(Dispatchers.IO) {
+            if (archiveContext == null) return@withContext emptyList()
+            investigationArchiveDir(investigationId).listFiles().orEmpty().filter {
+                it.isFile && it.name.matches(Regex("[0-9a-f]{64}\\.jsonl"))
+            }.sortedByDescending { it.lastModified() }.mapNotNull { file ->
+                runCatching {
+                    val header = file.bufferedReader(Charsets.UTF_8).use { it.readLine() }
+                    val state = com.google.gson.JsonParser.parseString(header).asJsonObject
+                    val scope = state.getAsJsonObject("scope")
+                    check(state.get("schema").asString == "sintesys.catalog-jsonl.v1" &&
+                        scope.get("investigationId").asString == investigationId)
+                    InvestigationArchiveListing(file.name, scope.get("provider").asString,
+                        scope.get("retrievedAtUtc").asString)
+                }.getOrNull()
+            }
+        }
+
+    internal suspend fun exportInvestigationArchive(
+        investigationId: String, name: String, destination: android.net.Uri,
+    ): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatchingPreservingCancellation {
+            require(name.matches(Regex("[0-9a-f]{64}\\.jsonl")) && destination.scheme == "content")
+            val context = requireNotNull(archiveContext)
+            val file = java.io.File(investigationArchiveDir(investigationId), name)
+            val coroutine = currentCoroutineContext()
+            file.inputStream().use { input ->
+                verifyInvestigationArchive(input) { coroutine.ensureActive() }
+                input.channel.position(0L)
+                requireNotNull(context.contentResolver.openOutputStream(destination, "w")).use { out ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val size = input.read(buffer)
+                        if (size < 0) break
+                        out.write(buffer, 0, size)
+                    }
                 }
             }
         }
+    }
+
+    internal suspend fun archiveGaiaInvestigation(
+        investigationId: String, latitude: Double, longitude: Double, useDr4: Boolean,
+    ): Result<ArchivedCatalog> = withContext(Dispatchers.IO) {
+        runCatchingPreservingCancellation {
+            val release = if (useDr4) "DR4" else "DR3"
+            val scope = JsonObject().apply {
+                addProperty("release", release)
+                addProperty("raIcrsDegrees", longitude)
+                addProperty("decIcrsDegrees", latitude)
+                addProperty("radiusDegrees", 0.25)
+                addProperty("columns", "source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch")
+            }
+            archiveWriter(investigationId, "ESA Gaia TAP", scope).use { archive ->
+                val analysis = InvestigationAnalysisWindow<ObservationEntity>()
+                val count = walkInvestigationGaiaCone(longitude, latitude, useDr4,
+                    query = { gaiaApi.queryGaiaTap(query = it) }) { row ->
+                    currentCoroutineContext().ensureActive()
+                    val observation = gaiaObservation(row, useDr4)
+                    // Put large Gaia identifiers in an exact JSON string for common consumers.
+                    archive.row(JsonObject().apply {
+                        addProperty("sourceId", row[0].asString)
+                        add("tapRow", row)
+                    })
+                    analysis.add(observation, archiveAnalysisEstimate(observation))
+                }
+                currentCoroutineContext().ensureActive()
+                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred)
+            }
+        }
+    }
+
+    internal suspend fun archiveHorizonsInvestigation(
+        investigationId: String, target: String, start: String, stop: String, step: String,
+        center: String = "500@399", type: String = "OBSERVER",
+    ): Result<ArchivedCatalog> = withContext(Dispatchers.IO) {
+        runCatchingPreservingCancellation {
+            fun checkedParameter(value: String): String {
+                require(value.length in 1..128 && value.none { it.isISOControl() || it == '\'' })
+                return "'$value'"
+            }
+            require(type in setOf("OBSERVER", "VECTORS", "ELEMENTS"))
+            val scope = JsonObject().apply {
+                addProperty("target", target)
+                addProperty("center", center)
+                addProperty("start", start)
+                addProperty("stop", stop)
+                addProperty("step", step)
+                addProperty("type", type)
+            }
+            val coroutine = currentCoroutineContext()
+            archiveWriter(investigationId, "NASA JPL Horizons", scope).use { archive ->
+                val analysis = InvestigationAnalysisWindow<ObservationEntity>()
+                val count = jplHorizonsApi.streamEphemeris(
+                    checkedParameter(target), checkedParameter(center), type, checkedParameter(start),
+                    checkedParameter(stop), checkedParameter(step),
+                ).use { response ->
+                    response.charStream().use { reader ->
+                        walkInvestigationHorizonsTable(boundedHorizonsLines(reader) { coroutine.ensureActive() },
+                            type, archive::sourceHeader, archive::sourceTrailer) { row ->
+                            coroutine.ensureActive()
+                            val ordinal = archive.rows
+                            archive.row(JsonObject().apply { addProperty("csv", row) })
+                            if (!analysis.deferred) {
+                                val observation = ObservationEntity(
+                                id = "jpl_${target}_${ordinal}_$ordinal",
+                                investigationId = "", sourceId = "jpl", sourceName = "NASA JPL Horizons",
+                                entity = "JPL Target $target", timestamp = 0L,
+                                latitude = null, longitude = null, altitude = null, value = Double.NaN,
+                                unit = "ephem_row", expectedValue = null, deviation = null,
+                                rawData = "https://ssd.jpl.nasa.gov/horizons/app.html | $row",
+                                normalizedData = "JPL Horizons [$target]: $row [WINDOW: $start..$stop, STEP=$step, TYPE=$type] [EVENT_TIME_UNKNOWN]",
+                                uncertainty = Float.NaN, observationType = ObservationType.ASTRONOMICAL.name,
+                                )
+                                analysis.add(observation, archiveAnalysisEstimate(observation))
+                            }
+                        }
+                    }
+                }
+                coroutine.ensureActive()
+                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred)
+            }
+        }
+    }
 
     suspend fun fetchCernData(query: String): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {

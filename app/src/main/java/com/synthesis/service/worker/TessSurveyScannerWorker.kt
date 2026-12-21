@@ -19,7 +19,7 @@ import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.R
 import com.synthesis.data.repository.exoplanet.TessArchiveSurveyRepository
 import com.synthesis.data.repository.exoplanet.toiSurveyCoverageKey
-import com.synthesis.data.repository.exoplanet.validToiSurveyKey
+import com.synthesis.data.repository.exoplanet.ToiInterval
 import com.synthesis.domain.model.exoplanet.TessSurveyCriteria
 import com.synthesis.domain.model.exoplanet.TessSurveyDiscovery
 import dagger.assisted.Assisted
@@ -69,14 +69,19 @@ class TessSurveyScannerWorker @AssistedInject constructor(
             val coverageKey = toiSurveyCoverageKey(criteria)
             val knownExpected = prefs.getLong(KEY_TOI_EXPECTED, -1L)
             val knownExamined = prefs.getLong(KEY_TOI_EXAMINED, -1L)
-            val afterToi = prefs.getString(KEY_TOI_CURSOR, null)
-                ?.takeIf { validToiSurveyKey(it) && knownExpected >= 0L &&
-                    knownExamined in 1L..knownExpected &&
-                    prefs.getString(KEY_TOI_CRITERIA, null) == coverageKey }
-            val expected = if (!criteria.isValid()) -1L else if (afterToi == null)
-                tessArchiveSurveyRepository.qualifiedArchiveCount(criteria) else knownExpected
-            val previousExamined = if (afterToi == null) 0L else knownExamined
-            val scanResult = tessArchiveSurveyRepository.executeArchiveSurveyScan(criteria, afterToi)
+            val storedLower = prefs.getLong(KEY_TOI_LOWER, -1L)
+            val storedUpper = prefs.getLong(KEY_TOI_UPPER, -1L)
+            val resume = knownExpected > 0L && knownExamined in 1L until knownExpected &&
+                storedLower >= 0L && storedLower < storedUpper && storedUpper <= 1_000_000_000_000L &&
+                prefs.getString(KEY_TOI_CRITERIA, null) == coverageKey
+            val (pending, expected) = when {
+                !criteria.isValid() -> null to -1L
+                resume -> ToiInterval(storedLower, storedUpper) to knownExpected
+                else -> tessArchiveSurveyRepository.initialCountedToiScope(criteria)
+            }
+            val previousExamined = if (resume) knownExamined else 0L
+            val scanResult = if (!criteria.isValid()) tessArchiveSurveyRepository.executeArchiveSurveyScan(criteria)
+                else tessArchiveSurveyRepository.scanCountedToiInterval(criteria, pending, expected - previousExamined)
             coroutineContext.ensureActive()
             val nowMs = System.currentTimeMillis()
 
@@ -128,7 +133,7 @@ class TessSurveyScannerWorker @AssistedInject constructor(
             val currentDiscTotal = prefs.getInt(KEY_DISCOVERIES_COUNT, 0) + newDiscoveries.size
 
             val coverageStatus = if (scanResult.reachedEnd) "TOI_PASS_COMPLETE ($examined/$expected)"
-                else "TOI_PAGE_SAVED ($examined/$expected TOI; next after ${scanResult.nextToiCursor})"
+                else "TOI_PAGE_SAVED ($examined/$expected TOI; interval checkpoint saved)"
             check(prefs.edit().apply {
                 putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
                 putString(KEY_LAST_RUN_STATUS, coverageStatus)
@@ -138,11 +143,13 @@ class TessSurveyScannerWorker @AssistedInject constructor(
                 putStringSet(KEY_SEEN_DISCOVERY_KEYS, seenKeys)
                 putString(KEY_TOI_CRITERIA, coverageKey)
                 if (scanResult.reachedEnd) {
-                    remove(KEY_TOI_CURSOR)
+                    remove(KEY_TOI_LOWER)
+                    remove(KEY_TOI_UPPER)
                     remove(KEY_TOI_EXPECTED)
                     remove(KEY_TOI_EXAMINED)
                 } else {
-                    putString(KEY_TOI_CURSOR, checkNotNull(scanResult.nextToiCursor))
+                    putLong(KEY_TOI_LOWER, checkNotNull(scanResult.nextIntervalStart))
+                    putLong(KEY_TOI_UPPER, checkNotNull(pending).endExclusive)
                     putLong(KEY_TOI_EXPECTED, expected)
                     putLong(KEY_TOI_EXAMINED, examined)
                 }
@@ -257,7 +264,8 @@ class TessSurveyScannerWorker @AssistedInject constructor(
         const val KEY_DISCOVERIES_COUNT = "key_discoveries_count"
         const val KEY_LAST_DISCOVERED_TIC = "key_last_discovered_tic"
         const val KEY_SEEN_DISCOVERY_KEYS = "key_seen_discovery_keys"
-        private const val KEY_TOI_CURSOR = "key_toi_cast_cursor_v1"
+        private const val KEY_TOI_LOWER = "key_toi_counted_lower_v1"
+        private const val KEY_TOI_UPPER = "key_toi_counted_upper_v1"
         private const val KEY_TOI_CRITERIA = "key_toi_criteria_v1"
         private const val KEY_TOI_EXPECTED = "key_toi_expected_v1"
         private const val KEY_TOI_EXAMINED = "key_toi_examined_v1"

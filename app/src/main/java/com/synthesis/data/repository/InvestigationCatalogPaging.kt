@@ -38,28 +38,49 @@ internal suspend fun <T> readCountedCatalog(
 
 internal suspend fun readInvestigationGaiaCone(
     ra: Double, dec: Double, dr4: Boolean, query: suspend (String) -> JsonObject,
-    pageSize: Int = 500, maxRows: Int = INVESTIGATION_GAIA_MEMORY_LIMIT
+    pageSize: Int = 500, maxRows: Int = INVESTIGATION_GAIA_MEMORY_LIMIT,
 ): List<JsonArray> {
-    require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0)
+    val result = mutableListOf<JsonArray>()
+    walkInvestigationGaiaCone(ra, dec, dr4, query, pageSize, maxRows.toLong()) { result.add(it) }
+    return result
+}
+
+/** Ordered numeric source IDs prove uniqueness without retaining a global set or list. */
+internal suspend fun walkInvestigationGaiaCone(
+    ra: Double, dec: Double, dr4: Boolean, query: suspend (String) -> JsonObject,
+    pageSize: Int = 500, materializationLimit: Long? = null, accept: suspend (JsonArray) -> Unit,
+): Long {
+    require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0 && pageSize > 0)
     val schema = if (dr4) "gaiadr4" else "gaiadr3"
     val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',$ra,$dec,0.25))"
-    suspend fun count(): Int {
+    suspend fun count(): Long {
         val result = query("SELECT COUNT(*) $region").requireTapRows()
         check(result.size() == 1 && result[0].asJsonArray.size() == 1)
-        return result[0].asJsonArray[0].asString.toInt()
+        return result[0].asJsonArray[0].asString.toLong().also { check(it >= 0) }
     }
-    var cursor = 0L // Preserve Gaia's exact signed 64-bit identifier, never through Double.
-    return readCountedCatalog(::count, maxRows, pageSize, read = { _, limit ->
-        query("SELECT TOP $limit source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch $region AND source_id > $cursor ORDER BY source_id ASC")
-            .requireTapRows().map { item ->
-                val row = item.asJsonArray
-                check(row.size() == 7)
-                val id = row[0].asString.toLong()
-                check(id > cursor) { "Non-increasing Gaia source_id" }
-                cursor = id
-                row
-            }
-    }, key = { it[0].asString })
+    val expected = count()
+    check(materializationLimit == null || expected <= materializationLimit) {
+        "Catalog coverage unavailable: $expected rows exceed the legacy in-memory API limit"
+    }
+    var cursor = 0L
+    var seen = 0L
+    while (seen < expected) {
+        val limit = minOf(pageSize.toLong(), expected - seen).toInt()
+        val page = query("SELECT TOP $limit source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch $region AND source_id > $cursor ORDER BY source_id ASC")
+            .requireTapRows()
+        check(page.size() in 1..limit) { "Unexpected Gaia page size" }
+        for (item in page) {
+            val row = item.asJsonArray
+            check(row.size() == 7)
+            val id = row[0].asString.toLong()
+            check(id > cursor) { "Non-increasing Gaia source_id" }
+            cursor = id
+            accept(row)
+            seen++
+        }
+    }
+    check(count() == expected) { "Gaia catalog count changed during pagination" }
+    return seen
 }
 
 internal suspend fun readInvestigationUsgsWindow(

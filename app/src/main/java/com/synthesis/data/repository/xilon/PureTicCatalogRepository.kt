@@ -75,7 +75,6 @@ class PureTicCatalogRepository @Inject constructor(
     private var inFlightLiveCandidate: PureTicCandidate? = null
     private var nasaToiAfter: String? = null
     private var nasaToiObservedEndUntilMs = 0L
-    private var vizierCooldownUntilMs = 0L
     private var exofopCtoiCooldownUntilMs = 0L
     private var exofopCtoiCachedRows: List<PureTicCandidate> = emptyList()
     private var exofopCtoiLastFetchedMs = 0L
@@ -377,12 +376,13 @@ class PureTicCatalogRepository @Inject constructor(
     }
 
     /**
-     * Fetches the next genuinely unseen candidate from live remote catalogs (VizieR PHT II or NASA TOI TAP).
+     * Fetches the next unseen candidate from ExoFOP-TESS CTOI or NASA TOI TAP.
      * Never recycles static local entries or fabricates live detections.
      */
+    @Suppress("UNUSED_PARAMETER") // Retain caller compatibility; neither catalogue is a sector query.
     suspend fun fetchNextLiveCandidate(sectorHint: Int? = null): PureTicCandidate? = withContext(Dispatchers.IO) {
         liveFetchMutex.withLock {
-            val remoteCand = inFlightLiveCandidate ?: fetchNextRealCandidateFromRemoteCatalogs(sectorHint)
+            val remoteCand = inFlightLiveCandidate ?: fetchNextRealCandidateFromRemoteCatalogs()
                 ?: return@withLock null
             inFlightLiveCandidate = remoteCand
             pureTicDao.insert(PureTicEntity.fromDomainModel(remoteCand))
@@ -393,7 +393,7 @@ class PureTicCatalogRepository @Inject constructor(
         }
     }
 
-    private suspend fun fetchNextRealCandidateFromRemoteCatalogs(sectorHint: Int?): PureTicCandidate? {
+    private suspend fun fetchNextRealCandidateFromRemoteCatalogs(): PureTicCandidate? {
         val existingCandidateKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
 
         // 1. Drain next unseen real candidate already fetched in current live batch
@@ -434,17 +434,9 @@ class PureTicCatalogRepository @Inject constructor(
         } catch (_: Exception) {
         }
 
-        // 4. Tertiary Fallback: VizieR TAP Planet Hunters TESS II CTOI catalog (with timeout cooldown)
-        if (nowMs >= vizierCooldownUntilMs) {
-            try {
-                val vizierCand = fetchPureTicFromVizieRPhtCatalog(sectorHint ?: 10)
-                if (vizierCand != null) return vizierCand
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
-            }
-        }
+        // Eisner et al. (2021), Data Availability, identifies ExoFOP CTOIs above as
+        // the publication's candidate source. Do not query or infer results from
+        // a VizieR table that the official ASU service reports as not found.
         return null
     }
 
@@ -772,108 +764,6 @@ class PureTicCatalogRepository @Inject constructor(
             nasaToiAfter = verifiedEnd
         }
         return null
-    }
-
-    private suspend fun fetchPureTicFromVizieRPhtCatalog(sectorHint: Int): PureTicCandidate? = withContext(Dispatchers.IO) {
-        try {
-            // An explicitly scoped preview: no provider-verified unique cursor is available.
-            val orderClause = if (sectorHint % 2 == 0) "ORDER BY TIC DESC, Per ASC" else "ORDER BY TIC ASC, Per ASC"
-            val adql = "SELECT TOP 200 TIC, Per, Dur, Depth, Rp FROM \"J/MNRAS/501/4669/table1\" $orderClause"
-            val json = vizieRTapApi.queryVizieRTap(query = adql)
-            val dataArray = json.requireTapRows()
-            if (dataArray.size() == 0) {
-                vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
-                return@withContext null
-            }
-
-            // SYN-263: Inspect TAP metadata array for explicit Depth column unit instead of discontinuous magnitude heuristic
-            val depthUnit = extractVizieRColumnUnit(json, "Depth")
-
-            val existingKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
-            for (i in 0 until dataArray.size()) {
-                val row = dataArray[i].asJsonArray
-                if (row.size() < 4) continue
-                val rawTic = if (!row[0].isJsonNull) extractStrictTicDigits(row[0].asString) ?: "" else ""
-                if (rawTic.isBlank()) continue
-                val perDays = if (!row[1].isJsonNull) row[1].asDouble.takeIf { it.isFinite() && it > 0.0 } else null
-                val durHours = if (!row[2].isJsonNull) row[2].asDouble.takeIf { it.isFinite() && it > 0.0 } ?: 0.0 else 0.0
-                val depthRaw = if (!row[3].isJsonNull) row[3].asDouble.takeIf { it.isFinite() && it > 0.0 } ?: 0.0 else 0.0
-                val depthPpm = convertVizieRDepthToPpm(depthRaw, depthUnit)
-                if (!depthPpm.isFinite() || depthPpm <= 0.0 || depthPpm >= 1_000_000.0) continue
-                val signature = perDays?.toString() ?: "unknown_${depthPpm}_${durHours}"
-                val vizKey = "${rawTic}_VIZIER_PHT_$signature"
-                if (vizKey in existingKeys) continue
-                val rpEarth = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble.takeIf { it.isFinite() && it > 0.0 } ?: 0.0 else 0.0
-
-                val starProps = queryVizieRTic82(rawTic, allowLocalFallback = false) ?: continue
-                val ra = starProps.ra?.takeIf { it.isFinite() } ?: continue
-                val dec = starProps.dec?.takeIf { it.isFinite() } ?: continue
-                if (!astrometryEngine.hasValidIcrsCoordinates(ra, dec)) continue
-                val simbadId = querySimbadMainIdForTic(rawTic)
-
-                val ecl = astrometryEngine.equatorialToEcliptic(ra, dec)
-                val sectors = validationEngine.calculateObservedSectors(rawTic, ecl.lambdaDeg, ecl.betaDeg)
-                val sectorCodes = sectors.take(2).joinToString(", ") { "s${String.format(Locale.US, "%04d", it)}" }
-                val sectorNames = sectors.take(2).joinToString(" / ")
-                val sectorFormatted = if (sectors.isNotEmpty()) "Sector $sectorNames ($sectorCodes)" else "TESS Archive"
-
-                val teff = starProps.teff?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-                val radSun = starProps.radiusSun?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-                val massSun = starProps.massSun?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-                val aAu = if (massSun > 0.0 && perDays != null && perDays > 0.0) {
-                    AstrophysicsConstants.semiMajorAxisAu(massSun, perDays)
-                } else 0.0
-                val realHz = aAu > 0.0 && teff > 0.0 && radSun > 0.0 &&
-                    AstrophysicsConstants.isInHabitableZone(teff, radSun, aAu, optimistic = true)
-
-                val namePrefix = if (!simbadId.isNullOrBlank()) "TIC $rawTic • $simbadId" else "TIC $rawTic"
-                val tmagVal = starProps.tMag?.takeIf { it.isFinite() }
-                // SYN-264: Do not claim "fără desemnare TOI oficială" without live NASA TOI verification
-                val cand = PureTicCandidate(
-                    ticId = rawTic,
-                    name = "$namePrefix (VizieR Planet Hunters TESS II • TOI neverificat)",
-                    sector = sectorFormatted,
-                    tmag = tmagVal ?: Double.NaN,
-                    apparentMag = tmagVal ?: Double.NaN,
-                    periodDays = perDays,
-                    estimatedPeriodDays = perDays,
-                    transitDurationHours = durHours,
-                    transitDepthPpm = depthPpm,
-                    stellarTeffK = teff,
-                    stellarRadiusSun = radSun,
-                    stellarMassSun = massSun,
-                    distancePc = starProps.distancePc?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0,
-                    discoveryOrigin = "VizieR TAP Live: Planet Hunters TESS II (J/MNRAS/501/4669; preview, up to 200 rows per request)",
-                    whyNoToi = "Candidat publicat în VizieR J/MNRAS/501/4669/table1 (Eisner et al. 2021); statutul TOI actual necesită verificare în tabelul NASA TOI.",
-                    potentialPlanetaryType = if (rpEarth > 0.0) "Candidat PHT II (${String.format(Locale.US, "%.2f", rpEarth)} R⊕)" else "Candidat PHT II",
-                    isHabitableZone = realHz,
-                    isInHabitableZone = realHz,
-                    scientificPriority = "PHT II VIZIER LIVE (VERIFICĂ TOI)",
-                    scientificNotes = "TIC $rawTic | Adâncime: ${depthPpm.toInt()} ppm (unitate TAP: ${depthUnit ?: "neprecizată"}), Durată: ${String.format(Locale.US, "%.1f", durHours)}h.",
-                    isLiveIngested = true,
-                    ingestionTimestamp = System.currentTimeMillis(),
-                    snr = Double.NaN,
-                    snrSigma = Double.NaN,
-                    profileSymmetryDeltaSigma = Double.NaN,
-                    raDeg = ra,
-                    decDeg = dec,
-                    candidateKey = vizKey,
-                    hasValidCoordinates = true,
-                    tmagAvailable = tmagVal != null,
-                    snrMeasured = false,
-                    symmetryMeasured = false
-                )
-                return@withContext sanitizeCandidateSector(cand)
-            }
-            // A filtered/empty preview cannot certify that the provider catalogue is exhausted.
-            vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
-            null
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
-            null
-        }
     }
 
     suspend fun querySimbadMainIdForTic(ticId: String): String? = withContext(Dispatchers.IO) {

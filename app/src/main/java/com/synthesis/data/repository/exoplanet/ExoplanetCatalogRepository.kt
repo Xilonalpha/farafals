@@ -18,8 +18,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -368,29 +366,30 @@ class ExoplanetCatalogRepository internal constructor(
             try {
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
                 val now=System.currentTimeMillis()
-                val confirmed = mutableListOf<ExoplanetCandidate>()
-                val tois = mutableListOf<ExoplanetCandidate>()
-                val kois = mutableListOf<ExoplanetCandidate>()
-                val allTois = mutableSetOf<String>()
-                val raw = coroutineScope {
-                    val ps = async { fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
-                        mapNasaConfirmed(it,now)?.let(confirmed::add)
-                    } }
-                    val toi = async { fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
-                        toiNumber(it.toi)?.let { n -> allTois.add("TOI-$n") }
-                        mapNasaToi(it,now)?.let(tois::add)
-                    } }
-                    val koi = async { fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
-                        mapNasaKoi(it,now)?.let(kois::add)
-                    } }
-                    mapOf("pscomppars" to ps.await(), "toi" to toi.await(), "cumulative" to koi.await())
+                val storage = checkNotNull(disk) { "Persistent NASA catalog storage unavailable" }
+                val snapshot = storage.newSpool().use { spool ->
+                    val ps = spool.stage("pscomppars") { emit ->
+                        fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
+                            emit(mapNasaConfirmed(it,now), null)
+                        }
+                    }
+                    val toi = spool.stage("toi") { emit ->
+                        fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
+                            emit(mapNasaToi(it,now), toiNumber(it.toi)?.let { n -> "TOI-$n" })
+                        }
+                    }
+                    val koi = spool.stage("cumulative") { emit ->
+                        fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
+                            emit(mapNasaKoi(it,now), null)
+                        }
+                    }
+                    spool.materialize(now, mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi))
                 }
-                val merged=mergeNasaArchive(confirmed, tois, kois)
-                val snapshot=NasaArchiveSnapshot(now,raw,merged,allTois)
                 snapshot.validate(now)
-                disk?.write(snapshot)
-                remote.value=Population(merged,allTois)
-                state.value=CatalogRefreshState(lastFetchedMs=now,isStale=false,liveCount=merged.size,rawTableCounts=raw)
+                storage.write(snapshot)
+                remote.value=Population(snapshot.rows,snapshot.sourceToiIds)
+                state.value=CatalogRefreshState(lastFetchedMs=now,isStale=false,liveCount=snapshot.rows.size,
+                    rawTableCounts=snapshot.rawTableCounts)
                 true
             } catch (e: CancellationException) {
                 throw e
@@ -412,10 +411,6 @@ class ExoplanetCatalogRepository internal constructor(
         val countQuery="select count(*) as total_rows from $table where $key is not null"
         suspend fun count()=api.count(countQuery).singleOrNull()?.totalRows ?: error("NASA $table count missing")
         val expected=count()
-        check(expected in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE) {
-            "NASA $table returned $expected rows; mobile catalogue currently supports at most " +
-                "$MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE per table. Previous snapshot retained."
-        }
         visitVerifiedArchivePages(expected, key=rowKey, visit=visit) { after ->
             load(archivePageQuery(table,key,fields,after), ARCHIVE_PAGE_SIZE)
         }

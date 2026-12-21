@@ -31,6 +31,7 @@ data class TessSurveyScanResult(
     val newlyDiscoveredCount: Int = discoveries.size,
     val nextToiCursor: String? = null,
     val reachedEnd: Boolean = false,
+    val nextIntervalStart: Long? = null,
 )
 
 @Singleton
@@ -40,16 +41,48 @@ class TessArchiveSurveyRepository @Inject constructor(
     // SYN-234: Track previously seen (ticId, starName) keys so repeated polls do not double-count identical top-N rows
     private val seenCandidateKeys = LinkedHashSet<String>()
 
-    internal suspend fun qualifiedArchiveCount(criteria: TessSurveyCriteria): Long {
-        val scope = toiSurveyPageQuery(criteria, null).substringAfter("\nfrom toi\n", "")
-            .substringBeforeLast("\norder by")
+    private suspend fun archiveCount(criteria: TessSurveyCriteria, interval: ToiInterval? = null):
+        com.synthesis.data.remote.dto.ToiSurveyCountDto {
+        val scope = (interval?.let { toiSurveyBoundedQuery(criteria, it) } ?: toiSurveyPageQuery(criteria, null))
+            .substringAfter("\nfrom toi\n", "").substringBeforeLast("\norder by")
         check(scope.isNotBlank()) { "Cannot build the TOI count query from the page scope" }
         val count = exoplanetArchiveApi.queryToiSurveyCount(
-            "select count(*) as rows_count, count(distinct toi) as distinct_keys from toi\n$scope"
+            "select count(*) as rows_count, count(distinct toi) as distinct_keys, " +
+                "min(cast(toi as float)) as min_toi, max(cast(toi as float)) as max_toi from toi\n$scope"
         ).single()
         val rows = checkNotNull(count.rowsCount)
         check(rows >= 0 && rows == count.distinctKeys) { "NASA TOI count or key uniqueness failed" }
-        return rows
+        return count
+    }
+
+    internal suspend fun qualifiedArchiveCount(criteria: TessSurveyCriteria): Long =
+        checkNotNull(archiveCount(criteria).rowsCount)
+
+    internal suspend fun initialCountedToiScope(criteria: TessSurveyCriteria): Pair<ToiInterval?, Long> {
+        val stats = archiveCount(criteria)
+        val n = checkNotNull(stats.rowsCount)
+        if (n == 0L) return null to 0L
+        fun bound(value: String?) = java.math.BigDecimal(checkNotNull(value)).movePointRight(3).longValueExact()
+        return ToiInterval(bound(stats.minToi), Math.addExact(bound(stats.maxToi), 1L)) to n
+    }
+
+    internal suspend fun scanCountedToiInterval(
+        criteria: TessSurveyCriteria, pending: ToiInterval?, remaining: Long
+    ): TessSurveyScanResult {
+        if (remaining == 0L) return TessSurveyScanResult(0, emptyList(), reachedEnd = true)
+        val (leaf, expected) = nextCountedToiInterval(checkNotNull(pending), remaining, criteria.scanBatchSize) {
+            checkNotNull(archiveCount(criteria, it).rowsCount)
+        }
+        // Verify even a leaf reached with an inherited count and reject provider disagreement.
+        check(archiveCount(criteria, leaf).rowsCount == expected) { "TOI leaf count disagrees with coverage plan" }
+        val result = scanToiRows(criteria, null, leaf, expected)
+        if (result.status == SurveyScanStatus.NETWORK_ERROR) return result
+        val complete = expected == remaining
+        if (complete && leaf.endExclusive < pending.endExclusive)
+            check(archiveCount(criteria, ToiInterval(leaf.endExclusive, pending.endExclusive)).rowsCount == 0L) {
+                "TOI provider reports nonempty tail after the expected final interval"
+            }
+        return result.copy(reachedEnd = complete)
     }
 
     /**
@@ -57,7 +90,11 @@ class TessArchiveSurveyRepository @Inject constructor(
      * scenario (Sullivan et al. 2015 noise model) with strict depth validation, explicit radius
      * provenance, dwarf-star filtering, and candidate deduplication (SYN-230..234).
      */
-    suspend fun executeArchiveSurveyScan(criteria: TessSurveyCriteria, afterToi: String? = null): TessSurveyScanResult = withContext(Dispatchers.IO) {
+    suspend fun executeArchiveSurveyScan(criteria: TessSurveyCriteria, afterToi: String? = null): TessSurveyScanResult =
+        scanToiRows(criteria, afterToi, null, null)
+
+    private suspend fun scanToiRows(criteria: TessSurveyCriteria, afterToi: String?, interval: ToiInterval?,
+        expected: Long?): TessSurveyScanResult = withContext(Dispatchers.IO) {
         if (!criteria.isValid()) return@withContext TessSurveyScanResult(0, emptyList(), SurveyScanStatus.INVALID_CRITERIA, "Invalid survey criteria")
         try {
             // SYN-230: NASA `toi` table exclusively stores catalogued TOIs; when `unvettedNonToiPreferred` is requested,
@@ -66,7 +103,14 @@ class TessArchiveSurveyRepository @Inject constructor(
                 "Notă scop: interogarea NASA `toi` returnează exclusiv candidați TOI neconfirmați (PC/APC), nu ținte non-TOI necatalogate."
             } else null
 
-            val tois = exoplanetArchiveApi.queryToiTable(toiSurveyPageQuery(criteria, afterToi))
+            val tois = exoplanetArchiveApi.queryToiTable(
+                interval?.let { toiSurveyBoundedQuery(criteria, it) } ?: toiSurveyPageQuery(criteria, afterToi))
+            if (interval != null) {
+                val keys = tois.map { checkNotNull(it.archiveToiKey) }
+                check(tois.size.toLong() == expected && keys.toSet().size == keys.size && keys.all(interval::contains)) {
+                    "NASA TOI bounded interval row count or membership mismatch"
+                }
+            }
             check(tois.size <= criteria.scanBatchSize) { "NASA TOI exceeded requested page size" }
             val nextCursor = nextToiSurveyCursor(afterToi, tois.map { it.archiveToiKey })
             check(tois.groupBy { it.archiveToiKey }.values.all { entries -> entries.all { it.tid == entries.first().tid } }) {
@@ -144,7 +188,8 @@ class TessArchiveSurveyRepository @Inject constructor(
                 criteriaLimitationNote = limitationNote,
                 newlyDiscoveredCount = newlySeen,
                 nextToiCursor = nextCursor,
-                reachedEnd = tois.isEmpty(),
+                reachedEnd = interval == null && tois.isEmpty(),
+                nextIntervalStart = interval?.endExclusive,
             )
         } catch (e: CancellationException) {
             throw e

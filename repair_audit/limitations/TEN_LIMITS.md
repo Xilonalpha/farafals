@@ -25,3 +25,8 @@ Sources: [JPL Horizons API](https://ssd-api.jpl.nasa.gov/doc/horizons.html),
 The earlier engineering replay failed on the official S97 index with curl exit 52 (empty reply). Bounded retries now include that class of error, stay HTTPS-only, and still fail without the official product. The exact live S97 index was redownloaded (2,561,010 bytes; SHA-256 `5302154092858f40f99833f3c2af5d161e956649787fc24db3007b87e1dd7344`). This does not certify emulator TLS or full Hunter CI.
 
 CI follow-up: the `6ef314d` APK failed compiling the legacy Horizons override because it omitted the new `CSV_FORMAT` argument. The fixture now implements the exact API signature and tests OBSERVER calendar rows and VECTORS Julian-day CSV rows without relabeling time as UTC. This is a compilation/test-receipt repair, not another JPL science result.
+
+## Cumulative follow-up after d6c3cc2
+
+The table above is the historical evidence at d6c3cc2, not the current
+behavior. See [the updated audit and evidence register](DEC21_FOLLOWUP.md).

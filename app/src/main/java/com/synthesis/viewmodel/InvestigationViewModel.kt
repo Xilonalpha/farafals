@@ -80,8 +80,25 @@ class InvestigationViewModel @Inject constructor(
         .map { list -> list.map { it.toDomain() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    private val _catalogArchives =
+        MutableStateFlow<List<com.synthesis.data.repository.InvestigationArchiveListing>>(emptyList())
+    internal val catalogArchives = _catalogArchives.asStateFlow()
+
+    private suspend fun refreshCatalogArchives() {
+        _catalogArchives.value = repository.listInvestigationArchives(investigationId)
+    }
+
+    fun exportCatalogArchive(name: String, destination: android.net.Uri) {
+        viewModelScope.launch {
+            val result = repository.exportInvestigationArchive(investigationId, name, destination)
+            _logs.value = _logs.value + if (result.isSuccess) "Catalog archive exported"
+                else "Catalog archive export failed"
+        }
+    }
+
     init {
         viewModelScope.launch { sourceOrchestrator.runHealthChecks() }
+        viewModelScope.launch { refreshCatalogArchives() }
     }
 
     fun startAnalysis() {
@@ -273,11 +290,15 @@ class InvestigationViewModel @Inject constructor(
                 if (celestialLoc != null) {
                     val useDr4 = onlineSources.any { it.id == "gaia_dr4" }
                     _logs.value = _logs.value + if (useDr4) "Fetching ESA Gaia DR4..." else "Fetching ESA Gaia DR3..."
-                    repository.fetchGaiaData(latitude = celestialLoc.latitude, longitude = celestialLoc.longitude, useDr4 = useDr4).onFailure {
+                    repository.archiveGaiaInvestigation(investigationId, celestialLoc.latitude,
+                        celestialLoc.longitude, useDr4).onFailure {
                         _logs.value = _logs.value + "ESA Gaia: coverage unavailable (${it.javaClass.simpleName})"
-                    }.getOrNull()?.let {
-                        allObservations.addAll(it.map { o -> scopeObs(o) })
-                        _logs.value = _logs.value + "ESA Gaia: ${it.size} stellar sources in the requested 0.25° ICRS cone"
+                    }.getOrNull()?.let { result ->
+                        allObservations.addAll(result.analysisRows.map { scopeObs(it) })
+                        _logs.value = _logs.value + "ESA Gaia: ${result.archive.rows} archived in the requested 0.25° ICRS cone; " +
+                            (if (result.analysisDeferred) "all archived; scope too large for legacy analysis, not analyzed" else
+                                "${result.analysisRows.size} included in analysis")
+                        refreshCatalogArchives()
                     }
                 } else {
                     _logs.value = _logs.value + "ESA Gaia omis: lipsesc coordonate celeste ICRS (nu se folosesc coordonate terestre)."
@@ -347,12 +368,15 @@ class InvestigationViewModel @Inject constructor(
             if (onlineSources.any { it.id == "jpl" }) {
                 _logs.value = _logs.value + "Fetching JPL Horizons ephemeris..."
                 val today = java.time.LocalDate.now(java.time.ZoneOffset.UTC)
-                repository.fetchJplEphemeris(target = "499", startTime = today.toString(),
-                    endTime = today.plusDays(14).toString(), stepSize = "1d").onFailure {
+                repository.archiveHorizonsInvestigation(investigationId, "499", today.toString(),
+                    today.plusDays(14).toString(), "1d").onFailure {
                     _logs.value = _logs.value + "JPL Horizons: ephemeris unavailable (${it.javaClass.simpleName})"
-                }.getOrNull()?.let {
-                    allObservations.addAll(it.map { o -> scopeObs(o) })
-                    _logs.value = _logs.value + "JPL: ${it.size} ephemeris points"
+                }.getOrNull()?.let { result ->
+                    allObservations.addAll(result.analysisRows.map { scopeObs(it) })
+                    _logs.value = _logs.value + "JPL Horizons: ${result.archive.rows} archived ephemeris rows; " +
+                        (if (result.analysisDeferred) "all archived; scope too large for legacy analysis, not analyzed" else
+                                "${result.analysisRows.size} included in analysis")
+                    refreshCatalogArchives()
                 }
             }
             _progress.value = 0.86f

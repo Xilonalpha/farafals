@@ -5,6 +5,8 @@ import com.google.gson.annotations.SerializedName
 data class ToiSurveyCountDto(
     @SerializedName("rows_count") val rowsCount: Long? = null,
     @SerializedName("distinct_keys") val distinctKeys: Long? = null,
+    @SerializedName("min_toi") val minToi: String? = null,
+    @SerializedName("max_toi") val maxToi: String? = null,
 )
 
 data class TessObjectOfInterestDto(

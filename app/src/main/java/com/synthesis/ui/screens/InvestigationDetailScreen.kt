@@ -1,5 +1,8 @@
 package com.synthesis.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -48,6 +51,16 @@ fun InvestigationDetailScreen(
     var showAllObservations by remember { mutableStateOf(false) }
     var showAllAnomalies by remember { mutableStateOf(false) }
 
+    val archiveLanguage = com.synthesis.ui.i18n.LocalAppLanguage.current
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    val archiveLabels = remember(appContext, archiveLanguage) { com.synthesis.ui.i18n.localizedAppContext(appContext) }
+    val archives by viewModel.catalogArchives.collectAsState()
+    var selectedArchive by rememberSaveable { mutableStateOf<String?>(null) }
+    val archiveExport = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-ndjson")) { uri ->
+        selectedArchive?.let { name -> if (uri != null) viewModel.exportCatalogArchive(name, uri) }
+        selectedArchive = null
+    }
+
     Scaffold(
         modifier = Modifier.testTag("investigation_detail_$investigationId"),
         topBar = {
@@ -85,6 +98,21 @@ fun InvestigationDetailScreen(
                     hasData = observations.isNotEmpty(),
                     hasDiscoveries = discoveries.isNotEmpty()
                 )
+            }
+
+            if (archives.isNotEmpty()) item {
+                androidx.compose.material3.Text(archiveLabels.getString(com.synthesis.R.string.investigation_catalog_archives), style = MaterialTheme.typography.titleLarge, color = AccentCyan)
+                androidx.compose.material3.Text(archiveLabels.getString(com.synthesis.R.string.investigation_catalog_preview),
+                    color = TextSecondary)
+            }
+            items(archives, key = { "catalog_archive_${it.name}" }) { archive ->
+                OutlinedButton(onClick = {
+                    selectedArchive = archive.name
+                    archiveExport.launch(if (archive.provider.contains("Gaia")) "gaia-catalog.jsonl" else "horizons-catalog.jsonl")
+                }) {
+                    androidx.compose.material3.Text(archiveLabels.getString(
+                        com.synthesis.R.string.investigation_catalog_export, archive.provider, archive.retrievedAtUtc))
+                }
             }
 
             // Data Source Status

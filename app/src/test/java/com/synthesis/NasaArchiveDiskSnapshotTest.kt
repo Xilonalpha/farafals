@@ -80,6 +80,42 @@ class NasaArchiveDiskSnapshotTest {
         assertEquals(setOf("bounded.json"), path.parentFile.list().orEmpty().toSet())
     }
 
+    @Test fun completeSpoolPublishesBeyondFormerCountAndIncompleteStagePreservesPreviousBytes() =
+        kotlinx.coroutines.runBlocking {
+            val path = folder.root.resolve("published.json")
+            val disk = NasaArchiveDiskSnapshot(path)
+            val good = fixture()
+            disk.write(good)
+            val before = path.readBytes()
+            disk.newSpool().use { spool ->
+                spool.stage("pscomppars") { emit ->
+                    val count = 100_001
+                    com.synthesis.data.repository.exoplanet.visitVerifiedArchivePages(
+                        count, key = { it: String -> it },
+                        visit = { key -> if (key == "000001") emit(good.rows.single(), null) },
+                    ) { after ->
+                        val start = (after?.toInt() ?: 0) + 1
+                        (start..minOf(start + 499, count)).map { it.toString().padStart(6, '0') }
+                    }
+                    count
+                }
+                assertThrows(IllegalStateException::class.java) {
+                    spool.materialize(observed, mapOf("pscomppars" to 100_001), Long.MAX_VALUE)
+                }
+                assertArrayEquals(before,path.readBytes())
+                spool.stage("toi") { emit -> emit(null, "TOI-123.01"); 1 }
+                spool.stage("cumulative") { 1 }
+                val counts = mapOf("pscomppars" to 100_001,"toi" to 1,"cumulative" to 1)
+                assertThrows(IllegalStateException::class.java) { spool.materialize(observed, counts, 0) }
+                assertArrayEquals(before,path.readBytes())
+                val updated = spool.materialize(observed, counts, Long.MAX_VALUE)
+                assertEquals(100_001,updated.rawTableCounts.getValue("pscomppars"))
+                disk.write(updated)
+                assertEquals(updated,disk.read(current))
+            }
+            assertEquals(setOf("published.json"),path.parentFile.list().orEmpty().toSet())
+        }
+
     @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

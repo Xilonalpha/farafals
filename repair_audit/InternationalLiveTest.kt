@@ -12,7 +12,10 @@ class InternationalLiveTest {
             .writeText(com.google.gson.Gson().toJson(evidence))
         evidence.forEach { println(it.catalog + " " + it.status + " " + it.rows.size) }
         assertEquals(6,evidence.map { it.catalog }.distinct().size)
-        assertTrue(evidence.all { it.status != "UNAVAILABLE" && it.rows.size <= 50 })
+        assertTrue(evidence.all { it.status != "UNAVAILABLE" })
+        assertTrue(evidence.all { item ->
+            item.providerPreviewLimit?.let { item.rows.size <= it } ?: true
+        })
         for (item in evidence.filterNot { it.catalog.startsWith("ASAS-SN") }) {
             assertTrue(item.catalog,item.rows.isNotEmpty())
         }
@@ -23,13 +26,11 @@ class InternationalLiveTest {
         val ra = 156.35691666666665
         val dec = 28.785305555555556
         val source = InternationalCatalogAudit.sources(ra, dec).single { it.name.startsWith("ASAS-SN") }
-        val url = source.urls.first()
-        val req = okhttp3.Request.Builder().url(url).build()
-        val client = okhttp3.OkHttpClient.Builder().callTimeout(50, java.util.concurrent.TimeUnit.SECONDS).build()
-        val evidence = client.newCall(req).execute().use { reply ->
-            InternationalCatalogAudit.requireCompleteResponse(reply.code, reply.header("Content-Range"))
-            InternationalCatalogAudit.parse(source, requireNotNull(reply.body).string(), ra, dec, reply.request.url.toString())
+        val evidence = runBlocking {
+            InternationalCatalogAudit.search(ra, dec).single { it.catalog == source.name }
         }
+        assertEquals(true, evidence.scopeReachedEnd)
+        assertTrue((evidence.pagesReceived ?: 0) >= 2)
         assertEquals("POSITIONAL_RESULTS_UNVERIFIED", evidence.status)
         assertTrue(evidence.rows.any {
             val row = org.json.JSONArray(it)

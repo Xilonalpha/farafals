@@ -390,6 +390,10 @@ class AuditV38Lots56To57Test {
         val recordedCalls = mutableListOf<HorizonsCall>()
 
         val fakeHorizons = object : JplHorizonsApi {
+            override suspend fun streamEphemeris(
+                command: String, center: String, ephemType: String, startTime: String, stopTime: String, stepSize: String
+            ): okhttp3.ResponseBody = error("The legacy JSON compatibility test must not use the streamed API")
+
             override suspend fun getEphemeris(
                 command: String,
                 center: String,

@@ -644,7 +644,8 @@ internal class HunterSurveyRunner @Inject constructor(
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
         val bad = PlanetHunterPolicy.ebCatalog(eb.toString(Charsets.UTF_8))
-        val planningDigest = if (pair.adaptive) listOf(HunterSectorPlanner.POLICY, HunterSectorPlanner.MANIFEST_SHA256)
+        val planningDigest = if (pair.adaptive) listOf(HunterSectorPlanner.POLICY, HunterSectorPlanner.MANIFEST_SHA256,
+            HunterSectorPlanner.CADENCE_INDEX_SHA256)
             else emptyList()
         val digest = (indexesAll.map { it.second } + ebSha + planningDigest).joinToString(":")
         val pinned = tokenKey?.let { prefs.getString(it, null) }
@@ -665,7 +666,8 @@ internal class HunterSurveyRunner @Inject constructor(
         val queue = eligible.asSequence().filter { it > initialCursor }.chunked(24).flatMap { batch ->
             // The archive scan is by TIC shard; retain metadata for one small batch only.
             val metadata = if (pair.adaptive) HunterSectorPlanner.snapshotProducts(batch.toSet()) else emptyMap()
-            batch.asSequence().map { tic -> tic to metadata[tic].orEmpty() }
+            val supplement = if (pair.adaptive) HunterSectorPlanner.cadenceInventory(batch.toSet()) else emptyMap()
+            batch.asSequence().map { tic -> Triple(tic, metadata[tic].orEmpty(), supplement[tic]) }
         }.iterator()
         val legacyScopes = HunterResiduals.previousCheckpointScopes(pair)
         val exactLegacyScopes = legacyScopes.filter { prefs.getString(it + "digest", null) == digest }
@@ -689,9 +691,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 state.publish(state.current.copy(phase = HunterRunPhase.PAUSED))
                 return Outcome.YIELDED
             }
-            val (tic, indexedProducts) = queue.next()
+            val (tic, indexedProducts, cadenceInventory) = queue.next()
             val seed = HunterPair(ixA.map { it.first.getValue(tic) }, ixB.map { it.first.getValue(tic) })
-            val plan = if (pair.adaptive) HunterSectorPlanner.choose(seed, indexedProducts) else null
+            val plan = if (pair.adaptive) HunterSectorPlanner.choose(
+                seed, indexedProducts + cadenceInventory?.standardSupplement.orEmpty(),
+            ) else null
             val p = plan?.pair ?: seed
             state.analyze(tic)
             Settings.commitWhileCurrent(prefs, state.session) {
@@ -748,6 +752,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("policy", HunterSectorPlanner.POLICY)
                 .put("source", HunterSectorPlanner.SNAPSHOT)
                 .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
+                .put("cadenceSupplementSha256", HunterSectorPlanner.CADENCE_INDEX_SHA256)
+                .put("fast20sMetadataOnly", org.json.JSONArray(cadenceInventory?.fastIndexedSectors.orEmpty()))
+                .put("nonChronologicalMetadataOnly", org.json.JSONArray(cadenceInventory?.unsequencedCampaigns.orEmpty()))
+                .put("unprocessedIndexed120sSectors", org.json.JSONArray(plan.indexedSectors -
+                    (p.discovery + p.validation).map { it.sector }.toSet()))
                 .put("indexedSectors", org.json.JSONArray(plan.indexedSectors))
                 .put("ambiguousSectors", org.json.JSONArray(plan.ambiguousSectors))
                 .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
