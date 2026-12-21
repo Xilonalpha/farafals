@@ -38,7 +38,7 @@ import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.PlanetHunterEvidenceExport as Export
 import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.localizedAppContext
-import com.synthesis.ui.components.ScientificExportButton
+import com.synthesis.ui.components.ScientificStreamExportButton
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import java.text.DecimalFormatSymbols
@@ -72,7 +72,7 @@ internal fun AutonomousPlanetHunterCard() {
         return Export.Snapshot(newest,all[Settings.INDEX] as? String,
             Settings.selected(p).name,HunterStatus.decode(all[Settings.STATUS] as? String).encode(),
             all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis(),
-            tic?.let { all["signal_reviews_$it"] as? String })
+            tic?.let { all["signal_reviews_$it"] as? String }, all)
     }
     val requestPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         permissionDenied=!allowed
@@ -123,15 +123,13 @@ internal fun AutonomousPlanetHunterCard() {
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                ScientificExportButton(label=localized.getString(R.string.hunter_export_csv),suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
-                    modifier=Modifier.testTag("planet_hunter_export_csv")) {
-                    val frozen=capture()
-                    Export.csv(frozen).toByteArray(Charsets.UTF_8)
+                ScientificStreamExportButton(label=localized.getString(R.string.hunter_export_csv),suggestedName="SINTESYS-Hunter.csv",mimeType="text/csv",
+                    modifier=Modifier.testTag("planet_hunter_export_csv")) { output ->
+                    output.bufferedWriter(Charsets.UTF_8).use { Export.writeCsv(capture(), it) }
                 }
-                ScientificExportButton(label=localized.getString(R.string.hunter_export_json),suggestedName="SINTESYS-Hunter.json",mimeType="application/json",
-                    modifier=Modifier.testTag("planet_hunter_export_json")) {
-                    val frozen=capture()
-                    Export.json(frozen).toByteArray(Charsets.UTF_8)
+                ScientificStreamExportButton(label=localized.getString(R.string.hunter_export_json),suggestedName="SINTESYS-Hunter.json",mimeType="application/json",
+                    modifier=Modifier.testTag("planet_hunter_export_json")) { output ->
+                    output.bufferedWriter(Charsets.UTF_8).use { Export.writeJson(capture(), it) }
                 }
             }
             HunterLiveTelemetry(localized, execution, manual, periodic.takeIf { enabled })

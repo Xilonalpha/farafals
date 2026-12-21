@@ -48,6 +48,7 @@ internal object HunterResidualRegression {
             "residual=${peak.bestPeriodDays} SDE=${peak.sde} held=${residual.status} " +
             "support=${residual.supported}/${residual.covered} controls=${residual.control}")
         knownEphemerisAudit(f, b, log)
+        if (f.label == "TOI_270") positiveToi270(engine, a, log)
         // A candidate in A still cannot become a reviewed residual if the frozen B check fails.
         check(!HunterResiduals.passesRepeat(2, residual))
         check(!HunterResiduals.canMask(false, HunterResiduals.passesRepeat(2, residual)))
@@ -99,6 +100,57 @@ internal object HunterResidualRegression {
                 alias, d, heldOut.first().btjd, heldOut.last().btjd)))
             check(official.periodDays == d.periodDays)
             check(HunterResiduals.apply(heldOut, listOf(official)).size >= HunterResiduals.apply(heldOut, listOf(alias)).size)
+        }
+    }
+
+    /**
+     * Positive known-planet recovery using S98-only Exo.MAST fits and real S97 FITS.
+     * This reverse-sector test deliberately keeps the search sector out of the
+     * independent photometry. It is not a blind search for the 11.38-day planet.
+     */
+    private fun positiveToi270(engine: TessFitsLightCurveEngine, s97: List<RawFitsCadence>, log: (String) -> Unit) =
+        positive(engine, s97, "TOI_270", 259377017, "S98", "S97", listOf(
+            Known("c", 5.660799694959194, 3993.3233611669516, 1.6671206684715185, 3652.8314942517068),
+            Known("d", 11.379098341789538, 3995.6295057400957, 2.290897501399717, 3162.4322921327994),
+            Known("b", 3.359183958988729, 3991.2237745380803, 1.4345839126749513, 1041.0869140617951),
+        ), listOf(7, 4), log)
+
+    fun positiveL9859(engine: TessFitsLightCurveEngine, read: (String) -> ByteArray, log: (String) -> Unit) {
+        // S8-only fits; S2 is excluded from all three ephemerides used below.
+        val lc = checkNotNull(engine.parseTessFitsLightCurve(
+            read("tess2018234235059-s0002-0000000307210830-0121-s_lc.fits")))
+        check(lc.headerTicId?.trim()?.toLongOrNull() == 307210830L && lc.sector == 2 &&
+            lc.fluxColumnName == "PDCSAP_FLUX" && lc.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
+            matchesTessCadence(lc.nativeCadenceSeconds, 120))
+        val s2 = engine.detrendLightCurve(lc.times, lc.fluxes, lc.fluxErrors)
+        positive(engine, s2, "L_98_59", 307210830, "S8", "S2", listOf(
+            Known("c", 3.690797437831844, 1518.5902191612045, 1.2232469905781174, 1824.082670052619),
+            Known("d", 7.450496776092749, 1519.2067853351102, .7119130731695931, 1709.2509107647822),
+            Known("b", 2.2530675816098458, 1519.3847793668713, 1.0470517210307004, 618.9781516799841),
+        ), listOf(6, 4), log)
+    }
+
+    private fun positive(engine: TessFitsLightCurveEngine, rows: List<RawFitsCadence>, system: String, tic: Long,
+                         reference: String, test: String, known: List<Known>, expectedCounts: List<Int>,
+                         log: (String) -> Unit) {
+        fun Known.ephemeris() = HunterEphemeris(tic, period, epoch, hours)
+        for ((target, expected) in known.take(2).zip(expectedCounts)) {
+            val e = target.ephemeris()
+            val residual = HunterResiduals.apply(rows, known.filter { it != target }.map { it.ephemeris() })
+            val depth = target.ppm / 1e6
+            val held = predictSector(residual, e.epochBtjd, e.periodDays, e.durationHours, depth)
+            val split = HunterResiduals.splitHoldout(residual, e, depth)
+            val veto = engine.computeOddEvenAndSecondary(residual, e.periodDays, e.epochBtjd, e.durationHours)
+            check(held.supported == expected && HunterResiduals.passesRepeat(2, held) && HunterResiduals.passesSplit(split))
+            check(PlanetHunterPolicy.passesVeto(veto.oddEvenSigmaDiff, veto.secondarySnr))
+            val offPhase = predictSector(residual, e.epochBtjd + e.periodDays / 4, e.periodDays, e.durationHours, depth)
+            check(!HunterResiduals.passesRepeat(2, offPhase))
+            val sensitivity = listOf(-.5, 0.0, .5).map { shift ->
+                predictSector(residual, e.epochBtjd + shift * e.durationHours / 24, e.periodDays, e.durationHours, depth)
+            }.joinToString(",") { "${it.supported}/${it.covered}/${it.control}" }
+            log("REAL_POSITIVE $system ${target.name} reference=$reference holdout=$test " +
+                "support=${held.supported}/${held.covered} split=${split.map { it.supported }} controls=${held.control} " +
+                "half_duration_phase_sensitivity=$sensitivity")
         }
     }
 

@@ -45,8 +45,8 @@
     <string name="hunter_alerts_blocked">Android ha bloccato le notifiche; i segnali idonei vengono comunque salvati in locale.</string>
     <string name="hunter_run_once">Esegui un lotto</string>
     <string name="hunter_stop_once">Interrompi il lotto manuale</string>
-    <string name="hunter_export_csv">Esporta CSV</string>
-    <string name="hunter_export_json">Esporta JSON</string>
+    <string name="hunter_export_csv">Esporta la cronologia dei segnali (CSV)</string>
+    <string name="hunter_export_json">Esporta la cronologia dei segnali (JSON)</string>
     <string name="hunter_counter">Obiettivi esaminati: %1$d · segnali da verificare: %2$d</string>
     <string name="hunter_last_signal">Ultimo segnale da verificare: TIC %1$d, %2$d → %3$d; periodo %4$s giorni. In B: %5$d/%6$d finestre.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>

@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE.parent / "residual_replay"))
 from fap_method_pilot import ENGINE, engine_slice
 
 PRODUCTS = {
+    "tess2018234235059-s0002-0000000307210830-0121-s_lc.fits": "516d3ee2210ba33214026ac1255d06e112723c6053f5a33872f457b0526ba8d4",
     "tess2025258001959-s0097-0000000231717326-0294-s_lc.fits": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
     "tess2025312202959-s0098-0000000231717326-0298-s_lc.fits": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
     "tess2025258001959-s0097-0000000259377017-0294-s_lc.fits": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
@@ -60,6 +61,7 @@ fun main(args: Array<String>) {
     HunterResidualRegression.cases.forEach { f ->
         HunterResidualRegression.check(engine, f, { File(args.single(), it).readBytes() }, ::println)
     }
+    HunterResidualRegression.positiveL9859(engine, { File(args.single(), it).readBytes() }, ::println)
     HunterResidualRegression.injectedControls(engine, ::println)
 }
 """)

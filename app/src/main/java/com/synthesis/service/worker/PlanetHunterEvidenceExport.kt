@@ -1,5 +1,7 @@
 package com.synthesis.service.worker
 
+import java.io.Writer
+import java.io.StringWriter
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonNull
 import com.google.gson.JsonObject
@@ -13,6 +15,7 @@ internal object PlanetHunterEvidenceExport {
         val savedReview: String?, val lastSourceReceipt: String?, val pair: String,
         val status: String, val processed: Long, val savedCount: Long, val exportedAt: Long,
         val signalHistory: String? = null,
+        val allStoredSignals: Map<String, *> = emptyMap<String, Any>(),
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","searchPass","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
@@ -40,16 +43,48 @@ internal object PlanetHunterEvidenceExport {
 
     private fun review(s: Snapshot): JsonObject? = runCatching { validatedReview(s.savedReview) }.getOrNull()
 
-    fun json(s: Snapshot): String {
+    private val savedRowKey = Regex("review_[0-9]+")
+    private val savedHistoryKey = Regex("signal_reviews_[0-9]+")
+
+    private fun receipts(s: Snapshot): Sequence<JsonObject> = sequence {
+        val keySeen = hashSetOf<String>()
+        val source = sequence {
+            // Validate and emit intact receipts; latest and hot histories can mirror archive rows.
+            for ((k,v) in s.allStoredSignals.toSortedMap()) if (v is String) when {
+                k.startsWith("signal_archive_") || savedRowKey.matches(k) -> yield(v)
+                savedHistoryKey.matches(k) -> {
+                    val array = runCatching { JsonParser.parseString(v).asJsonArray }.getOrNull()
+                    if (array != null) for (value in array) yield(value.toString())
+                }
+            }
+            s.savedReview?.let { yield(it) }
+            val legacy = runCatching { s.signalHistory?.let { JsonParser.parseString(it).asJsonArray } }.getOrNull()
+            if (legacy != null) for (value in legacy) yield(value.toString())
+        }
+        for (raw in source) {
+            val row = runCatching { validatedReview(raw) }.getOrNull() ?: continue
+            // Include the complete payload so distinct historical classifications of the
+            // same ephemeris remain intact, while mirrored preferences do not duplicate it.
+            val key = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(row.toString().toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+            if (keySeen.add(key)) yield(row)
+        }
+    }
+
+    private val rawGson = com.google.gson.GsonBuilder().disableHtmlEscaping().serializeNulls().create()
+
+    fun json(s: Snapshot): String = StringWriter().apply { writeJson(s, this) }.toString()
+
+    fun writeJson(s: Snapshot, output: Writer) {
         val candidate=review(s)
         val root=JsonObject().apply {
-            addProperty("schema","sintesys-planet-hunter-evidence/1")
-            addProperty("status",if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE")
+            addProperty("schema","sintesys-planet-hunter-evidence/2")
+            addProperty("status",if (candidate!=null || receipts(s).any()) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE")
             addProperty("tess_product_provenance","STScI MAST SPOC native 120-second PDCSAP, QUALITY=0; verify FITS TIC/sector headers")
             addProperty("tess_bulk_source","https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html")
             addProperty("eb_catalog_source","https://archive.stsci.edu/hlsp/tess-ebs")
             addProperty("planet_catalog_source","https://exoplanetarchive.ipac.caltech.edu/TAP/")
-            addProperty("record_scope",if (candidate!=null) "Frozen most recent saved candidate; latest run receipt is separate" else "Provenance and progress only, no candidate")
+            addProperty("record_scope","All retained validated signal receipts across TICs; previously discarded rows cannot be recovered")
             addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
             addProperty("catalog_disposition",candidate?.get("catalogDisposition")?.asString ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
@@ -73,21 +108,40 @@ internal object PlanetHunterEvidenceExport {
             }.getOrNull() ?: com.google.gson.JsonArray())
             add("last_run_receipt",obj(s.lastSourceReceipt) ?: JsonNull.INSTANCE)
         }
-        return gson.toJson(root)+"\n"
+        val header = gson.toJson(root).trimEnd()
+        output.write(header.dropLast(1))
+        output.write(",\n  \"signal_history\": [")
+        var count = 0
+        for (row in receipts(s)) {
+            if (count++ > 0) output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(row, output)
+        }
+        output.write("\n  ],\n  \"exported_signal_count\": $count\n}\n")
     }
 
-    fun csv(s: Snapshot): String {
-        val candidate=review(s)
-        val source=candidate?.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject ?: obj(s.lastSourceReceipt)
+    fun csv(s: Snapshot): String = StringWriter().apply { writeCsv(s, this) }.toString()
+
+    fun writeCsv(s: Snapshot, output: Writer) {
         val common=listOf("evidence_status","fap_status","period_uncertainty_days","epoch_uncertainty_btjd_days","depth_uncertainty_ppm","duration_uncertainty_hours",
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
-        val values=listOf(if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE",
-            "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED","BLS SDE and secondary/odd-even descriptive",
-            s.pair,s.status,s.processed.toString(),s.savedCount.toString(),s.exportedAt.toString(),
-            if (candidate!=null) "candidate_roster" else "last_run")
-        val columns=common+scalars+provenance.map { "source_$it" }
-        val payload=values+scalars.map { numberOrText(candidate,it) }+provenance.map { numberOrText(source,it) }
-        return columns.joinToString(",",transform=::csv)+"\r\n"+payload.joinToString(",",transform=::csv)+"\r\n"
+        val columns=common+scalars+provenance.map { "source_$it" }+"full_signal_record_json"
+        output.write(columns.joinToString(",",transform=::csv)+"\r\n")
+        fun row(candidate: JsonObject?) {
+            // Never mix a candidate with a subsequent run's provenance.
+            val source=if (candidate != null) candidate.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject
+                else obj(s.lastSourceReceipt)
+            val values=listOf(if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE",
+                "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED","BLS SDE and secondary/odd-even descriptive",
+                s.pair,s.status,s.processed.toString(),s.savedCount.toString(),s.exportedAt.toString(),
+                if (candidate!=null) "candidate_roster" else "last_run")
+            val payload=values+scalars.map { numberOrText(candidate,it) }+provenance.map { numberOrText(source,it) }+
+                (candidate?.let { rawGson.toJson(it) } ?: "")
+            output.write(payload.joinToString(",",transform=::csv)+"\r\n")
+        }
+        var written = false
+        for (candidate in receipts(s)) { row(candidate); written = true }
+        if (!written) row(null)
     }
 }

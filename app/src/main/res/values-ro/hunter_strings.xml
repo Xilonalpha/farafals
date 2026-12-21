@@ -45,8 +45,8 @@
     <string name="hunter_alerts_blocked">Android a blocat alertele; semnalele eligibile tot se salvează local.</string>
     <string name="hunter_run_once">Rulează un lot</string>
     <string name="hunter_stop_once">Oprește lotul manual</string>
-    <string name="hunter_export_csv">Exportă CSV</string>
-    <string name="hunter_export_json">Exportă JSON</string>
+    <string name="hunter_export_csv">Exportă istoricul semnalelor (CSV)</string>
+    <string name="hunter_export_json">Exportă istoricul semnalelor (JSON)</string>
     <string name="hunter_counter">Ținte tratate: %1$d · semnale pentru revizie: %2$d</string>
     <string name="hunter_last_signal">Ultimul semnal pentru revizie: TIC %1$d, %2$d → %3$d; perioadă %4$s zile. În B: %5$d/%6$d ferestre.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>

@@ -45,8 +45,8 @@
     <string name="hunter_alerts_blocked">Android hat Benachrichtigungen blockiert. Geeignete Signale werden weiterhin lokal gespeichert.</string>
     <string name="hunter_run_once">Lauf starten</string>
     <string name="hunter_stop_once">Manuellen Lauf stoppen</string>
-    <string name="hunter_export_csv">CSV exportieren</string>
-    <string name="hunter_export_json">JSON exportieren</string>
+    <string name="hunter_export_csv">Signalverlauf exportieren (CSV)</string>
+    <string name="hunter_export_json">Signalverlauf exportieren (JSON)</string>
     <string name="hunter_counter">Geprüfte Ziele: %1$d · zu prüfende Signale: %2$d</string>
     <string name="hunter_last_signal">Letztes zu prüfendes Signal: TIC %1$d, %2$d → %3$d; Periode %4$s Tage. In B: %5$d/%6$d Fenster.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>

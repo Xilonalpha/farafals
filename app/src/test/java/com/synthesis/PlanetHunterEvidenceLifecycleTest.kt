@@ -36,6 +36,30 @@ class PlanetHunterEvidenceLifecycleTest {
         assertTrue(csv.contains("\"1234.5\"")); assertTrue(csv.contains("\"second.fits\""))
         assertTrue(Export.json(snapshot(candidate.replace(hash,"???"))).contains("NO_REVIEW_AVAILABLE"))
     }
+    @Test fun completeExportsCombineArchiveAndLegacyWithoutCollapsingSignals() {
+        val older = candidate.replace("1234.5", "104.5")
+        val third = candidate.replace("\"tic\":42", "\"tic\":170").replace("second.fits", "another.fits")
+        val invalid = candidate.replace(hash, "bad")
+        val s = snapshot(candidate).copy(allStoredSignals = mapOf(
+            "signal_archive_older" to older,
+            "signal_reviews_42" to "[$older,$candidate]",
+            "review_170" to third,
+            "review_999" to invalid,
+            "active_credential" to "never export this",
+        ))
+        val json = JsonParser.parseString(Export.json(s)).asJsonObject
+        assertEquals(3, json["exported_signal_count"].asInt)
+        val rows = json["signal_history"].asJsonArray
+        assertEquals(listOf(42L,42L,170L), rows.map { it.asJsonObject["tic"].asLong }.sorted())
+        val csv = Export.csv(s)
+        val lines = csv.lineSequence().filter { it.isNotBlank() }.toList()
+        assertEquals(4, lines.size)
+        assertTrue(csv.contains("full_signal_record_json"))
+        assertTrue(csv.contains("104.5") && csv.contains("another.fits") && csv.contains("candidate-index"))
+        assertFalse(csv.contains("never export this"))
+        assertFalse(Export.json(s).contains("never export this"))
+    }
+
     @Test fun interruptedJobReusesFrozenPairAndRemainingQuota() {
         val afterOne=Resume.Checkpoint("SOUTH_1_2",1,0)
         val resumed=Resume.resume(afterOne,"SOUTH_97_98",true,1234)!!

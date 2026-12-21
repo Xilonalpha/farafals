@@ -53,6 +53,9 @@ class HunterResidualDeviceTest {
                 assets.open("hunterResidual/$name").use { it.readBytes() }
             }, log)
         }
+        HunterResidualRegression.positiveL9859(engine, { name ->
+            assets.open("hunterResidual/$name").use { it.readBytes() }
+        }, log)
         HunterResidualRegression.injectedControls(engine, log)
         Log.i("HunterResidualCI", "HUNTER_RESIDUAL_DEVICE_TEST_EXECUTED")
     }

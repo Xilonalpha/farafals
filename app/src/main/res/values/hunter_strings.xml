@@ -45,8 +45,8 @@
     <string name="hunter_alerts_blocked">Android blocked notifications. Eligible signals are still saved locally.</string>
     <string name="hunter_run_once">Run a batch</string>
     <string name="hunter_stop_once">Stop manual batch</string>
-    <string name="hunter_export_csv">Export CSV</string>
-    <string name="hunter_export_json">Export JSON</string>
+    <string name="hunter_export_csv">Export signal history (CSV)</string>
+    <string name="hunter_export_json">Export signal history (JSON)</string>
     <string name="hunter_counter">Targets checked: %1$d · signals for review: %2$d</string>
     <string name="hunter_last_signal">Last signal for review: TIC %1$d, %2$d → %3$d; period %4$s days. In B: %5$d/%6$d windows.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>

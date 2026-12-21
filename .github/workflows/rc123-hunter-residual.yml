@@ -28,7 +28,7 @@ jobs:
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
       - name: Run Hunter JVM unit tests
-        run: bash ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.Hunter*Test' --tests 'com.synthesis.engine.xilon.HunterResidualsTest'
+        run: bash ./gradlew :app:testDebugUnitTest --tests 'com.synthesis.service.worker.Hunter*Test' --tests 'com.synthesis.engine.xilon.HunterResidualsTest' --tests 'com.synthesis.PlanetHunterEvidenceLifecycleTest'
       - name: Run official TCE and multipletarget FITS replays
         shell: bash
         run: |
@@ -48,6 +48,10 @@ jobs:
             hunter-residual-evidence/
             app/build/test-results/
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 31, 32, 33, 34, 35, 36]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -67,7 +71,7 @@ jobs:
           mkdir -p hunter-residual-evidence
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
           disk-size: 2048M
           target: google_apis
@@ -76,7 +80,33 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hunter-residual-android-35
+          name: hunter-residual-android-${{ matrix.api }}
           path: |
             hunter-residual-evidence/
             app/build/outputs/androidTest-results/
+  release_candidate:
+    name: Unsigned Play bundle preflight (no upload)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build unsigned release variant
+        run: |
+          unset RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD
+          bash ./gradlew :app:bundleRelease :app:lintRelease --stacktrace
+      - name: Validate bundle structure and release manifest
+        run: bash repair_audit/planet_hunter/verify-release-bundle.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unsigned-play-preflight
+          path: |
+            app/build/reports/lint-results-release.*
+            hunter-release-evidence/

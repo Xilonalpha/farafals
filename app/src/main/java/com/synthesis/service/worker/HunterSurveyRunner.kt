@@ -585,7 +585,13 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 if (saved.isNotEmpty()) {
-                    saved.forEach { it.put("roster", snapshot).put("ebSha", ebSha) }
+                    saved.forEach { receipt ->
+                        receipt.put("roster", snapshot).put("ebSha", ebSha)
+                        val json = receipt.toString()
+                        // The recent per-host cache stays bounded for matching; this append-only
+                        // receipt key keeps older evidence available for complete exports.
+                        tx.putString("signal_archive_" + sha(json.toByteArray(Charsets.UTF_8)), json)
+                    }
                     val row = saved.last()
                     tx.putString("review_$tic", row.toString())
                         .putString(historyKey, HunterSignalHistory.prepend(row, updatedHistory.drop(1)))

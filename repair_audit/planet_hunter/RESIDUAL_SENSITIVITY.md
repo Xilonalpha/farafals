@@ -69,3 +69,52 @@ Run `python3 repair_audit/planet_hunter/replay-residuals.py /tmp/hunter-fits`.
 The same regression/checks run in the dedicated Android CI test on hash-pinned
 FITS assets. The two-signal injection is a deliberately labeled test control
 only; no simulated observations are written to the application.
+
+## Positive real-FITS checks, full history, and release gate
+
+The targeted positive regression is now distinct from the exploratory residual
+and synthetic injection checks. Ephemerides are frozen from an Exo.MAST sector
+that excludes the test sector; subtracting/masking other catalogue trains and
+retuning the target on the test data are not interchangeable. The regression
+masks only the other trains and performs the same repeat, fixed-half, off-phase
+and odd/even/secondary gates at the frozen target ephemeris.
+
+| Known planet | Ephemeris fit | Independent FITS sector | Transits supported | Fixed halves | Off-phase hits |
+|---|---|---|---:|---|---:|
+| TOI-270 c | S98 only | S97 | 7/7 | 4 + 3 | 0 |
+| TOI-270 d | S98 only | S97 | 4/4 | 2 + 2 | 0 |
+| L 98-59 c | S8 only | S2 | 6/6 | 3 + 3 | 0 |
+| L 98-59 d | S8 only | S2 | 4/4 | 2 + 2 | 0 |
+
+These are positive recoveries at externally supplied periods, not blind
+discoveries or changes to the period grid. Source ephemerides: [TOI-270 S98
+TCE 1](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=1&sector=s0098-s0098),
+[TCE 2](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=2&sector=s0098-s0098),
+[TCE 3](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/259377017/info/?tce=3&sector=s0098-s0098);
+[L 98-59 S8 TCE 1](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/307210830/info/?tce=1&sector=s0008-s0008),
+[TCE 2](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/307210830/info/?tce=2&sector=s0008-s0008),
+[TCE 3](https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/307210830/info/?tce=3&sector=s0008-s0008).
+The regression logs support and control counts under three predeclared epoch
+perturbations (±half a transit duration and unshifted), without changing
+production thresholds. A quarter-period off-phase challenge must not pass.
+
+CSV and JSON export every retained signal across TICs, including earlier results
+outside the per-target recent cache from this version onwards. CSV includes a
+column with the complete source receipt as JSON, e.g. masks, FITS hashes,
+controls and catalogue refs. Mirrored entries do not duplicate export rows.
+History discarded by versions before the append-only archive cannot be
+reconstructed as an old observation; future scans produce new dated receipts.
+
+The dedicated CI now checks Android API 30, 31, 32, 33, 34, 35 and 36 in distinct
+jobs, and stages FITS only for instrumentation. It also builds and validates an
+unsigned release AAB with the expected package/SDK/FGS declarations, and checks
+16 KB native alignment when the bundle contains native code. These are preflight
+jobs, not a Play release.
+
+Publication still requires an authorized upload key and versionCode check
+against Play Console, a dataSync declaration and video showing actual Start,
+ongoing notification and STOP, the Play privacy/Data safety review, and
+physical device checks for camera/AR, memory, and production Billing or Pro
+entitlement if available. The [Play foreground-service guidance](https://support.google.com/googleplay/android-developer/answer/13392821)
+and [16 KB guidance](https://developer.android.com/guide/practices/page-sizes)
+describe platform requirements; code alone does not establish Play approval.
