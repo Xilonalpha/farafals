@@ -29,6 +29,28 @@ class InvestigationSimbadArchiveTest {
         })
     }
 
+    @Test fun sameExactAliasPredicateScopesCountAndEveryPageWithoutJoinDuplication() = runBlocking {
+        var countRequests = 0
+        val pageRequests = mutableListOf<String>()
+        val expected = "FROM basic WHERE (main_id LIKE '%O''Brien%' OR oid IN (SELECT oidref FROM ident WHERE id = 'O''Brien'))"
+        assertEquals(expected, investigationSimbadRegion(" O'Brien "))
+        val rows = readInvestigationSimbadMatches("O'Brien", pageSize = 2, query = { sql ->
+            if (sql.startsWith("SELECT COUNT")) {
+                countRequests++
+                assertEquals("SELECT COUNT(*) $expected", sql)
+            } else {
+                pageRequests += sql
+                assertTrue(sql.contains("$expected AND oid > "))
+                assertTrue(sql.endsWith("ORDER BY oid ASC"))
+            }
+            response(sql, 3)
+        })
+        assertEquals(listOf(1,2,3), rows.map { it[0].asInt })
+        assertEquals(2, countRequests)
+        assertEquals(2, pageRequests.size)
+        assertTrue(pageRequests.last().contains("oid > 2 "))
+    }
+
     @Test fun simbadDiskIngestCanResumeAndSealAll20001Records() = runBlocking {
         val root = folder.newFolder()
         val cache = InvestigationGaiaCheckpoint(java.io.File(root, "checkpoint"))

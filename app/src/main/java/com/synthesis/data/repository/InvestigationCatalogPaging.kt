@@ -142,15 +142,24 @@ internal suspend fun readInvestigationSimbadMatches(
     return result
 }
 
+/**
+ * A name can be a SIMBAD cross-identification rather than the canonical main_id. Use a
+ * membership predicate (not a many-to-one JOIN in the result) to count each basic.oid once.
+ */
+internal fun investigationSimbadRegion(target: String): String {
+    val term = target.trim()
+    require(term.length in 1..200 && term.none { it.isISOControl() }) { "Invalid SIMBAD target" }
+    val quoted = term.replace("'", "''")
+    return "FROM basic WHERE (main_id LIKE '%$quoted%' OR oid IN (SELECT oidref FROM ident WHERE id = '$quoted'))"
+}
+
 internal suspend fun walkInvestigationSimbadMatches(
     target: String, query: suspend (String) -> JsonObject, pageSize: Int = 200,
     materializationLimit: Long? = null, checkpoint: InvestigationGaiaCheckpoint? = null,
     onPage: (Boolean) -> Unit = {}, accept: suspend (JsonArray) -> Unit,
 ): Long {
-    val term = target.trim()
-    require(term.length in 1..200 && term.none { it.isISOControl() } && pageSize > 0) { "Invalid SIMBAD target" }
-    val quoted = term.replace("'", "''")
-    val region = "FROM basic WHERE main_id LIKE '%$quoted%'"
+    require(pageSize > 0)
+    val region = investigationSimbadRegion(target)
     suspend fun count(): Long {
         val result = query("SELECT COUNT(*) $region").requireTapRows()
         check(result.size() == 1 && result[0].asJsonArray.size() == 1)

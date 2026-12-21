@@ -1,19 +1,33 @@
 package com.synthesis.data.local.dao
 
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Upsert
 import androidx.room.Query
 import com.synthesis.data.local.entity.PureTicEntity
 import kotlinx.coroutines.flow.Flow
 
+data class PureTicPhysicalRow(
+    val physicalRowId: Long,
+    @Embedded val entity: PureTicEntity,
+)
+
 @Dao
 interface PureTicDao {
 
-    @Query("SELECT * FROM pure_tic_candidates ORDER BY ingestionTimestamp DESC")
+    @Query("SELECT * FROM pure_tic_candidates ORDER BY ingestionTimestamp DESC, rowid ASC")
     fun observeAll(): Flow<List<PureTicEntity>>
 
-    @Query("SELECT * FROM pure_tic_candidates ORDER BY ingestionTimestamp DESC")
+    @Query("SELECT * FROM pure_tic_candidates ORDER BY ingestionTimestamp DESC, rowid ASC")
     suspend fun getAll(): List<PureTicEntity>
+
+    @Query("""SELECT rowid AS physicalRowId, * FROM pure_tic_candidates
+              WHERE isLiveIngested = 1 ORDER BY rowid ASC LIMIT :pageSize""")
+    suspend fun readFirstLivePhysicalPage(pageSize: Int): List<PureTicPhysicalRow>
+
+    @Query("""SELECT rowid AS physicalRowId, * FROM pure_tic_candidates
+              WHERE isLiveIngested = 1 AND rowid > :afterRowId ORDER BY rowid ASC LIMIT :pageSize""")
+    suspend fun readNextLivePhysicalPage(afterRowId: Long, pageSize: Int): List<PureTicPhysicalRow>
 
     @Upsert
     suspend fun insertAll(candidates: List<PureTicEntity>)

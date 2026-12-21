@@ -1035,7 +1035,7 @@ class SynthesisRepository @Inject constructor(
                         val labeledSource = if (provider.isMirror) "CDS SIMBAD mirror (${provider.host})" else "CDS SIMBAD"
                         val scope = JsonObject().apply {
                             addProperty("endpoint", provider.url)
-                            addProperty("queryScope", "basic.main_id LIKE contains; not a SIMBAD exclusion")
+                            addProperty("queryScope", "Canonical main_id substring or exact ident.id alias, deduplicated by basic.oid; not a SIMBAD exclusion")
                             addProperty("target", target.trim())
                             addProperty("providerSnapshot", provider.snapshotNote ?: "Primary provider")
                             addProperty("retrievalNote", "Archive assembly time; verified TAP pages may be resumed from the preceding 24 hours")

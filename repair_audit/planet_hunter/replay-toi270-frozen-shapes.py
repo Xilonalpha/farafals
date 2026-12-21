@@ -86,7 +86,7 @@ def widths(o):
     return p/(2*np.pi)*np.arcsin(np.sqrt((k*k-c*c)/(1-c*c))) + EXP/2
 
 
-def assess(t,f,e,i,shift):
+def assess(t,f,e,i,shift, reference=None):
     o=ORBITS[i]
     epoch,p,*_=o
     freeze=[trajectory(x,shift if i==j else 0.) for j,x in enumerate(ORBITS)]
@@ -117,8 +117,11 @@ def assess(t,f,e,i,shift):
         if not np.all(np.isfinite(norm) & (norm>0)):
             continue
         # A planet's marginal model already excludes mutual overlap, by construction.
-        alone=np.array([exposure_average(q,EXP,other,nr=18,nt=8) for q in tm])
-        full=np.array([exposure_average(q,EXP,freeze,nr=18,nt=8) for q in tm])
+        if reference is None:
+            alone=np.array([exposure_average(q,EXP,other,nr=18,nt=8) for q in tm])
+            full=np.array([exposure_average(q,EXP,freeze,nr=18,nt=8) for q in tm])
+        else:
+            alone,full=reference(tm,i,shift)
         y=f[in_event]/norm
         inv=(norm/e[in_event])**2
         delta=float(sum(inv*((y-(1-alone))**2-(y-(1-full))**2)))

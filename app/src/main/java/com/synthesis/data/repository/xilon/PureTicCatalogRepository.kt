@@ -319,6 +319,16 @@ class PureTicCatalogRepository @Inject constructor(
         }
     }
 
+    /**
+     * Bounded alternative for consumers that don't need the old in-memory StateFlow.
+     * [database] must be the same Room instance backing this repository's DAO.
+     */
+    internal suspend fun <T> readBoundedRoster(
+        database: com.synthesis.data.local.SynthesisDatabase,
+        directory: java.io.File,
+        consume: (Iterable<PureTicCandidate>) -> T,
+    ): T = readPinnedPureTicRoster(database, directory, baseCatalog, normalize = ::sanitizeCandidateSector, consume = consume)
+
     private fun sanitizeCandidateSector(candidate: PureTicCandidate): PureTicCandidate {
         // SYN-031 / SYN-259: Accept valid (0,0) and near-zero ICRS coordinates via hasValidIcrsCoordinates;
         // represent missing coordinates with Double.NaN + hasValidCoordinates = false.

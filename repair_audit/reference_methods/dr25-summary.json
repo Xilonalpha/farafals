@@ -1,0 +1,235 @@
+{
+  "scope": "published Kepler DR25 simulated control products only (not observations or TESS FAP)",
+  "groups": {
+    "INJ1": {
+      "header_tce_rows": 45377,
+      "parsed_tce_rows": 45377,
+      "tce_completeness": "ROW_COUNT_MATCHES_HEADER",
+      "distinct_kic_with_tce": 45377,
+      "pc_among_tce": 38668,
+      "fp_among_tce": 6709,
+      "injected_signal_rows": 146294,
+      "distinct_injected_kic": 146294,
+      "positive_flag_1": 44791,
+      "flag_0": 100917,
+      "undocumented_flag_2": 586,
+      "labelled_eb_injections": 0,
+      "labelled_off_target_injections": 0,
+      "flag_1_robovetter_join": {
+        "PC": 38381,
+        "FP": 6410,
+        "MISSING": 0
+      },
+      "flag_1_reused_tce_rows": 0,
+      "flag_1_period_ratio_diagnostic": {
+        "1:1": 44741,
+        "OTHER": 50
+      },
+      "flag_2_robovetter_join": {
+        "PC": 287,
+        "FP": 299,
+        "MISSING": 0
+      },
+      "flag_2_reused_tce_rows": 0,
+      "flag_2_period_ratio_diagnostic": {
+        "1:1": 1,
+        "1:2": 109,
+        "1:3": 9,
+        "2:1": 400,
+        "3:1": 49,
+        "OTHER": 18
+      },
+      "depth_ppm": {
+        "<100": {
+          "rows": 9064,
+          "flag_1": 1664,
+          "flag_2": 16
+        },
+        "100–<1000": {
+          "rows": 113515,
+          "flag_1": 34665,
+          "flag_2": 416
+        },
+        "1000–<10000": {
+          "rows": 23414,
+          "flag_1": 8424,
+          "flag_2": 149
+        },
+        ">=10000": {
+          "rows": 269,
+          "flag_1": 38,
+          "flag_2": 5
+        },
+        "missing_or_invalid": {
+          "rows": 32,
+          "flag_1": 0,
+          "flag_2": 0
+        }
+      }
+    },
+    "INJ2": {
+      "header_tce_rows": 18897,
+      "parsed_tce_rows": 18897,
+      "tce_completeness": "ROW_COUNT_MATCHES_HEADER",
+      "distinct_kic_with_tce": 18897,
+      "pc_among_tce": 8805,
+      "fp_among_tce": 10092,
+      "injected_signal_rows": 33978,
+      "distinct_injected_kic": 33978,
+      "positive_flag_1": 18585,
+      "flag_0": 15081,
+      "undocumented_flag_2": 312,
+      "labelled_eb_injections": 0,
+      "labelled_off_target_injections": 33978,
+      "flag_1_robovetter_join": {
+        "PC": 8703,
+        "FP": 9882,
+        "MISSING": 0
+      },
+      "flag_1_reused_tce_rows": 0,
+      "flag_1_period_ratio_diagnostic": {
+        "1:1": 18548,
+        "OTHER": 37
+      },
+      "flag_2_robovetter_join": {
+        "PC": 102,
+        "FP": 210,
+        "MISSING": 0
+      },
+      "flag_2_reused_tce_rows": 0,
+      "flag_2_period_ratio_diagnostic": {
+        "1:1": 2,
+        "1:2": 65,
+        "1:3": 7,
+        "2:1": 192,
+        "3:1": 30,
+        "OTHER": 16
+      },
+      "depth_ppm": {
+        "<100": {
+          "rows": 770,
+          "flag_1": 171,
+          "flag_2": 1
+        },
+        "100–<1000": {
+          "rows": 16445,
+          "flag_1": 8138,
+          "flag_2": 84
+        },
+        "1000–<10000": {
+          "rows": 16643,
+          "flag_1": 10255,
+          "flag_2": 225
+        },
+        ">=10000": {
+          "rows": 120,
+          "flag_1": 21,
+          "flag_2": 2
+        },
+        "missing_or_invalid": {
+          "rows": 0,
+          "flag_1": 0,
+          "flag_2": 0
+        }
+      }
+    },
+    "INJ3": {
+      "header_tce_rows": 10502,
+      "parsed_tce_rows": 10502,
+      "tce_completeness": "ROW_COUNT_MATCHES_HEADER",
+      "distinct_kic_with_tce": 7938,
+      "pc_among_tce": 3932,
+      "fp_among_tce": 6570,
+      "injected_signal_rows": 19712,
+      "distinct_injected_kic": 9856,
+      "positive_flag_1": 8008,
+      "flag_0": 7114,
+      "undocumented_flag_2": 4590,
+      "labelled_eb_injections": 19712,
+      "labelled_off_target_injections": 0,
+      "flag_1_robovetter_join": {
+        "PC": 2274,
+        "FP": 5734,
+        "MISSING": 0
+      },
+      "flag_1_reused_tce_rows": 0,
+      "flag_1_period_ratio_diagnostic": {
+        "1:1": 7990,
+        "OTHER": 18
+      },
+      "flag_2_robovetter_join": {
+        "PC": 3295,
+        "FP": 1295,
+        "MISSING": 0
+      },
+      "flag_2_reused_tce_rows": 2096,
+      "flag_2_period_ratio_diagnostic": {
+        "1:1": 1,
+        "1:2": 4463,
+        "1:3": 6,
+        "2:1": 78,
+        "3:1": 6,
+        "OTHER": 36
+      },
+      "depth_ppm": {
+        "<100": {
+          "rows": 997,
+          "flag_1": 52,
+          "flag_2": 26
+        },
+        "100–<1000": {
+          "rows": 7757,
+          "flag_1": 2780,
+          "flag_2": 1541
+        },
+        "1000–<10000": {
+          "rows": 10755,
+          "flag_1": 5111,
+          "flag_2": 2974
+        },
+        ">=10000": {
+          "rows": 197,
+          "flag_1": 65,
+          "flag_2": 49
+        },
+        "missing_or_invalid": {
+          "rows": 6,
+          "flag_1": 0,
+          "flag_2": 0
+        }
+      }
+    },
+    "INV": {
+      "header_tce_rows": 19536,
+      "parsed_tce_rows": 19531,
+      "tce_completeness": "MISSING_ROWS_VS_HEADER",
+      "distinct_kic_with_tce": 10416,
+      "pc_among_tce": 95,
+      "fp_among_tce": 19436
+    },
+    "SCR1": {
+      "header_tce_rows": 24213,
+      "parsed_tce_rows": 24209,
+      "tce_completeness": "MISSING_ROWS_VS_HEADER",
+      "distinct_kic_with_tce": 11195,
+      "pc_among_tce": 687,
+      "fp_among_tce": 23522
+    },
+    "SCR2": {
+      "header_tce_rows": 24222,
+      "parsed_tce_rows": 24217,
+      "tce_completeness": "MISSING_ROWS_VS_HEADER",
+      "distinct_kic_with_tce": 11080,
+      "pc_among_tce": 685,
+      "fp_among_tce": 23532
+    },
+    "SCR3": {
+      "header_tce_rows": 19811,
+      "parsed_tce_rows": 19811,
+      "tce_completeness": "ROW_COUNT_MATCHES_HEADER",
+      "distinct_kic_with_tce": 8560,
+      "pc_among_tce": 762,
+      "fp_among_tce": 19049
+    }
+  }
+}

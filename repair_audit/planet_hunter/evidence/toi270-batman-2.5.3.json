@@ -1,0 +1,398 @@
+{
+  "batman_package": "2.5.3",
+  "target": "TOI-270",
+  "products": {
+    "30": {
+      "product": "tess2020266004630-s0030-0000000259377017-0195-s_lc.fits",
+      "sha256": "375c0a8330a7514bdf42bbbaa367820f2c06322e709fe62e7901b92838b04c81",
+      "accepted_native": 16436,
+      "comparisons": [
+        {
+          "planet": "b",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 7,
+            "cadences": 295,
+            "concurrent": 0,
+            "improved": 6,
+            "delta_wss": 96.15896784231803,
+            "conditional_scale": 0.8419646623790159
+          },
+          "external_batman": {
+            "events": 7,
+            "cadences": 295,
+            "concurrent": 0,
+            "improved": 6,
+            "delta_wss": 96.16749424187182,
+            "conditional_scale": 0.8420033367772973
+          },
+          "max_exposure_resolution_change_ppm": 1.4425243576310365
+        },
+        {
+          "planet": "b",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 6,
+            "cadences": 256,
+            "concurrent": 0,
+            "improved": 1,
+            "delta_wss": -74.22913264865718,
+            "conditional_scale": 0.19253899264829305
+          },
+          "external_batman": {
+            "events": 6,
+            "cadences": 256,
+            "concurrent": 0,
+            "improved": 1,
+            "delta_wss": -74.22618469826384,
+            "conditional_scale": 0.19254369914095415
+          },
+          "max_exposure_resolution_change_ppm": 1.379184770722297
+        },
+        {
+          "planet": "b",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 7,
+            "cadences": 297,
+            "concurrent": 0,
+            "improved": 1,
+            "delta_wss": -141.68395330947172,
+            "conditional_scale": -0.00902847539643135
+          },
+          "external_batman": {
+            "events": 7,
+            "cadences": 297,
+            "concurrent": 0,
+            "improved": 1,
+            "delta_wss": -141.67758555364517,
+            "conditional_scale": -0.009017888004840421
+          },
+          "max_exposure_resolution_change_ppm": 1.4503547620670076
+        },
+        {
+          "planet": "c",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 4,
+            "cadences": 200,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1061.4942003640085,
+            "conditional_scale": 0.11404989280569144
+          },
+          "external_batman": {
+            "events": 4,
+            "cadences": 200,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1061.471008211533,
+            "conditional_scale": 0.11405322257579123
+          },
+          "max_exposure_resolution_change_ppm": 2.210962322668486
+        },
+        {
+          "planet": "c",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 4,
+            "cadences": 202,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1363.6870529233558,
+            "conditional_scale": 0.010100124115959579
+          },
+          "external_batman": {
+            "events": 4,
+            "cadences": 202,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1363.6711611994233,
+            "conditional_scale": 0.010100128273676127
+          },
+          "max_exposure_resolution_change_ppm": 2.2148180773839954
+        },
+        {
+          "planet": "c",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 4,
+            "cadences": 203,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1569.3935757176318,
+            "conditional_scale": -0.06090990938537103
+          },
+          "external_batman": {
+            "events": 4,
+            "cadences": 203,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1569.3744000112815,
+            "conditional_scale": -0.06090997428262449
+          },
+          "max_exposure_resolution_change_ppm": 2.234800661971015
+        },
+        {
+          "planet": "d",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 2,
+            "cadences": 130,
+            "concurrent": 0,
+            "improved": 2,
+            "delta_wss": 100.62615760718526,
+            "conditional_scale": 0.5913916889715521
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 130,
+            "concurrent": 0,
+            "improved": 2,
+            "delta_wss": 100.63104986128084,
+            "conditional_scale": 0.5913969736963268
+          },
+          "max_exposure_resolution_change_ppm": 1.3929709848925498
+        },
+        {
+          "planet": "d",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 2,
+            "cadences": 132,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -581.9991850838112,
+            "conditional_scale": -0.025034467096658852
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 132,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -581.9964086933217,
+            "conditional_scale": -0.02503594332472485
+          },
+          "max_exposure_resolution_change_ppm": 1.096719868032281
+        },
+        {
+          "planet": "d",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 2,
+            "cadences": 132,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -518.7660729457705,
+            "conditional_scale": 0.021699233731140553
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 132,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -518.7614175430493,
+            "conditional_scale": 0.021700100049589974
+          },
+          "max_exposure_resolution_change_ppm": 1.2221430520931165
+        }
+      ]
+    },
+    "32": {
+      "product": "tess2020324010417-s0032-0000000259377017-0200-s_lc.fits",
+      "sha256": "0ab4d8d4d56821bc3b041a4aead705798846d43e7776fd89297aa441a12cf177",
+      "accepted_native": 17608,
+      "comparisons": [
+        {
+          "planet": "b",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 6,
+            "cadences": 248,
+            "concurrent": 0,
+            "improved": 3,
+            "delta_wss": 40.6857539199854,
+            "conditional_scale": 0.673308449918756
+          },
+          "external_batman": {
+            "events": 6,
+            "cadences": 248,
+            "concurrent": 0,
+            "improved": 3,
+            "delta_wss": 40.68814314305166,
+            "conditional_scale": 0.6733227024792284
+          },
+          "max_exposure_resolution_change_ppm": 1.4475765700572296
+        },
+        {
+          "planet": "b",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 7,
+            "cadences": 296,
+            "concurrent": 7,
+            "improved": 0,
+            "delta_wss": -204.97630304938048,
+            "conditional_scale": -0.23891097417240031
+          },
+          "external_batman": {
+            "events": 7,
+            "cadences": 296,
+            "concurrent": 7,
+            "improved": 0,
+            "delta_wss": -204.9732884227871,
+            "conditional_scale": -0.23891506993362582
+          },
+          "max_exposure_resolution_change_ppm": 2.199193793628318
+        },
+        {
+          "planet": "b",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 6,
+            "cadences": 254,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -114.27795580979358,
+            "conditional_scale": 0.02083801742035855
+          },
+          "external_batman": {
+            "events": 6,
+            "cadences": 254,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -114.27104742428875,
+            "conditional_scale": 0.020857137677939386
+          },
+          "max_exposure_resolution_change_ppm": 1.4518264487284327
+        },
+        {
+          "planet": "c",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 5,
+            "cadences": 253,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1265.6624197848625,
+            "conditional_scale": 0.133542234482116
+          },
+          "external_batman": {
+            "events": 5,
+            "cadences": 253,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1265.642025755848,
+            "conditional_scale": 0.13354375833356022
+          },
+          "max_exposure_resolution_change_ppm": 2.2283647196363887
+        },
+        {
+          "planet": "c",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 4,
+            "cadences": 203,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1465.1460072894079,
+            "conditional_scale": -0.03062307682852872
+          },
+          "external_batman": {
+            "events": 4,
+            "cadences": 203,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -1465.1260249303778,
+            "conditional_scale": -0.03062308785238079
+          },
+          "max_exposure_resolution_change_ppm": 2.2371021098921418
+        },
+        {
+          "planet": "c",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 5,
+            "cadences": 253,
+            "concurrent": 7,
+            "improved": 0,
+            "delta_wss": -1803.4108191713594,
+            "conditional_scale": -0.022228031090715583
+          },
+          "external_batman": {
+            "events": 5,
+            "cadences": 253,
+            "concurrent": 7,
+            "improved": 0,
+            "delta_wss": -1803.3947247898527,
+            "conditional_scale": -0.022229844301080305
+          },
+          "max_exposure_resolution_change_ppm": 2.2392667338166916
+        },
+        {
+          "planet": "d",
+          "shift_days": 0.0,
+          "existing_union": {
+            "events": 2,
+            "cadences": 130,
+            "concurrent": 0,
+            "improved": 2,
+            "delta_wss": 124.9012720309897,
+            "conditional_scale": 0.613956584924521
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 130,
+            "concurrent": 0,
+            "improved": 2,
+            "delta_wss": 124.90488709046386,
+            "conditional_scale": 0.6139610624095249
+          },
+          "max_exposure_resolution_change_ppm": 1.3580378800392978
+        },
+        {
+          "planet": "d",
+          "shift_days": -0.32,
+          "existing_union": {
+            "events": 2,
+            "cadences": 131,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -614.8478917481027,
+            "conditional_scale": -0.062041743229400856
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 131,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -614.8442882863064,
+            "conditional_scale": -0.06204235333923482
+          },
+          "max_exposure_resolution_change_ppm": 1.287844614283884
+        },
+        {
+          "planet": "d",
+          "shift_days": 0.32,
+          "existing_union": {
+            "events": 2,
+            "cadences": 131,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -513.0253329805093,
+            "conditional_scale": 0.03148614630680435
+          },
+          "external_batman": {
+            "events": 2,
+            "cadences": 131,
+            "concurrent": 0,
+            "improved": 0,
+            "delta_wss": -513.0216336964406,
+            "conditional_scale": 0.031486081159423515
+          },
+          "max_exposure_resolution_change_ppm": 1.3079249492342626
+        }
+      ]
+    }
+  }
+}

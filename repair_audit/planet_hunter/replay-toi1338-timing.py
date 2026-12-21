@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay the TOI-1338 b frozen circumbinary timing benchmark on official MAST FITS."""
 import argparse
+import json
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -27,8 +28,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("--kotlinc", default="kotlinc")
+    parser.add_argument("--ias15-report", type=Path, help="Reuse computed centers from the separate frozen IAS15 solver check")
     opts = parser.parse_args()
-    timings = benchmark()
+    if opts.ias15_report is None:
+        timings = benchmark()
+    else:
+        report = json.loads(opts.ias15_report.read_text())
+        if report["engine"] != "REBOUND 4.4.11" or report["commit"] != "1509463f3e5802807e69dfd7db23ff4309c56909":
+            raise ValueError("Unexpected upstream IAS15 version")
+        section = report["toi1338"]
+        all_centers = section["btjd"]
+        if len(all_centers) != 8 or section["max_dop853_difference_seconds"] > 1:
+            raise ValueError("Unverified IAS15 center inventory")
+        timings = [all_centers[i] for i in (1, 2, 7)]
+        for t, (a, b) in zip(timings, ((1483,1485),(1578,1580),(2048,2051)), strict=True):
+            if not a <= t <= b:
+                raise ValueError("Unexpected frozen TOI-1338 observation epoch")
+        print("IAS15 frozen centers; post-hoc check remains separate:", *timings, flush=True)
     opts.data.mkdir(parents=True, exist_ok=True)
     inputs = []
     for name, digest in PRODUCTS.items():

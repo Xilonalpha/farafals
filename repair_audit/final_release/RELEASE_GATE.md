@@ -82,3 +82,10 @@ pre-report provenance, a bounded mixed Archive view and explicit SIMBAD
 provider fallback. Report local JVM/build/lint and exact-commit Android
 evidence separately. A queued job is not a pass, and a working named-object
 Sesame resolution does not establish that spatial SIMBAD TAP is operational.
+
+## Reference-first scientific acceptance
+
+The experimental comparisons in `repair_audit/reference_methods/README.md`
+are research-only. They do not replace the exact-commit Android matrix,
+qualify a detection engine for deployment, or transfer an official Kepler
+statistic to an uncalibrated TESS search.

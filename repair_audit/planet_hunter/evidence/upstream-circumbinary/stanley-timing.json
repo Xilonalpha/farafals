@@ -1,0 +1,223 @@
+{
+  "package": "stanley-cbp==0.2.8",
+  "upstream_timing_source_sha256": "5298f231f5b66965098cbf68710ad9bc0e33722dd2cd9b4212fd196cd943641b",
+  "results": {
+    "Kepler-47 b": {
+      "paired": [
+        {
+          "exact_geometric_center": 1073.1790128469424,
+          "candidates": 1,
+          "stanley_center": 1073.1999674759463,
+          "approximate_duration_hours": 4.469961111121692,
+          "delta_minutes": 30.174665765589452
+        },
+        {
+          "exact_geometric_center": 1121.185972831576,
+          "candidates": 1,
+          "stanley_center": 1121.1796173125501,
+          "approximate_duration_hours": 12.628338751425389,
+          "delta_minutes": -9.151947397258482
+        },
+        {
+          "exact_geometric_center": 1169.4941523455946,
+          "candidates": 1,
+          "stanley_center": 1169.4938199421176,
+          "approximate_duration_hours": 4.5240022652094005,
+          "delta_minutes": -0.4786610067822039
+        },
+        {
+          "exact_geometric_center": 1216.8409913823423,
+          "candidates": 1,
+          "stanley_center": 1216.8521574489316,
+          "approximate_duration_hours": 8.035232866905138,
+          "delta_minutes": 16.079135888649034
+        },
+        {
+          "exact_geometric_center": 1265.7908046516452,
+          "candidates": 1,
+          "stanley_center": 1265.7876724082887,
+          "approximate_duration_hours": 4.8619051407306575,
+          "delta_minutes": -4.5104304333654
+        },
+        {
+          "exact_geometric_center": 1312.91176295964,
+          "candidates": 1,
+          "stanley_center": 1312.9070436344143,
+          "approximate_duration_hours": 5.756044975592808,
+          "delta_minutes": -6.795828325120965
+        },
+        {
+          "exact_geometric_center": 1362.0312737032516,
+          "candidates": 1,
+          "stanley_center": 1362.0337316183222,
+          "approximate_duration_hours": 5.62450932926312,
+          "delta_minutes": 3.539397701715643
+        },
+        {
+          "exact_geometric_center": 1409.1483981566173,
+          "candidates": 1,
+          "stanley_center": 1409.1531028444479,
+          "approximate_duration_hours": 4.8761785292740365,
+          "delta_minutes": 6.77475047599728
+        }
+      ],
+      "upstream_reported_crossings": 8,
+      "upstream_crossings_after_prescribed_end": 0,
+      "upstream_centers": [
+        1073.1999674759463,
+        1121.1796173125501,
+        1169.4938199421176,
+        1216.8521574489316,
+        1265.7876724082887,
+        1312.9070436344143,
+        1362.0337316183222,
+        1409.1531028444479
+      ],
+      "reached_prescribed_end": true,
+      "stable": true
+    },
+    "Kepler-47 c": {
+      "paired": [
+        {
+          "exact_geometric_center": 1154.77081592436,
+          "candidates": 1,
+          "stanley_center": 1154.7822839306136,
+          "approximate_duration_hours": 6.924256285826646,
+          "delta_minutes": 16.513929005195678
+        }
+      ],
+      "upstream_reported_crossings": 1,
+      "upstream_crossings_after_prescribed_end": 0,
+      "upstream_centers": [
+        1154.7822839306136
+      ],
+      "reached_prescribed_end": true,
+      "stable": true
+    },
+    "TOI-1338 b": {
+      "paired": [
+        {
+          "exact_geometric_center": 1391.2614234154316,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1483.905661638014,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1579.0440290683919,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1672.5342201031535,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1766.442582665798,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1861.1722732634016,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 1954.1305702651498,
+          "candidates": 0
+        },
+        {
+          "exact_geometric_center": 2049.68690628695,
+          "candidates": 0
+        }
+      ],
+      "upstream_reported_crossings": 8,
+      "upstream_crossings_after_prescribed_end": 0,
+      "upstream_centers": [
+        1391.6557683529059,
+        1484.2266264183472,
+        1579.5775731386093,
+        1672.8449043534847,
+        1767.0611802344633,
+        1861.506711860462,
+        1954.6405523883636,
+        2050.081460223761
+      ],
+      "reached_prescribed_end": true,
+      "stable": true,
+      "comparability": "The upstream function removes back-reaction; reference retains TOI-1338 planet mass.",
+      "massless_ias15_geometric_control": {
+        "paired": [
+          {
+            "exact_geometric_center": 1391.6560748967531,
+            "candidates": 1,
+            "stanley_center": 1391.6557683529059,
+            "approximate_duration_hours": 8.969040732212983,
+            "delta_minutes": -0.4414231400733115
+          },
+          {
+            "exact_geometric_center": 1484.2258475261365,
+            "candidates": 1,
+            "stanley_center": 1484.2266264183472,
+            "approximate_duration_hours": 6.850197948285488,
+            "delta_minutes": 1.1216047834750498
+          },
+          {
+            "exact_geometric_center": 1579.5792210347345,
+            "candidates": 1,
+            "stanley_center": 1579.5775731386093,
+            "approximate_duration_hours": 11.43815791818083,
+            "delta_minutes": -2.3729704202560242
+          },
+          {
+            "exact_geometric_center": 1672.8451929612997,
+            "candidates": 1,
+            "stanley_center": 1672.8449043534847,
+            "approximate_duration_hours": 6.298777313182876,
+            "delta_minutes": -0.4155952536530094
+          },
+          {
+            "exact_geometric_center": 1767.061502217181,
+            "candidates": 1,
+            "stanley_center": 1767.0611802344633,
+            "approximate_duration_hours": 13.08430860448287,
+            "delta_minutes": -0.46365511341718957
+          },
+          {
+            "exact_geometric_center": 1861.5081213047142,
+            "candidates": 1,
+            "stanley_center": 1861.506711860462,
+            "approximate_duration_hours": 6.613939515980022,
+            "delta_minutes": -2.0295997231733054
+          },
+          {
+            "exact_geometric_center": 1954.6426631005897,
+            "candidates": 1,
+            "stanley_center": 1954.6405523883636,
+            "approximate_duration_hours": 10.884469004329187,
+            "delta_minutes": -3.039425605602446
+          },
+          {
+            "exact_geometric_center": 2050.082264545372,
+            "candidates": 1,
+            "stanley_center": 2050.081460223761,
+            "approximate_duration_hours": 7.609484922413801,
+            "delta_minutes": -1.1582231194915948
+          }
+        ],
+        "upstream_reported_crossings": 8,
+        "upstream_crossings_after_prescribed_end": 0,
+        "upstream_centers": [
+          1391.6557683529059,
+          1484.2266264183472,
+          1579.5775731386093,
+          1672.8449043534847,
+          1767.0611802344633,
+          1861.506711860462,
+          1954.6405523883636,
+          2050.081460223761
+        ],
+        "reached_prescribed_end": true,
+        "stable": true
+      }
+    }
+  }
+}
