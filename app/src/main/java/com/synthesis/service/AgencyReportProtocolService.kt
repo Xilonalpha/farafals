@@ -9,9 +9,7 @@ import java.util.TimeZone
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
-import kotlin.math.exp
 import kotlin.math.ln
-import kotlin.math.pow
 
 /**
  * Generates compliance reports for NASA Exoplanet Science Institute (NExScI / TFOPWG SG1),
@@ -56,20 +54,11 @@ class AgencyReportProtocolService @Inject constructor(
 
         // SYN-127: Track explicitly whether reduced chi2 was provided instead of treating missing chi2 as consistency=1
         val hasChi2 = session.chiSquaredPerDof.isFinite() && session.chiSquaredPerDof > 0.0
-        val derivedDepthConsistency = if (hasChi2) {
-            (1.0 / (1.0 + abs(session.chiSquaredPerDof - 1.0) * 0.25)).coerceIn(0.5, 1.0)
-        } else Double.NaN
-
         // No measured model-comparison delta chi-squared in this session.
         val bayes = bayesianUncertaintyEngine.estimatePosteriorUncertainty(
-            rawConfidenceScore = 0.0,
-            snrSigma = session.signalToNoiseRatio,
-            depthConsistency = derivedDepthConsistency,
             dataPointsCount = validPoints.size,
             inTransitPointsCount = inTransitPts,
-            deltaChiSquared = Double.NaN,
             transitDepthPpm = if (depthValid) session.measuredDepthPpm else 0.0,
-            planetRadiusEarth = session.measuredRadiusEarth ?: 0.0,
             transitDurationHours = session.expectedDurationMinutes / 60.0
         )
 
@@ -133,11 +122,10 @@ class AgencyReportProtocolService @Inject constructor(
         // SYN-131: Explicitly label expectedDurationMinutes as a-priori/assumed duration
         sb.appendLine("# A_PRIORI_DURATION_HRS: ${String.format(Locale.US, "%.3f", session.expectedDurationMinutes / 60.0)} hrs (${String.format(Locale.US, "%.1f", session.expectedDurationMinutes)} min) [a-priori / assumed, not fitted]")
         sb.appendLine("# DERIVED_RP_REARTH    : $derivedRpStr")
-        sb.appendLine("# SIGNAL_TO_NOISE_SNR  : ${String.format(Locale.US, "%.2f", session.signalToNoiseRatio)} sigma")
+        sb.appendLine("# SIGNAL_TO_NOISE_SNR  : ${String.format(Locale.US, "%.2f", session.signalToNoiseRatio)} [screening statistic, not a null z-score]")
         sb.appendLine("# GOODNESS_OF_FIT_CHI2 : ${if (hasChi2) String.format(Locale.US, "%.3f", session.chiSquaredPerDof) else "UNKNOWN (not computed)"}")
-        sb.appendLine("# DEPTH_CONSISTENCY    : ${if (hasChi2) String.format(Locale.US, "%.3f", derivedDepthConsistency) else "UNKNOWN (chi2 unavailable)"}")
-        sb.appendLine("# BIC_POSTERIOR_APPROX : ${(bayes.rawBicPosteriorPercent.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A")}% (N/A without measured model comparison)")
-        sb.appendLine("# BAYES_FACTOR_B10     : ${if (bayes.bayesFactorVsFlat > 1000.0) "> 1000 (BIC proxy)" else (bayes.bayesFactorVsFlat.takeIf { it.isFinite() }?.let { String.format(Locale.US, "%.2f", it) } ?: "N/A")}")
+        sb.appendLine("# BIC_POSTERIOR_APPROX : N/A (no matched flat and transit fits; not a planet probability)")
+        sb.appendLine("# BAYES_FACTOR_B10     : N/A (no matched flat and transit fits)")
         sb.appendLine("# CALIBRATED_BLS_FAP   : UNAVAILABLE (no independently validated null ensemble)")
         sb.appendLine("# SURVEY_FAP           : UNAVAILABLE (no independently validated null ensemble)")
         sb.appendLine("# SCREENING_SCOPE      : Internal threshold screen only; no calibrated significance or planet probability")

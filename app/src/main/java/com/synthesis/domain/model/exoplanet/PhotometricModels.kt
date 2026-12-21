@@ -170,5 +170,8 @@ data class BayesianUncertaintyMetrics(
     val rawBicPosteriorPercent: Double = posteriorProbabilityPercent,
     val consistencyAdjustedScorePercent: Double = posteriorProbabilityPercent,
     val fapTrialsAssumed: Int = 0,
-    val fapMethodNote: String = ""
+    val fapMethodNote: String = "",
+    // Conditional weight between the two supplied models, not a calibrated planet probability.
+    val equalPriorBicWeightPercent: Double = Double.NaN,
+    val logBicEvidenceProxyVsFlat: Double = Double.NaN,
 )

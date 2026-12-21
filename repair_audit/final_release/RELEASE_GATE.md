@@ -242,3 +242,9 @@ comparison is not Android instrumentation or a bound on timing uncertainty.
 display zone, independently inverted UTC endpoints, labelled sampled visibility,
 and prefiltered NASA row counts. Host regressions do not replace device UI
 instrumentation.
+
+### Statistical diagnostics integrity
+
+[SCI-1139–1145 audit](../statistical_diagnostics/README.md): matched-comparison
+inputs for BIC diagnostics and a tested standard-normal diagnostic kept
+separate from calibrated BLS false-alarm probabilities and planet claims.

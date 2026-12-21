@@ -17,6 +17,14 @@ class BayesianUncertaintyEngine @Inject constructor() {
         return noiseFloor // No assumed calibration uncertainty.
     }
 
+    /** Difference in chi-square on identical observations with common known Gaussian errors. */
+    data class BicComparisonEvidence(
+        val observationCount: Int,
+        val flatParameterCount: Int,
+        val transitParameterCount: Int,
+        val chiSquaredFlatMinusTransit: Double,
+    )
+
     data class LinearEphemerisFit(
         val t0Bjd: Double,
         val sigmaT0Days: Double,
@@ -24,8 +32,15 @@ class BayesianUncertaintyEngine @Inject constructor() {
         val sigmaPeriodDays: Double,
         val covT0Period: Double,
         val chiSquared: Double,
-        val degreesOfFreedom: Int
-    )
+        val degreesOfFreedom: Int,
+        val weightedEpochCenter: Double,
+        val sigmaAtWeightedEpochDays: Double,
+    ) {
+        // Equivalent to sqrt(var(T0) + n² var(P) + 2n cov(T0,P)) without cancellation.
+        fun predictionUncertaintyDays(epoch: Double): Double? = hypot(
+            sigmaAtWeightedEpochDays, (epoch - weightedEpochCenter) * sigmaPeriodDays
+        ).takeIf { epoch.isFinite() && it.isFinite() && it > 0.0 }
+    }
 
     /**
      * Weighted linear least-squares ephemeris regression: t_i = t0 + n_i * P.
@@ -58,10 +73,11 @@ class BayesianUncertaintyEngine @Inject constructor() {
         val center = x0 + mx
         val t0 = y0 + (my - center * period)
         val sigmaP = scale / sqrt(xx)
-        val sigmaT0 = hypot(scale / sqrt(sum), center * sigmaP)
+        val sigmaAtCenter = scale / sqrt(sum)
+        val sigmaT0 = hypot(sigmaAtCenter, center * sigmaP)
         val covT0P = -center * sigmaP * sigmaP
         val chi2 = xs.indices.sumOf { ((ys[it] - my - (xs[it] - mx) * period) / timingErrorsDays[it]).pow(2) }
-        if (!t0.isFinite() || !period.isFinite() || period <= 0.0 || !chi2.isFinite() || !sigmaT0.isFinite() || !sigmaP.isFinite() || !covT0P.isFinite()) return null
+        if (!t0.isFinite() || !period.isFinite() || period <= 0.0 || !chi2.isFinite() || !sigmaT0.isFinite() || !sigmaP.isFinite() || sigmaP <= 0.0 || sigmaAtCenter <= 0.0 || !covT0P.isFinite()) return null
         return LinearEphemerisFit(
             t0Bjd = t0,
             sigmaT0Days = sigmaT0,
@@ -69,75 +85,72 @@ class BayesianUncertaintyEngine @Inject constructor() {
             sigmaPeriodDays = sigmaP,
             covT0Period = covT0P,
             chiSquared = chi2,
-            degreesOfFreedom = (epochIndices.size - 2).coerceAtLeast(0)
+            degreesOfFreedom = epochIndices.size - 2,
+            weightedEpochCenter = center,
+            sigmaAtWeightedEpochDays = sigmaAtCenter
         )
     }
 
     /**
-     * Estimates parameter uncertainties and Schwarz BIC approximation (Kass & Raftery 1995)
-     * plus Carter et al. (2008) analytical transit Fisher-matrix timing/depth/radius scaling.
-     *
-     * SYN-024: Keeps pure BIC posterior (`posteriorProbabilityPercent` / `rawBicPosteriorPercent`)
-     * strictly separate from heuristic consistency-weighted scores.
-     * SYN-025: Separates single-transit mid-transit timing error (`timingErrorDays`) from orbital
-     * period uncertainty (`periodErrorDays`), returning `Double.NaN` and `isPeriodIdentifiable = false`
-     * unless consecutive epochs and ingress fraction are supplied.
-     * SYN-026: Accepts explicit `independentTrialsCount` and explicitly labels the Šidák/Bonferroni
-     * bound as approximate (real BLS grids require injection-recovery/bootstrap calibration).
+     * Conditional diagnostics. BIC needs explicitly supplied fits on the same observations and
+     * likelihood; its equal-prior weight is not a probability that the candidate is a planet.
+     * Carter timing uses independently justified integrated white-noise Q, measured first-to-fourth
+     * duration T14 and ingress fraction tau/T14. An arbitrary reported SNR is not Q or a null z-score.
      */
     fun estimatePosteriorUncertainty(
-        rawConfidenceScore: Double = 0.0,
-        snrSigma: Double = 0.0,
-        depthConsistency: Double = 1.0,
+        depthConsistency: Double = Double.NaN,
         dataPointsCount: Int = 0,
         inTransitPointsCount: Int = 0,
-        deltaChiSquared: Double = Double.NaN,
+        bicComparison: BicComparisonEvidence? = null,
         transitDepthPpm: Double = 0.0,
-        planetRadiusEarth: Double = 0.0,
         transitDurationHours: Double = Double.NaN,
         numTransitsObserved: Int = 1,
         independentTrialsCount: Int? = null,
         ingressFractionMeasured: Double? = null,
-        consecutiveEpochsVerified: Boolean = false
+        consecutiveEpochsVerified: Boolean = false,
+        integratedWhiteNoiseQ: Double? = null,
+        standardNormalNullStatistic: Double? = null
     ): BayesianUncertaintyMetrics {
-        if (dataPointsCount < 5 || inTransitPointsCount <= 0 || inTransitPointsCount >= dataPointsCount || !snrSigma.isFinite() || snrSigma <= 0.0) {
-            return BayesianUncertaintyMetrics(fapMethodNote = "Date insuficiente")
+        if (dataPointsCount < 5 || inTransitPointsCount <= 0 || inTransitPointsCount >= dataPointsCount) {
+            return BayesianUncertaintyMetrics(fapMethodNote = "Insufficient data")
         }
-        val safeSnr = snrSigma
-        val logBayesFactor = if (deltaChiSquared.isFinite()) (deltaChiSquared - 4.0 * ln(dataPointsCount.toDouble())) / 2.0 else Double.NaN
+
+        val logBayesFactor = bicComparison?.takeIf {
+            it.observationCount == dataPointsCount && it.flatParameterCount in 0 until it.observationCount &&
+                it.transitParameterCount in 0 until it.observationCount &&
+                it.chiSquaredFlatMinusTransit.isFinite()
+        }?.let {
+            (it.chiSquaredFlatMinusTransit -
+                (it.transitParameterCount - it.flatParameterCount) * ln(dataPointsCount.toDouble())) / 2.0
+        } ?: Double.NaN
         val bayesFactor = exp(logBayesFactor).takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
-        val rawBicPosterior = 100.0 / (1.0 + exp(-logBayesFactor))
-        val consistencyScore = if (depthConsistency in 0.0..1.0) rawBicPosterior * (0.5 + 0.5 * depthConsistency) else Double.NaN
+        val equalPriorWeight = if (logBayesFactor >= 0.0) {
+            100.0 / (1.0 + exp(-logBayesFactor))
+        } else {
+            val odds = exp(logBayesFactor)
+            100.0 * odds / (1.0 + odds)
+        }
+        val consistencyScore = if (depthConsistency in 0.0..1.0) equalPriorWeight * (0.5 + 0.5 * depthConsistency) else Double.NaN
         val effectiveTrials = independentTrialsCount?.takeIf { it > 0 } ?: 0
-        val singleTrialFap = 0.5 * erfcApprox(safeSnr / sqrt(2.0))
-        val fap = if (effectiveTrials > 0 && singleTrialFap > 0.0) -expm1(effectiveTrials * ln1p(-singleTrialFap)) else Double.NaN
-        val fapNote = if (effectiveTrials > 0) "Aproximare Gaussiană Šidák, trialuri independente; nu este FAP BLS calibrată" else "N/A: număr de trialuri independente necunoscut"
+        val fap = standardNormalNullStatistic?.let {
+            GaussianTailDiagnostic.independentTrialsUpperTail(it, effectiveTrials)
+        } ?: Double.NaN
+        val fapNote = if (fap.isFinite()) {
+            "One-sided standard-normal Šidák diagnostic for independent trials; not a calibrated BLS FAP"
+        } else {
+            "Unavailable: independent trials and a standard-normal null statistic required; underflow is not zero"
+        }
 
-        // Carter et al. (2008) analytical Fisher uncertainties:
-        // sigma_depth / depth = 1 / SNR
+        val q = integratedWhiteNoiseQ?.takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
         val depthErrPpm = if (transitDepthPpm.isFinite() && transitDepthPpm > 0.0 && transitDepthPpm < 1e6) {
-            (transitDepthPpm / safeSnr).takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
-        } else {
-            Double.NaN
-        }
+            (transitDepthPpm / q).takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
+        } else Double.NaN
 
-        // sigma_Rp / Rp = sqrt( (0.5 / SNR)^2 + (sigma_Rstar / Rstar)^2 ), requires measured stellar radius uncertainty
-        val relRadiusErr = Double.NaN // Stellar radius uncertainty was not supplied.
-        val radiusErrEarth = if (planetRadiusEarth.isFinite() && planetRadiusEarth > 0.0) {
-            planetRadiusEarth * relRadiusErr
-        } else {
-            Double.NaN
-        }
-
-        // Carter et al. (2008, ApJ 689:499) mid-transit timing precision:
-        //   sigma_t0 = (T_dur / (sqrt(2) * SNR)) * sqrt(tau_ingress / T_dur)
-        val durationDays = if (transitDurationHours.isFinite() && transitDurationHours > 0.0) {
-            transitDurationHours / 24.0
-        } else {
-            Double.NaN
-        }
+        // Carter's T is midpoint-of-ingress to midpoint-of-egress: T = T14 - tau.
+        val durationDays = if (transitDurationHours.isFinite() && transitDurationHours > 0.0) transitDurationHours / 24.0 else Double.NaN
         val ingressFraction = ingressFractionMeasured?.takeIf { it > 0.0 && it <= 0.5 } ?: Double.NaN
-        val timingErrDays = (durationDays / safeSnr * sqrt(ingressFraction / 2.0)).takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
+        val timingErrDays = (durationDays / q * sqrt(ingressFraction * (1.0 - ingressFraction) / 2.0))
+            .takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
 
         // SYN-025: Period is NOT identifiable from a single transit (numTransitsObserved <= 1).
         // For >= 2 consecutive transits without full epoch timestamps, scaling assumes uniform baseline span;
@@ -152,36 +165,19 @@ class BayesianUncertaintyEngine @Inject constructor() {
             Double.NaN
         }
 
-        // No calibrated posterior interval is available.
-        val sigmaConfidence = Double.NaN // No calibrated posterior interval available.
-        val medianConf = rawBicPosterior
-
         return BayesianUncertaintyMetrics(
             periodErrorDays = periodErrDays,
-            radiusErrorEarth = radiusErrEarth,
+            radiusErrorEarth = Double.NaN, // Stellar radius error/covariance were not supplied.
             depthErrorPpm = depthErrPpm,
-            posteriorProbabilityPercent = rawBicPosterior,
-            medianConfidence = medianConf,
-            plusError1Sigma = sigmaConfidence.coerceAtMost(100.0 - medianConf),
-            minusError1Sigma = sigmaConfidence.coerceAtMost(medianConf),
             bayesFactorVsFlat = bayesFactor,
             falseAlarmProbabilityFap = fap,
             timingErrorDays = timingErrDays,
             isPeriodIdentifiable = isPeriodIdentifiable,
-            rawBicPosteriorPercent = rawBicPosterior,
             consistencyAdjustedScorePercent = consistencyScore,
-            fapTrialsAssumed = effectiveTrials,
-            fapMethodNote = fapNote
+            fapTrialsAssumed = if (fap.isFinite()) effectiveTrials else 0,
+            fapMethodNote = fapNote,
+            equalPriorBicWeightPercent = equalPriorWeight,
+            logBicEvidenceProxyVsFlat = logBayesFactor,
         )
-    }
-
-    /**
-     * Complementary error function erfc(x) via Abramowitz & Stegun (7.1.26), max error < 1.5e-7.
-     */
-    private fun erfcApprox(x: Double): Double {
-        if (x < 0.0) return 2.0 - erfcApprox(-x)
-        val t = 1.0 / (1.0 + 0.3275911 * x)
-        val poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))))
-        return (poly * exp(-x * x)).coerceIn(0.0, 1.0)
     }
 }

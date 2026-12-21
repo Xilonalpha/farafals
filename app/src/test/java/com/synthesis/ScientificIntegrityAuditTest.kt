@@ -56,25 +56,25 @@ class ScientificIntegrityAuditTest {
         val bayes = BayesianUncertaintyEngine()
 
         val lowCadence = bayes.estimatePosteriorUncertainty(
-            snrSigma = 7.5,
+            integratedWhiteNoiseQ = 7.5,
             dataPointsCount = 5000,
             inTransitPointsCount = 10,
             transitDepthPpm = 2000.0,
-            planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
             numTransitsObserved = 1,
             independentTrialsCount = 5000,
+            standardNormalNullStatistic = 7.5,
             ingressFractionMeasured = 0.15
         )
         val highCadence = bayes.estimatePosteriorUncertainty(
-            snrSigma = 7.5,
+            integratedWhiteNoiseQ = 7.5,
             dataPointsCount = 5000,
             inTransitPointsCount = 400,
             transitDepthPpm = 2000.0,
-            planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
             numTransitsObserved = 1,
             independentTrialsCount = 5000,
+            standardNormalNullStatistic = 7.5,
             ingressFractionMeasured = 0.15
         )
 

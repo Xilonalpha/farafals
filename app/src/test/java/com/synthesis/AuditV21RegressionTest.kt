@@ -152,11 +152,10 @@ class AuditV21RegressionTest {
         val bayes = BayesianUncertaintyEngine()
         // SYN-025: Single transit -> period cannot be constrained
         val single = bayes.estimatePosteriorUncertainty(
-            snrSigma = 12.0,
+            integratedWhiteNoiseQ = 12.0,
             dataPointsCount = 1000,
             inTransitPointsCount = 20,
             transitDepthPpm = 1500.0,
-            planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
             numTransitsObserved = 1
         )
@@ -175,11 +174,10 @@ class AuditV21RegressionTest {
         assertEquals("Weighted ephemeris regression sigma_P must match analytical WLS", 0.0001284, fit.sigmaPeriodDays, 1e-5)
 
         val multi = bayes.estimatePosteriorUncertainty(
-            snrSigma = 15.0,
+            integratedWhiteNoiseQ = 15.0,
             dataPointsCount = 5000,
             inTransitPointsCount = 60,
             transitDepthPpm = 1500.0,
-            planetRadiusEarth = 2.0,
             transitDurationHours = 3.0,
             numTransitsObserved = 3,
             ingressFractionMeasured = 0.15,
@@ -187,7 +185,7 @@ class AuditV21RegressionTest {
         )
         assertTrue("Verified consecutive epochs with measured ingress must identify period uncertainty", multi.isPeriodIdentifiable)
         val unverified = bayes.estimatePosteriorUncertainty(
-            snrSigma = 15.0,
+            integratedWhiteNoiseQ = 15.0,
             dataPointsCount = 5000,
             inTransitPointsCount = 60,
             transitDepthPpm = 1500.0,
