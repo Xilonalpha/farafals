@@ -845,7 +845,8 @@ fun AdvancedDiscoveryScreen(
             onDismissRequest = { viewModel.clearAlertMessage() },
             icon = { Icon(Icons.Default.NotificationsActive, contentDescription = null, tint = AccentAmber) },
             title = { Text("Notificare & Status Laborator", color = AccentAmber) },
-            text = { Text(alertSuccessMessage!!, color = Color.White) },
+            text = { Text(alertSuccessMessage!!, color = Color.White,
+                modifier = Modifier.testTag("advanced_lab_alert_message")) },
             confirmButton = {
                 Button(
                     onClick = { viewModel.clearAlertMessage() },

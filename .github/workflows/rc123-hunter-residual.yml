@@ -4,6 +4,7 @@ on:
   push:
     branches: [integration-rc123]
     paths:
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - '.github/workflows/rc123-hunter-residual.yml'
       - 'app/src/main/java/com/synthesis/engine/xilon/**'
       - 'app/src/main/java/com/synthesis/service/worker/*Hunter*.kt'

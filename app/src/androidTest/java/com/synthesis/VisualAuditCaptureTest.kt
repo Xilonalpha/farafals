@@ -401,20 +401,42 @@ class VisualAuditCaptureTest {
         val ok = ui.onNodeWithText(trNow("AM ÎNȚELES"))
         ui.waitUntil(timeoutMillis = 65_000) { ok.isDisplayed() }
         capture("photometry-wasp12-import-result")
+        val archiveLabel = trNow("OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ")
+        if (fresh) {
+            // The generic dialog also reports errors. Do not mistake its button for a FITS receipt.
+            val report = tag("advanced_lab_alert_message").assertExists()
+                .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString(" ") { it.text }
+            android.util.Log.i("VisualAuditRoute", "WASP12 archive import: $report")
+            check("WASP-12 b" in report && Regex("""\b[1-9]\d+\b""").containsMatchIn(report)) {
+                "WASP-12 archive import was not confirmed: $report"
+            }
+        }
         ok.assertIsDisplayed().performTouchInput { click() }
 
-        val archiveBadge = ui.onNodeWithText(trNow("OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"),
-            useUnmergedTree = true)
-        val target = ui.onNodeWithText("TIC 86396382", substring = true, useUnmergedTree = true)
+        val archiveBadge = if (fresh) tag("live_photometry_provenance_badge") else
+            ui.onNodeWithText(archiveLabel, useUnmergedTree = true)
+        val target = if (fresh) tag("live_photometry_target") else
+            ui.onNodeWithText("TIC 86396382", substring = true, useUnmergedTree = true)
         if (fresh) {
-            list.performScrollToIndex(0)
+            list.performScrollToKey("photometry-provenance")
+            archiveBadge.assertTextEquals(archiveLabel).performScrollTo()
         } else {
             ui.onNode(hasScrollToIndexAction(), useUnmergedTree = true).performScrollToIndex(0)
         }
         archiveBadge.assertIsDisplayed()
-        target.assertIsDisplayed()
         awaitAdvancedPanelFrames()
         capture("photometry-wasp12-real-provenance")
+        if (fresh) {
+            if (!target.isDisplayed()) {
+                list.performTouchInput {
+                    swipeUp(startY = height * 0.80f, endY = height * 0.40f, durationMillis = 350)
+                }
+            }
+            target.assertTextContains("TIC 86396382", substring = true).assertIsDisplayed()
+            capture("photometry-wasp12-real-target")
+        } else {
+            target.assertIsDisplayed()
+        }
 
         val loadedList = if (fresh) list else ui.onNode(
             hasScrollToIndexAction() and hasAnyDescendant(hasText(trNow("OBSERVAȚII TESS VERIFICATE DIN ARHIVĂ"))),

@@ -98,7 +98,7 @@ fun LivePhotometryView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // HEADER STATUS OBSERVATOR & APARATURĂ
-        item {
+        item(key = "photometry-provenance") {
             Card(
                 colors = CardDefaults.cardColors(containerColor = DarkSurface),
                 shape = RoundedCornerShape(12.dp),
@@ -132,6 +132,7 @@ fun LivePhotometryView(
                                         session.dataPoints.isEmpty() -> "SESIUNE GOALĂ (FĂRĂ DATE)"
                                         else -> "MODEL SINTETIC / BENCHMARK (WASP-12 b)"
                                     },
+                                    modifier = Modifier.testTag("live_photometry_provenance_badge"),
                                     color = if (session.isRealImportedData) AccentGreen else AccentCyan,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold
@@ -172,7 +173,8 @@ fun LivePhotometryView(
                     ).filterNotNull()
                     if (target.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(target, style = MaterialTheme.typography.titleMedium,
+                        Text(target, modifier = Modifier.testTag("live_photometry_target"),
+                            style = MaterialTheme.typography.titleMedium,
                             color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     val metadata = listOf(observerFields, instrumentFields).filter { it.isNotEmpty() }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only Play preparation. Never supplies signing material or uploads an AAB.
+# Read-only bundle verification. No signing material or uploads.
 set -euo pipefail
 mkdir -p hunter-release-evidence
 tmp="$(mktemp -d)"
@@ -10,12 +10,15 @@ shopt -s nullglob
 bundles=(app/build/outputs/bundle/release/*.aab)
 test "${#bundles[@]}" -eq 1
 bundle="${bundles[0]}"
+if [[ -n "${BUNDLE_EXPECTED_UPLOAD_CERT_SHA256:-}" ]]; then
+    java repair_audit/final_release/VerifyUploadCertificate.java "$bundle" "$BUNDLE_EXPECTED_UPLOAD_CERT_SHA256"
+fi
 java -jar "$tmp/bundletool.jar" validate --bundle="$bundle"
 java -jar "$tmp/bundletool.jar" dump manifest --bundle="$bundle" --module=base >hunter-release-evidence/manifest.xml
 sha256sum "$bundle" >hunter-release-evidence/bundle.sha256
 java -jar "$tmp/bundletool.jar" dump config --bundle="$bundle" >hunter-release-evidence/bundle-config.json
 python3 - "$bundle" <<'PY'
-import json, sys, tempfile, subprocess, zipfile
+import json, os, sys, tempfile, subprocess, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
 root = ET.parse("hunter-release-evidence/manifest.xml").getroot()
@@ -31,7 +34,8 @@ assert any(s.attrib.get(a("name"), "").endswith(".HunterForegroundService") and
 perms={p.get(a("name")) for p in root.findall("uses-permission")}
 assert "android.permission.FOREGROUND_SERVICE_DATA_SYNC" in perms
 with zipfile.ZipFile(sys.argv[1]) as z:
-    assert not any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF",".RSA",".DSA",".EC")) for n in z.namelist())
+    if not os.getenv("BUNDLE_EXPECTED_UPLOAD_CERT_SHA256"):
+        assert not any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF",".RSA",".DSA",".EC")) for n in z.namelist())
     native = [n for n in z.namelist() if "/lib/" in n and n.endswith(".so")]
     with tempfile.TemporaryDirectory() as tmp:
         for lib in native:
@@ -47,7 +51,9 @@ if native:
     assert "PAGE_ALIGNMENT_16K" in Path("hunter-release-evidence/bundle-config.json").read_text()
 version=int(root.attrib[a("versionCode")],0)
 assert version > 0
-result={"app":"com.syntesys","minSdk":30,"targetSdk":36,"versionCode":version,"unsigned":True,
+if os.getenv("BUNDLE_EXPECTED_VERSION_CODE"):
+    assert version == int(os.environ["BUNDLE_EXPECTED_VERSION_CODE"])
+result={"app":"com.syntesys","minSdk":30,"targetSdk":36,"versionCode":version,"unsigned":not bool(os.getenv("BUNDLE_EXPECTED_UPLOAD_CERT_SHA256")),
         "native_libraries":native,"play_upload":False,
         "remaining_external_checks":["Play versionCode comparison/signing", "foreground service declaration and demonstration",
          "physical camera, memory, billing and device acceptance", "Play store privacy/data safety verification"]}
