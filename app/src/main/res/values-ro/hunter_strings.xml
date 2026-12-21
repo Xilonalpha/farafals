@@ -26,7 +26,7 @@
     <string name="hunter_b_eclipse_warning">Sectorul B · diagnosticul eclipselor este neconcludent sau ridică un avertisment</string>
     <string name="hunter_known_target">Țintă deja asociată unui catalog NASA</string>
     <string name="hunter_review_saved">Semnal repetat, salvat pentru verificare manuală</string>
-    <string name="hunter_duplicate_review">Semnal deja salvat pentru acest TIC</string>
+    <string name="hunter_duplicate_review">Această efemeridă a fost deja salvată</string>
     <string name="hunter_fits_gone">FITS respins · produsul enumerat nu mai este disponibil (HTTP %1$d)</string>
     <string name="hunter_fits_invalid">FITS respins · fișier invalid sau incomplet</string>
     <string name="hunter_fits_unverified">FITS respins · identitatea, cadența, marcajele QUALITY sau incertitudinile nu au putut fi verificate</string>
@@ -34,7 +34,7 @@
     <string name="hunter_unknown">Starea lotului anterior nu este disponibilă</string>
     <string name="hunter_notification_channel">Semnale TESS pentru verificare</string>
     <string name="hunter_notification_title">Semnal repetat TESS · TIC %1$d</string>
-    <string name="hunter_notification_body">Salvat în Autonomous Planet Hunter pentru verificare manuală. Nu este o planetă confirmată.</string>
+    <string name="hunter_notification_body">Fără corespondent în Exo.MAST. Salvat pentru verificare manuală, nu ca descoperire sau planetă confirmată.</string>
     <string name="hunter_sector_pair">Sectoarele %1$d → %2$d</string>
     <string name="hunter_last_batch">Ultimul lot: %1$s · %2$d TIC comune · %3$d excluse prin TESS-EBs.</string>
     <string name="hunter_unknown_pair">pereche de sectoare necunoscută</string>

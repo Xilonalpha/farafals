@@ -387,7 +387,8 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("tic",p.tic).put("sectorA",p.a.sector).put("sectorB",p.b.sector)
             .put("fileA",p.a.filename).put("fileB",p.b.filename).put("shaA",a.digest).put("shaB",b.digest)
             .put("nA",a.rawCadences).put("nB",b.rawCadences).put("period",bls.bestPeriodDays)
-            .put("epoch",bls.bestEpochBtjd).put("duration",bls.transitDurationHours).put("depth",bls.transitDepthPpm)
+            .put("epoch",bls.bestEpochBtjd).put("startBtjd",a.data.first().btjd).put("endBtjd",b.data.last().btjd)
+            .put("duration",bls.transitDurationHours).put("depth",bls.transitDepthPpm)
             .put("sde",bls.sde).put("B_supported",held.supported).put("B_covered",held.covered)
             .put("B_control_support",held.controls.joinToString("/") { "${it.hits}/${it.covered}" })
             .put("A_oddEven",af.oddEvenSigmaDiff).put("B_oddEven",bf.oddEvenSigmaDiff)
@@ -470,11 +471,9 @@ internal class HunterSurveyRunner @Inject constructor(
             Settings.commitWhileCurrent(prefs, state.session) {
                 it.putString(Settings.STATUS, HunterStatus.of(Kind.ANALYZING, tic).encode())
             }
-            val flag = "seen_review_$tic"
-            val (reason,row) = if (prefs.getBoolean(flag,false) && prefs.getString("review_$tic", null)?.let {
-                runCatching { JSONObject(it).has("catalogDisposition") }.getOrDefault(false)
-            } == true) HunterStatus.of(Kind.DUPLICATE_REVIEW) to null
-                else try { classify(p, state) } catch (e: UnusableCurve) {
+            val historyKey = "signal_reviews_$tic"
+            val history = HunterSignalHistory.read(prefs.getString(historyKey, null), prefs.getString("review_$tic", null))
+            val (classified, candidate) = try { classify(p, state) } catch (e: UnusableCurve) {
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
                     state.publish(state.current.copy(errorCode = code, httpCode = http))
@@ -486,6 +485,9 @@ internal class HunterSurveyRunner @Inject constructor(
                     e.status to null
                 }
             currentCoroutineContext().ensureActive()
+            val duplicate = candidate != null && HunterSignalHistory.alreadyReviewed(candidate, history)
+            val reason = if (duplicate) HunterStatus.of(Kind.DUPLICATE_REVIEW) else classified
+            val row = candidate.takeUnless { duplicate }
             val summary = snapshot.put("lastTic", tic).put("decision", reason.encode())
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
@@ -493,13 +495,14 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 if (row != null) {
                     row.put("roster", snapshot).put("ebSha", ebSha)
-                    tx.putString("review_$tic", row.toString()).putBoolean(flag, true)
+                    tx.putString("review_$tic", row.toString())
+                        .putString(historyKey, HunterSignalHistory.prepend(row, history))
                         .putLong(Settings.REVIEWS, prefs.getLong(Settings.REVIEWS, 0) + 1)
                         .putString(Settings.LATEST, row.toString())
                 }
             }) return Outcome.ABORTED
-            // The durable seen flag is committed first; explicit STOP prevents any later alert.
-            if (row != null && reason.kind == Kind.NO_CATALOG_MATCH) Settings.whileCurrent(prefs, state.session) { alert(tic, prefs) }
+            // Persist the signal receipt first; explicit STOP prevents a later alert.
+            if (row != null && HunterExoMast.needsManualReview(reason.kind)) Settings.whileCurrent(prefs, state.session) { alert(tic, prefs) }
         }
         if (noTargets) Settings.commitWhileCurrent(prefs, state.session) { tx ->
             tx.putString(scope + "digest", digest).putLong(scope + "cursor", initialCursor)

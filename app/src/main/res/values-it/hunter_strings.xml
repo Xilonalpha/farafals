@@ -26,7 +26,7 @@
     <string name="hunter_b_eclipse_warning">Settore B · diagnostica delle eclissi inconcludente o con un avviso</string>
     <string name="hunter_known_target">Obiettivo già presente in un catalogo NASA</string>
     <string name="hunter_review_saved">Segnale ripetuto salvato per la verifica manuale</string>
-    <string name="hunter_duplicate_review">Un segnale per questo TIC è già stato salvato</string>
+    <string name="hunter_duplicate_review">Questa effemeride è già stata salvata</string>
     <string name="hunter_fits_gone">FITS respinto · il prodotto elencato non è più disponibile (HTTP %1$d)</string>
     <string name="hunter_fits_invalid">FITS respinto · file non valido o incompleto</string>
     <string name="hunter_fits_unverified">FITS respinto · impossibile verificare identità, cadenza, flag QUALITY o incertezze</string>
@@ -34,7 +34,7 @@
     <string name="hunter_unknown">Stato del lotto precedente non disponibile</string>
     <string name="hunter_notification_channel">Segnali TESS da verificare</string>
     <string name="hunter_notification_title">Segnale TESS ripetuto · TIC %1$d</string>
-    <string name="hunter_notification_body">Salvato in Autonomous Planet Hunter per la verifica manuale. Non è un pianeta confermato.</string>
+    <string name="hunter_notification_body">Nessun evento corrispondente in Exo.MAST. Salvato per la verifica manuale, non come scoperta o pianeta confermato.</string>
     <string name="hunter_sector_pair">Settori %1$d → %2$d</string>
     <string name="hunter_last_batch">Ultimo lotto: %1$s · %2$d TIC in comune · %3$d esclusi da TESS-EBs.</string>
     <string name="hunter_unknown_pair">coppia di settori sconosciuta</string>

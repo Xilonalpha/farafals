@@ -42,6 +42,10 @@ internal object HunterExoMast {
             else -> HunterStatus.Kind.NO_CATALOG_MATCH
         }
 
+    fun needsManualReview(kind: HunterStatus.Kind): Boolean = kind in setOf(
+        HunterStatus.Kind.KNOWN_UNCONFIRMED, HunterStatus.Kind.CATALOGUED_HOST, HunterStatus.Kind.NO_CATALOG_MATCH,
+    )
+
     fun <T> parseChecked(block: () -> T): T = try {
         block()
     } catch (e: org.json.JSONException) {

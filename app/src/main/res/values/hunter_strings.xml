@@ -26,7 +26,7 @@
     <string name="hunter_b_eclipse_warning">Sector B · eclipse diagnostics inconclusive or raised a warning</string>
     <string name="hunter_known_target">Target already listed in a NASA catalog</string>
     <string name="hunter_review_saved">Repeated signal saved for manual review</string>
-    <string name="hunter_duplicate_review">A signal for this TIC has already been saved</string>
+    <string name="hunter_duplicate_review">This ephemeris has already been saved</string>
     <string name="hunter_fits_gone">FITS rejected · listed product is no longer available (HTTP %1$d)</string>
     <string name="hunter_fits_invalid">FITS rejected · invalid or incomplete file</string>
     <string name="hunter_fits_unverified">FITS rejected · identity, cadence, QUALITY flags or uncertainties could not be verified</string>
@@ -34,7 +34,7 @@
     <string name="hunter_unknown">Previous batch status unavailable</string>
     <string name="hunter_notification_channel">TESS signals for review</string>
     <string name="hunter_notification_title">Repeated TESS signal · TIC %1$d</string>
-    <string name="hunter_notification_body">Saved in Autonomous Planet Hunter for manual review. This is not a confirmed planet.</string>
+    <string name="hunter_notification_body">No matching Exo.MAST event. Saved for manual review; not a discovery or a confirmed planet.</string>
     <string name="hunter_sector_pair">Sectors %1$d → %2$d</string>
     <string name="hunter_last_batch">Last batch: %1$s · %2$d shared TIC IDs · %3$d excluded by TESS-EBs.</string>
     <string name="hunter_unknown_pair">unknown sector pair</string>

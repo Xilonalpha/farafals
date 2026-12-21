@@ -26,7 +26,7 @@
     <string name="hunter_b_eclipse_warning">Sektor B · Finsternisdiagnostik nicht eindeutig oder mit Warnhinweis</string>
     <string name="hunter_known_target">Ziel bereits in einem NASA-Katalog erfasst</string>
     <string name="hunter_review_saved">Wiederholtes Signal für manuelle Prüfung gespeichert</string>
-    <string name="hunter_duplicate_review">Für diese TIC-Kennung wurde bereits ein Signal gespeichert</string>
+    <string name="hunter_duplicate_review">Diese Ephemeride wurde bereits gespeichert</string>
     <string name="hunter_fits_gone">FITS abgelehnt · gelistetes Datenprodukt nicht mehr verfügbar (HTTP %1$d)</string>
     <string name="hunter_fits_invalid">FITS abgelehnt · ungültige oder unvollständige Datei</string>
     <string name="hunter_fits_unverified">FITS abgelehnt · Identität, Taktung, QUALITY-Markierungen oder Unsicherheiten nicht verifiziert</string>
@@ -34,7 +34,7 @@
     <string name="hunter_unknown">Status des vorherigen Laufs nicht verfügbar</string>
     <string name="hunter_notification_channel">TESS-Signale zur Prüfung</string>
     <string name="hunter_notification_title">Wiederholtes TESS-Signal · TIC %1$d</string>
-    <string name="hunter_notification_body">Zur manuellen Prüfung in Autonomous Planet Hunter gespeichert. Dies ist kein bestätigter Planet.</string>
+    <string name="hunter_notification_body">Kein passendes Ereignis in Exo.MAST. Zur manuellen Prüfung gespeichert, nicht als Entdeckung oder bestätigter Planet.</string>
     <string name="hunter_sector_pair">Sektoren %1$d → %2$d</string>
     <string name="hunter_last_batch">Letzter Lauf: %1$s · %2$d gemeinsame TIC-Kennungen · %3$d durch TESS-EBs ausgeschlossen.</string>
     <string name="hunter_unknown_pair">unbekanntes Sektorenpaar</string>
