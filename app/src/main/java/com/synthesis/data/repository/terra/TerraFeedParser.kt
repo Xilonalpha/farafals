@@ -76,15 +76,17 @@ internal fun parseTerraUsgsPage(root: JsonObject): List<TerraEarthquake> {
         val depth=coords?.at(2).number()
         val epoch=props?.get("time").number()?.takeIf { it in 1.0..253402300799999.0 }
         TerraEarthquake(id,props?.get("place").string(),epoch?.toLong()?.let { Instant.ofEpochMilli(it).toString() },
-            props?.get("mag").number(),depth,lon,lat,https(props?.get("url").string()))
+            props?.get("mag").number(),depth,lon,lat,https(props?.get("url").string()),props?.get("type").string())
     }
 }
 
 internal suspend fun collectTerraUsgsWindow(
     from: Instant, to: Instant, expected: Int, pageSize: Int = 100,
+    requiredMinimumMagnitude: Double? = null,
     readPage: suspend (offset: Int, limit: Int) -> List<TerraEarthquake>
 ): TerraUsgsWindow {
     require(from<to && expected in 0..20_000 && pageSize in 1..1_000)
+    require(requiredMinimumMagnitude?.isFinite() != false)
     val ids=hashSetOf<String>()
     val all=ArrayList<TerraEarthquake>(expected)
     var pages=0
@@ -97,6 +99,13 @@ internal suspend fun collectTerraUsgsWindow(
             val time=event.dateUtc?.let(::utcTime)
             time != null && time in from..to
         }) { "USGS event origin time missing, invalid, or outside requested window" }
+        if (requiredMinimumMagnitude != null) {
+            require(rows.all { event ->
+                event.eventType == "earthquake" && event.magnitude?.let {
+                    it.isFinite() && it >= requiredMinimumMagnitude
+                } == true
+            }) { "USGS catalog row does not establish requested event type or minimum magnitude" }
+        }
         all.addAll(rows)
         pages++
     }
@@ -170,9 +179,11 @@ internal fun parseTerraMarine(root: JsonObject): TerraMarineSample? {
         "kn" -> rawSpeed?.times(1852.0/3600.0)
         else -> null
     }
-    val utc=utcTime(current["time"].string())?.takeIf { root["utc_offset_seconds"].number()==0.0 }
+    val utc=utcTime(current["time"].string())?.takeIf { root["utc_offset_seconds"].number()==0.0 } ?: return null
+    val latitude=root["latitude"].number()?.takeIf { it in -90.0..90.0 } ?: return null
+    val longitude=root["longitude"].number()?.takeIf { it in -180.0..180.0 } ?: return null
     if (listOf(wave,period,temp,speed).all { it==null }) return null
-    return TerraMarineSample(wave,period,temp,speed,utc?.toString(),root["latitude"].number(),root["longitude"].number())
+    return TerraMarineSample(wave,period,temp,speed,utc.toString(),latitude,longitude)
 }
 
 internal fun recentEnough(observedAtUtc: String, now: Instant, maxAge: Duration): Boolean =

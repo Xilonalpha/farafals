@@ -24,6 +24,7 @@ internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
     add("SDE is a peak score. Individual false-alarm probability is unavailable.")
     add("Quality: ${f.qualityFlagStatus}   TIC verified: ${f.headerTicIdVerified}")
     add("Product: ${f.dataUri}")
+    add("Δt₅₀ BLS (s): ${f.analyzedMedianSpacingSeconds?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "N/A"}")
     add("TIMEDEL (s): ${f.nativeCadenceSeconds ?: "N/A"}   Rows raw / accepted / BLS: " +
         "${f.totalRawRows} / ${f.acceptedBeforeBinning ?: "N/A"} / ${f.validCadences}")
     f.pixelAudit.uri?.let { add("Pixel product: $it") }

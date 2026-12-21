@@ -1,5 +1,8 @@
 package com.synthesis.engine.xilon
 
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import com.synthesis.data.remote.api.GaiaApi
 import com.synthesis.data.remote.api.requireTapRows
 import com.synthesis.domain.model.xilon.XilonDetectionResult
@@ -76,7 +79,8 @@ data class RealVettingAuditReport(
  */
 @Singleton
 class RealVettingEngine @Inject constructor(
-    private val gaiaApi: GaiaApi
+    private val gaiaApi: GaiaApi,
+    @ApplicationContext private val context: Context,
 ) {
     suspend fun runFullVettingAudit(
         detection: XilonDetectionResult,
@@ -270,7 +274,7 @@ class RealVettingEngine @Inject constructor(
             exoFopUrl = exoFopUrl,
             usedRawFitsData = rawFitsBls != null,
             sourceFitsUri = rawFitsBls?.dataUri,
-            internationalCatalogs = if (hasValidCoords) InternationalCatalogAudit.search(ra!!, dec!!) else emptyList()
+            internationalCatalogs = if (hasValidCoords) InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1")) else emptyList()
         )
     }
 

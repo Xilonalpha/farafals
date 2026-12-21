@@ -20,7 +20,8 @@ data class TerraEarthquake(
     val depthKm: Double?,
     val longitude: Double?,
     val latitude: Double?,
-    val url: String?
+    val url: String?,
+    val eventType: String? = null
 )
 
 data class EonetEvent(

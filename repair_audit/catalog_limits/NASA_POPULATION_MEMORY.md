@@ -45,3 +45,33 @@ for both initial merge and offline restore, rather than a fixed row count.
 This guards the current eager UI but does not make it an unbounded page reader.
 When the heap guard stops publication, the previous good file remains. The
 staging allocation and snapshot are local only, not Google Play publications.
+
+## Indexed cross-table merge and bounded snapshot reads (d298da4 follow-up)
+
+Before atomic publication the production merge no longer loads three
+simultaneous mapped lists. Its private SQLite index stores candidates keyed by
+archive identity, with separate TIC and canonical-name keys. The merge visits
+the rows in the old order, applies the same relative-period test in Kotlin, only
+accepts the same unique aliases, and records which TOIs/KOIs were consumed in the
+index. False-positive suppression by official TOI ID and the circumbinary rule
+remain. The JSON snapshot is serialized incrementally; failure leaves the
+published snapshot intact. This is a private temporary SQLite index, not a Room
+schema change. The disk safety check reserves room for SQLite indexes/journaling.
+
+`readPage` reads at most its requested rows from a generation-stamped
+published JSON file even when eager cache restoration is disabled. Cursor offsets
+are per generation; stale generation and out-of-range cursors are not treated as
+successful pages. This foundation is not yet a whole-application UI migration:
+the existing list/dashboard and offline/live overlay presentation still use an
+eager compatibility result and retain its heap-based admission. The JSON page
+reader scans to the requested offset; it is bounded in memory, not random access.
+A direct indexed consumer with exact global chart sampling/counts and shared
+filter/provenance semantics remains open. Incomplete upstream stages are not
+reused across sessions without an upstream snapshot token.
+
+When the complete serialized, verified import cannot be safely presented by
+the legacy eager list, it is retained as a separate `.diskverified` generation.
+The last good display snapshot is never replaced by that generation. The
+current refresh reports disk-only raw counts and the earlier display state;
+`readPage` can read either verified generation by its retrieval timestamp.
+Older builds can still read the existing published cache unchanged.

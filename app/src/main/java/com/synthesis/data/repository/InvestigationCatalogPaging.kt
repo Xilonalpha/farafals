@@ -48,7 +48,10 @@ internal suspend fun readInvestigationGaiaCone(
 /** Ordered numeric source IDs prove uniqueness without retaining a global set or list. */
 internal suspend fun walkInvestigationGaiaCone(
     ra: Double, dec: Double, dr4: Boolean, query: suspend (String) -> JsonObject,
-    pageSize: Int = 500, materializationLimit: Long? = null, accept: suspend (JsonArray) -> Unit,
+    pageSize: Int = 500, materializationLimit: Long? = null,
+    checkpoint: InvestigationGaiaCheckpoint? = null,
+    onPage: (reused: Boolean) -> Unit = {},
+    accept: suspend (JsonArray) -> Unit,
 ): Long {
     require(ra.isFinite() && ra >= 0.0 && ra < 360.0 && dec in -90.0..90.0 && pageSize > 0)
     val schema = if (dr4) "gaiadr4" else "gaiadr3"
@@ -66,18 +69,30 @@ internal suspend fun walkInvestigationGaiaCone(
     var seen = 0L
     while (seen < expected) {
         val limit = minOf(pageSize.toLong(), expected - seen).toInt()
-        val page = query("SELECT TOP $limit source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch $region AND source_id > $cursor ORDER BY source_id ASC")
-            .requireTapRows()
-        check(page.size() in 1..limit) { "Unexpected Gaia page size" }
+        val sql = "SELECT TOP $limit source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch $region AND source_id > $cursor ORDER BY source_id ASC"
+        fun validate(rows: JsonArray) {
+            check(rows.size() in 1..limit) { "Unexpected Gaia page size" }
+            var last = cursor
+            for (item in rows) {
+                val row = item.asJsonArray
+                check(row.size() == 7)
+                val id = row[0].asString.toLong()
+                check(id > last) { "Non-increasing Gaia source_id" }
+                last = id
+            }
+        }
+        val cached = checkpoint?.read(sql, expected)?.takeIf {
+            try { validate(it); true } catch (_: Exception) { false }
+        }
+        val page = cached ?: query(sql).requireTapRows().also { validate(it) }
         for (item in page) {
             val row = item.asJsonArray
-            check(row.size() == 7)
-            val id = row[0].asString.toLong()
-            check(id > cursor) { "Non-increasing Gaia source_id" }
-            cursor = id
             accept(row)
+            cursor = row[0].asString.toLong()
             seen++
         }
+        if (cached == null) checkpoint?.write(sql, expected, page)
+        onPage(cached != null)
     }
     check(count() == expected) { "Gaia catalog count changed during pagination" }
     return seen

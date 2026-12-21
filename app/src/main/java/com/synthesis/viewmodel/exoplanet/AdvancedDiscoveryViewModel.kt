@@ -1132,7 +1132,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 val fits = harmonicFits.downloadAndRunBls(tic, requestedSector = requested,
                     requestedCadenceSeconds = seconds).getOrThrow()
                 _mastSyncState.value = "FITS_ANALYZED"
-                _lastMastResult.value = "TIC $tic • ${fits.dataUri} • ${fits.sectorLabel} • TIMEDEL = ${fits.nativeCadenceSeconds ?: "?"} s • N = ${fits.validCadences} • ${fits.detectionStatus}"
+                _lastMastResult.value = "TIC $tic • ${fits.dataUri} • ${fits.sectorLabel} • TIMEDEL = ${fits.nativeCadenceSeconds ?: "?"} s • Δt₅₀ (BLS) = " +
+                    "${fits.analyzedMedianSpacingSeconds?.let { String.format(Locale.US, "%.1f", it) } ?: "N/A"} s • " +
+                    "N = ${fits.validCadences} • ${fits.detectionStatus}"
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) {
                 _mastSyncState.value = "ERROR"

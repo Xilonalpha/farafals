@@ -1,6 +1,18 @@
 package com.synthesis.engine.xilon
 
 import kotlin.math.*
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 
 /** Rectilinear point-source point-lens model; no parallax, finite source or mass inference. */
 internal object RomanPointLens {
@@ -38,7 +50,8 @@ internal object RomanPointLens {
     /** Bounded grid + local refinement, not a certificate of a global optimum.
      * Times in one time system; calibrated total flux/errors in common units for one instrument/band.
      * Gaussian independent errors assumed for relative chi-square, not for FAP. */
-    fun fit(points: List<Sample>, minDays: Double, maxDays: Double, checkActive: () -> Unit = {}): Fit? {
+    fun fit(points: List<Sample>, minDays: Double, maxDays: Double,
+            checkpoint: File? = null, checkActive: () -> Unit = {}): Fit? {
         require(points.size >= 12 && minDays.isFinite() && maxDays.isFinite() &&
             minDays > 0 && maxDays > minDays)
         var ordered = true
@@ -128,17 +141,115 @@ internal object RomanPointLens {
         }
         val peaks=(high.sortedWith(compareByDescending<IndexedValue<Sample>> { it.value.flux }.thenBy { it.index }).map { it.value.day } +
             (1..16).map { first+(last-first)*it/17.0 }).distinct()
-        val logMin=ln(minDays);val logMax=ln(maxDays)
-        for(t in peaks) for(i in 0..24)
-            for(u in listOf(.02,.07,.15,.3,.5,.75,1.0,1.4,2.0))
-                tryFit(t,exp(logMin+(logMax-logMin)*i/24),u)
-        for (i in 0..31) {
-            val b=best ?: return null
+        val logMin = ln(minDays); val logMax = ln(maxDays)
+        val impacts = listOf(.02, .07, .15, .3, .5, .75, 1.0, 1.4, 2.0)
+        val perPeak = 25 * impacts.size
+        val coarse = peaks.size * perPeak
+        val key = checkpoint?.let { fingerprint(rows, minDays, maxDays, checkActive) }
+        val state = if (checkpoint != null && key != null)
+            readCheckpoint(checkpoint, key, coarse)?.takeIf {
+                it.best?.let { b -> b.peakDay > first && b.peakDay < last &&
+                    b.einsteinDays in minDays..maxDays && b.flatChi2 == flat } ?: true
+            } else null
+        best = state?.best
+        fun save(cursor: Int, refinement: Int) {
+            if (checkpoint != null && key != null)
+                saveCheckpoint(checkpoint, key, Checkpoint(cursor, refinement, best))
+        }
+        for (cursor in (state?.coarse ?: 0) until coarse) {
+            val t = peaks[cursor / perPeak]
+            val i = cursor % perPeak / impacts.size
+            tryFit(t, exp(logMin + (logMax - logMin) * i / 24), impacts[cursor % impacts.size])
+            if ((cursor + 1) % 16 == 0 || cursor + 1 == coarse) save(cursor + 1, 0)
+        }
+        for (i in (state?.refinement ?: 0) until 32) {
+            val b = best ?: return null
             val factor=0.87.pow(i)
             for (p in -1..1) for (q in -1..1) for (r in -1..1)
                 tryFit(b.peakDay+p*b.einsteinDays*.25*factor,
                     b.einsteinDays*exp(q*.3*factor), b.impact*exp(r*.3*factor))
+            save(coarse, i + 1)
         }
         return best
+    }
+
+    private data class Checkpoint(val coarse: Int, val refinement: Int, val best: Fit?)
+    private const val JOURNAL = "roman-point-lens-pspl-journal-v1"
+
+    private fun fingerprint(rows: List<Sample>, minDays: Double, maxDays: Double,
+                            checkActive: () -> Unit): ByteArray {
+        val hash = MessageDigest.getInstance("SHA-256")
+        // The JVM/Android implementation may round transcendental operations
+        // differently; bind a journal to its numerical runtime.
+        DataOutputStream(DigestOutputStream(object : OutputStream() {
+            override fun write(b: Int) = Unit
+            override fun write(b: ByteArray, off: Int, len: Int) = Unit
+        }, hash)).use { out ->
+            out.writeUTF(JOURNAL)
+            out.writeUTF(System.getProperty("java.vm.name", "unknown"))
+            out.writeUTF(System.getProperty("java.runtime.version", "unknown"))
+            out.writeUTF(System.getProperty("os.arch", "unknown"))
+            out.writeInt(rows.size)
+            out.writeDouble(minDays); out.writeDouble(maxDays)
+            rows.forEachIndexed { index, sample ->
+                if ((index and 1023) == 0) checkActive()
+                out.writeDouble(sample.day); out.writeDouble(sample.flux); out.writeDouble(sample.error)
+            }
+        }
+        return hash.digest()
+    }
+
+    private fun readCheckpoint(file: File, key: ByteArray, coarse: Int): Checkpoint? {
+        // Private local files only. Reject tampered/truncated data and never
+        // reinterpret an old checkpoint for a different product or interval.
+        if (file.length() !in 73..129) return null
+        return try {
+            val bytes = file.readBytes()
+            if (bytes.size !in 73..129) return null
+            val body = bytes.copyOfRange(0, bytes.size - 32)
+            val actual = MessageDigest.getInstance("SHA-256").digest(body)
+            if (!MessageDigest.isEqual(bytes.copyOfRange(body.size, bytes.size), actual)) return null
+            DataInputStream(ByteArrayInputStream(body)).use { input ->
+                if (!MessageDigest.isEqual(ByteArray(32).also(input::readFully), key)) return null
+                val cursor = input.readInt(); val refinement = input.readInt()
+                if (cursor !in 0..coarse || refinement !in 0..32 ||
+                    (cursor < coarse && (refinement != 0 || cursor % 16 != 0))) return null
+                val b = if (input.readBoolean()) {
+                    val v = DoubleArray(7) { input.readDouble() }
+                    if (v.any { !it.isFinite() } || v[2] !in 0.001..3.0 ||
+                        v[3] <= 0.0 || v[4] < 0.0 || v[5] < 0.0 || v[5] >= v[6]) return null
+                    Fit(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
+                } else null
+                if (input.available() != 0 || (refinement > 0 && b == null)) return null
+                Checkpoint(cursor, refinement, b)
+            }
+        } catch (_: IOException) { null }
+    }
+
+    private fun saveCheckpoint(file: File, key: ByteArray, state: Checkpoint) {
+        val buffer = ByteArrayOutputStream(97)
+        DataOutputStream(buffer).use { out ->
+            out.write(key)
+            out.writeInt(state.coarse); out.writeInt(state.refinement)
+            val b = state.best
+            out.writeBoolean(b != null)
+            if (b != null) {
+                out.writeDouble(b.peakDay); out.writeDouble(b.einsteinDays); out.writeDouble(b.impact)
+                out.writeDouble(b.source); out.writeDouble(b.blend); out.writeDouble(b.chi2); out.writeDouble(b.flatChi2)
+            }
+        }
+        val body = buffer.toByteArray()
+        val path = file.absoluteFile
+        val parent = checkNotNull(path.parentFile)
+        if (!parent.mkdirs() && !parent.isDirectory) throw IOException("Cannot create PSPL checkpoint directory")
+        val temporary = File.createTempFile("pspl-", ".partial", parent)
+        try {
+            FileOutputStream(temporary).use { out ->
+                out.write(body)
+                out.write(MessageDigest.getInstance("SHA-256").digest(body))
+                out.fd.sync()
+            }
+            Files.move(temporary.toPath(), path.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally { temporary.delete() }
     }
 }

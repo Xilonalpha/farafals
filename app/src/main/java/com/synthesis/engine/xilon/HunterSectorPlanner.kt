@@ -61,6 +61,8 @@ internal object HunterSectorPlanner {
         val standardSupplement: List<HunterProduct>,
         val fastIndexedSectors: List<Int>,
         val unsequencedCampaigns: List<Int>,
+        val fastProducts: List<HunterProduct>,
+        val separatelyNumberedProducts: List<HunterProduct>,
     )
 
     /** Only finite per-batch results are retained. The resource lists metadata, not FITS checks. */
@@ -71,8 +73,8 @@ internal object HunterSectorPlanner {
         if (targets.isEmpty()) return emptyMap()
         require(targets.all { it in 1..9_999_999_999_999_999 })
         val standard = mutableMapOf<Long, MutableList<HunterProduct>>()
-        val fast = mutableMapOf<Long, MutableSet<Int>>()
-        val campaigns = mutableMapOf<Long, MutableSet<Int>>()
+        val fast = mutableMapOf<Long, MutableList<HunterProduct>>()
+        val campaigns = mutableMapOf<Long, MutableList<HunterProduct>>()
         val digest = MessageDigest.getInstance("SHA-256")
         val raw = checkNotNull(open(CADENCE_RESOURCE)) { "Missing SPOC cadence metadata supplement" }
         DigestInputStream(raw, digest).use { hashed ->
@@ -85,13 +87,13 @@ internal object HunterSectorPlanner {
                         "Invalid SPOC cadence supplement row"
                     }.groupValues[1].toInt()
                     if (sector == 1751) {
-                        campaigns.getOrPut(tic, ::mutableSetOf).add(sector)
+                        campaigns.getOrPut(tic, ::mutableListOf).add(HunterProduct(tic, sector, line))
                     } else if (normal != null) {
                         check(sector in 101..LAST_ORDINARY_SUPPLEMENTAL_SECTOR)
                         standard.getOrPut(tic, ::mutableListOf).add(normal)
                     } else {
                         check(sector in 27..LAST_ORDINARY_SUPPLEMENTAL_SECTOR)
-                        fast.getOrPut(tic, ::mutableSetOf).add(sector)
+                        fast.getOrPut(tic, ::mutableListOf).add(HunterProduct(tic, sector, line))
                     }
                 }
             }
@@ -100,9 +102,39 @@ internal object HunterSectorPlanner {
             "SPOC cadence supplement failed its pinned digest"
         }
         return targets.associateWith { tic ->
-            CadenceInventory(standard[tic].orEmpty(), fast[tic].orEmpty().sorted(),
-                campaigns[tic].orEmpty().sorted())
+            val fastRows = fast[tic].orEmpty()
+            val specialRows = campaigns[tic].orEmpty()
+            CadenceInventory(standard[tic].orEmpty(), fastRows.map { it.sector }.distinct().sorted(),
+                specialRows.map { it.sector }.distinct().sorted(), fastRows, specialRows)
         }
+    }
+
+    /**
+     * Resolve explicitly requested standard/fast SPOC products by TIC and
+     * sector, without mixing uncertain product revisions or cadence types.
+     * Callers must still prove TIMEDEL, TIC, SECTOR and QUALITY in the FITS.
+     */
+    fun productsForCadence(
+        tic: Long, cadence: Int, requiredSector: Int? = null,
+        allowed: IntRange? = null, exclude: Int? = null,
+    ): List<HunterProduct> {
+        require(cadence == 20 || cadence == 120)
+        val rows = cadenceInventory(setOf(tic)).getValue(tic)
+        val ordinary = if (cadence == 20) rows.fastProducts else {
+            snapshotProducts(setOf(tic))[tic].orEmpty() + rows.standardSupplement
+        }
+        // Special program labels require an explicit request; never blend them
+        // into a chronologically numbered search or an automatic holdout.
+        val special = if (requiredSector == 1751)
+            rows.separatelyNumberedProducts.filter {
+                if (cadence == 20) fastFilename.matches(it.filename) else filename.matches(it.filename)
+            }
+        else emptyList()
+        return (ordinary + special).asSequence().filter {
+            (requiredSector == null || it.sector == requiredSector) &&
+                (allowed == null || it.sector in allowed) && (exclude == null || it.sector != exclude)
+        }.groupBy { it.sector }.toSortedMap().values
+            .mapNotNull { variants -> variants.distinct().singleOrNull() }
     }
 
     private fun readProduct(name: String, tic: Long): HunterProduct? {

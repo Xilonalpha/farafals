@@ -14,6 +14,8 @@ import com.synthesis.domain.model.TfopwgDisposition
 import com.synthesis.engine.physics.AstrophysicsConstants
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -258,7 +260,8 @@ class ExoplanetCatalogRepository internal constructor(
         val isStale: Boolean = true,
         val liveCount: Int = 0,
         val cachedCount: Int = 0,
-        val rawTableCounts: Map<String, Int> = emptyMap()
+        val rawTableCounts: Map<String, Int> = emptyMap(),
+        val diskOnlyRawTableCounts: Map<String, Int> = emptyMap(),
     )
 
     private data class Population(val rows: List<ExoplanetCandidate> = emptyList(), val allToiIds: Set<String> = emptySet())
@@ -367,6 +370,7 @@ class ExoplanetCatalogRepository internal constructor(
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
                 val now=System.currentTimeMillis()
                 val storage = checkNotNull(disk) { "Persistent NASA catalog storage unavailable" }
+                val refreshContext = currentCoroutineContext()
                 val snapshot = storage.newSpool().use { spool ->
                     val ps = spool.stage("pscomppars") { emit ->
                         fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
@@ -383,10 +387,11 @@ class ExoplanetCatalogRepository internal constructor(
                             emit(mapNasaKoi(it,now), null)
                         }
                     }
-                    spool.materialize(now, mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi))
+                    val counts = mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi)
+                    spool.withMergeIndex(counts, refreshContext::ensureActive) { index ->
+                        storage.writeMerged(now, counts, index, refreshContext::ensureActive)
+                    }
                 }
-                snapshot.validate(now)
-                storage.write(snapshot)
                 remote.value=Population(snapshot.rows,snapshot.sourceToiIds)
                 state.value=CatalogRefreshState(lastFetchedMs=now,isStale=false,liveCount=snapshot.rows.size,
                     rawTableCounts=snapshot.rawTableCounts)
@@ -398,7 +403,8 @@ class ExoplanetCatalogRepository internal constructor(
                 val fallback=retained.rows.map { it.copy(isLocalSnapshot=true) }
                 remote.value=retained.copy(rows=fallback)
                 state.value=state.value.copy(lastError=e.message ?: e.javaClass.simpleName,
-                    isStale=true,liveCount=0,cachedCount=fallback.size)
+                    isStale=true,liveCount=0,cachedCount=fallback.size,
+                    diskOnlyRawTableCounts=(e as? NasaArchiveDiskOnlyException)?.rawCounts.orEmpty())
                 false
             }
         }

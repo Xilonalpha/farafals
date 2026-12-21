@@ -541,6 +541,7 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("fits_bls", "epoch_btjd", fitsBls.bestEpochBtjd.takeIf { fitsMetricsAllowed }, "BTJD", "raw_fits_bls")
             metricRow("fits_bls", "bls_sde", fitsBls.blsSde.takeIf { fitsMetricsAllowed }, "SDE", "raw_fits_bls")
             metricRow("fits_bls","timedel_seconds",fitsBls.nativeCadenceSeconds,"s","FITS_TIMEDEL")
+            metricRow("fits_bls","median_bls_spacing_seconds",fitsBls.analyzedMedianSpacingSeconds,"s","ANALYZED_TIMESTAMPS")
             metricRow("fits_bls","bls_samples",fitsBls.validCadences,"count","detrended_binned")
             metricRow("fits_bls","raw_rows",fitsBls.totalRawRows,"count","raw_fits_bls")
             metricRow("fits_bls","accepted_before_binning",fitsBls.acceptedBeforeBinning,"count","raw_fits_bls")

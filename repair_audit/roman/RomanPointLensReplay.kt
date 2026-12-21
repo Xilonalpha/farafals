@@ -14,7 +14,20 @@ fun main(args: Array<String>) {
         RomanPointLens.Sample(x[0], f, f * x[2] * ln(10.0) * 0.4)
     }
     check(rows.size == 5025)
-    val fit = checkNotNull(RomanPointLens.fit(rows, 1.0, 200.0))
+    val durable = System.getenv("ROMAN_PSPL_CHECKPOINT")?.takeIf { it.isNotBlank() }?.let(::File)
+    if (durable != null) {
+        val path = durable.canonicalFile
+        require(path != source.canonicalFile) { "Checkpoint must not overwrite the source photometry" }
+        if (args.size == 2) {
+            val output = File(args[1]).canonicalFile
+            require(path != File(output, "ogle-fit.json") && path != File(output, "ogle-residuals.csv")) {
+                "Checkpoint must not overwrite an evidence report"
+            }
+        }
+    }
+    val fit = checkNotNull(RomanPointLens.fit(rows, 1.0, 200.0, durable))
+    check(resumeByInterrupting(rows, 1.0, 200.0, verifyMutation = false) == fit)
+    println("OBSERVED_OGLE_PSPL_RESUMED_EXACT n=${rows.size}")
     println("OBSERVED_OGLE_2015_BLG_0001 n=${rows.size} $fit")
     check(abs(fit.peakDay - 2457082.428) < 3)
     check(abs(fit.einsteinDays - 71.084) < 20)
@@ -46,6 +59,9 @@ fun main(args: Array<String>) {
         RomanPointLens.fit(largeSynthetic, 1.0, 4.0) { if (++checks == 60) throw cancelled }
     }.exceptionOrNull() === cancelled)
     println("SYNTHETIC_LARGE_POINT_LENS n=${largeSynthetic.size} all_rows=true invalid_tail_rejected=true cancelled=true")
+    val subset = largeSynthetic.filterIndexed { i, _ -> i % 50 == 0 }
+    check(resumeByInterrupting(subset, 1.0, 4.0) == RomanPointLens.fit(subset, 1.0, 4.0))
+    println("SYNTHETIC_POINT_LENS_CHECKPOINT_EXACT")
     if (args.size == 2) {
         val dest = File(args[1]).also { require(it.isDirectory || it.mkdirs()) }
         val dig = java.security.MessageDigest.getInstance("SHA-256").digest(source.readBytes())
@@ -78,4 +94,36 @@ fun main(args: Array<String>) {
             }
         }
     }
+}
+
+
+private fun resumeByInterrupting(rows: List<RomanPointLens.Sample>, min: Double, max: Double, verifyMutation: Boolean = true): RomanPointLens.Fit? {
+    val directory = java.nio.file.Files.createTempDirectory("pspl-replay").toFile()
+    val state = File(directory, "fit.state")
+    try {
+        val cancelled = java.util.concurrent.CancellationException("planned interruption")
+        var count = 0
+        check(runCatching {
+            RomanPointLens.fit(rows, min, max, state) {
+                if (++count % 64 == 0 && state.isFile) throw cancelled
+            }
+        }.exceptionOrNull() === cancelled)
+        val partial = state.readBytes()
+        // The serialized coarse cursor must record actual completed work.
+        check(java.nio.ByteBuffer.wrap(partial).getInt(32) > 0)
+        val resumed = RomanPointLens.fit(rows, min, max, File(directory, "fit.state"))
+        val complete = state.readBytes()
+        check(partial.size <= 129 && !partial.contentEquals(complete))
+        check(RomanPointLens.fit(rows, min, max, state) == resumed)
+        if (!verifyMutation) return resumed
+        // Reopened completed state is never allowed to mask mutated input.
+        val changed = rows.toMutableList()
+        changed[changed.lastIndex] = changed.last().copy(flux = changed.last().flux + 0.125)
+        check(RomanPointLens.fit(changed, min, max, state) == RomanPointLens.fit(changed, min, max))
+        val bad = state.readBytes()
+        bad[bad.lastIndex] = (bad.last().toInt() xor 1).toByte()
+        state.writeBytes(bad)
+        check(RomanPointLens.fit(rows, min, max, state) == resumed)
+        return resumed
+    } finally { directory.deleteRecursively() }
 }

@@ -94,16 +94,17 @@ class TerraTelemetryRepository internal constructor(
         fun count(root: JsonObject): Int = root["count"].number()?.takeIf {
             it>=0 && it<=20_000 && it==it.toInt().toDouble()
         }?.toInt() ?: error("USGS scoped count invalid")
-        val n=count(usgs.getTerraEarthquakeCount(from.toString(),to.toString(),4.5))
-        val window=collectTerraUsgsWindow(from,to,n) { offset,limit ->
-            parseTerraUsgsPage(usgs.getTerraEarthquakePage(from.toString(),to.toString(),4.5,limit,offset))
+        val minimumMagnitude=4.5
+        val n=count(usgs.getTerraEarthquakeCount(from.toString(),to.toString(),minimumMagnitude))
+        val window=collectTerraUsgsWindow(from,to,n,requiredMinimumMagnitude=minimumMagnitude) { offset,limit ->
+            parseTerraUsgsPage(usgs.getTerraEarthquakePage(from.toString(),to.toString(),minimumMagnitude,limit,offset))
         }
-        check(n==count(usgs.getTerraEarthquakeCount(from.toString(),to.toString(),4.5))) { "USGS catalog changed during request" }
+        check(n==count(usgs.getTerraEarthquakeCount(from.toString(),to.toString(),minimumMagnitude))) { "USGS catalog changed during request" }
         return window
     }
 
     suspend fun marineAt(lat:Double,lon:Double): TerraMarineSample? = withContext(Dispatchers.IO) {
-        if (!mayHaveInternet()) return@withContext null
+        if (!mayHaveInternet() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return@withContext null
         try {
             parseTerraMarine(marine.getMarineConditions(latitude=lat,longitude=lon))
         } catch(e: CancellationException) { throw e }

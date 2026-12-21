@@ -44,6 +44,9 @@ jobs:
           python3 repair_audit/planet_hunter/replay-tce231717326.py "$RUNNER_TEMP/hunter-fits" --live-exomast --kotlinc "$compiler" | tee hunter-residual-evidence/tic231717326.log
           python3 repair_audit/planet_hunter/test-tess-sector-index.py
           python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sector-cadences.log
+          python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --pi-mensae --kotlinc "$compiler" | tee hunter-residual-evidence/native-pi-mensae.log
+          python3 repair_audit/planet_hunter/replay-sector-cadences.py "$RUNNER_TEMP/hunter-fits" --lhs3844 --kotlinc "$compiler" | tee hunter-residual-evidence/native-lhs3844.log
+          python3 repair_audit/planet_hunter/replay-population.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/independent-sector-population.log
           python3 repair_audit/planet_hunter/replay-expanded-eligibility.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/eligibility-diagnostic.log
           python3 repair_audit/planet_hunter/replay-sub035.py "$RUNNER_TEMP/hunter-fits" --kotlinc "$compiler" | tee hunter-residual-evidence/sub035-diagnostic.log
       - uses: actions/upload-artifact@v4

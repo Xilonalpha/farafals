@@ -101,6 +101,19 @@ class TerraFeedContractsTest {
         }
     }
 
+    @Test fun countedEarthquakeScopeRejectsWrongTypeOrMissingMagnitude() = runBlocking {
+        fun event(magnitude: Double?, type: String?) =
+            TerraEarthquake("event", null, now.toString(), magnitude, null, null, null, null, type)
+        for (invalid in listOf(event(5.0, "explosion"), event(null, "earthquake"), event(4.49, "earthquake"))) {
+            assertTrue(runCatching {
+                collectTerraUsgsWindow(now.minusSeconds(1),now,1,requiredMinimumMagnitude=4.5) { _,_ -> listOf(invalid) }
+            }.isFailure)
+        }
+        assertEquals(1,collectTerraUsgsWindow(now.minusSeconds(1),now,1,requiredMinimumMagnitude=4.5) { _,_ ->
+            listOf(event(4.5, "earthquake"))
+        }.events.size)
+    }
+
     @Test fun eonetVerifiesEachGeometryAndDoesNotInventPolygonCentroidOrStatus() {
         val parsed=parseTerraEonet(obj("""{"events":[
             {"id":"EONET_A","title":"A","link":"https://eonet.gsfc.nasa.gov/api/v3/events/EONET_A","closed":"2026-12-18T12:00:00Z",
@@ -130,6 +143,9 @@ class TerraFeedContractsTest {
         assertEquals(1.5/3.6,marine.currentVelocityMs!!,1e-12)
         assertEquals("2026-12-18T22:15:00Z",marine.modelTimestampUtc)
         assertNull(parseTerraMarine(obj(raw.replace("km/h","arbitrary")))?.currentVelocityMs)
+        assertNull(parseTerraMarine(obj(raw.replace(":0,",":3600,"))))
+        assertNull(parseTerraMarine(obj(raw.replace("2026-12-18T22:15","invalid"))))
+        assertNull(parseTerraMarine(obj(raw.replace("142.20836","184.0"))))
     }
 
     @Test fun diskCopyHasCacheOriginAndCannotProduceInventedTelemetry() {
@@ -145,4 +161,17 @@ class TerraFeedContractsTest {
         assertEquals(now.minusSeconds(5).toString(),reread.acquiredAtUtc)
         assertNull(files.read("kp",type,now.minusSeconds(10)))
     }
+
+    @Test fun cachedPayloadIntegrityRejectsValidJsonChangesAndMislabelledFeed() {
+        val dir=folder.newFolder()
+        val files=TerraFeedFiles(dir)
+        files.write("plasma",TerraTimedScalar(337.7,now.minusSeconds(1).toString(),"SOLAR1"),now)
+        val plasma=java.io.File(dir,"plasma.json")
+        val kp=java.io.File(dir,"kp.json")
+        plasma.copyTo(kp)
+        assertNull(files.read("kp",TerraTimedScalar::class.java,now))
+        plasma.writeText(plasma.readText().replace("337.7","999.7"))
+        assertNull(files.read("plasma",TerraTimedScalar::class.java,now))
+    }
+
 }

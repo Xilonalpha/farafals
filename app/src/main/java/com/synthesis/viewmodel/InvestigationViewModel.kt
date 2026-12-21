@@ -297,7 +297,9 @@ class InvestigationViewModel @Inject constructor(
                         allObservations.addAll(result.analysisRows.map { scopeObs(it) })
                         _logs.value = _logs.value + "ESA Gaia: ${result.archive.rows} archived in the requested 0.25° ICRS cone; " +
                             (if (result.analysisDeferred) "all archived; scope too large for legacy analysis, not analyzed" else
-                                "${result.analysisRows.size} included in analysis")
+                                "${result.analysisRows.size} included in analysis") +
+                            "; ${result.coverage.finiteMeasurements} finite G magnitudes, ${result.coverage.verifiedEventTimes} verified event times; " +
+                            "${result.reusedPages} resumed Gaia pages"
                         refreshCatalogArchives()
                     }
                 } else {
@@ -375,7 +377,9 @@ class InvestigationViewModel @Inject constructor(
                     allObservations.addAll(result.analysisRows.map { scopeObs(it) })
                     _logs.value = _logs.value + "JPL Horizons: ${result.archive.rows} archived ephemeris rows; " +
                         (if (result.analysisDeferred) "all archived; scope too large for legacy analysis, not analyzed" else
-                                "${result.analysisRows.size} included in analysis")
+                                "${result.analysisRows.size} included in analysis") +
+                        "; ${result.coverage.finiteMeasurements} calibrated scalar observations and " +
+                        "${result.coverage.verifiedEventTimes} verified observation event times from these raw ephemeris rows"
                     refreshCatalogArchives()
                 }
             }

@@ -100,6 +100,9 @@ data class RealFitsBlsResult(
         }
     }
 
+    /** Median spacing of actual analyzed points after grouping. Not FITS exposure duration. */
+    val analyzedMedianSpacingSeconds: Double? get() = tessAnalyzedMedianSpacingSeconds(cadences)
+
     // Shared by vetting, pixel analysis, presentation and both export formats.
     // Empirical review marker only. It never suppresses a measured period.
     val belowReferenceSde: Boolean get() = hasUsableTransit && blsSde < 4.0560455766475
@@ -446,14 +449,29 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
         if (cadence == null && live.size >= limit) return live.take(limit)
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val pinned = if (cadence == 20 || cadence == 120) {
+            val tic = cleanTic.toLongOrNull()?.takeIf { it in 1..9_999_999_999_999_999 }
+            if (tic == null) emptyList() else try {
+                HunterSectorPlanner.productsForCadence(tic, cadence, requiredSector, allowed, exclude).map {
+                    MastProductRef("mast:TESS/product/${it.filename}", "SPOC • official STScI index (${cadence} s)",
+                        "Sector ${it.sector}", indexedSector = it.sector)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A failed packaged index is not evidence that no product exists.
+                // Keep actual live candidates and FITS identity checks below.
+                emptyList()
+            }
+        } else emptyList()
         val indexed = TessProductIndex.lookup(cleanTic, exclude).filter { (requiredSector == null || it.sector == requiredSector) && (allowed == null || it.sector in allowed) }.map {
             MastProductRef(it.uri, "SPOC • MAST direct (index 120)", "Sector ${it.sector}",
                 indexedSector = it.sector)
         }
-        val products = (live + indexed).distinctBy { it.dataUri }
+        val products = (live + pinned + indexed).distinctBy { it.dataUri }
         // Keep alternative cadences within a sector until TIMEDEL has been checked.
         return if (cadence == null) products.distinctBy { it.sectorLabel }.take(limit)
-            else products.take(8)
+            else products
     }
 
     private suspend fun discoverLiveProducts(
@@ -901,7 +919,9 @@ class TessFitsLightCurveEngine @Inject constructor(
     internal fun detrendLightCurve(
         times: DoubleArray,
         fluxes: DoubleArray,
-        fluxErrors: DoubleArray? = null
+        fluxErrors: DoubleArray? = null,
+        // Research only. The production search keeps its established grouped inputs.
+        preserveNativeSampling: Boolean = false,
     ): List<RawFitsCadence> {
         if (times.isEmpty() || times.size != fluxes.size || (fluxErrors != null && fluxErrors.size != times.size)) return emptyList()
         // SYN-093: Sort chronologically and deduplicate identical timestamps BEFORE binning or detrending
@@ -927,7 +947,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         val binnedTimes: DoubleArray
         val binnedFluxes: DoubleArray
         val binnedErrors: DoubleArray?
-        if (n > targetMax) {
+        if (n > targetMax && !preserveNativeSampling) {
             val stride = ceil(n.toDouble() / targetMax).toInt().coerceAtLeast(2)
             val gapThresholdDays = 0.25
             val tOut = ArrayList<Double>(targetMax)
@@ -1598,6 +1618,15 @@ internal fun tessClock(h: Map<String, String>, unit: String): TessClock? {
     if ("TIMEUNIT" in h && scaleOf(h.getValue("TIMEUNIT")) != scale) return null
     val offset = (ref - 2457000.0) + fraction + zero * scale
     return if (offset.isFinite()) TessClock(ref, scale, offset) else null
+}
+
+internal fun tessAnalyzedMedianSpacingSeconds(rows: List<RawFitsCadence>): Double? {
+    if (rows.size < 2) return null
+    val spacings = DoubleArray(rows.size - 1) { i -> (rows[i + 1].btjd - rows[i].btjd) * 86400.0 }
+    if (spacings.any { !it.isFinite() || it <= 0.0 }) return null
+    spacings.sort()
+    val mid = spacings.size / 2
+    return if (spacings.size % 2 == 1) spacings[mid] else spacings[mid - 1] / 2.0 + spacings[mid] / 2.0
 }
 
 data class SectorCheck(val status: String = "NOT_RUN", val sector: Int? = null, val uri: String? = null,

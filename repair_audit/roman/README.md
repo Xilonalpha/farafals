@@ -134,3 +134,20 @@ optimization; it is not an autonomous Roman detector. No durable restart or
 file-backed source reader is introduced for this synchronous benchmark.
 The real OGLE baseline and the separately labeled 12,001-row synthetic
 recovery and invalid-tail/cancellation controls are required in the replay.
+
+### Restartable PSPL benchmark
+
+The standalone point-lens fitter can take a private checkpoint file. After each
+16-candidate coarse batch and each complete refinement iteration it atomically
+commits the cursor and incumbent fit. It binds the state to the sorted three
+columns, timescale bounds, algorithm marker and runtime. A changed input,
+different runtime or damaged state triggers a fresh fit. At most the in-flight
+batch is repeated. The replay exercises interrupted and uninterrupted runs of
+the same OGLE input and a separate synthetic mutation/corruption test. This is
+a restartable fitting primitive and benchmark, not a Roman photometry pipeline
+or an Android background detector.
+
+For the CLI replay, set `ROMAN_PSPL_CHECKPOINT=/private/path/ogle.state`
+to persist the main fit across process stops. Use a dedicated file (one writer)
+outside source and report paths; re-run with exactly the same observations and
+runtime. This option does not bypass the independent regression controls.

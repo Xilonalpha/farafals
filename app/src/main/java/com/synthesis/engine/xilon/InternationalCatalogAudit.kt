@@ -1,5 +1,8 @@
 package com.synthesis.engine.xilon
 
+import java.io.File
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
@@ -23,6 +26,9 @@ data class InternationalCatalogEvidence(
     val pagesReceived: Int? = null,
     val scopeReachedEnd: Boolean? = null,
     val continuationAfter: String? = null,
+    val restoredPages: Int? = null,
+    val continuationReason: String? = null,
+    val firstPageAtMillis: Long? = null,
 ) {
     val coverageNote: String?
         get() = listOfNotNull(
@@ -34,6 +40,8 @@ data class InternationalCatalogEvidence(
                     if (scopeReachedEnd == true) "provider returned an empty continuation; not a catalogue exclusion."
                     else "continuation incomplete" + (continuationAfter?.let { key -> " after $key" } ?: "") + "."
             },
+            restoredPages?.takeIf { it > 0 }?.let { "$it pages restored from the device checkpoint; original retrieval times retained." },
+            continuationReason?.let { "Continuation status: $it." },
             responseRows?.let { "Received $it rows; retained ${rows.size} positional records; unusable ${unusableRows ?: 0}." },
         ).takeIf { it.isNotEmpty() }?.joinToString(" ")
 }
@@ -165,6 +173,13 @@ internal object InternationalCatalogAudit {
     }
 
     private const val MOBILE_PAGE_BUDGET = 20
+    private const val COMPLETE_CACHE_AGE_MS = 15 * 60_000L
+    private val checkpointLocks = Array(32) { Mutex() }
+
+    private fun scope(s:Source,base:String) =
+        listOf("catalog-pages-v1",s.name,s.table.orEmpty(),s.cursorColumn.orEmpty(),s.numericCursor.toString(),
+            s.fields.joinToString(","),s.query,base).joinToString("\u0000")
+
 
     internal fun pageUrl(s:Source,url:String,after:String?):String {
         val key=requireNotNull(s.cursorColumn)
@@ -192,59 +207,149 @@ internal object InternationalCatalogAudit {
         }.toList()
 
     /** Keep accepted pages on a later outage; never combine two mirrors mid-sweep. */
-    internal suspend fun paged(s:Source,base:String,ra:Double,dec:Double,
+    internal suspend fun paged(s:Source,base:String,ra:Double,dec:Double,checkpointRoot:File?=null,
+                              pageBudget:Int=MOBILE_PAGE_BUDGET,
                               read:suspend (String)->Pair<String,String>):InternationalCatalogEvidence {
-        val accepted=mutableListOf<List<String>>()
-        val key=requireNotNull(s.cursorColumn)
-        val fields=(listOf(key)+s.fields).distinct()
-        val displayIndices=s.fields.map(fields::indexOf)
-        var after:String?=null
-        var pages=0
-        var endpoint=base
-        var mark:List<String>?=null
-        try {
-            repeat(MOBILE_PAGE_BUDGET) {
-                val (body,finalUrl)=read(pageUrl(s,base,after))
-                check(finalUrl.toHttpUrl().host == base.toHttpUrl().host) { "Unexpected catalogue mirror change" }
-                val nextMark=datasetMark(s,body)
-                if (pages != 0) check(mark == nextMark) { "ASU dataset changed during paging" }
-                val page=readRows(s.copy(fields=fields),body)
-                require(page.size <= PROVIDER_PREVIEW_LIMIT)
-                var end=after
-                for (row in page) {
+        require(pageBudget > 0)
+        val identity=scope(s,base)
+        val lock=checkpointLocks[(identity.hashCode() and Int.MAX_VALUE) % checkpointLocks.size]
+        return lock.withLock {
+            val journal=checkpointRoot?.let { InternationalPageJournal(it,identity) }
+            val accepted=mutableListOf<List<String>>()
+            val key=requireNotNull(s.cursorColumn)
+            val fields=(listOf(key)+s.fields).distinct()
+            val displayIndices=s.fields.map(fields::indexOf)
+            var after:String?=null
+            var pages=0
+            var restored=0
+            var complete=false
+            var endpoint=base
+            var firstTime:Long?=null
+            var lastTime:Long?=null
+            var restarted=false
+            var firstRows:List<List<String>>?=null
+            var mark:List<String>?=null
+            val context=currentCoroutineContext()
+
+            data class Decoded(val rows:List<List<String>>,val mark:List<String>?,val end:String?)
+            fun decode(receipt:InternationalPageJournal.Page,cursor:String?,expectedMark:List<String>?):Decoded {
+                check(receipt.endpoint.toHttpUrl().scheme == "https" &&
+                    receipt.endpoint.toHttpUrl().host == base.toHttpUrl().host) { "Unexpected catalogue mirror change" }
+                check(receipt.request == pageUrl(s,base,cursor)) { "Catalogue checkpoint request changed" }
+                val nextMark=datasetMark(s,receipt.body)
+                if (expectedMark != null) check(expectedMark == nextMark) { "ASU dataset changed during paging" }
+                val rows=readRows(s.copy(fields=fields),receipt.body)
+                require(rows.size <= PROVIDER_PREVIEW_LIMIT)
+                var end=cursor
+                for (row in rows) {
                     val raw=row.first()
                     val prev=end
-                    if (s.numericCursor) {
-                        val number=raw.toLong()
-                        require(number > (prev?.toLong() ?: 0L))
-                    } else {
+                    if (s.numericCursor) require(raw.toLong() > (prev?.toLong() ?: 0L))
+                    else {
                         require(raw.length in 1..512 && raw.none { it.isISOControl() })
                         require(prev == null || raw > prev)
                     }
                     end=raw
                 }
-                check(page.isEmpty() || end != after)
-                endpoint=finalUrl
-                pages++
-                mark=nextMark
-                if (page.isEmpty()) return evidence(s,accepted,ra,dec,endpoint,pages,true)
-                accepted.addAll(page.map { row -> displayIndices.map { row[it] } })
-                after=end
+                check(rows.isEmpty() || end != cursor)
+                return Decoded(rows,nextMark,end)
             }
-        } catch (e:CancellationException) {
-            throw e
-        } catch (e:Exception) {
-            if (pages == 0) throw e
+            fun accept(receipt:InternationalPageJournal.Page,decoded:Decoded) {
+                if (pages == 0) {
+                    firstTime=receipt.checkedAt
+                    firstRows=decoded.rows
+                }
+                endpoint=receipt.endpoint
+                pages++
+                lastTime=receipt.checkedAt
+                mark=decoded.mark
+                complete=decoded.rows.isEmpty()
+                accepted.addAll(decoded.rows.map { row -> displayIndices.map { row[it] } })
+                after=decoded.end
+            }
+            fun result(reason:String?=null) =
+                evidence(s,accepted,ra,dec,endpoint,pages,complete,if (complete) null else after).copy(
+                    checkedAtMillis=lastTime ?: System.currentTimeMillis(), restoredPages=restored,
+                    firstPageAtMillis=firstTime, continuationReason=listOfNotNull(
+                        if (restarted) "SOURCE_CHANGED_PREVIOUS_SWEEP_PRESERVED" else null, reason
+                    ).takeIf { it.isNotEmpty() }?.joinToString("; "))
+            try {
+                journal?.replay { receipt ->
+                    context.ensureActive()
+                    if (complete) false else {
+                        val decoded=try { decode(receipt,after,mark) }
+                        catch (e:CancellationException) { throw e }
+                        catch (_:Exception) { null }
+                        if (decoded == null) false else {
+                            accept(receipt,decoded)
+                            restored++
+                            true
+                        }
+                    }
+                }
+
+                if (complete && System.currentTimeMillis() - requireNotNull(lastTime) in 0..COMPLETE_CACHE_AGE_MS)
+                    return@withLock result()
+                if (complete) {
+                    // Start a new sweep only for an expired complete checkpoint.
+                    val request=pageUrl(s,base,null)
+                    val (body,url)=read(request)
+                    val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
+                    val fresh=decode(receipt,null,null)
+                    journal?.preserveSuperseded()
+                    journal?.append(receipt)
+                    accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
+                    accept(receipt,fresh)
+                    if (complete) return@withLock result()
+                } else if (restored > 0) {
+                    // Mutable providers are not promised snapshots. Compare verified
+                    // first-page contents (not volatile ASU transport headers) before
+                    // associating any new pages with a cross-invocation prefix.
+                    val request=pageUrl(s,base,null)
+                    val (body,url)=read(request)
+                    val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
+                    val first=decode(receipt,null,null)
+                    if (first.rows != firstRows || first.mark != mark) {
+                        journal?.preserveSuperseded()
+                        accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
+                        restarted=true
+                        journal?.append(receipt)
+                        accept(receipt,first)
+                        if (complete) return@withLock result()
+                    }
+                }
+                repeat(pageBudget) {
+                    context.ensureActive()
+                    val request=pageUrl(s,base,after)
+                    val (body,url)=read(request)
+                    val receipt=InternationalPageJournal.Page(request,url,body,System.currentTimeMillis())
+                    val decoded=decode(receipt,after,mark)
+                    journal?.append(receipt)
+                    accept(receipt,decoded)
+                    if (complete) return@withLock result()
+                }
+            } catch (e:CancellationException) {
+                throw e
+            } catch (e:Exception) {
+                if (pages == 0) throw e
+                if (complete) {
+                    complete=false
+                    return@withLock result("STALE_CACHE_REFRESH_FAILED_${e.javaClass.simpleName}")
+                }
+                return@withLock result("PAUSED_${e.javaClass.simpleName}")
+            }
+            result("NEXT_SLICE_AVAILABLE")
         }
-        return evidence(s,accepted,ra,dec,endpoint,pages,false,after)
     }
 
     private class CatalogHttpException(val status: Int) : Exception()
 
-    suspend fun search(ra:Double,dec:Double, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
+    suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
-            val attempts = s.urls + listOf(s.urls.first(),s.urls.first())
+            val ordered = if (checkpointRoot == null || s.cursorColumn == null) s.urls else
+                s.urls.sortedByDescending { InternationalPageJournal(checkpointRoot,scope(s,it)).exists() }
+            val attempts = ordered + listOf(s.urls.first(),s.urls.first())
             var retryAfter = 0L
             for ((index,url) in attempts.withIndex()) {
                 ensureActive()
@@ -279,7 +384,7 @@ internal object InternationalCatalogAudit {
                     }
                     if (s.cursorColumn != null) {
                         try {
-                            return@async paged(s,url,ra,dec) { query ->
+                            return@async paged(s,url,ra,dec,checkpointRoot) { query ->
                                 ensureActive()
                                 fetch(query)
                             }

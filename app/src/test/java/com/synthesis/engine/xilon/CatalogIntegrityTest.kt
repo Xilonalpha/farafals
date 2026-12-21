@@ -84,4 +84,65 @@ class CatalogIntegrityTest {
             assertEquals("INCOMPLETE_POSITIONAL_RESULTS", result.status)
         }
     }
+
+    @Test fun persistedSweepResumesBeyondTwentyPagesAndCachesCompletedResult() = kotlinx.coroutines.runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("catalog-resume").toFile()
+        val base = source.urls.first()
+        val requested = mutableListOf<Int>()
+        try {
+            suspend fun load(url: String): Pair<String,String> {
+                val query = url.toHttpUrl().queryParameter("QUERY").orEmpty()
+                val after = Regex("oid > ([0-9]+)").find(query)?.groupValues?.get(1)?.toInt() ?: 0
+                requested += after
+                val line = if (after >= 23) "" else "${after+1},source${after+1},Star,0,0"
+                return ("oid,main_id,otype,ra,dec\n" + line) to url
+            }
+            val first = audit.paged(source,base,0.0,0.0,root,read=::load)
+            assertEquals(20,first.pagesReceived)
+            assertEquals("20",first.continuationAfter)
+            assertEquals(false,first.scopeReachedEnd)
+            assertEquals("NEXT_SLICE_AVAILABLE",first.continuationReason)
+            requested.clear()
+            val resumed = audit.paged(source,base,0.0,0.0,root,read=::load)
+            assertEquals(listOf(0,20,21,22,23),requested)
+            assertEquals(true,resumed.scopeReachedEnd)
+            assertEquals(20,resumed.restoredPages)
+            assertEquals(23,resumed.rows.size)
+            assertEquals(first.firstPageAtMillis,resumed.firstPageAtMillis)
+            val cached = audit.paged(source,base,0.0,0.0,root) { error("Completed fresh checkpoint should be reused") }
+            assertEquals(24,cached.restoredPages)
+            assertEquals(resumed.checkedAtMillis,cached.checkedAtMillis)
+            assertEquals(resumed.rows,cached.rows)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun corruptedSuffixIsRefetchedAndChangedFirstPageNeverMergesOldRows() = kotlinx.coroutines.runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("catalog-damage").toFile()
+        val base = source.urls.first()
+        try {
+            var revision = "old"
+            val requests = mutableListOf<Int>()
+            suspend fun read(url: String): Pair<String,String> {
+                val q = url.toHttpUrl().queryParameter("QUERY").orEmpty()
+                val after = Regex("oid > ([0-9]+)").find(q)?.groupValues?.get(1)?.toInt() ?: 0
+                requests += after
+                return ("oid,main_id,otype,ra,dec\n" + if (after >= 3) "" else "${after+1},$revision${after+1},Star,0,0") to url
+            }
+            audit.paged(source,base,0.0,0.0,root,pageBudget=2,read=::read)
+            val damaged = root.walkTopDown().single { it.name == "1.page" }
+            damaged.writeBytes(damaged.readBytes().also { it[22] = (it[22].toInt() xor 1).toByte() })
+            requests.clear()
+            val repaired = audit.paged(source,base,0.0,0.0,root,pageBudget=1,read=::read)
+            assertEquals(listOf(0,1),requests)
+            assertEquals(1,repaired.restoredPages)
+            assertEquals(2,repaired.rows.size)
+
+            revision = "new"
+            val changed = audit.paged(source,base,0.0,0.0,root,read=::read)
+            assertEquals(true,changed.scopeReachedEnd)
+            assertTrue(changed.continuationReason.orEmpty().contains("SOURCE_CHANGED"))
+            assertTrue(changed.rows.all { "new" in it && "old" !in it })
+            assertTrue(root.listFiles().orEmpty().any { ".superseded-" in it.name })
+        } finally { root.deleteRecursively() }
+    }
 }

@@ -19,6 +19,7 @@ import com.synthesis.R
 import com.synthesis.service.worker.HunterStatus.Kind
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.data.remote.api.ExoplanetArchiveApi
+import com.synthesis.engine.xilon.HunterChronologicalWindows
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
 import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
@@ -753,6 +754,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("source", HunterSectorPlanner.SNAPSHOT)
                 .put("manifestSha256", HunterSectorPlanner.MANIFEST_SHA256)
                 .put("cadenceSupplementSha256", HunterSectorPlanner.CADENCE_INDEX_SHA256)
+                .put("alternateChronologicalCuts", HunterChronologicalWindows.windows(
+                    indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation,
+                    cadenceInventory?.fastProducts.orEmpty(),
+                ).count())
+                .put("alternateCutStatus", "RESEARCH_NOT_EVALUATED")
                 .put("fast20sMetadataOnly", org.json.JSONArray(cadenceInventory?.fastIndexedSectors.orEmpty()))
                 .put("nonChronologicalMetadataOnly", org.json.JSONArray(cadenceInventory?.unsequencedCampaigns.orEmpty()))
                 .put("unprocessedIndexed120sSectors", org.json.JSONArray(plan.indexedSectors -

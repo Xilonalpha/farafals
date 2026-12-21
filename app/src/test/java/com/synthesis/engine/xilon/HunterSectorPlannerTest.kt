@@ -39,6 +39,38 @@ class HunterSectorPlannerTest {
         assertTrue(1751 !in campaign.fastIndexedSectors)
     }
 
+    @Test fun requestedCadenceLooksUpBothPinnedFileIdentitiesWithoutMixing() {
+        val tic = 590241L
+        val std = HunterSectorPlanner.productsForCadence(tic, 120, requiredSector = 109).single()
+        val fast = HunterSectorPlanner.productsForCadence(tic, 20, requiredSector = 109).single()
+        assertTrue(std.filename.endsWith("-s_lc.fits"))
+        assertTrue(fast.filename.endsWith("-a_fast-lc.fits"))
+        assertEquals(109, std.sector)
+        assertEquals(109, fast.sector)
+        assertEquals(tic, fast.tic)
+        assertTrue(HunterSectorPlanner.productsForCadence(tic, 20, 109, 1..108).isEmpty())
+        assertTrue(HunterSectorPlanner.productsForCadence(tic, 20, 109, exclude = 109).isEmpty())
+    }
+
+    @Test fun enumeratesAllChronologicalCutsWithoutDoubleCountingACadence() {
+        val tic = 590241L
+        val standard = HunterSectorPlanner.productsForCadence(tic, 120)
+        val fast = HunterSectorPlanner.productsForCadence(tic, 20)
+        val windows = HunterChronologicalWindows.windows(standard, fast).toList()
+        assertTrue(windows.isNotEmpty())
+        assertEquals(windows, HunterChronologicalWindows.windows(standard.reversed(),fast.reversed()).toList())
+        val groups = windows.groupBy { it.policy }
+        assertEquals(standard.size - 1, groups.getValue(
+            HunterChronologicalWindows.CadencePolicy.STANDARD_ONLY).size)
+        for (w in windows) {
+            val a = w.discovery.map { it.sector }
+            val b = w.holdout.map { it.sector }
+            assertTrue(a.last() < b.first())
+            assertEquals((a + b).distinct(), a + b)
+            assertTrue(1751 !in a && 1751 !in b)
+        }
+    }
+
     @Test fun frozenPlanIgnoresOrderAndDuplicatesAndRefusesAmbiguousUnseededSector() {
         fun product(sector: Int, revision: String = "0120", tic: Long = 1): HunterProduct {
             val name = "tess2018206045859-s${sector.toString().padStart(4,'0')}-${tic.toString().padStart(16,'0')}-$revision-s_lc.fits"

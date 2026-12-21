@@ -456,6 +456,8 @@ class SynthesisRepository @Inject constructor(
         val archive: InvestigationArchiveWriter.Seal,
         val analysisRows: List<ObservationEntity>,
         val analysisDeferred: Boolean,
+        val coverage: InvestigationArchiveCoverage,
+        val reusedPages: Int = 0,
     )
 
     private fun archiveAnalysisEstimate(row: ObservationEntity): Long =
@@ -528,13 +530,20 @@ class SynthesisRepository @Inject constructor(
                 addProperty("decIcrsDegrees", latitude)
                 addProperty("radiusDegrees", 0.25)
                 addProperty("columns", "source_id,ra,dec,phot_g_mean_mag,parallax,parallax_error,ref_epoch")
+                addProperty("retrievalNote", "Archive assembly time; verified ESA TAP pages may be resumed from the preceding 24 hours")
             }
             archiveWriter(investigationId, "ESA Gaia TAP", scope).use { archive ->
                 val analysis = InvestigationAnalysisWindow<ObservationEntity>()
+                val coverage = InvestigationArchiveCoverage()
+                var reusedPages = 0
+                val checkpoint = InvestigationGaiaCheckpoint(java.io.File(investigationArchiveDir(investigationId),
+                    "gaia-page-checkpoints-v1"))
                 val count = walkInvestigationGaiaCone(longitude, latitude, useDr4,
-                    query = { gaiaApi.queryGaiaTap(query = it) }) { row ->
+                    query = { gaiaApi.queryGaiaTap(query = it) }, checkpoint = checkpoint,
+                    onPage = { if (it) reusedPages++ }) { row ->
                     currentCoroutineContext().ensureActive()
                     val observation = gaiaObservation(row, useDr4)
+                    coverage.row(observation.value, hasVerifiedEventTime = false)
                     // Put large Gaia identifiers in an exact JSON string for common consumers.
                     archive.row(JsonObject().apply {
                         addProperty("sourceId", row[0].asString)
@@ -543,7 +552,7 @@ class SynthesisRepository @Inject constructor(
                     analysis.add(observation, archiveAnalysisEstimate(observation))
                 }
                 currentCoroutineContext().ensureActive()
-                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred)
+                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred, coverage, reusedPages)
             }
         }
     }
@@ -569,6 +578,7 @@ class SynthesisRepository @Inject constructor(
             val coroutine = currentCoroutineContext()
             archiveWriter(investigationId, "NASA JPL Horizons", scope).use { archive ->
                 val analysis = InvestigationAnalysisWindow<ObservationEntity>()
+                val coverage = InvestigationArchiveCoverage()
                 val count = jplHorizonsApi.streamEphemeris(
                     checkedParameter(target), checkedParameter(center), type, checkedParameter(start),
                     checkedParameter(stop), checkedParameter(step),
@@ -578,6 +588,8 @@ class SynthesisRepository @Inject constructor(
                             type, archive::sourceHeader, archive::sourceTrailer) { row ->
                             coroutine.ensureActive()
                             val ordinal = archive.rows
+                            // Raw CSV ephemerides are not calibrated scalar observations; do not infer a measurement or event time.
+                            coverage.row(Double.NaN, hasVerifiedEventTime = false)
                             archive.row(JsonObject().apply { addProperty("csv", row) })
                             if (!analysis.deferred) {
                                 val observation = ObservationEntity(
@@ -596,7 +608,7 @@ class SynthesisRepository @Inject constructor(
                     }
                 }
                 coroutine.ensureActive()
-                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred)
+                ArchivedCatalog(archive.seal(count), analysis.completeRows(), analysis.deferred, coverage)
             }
         }
     }

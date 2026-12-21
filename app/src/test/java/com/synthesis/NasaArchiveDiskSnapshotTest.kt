@@ -116,6 +116,20 @@ class NasaArchiveDiskSnapshotTest {
             assertEquals(setOf("published.json"),path.parentFile.list().orEmpty().toSet())
         }
 
+    @Test fun pageDoesNotRequireEagerRestoreAndRejectsBrokenTail() {
+        val path = folder.root.resolve("page.json")
+        val good = fixture()
+        NasaArchiveDiskSnapshot(path).write(good)
+        val bounded = NasaArchiveDiskSnapshot(path, restoreByteAllowance = { 0 })
+        assertNull(bounded.read(current))
+        assertEquals(good.offlineRows(), bounded.readPage(observed, 0, 1)?.rows)
+        assertNull(bounded.readPage(observed, 2, 1))
+        assertNull(bounded.readPage(observed + 1, 0, 1))
+        val before = path.readBytes()
+        path.writeBytes(before.copyOf(before.size - 2))
+        assertNull(bounded.readPage(observed, 0, 1))
+    }
+
     @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

@@ -44,6 +44,30 @@ internal class NasaArchiveDiskSpool(private val directory: File, private val max
         return count
     }
 
+    fun <T> withMergeIndex(raw: Map<String, Int>, checkActive: () -> Unit = {}, run: (NasaSqliteMergeIndex) -> T): T {
+        check(tables.keys == setOf("pscomppars", "toi", "cumulative") && raw.keys == tables.keys) {
+            "Incomplete NASA stages; previous snapshot retained"
+        }
+        // SQLite adds index and journal overhead: the durable JSON byte cap alone
+        // does not guarantee sufficient space for this private transient index.
+        check(directory.usableSpace >= bytes * 4 + 16 * 1024 * 1024) {
+            "Insufficient local storage to merge NASA snapshot; previous snapshot retained"
+        }
+        return NasaSqliteMergeIndex(File(directory, "merge.sqlite")).use { index ->
+            index.build {
+                for ((table, file) in tables) file.useLines { lines ->
+                    for (line in lines) {
+                        checkActive()
+                        val row = checkNotNull(json.fromJson(line, Row::class.java))
+                        row.toiId?.let(index::addSourceToi)
+                        row.candidate?.let { index.insert(table, it) }
+                    }
+                }
+            }
+            run(index)
+        }
+    }
+
     fun materialize(
         retrievedMillis: Long,
         raw: Map<String, Int>,
