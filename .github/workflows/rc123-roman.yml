@@ -5,6 +5,7 @@ on:
     branches: [integration-rc123]
     paths:
       - 'repair_audit/final_release/RELEASE_GATE.md'
+      - 'app/src/test/java/com/synthesis/AuditV38Lots56To57Test.kt'
       - '.github/workflows/rc123-roman.yml'
       - 'app/src/**/Roman*.kt'
       - 'app/src/**/OfficialRomanDiscoveryCard.kt'

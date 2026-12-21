@@ -71,9 +71,10 @@ class PureTicCatalogRepository @Inject constructor(
     private val repositoryScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val liveQueueMutex = Mutex()
     private val liveBatchQueue = ArrayDeque<PureTicCandidate>()
-    private var nasaToiQueryCursor = 0
-    private var lowestFetchedToi: Double? = null
-    private var vizierPhtExhausted = false
+    private val liveFetchMutex = Mutex()
+    private var inFlightLiveCandidate: PureTicCandidate? = null
+    private var nasaToiAfter: String? = null
+    private var nasaToiObservedEndUntilMs = 0L
     private var vizierCooldownUntilMs = 0L
     private var exofopCtoiCooldownUntilMs = 0L
     private var exofopCtoiCachedRows: List<PureTicCandidate> = emptyList()
@@ -380,14 +381,19 @@ class PureTicCatalogRepository @Inject constructor(
      * Never recycles static local entries or fabricates live detections.
      */
     suspend fun fetchNextLiveCandidate(sectorHint: Int? = null): PureTicCandidate? = withContext(Dispatchers.IO) {
-        val remoteCand = fetchNextRealCandidateFromRemoteCatalogs(sectorHint) ?: return@withContext null
-        pureTicDao.insert(PureTicEntity.fromDomainModel(remoteCand))
-        val updated = _dynamicCatalogFlow.value.filter { it.candidateKey != remoteCand.candidateKey }
-        _dynamicCatalogFlow.value = listOf(remoteCand) + updated
-        remoteCand
+        liveFetchMutex.withLock {
+            val remoteCand = inFlightLiveCandidate ?: fetchNextRealCandidateFromRemoteCatalogs(sectorHint)
+                ?: return@withLock null
+            inFlightLiveCandidate = remoteCand
+            pureTicDao.insert(PureTicEntity.fromDomainModel(remoteCand))
+            val updated = _dynamicCatalogFlow.value.filter { it.candidateKey != remoteCand.candidateKey }
+            _dynamicCatalogFlow.value = listOf(remoteCand) + updated
+            inFlightLiveCandidate = null
+            remoteCand
+        }
     }
 
-    private suspend fun fetchNextRealCandidateFromRemoteCatalogs(sectorHint: Int?): PureTicCandidate? = withContext(Dispatchers.IO) {
+    private suspend fun fetchNextRealCandidateFromRemoteCatalogs(sectorHint: Int?): PureTicCandidate? {
         val existingCandidateKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
 
         // 1. Drain next unseen real candidate already fetched in current live batch
@@ -402,7 +408,7 @@ class PureTicCatalogRepository @Inject constructor(
             }
             next
         }
-        if (buffered != null) return@withContext buffered
+        if (buffered != null) return buffered
 
         val nowMs = System.currentTimeMillis()
 
@@ -411,7 +417,7 @@ class PureTicCatalogRepository @Inject constructor(
         if (nowMs >= exofopCtoiCooldownUntilMs) {
             try {
                 val ctoiCand = fetchUnseenCandidateFromExoFopCtoi(existingCandidateKeys)
-                if (ctoiCand != null) return@withContext ctoiCand
+                if (ctoiCand != null) return ctoiCand
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -421,25 +427,25 @@ class PureTicCatalogRepository @Inject constructor(
 
         // 3. Secondary Live Source: NASA Exoplanet Archive TOI TAP (Cloudflare-safe ADQL without IS NOT NULL)
         try {
-            val nasaToiCand = fetchUnseenCandidateFromNasaToi(sectorHint ?: 1)
-            if (nasaToiCand != null) return@withContext nasaToiCand
+            val nasaToiCand = fetchUnseenCandidateFromNasaToi()
+            if (nasaToiCand != null) return nasaToiCand
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
         }
 
         // 4. Tertiary Fallback: VizieR TAP Planet Hunters TESS II CTOI catalog (with timeout cooldown)
-        if (!vizierPhtExhausted && nowMs >= vizierCooldownUntilMs) {
+        if (nowMs >= vizierCooldownUntilMs) {
             try {
                 val vizierCand = fetchPureTicFromVizieRPhtCatalog(sectorHint ?: 10)
-                if (vizierCand != null) return@withContext vizierCand
+                if (vizierCand != null) return vizierCand
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
             }
         }
-        null
+        return null
     }
 
     private suspend fun fetchUnseenCandidateFromExoFopCtoi(existingCandidateKeys: Set<String>): PureTicCandidate? = withContext(Dispatchers.IO) {
@@ -661,35 +667,23 @@ class PureTicCatalogRepository @Inject constructor(
         return result
     }
 
-    private suspend fun fetchUnseenCandidateFromNasaToi(sectorHint: Int): PureTicCandidate? = withContext(Dispatchers.IO) {
-        val existingCandidateKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
-        val selectCols = "toi,tid,tfopwg_disp,ra,dec,st_tmag,st_teff,st_rad,st_dist,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_insol,pl_eqt,toi_created,rowupdate"
+    private suspend fun fetchUnseenCandidateFromNasaToi(): PureTicCandidate? {
+        val now = System.currentTimeMillis()
+        if (nasaToiObservedEndUntilMs > now) return null
+        if (nasaToiObservedEndUntilMs != 0L) {
+            nasaToiObservedEndUntilMs = 0
+            nasaToiAfter = null
+        }
+        val selectCols = "toi,toi as archive_toi_key,tid,tfopwg_disp,ra,dec,st_tmag,st_teff,st_rad,st_dist,pl_orbper,pl_trandurh,pl_trandep,pl_rade,pl_insol,pl_eqt,toi_created,rowupdate"
 
-        // Try up to 3 distinct Cloudflare-safe ADQL windows (never use IS NOT NULL; use > 0 instead)
-        repeat(3) {
-            val slot = (nasaToiQueryCursor + sectorHint) % 8
-            nasaToiQueryCursor++
-            val cursorBound = lowestFetchedToi
-            val adql = when (slot) {
-                0 -> if (cursorBound != null && cursorBound > 150.0) {
-                    "select top 150 $selectCols from toi where tfopwg_disp='PC' and toi < $cursorBound and pl_trandep > 0 and pl_orbper > 0 order by toi desc"
-                } else {
-                    "select top 150 $selectCols from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by toi desc"
-                }
-                1 -> "select top 150 $selectCols from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by toi asc"
-                2 -> "select top 150 $selectCols from toi where tfopwg_disp='APC' and pl_trandep > 0 and pl_orbper > 0 order by toi desc"
-                3 -> "select top 150 $selectCols from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by pl_trandep desc"
-                4 -> "select top 150 $selectCols from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by pl_orbper asc"
-                5 -> "select top 150 $selectCols from toi where tfopwg_disp='PC' and pl_trandep > 0 and pl_orbper > 0 order by st_tmag asc"
-                6 -> "select top 150 $selectCols from toi where tfopwg_disp='KP' and pl_trandep > 0 and pl_orbper > 0 order by toi desc"
-                else -> "select top 150 $selectCols from toi where tfopwg_disp in ('PC','APC') and pl_rade > 0 and pl_trandep > 0 and pl_orbper > 0 order by pl_rade asc"
+        repeat(PureTicToiPaging.MAX_PAGES_PER_TICK) {
+            val rows = exoplanetArchiveApi.queryToiTable(PureTicToiPaging.query(selectCols, nasaToiAfter))
+            if (rows.isEmpty()) {
+                // A live catalogue can change. This is only the observed end of this sweep.
+                nasaToiObservedEndUntilMs = System.currentTimeMillis() + 15 * 60_000L
+                return null
             }
-
-            val rows = exoplanetArchiveApi.queryToiTable(adql)
-            val minToiInBatch = rows.mapNotNull { it.toi }.minOrNull()
-            if (slot == 0 && minToiInBatch != null) {
-                lowestFetchedToi = minToiInBatch
-            }
+            val verifiedEnd = PureTicToiPaging.verifiedEnd(rows.map { it.archiveToiKey }, nasaToiAfter)
 
             val newlyParsed = mutableListOf<PureTicCandidate>()
             val existingKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
@@ -750,7 +744,7 @@ class PureTicCatalogRepository @Inject constructor(
                     raDeg = ra,
                     decDeg = dec,
                     candidateKey = toiKey,
-                    officialToiId = toi.toString(),
+                    officialToiId = row.archiveToiKey,
                     toiCatalogRadiusEarth = catalogRadius,
                     toiCatalogTeqK = row.plEqt?.takeIf { it.isFinite() && it > 0.0 },
                     toiCatalogInsolation = row.plInsol?.takeIf { it.isFinite() && it > 0.0 },
@@ -761,9 +755,10 @@ class PureTicCatalogRepository @Inject constructor(
                     symmetryMeasured = false
                 )
                 newlyParsed.add(sanitizeCandidateSector(cand))
-                if (newlyParsed.size >= 40) break
             }
 
+            // This method is serialized with insertion and all other queue producers.
+            // Make the cursor visible only after this entire page has been mapped.
             if (newlyParsed.isNotEmpty()) {
                 val first = newlyParsed.first()
                 if (newlyParsed.size > 1) {
@@ -771,25 +766,30 @@ class PureTicCatalogRepository @Inject constructor(
                         newlyParsed.drop(1).forEach { liveBatchQueue.addLast(it) }
                     }
                 }
-                return@withContext first
+                nasaToiAfter = verifiedEnd
+                return first
             }
+            nasaToiAfter = verifiedEnd
         }
-        null
+        return null
     }
 
     private suspend fun fetchPureTicFromVizieRPhtCatalog(sectorHint: Int): PureTicCandidate? = withContext(Dispatchers.IO) {
         try {
-            val orderClause = if (sectorHint % 2 == 0) "ORDER BY TIC DESC" else "ORDER BY TIC ASC"
+            // An explicitly scoped preview: no provider-verified unique cursor is available.
+            val orderClause = if (sectorHint % 2 == 0) "ORDER BY TIC DESC, Per ASC" else "ORDER BY TIC ASC, Per ASC"
             val adql = "SELECT TOP 200 TIC, Per, Dur, Depth, Rp FROM \"J/MNRAS/501/4669/table1\" $orderClause"
             val json = vizieRTapApi.queryVizieRTap(query = adql)
-            val dataArray = json.getAsJsonArray("data") ?: return@withContext null
-            if (dataArray.size() == 0) return@withContext null
+            val dataArray = json.requireTapRows()
+            if (dataArray.size() == 0) {
+                vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
+                return@withContext null
+            }
 
             // SYN-263: Inspect TAP metadata array for explicit Depth column unit instead of discontinuous magnitude heuristic
             val depthUnit = extractVizieRColumnUnit(json, "Depth")
 
             val existingKeys = _dynamicCatalogFlow.value.map { it.candidateKey }.toSet()
-            var checkedUnseen = 0
             for (i in 0 until dataArray.size()) {
                 val row = dataArray[i].asJsonArray
                 if (row.size() < 4) continue
@@ -803,7 +803,6 @@ class PureTicCatalogRepository @Inject constructor(
                 val signature = perDays?.toString() ?: "unknown_${depthPpm}_${durHours}"
                 val vizKey = "${rawTic}_VIZIER_PHT_$signature"
                 if (vizKey in existingKeys) continue
-                checkedUnseen++
                 val rpEarth = if (row.size() > 4 && !row[4].isJsonNull) row[4].asDouble.takeIf { it.isFinite() && it > 0.0 } ?: 0.0 else 0.0
 
                 val starProps = queryVizieRTic82(rawTic, allowLocalFallback = false) ?: continue
@@ -844,7 +843,7 @@ class PureTicCatalogRepository @Inject constructor(
                     stellarRadiusSun = radSun,
                     stellarMassSun = massSun,
                     distancePc = starProps.distancePc?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0,
-                    discoveryOrigin = "VizieR TAP Live: Planet Hunters TESS II (J/MNRAS/501/4669)",
+                    discoveryOrigin = "VizieR TAP Live: Planet Hunters TESS II (J/MNRAS/501/4669; preview, up to 200 rows per request)",
                     whyNoToi = "Candidat publicat în VizieR J/MNRAS/501/4669/table1 (Eisner et al. 2021); statutul TOI actual necesită verificare în tabelul NASA TOI.",
                     potentialPlanetaryType = if (rpEarth > 0.0) "Candidat PHT II (${String.format(Locale.US, "%.2f", rpEarth)} R⊕)" else "Candidat PHT II",
                     isHabitableZone = realHz,
@@ -866,13 +865,13 @@ class PureTicCatalogRepository @Inject constructor(
                 )
                 return@withContext sanitizeCandidateSector(cand)
             }
-            if (checkedUnseen == 0 && depthUnit != null) {
-                vizierPhtExhausted = true
-            }
+            // A filtered/empty preview cannot certify that the provider catalogue is exhausted.
+            vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
             null
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
+            vizierCooldownUntilMs = System.currentTimeMillis() + 300_000L
             null
         }
     }

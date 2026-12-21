@@ -16,7 +16,11 @@ PLAN = {"pairs":[[20,21],[40,41],[54,55]],"each":2,"salt":"SINTESYS-FAP-noise-20
 def sha(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def download(url,p):
-    subprocess.run(["curl","-fLsS","--proto","=https","--max-time","120","--retry","3",url,"-o",str(p)],check=True)
+    # Exit 52 (empty response from the official archive) is not in curl's default
+    # retry set. Keep retries bounded and do not accept a fallback/simulated product.
+    subprocess.run(["curl","-fLsS","--proto","=https","--proto-redir","=https",
+                    "--max-time","120","--retry","3","--retry-all-errors","--retry-max-time","240",
+                    url,"-o",str(p)],check=True)
 def write(p, data):
     Path(p).write_text(json.dumps(data,indent=2,sort_keys=True,allow_nan=False)+"\n")
 

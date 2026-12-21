@@ -95,7 +95,7 @@ class TessSurveyWorkManagerTest {
     fun testSurveyRepositoryFilteringAndCandidateDeduplication() = kotlinx.coroutines.runBlocking {
         // SYN-230 / SYN-232 / SYN-234 / SYN-289: Exercise real TessArchiveSurveyRepository with controlled stub API
         val sampleToiDwarf = com.synthesis.data.remote.dto.TessObjectOfInterestDto(
-            toi = 700.01,
+            toi = 700.01, archiveToiKey = "700.01",
             tid = 150428135L,
             tfopwgDisp = "PC",
             plOrbPer = 9.977,
@@ -107,7 +107,7 @@ class TessSurveyWorkManagerTest {
             stTeff = 3480.0
         )
         val sampleToiGiant = com.synthesis.data.remote.dto.TessObjectOfInterestDto(
-            toi = 9999.01,
+            toi = 9999.01, archiveToiKey = "9999.01",
             tid = 99990001L,
             tfopwgDisp = "PC",
             plOrbPer = 4.2,
@@ -119,7 +119,7 @@ class TessSurveyWorkManagerTest {
             stTeff = 6800.0
         )
         val invalidDepthToi = com.synthesis.data.remote.dto.TessObjectOfInterestDto(
-            toi = 8888.01,
+            toi = 8888.01, archiveToiKey = "8888.01",
             tid = 88880001L,
             tfopwgDisp = "PC",
             plOrbPer = 2.0,
@@ -135,7 +135,7 @@ class TessSurveyWorkManagerTest {
             com.synthesis.data.remote.api.ExoplanetArchiveApi::class.java.classLoader,
             arrayOf(com.synthesis.data.remote.api.ExoplanetArchiveApi::class.java)
         ) { _, method, _ ->
-            if (method.name == "queryToiTable") listOf(sampleToiDwarf, sampleToiDwarf, sampleToiGiant, invalidDepthToi)
+            if (method.name == "queryToiTable") listOf(sampleToiDwarf, sampleToiDwarf, invalidDepthToi, sampleToiGiant)
             else emptyList<Any>()
         } as com.synthesis.data.remote.api.ExoplanetArchiveApi
 

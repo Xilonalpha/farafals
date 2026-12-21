@@ -166,7 +166,7 @@ class TessSurveyWorkManager @Inject constructor() {
             WorkInfo.State.BLOCKED -> "BLOCAT (Dependențe nefinalizate)"
             WorkInfo.State.ENQUEUED -> "ÎN AȘTEPTARE (Programat imediat)"
             WorkInfo.State.CANCELLED -> "ANULAT"
-            WorkInfo.State.FAILED -> if (storedImmediateStatus.contains("ERROR", ignoreCase = true) || storedImmediateStatus.contains("FAILED", ignoreCase = true)) {
+            WorkInfo.State.FAILED -> if (storedImmediateStatus.contains("ERROR", ignoreCase = true) || storedImmediateStatus.contains("FAILED", ignoreCase = true) || storedImmediateStatus.startsWith("TOI_INCOMPLETE_FAILURE")) {
                 storedImmediateStatus
             } else {
                 "FAILED (WorkManager)"

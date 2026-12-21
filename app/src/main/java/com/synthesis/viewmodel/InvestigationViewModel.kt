@@ -179,9 +179,11 @@ class InvestigationViewModel @Inject constructor(
             // 4. NASA EONET & USGS
             if (onlineSources.any { it.id == "nasa_eonet" }) {
                 _logs.value = _logs.value + "Fetching NASA EONET live Earth natural events..."
-                repository.fetchNasaEonetEvents().getOrNull()?.let {
+                repository.fetchNasaEonetEvents().onFailure {
+                    _logs.value = _logs.value + "NASA EONET: coverage unavailable (${it.javaClass.simpleName})"
+                }.getOrNull()?.let {
                     allObservations.addAll(it.map { o -> scopeObs(o) })
-                    _logs.value = _logs.value + "NASA EONET: ${it.size} active events"
+                    _logs.value = _logs.value + "NASA EONET: ${it.size} open events in the requested 30 UTC dates"
                 }
             }
             if (onlineSources.any { it.id == "usgs" }) {

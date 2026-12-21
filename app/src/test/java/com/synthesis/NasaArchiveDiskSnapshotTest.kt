@@ -65,6 +65,21 @@ class NasaArchiveDiskSnapshotTest {
         }
     }
 
+    @Test fun byteBudgetStopsOverlargeWriteWithoutReplacingGoodFile() {
+        val path = folder.root.resolve("bounded.json")
+        val good = fixture()
+        NasaArchiveDiskSnapshot(path).write(good)
+        val before = path.readBytes()
+        val larger = good.copy(rows = good.rows.map {
+            it.copy(parameterReferences = it.parameterReferences + ("test" to "x".repeat(32_768)))
+        })
+        val disk = NasaArchiveDiskSnapshot(path, maxBytes = before.size.toLong() + 1)
+        assertThrows(IllegalStateException::class.java) { disk.write(larger) }
+        assertArrayEquals(before, path.readBytes())
+        assertEquals(good, disk.read(current))
+        assertEquals(setOf("bounded.json"), path.parentFile.list().orEmpty().toSet())
+    }
+
     @Test fun corruptedOrFutureEntriesAreNeverAdvertisedAsValidCache() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

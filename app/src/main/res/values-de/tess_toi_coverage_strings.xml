@@ -1,0 +1,5 @@
+<resources>
+    <string name="tess_toi_pass_complete">Katalogdurchlauf für die gewählten Filter abgeschlossen.</string>
+    <string name="tess_toi_pass_incomplete">Katalogabdeckung unvollständig.</string>
+    <string name="tess_toi_page_saved">Katalogseite gespeichert. Weitere Ziele stehen aus.</string>
+</resources>

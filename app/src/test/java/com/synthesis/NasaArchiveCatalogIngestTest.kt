@@ -26,6 +26,28 @@ class NasaArchiveCatalogIngestTest {
             assertEquals(listOf("A b","A c","B b","B c","C b"),rows)
         }
 
+    @Test fun visitsInPageOrderAndRejectsOverBudgetBeforeFetchingAnything() = runBlocking {
+        val observations = mutableListOf<String>()
+        visitVerifiedArchivePages(3, pageSize=2, key={ it: String -> it },
+            visit={ observations.add(it) }) { after ->
+            if (after == null) listOf("A", "B") else {
+                assertEquals(listOf("A", "B"), observations)
+                listOf("C")
+            }
+        }
+        assertEquals(listOf("A", "B", "C"), observations)
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                visitVerifiedArchivePages(MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE + 1, key={ it: String -> it },
+                    visit={ fail("Unadmitted rows cannot enter a snapshot") }) {
+                    fail("Over-budget table must not be fetched")
+                    emptyList()
+                }
+            }
+        }
+        Unit
+    }
+
     @Test fun toiPaginationUsesRawTextKeyInTapLexicalOrder() = runBlocking {
         // Observed TAP cursor order. Numeric conversion would place 105.01 first.
         val seen = mutableListOf<String?>()

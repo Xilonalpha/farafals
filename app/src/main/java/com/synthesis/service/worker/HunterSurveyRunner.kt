@@ -355,7 +355,7 @@ internal class HunterSurveyRunner @Inject constructor(
     private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
     private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
     private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
-                              val completedGrids: List<JSONObject> = emptyList())
+                              val completedGrids: List<JSONObject> = emptyList(), val unvetted: JSONObject? = null)
 
     private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
         val expected=p.tic
@@ -416,7 +416,8 @@ internal class HunterSurveyRunner @Inject constructor(
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         val completedGrids = mutableListOf<JSONObject>()
-        fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList())
+        fun terminal(kind: Kind, unvetted: JSONObject? = null) =
+            Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList(), unvetted)
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
         var spent = 0L
         var pass = 1
@@ -431,7 +432,6 @@ internal class HunterSurveyRunner @Inject constructor(
                 fit.isSignificant && fit.weightingMode == "WEIGHTED_FLUX_ERR" &&
                     HunterResiduals.coveragePass(pass, fit.distinctTransitEpochsCount) &&
                     fit.sde.isFinite() && fit.sde >= HunterResiduals.minimumSde(pass) &&
-                    fit.transitDepthPpm.isFinite() && fit.transitDepthPpm in 100.0..30_000.0 &&
                     fit.bestPeriodDays.isFinite() && fit.bestPeriodDays in inBand.minimum..inBand.maximum &&
                     fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
                     fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
@@ -495,6 +495,16 @@ internal class HunterSurveyRunner @Inject constructor(
                 completedGrids += gridReceipt(standard.gridPoints).put("discoverySpanDays", baseline)
                     .put("validationSpanDays", spanB).put("gridDriftDays", standard.gridDriftDays)
             if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
+            val depth = HunterResiduals.depthGate(bls.transitDepthPpm)
+            if (depth != HunterResiduals.DepthGate.WITHIN) {
+                val diagnostic = JSONObject().put("scope", "PEAK_NOT_VETTED")
+                    .put("reason", "DEPTH_${depth.name}").put("pass", pass)
+                    .put("minimumDepthPpm", HunterResiduals.MIN_DEPTH_PPM)
+                    .put("maximumDepthPpm", HunterResiduals.MAX_DEPTH_PPM)
+                    .put("fittedDepthPpm", bls.transitDepthPpm.takeIf { it.isFinite() } ?: JSONObject.NULL)
+                    .put("fittedPeriodDays", bls.bestPeriodDays)
+                return terminal(Kind.A_BELOW_THRESHOLD, diagnostic)
+            }
             val window = standard
             currentCoroutineContext().ensureActive()
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
@@ -580,9 +590,14 @@ internal class HunterSurveyRunner @Inject constructor(
             masks += mask
             val nextA = HunterResiduals.apply(a.data, masks)
             val nextB = HunterResiduals.apply(holdout.data, masks)
-            if (!HunterResiduals.progresses(nextA, residualA, a.data.size) ||
-                !HunterResiduals.progresses(nextB, independent, holdout.data.size))
-                return terminal(Kind.RESIDUAL_INSUFFICIENT)
+            val gateA = HunterResiduals.residualGate(nextA, residualA, a.data.size)
+            val gateB = HunterResiduals.residualGate(nextB, independent, holdout.data.size)
+            if (gateA != HunterResiduals.ResidualGate.WITHIN || gateB != HunterResiduals.ResidualGate.WITHIN)
+                return terminal(Kind.RESIDUAL_INSUFFICIENT, JSONObject().put("scope", "RESIDUAL_NOT_SEARCHED")
+                    .put("reason", "MASK_DATA_POLICY").put("nextPass", pass + 1)
+                    .put("requiredFraction", HunterResiduals.MIN_RETAINED_FRACTION)
+                    .put("originalA", a.data.size).put("remainingA", nextA.size).put("gateA", gateA.name)
+                    .put("originalB", holdout.data.size).put("remainingB", nextB.size).put("gateB", gateB.name))
             residualA = nextA
             residualB = nextB
             pass++
@@ -646,7 +661,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val initialCursor = HunterResiduals.resumeCursor(prefs.getString(scope + "digest", null), digest,
             prefs.getLong(scope + "cursor", 0))
         // Build the deterministic ordered list once. No number-of-targets limit for a session.
-        val eligible = common.filterNot { it in bad }.sorted()
+        val (withheld, eligible) = common.sorted().partition { it in bad }
         val queue = eligible.asSequence().filter { it > initialCursor }.chunked(24).flatMap { batch ->
             // The archive scan is by TIC shard; retain metadata for one small batch only.
             val metadata = if (pair.adaptive) HunterSectorPlanner.snapshotProducts(batch.toSet()) else emptyMap()
@@ -660,7 +675,10 @@ internal class HunterSurveyRunner @Inject constructor(
             HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("archivesSha", digest).put("previousCursor", initialCursor)
             .put("discoverySectors", org.json.JSONArray(pair.discovery)).put("validationSectors", org.json.JSONArray(pair.validation))
-            .put("indexIntersection", common.size).put("ebExcluded", common.size - eligible.size)
+            .put("indexIntersection", common.size).put("ebExcluded", withheld.size)
+            .put("ebWithheld", JSONObject().put("scope", "NOT_SEARCHED_BY_EB_POLICY")
+                .put("source", EB_CSV).put("sha256", ebSha).put("count", withheld.size)
+                .put("ticIds", org.json.JSONArray(withheld)))
             .put("legacyCursor", legacyCursor).put("legacySameInputs", sameLegacyInputs)
             .put("replayOldCohortSize", replayProgress.cohortSize).put("replayOldCohortDone", replayProgress.finished)
         val noTargets = !queue.hasNext()
@@ -735,6 +753,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("maximumFits", 2 * HunterSectorPlanner.PRODUCTION_PRODUCTS_PER_GROUP)
                 .put("discoverySectors", org.json.JSONArray(p.discovery.map { it.sector }))
                 .put("validationSectors", org.json.JSONArray(p.validation.map { it.sector })))
+            result.unvetted?.let { summary.put("scopeNotEvaluated", it) }
             if (replayProgress.cohortSize > 0)
                 summary.put("replayOldCohortDone", HunterResiduals.replayProgress(eligible, legacyCursor, tic).finished)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
@@ -742,8 +761,10 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 if (saved.isNotEmpty()) {
+                    val compactRoster = JSONObject(summary.toString())
+                    compactRoster.optJSONObject("ebWithheld")?.remove("ticIds")
                     saved.forEach { receipt ->
-                        receipt.put("roster", summary).put("ebSha", ebSha)
+                        receipt.put("roster", compactRoster).put("ebSha", ebSha)
                         val json = receipt.toString()
                         // The recent per-host cache stays bounded for matching; this append-only
                         // receipt key keeps older evidence available for complete exports.

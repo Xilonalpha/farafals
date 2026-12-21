@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.synthesis.domain.model.ExoplanetCandidate
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
@@ -16,7 +17,7 @@ internal data class NasaArchiveSnapshot(
     fun validate(nowMillis: Long) {
         require(retrievedMillis in 1..nowMillis)
         require(rawTableCounts.keys == setOf("pscomppars", "toi", "cumulative"))
-        require(rawTableCounts.values.all { it in 1..100_000 })
+        require(rawTableCounts.values.all { it in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE })
         require(sourceToiIds.size <= rawTableCounts.getValue("toi"))
         require(rows.isNotEmpty() && rows.size <= rawTableCounts.values.sum())
         require(rows.all { it.archiveObjectKey != null && it.archiveTable != null &&
@@ -27,10 +28,10 @@ internal data class NasaArchiveSnapshot(
     fun offlineRows() = rows.map { it.copy(isLocalSnapshot = true) }
 }
 
-internal class NasaArchiveDiskSnapshot(private val file: File) {
+internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBytes: Long = MAX_BYTES) {
     private val gson = Gson()
     fun read(nowMillis: Long): NasaArchiveSnapshot? {
-        if (!file.isFile || file.length() !in 1..MAX_BYTES) return null
+        if (!file.isFile || file.length() !in 1..maxBytes) return null
         return runCatching {
             file.bufferedReader(Charsets.UTF_8).use { gson.fromJson(it, NasaArchiveSnapshot::class.java) }
                 .also { it.validate(nowMillis) }
@@ -45,13 +46,22 @@ internal class NasaArchiveDiskSnapshot(private val file: File) {
         val tmp = File.createTempFile("nasa-archive-", ".pending", dir)
         try {
             FileOutputStream(tmp).use { output ->
-                output.writer(Charsets.UTF_8).buffered().let { writer ->
+                val bounded = object : OutputStream() {
+                    private var count = 0L
+                    private fun reserve(size: Int) {
+                        check(size <= maxBytes - count) { "NASA archive cache exceeded safe file size; prior snapshot retained" }
+                        count += size
+                    }
+                    override fun write(b: Int) { reserve(1); output.write(b) }
+                    override fun write(b: ByteArray, off: Int, len: Int) { reserve(len); output.write(b, off, len) }
+                }
+                bounded.writer(Charsets.UTF_8).buffered().let { writer ->
                     gson.toJson(snapshot, writer)
                     writer.flush()
                 }
                 output.fd.sync()
             }
-            check(tmp.length() <= MAX_BYTES) { "NASA archive cache exceeded safe file size" }
+            check(tmp.length() <= maxBytes) { "NASA archive cache exceeded safe file size" }
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } finally {
             tmp.delete()

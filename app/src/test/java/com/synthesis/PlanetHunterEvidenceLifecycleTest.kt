@@ -60,6 +60,19 @@ class PlanetHunterEvidenceLifecycleTest {
         assertFalse(Export.json(s).contains("never export this"))
     }
 
+    @Test fun excludedCoverageIsExportedAsScopeNotCandidate() {
+        val s = snapshot(candidate, """{"ebWithheld":{"scope":"NOT_SEARCHED_BY_EB_POLICY","ticIds":[260128333]},
+            "scopeNotEvaluated":{"scope":"RESIDUAL_NOT_SEARCHED","remainingA":259}}""")
+        val json = JsonParser.parseString(Export.json(s)).asJsonObject
+        assertEquals(1, json["exported_signal_count"].asInt)
+        assertEquals(260128333, json["last_run_receipt"].asJsonObject["ebWithheld"].asJsonObject["ticIds"].asJsonArray[0].asInt)
+        val lines = Export.csv(s).lineSequence().filter { it.isNotBlank() }.toList()
+        assertEquals(3, lines.size)
+        assertFalse(lines[1].contains("260128333"))
+        assertTrue(lines[2].contains("RUN_SCOPE_NOT_CANDIDATE") && lines[2].contains("260128333"))
+        assertTrue(lines[2].contains("RESIDUAL_NOT_SEARCHED"))
+    }
+
     @Test fun interruptedJobReusesFrozenPairAndRemainingQuota() {
         val afterOne=Resume.Checkpoint("SOUTH_1_2",1,0)
         val resumed=Resume.resume(afterOne,"SOUTH_97_98",true,1234)!!

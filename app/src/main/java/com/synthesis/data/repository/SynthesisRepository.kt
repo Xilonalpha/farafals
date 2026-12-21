@@ -1035,44 +1035,28 @@ class SynthesisRepository @Inject constructor(
     suspend fun fetchNasaEonetEvents(): Result<List<ObservationEntity>> =
         withContext(Dispatchers.IO) {
             runCatchingPreservingCancellation {
-                val json = nasaEonetApi.getOpenEvents(status = "open", limit = 15)
-                val events = json.getAsJsonArray("events") ?: return@runCatchingPreservingCancellation emptyList()
-                events.mapIndexedNotNull { idx, elem ->
-                    val obj = elem.asJsonObject
-                    val id = obj.get("id")?.asString ?: "eonet_$idx"
-                    val title = obj.get("title")?.asString ?: return@mapIndexedNotNull null
-                    val link = obj.get("link")?.takeIf { !it.isJsonNull }?.asString ?: "https://eonet.gsfc.nasa.gov/"
-                    val category = obj.getAsJsonArray("categories")?.firstOrNull()?.asJsonObject?.get("title")?.asString ?: "Natural Event"
-                    val geom = obj.getAsJsonArray("geometry")?.firstOrNull()?.asJsonObject
-                    val coords = geom?.getAsJsonArray("coordinates")
-                    val lon = coords?.takeIf { it.size() >= 2 }?.get(0)?.takeIf { it.isJsonPrimitive }?.asDouble?.takeIf { it.isFinite() && it in -180.0..180.0 }
-                    val lat = coords?.takeIf { it.size() >= 2 }?.get(1)?.takeIf { it.isJsonPrimitive }?.asDouble?.takeIf { it.isFinite() && it in -90.0..90.0 }
-                    val eventDateStr = geom?.get("date")?.takeIf { !it.isJsonNull }?.asString
-                    val eventTimeMs = parseIsoToEpochMs(eventDateStr)
-                    val timeTag = if (eventTimeMs == null) " [EVENT_TIME_UNKNOWN]" else ""
-                    // SYN-061: Never fabricate magnitudeValue = 1.0 when absent
-                    val magVal = geom?.get("magnitudeValue")?.takeIf { !it.isJsonNull }?.asDouble?.takeIf { it.isFinite() }
-                    val magUnit = if (magVal != null) {
-                        geom.get("magnitudeUnit")?.takeIf { !it.isJsonNull }?.asString ?: "unit_unspecified"
-                    } else {
-                        "event_unquantified"
-                    }
+                val through = LocalDate.now(ZoneOffset.UTC)
+                val from = through.minusDays(INVESTIGATION_EONET_DAYS - 1)
+                val json = nasaEonetApi.getTerraEvents("open", from.toString(), through.toString())
+                parseInvestigationEonet(json, from, through).map { event ->
                     ObservationEntity(
-                        id = "eonet_$id",
+                        id = "eonet_${event.id}",
                         investigationId = "",
                         sourceId = "nasa_eonet",
                         sourceName = "NASA EONET v3",
-                        entity = "$title ($category)",
-                        timestamp = eventTimeMs ?: 0L,
-                        latitude = lat,
-                        longitude = lon,
+                        entity = "${event.title} (${event.category})",
+                        timestamp = event.timestamp.toEpochMilli(),
+                        latitude = event.latitude,
+                        longitude = event.longitude,
                         altitude = null,
-                        value = magVal ?: Double.NaN,
-                        unit = magUnit,
+                        value = event.magnitude ?: Double.NaN,
+                        unit = event.magnitudeUnit,
                         expectedValue = null,
                         deviation = null,
-                        rawData = link,
-                        normalizedData = "NASA EONET [$category]: $title | date=${eventDateStr ?: "N/A"} | lat=${lat ?: "N/A"}, lon=${lon ?: "N/A"}$timeTag",
+                        rawData = event.sourceUrl,
+                        normalizedData = "NASA EONET [${event.category}]: ${event.title} | date=${event.timestamp} | " +
+                            "lat=${event.latitude ?: "N/A"}, lon=${event.longitude ?: "N/A"} | " +
+                            "provider scope: open, UTC dates $from – $through inclusive",
                         uncertainty = Float.NaN,
                         observationType = ObservationType.SATELLITE.name
                     )

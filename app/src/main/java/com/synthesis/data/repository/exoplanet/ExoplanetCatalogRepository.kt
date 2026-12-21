@@ -367,17 +367,25 @@ class ExoplanetCatalogRepository internal constructor(
         updateLock.withLock {
             try {
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
-                val data = coroutineScope {
-                    val ps=async { fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) }
-                    val toi=async { fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) }
-                    val koi=async { fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) }
-                    Triple(ps.await(),toi.await(),koi.await())
-                }
                 val now=System.currentTimeMillis()
-                val raw=mapOf("pscomppars" to data.first.size, "toi" to data.second.size, "cumulative" to data.third.size)
-                val merged=mergeNasaArchive(data.first.mapNotNull { mapNasaConfirmed(it,now) },
-                    data.second.mapNotNull { mapNasaToi(it,now) }, data.third.mapNotNull { mapNasaKoi(it,now) })
-                val allTois=data.second.mapNotNull { toiNumber(it.toi)?.let { n -> "TOI-$n" } }.toSet()
+                val confirmed = mutableListOf<ExoplanetCandidate>()
+                val tois = mutableListOf<ExoplanetCandidate>()
+                val kois = mutableListOf<ExoplanetCandidate>()
+                val allTois = mutableSetOf<String>()
+                val raw = coroutineScope {
+                    val ps = async { fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
+                        mapNasaConfirmed(it,now)?.let(confirmed::add)
+                    } }
+                    val toi = async { fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
+                        toiNumber(it.toi)?.let { n -> allTois.add("TOI-$n") }
+                        mapNasaToi(it,now)?.let(tois::add)
+                    } }
+                    val koi = async { fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
+                        mapNasaKoi(it,now)?.let(kois::add)
+                    } }
+                    mapOf("pscomppars" to ps.await(), "toi" to toi.await(), "cumulative" to koi.await())
+                }
+                val merged=mergeNasaArchive(confirmed, tois, kois)
                 val snapshot=NasaArchiveSnapshot(now,raw,merged,allTois)
                 snapshot.validate(now)
                 disk?.write(snapshot)
@@ -399,16 +407,20 @@ class ExoplanetCatalogRepository internal constructor(
 
     private suspend fun <T> fetchTable(
         api: NasaArchivePopulationApi, table: String, key: String, fields: String,
-        rowKey: (T) -> String?, load: suspend (String, Int) -> List<T>
-    ): List<T> {
+        rowKey: (T) -> String?, load: suspend (String, Int) -> List<T>, visit: (T) -> Unit
+    ): Int {
         val countQuery="select count(*) as total_rows from $table where $key is not null"
         suspend fun count()=api.count(countQuery).singleOrNull()?.totalRows ?: error("NASA $table count missing")
         val expected=count()
-        val rows=collectVerifiedArchivePages(expected, key=rowKey) { after ->
+        check(expected in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE) {
+            "NASA $table returned $expected rows; mobile catalogue currently supports at most " +
+                "$MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE per table. Previous snapshot retained."
+        }
+        visitVerifiedArchivePages(expected, key=rowKey, visit=visit) { after ->
             load(archivePageQuery(table,key,fields,after), ARCHIVE_PAGE_SIZE)
         }
         check(count()==expected) { "NASA $table changed size during import; retry required" }
-        return rows
+        return expected
     }
 
     companion object {

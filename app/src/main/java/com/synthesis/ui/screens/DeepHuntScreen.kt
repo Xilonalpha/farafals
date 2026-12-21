@@ -790,6 +790,17 @@ fun TessSurveyScoutView(
 ) {
     val compact = LocalDensity.current.fontScale <= 1.15f
     val cardPadding = if (compact) 12.dp else 16.dp
+    val lang = com.synthesis.ui.i18n.LocalAppLanguage.current
+    val context = LocalContext.current
+    val localized = androidx.compose.runtime.remember(context, lang) { com.synthesis.ui.i18n.localizedAppContext(context) }
+    fun coverageText(raw: String): String = when {
+        raw.startsWith("TOI_PASS_COMPLETE") -> localized.getString(com.synthesis.R.string.tess_toi_pass_complete)
+        raw.startsWith("TOI_INCOMPLETE_FAILURE") ->
+            localized.getString(com.synthesis.R.string.tess_toi_pass_incomplete)
+        raw.startsWith("TOI_PAGE_SAVED") ->
+            localized.getString(com.synthesis.R.string.tess_toi_page_saved)
+        else -> raw
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = cardPadding, vertical = if (compact) 8.dp else 12.dp),
@@ -928,26 +939,26 @@ fun TessSurveyScoutView(
                         ) {
                             val runStatusText = status?.lastRunStatus ?: "STANDBY (Oprit)"
                             val runStatusColor = when {
-                                runStatusText.startsWith("SUCCESS") -> AccentGreen
-                                runStatusText.startsWith("FAILED") || runStatusText.startsWith("NETWORK_ERROR") -> Color(0xFFEF4444)
+                                (runStatusText.startsWith("SUCCESS") || runStatusText.startsWith("TOI_PASS_COMPLETE")) -> AccentGreen
+                                runStatusText.startsWith("FAILED") || runStatusText.startsWith("NETWORK_ERROR") || runStatusText.startsWith("TOI_INCOMPLETE_FAILURE") -> Color(0xFFEF4444)
                                 runStatusText.contains("BLOCAT", ignoreCase = true) || runStatusText.contains("Dezactivat") || runStatusText.contains("Oprit") -> AccentAmber
                                 else -> AccentCyan
                             }
                             Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text("STATUS EXECUȚIE", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text(runStatusText, color = runStatusColor, style = MaterialTheme.typography.bodyMedium)
+                                Text(coverageText(runStatusText), color = runStatusColor, style = MaterialTheme.typography.bodyMedium)
                                 val immStatus = status?.immediateRunStatus
                                 if (!immStatus.isNullOrBlank() && immStatus != "IDLE") {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     val immColor = when {
-                                        immStatus.startsWith("SUCCESS") -> AccentGreen
-                                        immStatus.startsWith("FAILED") || immStatus.startsWith("NETWORK_ERROR") -> Color(0xFFEF4444)
+                                        (immStatus.startsWith("SUCCESS") || immStatus.startsWith("TOI_PASS_COMPLETE")) -> AccentGreen
+                                        immStatus.startsWith("FAILED") || immStatus.startsWith("NETWORK_ERROR") || immStatus.startsWith("TOI_INCOMPLETE_FAILURE") -> Color(0xFFEF4444)
                                         immStatus.contains("BLOCAT", ignoreCase = true) || immStatus.contains("ANULAT", ignoreCase = true) -> AccentAmber
                                         else -> AccentCyan
                                     }
                                     Text(
-                                        "Imediat: $immStatus",
+                                        coverageText(immStatus),
                                         color = immColor,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 10.sp

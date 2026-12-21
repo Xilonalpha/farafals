@@ -85,11 +85,31 @@ internal object HunterResiduals {
             if (t.isFinite() && t - epoch >= -half && t - epoch < half) epoch.toLong() else null
         }.groupingBy { it }.eachCount().filterValues { it >= 2 }
 
-    fun progresses(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): Boolean =
-        usable(next, originalSize) && prev.size - next.size >= 2
+    const val MIN_DEPTH_PPM = 100.0
+    const val MAX_DEPTH_PPM = 30_000.0
+    enum class DepthGate { WITHIN, BELOW_RANGE, ABOVE_RANGE, INVALID }
+    fun depthGate(ppm: Double): DepthGate = when {
+        !ppm.isFinite() -> DepthGate.INVALID
+        ppm < MIN_DEPTH_PPM -> DepthGate.BELOW_RANGE
+        ppm > MAX_DEPTH_PPM -> DepthGate.ABOVE_RANGE
+        else -> DepthGate.WITHIN
+    }
 
     private const val MIN_RETAINED = 200
-    private const val MIN_RETAINED_FRACTION = 0.65
+    const val MIN_RETAINED_FRACTION = 0.65
+    enum class ResidualGate { WITHIN, FEW_CADENCES, LOW_RETENTION, NO_REMOVAL, SHORT_SPAN, NO_PROGRESS }
+
+    fun residualGate(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): ResidualGate = when {
+        next.size < MIN_RETAINED -> ResidualGate.FEW_CADENCES
+        next.size < MIN_RETAINED_FRACTION * originalSize -> ResidualGate.LOW_RETENTION
+        next.size >= originalSize -> ResidualGate.NO_REMOVAL
+        !(next.last().btjd - next.first().btjd > 3) -> ResidualGate.SHORT_SPAN
+        prev.size - next.size < 2 -> ResidualGate.NO_PROGRESS
+        else -> ResidualGate.WITHIN
+    }
+
+    fun progresses(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): Boolean =
+        residualGate(next, prev, originalSize) == ResidualGate.WITHIN
 
     /**
      * Remove observations, not fitted flux. Identical windows are propagated from

@@ -4,6 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterResidualsTest {
+    @Test fun depthAndResidualPolicyRemainExplicitAndUnchanged() {
+        assertEquals(HunterResiduals.DepthGate.BELOW_RANGE, HunterResiduals.depthGate(99.999))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(100.0))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(30_000.0))
+        assertEquals(HunterResiduals.DepthGate.ABOVE_RANGE, HunterResiduals.depthGate(30_000.1))
+        assertEquals(HunterResiduals.DepthGate.INVALID, HunterResiduals.depthGate(Double.NaN))
+        val rows = List(400) { RawFitsCadence(1000 + it / 60.0, 1.0, .01) }
+        assertEquals(HunterResiduals.ResidualGate.LOW_RETENTION,
+            HunterResiduals.residualGate(rows.take(259), rows, 400))
+        assertEquals(HunterResiduals.ResidualGate.WITHIN,
+            HunterResiduals.residualGate(rows.take(260), rows, 400))
+        assertEquals(HunterResiduals.ResidualGate.NO_PROGRESS,
+            HunterResiduals.residualGate(rows.take(260), rows.take(261), 400))
+        assertFalse(HunterResiduals.progresses(rows.take(259), rows, 400))
+        assertTrue(HunterResiduals.progresses(rows.take(260), rows, 400))
+    }
+
     @Test fun masksOnlyFixedTransitWindowsAndKeepsOriginalSamples() {
         val known = HunterEphemeris(42, 2.0, 1000.0, 2.0)
         val rows = (0..1000).map { i -> RawFitsCadence(1000 + i / 120.0, 1.0, i / 1e5, .001) }

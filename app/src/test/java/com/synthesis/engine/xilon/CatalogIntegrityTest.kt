@@ -29,7 +29,21 @@ class CatalogIntegrityTest {
 
     @Test fun overflowIsVisible() {
         val result=parse(header+(1..51).joinToString("\n") { "id$it,Star,0,0" })
-        assertEquals(50,result.rows.size)
-        assertEquals("TRUNCATED_POSITIONAL_RESULTS",result.status)
+        assertEquals(51, result.rows.size)
+        assertEquals(51, result.responseRows)
+        assertEquals(51, result.providerPreviewLimit)
+        assertEquals("TRUNCATED_POSITIONAL_RESULTS", result.status)
+    }
+
+    @Test fun fullBulkResponseDoesNotDropValidPositionalRowsAtFifty() {
+        val bulk = audit.sources(0.0, 0.0).single { it.bulk }
+        val csv = "name,planet_status,ra,dec\n" +
+            (1..72).joinToString("\n") { "record$it,known,0,0" } +
+            "\noutside,known,10,10"
+        val result = audit.parse(bulk, csv, 0.0, 0.0, bulk.urls.single())
+        assertEquals(72, result.rows.size)
+        assertEquals(73, result.responseRows)
+        assertNull(result.providerPreviewLimit)
+        assertEquals("POSITIONAL_RESULTS_UNVERIFIED", result.status)
     }
 }

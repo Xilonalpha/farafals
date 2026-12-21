@@ -384,7 +384,8 @@ class AuditV38Lots56To57Test {
             val ephemType: String,
             val startTime: String?,
             val stopTime: String?,
-            val stepSize: String?
+            val stepSize: String?,
+            val csvFormat: String?,
         )
         val recordedCalls = mutableListOf<HorizonsCall>()
 
@@ -398,13 +399,15 @@ class AuditV38Lots56To57Test {
                 stopTime: String?,
                 stepSize: String?,
                 objData: String,
+                csvFormat: String?,
                 format: String
             ): com.google.gson.JsonObject {
-                recordedCalls += HorizonsCall(command, center, ephemType, startTime, stopTime, stepSize)
-                val row = if (startTime?.contains("2025") == true) {
-                    "2025-Jan-01 00:00  01 23 45.67 +12 34 56.7"
+                recordedCalls += HorizonsCall(command, center, ephemType, startTime, stopTime, stepSize, csvFormat)
+                // Request/response contract fixtures; not observations or orbital measurements.
+                val row = if (ephemType == "OBSERVER") {
+                    "2025-Jan-01 00:00, , , 01 23 45.67, +12 34 56.7,"
                 } else {
-                    "2026-Jun-01 00:00  09 87 65.43 -05 12 34.5"
+                    "2461192.500000000, A.D. 2026-Jun-01 00:00:00.0000, 0.1, 0.2, 0.3,"
                 }
                 val jsonStr = """{"result":"Header\n${'$'}${'$'}SOE\n$row\n${'$'}${'$'}EOE\nFooter"}"""
                 return JsonParser.parseString(jsonStr).asJsonObject
@@ -428,6 +431,7 @@ class AuditV38Lots56To57Test {
         ).getOrThrow()
 
         assertEquals(2, recordedCalls.size)
+        assertTrue(recordedCalls.all { it.csvFormat == "YES" })
         assertEquals("'2025-01-01'", recordedCalls[0].startTime)
         assertEquals("'2025-01-05'", recordedCalls[0].stopTime)
         assertEquals("'1 d'", recordedCalls[0].stepSize)
@@ -438,7 +442,7 @@ class AuditV38Lots56To57Test {
         assertEquals("'6 h'", recordedCalls[1].stepSize)
         assertEquals("VECTORS", recordedCalls[1].ephemType)
 
-        assertTrue(firstWindow.first().normalizedData.contains("2025-01-01"))
+        assertTrue(firstWindow.first().normalizedData.contains("2025-Jan-01 00:00"))
         assertTrue(secondWindow.first().normalizedData.contains("VECTORS"))
         assertEquals(0L, firstWindow.first().timestamp)
         assertEquals(0L, secondWindow.first().timestamp)

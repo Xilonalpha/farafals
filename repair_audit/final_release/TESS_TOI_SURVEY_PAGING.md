@@ -1,0 +1,7 @@
+# TOI survey pagination
+
+The former per-run `TOP 200` (or selected smaller batch) ordered by magnitude but always queried the same catalogue prefix. Ranking ties had no stable boundary. That restricted coverage even if deduplication prevented repeated alerts.
+
+This is a NASA [TOI catalogue](https://exoplanetarchive.ipac.caltech.edu/docs/API_TOI_columns.html) poll, not a FITS survey or uncatalogued star discovery. Disposition, magnitude/depth/radius cuts and estimated SNR semantics are unchanged. The SNR is a model scenario, not measured photometric significance.
+
+NASA TAP_SCHEMA reports `toi` as `char`. Persist the exact text key and use the same explicit numeric CAST in both the TAP ORDER BY and cursor predicate. The client verifies strict numeric advancement across pages using decimal comparison. A page is limited to the configured per-invocation budget (1–200), **not** to the first 200 in the catalogue. Both manual triggers and configured periodic runs resume the same successfully persisted checkpoint. A changed scientific filter starts a fresh pass; changing only page size need not. A failed or invalid response advances no checkpoint. An empty response marks pass completion and clears the cursor so a later permitted request can detect catalogue changes. The live catalogue does not guarantee snapshot consistency across requests or retention of updates behind a moving cursor before the next pass.

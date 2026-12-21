@@ -2,6 +2,11 @@ package com.synthesis.data.remote.dto
 
 import com.google.gson.annotations.SerializedName
 
+data class ToiSurveyCountDto(
+    @SerializedName("rows_count") val rowsCount: Long? = null,
+    @SerializedName("distinct_keys") val distinctKeys: Long? = null,
+)
+
 data class TessObjectOfInterestDto(
     @SerializedName("toi") val toi: Double? = null,
     @SerializedName("tid") val tid: Long? = null,

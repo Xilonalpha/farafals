@@ -28,7 +28,9 @@ data class TessSurveyScanResult(
     val errorMessage: String? = null,
     /** SYN-230: Explicit scope/limitation note when criteria cannot be satisfied by NASA TOI table alone. */
     val criteriaLimitationNote: String? = null,
-    val newlyDiscoveredCount: Int = discoveries.size
+    val newlyDiscoveredCount: Int = discoveries.size,
+    val nextToiCursor: String? = null,
+    val reachedEnd: Boolean = false,
 )
 
 @Singleton
@@ -38,40 +40,42 @@ class TessArchiveSurveyRepository @Inject constructor(
     // SYN-234: Track previously seen (ticId, starName) keys so repeated polls do not double-count identical top-N rows
     private val seenCandidateKeys = LinkedHashSet<String>()
 
+    internal suspend fun qualifiedArchiveCount(criteria: TessSurveyCriteria): Long {
+        val scope = toiSurveyPageQuery(criteria, null).substringAfter("\nfrom toi\n", "")
+            .substringBeforeLast("\norder by")
+        check(scope.isNotBlank()) { "Cannot build the TOI count query from the page scope" }
+        val count = exoplanetArchiveApi.queryToiSurveyCount(
+            "select count(*) as rows_count, count(distinct toi) as distinct_keys from toi\n$scope"
+        ).single()
+        val rows = checkNotNull(count.rowsCount)
+        check(rows >= 0 && rows == count.distinctKeys) { "NASA TOI count or key uniqueness failed" }
+        return rows
+    }
+
     /**
      * Queries live NASA TOI table and computes a conditional 1-sector photon-limited SNR
      * scenario (Sullivan et al. 2015 noise model) with strict depth validation, explicit radius
      * provenance, dwarf-star filtering, and candidate deduplication (SYN-230..234).
      */
-    suspend fun executeArchiveSurveyScan(criteria: TessSurveyCriteria): TessSurveyScanResult = withContext(Dispatchers.IO) {
+    suspend fun executeArchiveSurveyScan(criteria: TessSurveyCriteria, afterToi: String? = null): TessSurveyScanResult = withContext(Dispatchers.IO) {
         if (!criteria.isValid()) return@withContext TessSurveyScanResult(0, emptyList(), SurveyScanStatus.INVALID_CRITERIA, "Invalid survey criteria")
         try {
-            val dwarfClause = if (criteria.dwarfStarsOnly) "and st_rad <= 1.3" else ""
             // SYN-230: NASA `toi` table exclusively stores catalogued TOIs; when `unvettedNonToiPreferred` is requested,
             // filter to unconfirmed PC/APC dispositions AND report explicitly that non-TOI stars are outside this table.
-            val dispClause = if (criteria.unvettedNonToiPreferred) "and tfopwg_disp in ('PC','APC')" else ""
             val limitationNote = if (criteria.unvettedNonToiPreferred) {
                 "Notă scop: interogarea NASA `toi` returnează exclusiv candidați TOI neconfirmați (PC/APC), nu ținte non-TOI necatalogate."
             } else null
 
-            val adql = """
-                select top ${criteria.scanBatchSize.coerceIn(1, 200)} toi,tid,tfopwg_disp,pl_rade,pl_eqt,st_tmag,st_rad,pl_orbper,pl_trandep,pl_trandurh
-                from toi
-                where st_tmag <= ${criteria.maxTmag}
-                  and pl_trandep >= ${criteria.minDepthPpm}
-                  and pl_trandep < 1000000
-                  and pl_orbper > 0
-                  and pl_trandurh > 0
-                  and st_rad > 0
-                  $dwarfClause
-                  $dispClause
-                order by st_tmag asc
-            """.trimIndent()
-            val tois = exoplanetArchiveApi.queryToiTable(adql)
+            val tois = exoplanetArchiveApi.queryToiTable(toiSurveyPageQuery(criteria, afterToi))
+            check(tois.size <= criteria.scanBatchSize) { "NASA TOI exceeded requested page size" }
+            val nextCursor = nextToiSurveyCursor(afterToi, tois.map { it.archiveToiKey })
+            check(tois.groupBy { it.archiveToiKey }.values.all { entries -> entries.all { it.tid == entries.first().tid } }) {
+                "NASA TOI page has conflicting identities"
+            }
             val discoveries = mutableListOf<TessSurveyDiscovery>()
             var newlySeen = 0
 
-            for (t in tois) {
+            for (t in tois.distinctBy { it.archiveToiKey }) {
                 val rawDisp = t.tfopwgDisp?.trim()?.uppercase()?.takeIf { it.isNotBlank() } ?: "UNKNOWN"
                 if (rawDisp in setOf("FP", "FA", "EB", "PPC")) continue
 
@@ -138,7 +142,9 @@ class TessArchiveSurveyRepository @Inject constructor(
                 status = if (discoveries.isNotEmpty()) SurveyScanStatus.VERIFIED_RESULTS else SurveyScanStatus.NO_MATCHES,
                 errorMessage = null,
                 criteriaLimitationNote = limitationNote,
-                newlyDiscoveredCount = newlySeen
+                newlyDiscoveredCount = newlySeen,
+                nextToiCursor = nextCursor,
+                reachedEnd = tois.isEmpty(),
             )
         } catch (e: CancellationException) {
             throw e

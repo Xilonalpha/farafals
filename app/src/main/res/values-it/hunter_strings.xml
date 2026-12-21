@@ -36,7 +36,7 @@
     <string name="hunter_notification_title">Segnale TESS ripetuto · TIC %1$d</string>
     <string name="hunter_notification_body">Nessun evento corrispondente in Exo.MAST. Salvato per la verifica manuale, non come scoperta o pianeta confermato.</string>
     <string name="hunter_sector_pair">Settori %1$d → %2$d</string>
-    <string name="hunter_last_batch">Ultimo lotto: %1$s · %2$d TIC in comune · %3$d esclusi da TESS-EBs.</string>
+    <string name="hunter_last_batch">Ultimo lotto: %1$s · %2$d TIC in comune · %3$d non analizzati secondo la politica TESS-EBs.</string>
     <string name="hunter_unknown_pair">coppia di settori sconosciuta</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analizza curve di luce SPOC reali a 2 minuti. Cerca nel primo settore e verifica lo stesso segnale nel secondo senza una nuova ricerca. Dopo un\'interruzione, l\'analisi riprende automaticamente dall\'ultimo punto salvato.</string>
@@ -64,4 +64,6 @@
     <string name="hunter_replay_old_cohort">Obiettivi del lotto precedente riverificati: %1$d / %2$d</string>
     <string name="hunter_adaptive_pair">Adattivo (%1$s)</string>
     <string name="hunter_adaptive_scope">Usa un indice archiviato dei settori 1–100 per selezionare fino a due file FITS per gruppo. La ricerca riguarda solo i bersagli presenti in entrambi i settori di riferimento.</string>
+    <string name="hunter_depth_scope_not_vetted">Picco fuori dall’intervallo di profondità della ricerca; non verificato come candidato.</string>
+    <string name="hunter_residual_scope_not_searched">Ricerca residua non proseguita: mantenute %1$d/%2$d osservazioni di ricerca e %3$d/%4$d di verifica.</string>
 </resources>

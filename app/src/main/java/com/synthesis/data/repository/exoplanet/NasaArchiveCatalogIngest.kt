@@ -26,31 +26,45 @@ internal fun archivePageQuery(table: String, key: String, fields: String, after:
     "select $fields from $table where $key is not null" +
         (after?.let { " and $key > '${it.replace("'", "''")}'" } ?: "") + " order by $key asc"
 
-internal suspend fun <T> collectVerifiedArchivePages(
+// The final catalogue is still a Flow<List<...>> and cannot safely publish arbitrary populations.
+internal const val MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE = 100_000
+
+internal suspend fun <T> visitVerifiedArchivePages(
     expectedCount: Int,
     pageSize: Int = ARCHIVE_PAGE_SIZE,
     key: (T) -> String?,
+    visit: (T) -> Unit,
     fetchPage: suspend (after: String?) -> List<T>
-): List<T> {
-    require(expectedCount in 1..100_000 && pageSize > 0) { "Invalid or unsupported archive count: $expectedCount" }
-    val rows = ArrayList<T>(expectedCount)
-    val ids = HashSet<String>(expectedCount)
+) {
+    require(expectedCount in 1..MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE && pageSize > 0) {
+        "Archive row count $expectedCount outside supported in-memory range 1..$MAX_IN_MEMORY_ARCHIVE_ROWS_PER_TABLE; prior snapshot retained"
+    }
+    var visited = 0
     var after: String? = null
     while (true) {
         val page = fetchPage(after)
         require(page.size <= pageSize) { "Archive page exceeded requested size" }
         for (row in page) {
             val cursor = key(row)?.takeIf { it.isNotBlank() } ?: error("Archive row missing its pagination key")
+            // Strict monotonicity already precludes duplicates; no per-table hash set is needed.
             check(after?.let { cursor > it } != false) { "Archive order did not advance" }
-            check(ids.add(cursor)) { "Duplicate archive cursor: incomplete refresh refused" }
+            check(visited < expectedCount) { "Archive count changed during synchronization" }
             after = cursor
-            rows.add(row)
+            visit(row)
+            visited++
         }
-        check(rows.size <= expectedCount) { "Archive count changed during synchronization" }
-        if (page.size < pageSize || rows.size == expectedCount) break
+        if (page.size < pageSize || visited == expectedCount) break
     }
-    check(rows.size == expectedCount) { "Archive returned ${rows.size}/$expectedCount rows; partial sync not approved" }
-    return rows
+    check(visited == expectedCount) { "Archive returned $visited/$expectedCount rows; partial sync not approved" }
+}
+
+internal suspend fun <T> collectVerifiedArchivePages(
+    expectedCount: Int,
+    pageSize: Int = ARCHIVE_PAGE_SIZE,
+    key: (T) -> String?,
+    fetchPage: suspend (after: String?) -> List<T>
+): List<T> = buildList {
+    visitVerifiedArchivePages(expectedCount, pageSize, key, { add(it) }, fetchPage)
 }
 
 internal fun Double?.archivePositive(): Double? = this?.takeIf { it.isFinite() && it > 0.0 }

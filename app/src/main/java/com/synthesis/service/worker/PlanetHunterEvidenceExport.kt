@@ -126,22 +126,28 @@ internal object PlanetHunterEvidenceExport {
         val common=listOf("evidence_status","fap_status","period_uncertainty_days","epoch_uncertainty_btjd_days","depth_uncertainty_ppm","duration_uncertainty_hours",
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
-        val columns=common+scalars+provenance.map { "source_$it" }+"full_signal_record_json"
+        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?) {
             // Never mix a candidate with a subsequent run's provenance.
             val source=if (candidate != null) candidate.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject
                 else obj(s.lastSourceReceipt)
-            val values=listOf(if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED" else "NO_REVIEW_AVAILABLE",
+            val values=listOf(if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED"
+                else if (source?.has("scopeNotEvaluated") == true || source?.has("ebWithheld") == true)
+                    "RUN_SCOPE_NOT_CANDIDATE" else "NO_REVIEW_AVAILABLE",
                 "UNAVAILABLE_NOT_ESTIMATED","","","","","NOT_ESTIMATED","BLS SDE and secondary/odd-even descriptive",
                 s.pair,s.status,s.processed.toString(),s.savedCount.toString(),s.exportedAt.toString(),
                 if (candidate!=null) "candidate_roster" else "last_run")
             val payload=values+scalars.map { numberOrText(candidate,it) }+provenance.map { numberOrText(source,it) }+
-                (candidate?.let { rawGson.toJson(it) } ?: "")
+                listOf(candidate?.let { rawGson.toJson(it) }.orEmpty(),
+                    source?.get("scopeNotEvaluated")?.let { rawGson.toJson(it) }.orEmpty(),
+                    source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty())
             output.write(payload.joinToString(",",transform=::csv)+"\r\n")
         }
         var written = false
         for (candidate in receipts(s)) { row(candidate); written = true }
-        if (!written) row(null)
+        val lastRun = obj(s.lastSourceReceipt)
+        if (!written || lastRun?.has("scopeNotEvaluated") == true || lastRun?.has("ebWithheld") == true)
+            row(null)
     }
 }

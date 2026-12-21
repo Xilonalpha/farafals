@@ -18,6 +18,8 @@ import com.synthesis.MainActivity
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.R
 import com.synthesis.data.repository.exoplanet.TessArchiveSurveyRepository
+import com.synthesis.data.repository.exoplanet.toiSurveyCoverageKey
+import com.synthesis.data.repository.exoplanet.validToiSurveyKey
 import com.synthesis.domain.model.exoplanet.TessSurveyCriteria
 import com.synthesis.domain.model.exoplanet.TessSurveyDiscovery
 import dagger.assisted.Assisted
@@ -64,7 +66,17 @@ class TessSurveyScannerWorker @AssistedInject constructor(
                 scanBatchSize = batchSize
             )
 
-            val scanResult = tessArchiveSurveyRepository.executeArchiveSurveyScan(criteria)
+            val coverageKey = toiSurveyCoverageKey(criteria)
+            val knownExpected = prefs.getLong(KEY_TOI_EXPECTED, -1L)
+            val knownExamined = prefs.getLong(KEY_TOI_EXAMINED, -1L)
+            val afterToi = prefs.getString(KEY_TOI_CURSOR, null)
+                ?.takeIf { validToiSurveyKey(it) && knownExpected >= 0L &&
+                    knownExamined in 1L..knownExpected &&
+                    prefs.getString(KEY_TOI_CRITERIA, null) == coverageKey }
+            val expected = if (!criteria.isValid()) -1L else if (afterToi == null)
+                tessArchiveSurveyRepository.qualifiedArchiveCount(criteria) else knownExpected
+            val previousExamined = if (afterToi == null) 0L else knownExamined
+            val scanResult = tessArchiveSurveyRepository.executeArchiveSurveyScan(criteria, afterToi)
             coroutineContext.ensureActive()
             val nowMs = System.currentTimeMillis()
 
@@ -88,6 +100,20 @@ class TessSurveyScannerWorker @AssistedInject constructor(
                 return@withContext if (runAttemptCount < 3) Result.retry() else Result.failure()
             }
 
+            val examined = Math.addExact(previousExamined, scanResult.evaluatedCount.toLong())
+            val terminalCount = if (scanResult.reachedEnd) tessArchiveSurveyRepository.qualifiedArchiveCount(criteria) else null
+            if (examined > expected || scanResult.reachedEnd && (examined != expected || terminalCount != expected)) {
+                val status = "TOI_INCOMPLETE_FAILURE (seen=$examined, expected=$expected, final=" +
+                    (terminalCount ?: "N/A") + ")"
+                check(prefs.edit().apply {
+                    putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
+                    putString(KEY_LAST_RUN_STATUS, status)
+                    if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, status)
+                }.commit()) { "TOI inconsistent coverage could not be recorded" }
+                // Provider disagreement must not mark completion or advance the durable cursor.
+                return@withContext Result.failure()
+            }
+
             val discoveries = scanResult.discoveries
             val seenKeys = prefs.getStringSet(KEY_SEEN_DISCOVERY_KEYS, emptySet())?.toMutableSet() ?: mutableSetOf()
             val newDiscoveries = discoveries.filter { d ->
@@ -95,29 +121,37 @@ class TessSurveyScannerWorker @AssistedInject constructor(
                 seenKeys.add(key)
             }
 
-            if (newDiscoveries.isNotEmpty()) {
-                Log.i(TAG, "Scout selected ${newDiscoveries.size} new NASA TOI catalog entries! Posting system notification...")
-                postTransitAlertNotification(newDiscoveries)
-            } else {
-                Log.d(TAG, "Scout completed. No newly unseen NASA TOI entries above criteria thresholds in this batch.")
-            }
-
-            // Save telemetry using actual evaluated count and deduplicated new discovery count
+            // WorkManager may restart the worker. Persist the page cursor and dedup keys together
+            // only after a fully fetched/validated page. An empty page ends this pass; later
+            // scheduled checks start a new pass to catch edited or newly inserted catalogue rows.
             val currentTotal = prefs.getInt(KEY_TOTAL_STARS_EVALUATED, 0) + scanResult.evaluatedCount
             val currentDiscTotal = prefs.getInt(KEY_DISCOVERIES_COUNT, 0) + newDiscoveries.size
 
-            prefs.edit {
+            val coverageStatus = if (scanResult.reachedEnd) "TOI_PASS_COMPLETE ($examined/$expected)"
+                else "TOI_PAGE_SAVED ($examined/$expected TOI; next after ${scanResult.nextToiCursor})"
+            check(prefs.edit().apply {
                 putLong(KEY_LAST_RUN_TIMESTAMP, nowMs)
-                putString(KEY_LAST_RUN_STATUS, "SUCCESS")
-                .apply { if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, "SUCCESS") }
+                putString(KEY_LAST_RUN_STATUS, coverageStatus)
+                if (immediate) putString(TessSurveyWorkManager.KEY_IMMEDIATE_RUN_STATUS, coverageStatus)
                 putInt(KEY_TOTAL_STARS_EVALUATED, currentTotal)
                 putInt(KEY_DISCOVERIES_COUNT, currentDiscTotal)
                 putStringSet(KEY_SEEN_DISCOVERY_KEYS, seenKeys)
-                .apply {
-                    if (newDiscoveries.isNotEmpty()) {
-                        putString(KEY_LAST_DISCOVERED_TIC, newDiscoveries.first().ticId)
-                    }
+                putString(KEY_TOI_CRITERIA, coverageKey)
+                if (scanResult.reachedEnd) {
+                    remove(KEY_TOI_CURSOR)
+                    remove(KEY_TOI_EXPECTED)
+                    remove(KEY_TOI_EXAMINED)
+                } else {
+                    putString(KEY_TOI_CURSOR, checkNotNull(scanResult.nextToiCursor))
+                    putLong(KEY_TOI_EXPECTED, expected)
+                    putLong(KEY_TOI_EXAMINED, examined)
                 }
+                if (newDiscoveries.isNotEmpty()) putString(KEY_LAST_DISCOVERED_TIC, newDiscoveries.first().ticId)
+            }.commit()) { "TOI survey checkpoint was not saved" }
+
+            if (newDiscoveries.isNotEmpty()) {
+                Log.i(TAG, "Scout selected ${newDiscoveries.size} previously unseen NASA TOI catalogue entries.")
+                postTransitAlertNotification(newDiscoveries)
             }
 
             Result.success()
@@ -223,6 +257,10 @@ class TessSurveyScannerWorker @AssistedInject constructor(
         const val KEY_DISCOVERIES_COUNT = "key_discoveries_count"
         const val KEY_LAST_DISCOVERED_TIC = "key_last_discovered_tic"
         const val KEY_SEEN_DISCOVERY_KEYS = "key_seen_discovery_keys"
+        private const val KEY_TOI_CURSOR = "key_toi_cast_cursor_v1"
+        private const val KEY_TOI_CRITERIA = "key_toi_criteria_v1"
+        private const val KEY_TOI_EXPECTED = "key_toi_expected_v1"
+        private const val KEY_TOI_EXAMINED = "key_toi_examined_v1"
 
         const val KEY_CRITERIA_MAX_TMAG = "key_criteria_max_tmag"
         const val KEY_CRITERIA_MIN_SNR = "key_criteria_min_snr"

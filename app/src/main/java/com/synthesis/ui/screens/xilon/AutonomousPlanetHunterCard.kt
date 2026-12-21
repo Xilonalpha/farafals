@@ -143,6 +143,14 @@ internal fun AutonomousPlanetHunterCard() {
                 val pairText = ranPair?.let(::pairLabel)
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
+                it.optJSONObject("scopeNotEvaluated")?.takeIf { ranPair == selected }?.let { unvetted ->
+                    when (unvetted.optString("scope")) {
+                        "PEAK_NOT_VETTED" -> Text(localized.getString(R.string.hunter_depth_scope_not_vetted))
+                        "RESIDUAL_NOT_SEARCHED" -> Text(localized.getString(R.string.hunter_residual_scope_not_searched,
+                            unvetted.optInt("remainingA"), unvetted.optInt("originalA"),
+                            unvetted.optInt("remainingB"), unvetted.optInt("originalB")))
+                    }
+                }
                 if (status.kind == HunterStatus.Kind.RESIDUAL_WORK_LIMIT &&
                     (ranPair == selected || (ranPair == null && execution.tic == it.optLong("lastTic")))) {
                     val grid = it.optJSONObject("gridStop")

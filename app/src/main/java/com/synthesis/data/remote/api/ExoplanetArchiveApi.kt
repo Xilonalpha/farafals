@@ -13,6 +13,12 @@ interface ExoplanetArchiveApi {
         @Query("format") format: String = "json"
     ): List<TessObjectOfInterestDto>
 
+    @GET("TAP/sync")
+    suspend fun queryToiSurveyCount(
+        @Query("query") adqlQuery: String,
+        @Query("format") format: String = "json"
+    ): List<ToiSurveyCountDto>
+
     // 2. Kepler Cumulative KOIs (cumulative)
     @GET("TAP/sync")
     suspend fun queryKeplerTable(

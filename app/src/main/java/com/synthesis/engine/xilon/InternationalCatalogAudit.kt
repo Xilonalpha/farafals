@@ -16,12 +16,18 @@ data class InternationalCatalogEvidence(
     val rows: List<String>,
     val endpoint: String,
     val query: String,
-    val checkedAtMillis: Long
+    val checkedAtMillis: Long,
+    val responseRows: Int? = null,
+    val unusableRows: Int? = null,
+    val providerPreviewLimit: Int? = null,
 ) {
     val coverageNote: String?
-        get() = if (endpoint.startsWith("https://simbad.cfa.harvard.edu/"))
-            "CDS notice 2026-11-09: Harvard mirror through 2026-10-14. Verify freshness."
-        else null
+        get() = listOfNotNull(
+            if (endpoint.startsWith("https://simbad.cfa.harvard.edu/"))
+                "CDS notice 2026-11-09: Harvard mirror through 2026-10-14. Verify freshness." else null,
+            providerPreviewLimit?.let { "Requested at most $it provider rows; this route is a bounded positional preview." },
+            responseRows?.let { "Received $it rows; retained ${rows.size} positional records; unusable ${unusableRows ?: 0}." },
+        ).takeIf { it.isNotEmpty() }?.joinToString(" ")
 }
 
 /** ICRS cone screening of catalog coordinates only. No epoch propagation or identity inference. */
@@ -32,6 +38,7 @@ internal object InternationalCatalogAudit {
     private val bulkClient = client.newBuilder().callTimeout(150,TimeUnit.SECONDS)
         .readTimeout(75,TimeUnit.SECONDS).build()
     private const val radius = 1.0 / 60.0
+    private const val PROVIDER_PREVIEW_LIMIT = 51
     internal data class Source(val name:String, val urls:List<String>, val fields:List<String>,
         val query:String, val table:String? = null, val bulk:Boolean = false)
     internal fun sources(ra:Double,dec:Double):List<Source> {
@@ -44,16 +51,16 @@ internal object InternationalCatalogAudit {
             val urls = listOf("vizier.cfa.harvard.edu","vizier.idia.ac.za","vizier.cds.unistra.fr").map {
                 "https://$it/viz-bin/asu-tsv".toHttpUrl().newBuilder()
                     .addQueryParameter("-source",table).addQueryParameter("-c","$ra $dec")
-                    .addQueryParameter("-c.rs","60").addQueryParameter("-out.max","51")
+                    .addQueryParameter("-c.rs","60").addQueryParameter("-out.max",PROVIDER_PREVIEW_LIMIT.toString())
                     .addQueryParameter("-out",fields).build().toString()
             }
             return Source(name,urls,fields.split(","),"ASU $table ($fields) J2000 $ra $dec r=60 arcsec",table)
         }
-        val sim = "SELECT TOP 51 main_id,otype,ra,dec FROM basic WHERE 1=CONTAINS(POINT('ICRS',ra,dec),$cone)"
+        val sim = "SELECT TOP $PROVIDER_PREVIEW_LIMIT main_id,otype,ra,dec FROM basic WHERE 1=CONTAINS(POINT('ICRS',ra,dec),$cone)"
         val width = if (abs(dec)+radius >= 90) 180.0 else radius/cos(Math.toRadians(abs(dec)+radius))
         val bounds = if (ra-width >= 0 && ra+width < 360)
             "s_ra BETWEEN ${ra-width} AND ${ra+width} AND " else ""
-        val eso = "SELECT TOP 51 obs_id,target_name,s_ra,s_dec FROM ivoa.ObsCore WHERE " +
+        val eso = "SELECT TOP $PROVIDER_PREVIEW_LIMIT obs_id,target_name,s_ra,s_dec FROM ivoa.ObsCore WHERE " +
             "s_dec BETWEEN ${max(-90.0,dec-radius)} AND ${min(90.0,dec+radius)} AND " +
             bounds+"1=CONTAINS(POINT('ICRS',s_ra,s_dec),$cone)"
         return listOf(
@@ -92,7 +99,7 @@ internal object InternationalCatalogAudit {
                 if (!s.bulk) omitted++
                 return
             }
-            if (rows.size < 51) rows.add(JSONArray(row).toString())
+            rows.add(JSONArray(row).toString())
         }
         if (s.table != null) {
             val lines=body.lines()
@@ -125,12 +132,13 @@ internal object InternationalCatalogAudit {
                 }
         }
         val status=when {
-            rows.size>50 || (!s.bulk && count>50) -> "TRUNCATED_POSITIONAL_RESULTS"
+            !s.bulk && count >= PROVIDER_PREVIEW_LIMIT -> "TRUNCATED_POSITIONAL_RESULTS"
             omitted>0 -> "INCOMPLETE_POSITIONAL_RESULTS"
             rows.isEmpty() -> "NO_ROWS_RETURNED_NOT_EXCLUSION"
             else -> "POSITIONAL_RESULTS_UNVERIFIED"
         }
-        return InternationalCatalogEvidence(s.name,status,rows.take(50),url,s.query,System.currentTimeMillis())
+        return InternationalCatalogEvidence(s.name, status, rows, url, s.query, System.currentTimeMillis(),
+            responseRows = count, unusableRows = omitted, providerPreviewLimit = PROVIDER_PREVIEW_LIMIT.takeUnless { s.bulk })
     }
 
     suspend fun search(ra:Double,dec:Double, diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
@@ -174,7 +182,8 @@ internal object InternationalCatalogAudit {
                     diagnostic(s.name + " " + url.toHttpUrl().host + " " + e.javaClass.simpleName)
                 }
             }
-            InternationalCatalogEvidence(s.name,"UNAVAILABLE",emptyList(),last,s.query,System.currentTimeMillis())
+            InternationalCatalogEvidence(s.name, "UNAVAILABLE", emptyList(), last, s.query, System.currentTimeMillis(),
+                providerPreviewLimit = PROVIDER_PREVIEW_LIMIT.takeUnless { s.bulk })
         }}.awaitAll()
     }
 }
