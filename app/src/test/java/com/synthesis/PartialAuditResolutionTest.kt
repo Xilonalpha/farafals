@@ -116,7 +116,8 @@ class PartialAuditResolutionTest {
         val noToi = base.withLiveArchiveVerification(
             nasaToiExists = false,
             nasaPsExists = false,
-            verifiedAtIso = "2026-12-16T10:00:00Z"
+            verifiedAtIso = "2026-12-16T10:00:00Z",
+            now = java.time.Instant.parse("2026-12-16T11:00:00Z")
         )
         assertFalse(noToi.vettingAndArchivalCrossMatch.isStaticSnapshot)
         assertFalse(noToi.vettingAndArchivalCrossMatch.requiresLiveVerification)
@@ -126,11 +127,12 @@ class PartialAuditResolutionTest {
         val withToi = base.withLiveArchiveVerification(
             nasaToiExists = true,
             nasaPsExists = false,
-            verifiedAtIso = "2026-12-16T10:05:00Z"
+            verifiedAtIso = "2026-12-16T10:05:00Z",
+            now = java.time.Instant.parse("2026-12-16T11:00:00Z")
         )
         assertEquals("LIVE_NASA_TOI_PRESENT", withToi.targetIdentifiers.status)
-        assertTrue(withToi.vettingAndArchivalCrossMatch.nasaToiMatch)
-        assertFalse(withToi.vettingAndArchivalCrossMatch.nasaPscompparsMatch)
+        assertEquals(true, withToi.vettingAndArchivalCrossMatch.nasaToiMatch)
+        assertEquals(false, withToi.vettingAndArchivalCrossMatch.nasaPscompparsMatch)
 
         // Offline failure (both null) -> keeps static snapshot & requiresLiveVerification=true
         val offline = base.withLiveArchiveVerification(

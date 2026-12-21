@@ -155,7 +155,7 @@ fun SpaceWeatherMagnetosphereView(
             val verdictColor = when (res.shieldingVerdict) {
                 ShieldingVerdict.MODELED_LOW_EROSION_RISK -> AccentGreen
                 ShieldingVerdict.CRITICAL_STRIPPING_WARNING -> AccentAmber
-                ShieldingVerdict.ATMOSPHERE_EVAPORATED_AIRLESS_ROCK -> AccentRed
+                ShieldingVerdict.MODELED_SEVERE_EROSION_RISK -> AccentRed
             }
 
             Card(
@@ -215,7 +215,10 @@ fun SpaceWeatherMagnetosphereView(
                     }
 
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(res.spaceWeatherAnalysis, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    listOf(res.spaceWeatherAnalysis, res.scenarioInputValues, res.assumedScenarioInputsNote,
+                        res.modelAssumptionsNote, res.interpretationLimit).forEach { note ->
+                        Text(note, color = TextSecondary, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }

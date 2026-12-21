@@ -53,10 +53,10 @@ fun main(args: Array<String>) {
     println("Edge checks complete: invalid/sentinel/mismatch/XXE and exact tiny decimals.")
     if (args.isEmpty()) return
     check(args.size == 1)
-    val a = Importer.readVerifiedDvr(File(args[0],SINGLE).readBytes(),baseline) as Evidence.Numeric
+    val a = Importer.readVerifiedDvr(File(args[0],SINGLE),baseline) as Evidence.Numeric
     check(a.probabilityText == "2.0070368629055866E-152" && a.pipelineTaskId == 13131L)
     check(a.xmlSha256 == "9d58bec4b07a4a61274e080efe5811a8599102aa9caa51bfd3362577c9b7c61a")
-    val b = File(args[0],MULTI).readBytes()
+    val b = File(args[0],MULTI)
     checkReason(Importer.readVerifiedDvr(b,multi),Reason.ARCHIVE_REPORTED_ZERO)
     val result = Importer.readVerifiedDvr(b,
         multi.copy(tce=2,periodDays="7.4506807",epochBtjd="1355.2894776097305")) as Evidence.Numeric

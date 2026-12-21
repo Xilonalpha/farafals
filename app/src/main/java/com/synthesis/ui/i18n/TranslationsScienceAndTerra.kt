@@ -81,6 +81,13 @@ internal object TranslationsScienceAndTerra {
         QuadText("Show analysis & spectrum ▼", "Afișează analiză & spectru ▼", "Mostra analisi e spettro ▼", "Analyse & Spektrum anzeigen ▼"),
 
         // JWST Spectroscopy, Exomoons, Asteroseismology, Microlensing, Space Weather, Orbit Visualizer
+        QuadText("Theoretical exomoon scenarios: we estimate TTV, TDV and tidal heating. The idealized kinematic model predicts a π/2 phase difference; it is not measured. No moon or ocean is confirmed.", "Scenarii teoretice de exoluni: estimăm TTV, TDV și încălzirea mareică. Defazajul de π/2 din modelul cinematic idealizat este o predicție, nu o măsurătoare. Nu confirmăm o lună sau un ocean.", "Scenari teorici di esolune: stimiamo TTV, TDV e riscaldamento mareale. Il modello cinematico idealizzato prevede uno sfasamento di π/2; non è una misura. Nessuna luna o oceano è confermato.", "Theoretische Exomond-Szenarien: Wir schätzen TTV, TDV und Gezeitenheizung. Das idealisierte kinematische Modell sagt einen Phasenversatz von π/2 voraus; er ist nicht gemessen. Weder Mond noch Ozean sind bestätigt."),
+        QuadText("TTV estimate", "Estimare TTV", "Stima TTV", "TTV-Schätzung"),
+        QuadText("TDV estimate", "Estimare TDV", "Stima TDV", "TDV-Schätzung"),
+        QuadText("Observed phase offset", "Defazaj observat", "Sfasamento osservato", "Beobachteter Phasenversatz"),
+        QuadText("Not measured", "Nemăsurat", "Non misurato", "Nicht gemessen"),
+        QuadText("Local results, not mission certification.", "Rezultate locale, fără certificare de misiune.", "Risultati locali, non una certificazione di missione.", "Lokale Ergebnisse, keine Missionszertifizierung."),
+        QuadText("Running local checks on reference exoplanets from the NASA archive…", "Se rulează verificările locale pe exoplanete de referință din arhiva NASA...", "Verifiche locali sugli esopianeti di riferimento dell’archivio NASA in corso…", "Lokale Prüfungen an Referenzexoplaneten aus dem NASA-Archiv laufen…"),
         QuadText("Registry Comparator & Anomalies", "Comparator Registru & Anomalii", "Confronto Registro e Anomalie", "Register-Vergleich & Anomalien"),
         QuadText("JWST Transmission Models", "Modele Transmisie JWST", "Modelli Trasmissione JWST", "JWST-Transmissionsmodelle"),
         QuadText("Public Registry Spectral Comparison Service", "Serviciu de Comparare Spectrală cu Registrul Public", "Servizio di Confronto Spettrale con il Registro Pubblico", "Spektralvergleich mit öffentlichem Register"),

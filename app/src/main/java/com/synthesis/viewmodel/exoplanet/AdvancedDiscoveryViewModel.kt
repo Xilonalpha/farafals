@@ -519,24 +519,17 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _selectedTab.value = tab.canonicalModule()
     }
 
-    fun triggerGpsTransitNotification(targetName: String = "", alertLeadTimeHours: Double = 2.0) {
-        val target = _liveTransits.value.firstOrNull {
-            it.candidateName.equals(targetName.trim(), ignoreCase = true)
-        }
+    fun triggerGpsTransitNotification(target: LiveTransitTarget) {
         // SYN-316: Pass validated observer GPS coordinates to GpsTransitNotifier for real local altitude check
         val orientation = arSkyTrackerService.deviceOrientation.value
         val obsLat = if (orientation.hasObserverLocation) orientation.observerLatitude else null
         val obsLon = if (orientation.hasObserverLocation) orientation.observerLongitude else null
-        val (sent, message) = gpsTransitNotifier.sendGpsTransitAlert(
+        val (_, message) = gpsTransitNotifier.sendGpsTransitAlert(
             target = target,
             userLatitude = obsLat,
             userLongitude = obsLon
         )
-        _alertSuccessMessage.value = when {
-            target == null -> message
-            sent -> message
-            else -> "Notificare netrimisă: $message"
-        }
+        _alertSuccessMessage.value = message
     }
 
     fun exportTargetFormat(target: Any?, format: String) {
@@ -803,6 +796,17 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 }
                 AdvancedTab.SPACE_WEATHER -> {
                     payloadMap["scenarios_count"] = _spaceWeatherAssessments.value.size
+                    payloadMap["exoplanet_scenarios_observational"] = false
+                    payloadMap["exoplanet_scenarios"] = _spaceWeatherAssessments.value.map { scenario ->
+                        mapOf(
+                            "planet" to scenario.planetName,
+                            "verdict" to scenario.shieldingVerdict.name,
+                            "scenario_input_values" to scenario.scenarioInputValues,
+                            "input_provenance" to scenario.assumedScenarioInputsNote,
+                            "model_assumptions" to scenario.modelAssumptionsNote,
+                            "interpretation_limit" to scenario.interpretationLimit
+                        )
+                    }
                     payloadMap["noaa_kp"] = _liveSpaceWeather.value.kpIndex?.takeIf { it.isFinite() }
                     payloadMap["noaa_solar_wind_kms"] = _liveSpaceWeather.value.solarWindSpeedKms?.takeIf { it.isFinite() }
                 }

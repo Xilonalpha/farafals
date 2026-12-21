@@ -134,7 +134,7 @@ class BigBangCosmologyEngine @Inject constructor() {
         require(zInput.isFinite() && zInput >= 0.0) {
             "Redshift invalid: z=$zInput (trebuie să fie finit și ≥ 0)."
         }
-        val outOfValidatedDomain = zInput > 1100.0
+        val outOfValidatedDomain = zInput > validatedRedshiftCeiling
         val domainWarning = if (outOfValidatedDomain) {
             "OUT_OF_DOMAIN: z=$zInput depășește domeniul recombinării CMB (z ≤ 1100); evaluat în modelul simplificat, fără validare fizică la energii pre-recombinare."
         } else null
@@ -182,21 +182,23 @@ class BigBangCosmologyEngine @Inject constructor() {
         )
     }
 
-    /**
-     * Computes scale factor a(t) trajectory from t ~ 0 to currentUniverseAgeGyr
-     * for plotting the Friedmann expansion curve.
+    private val validatedRedshiftCeiling = 1100.0
+
+    /** Plot in the declared model domain only, from z=1100 to today.
+     * Lazy indexed access does not allocate or integrate every requested point upfront.
      */
     fun computeExpansionCurve(samples: Int = 40): List<Pair<Double, Double>> {
         require(samples > 0) { "Număr de eșantioane invalid" }
-        val points = mutableListOf<Pair<Double, Double>>()
-        val maxA = 1.0
-        for (i in 1..samples) {
-            val a = (i.toDouble() / samples) * maxA
-            val z = (1.0 / a) - 1.0
-            val tGyr = integrateAgeGyr(z)
-            points.add(tGyr to a)
+        val minA = 1.0 / (1.0 + validatedRedshiftCeiling)
+        return object : AbstractList<Pair<Double, Double>>() {
+            override val size = samples
+            override fun get(index: Int): Pair<Double, Double> {
+                if (index !in indices) throw IndexOutOfBoundsException("Expansion index: $index")
+                val a = if (samples == 1) 1.0 else minA + (1.0 - minA) * (index.toDouble() / (samples - 1))
+                val z = (1.0 / a - 1.0).coerceIn(0.0, validatedRedshiftCeiling)
+                return integrateAgeGyr(z) to a
+            }
         }
-        return points.sortedBy { it.first }
     }
 
     private fun integrateComovingDistanceMpc(z: Double): Double {

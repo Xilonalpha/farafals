@@ -1,6 +1,5 @@
 package com.synthesis.data.local
 
-import androidx.core.content.edit
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -25,6 +24,8 @@ data class UserApiKeysState(
     val mistralApiKey: String = "",
     val nasaApiKey: String = ""
 ) {
+    override fun toString(): String = "UserApiKeysState(configuredCount=$configuredCount)"
+
     val isGroqConfigured: Boolean get() = groqApiKey.isNotBlank()
     val isMistralConfigured: Boolean get() = mistralApiKey.isNotBlank()
     val isNasaConfigured: Boolean get() = nasaApiKey.isNotBlank()
@@ -38,15 +39,14 @@ interface KeyValueCipher {
 }
 
 /**
- * SYN-528: AES-256-GCM encryption backed by Android Keystore.
- * Uses hardware/OS-backed AndroidKeyStore on Android devices; if AndroidKeyStore is unavailable
- * in pure JVM test environments, generates a local AES-256-GCM SecretKey so encryption/decryption
- * still executes real AES-GCM without ever persisting plaintext API keys.
+ * AES-256-GCM backed exclusively by Android Keystore.
+ * JVM tests inject a separate KeyValueCipher.
  */
 internal class AndroidKeystoreAesGcmCipher(
     private val keyAlias: String = KEY_ALIAS
 ) : KeyValueCipher {
     companion object {
+        private val KEY_LOCK = Any()
         private const val ANDROID_KEYSTORE = "AndroidKeyStore"
         private const val KEY_ALIAS = "synthesis_user_api_keys_aes256_gcm_v1"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
@@ -55,39 +55,30 @@ internal class AndroidKeystoreAesGcmCipher(
         const val CIPHERTEXT_PREFIX = "enc:v1:"
     }
 
-    @Volatile
-    private var fallbackJvmKey: SecretKey? = null
-
-    private fun getOrCreateSecretKey(): SecretKey {
-        return try {
-            val ks = KeyStore.getInstance(ANDROID_KEYSTORE)
-            ks.load(null)
-            (ks.getKey(keyAlias, null) as? SecretKey) ?: run {
-                val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-                val spec = KeyGenParameterSpec.Builder(
-                    keyAlias,
-                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
-                )
-                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                    .setKeySize(256)
-                    .build()
-                keyGen.init(spec)
-                keyGen.generateKey()
-            }
-        } catch (_: Exception) {
-            fallbackJvmKey ?: synchronized(this) {
-                fallbackJvmKey ?: KeyGenerator.getInstance("AES").apply { init(256) }.generateKey().also {
-                    fallbackJvmKey = it
-                }
-            }
+    private fun secretKey(create: Boolean): SecretKey? = synchronized(KEY_LOCK) {
+        val ks = KeyStore.getInstance(ANDROID_KEYSTORE)
+        ks.load(null)
+        val existing = ks.getKey(keyAlias, null)
+        if (existing != null || ks.containsAlias(keyAlias)) {
+            return@synchronized existing as? SecretKey ?: error("Unsupported keystore entry")
         }
+        if (!create) return@synchronized null
+        val keyGen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        val spec = KeyGenParameterSpec.Builder(
+            keyAlias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        keyGen.init(spec)
+        keyGen.generateKey()
     }
 
     override fun encrypt(plaintext: String): String {
         if (plaintext.isBlank()) return ""
         val cipher = Cipher.getInstance(TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateSecretKey())
+        cipher.init(Cipher.ENCRYPT_MODE, checkNotNull(secretKey(create = true)))
         val iv = cipher.iv
         val encrypted = cipher.doFinal(plaintext.toByteArray(StandardCharsets.UTF_8))
         val combined = ByteArray(iv.size + encrypted.size)
@@ -100,11 +91,11 @@ internal class AndroidKeystoreAesGcmCipher(
         if (!ciphertext.startsWith(CIPHERTEXT_PREFIX)) return null
         return try {
             val raw = Base64.decode(ciphertext.removePrefix(CIPHERTEXT_PREFIX), Base64.NO_WRAP)
-            if (raw.size <= GCM_IV_LENGTH_BYTES) return null
+            if (raw.size <= GCM_IV_LENGTH_BYTES + GCM_TAG_LENGTH_BITS / 8) return null
             val iv = raw.copyOfRange(0, GCM_IV_LENGTH_BYTES)
             val body = raw.copyOfRange(GCM_IV_LENGTH_BYTES, raw.size)
             val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, getOrCreateSecretKey(), GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(create = false) ?: return null, GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv))
             String(cipher.doFinal(body), StandardCharsets.UTF_8)
         } catch (_: Exception) {
             null
@@ -172,28 +163,18 @@ class UserApiKeysStore internal constructor(
     private fun readOrMigrateKey(encKey: String, legacyKey: String): String {
         val encryptedStored = prefs.getString(encKey, null)
         if (!encryptedStored.isNullOrBlank()) {
-            // Ensure any leftover legacy plaintext entry is purged
-            if (prefs.contains(legacyKey)) {
-                prefs.edit {
-                    remove(legacyKey)
-                }
-            }
-            val decrypted = cipher.decrypt(encryptedStored)
-            return sanitizeKey(decrypted)
+            val decrypted = sanitizeKey(cipher.decrypt(encryptedStored))
+            if (decrypted.isNotEmpty() && prefs.contains(legacyKey)) prefs.edit().remove(legacyKey).commit()
+            return decrypted
         }
         val legacyPlain = sanitizeKey(prefs.getString(legacyKey, null))
         if (legacyPlain.isNotBlank()) {
-            val encrypted = cipher.encrypt(legacyPlain)
-            prefs.edit {
-                putString(encKey, encrypted)
-                remove(legacyKey)
-            }
+            val encrypted = encryptForStore(legacyPlain) ?: return ""
+            if (!prefs.edit().putString(encKey, encrypted).remove(legacyKey).commit()) return ""
             return legacyPlain
         }
         if (prefs.contains(legacyKey)) {
-            prefs.edit {
-                remove(legacyKey)
-            }
+            prefs.edit().remove(legacyKey).commit()
         }
         return ""
     }
@@ -210,6 +191,13 @@ class UserApiKeysStore internal constructor(
 
     fun isNasaConfigured(): Boolean = _keysState.value.isNasaConfigured
 
+    private fun encryptForStore(key: String): String? = try {
+        cipher.encrypt(key).takeIf { it.isNotBlank() }
+    } catch (_: Exception) {
+        null
+    }
+
+    @Synchronized
     fun saveKeys(groqKey: String, mistralKey: String, nasaKey: String): Boolean {
         val cleanGroq = sanitizeKey(groqKey)
         val cleanMistral = sanitizeKey(mistralKey)
@@ -219,9 +207,9 @@ class UserApiKeysStore internal constructor(
             .remove(KEY_MISTRAL_LEGACY)
             .remove(KEY_NASA_LEGACY)
 
-        if (cleanGroq.isNotBlank()) editor.putString(KEY_GROQ_ENC, cipher.encrypt(cleanGroq)) else editor.remove(KEY_GROQ_ENC)
-        if (cleanMistral.isNotBlank()) editor.putString(KEY_MISTRAL_ENC, cipher.encrypt(cleanMistral)) else editor.remove(KEY_MISTRAL_ENC)
-        if (cleanNasa.isNotBlank()) editor.putString(KEY_NASA_ENC, cipher.encrypt(cleanNasa)) else editor.remove(KEY_NASA_ENC)
+        if (cleanGroq.isNotBlank()) editor.putString(KEY_GROQ_ENC, encryptForStore(cleanGroq) ?: return false) else editor.remove(KEY_GROQ_ENC)
+        if (cleanMistral.isNotBlank()) editor.putString(KEY_MISTRAL_ENC, encryptForStore(cleanMistral) ?: return false) else editor.remove(KEY_MISTRAL_ENC)
+        if (cleanNasa.isNotBlank()) editor.putString(KEY_NASA_ENC, encryptForStore(cleanNasa) ?: return false) else editor.remove(KEY_NASA_ENC)
         val committed = editor.commit()
         if (!committed) return false
 
@@ -233,6 +221,7 @@ class UserApiKeysStore internal constructor(
         return true
     }
 
+    @Synchronized
     fun clearAllKeys(): Boolean {
         val committed = prefs.edit()
             .remove(KEY_GROQ_LEGACY)

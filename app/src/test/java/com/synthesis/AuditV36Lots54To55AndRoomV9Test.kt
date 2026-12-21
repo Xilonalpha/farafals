@@ -325,7 +325,7 @@ class AuditV36Lots54To55AndRoomV9Test {
 
         // SYN-522: Default failover stays strictly inside selected provider; opt-in enables cross-provider
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val keysStore = UserApiKeysStore(context)
+        val keysStore = UserApiKeysStore(context, TestApiKeyCipher())
         val service = AstrophysicsAiService(context, keysStore)
         val groqPrimary = AstrophysicsAiService.specFor(AstrophysicsAiService.MODEL_GROQ_LLAMA_70B)
         val sameProviderChain = service.buildFailoverChain(groqPrimary, allowExternalFailover = false)
@@ -400,7 +400,7 @@ class AuditV36Lots54To55AndRoomV9Test {
     @Test
     fun syn523_syn524_aiServiceCancelsInFlightHttpCallAndEnforcesGlobalBudget() = runBlocking<Unit> {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val keysStore = UserApiKeysStore(context)
+        val keysStore = UserApiKeysStore(context, TestApiKeyCipher())
         keysStore.saveKeys("gsk_test_key_1234567890", "", "")
 
         context.getSharedPreferences("synthesis_ai_choice", Context.MODE_PRIVATE)
@@ -488,7 +488,7 @@ class AuditV36Lots54To55AndRoomV9Test {
         rawPrefs.edit().putString(UserApiKeysStore.KEY_GROQ_LEGACY, secretGroq).apply()
 
         // Initializing UserApiKeysStore must auto-migrate plaintext -> AES-256-GCM encrypted & purge plaintext
-        val store = UserApiKeysStore(context)
+        val store = UserApiKeysStore(context, TestApiKeyCipher())
         assertEquals("SYN-528: Migrated key must remain readable via API", secretGroq, store.getGroqApiKey())
         assertFalse("SYN-528: Legacy plaintext preference key must be removed", rawPrefs.contains(UserApiKeysStore.KEY_GROQ_LEGACY))
         val encryptedBlob = rawPrefs.getString(UserApiKeysStore.KEY_GROQ_ENC, null)
@@ -499,6 +499,28 @@ class AuditV36Lots54To55AndRoomV9Test {
         store.clearAllKeys()
         assertEquals("", store.getGroqApiKey())
         assertFalse(rawPrefs.contains(UserApiKeysStore.KEY_GROQ_ENC))
+    }
+
+    @Test
+    fun unavailableStorageDoesNotPublishOrDeleteUnmigratedDummyKey() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences(UserApiKeysStore.PREFS_NAME, Context.MODE_PRIVATE)
+        val dummy = "dummy-token"
+        assertTrue(prefs.edit().clear().putString(UserApiKeysStore.KEY_GROQ_LEGACY, dummy).commit())
+        val failed = object : com.synthesis.data.local.KeyValueCipher {
+            override fun encrypt(plaintext: String): String = error("Storage unavailable")
+            override fun decrypt(ciphertext: String): String? = null
+        }
+        try {
+            val store = UserApiKeysStore(context, failed)
+            assertFalse(store.isGroqConfigured())
+            assertFalse(store.saveKeys("replacement-dummy", "", ""))
+            assertEquals(dummy, prefs.getString(UserApiKeysStore.KEY_GROQ_LEGACY, null))
+            assertFalse(prefs.contains(UserApiKeysStore.KEY_GROQ_ENC))
+            assertFalse(com.synthesis.data.local.UserApiKeysState(groqApiKey = dummy).toString().contains(dummy))
+        } finally {
+            prefs.edit().clear().commit()
+        }
     }
 
     // =========================================================================

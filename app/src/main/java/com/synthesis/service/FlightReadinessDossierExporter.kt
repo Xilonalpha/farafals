@@ -19,9 +19,9 @@ import javax.inject.Singleton
  * against published peer-reviewed exoplanet reference parameters.
  */
 @Singleton
-class FlightReadinessDossierExporter @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
+class FlightReadinessDossierExporter private constructor(private val cacheDirectory: () -> File) {
+    @Inject constructor(@ApplicationContext context: Context) : this({ context.cacheDir })
+    internal constructor(directory: File) : this({ directory })
 
     // SYN-398: Strict RFC 8259 JSON — NEVER serialize NaN/Infinity as non-standard tokens
     private val gson: Gson = GsonBuilder()
@@ -36,8 +36,23 @@ class FlightReadinessDossierExporter @Inject constructor(
         require(dossier.averageErrorPercent.isFinite() && dossier.maxObservedErrorPercent.isFinite()) {
             "FlightReadinessDossier contains non-finite aggregate metrics; refusing non-RFC JSON serialization."
         }
-        return gson.toJson(dossier)
+        val payload = exportPayload(dossier)
+        payload.addProperty("localPayloadSha256",digestPayload(payload))
+        return gson.toJson(payload)
     }
+
+    private fun exportPayload(dossier: FlightReadinessDossier) =
+        gson.toJsonTree(dossier).asJsonObject.apply {
+            // The engine's legacy comparison digest is not a digest of this export.
+            remove("verificationHash")
+            addProperty("reportScope","LOCAL_BENCHMARK_COMPARISON_ONLY_NOT_NASA_ESA_CERTIFICATION")
+            addProperty("digestScope","COMPACT_JSON_PAYLOAD_WITHOUT_LOCAL_PAYLOAD_SHA256")
+        }
+
+    private fun digestPayload(payload: com.google.gson.JsonObject) =
+        java.security.MessageDigest.getInstance("SHA-256")
+            .digest(payload.toString().toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(Locale.ROOT,it.toInt() and 255) }
 
     /**
      * Generates a formal, human-readable Verification & Validation (V&V) Markdown report.
@@ -46,13 +61,15 @@ class FlightReadinessDossierExporter @Inject constructor(
         val tolStr = String.format(Locale.US, "%.1f", dossier.maxErrorTolerancePercent)
         val sb = StringBuilder()
         sb.appendLine("# ASTROPHYSICS SOLVER VERIFICATION & VALIDATION (V&V) REPORT")
+        sb.appendLine("Local benchmark comparison only. Not a NASA/ESA certification or operational readiness assessment.")
+        sb.appendLine()
         sb.appendLine("**Dossier ID:** `${dossier.dossierId}`")
         sb.appendLine("**Timestamp:** `${dossier.isoTimestamp}`")
         sb.appendLine("**Benchmarks Passed:** `${dossier.passedBenchmarksCount}` / `${dossier.totalBenchmarksCount}`")
         // SYN-155: Use dossier.maxErrorTolerancePercent (8.0%) consistently instead of mismatched 1.2%
-        sb.appendLine("**Validation Status:** ${if (dossier.isMissionCertified) "✅ **ALL BENCHMARKS WITHIN TOLERANCE (< $tolStr%)**" else "⚠️ **PARTIAL PASS (OUTSIDE TOLERANCE)**"}")
+        sb.appendLine("**Validation Status:** ${if (dossier.allLocalBenchmarksPassed) "✅ **ALL BENCHMARKS WITHIN TOLERANCE (< $tolStr%)**" else "⚠️ **PARTIAL PASS (OUTSIDE TOLERANCE)**"}")
         // SYN-393: Full 64-character hex SHA-256 digest
-        sb.appendLine("**Cryptographic SHA-256 (256-bit hex):** `${dossier.verificationHash}`")
+        sb.appendLine("**Recomputed local JSON payload SHA-256:** `${digestPayload(exportPayload(dossier))}`")
         sb.appendLine()
         sb.appendLine("---")
         sb.appendLine("## 1. Executive Summary")
@@ -103,15 +120,15 @@ class FlightReadinessDossierExporter @Inject constructor(
         val implLabel = if (dossier.protocolCompliance.schemasImplementedLocally) "Implemented locally" else "Not implemented"
         val extLabel = if (dossier.protocolCompliance.schemasExternallyValidated) "Externally validated" else "Unvalidated externally"
         sb.appendLine("## 4. Export Format Support ($implLabel / $extLabel)")
-        sb.appendLine("- **NASA TFOPWG SG1 Export Schema:** ${if (dossier.protocolCompliance.nasaTfopSg1Compliant) "✅ Validated" else "ℹ️ Local exporter (not externally validated)"}")
-        sb.appendLine("- **NASA ExoFOP CTOI Export Schema:** ${if (dossier.protocolCompliance.nasaExoFopCtoiCompliant) "✅ Validated" else "ℹ️ Local exporter (not externally validated)"}")
-        sb.appendLine("- **IVOA VOTable XML v1.4 Export:** ${if (dossier.protocolCompliance.ivoaVoTableCompliant) "✅ Validated" else "ℹ️ Local exporter (not externally validated)"}")
-        sb.appendLine("- **IVOA VOEvent v2.0 Export:** ${if (dossier.protocolCompliance.ivoaVoEventCompliant) "✅ Validated" else "ℹ️ Local exporter (not externally validated)"}")
-        sb.appendLine("- **AAVSO ETD Photometry Export:** ${if (dossier.protocolCompliance.aavsoEtdCompliant) "✅ Validated" else "ℹ️ Local exporter (not externally validated)"}")
+        sb.appendLine("- **NASA TFOPWG SG1 Export Schema:** ${if (dossier.protocolCompliance.nasaTfopSg1Compliant) "✅ Local structural checks passed" else "ℹ️ Local exporter (not externally validated)"}")
+        sb.appendLine("- **NASA ExoFOP CTOI Export Schema:** ${if (dossier.protocolCompliance.nasaExoFopCtoiCompliant) "✅ Local structural checks passed" else "ℹ️ Local exporter (not externally validated)"}")
+        sb.appendLine("- **IVOA VOTable XML v1.4 Export:** ${if (dossier.protocolCompliance.ivoaVoTableCompliant) "✅ Local structural checks passed" else "ℹ️ Local exporter (not externally validated)"}")
+        sb.appendLine("- **IVOA VOEvent v2.0 Export:** ${if (dossier.protocolCompliance.ivoaVoEventCompliant) "✅ Local structural checks passed" else "ℹ️ Local exporter (not externally validated)"}")
+        sb.appendLine("- **AAVSO ETD Photometry Export:** ${if (dossier.protocolCompliance.aavsoEtdCompliant) "✅ Local structural checks passed" else "ℹ️ Local exporter (not externally validated)"}")
         sb.appendLine()
         sb.appendLine("---")
         sb.appendLine("## 5. Validation Conclusion")
-        if (dossier.isMissionCertified) {
+        if (dossier.allLocalBenchmarksPassed) {
             sb.appendLine("All ${dossier.totalBenchmarksCount} local physics benchmarks matched peer-reviewed reference parameters within tolerance (< $tolStr%; mean max error ${String.format(Locale.US, "%.3f", dossier.averageErrorPercent)}%). Note: This is an independent local software verification report, not an official NASA/ESA certification.")
         } else {
             sb.appendLine("${dossier.passedBenchmarksCount} of ${dossier.totalBenchmarksCount} benchmarks passed within tolerance (< $tolStr%; max error ${String.format(Locale.US, "%.3f", dossier.maxObservedErrorPercent)}%). Further calibration is required for failing targets.")
@@ -124,13 +141,26 @@ class FlightReadinessDossierExporter @Inject constructor(
      * Saves the Markdown and JSON dossiers to the local app export directory.
      */
     suspend fun exportDossierFiles(dossier: FlightReadinessDossier): Pair<File, File> = withContext(Dispatchers.IO) {
-        val exportDir = File(context.cacheDir, "flight_reports").apply { mkdirs() }
-        val jsonFile = File(exportDir, "${dossier.dossierId}.json")
-        val mdFile = File(exportDir, "${dossier.dossierId}.md")
-
-        jsonFile.writeText(generateJsonDossier(dossier))
-        mdFile.writeText(generateMarkdownDossier(dossier))
-
-        Pair(jsonFile, mdFile)
+        val exportDir = File(cacheDirectory(), "flight_reports").apply { mkdirs() }
+        publishDossierPair(exportDir,dossier.dossierId,
+            generateJsonDossier(dossier),generateMarkdownDossier(dossier))
     }
+}
+
+/** Publish an immutable report generation as one directory rename. Never overwrite another export. */
+internal fun publishDossierPair(dir: File, id: String, json: String, markdown: String): Pair<File,File> {
+    require(id.matches(Regex("[a-zA-Z0-9._-]{1,128}")) && id !in setOf(".",".."))
+    check(dir.isDirectory || dir.mkdirs() || dir.isDirectory)
+    val staging=java.nio.file.Files.createTempDirectory(dir.toPath(),".pending-").toFile()
+    val destination=File(dir,"report-${java.util.UUID.randomUUID()}")
+    try {
+        fun write(name: String, text: String)=java.io.FileOutputStream(File(staging,name)).use {
+            it.write(text.toByteArray(Charsets.UTF_8))
+            it.fd.sync()
+        }
+        write("$id.json",json)
+        write("$id.md",markdown)
+        java.nio.file.Files.move(staging.toPath(),destination.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+        return File(destination,"$id.json") to File(destination,"$id.md")
+    } finally { staging.deleteRecursively() }
 }

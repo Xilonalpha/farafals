@@ -51,7 +51,7 @@ fun ExomoonTidalOceanView(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Detectează exo-luni orbitând giganți gazoși prin semnătura defazată de π/2 dintre variațiile de timp (TTV) și de durată (TDV - Kipping 2009). Calculează disiparea mareică vâscoelastică (Barnes et al. 2013) pentru a identifica oceane lichide subterane sub gheață (analogi Europa/Enceladus).",
+                        "Scenarii teoretice de exoluni: estimăm TTV, TDV și încălzirea mareică. Defazajul de π/2 din modelul cinematic idealizat este o predicție, nu o măsurătoare. Nu confirmăm o lună sau un ocean.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -88,30 +88,27 @@ fun ExomoonTidalOceanView(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Transit Observables Grid
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
+                    BoxWithConstraints(
+                        modifier = Modifier.fillMaxWidth()
                             .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
-                            .padding(10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(10.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Amplitudine TTV", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
-                            Text("${String.format(Locale.US, "%.1f", result.ttvAmplitudeSeconds)} s", color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Amplitudine TDV", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
-                            Text("${String.format(Locale.US, "%.1f", result.tdvAmplitudeSeconds)} s", color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text("Defazaj Orbital", style = MaterialTheme.typography.labelSmall, color = TextSecondary, fontSize = 9.sp)
-                            Text(
-                                if (result.ttvAmplitudeSeconds > 0.0 && result.tdvAmplitudeSeconds > 0.0) "π/2 (Model Kipping)" else "N/A",
-                                color = AccentGreen,
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                        val ttv = "${String.format(Locale.US, "%.1f", result.ttvAmplitudeSeconds)} s"
+                        val tdv = "${String.format(Locale.US, "%.1f", result.tdvAmplitudeSeconds)} s"
+                        val compact = maxWidth < 360.dp ||
+                            androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                        if (compact) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ExomoonScenarioMetric("Estimare TTV", ttv)
+                                ExomoonScenarioMetric("Estimare TDV", tdv)
+                                ExomoonScenarioMetric("Defazaj observat", "Nemăsurat")
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                ExomoonScenarioMetric("Estimare TTV", ttv, Modifier.weight(1f))
+                                ExomoonScenarioMetric("Estimare TDV", tdv, Modifier.weight(1f))
+                                ExomoonScenarioMetric("Defazaj observat", "Nemăsurat", Modifier.weight(1f))
+                            }
                         }
                     }
 
@@ -152,6 +149,14 @@ fun ExomoonTidalOceanView(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ExomoonScenarioMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+        Text(value, color = AccentCyan, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
     }
 }
 

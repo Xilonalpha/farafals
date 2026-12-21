@@ -304,7 +304,7 @@ class MissionFlightBenchmarkEngine @Inject constructor() {
         // SYN-399: Dynamically execute structural schema validators against production exporters
         val compliance = ProtocolSchemaValidator.validateLocalProtocolSuite()
 
-        // SYN-393, 394, 395: Full 64-char hex SHA-256 over canonical serialization of ALL dossier fields
+        // SYN-393, 394, 395: Full 64-char hex SHA-256 over legacy benchmark comparison payload (not the exported report digest)
         val canonicalPayload = buildCanonicalDigestPayload(
             dossierId = dossierId,
             isoTimestamp = timestamp,
@@ -330,7 +330,7 @@ class MissionFlightBenchmarkEngine @Inject constructor() {
             qualificationRatePercent = qualRate,
             averageErrorPercent = avgMaxErr,
             maxObservedErrorPercent = maxObsErr,
-            isMissionCertified = results.isNotEmpty() && passedCount == results.size,
+            allLocalBenchmarksPassed = results.isNotEmpty() && passedCount == results.size,
             verificationHash = hashHex,
             benchmarkResults = results,
             systemEnvironment = FlightSystemEnvironment(

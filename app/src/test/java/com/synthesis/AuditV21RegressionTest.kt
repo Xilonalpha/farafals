@@ -619,7 +619,7 @@ class AuditV21RegressionTest {
             tolerancePct = dossier.maxErrorTolerancePercent,
             avgMaxErr = dossier.averageErrorPercent,
             maxObsErr = dossier.maxObservedErrorPercent,
-            isCertified = dossier.isMissionCertified,
+            isCertified = dossier.allLocalBenchmarksPassed,
             results = dossier.benchmarkResults,
             compliance = dossier.protocolCompliance
         )
@@ -635,7 +635,7 @@ class AuditV21RegressionTest {
             tolerancePct = dossier.maxErrorTolerancePercent,
             avgMaxErr = dossier.averageErrorPercent,
             maxObsErr = dossier.maxObservedErrorPercent,
-            isCertified = dossier.isMissionCertified,
+            isCertified = dossier.allLocalBenchmarksPassed,
             results = tamperedResults,
             compliance = dossier.protocolCompliance
         )

@@ -6,6 +6,7 @@ on:
       - '.github/workflows/research-spoc-dvr-bootstrap.yml'
       - 'repair_audit/final_release/RELEASE_GATE.md'
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt'
+      - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvrTransport.kt'
       - 'repair_audit/dv_archive/OfficialDvrReplay.kt'
       - 'repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md'
       - 'app/src/main/java/com/synthesis/ui/screens/xilon/OfficialSpocDvCard.kt'

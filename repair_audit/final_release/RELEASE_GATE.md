@@ -209,3 +209,8 @@ FAP, confirmation, release AAB signing or publication follows from these checks.
 Review [the scoped FITS disk migration and scientific checks](../fits_disk_routes/VALIDATION.md).
 Keep exact-SHA Android/API, visual, scientific and release verification required.
 No local FAP, physical mount certification, signing or publication.
+
+## Provenance and scoped SCI-001–1276 acceptance
+
+[Integrated audit and limits](../audit_registry/lot-1276.md). Intake and static
+Kotlin inventory are not completed audit or Android runtime evidence.

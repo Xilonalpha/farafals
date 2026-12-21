@@ -1,15 +1,15 @@
 # Registru cumulativ al auditului științific SINTESYS
 
-Bază versionată: `853451dfb58948f6322151c441b9a174157db9a9`, ramura `integration-rc123`. Documentul independent primit pe 21 decembrie 2026 a fost citit integral (312 linii). Versiunile istorice menționate în document nu sunt confundate cu această bază.
+Baza lotului de preluare extinsă este `19f37e75b24170881603b6a78169920c5718262e`, pe `integration-rc123`. Documentul cumulativ actual are 110.600 octeți și 936 linii, SHA-256 `dbb0ddc62c3fa9cee4ba0bb52d691984d590bae58f0d99c9487cdf72a33ce0e3`. Documentul combină mai multe commituri istorice; numărătoarea și pasajele sale nu sunt verdictul ramurii curente.
 
-[Registrul TSV](science-audit.tsv) înregistrează SCI-001–523, fără a interpreta acest număr drept totalul defectelor active. Pentru 305 poziții sursa oferă doar o descriere de grup; [descrierile păstrate](grouped-intake.md) nu inventează asocierea detaliu–identificator. Alte 218 poziții au descriere individuală. Reconcilierea pe fișiere a găsit exact **624 fișiere Kotlin urmărite în baza Git**, dintre care **342 sub `app/src/main`**. Cele **250** de fișiere inspectate (40,06%) sunt numărul raportat de auditorul sursă, nu o afirmație că acest lot a reverificat 250 sau a închis auditul.
+[Registrul TSV](science-audit.tsv) menține 1.276 de identificatori consecutivi: 567 descriși doar în grup și 709 individual. Primele 523 de rânduri preexistente au fost preluate cu starea lor; [descrierile grupate](grouped-intake.md) nu inventează asocierea subpunct–identificator. [Inventarul Kotlin](kotlin-inventory.tsv) fixează toate cele **655** fișiere `.kt` urmărite în lot, inclusiv 13 adăugate peste cele **642** ale bazei (346 producție Android, 159 teste JVM, 12 instrumentare, 125 alte trasee la bază), cu digest Git individual. **Inventariat nu înseamnă auditat.** Baza veche `853451d` conținea 624 fișiere; procentele raportate acolo nu se transferă asupra bazei noi.
 
 - `PENDING_RECONCILIATION`: constatare preluată, fără verdict nou.
 - `VERIFIED_CORRECTION` / `VERIFIED_PROTECTION`: corecție sau protecție verificată; testul, rezultatul, calea și limitele de verificare sunt obligatorii.
 - `PARTIALLY_VERIFIED`: există verificări efective, dar o parte din cerință rămâne.
 - `NEEDS_EXPERIMENT` / `EXTERNAL_BLOCKER`: niciuna nu echivalează cu remediere.
 
-`PATCH_IN_THIS_CHANGE` desemnează commitul care introduce rândul și fișierele în aceeași modificare; se rezolvă fără autoreferință folosind `git log -1 -S '<eticheta distinctă a rezultatului>' -- repair_audit/audit_registry/science-audit.tsv`. Linkurile de commit și starea exactă CI sunt transmise separat. `python3 repair_audit/audit_registry/verify-registry.py` verifică univocitatea și schema, nu validitatea științifică a celor 523 de poziții.
+`PATCH_IN_THIS_CHANGE` desemnează commitul care introduce rândul și fișierele în aceeași modificare; se rezolvă fără autoreferință folosind `git log -1 -S '<eticheta distinctă a rezultatului>' -- repair_audit/audit_registry/science-audit.tsv`. Linkurile de commit și starea exactă CI sunt transmise separat. `python3 repair_audit/audit_registry/verify-registry.py` verifică univocitatea și schema, nu validitatea științifică a celor 1.276 de poziții.
 
 ## Referințe primare pentru prioritățile lotului
 

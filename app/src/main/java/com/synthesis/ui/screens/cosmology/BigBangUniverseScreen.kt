@@ -52,7 +52,7 @@ fun BigBangUniverseScreen(
     }
 
     val snapshot = remember(currentZ) { solver.evaluateAtRedshift(currentZ) }
-    val expansionCurve = remember(solver) { solver.computeExpansionCurve(samples = 48) }
+    val expansionCurve = remember(solver) { solver.computeExpansionCurve(samples = 48).toList() }
 
     Column(
         modifier = modifier
@@ -311,7 +311,7 @@ fun BigBangUniverseScreen(
                     Icon(Icons.Default.AutoGraph, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        "CURBA DE EXPANSIUNE FRIEDMANN a(t) (0 → 13.8 Gyr)",
+                        "CURBA DE EXPANSIUNE FRIEDMANN a(t) (z ≤ 1100)",
                         color = AccentCyan,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
@@ -363,26 +363,28 @@ fun BigBangUniverseScreen(
                             style = Stroke(width = 4f)
                         )
 
-                        // Highlight selected epoch point
-                        val selX = padLeft + (snapshot.ageAtZBillionYears / maxT).toFloat().coerceIn(0f, 1f) * plotW
-                        val selY = padTop + (1f - snapshot.scaleFactorA.toFloat().coerceIn(0f, 1f)) * plotH
-                        drawLine(
-                            color = AccentAmber.copy(alpha = 0.45f),
-                            start = Offset(selX, padTop),
-                            end = Offset(selX, padTop + plotH),
-                            strokeWidth = 2f
-                        )
-                        drawCircle(color = AccentAmber, radius = 9f, center = Offset(selX, selY))
-                        drawCircle(color = Color.White, radius = 4f, center = Offset(selX, selY))
+                        if (snapshot.isWithinValidatedDomain) {
+                            // Highlight selected epoch point
+                            val selX = padLeft + (snapshot.ageAtZBillionYears / maxT).toFloat().coerceIn(0f, 1f) * plotW
+                            val selY = padTop + (1f - snapshot.scaleFactorA.toFloat().coerceIn(0f, 1f)) * plotH
+                            drawLine(
+                                color = AccentAmber.copy(alpha = 0.45f),
+                                start = Offset(selX, padTop),
+                                end = Offset(selX, padTop + plotH),
+                                strokeWidth = 2f
+                            )
+                            drawCircle(color = AccentAmber, radius = 9f, center = Offset(selX, selY))
+                            drawCircle(color = Color.White, radius = 4f, center = Offset(selX, selY))
+                        }
                     }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Big Bang (t = 0)", color = TextSecondary, fontSize = 10.sp)
+                    Text("Originea axei (t = 0)", color = TextSecondary, fontSize = 10.sp)
                     Text("t(z) = ${formatCosmicAge(snapshot.ageAtZBillionYears)}", color = AccentAmber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Text("Prezent (13.8 Gyr, a=1)", color = TextSecondary, fontSize = 10.sp)
+                    Text("Prezent (a=1)", color = TextSecondary, fontSize = 10.sp)
                 }
             }
         }

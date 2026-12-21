@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter
+import com.synthesis.engine.validation.TessSpocDvrTransport
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.ArchiveKey
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.Evidence
 import androidx.compose.material3.Text
@@ -27,13 +28,8 @@ import com.synthesis.R
 import com.synthesis.ui.i18n.LocalAppLanguage
 import com.synthesis.ui.i18n.localizedAppContext
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 
 /** Independent archive import: nothing here receives or changes an app BLS result. */
 @Composable
@@ -58,6 +54,7 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
     var message by remember { mutableStateOf<DvrMessage?>(null) }
     var numeric by remember { mutableStateOf<Evidence.Numeric?>(null) }
     val scope = rememberCoroutineScope()
+    val cacheDir = LocalContext.current.cacheDir
     AlertDialog(
         modifier = Modifier.testTag("spoc_dv_dialog"),
         onDismissRequest = close,
@@ -109,9 +106,7 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
                         busy = true
                         scope.launch {
                             try {
-                                when (val result = withContext(Dispatchers.IO) {
-                                    TessSpocDvBootstrapImporter.readVerifiedDvr(fetchDvr(verifiedUrl, key.productFilename), key)
-                                }) {
+                                when (val result = TessSpocDvrTransport.fetchVerified(key, cacheDir)) {
                                     is Evidence.Numeric -> numeric = result
                                     is Evidence.Unavailable -> message = if (result.reason == TessSpocDvBootstrapImporter.Reason.ARCHIVE_REPORTED_ZERO) {
                                         DvrMessage(R.string.spoc_dv_archive_zero)
@@ -156,35 +151,4 @@ private fun explicitArchiveKey(file: String, tce: String, period: String, epoch:
     val match = dvrName.matchEntire(file) ?: return null
     return ArchiveKey(file, match.groupValues[3].toLong(), match.groupValues[1].toInt(),
         match.groupValues[2].toInt(), tce.toIntOrNull() ?: return null, period, epoch)
-}
-
-private fun fetchDvr(verifiedUrl: String, filename: String, allowMastRedirect: Boolean = true): ByteArray {
-    val connection = URL(verifiedUrl).openConnection() as HttpsURLConnection
-    try {
-        connection.instanceFollowRedirects = false
-        connection.connectTimeout = 12_000
-        connection.readTimeout = 12_000
-        connection.setRequestProperty("Accept", "application/xml, text/xml")
-        val status = connection.responseCode
-        if (allowMastRedirect) {
-            val redirect = TessSpocDvBootstrapImporter.officialRedirect(status, connection.getHeaderField("Location"), filename)
-            if (redirect != null) return fetchDvr(redirect, filename, allowMastRedirect = false)
-        }
-        if (status != 200) throw IOException("MAST HTTP $status")
-        val limit = TessSpocDvBootstrapImporter.MAX_XML_BYTES
-        if (connection.contentLength > limit) throw IOException("MAST DVR is too large")
-        connection.inputStream.use { input ->
-            val output = ByteArrayOutputStream()
-            val block = ByteArray(8192)
-            while (true) {
-                val count = input.read(block)
-                if (count < 0) break
-                if (output.size() > limit - count) throw IOException("MAST DVR is too large")
-                output.write(block, 0, count)
-            }
-            return output.toByteArray()
-        }
-    } finally {
-        connection.disconnect()
-    }
 }

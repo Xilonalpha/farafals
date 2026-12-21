@@ -156,7 +156,7 @@ fun AdvancedDiscoveryScreen(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { _ ->
         pendingAlertTarget?.let { target ->
-            viewModel.triggerGpsTransitNotification(target.candidateName)
+            viewModel.triggerGpsTransitNotification(target)
         }
         pendingAlertTarget = null
         showGpsAlertRationaleDialog = false
@@ -175,7 +175,7 @@ fun AdvancedDiscoveryScreen(
         AlertDialog(
             onDismissRequest = {
                 showGpsAlertRationaleDialog = false
-                pendingAlertTarget?.let { viewModel.triggerGpsTransitNotification(it.candidateName) }
+                pendingAlertTarget?.let { viewModel.triggerGpsTransitNotification(it) }
                 pendingAlertTarget = null
             },
             icon = {
@@ -222,7 +222,7 @@ fun AdvancedDiscoveryScreen(
                 TextButton(
                     onClick = {
                         showGpsAlertRationaleDialog = false
-                        pendingAlertTarget?.let { viewModel.triggerGpsTransitNotification(it.candidateName) }
+                        pendingAlertTarget?.let { viewModel.triggerGpsTransitNotification(it) }
                         pendingAlertTarget = null
                     },
                     modifier = Modifier.testTag("use_estimated_coords_button")
@@ -600,7 +600,7 @@ fun AdvancedDiscoveryScreen(
                             pendingAlertTarget = target
                             showGpsAlertRationaleDialog = true
                         } else {
-                            viewModel.triggerGpsTransitNotification(target.candidateName)
+                            viewModel.triggerGpsTransitNotification(target)
                         }
                     },
                     onExport = { target, format ->

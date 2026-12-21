@@ -1,13 +1,16 @@
 package com.synthesis.service
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.synthesis.MainActivity
 import com.synthesis.ui.i18n.localizedAppContext
 import com.synthesis.ui.i18n.AppLanguageManager
@@ -17,8 +20,6 @@ import com.synthesis.domain.model.exoplanet.LiveTransitTarget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.cos
-import kotlin.math.sin
 
 @Singleton
 class GpsTransitNotifier @Inject constructor(
@@ -66,19 +67,25 @@ class GpsTransitNotifier @Inject constructor(
         val dec = target.declination
         val durationH = target.transitDurationHours
         if (target.timeScale != "BTJD" || !durationH.isFinite() || durationH <= 0.0 ||
-            !target.nextTransitEpochBtjd.isFinite()) {
+            !target.nextTransitEpochBtjd.isFinite() || !target.periodDays.isFinite() || target.periodDays <= 0.0) {
             return Pair(false, strings.getString(R.string.notif_transit_invalid_ephemeris, targetName))
         }
-        val currentBtjd = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
-            .computeTargetBtjdOrNull(nowMillis, ra, dec)
-            ?: return Pair(false, strings.getString(R.string.notif_transit_invalid_coordinates, targetName))
-        val hours = (target.nextTransitEpochBtjd - durationH / 48.0 - currentBtjd) * 24.0
-        if (!hours.isFinite() || kotlin.math.abs(hours) > 24.0 * 36525.0) {
+        val radar = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
+        fun forward(millis: Long) = radar.computeTargetBtjdOrNull(millis, ra, dec)
+        if (forward(nowMillis) == null) {
+            return Pair(false, strings.getString(R.string.notif_transit_invalid_coordinates, targetName))
+        }
+        val halfDurationDays = durationH / 48.0
+        val ingressMillis = TransitAlertPolicy.estimateEpochMillis(
+            target.nextTransitEpochBtjd - halfDurationDays, nowMillis, ::forward,
+        )
+        val egressMillis = TransitAlertPolicy.estimateEpochMillis(
+            target.nextTransitEpochBtjd + halfDurationDays, nowMillis, ::forward,
+        )
+        if (ingressMillis == null || egressMillis == null || ingressMillis >= egressMillis) {
             return Pair(false, strings.getString(R.string.notif_transit_missing_ingress, targetName))
         }
-
-        val ingressMillis = nowMillis + kotlin.math.round(hours * 3_600_000.0).toLong()
-        val egressMillis = ingressMillis + kotlin.math.round(durationH * 3_600_000.0).toLong()
+        val hours = (ingressMillis.toDouble() - nowMillis.toDouble()) / 3_600_000.0
 
         val localTimeFormat = java.text.SimpleDateFormat("HH:mm (d MMM)", strings.resources.configuration.locales[0])
         val localClockTime = localTimeFormat.format(java.util.Date(ingressMillis))
@@ -121,7 +128,7 @@ class GpsTransitNotifier @Inject constructor(
 
         createNotificationChannel(strings)
         val title = strings.getString(R.string.notif_transit_title)
-        val message = when {
+        val estimate = when {
             isPastEgress -> strings.getString(R.string.notif_transit_ended, targetName, visibilityNote)
             isInPredictedWindow -> strings.getString(
                 R.string.notif_transit_in_window, targetName, constellation, ra, dec,
@@ -138,6 +145,7 @@ class GpsTransitNotifier @Inject constructor(
             )
         }
 
+        val message = strings.getString(R.string.notif_transit_model_estimate, estimate)
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -157,16 +165,27 @@ class GpsTransitNotifier @Inject constructor(
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
 
+        val notificationManager = NotificationManagerCompat.from(context)
+        val systemManager = context.getSystemService(NotificationManager::class.java)
+        val permissionGranted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(
+            context, Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        val channel = systemManager?.getNotificationChannel(CHANNEL_ID)
+        if (!permissionGranted || !notificationManager.areNotificationsEnabled() ||
+            channel == null || channel.importance == NotificationManager.IMPORTANCE_NONE) {
+            return Pair(false, strings.getString(R.string.notif_transit_post_blocked))
+        }
         val sent = try {
-            val notificationManager = NotificationManagerCompat.from(context)
-            notificationManager.notify(NOTIFICATION_ID, builder.build())
+            notificationManager.notify(
+                TransitAlertPolicy.eventTag(target.ticId, targetName, target.periodDays, target.nextTransitEpochBtjd),
+                NOTIFICATION_ID, builder.build(),
+            )
             true
-        } catch (_: SecurityException) {
-            false
-        } catch (_: Exception) {
+        } catch (_: RuntimeException) {
             false
         }
 
-        return Pair(sent, message)
+        return if (sent) Pair(true, strings.getString(R.string.notif_transit_post_requested, message))
+        else Pair(false, strings.getString(R.string.notif_transit_post_failed))
     }
 }

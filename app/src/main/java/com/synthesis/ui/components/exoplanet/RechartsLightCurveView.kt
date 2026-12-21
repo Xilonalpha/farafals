@@ -3,6 +3,7 @@ package com.synthesis.ui.components.exoplanet
 import android.annotation.SuppressLint
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.OutlinedButton
+import com.synthesis.ui.i18n.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -48,31 +51,47 @@ fun XilonDetectionRechartsView(
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         border = BorderStroke(1.dp, DarkBorder)
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AndroidView(
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            var rendererUnavailable by remember(html) { mutableStateOf(false) }
+            if (rendererUnavailable) {
+                OutlinedButton(onClick = { rendererUnavailable = false }) { Text("Reload chart") }
+            } else AndroidView(
                 factory = { ctx ->
                     WebView(ctx).apply {
                         setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                         settings.apply {
                             javaScriptEnabled = true
-                            domStorageEnabled = true
+                            blockNetworkLoads = true
+                            allowFileAccess = false
+                            allowContentAccess = false
+                            domStorageEnabled = false
+                            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                             loadWithOverviewMode = true
                             useWideViewPort = true
                             cacheMode = WebSettings.LOAD_NO_CACHE
                         }
                         setBackgroundColor(android.graphics.Color.TRANSPARENT)
                         webViewClient = object : WebViewClient() {
-                            override fun onRenderProcessGone(
-                                view: WebView?,
-                                detail: RenderProcessGoneDetail?
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView, request: WebResourceRequest
                             ): Boolean = true
+
+                            override fun onRenderProcessGone(
+                                view: WebView, detail: RenderProcessGoneDetail
+                            ): Boolean {
+                                rendererUnavailable = true
+                                return true
+                            }
                         }
-                        loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
                     }
                 },
                 update = { webView ->
-                    webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                    if (!rendererUnavailable && webView.tag != html) {
+                        webView.tag = html
+                        webView.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                    }
                 },
+                onRelease = WebView::destroy,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -148,6 +167,7 @@ internal fun buildHtmlFromXilonDetection(
 <html lang="$htmlLang">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -171,8 +191,8 @@ internal fun buildHtmlFromXilonDetection(
 <body>
   <div class="hdr">
     <div>
-      <div class="title">$titlePrefix • TIC ${res.star.ticId}</div>
-      <div class="sub">${res.archivalCrossMatch.canonicalName} • $dipsWord: $dipsCount</div>
+      <div class="title">$titlePrefix • TIC ${xilonChartHtmlText(res.star.ticId)}</div>
+      <div class="sub">${xilonChartHtmlText(res.archivalCrossMatch.canonicalName)} • $dipsWord: $dipsCount</div>
     </div>
     <span class="pill">SNR ${snrStr}</span>
   </div>

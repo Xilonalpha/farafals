@@ -2,6 +2,7 @@ package com.synthesis.domain.model.xilon
 
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import java.time.Instant
 
 enum class TicRenderEngine(val label: String) {
     RECHARTS("Recharts JS (D3 / SVG)"),
@@ -15,8 +16,8 @@ enum class Tic1419AnalysisTab(val label: String) {
 }
 
 /**
- * Verified TIC v8.2 stellar dossier for TIC 141913165 (2MASS J06190025-7258472).
- * ExoFOP-TESS snapshot 2026-12-17. No inference about SPOC coverage.
+ * Local TIC v8.2 stellar dossier for TIC 141913165 (2MASS J06190025-7258472).
+ * The static snapshot retrieval timestamp is undocumented; no inference about SPOC coverage.
  */
 data class Tic141913165ReportData(
     @SerializedName("targetIdentifiers")
@@ -91,15 +92,24 @@ data class Tic141913165ReportData(
     )
 
     data class VettingAndArchivalCrossMatch(
-        @SerializedName("nasaPscompparsMatch") val nasaPscompparsMatch: Boolean = false,
-        @SerializedName("nasaToiMatch") val nasaToiMatch: Boolean = false,
+        @SerializedName("nasaPscompparsMatch") val nasaPscompparsMatch: Boolean? = null,
+        @SerializedName("nasaToiMatch") val nasaToiMatch: Boolean? = null,
         @SerializedName("officialDisposition") val officialDisposition: String = "STEA TIC v8.2 — statut arhivă neverificat live",
         @SerializedName("vettingNotes") val vettingNotes: String = "Date de catalog locale; absența unui tranzit în datele locale nu demonstrează absența din arhive.",
         @SerializedName("dataSource") val dataSource: String = "ExoFOP-TESS TIC v8.2 (TESS Input Catalog v8.2, snapshot static).",
         @SerializedName("pipeline") val pipeline: String = "Static Catalog Snapshot Only (No Synthetic Photometry).",
         @SerializedName("snapshotDateIso") val snapshotDateIso: String = "UNKNOWN",
         @SerializedName("isStaticSnapshot") val isStaticSnapshot: Boolean = true,
-        @SerializedName("requiresLiveVerification") val requiresLiveVerification: Boolean = true
+        @SerializedName("requiresLiveVerification") val requiresLiveVerification: Boolean = true,
+        @SerializedName("liveVerifiedAtIso") val liveVerifiedAtIso: String? = null,
+        @SerializedName("lastSuccessfulQuery") val lastSuccessfulQuery: SuccessfulArchiveQuery? = null
+    )
+
+    data class SuccessfulArchiveQuery(
+        val verifiedAtIso: String,
+        val sourceLabel: String,
+        val nasaToiMatch: Boolean,
+        val nasaPscompparsMatch: Boolean,
     )
 
     /**
@@ -110,15 +120,17 @@ data class Tic141913165ReportData(
         nasaToiExists: Boolean?,
         nasaPsExists: Boolean?,
         verifiedAtIso: String,
-        liveSourceLabel: String = "NASA Exoplanet Archive TAP / ExoFOP-TESS Live Query"
+        liveSourceLabel: String = "NASA Exoplanet Archive TAP / ExoFOP-TESS Live Query",
+        now: Instant = Instant.now(),
     ): Tic141913165ReportData {
-        if (nasaToiExists == null || nasaPsExists == null || runCatching { java.time.Instant.parse(verifiedAtIso) }.getOrNull() == null) {
+        val verifiedAt = runCatching { Instant.parse(verifiedAtIso) }.getOrNull()
+        if (nasaToiExists == null || nasaPsExists == null ||
+            verifiedAt == null || verifiedAt.isAfter(now) || liveSourceLabel.isBlank()) {
             return copy(
                 targetIdentifiers = targetIdentifiers.copy(status = "ARCHIVE_STATUS_UNVERIFIED"),
-                vettingAndArchivalCrossMatch = vettingAndArchivalCrossMatch.copy(
-                    isStaticSnapshot = true,
-                    requiresLiveVerification = true,
-                    officialDisposition = "SNAPSHOT STATIC NEVERIFICAT LIVE (Interogare indisponibilă la $verifiedAtIso)"
+                vettingAndArchivalCrossMatch = VettingAndArchivalCrossMatch(
+                    officialDisposition = "SNAPSHOT STATIC NEVERIFICAT LIVE (Interogare indisponibilă sau neverificabilă)",
+                    lastSuccessfulQuery = vettingAndArchivalCrossMatch.lastSuccessfulQuery,
                 )
             )
         }
@@ -142,26 +154,65 @@ data class Tic141913165ReportData(
                 nasaToiMatch = toiFound,
                 officialDisposition = disp,
                 dataSource = liveSourceLabel,
-                snapshotDateIso = verifiedAtIso,
                 isStaticSnapshot = false,
-                requiresLiveVerification = false
+                requiresLiveVerification = false,
+                liveVerifiedAtIso = verifiedAt.toString(),
+                lastSuccessfulQuery = SuccessfulArchiveQuery(verifiedAt.toString(), liveSourceLabel, toiFound, psFound),
             )
         )
+    }
+
+    private fun hasPhysicalFields(): Boolean {
+        val id = targetIdentifiers
+        val host = hostStellarProperties
+        val transit = transitObservationalParameters
+        val planet = derivedPlanetaryCharacteristics
+        fun positive(v: Double?) = v == null || (v.isFinite() && v > 0.0)
+        fun nonnegative(v: Double?) = v == null || (v.isFinite() && v >= 0.0)
+        fun fraction(v: Double?, upper: Double) = v == null || (v.isFinite() && v in 0.0..upper)
+        return id.raDeg >= 0.0 && id.raDeg < 360.0 && id.decDeg in -90.0..90.0 &&
+            id.galacticLongitudeL >= 0.0 && id.galacticLongitudeL < 360.0 &&
+            id.galacticLatitudeB in -90.0..90.0 && id.tessMag.isFinite() &&
+            positive(id.timeBjdTdb) && (id.timeBtjd?.isFinite() != false) &&
+            listOf(host.starRadiusSolar, host.starMassSolar, host.starTeffKelvin, host.starDistancePc,
+                transit.periodDays, transit.durationHours, planet.planetRadiusEarth, planet.estimatedMassEarth,
+                planet.surfaceGravityG, planet.bulkDensityGCm3, planet.escapeVelocityKmS,
+                planet.equilibriumTempKelvin, planet.semiMajorAxisAu).all(::positive) &&
+            fraction(transit.depthPpm, 1_000_000.0) && fraction(transit.depthPpt, 1000.0) &&
+            nonnegative(transit.transitSnrSigma) && nonnegative(transit.profileSymmetryDeltaSigma) &&
+            fraction(transit.secondaryEclipsePpm, 1_000_000.0)
     }
 
     companion object {
         val DEFAULT = Tic141913165ReportData()
 
-        val RAW_JSON_REPORT: String = Gson().toJson(DEFAULT)
+        val RAW_JSON_REPORT: String = com.google.gson.GsonBuilder().serializeNulls().create().toJson(DEFAULT)
 
         fun fromJsonOrNull(json: String): Tic141913165ReportData? {
             if (json.isBlank()) return null
             return try {
-                val parsed = Gson().fromJson(json, Tic141913165ReportData::class.java)
+                val document = com.google.gson.JsonParser.parseString(json).asJsonObject
+                fun hasNumbers(section: String, vararg names: String): Boolean {
+                    val fields = document.getAsJsonObject(section) ?: return false
+                    return names.all { key ->
+                        val value = fields.get(key)
+                        value?.isJsonPrimitive == true && value.asJsonPrimitive.isNumber
+                    }
+                }
+                // Do not fill missing imported facts with the curated defaults of this dossier.
+                if (!hasNumbers("targetIdentifiers", "raDeg", "decDeg", "galacticLongitudeL", "galacticLatitudeB", "tessMag") ||
+                    !hasNumbers("hostStellarProperties", "starRadiusSolar", "starMassSolar", "starTeffKelvin", "starDistancePc")
+                ) return null
+                val parsed = Gson().fromJson(document, Tic141913165ReportData::class.java)
                 if (parsed?.targetIdentifiers == null || parsed.targetIdentifiers.ticId != "141913165" ||
                     parsed.transitObservationalParameters == null || parsed.hostStellarProperties == null ||
                     parsed.derivedPlanetaryCharacteristics == null || parsed.literatureAndCrossReference == null ||
-                    parsed.vettingAndArchivalCrossMatch == null) null else parsed
+                    parsed.vettingAndArchivalCrossMatch == null || !parsed.hasPhysicalFields()) null
+                // An imported description cannot attest that a request ran on this device.
+                else parsed.copy(
+                    targetIdentifiers = parsed.targetIdentifiers.copy(status = "ARCHIVE_STATUS_UNVERIFIED"),
+                    vettingAndArchivalCrossMatch = VettingAndArchivalCrossMatch(),
+                )
             } catch (_: Exception) {
                 null
             }

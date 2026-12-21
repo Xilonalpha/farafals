@@ -34,4 +34,8 @@
     <string name="notif_transit_ended">La finestra di transito prevista per %1$s è terminata: l’uscita è già avvenuta secondo le effemeridi. %2$s</string>
     <string name="notif_transit_in_window">Finestra di transito prevista in corso per %1$s in %2$s (RA %3$s, Dec %4$s, V_mag %5$s, durata %6$s h). Non confermata da fotometria in tempo reale. %7$s</string>
     <string name="notif_transit_upcoming">Inizio previsto: %1$s (%2$s). Obiettivo: %3$s in %4$s (RA %5$s, Dec %6$s, V_mag %7$s, fattibilità: %8$s). %9$s</string>
+    <string name="notif_transit_model_estimate">%1$s Modello geocentrico approssimativo; incertezza orbitale non propagata.</string>
+    <string name="notif_transit_post_blocked">Le notifiche sono bloccate dal permesso Android, dalle impostazioni dell’app o dal canale dei transiti.</string>
+    <string name="notif_transit_post_requested">Notifica inoltrata ad Android; visualizzazione non confermata. %1$s</string>
+    <string name="notif_transit_post_failed">Impossibile inoltrare ad Android la notifica del transito.</string>
 </resources>

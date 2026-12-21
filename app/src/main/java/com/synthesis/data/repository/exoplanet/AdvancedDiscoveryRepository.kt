@@ -123,7 +123,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                 stellarWindDensityProtonsCm3 = 2500.0,
                 stellarXuvFluxEarthUnits = 120.0
             ).copy(
-                assumedScenarioInputsNote = "Parametri măsurați (Agol et al. 2021): M=0.692 M⊕, R=0.920 R⊕, a=0.029 AU, P_rot≈P_orb=6.10 d (blocare mareică asumată). Parametri asumați de scenariu (nemăsurați direct): fracție nucleu 0.33, v_vânt=600 km/s, n_p=2500 cm⁻³, F_XUV=120×Terra."
+                assumedScenarioInputsNote = "Repere publicate (Agol et al. 2021): M≈0.692 M⊕, R≈0.920 R⊕; intrări rotunjite M=0.69 M⊕, R=0.92 R⊕, a=0.029 AU. Rotația este ipotetic sincronă cu orbita (146.4 h), nu măsurată. Parametri asumați de scenariu (nemăsurați direct): fracție nucleu 0.33, v_vânt=600 km/s, n_p=2500 cm⁻³, F_XUV=120×Terra."
             ),
             spaceWeatherEngine.evaluateMagnetosphereAndShielding(
                 planetName = "Proxima Centauri b (Habitable Zone M-Dwarf Flare Test — Scenariu)",
@@ -137,7 +137,7 @@ class AdvancedDiscoveryRepository @Inject constructor(
                 stellarWindDensityProtonsCm3 = 1800.0,
                 stellarXuvFluxEarthUnits = 85.0
             ).copy(
-                assumedScenarioInputsNote = "Parametri observaționali (Anglada-Escudé 2016 / Faria 2022): M sin i ≈ 1.07 M⊕, a=0.0485 AU, P_orb=11.19 d. Parametri asumați de scenariu (nemăsurați direct): R=1.03 R⊕, fracție nucleu 0.33, v_vânt=550 km/s, n_p=1800 cm⁻³, F_XUV=85×Terra."
+                assumedScenarioInputsNote = "Parametri observaționali (Anglada-Escudé 2016 / Faria 2022): M sin i ≈ 1.07 M⊕, a=0.0485 AU, P_orb=11.19 d. Modelul folosește M sin i drept proxy pentru masă, nu masă adevărată măsurată. Rotația sincronă (268.5 h) este asumată. Parametri de scenariu: R=1.03 R⊕, fracție nucleu 0.33, v_vânt=550 km/s, n_p=1800 cm⁻³, F_XUV=85×Terra."
             )
         )
     }

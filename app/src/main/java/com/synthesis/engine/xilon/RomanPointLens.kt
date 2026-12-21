@@ -141,8 +141,9 @@ internal object RomanPointLens {
         val key = checkpoint?.let { fingerprint(rows, minDays, maxDays, checkActive) }
         val state = if (checkpoint != null && key != null)
             readCheckpoint(checkpoint, key, coarse)?.takeIf {
-                it.best?.let { b -> b.peakDay > first && b.peakDay < last &&
-                    b.einsteinDays in minDays..maxDays && b.flatChi2 == flat } ?: true
+                // Byte integrity alone does not establish that the saved optimum
+                // is a fit of these measurements. Refit its one trial on resume.
+                it.best?.let { b -> evaluate(b.peakDay, b.einsteinDays, b.impact) == b } ?: true
             } else null
         best = state?.best
         fun save(cursor: Int, refinement: Int) {

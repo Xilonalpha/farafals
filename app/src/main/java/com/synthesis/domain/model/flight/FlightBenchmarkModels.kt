@@ -77,7 +77,7 @@ data class FlightReadinessDossier(
     val qualificationRatePercent: Double,
     val averageErrorPercent: Double, // Mean of per-target maxErrorPercent (NOT statistical variance)
     val maxObservedErrorPercent: Double,
-    val isMissionCertified: Boolean,
+    val allLocalBenchmarksPassed: Boolean,
     val verificationHash: String,
     val benchmarkResults: List<BenchmarkValidationResult>,
     val systemEnvironment: FlightSystemEnvironment,

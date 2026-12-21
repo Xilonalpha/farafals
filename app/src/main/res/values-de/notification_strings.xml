@@ -34,4 +34,8 @@
     <string name="notif_transit_ended">Das vorhergesagte Transitfenster für %1$s ist beendet: Der Austritt ist laut Ephemeride vorbei. %2$s</string>
     <string name="notif_transit_in_window">Vorhergesagtes Transitfenster für %1$s in %2$s läuft (RA %3$s, Dekl. %4$s, V_mag %5$s, Dauer %6$s h). Nicht durch Live-Photometrie bestätigt. %7$s</string>
     <string name="notif_transit_upcoming">Vorhergesagter Beginn: %1$s (%2$s). Ziel: %3$s in %4$s (RA %5$s, Dekl. %6$s, V_mag %7$s, Machbarkeit: %8$s). %9$s</string>
+    <string name="notif_transit_model_estimate">%1$s Näherungsweises geozentrisches Modell; die Unsicherheit der Ephemeride wurde nicht fortgepflanzt.</string>
+    <string name="notif_transit_post_blocked">Android-Berechtigung, App-Einstellungen oder der Transitkanal blockieren die Benachrichtigungen.</string>
+    <string name="notif_transit_post_requested">Benachrichtigung an Android übergeben; Anzeige nicht bestätigt. %1$s</string>
+    <string name="notif_transit_post_failed">Die Transitbenachrichtigung konnte nicht an Android übermittelt werden.</string>
 </resources>

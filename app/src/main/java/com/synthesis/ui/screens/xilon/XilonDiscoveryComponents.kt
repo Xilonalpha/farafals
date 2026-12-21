@@ -1919,7 +1919,7 @@ fun Trl9FlightReadinessDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color(0xFF00E676))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Text("Se rulează suita de calificare pe exoplanetele de referință NASA...", color = TextPrimary, fontSize = 12.sp)
+                        Text("Se rulează verificările locale pe exoplanete de referință din arhiva NASA...", color = TextPrimary, fontSize = 12.sp)
                     }
                 } else if (dossier != null) {
                     Text(
@@ -1929,11 +1929,12 @@ fun Trl9FlightReadinessDialog(
                         fontSize = 13.sp
                     )
                     Text(
-                        "Eroare medie: ${String.format(Locale.US, "%.3f%%", dossier.averageErrorPercent)} • Hash: ${dossier.verificationHash.take(16)}...",
+                        "Eroare medie: ${String.format(Locale.US, "%.3f%%", dossier.averageErrorPercent)}",
                         color = TextSecondary,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
                     )
+                    Text("Rezultate locale, fără certificare de misiune.", color = TextSecondary, fontSize = 11.sp)
                     dossier.benchmarkResults.forEach { bm ->
                         Surface(
                             color = DarkBackground,

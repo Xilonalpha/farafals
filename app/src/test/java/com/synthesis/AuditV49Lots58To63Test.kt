@@ -460,7 +460,7 @@ class AuditV49Lots58To63Test {
     fun syn599_syn600_userApiKeysStoreReturnsCommitResult() {
         val context: Context = ApplicationProvider.getApplicationContext()
         context.getSharedPreferences(UserApiKeysStore.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().commit()
-        val store = UserApiKeysStore(context)
+        val store = UserApiKeysStore(context, TestApiKeyCipher())
 
         val savedOk = store.saveKeys("gsk_test_key_1234", "", "nasa_user_token_5678")
         assertTrue(savedOk)

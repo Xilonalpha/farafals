@@ -12,7 +12,7 @@ import kotlin.math.pow
 /**
  * Space Weather & Magnetospheric Shielding Engine
  *
- * Implements:
+ * Scenario approximations, not an observational retrieval or a calibrated dynamo:
  * 1. Christensen et al. (2009, Nature 457:167) convective buoyancy-flux core dynamo scaling
  *    (rotation-independent in the low-Rossby rapid-rotator regime; Coriolis attenuation only for slow/tidally locked rotators).
  * 2. Chapman-Ferraro magnetopause standoff radius with standard magnetopause compression
@@ -63,7 +63,7 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
         val mPlanetKg = planetMassEarth * M_EARTH_KG
         val rPlanetM = planetRadiusEarth * R_EARTH_M
 
-        // 1. Christensen et al. (2009) buoyancy-flux dynamo scaling
+        // 1. Heuristic proxies inspired by Christensen et al. (2009), not published fit coefficients.
         val coreRadiusFractionRatio = (coreMassFraction / 0.32).pow(1.0 / 3.0)
         val coreDensityRatio = (planetMassEarth / planetRadiusEarth.pow(3)).coerceAtLeast(0.05)
         val buoyancyFluxRatio = (planetMassEarth.pow(0.75) / planetRadiusEarth.pow(2)).coerceAtLeast(0.01)
@@ -127,7 +127,7 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
             rStandoffRp >= 1.2 || rawLifetimeGyr >= 1.0 ->
                 ShieldingVerdict.CRITICAL_STRIPPING_WARNING
             else ->
-                ShieldingVerdict.ATMOSPHERE_EVAPORATED_AIRLESS_ROCK
+                ShieldingVerdict.MODELED_SEVERE_EROSION_RISK
         }
 
         val lifeStr = if (rawLifetimeGyr.isFinite()) String.format(Locale.US, "%.2f Gyr", rawLifetimeGyr) else ">1000 Gyr"
@@ -143,7 +143,7 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
                     "comprimă magnetopauza la ${String.format(Locale.US, "%.1f", rStandoffRp)} R_p. " +
                     "XUV termic: ${String.format(Locale.US, "%.2f", thermalXuvLossKgS)} kg/s + non-termic: ${String.format(Locale.US, "%.2f", nonThermalIonLossKgS)} kg/s " +
                     "(timp caracteristic: $lifeStr; $atmNote)."
-            ShieldingVerdict.ATMOSPHERE_EVAPORATED_AIRLESS_ROCK ->
+            ShieldingVerdict.MODELED_SEVERE_EROSION_RISK ->
                 "SCENARIU RISC SEVER DE ERODARE (nu confirmă absența atmosferei): Presiunea dinamică (${String.format(Locale.US, "%.1f", pRamNanoPa)} nPa) " +
                     "comprimă magnetopauza la ${String.format(Locale.US, "%.2f", rStandoffRp)} R_p; " +
                     "XUV termic: ${String.format(Locale.US, "%.2f", thermalXuvLossKgS)} kg/s + non-termic: ${String.format(Locale.US, "%.2f", nonThermalIonLossKgS)} kg/s " +
@@ -170,7 +170,11 @@ class SpaceWeatherMagnetosphereEngine @Inject constructor() {
             thermalXuvLossRateKgS = thermalXuvLossKgS,
             nonThermalIonLossRateKgS = nonThermalIonLossKgS,
             rawAtmosphericLifetimeGyr = rawLifetimeGyr,
-            isEarthScaledAtmosphereScenario = isEarthScaled
+            isEarthScaledAtmosphereScenario = isEarthScaled,
+            modelAssumptionsNote = "Dinam: proxy-uri M/R³ și M^0.75/R² cu praguri; atenuarea rotației peste 240 h (minim 0.25) nu este o calibrare Rossby. " +
+                "Magnetopauză: echilibru static dipol–presiune dinamică, f₀=2.44 (nu se interpretează ca limită fizică sub suprafață). " +
+                "XUV: model energetic cu ε=0.12 asumată; termen ionic separat cu coeficienți euristici. " +
+                "M_atm=$atmMassKg kg ($atmNote)."
         )
     }
 }

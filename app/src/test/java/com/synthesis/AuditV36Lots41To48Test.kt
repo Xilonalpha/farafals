@@ -146,14 +146,14 @@ class AuditV36Lots41To48Test {
         val targets = engine.getBenchmarkBlackHoles()
         val isolated = targets.first { !it.isBinaryMergerContext }
         val isolatedProfile = engine.computeRelativisticProfile(isolated)
-        assertNull("SYN-430: Isolated BH must have null GW chirp frequency", isolatedProfile.gravitationalWaveChirpFrequencyHz)
+        assertNull("SYN-430: Isolated BH must have null GW chirp frequency", isolatedProfile.sourceFrameSchwarzschildIscoScaleHz)
         assertNull("SYN-430: Isolated BH must have null radiated GW mass", isolatedProfile.gravitationalWaveRadiatedMassSolar)
 
         val binary = targets.first { it.isBinaryMergerContext }
         val binaryProfile = engine.computeRelativisticProfile(binary)
-        assertNotNull("SYN-430: Binary merger context must compute GW chirp frequency", binaryProfile.gravitationalWaveChirpFrequencyHz)
+        assertNotNull("SYN-430: Binary merger context must compute GW chirp frequency", binaryProfile.sourceFrameSchwarzschildIscoScaleHz)
         assertNotNull("SYN-430: Binary merger context must compute radiated GW mass", binaryProfile.gravitationalWaveRadiatedMassSolar)
-        assertTrue(binaryProfile.gravitationalWaveChirpFrequencyHz!! > 0.0)
+        assertTrue(binaryProfile.sourceFrameSchwarzschildIscoScaleHz!! > 0.0)
     }
 
     // =========================================================================

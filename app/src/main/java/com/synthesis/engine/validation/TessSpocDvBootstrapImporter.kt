@@ -1,9 +1,14 @@
 package com.synthesis.engine.validation
 
-import java.io.StringReader
+import java.io.File
+import java.io.FilterReader
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.PushbackReader
+import java.security.DigestInputStream
+import java.util.concurrent.CancellationException
 import java.math.BigDecimal
 import java.net.URI
-import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
 import javax.xml.parsers.SAXParserFactory
@@ -132,21 +137,52 @@ object TessSpocDvBootstrapImporter {
      * unrelated/user XML as official archive content. This parser verifies document identity,
      * not the network chain; it never substitutes a threshold, SDE, MES, or local estimate.
      */
-    fun readVerifiedDvr(xml: ByteArray, key: ArchiveKey): Evidence {
+    fun readVerifiedDvr(xml: ByteArray, key: ArchiveKey): Evidence =
+        readVerifiedDvr(xml.size.toLong(), key, {}, xml::inputStream)
+
+    internal fun readVerifiedDvr(xml: File, key: ArchiveKey, ensureReading: () -> Unit = {}): Evidence =
+        readVerifiedDvr(xml.length(), key, ensureReading, xml::inputStream)
+
+    private fun readVerifiedDvr(length: Long, key: ArchiveKey, ensureReading: () -> Unit,
+                                open: () -> InputStream): Evidence {
         val source = verifiedSourceUrl(key) ?: return Evidence.Unavailable(Reason.INVALID_KEY)
-        if (xml.isEmpty() || xml.size > MAX_XML_BYTES) return Evidence.Unavailable(Reason.INVALID_XML)
+        if (length !in 1L..MAX_XML_BYTES.toLong()) return Evidence.Unavailable(Reason.INVALID_XML)
+        val digest = MessageDigest.getInstance("SHA-256")
         val h = try {
-            val text = Charsets.UTF_8.newDecoder()
+            val decoder = Charsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
-                .decode(ByteBuffer.wrap(xml)).toString().removePrefix("\uFEFF")
-            // No external or internal entity declarations. A Reader also prevents re-decoding XML bytes
-            // under a user-supplied character encoding that could bypass this scan.
-            if (text.contains("<!DOCTYPE") || text.contains("<!ENTITY"))
-                return Evidence.Unavailable(Reason.INVALID_XML)
-            DvrHandler(key).apply {
+            PushbackReader(InputStreamReader(DigestInputStream(open(), digest), decoder).buffered(), 1).use { raw ->
+                val first = raw.read()
+                if (first >= 0 && first != 0xFEFF) raw.unread(first)
+                // Scan across buffer boundaries before handing each chunk to SAX. Reject declarations
+                // consistently on Android and JVM without relying on optional SAX features.
+                val reader = object : FilterReader(raw) {
+                    var tail = ""
+                    override fun read(dst: CharArray, off: Int, len: Int): Int {
+                        ensureReading()
+                        val size = super.read(dst, off, minOf(len, 8192))
+                        if (size > 0) {
+                            val sample = tail + String(dst, off, size)
+                            if ("<!DOCTYPE" in sample || "<!ENTITY" in sample) throw SAXException("DVR entity declaration")
+                            tail = sample.takeLast(8)
+                        }
+                        return size
+                    }
+                    override fun read(): Int {
+                        val single = CharArray(1)
+                        return if (read(single, 0, 1) < 0) -1 else single[0].code
+                    }
+                    override fun close() = Unit // Outer scope owns the stream.
+                }
+                val handler = DvrHandler(key)
                 val factory = SAXParserFactory.newInstance().apply { isNamespaceAware = true; isValidating = false }
-                factory.newSAXParser().parse(InputSource(StringReader(text)), this)
+                factory.newSAXParser().parse(InputSource(reader), handler)
+                val remainder = CharArray(8192)
+                while (reader.read(remainder) >= 0) { /* Validate UTF-8 and hash through EOF. */ }
+                handler
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             return Evidence.Unavailable(Reason.INVALID_XML)
         }
@@ -166,7 +202,7 @@ object TessSpocDvBootstrapImporter {
             return Evidence.Unavailable(Reason.INVALID_BOOTSTRAP)
         // The archive stores rounded finite numeric output. A literal zero is not proof of no risk.
         if (p.signum() == 0) return Evidence.Unavailable(Reason.ARCHIVE_REPORTED_ZERO)
-        val digest = MessageDigest.getInstance("SHA-256").digest(xml).joinToString("") { "%02x".format(it) }
-        return Evidence.Numeric(c.significance!!, source, key, digest, h.taskId!!, c.transitCount)
+        val sha256 = digest.digest().joinToString("") { "%02x".format(it) }
+        return Evidence.Numeric(c.significance!!, source, key, sha256, h.taskId!!, c.transitCount)
     }
 }

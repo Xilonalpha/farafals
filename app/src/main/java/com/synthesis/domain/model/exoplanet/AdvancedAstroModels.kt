@@ -307,7 +307,7 @@ data class ExomoonTidalOceanResult(
 enum class ShieldingVerdict(val title: String, val description: String) {
     MODELED_LOW_EROSION_RISK("Risc Modelat Scăzut de Erodare (Scenariu Retenție)", "În scenariul modelat, magnetopauza depășește 2 R_p și durata de retenție depășește 4 Gyr (nu confirmă locuibilitatea)."),
     CRITICAL_STRIPPING_WARNING("Risc Modelat Moderat/Ridicat de Compresie", "Presiunea dinamică a vântului stelar comprimă magnetopauza și accelerează pierderea non-termică modelată."),
-    ATMOSPHERE_EVAPORATED_AIRLESS_ROCK("Risc Modelat Sever de Erodare Atmosferică", "În scenariul instantaneu modelat, compresia magnetosferei și rata de pierdere sugerează risc sever de eroziune (nu confirmă absența atmosferei).")
+    MODELED_SEVERE_EROSION_RISK("Risc Modelat Sever de Erodare Atmosferică", "În scenariul instantaneu modelat, compresia magnetosferei și rata de pierdere sugerează risc sever de eroziune (nu confirmă absența atmosferei).")
 }
 
 data class MagnetosphereShieldingResult(
@@ -333,5 +333,12 @@ data class MagnetosphereShieldingResult(
     val rawAtmosphericLifetimeGyr: Double = estimatedAtmosphericLifetimeGyr,
     val isEarthScaledAtmosphereScenario: Boolean = true,
     val modelAssumptionsNote: String = "Scenariu modelat: pierderea termică XUV (Owen & Wu 2013, ε=0.12) este separată de eroziunea non-termică modulată magnetic; masă atmosferică inițială scalată după Pământ.",
-    val assumedScenarioInputsNote: String = "Parametrii de vânt stelar, flux XUV și fracția de nucleu sunt ipoteze de scenariu (nemăsurați direct)."
-)
+    val assumedScenarioInputsNote: String = "Rotația, structura nucleului, vântul și fluxul XUV sunt intrări de scenariu; furnizarea unei valori nu dovedește măsurarea ei."
+) {
+    val scenarioInputValues: String get() =
+        "P_rot=$rotationPeriodHours h; f_core=$coreMassFraction; v_wind=$stellarWindVelocityKms km/s; " +
+            "n_p=$stellarWindDensityProtonsCm3 cm⁻³; F_XUV=$stellarXuvFluxEarthUnits × 4.5 mW/m²."
+    val interpretationLimit: String get() =
+        "Scenariu instantaneu, nu observație. Timpul M_atm / (dM/dt) nu este evoluție integrată și nu confirmă absența atmosferei. " +
+            "Vântul și XUV sunt intrări locale la orbită, fără rescalare după distanță."
+}

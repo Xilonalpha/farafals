@@ -167,7 +167,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
         val deltaEq = (sigmaEq - 2.0 * rEval + aAbs * aAbs).coerceAtLeast(1e-9)
         val metricA = (sigmaEq + aAbs * aAbs).pow(2) - aAbs * aAbs * deltaEq
         val lapseAlpha = sqrt((deltaEq * sigmaEq / metricA).coerceIn(1e-9, 1.0))
-        val gravitationalRedshift = (1.0 / lapseAlpha) - 1.0
+        val zamoTimeRatio = 1.0 / lapseAlpha
 
         // Schwarzschild order-of-magnitude Hawking evaporation time (Page 1976):
         val evaporationYears = exp(ln(EVAP_LIFETIME_SOLAR_YEARS) + 3.0 * ln(mSolar))
@@ -186,7 +186,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
         val scenarioNote = if (binaryTotalMass != null) {
             "Scenariu teoretic de fuziune binară (M_tot=${String.format(java.util.Locale.US, "%.1f", binaryTotalMass)} M☉, " +
                 "raport mase q=${String.format(java.util.Locale.US, "%.2f", mergerMassRatioQ)}, " +
-                "η=${String.format(java.util.Locale.US, "%.3f", symmetricMassRatioEta)}, spinuri nealiniate nemodelate): " +
+                "η=${String.format(java.util.Locale.US, "%.3f", symmetricMassRatioEta)}, spinuri nemodelate; estimarea radiației este independentă de masa remanentului, nu un bilanț de masă pentru acest obiect): " +
                 "frecvență ISCO în cadrul sursei; fracțiune radiată ≈ ${String.format(java.util.Locale.US, "%.2f", radiatedFraction * 100.0)}% din M_tot."
         } else {
             "N/A — ${target.name} este tratată ca gaură neagră izolată (frecvența ISCO GW și energia radiată necesită un scenariu explicit de fuziune binară)."
@@ -199,7 +199,7 @@ class BlackHoleRelativityEngine @Inject constructor() {
         }
 
         require(listOf(rG, rS, rH, rIscoKm, rPhotonKm,
-            efficiencyPercent, vIscoOverC, hawkingTempK, gravitationalRedshift, evaporationYears).all { it.isFinite() }) {
+            efficiencyPercent, vIscoOverC, hawkingTempK, zamoTimeRatio, evaporationYears).all { it.isFinite() }) {
             "Relativistic profile exceeds numerical range"
         }
         require(rG > 0.0 && hawkingTempK > 0.0 && evaporationYears > 0.0)
@@ -210,12 +210,12 @@ class BlackHoleRelativityEngine @Inject constructor() {
             iscoRadiusKm = rIscoKm,
             photonSphereRadiusKm = rPhotonKm,
             shadowDiameterMicroArcsec = shadowDiameterMicroArcsec,
-            penroseEnergyEfficiencyPercent = efficiencyPercent,
+            novikovThorneIscoEfficiencyPercent = efficiencyPercent,
             iscoVelocityFractionC = vIscoOverC,
             hawkingTemperatureKelvin = hawkingTempK,
-            gravitationalRedshiftAt1_5Rg = gravitationalRedshift,
+            zamoCoordinateToProperTimeRatioAt1_5Horizon = zamoTimeRatio,
             evaporationLifetimeYears = evaporationYears,
-            gravitationalWaveChirpFrequencyHz = gwChirpFreqHz,
+            sourceFrameSchwarzschildIscoScaleHz = gwChirpFreqHz,
             gravitationalWaveRadiatedMassSolar = gwRadiatedMassSolar,
             gwMergerMassRatioQ = if (binaryTotalMass != null) mergerMassRatioQ else null,
             gwMergerScenarioNote = scenarioNote,
