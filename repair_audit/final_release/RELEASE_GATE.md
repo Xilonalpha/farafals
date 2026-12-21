@@ -203,3 +203,9 @@ and [checkpoint validation](../bls_checkpoint_semantics/README.md) are local
 checks, not a replacement for the complete, exact-commit CI matrix. Keep the
 dedicated FITS Android tests and the Android process-restart check. No local
 FAP, confirmation, release AAB signing or publication follows from these checks.
+
+## FITS disk routes and science/transport guards
+
+Review [the scoped FITS disk migration and scientific checks](../fits_disk_routes/VALIDATION.md).
+Keep exact-SHA Android/API, visual, scientific and release verification required.
+No local FAP, physical mount certification, signing or publication.

@@ -10,7 +10,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
 import java.net.URLEncoder
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -151,6 +153,16 @@ class TessFitsLightCurveEngine @Inject constructor(
     )
 
     private class RejectedCurve(reason: String) : Exception(reason)
+    internal class FitsMemoryBudgetExceeded : IOException("FITS processing heap budget reached")
+
+    // Decoding and detrending still need rows in heap. Budget for boxed working
+    // values, cadence-ID set, row objects and copies, not just primitive arrays.
+    private fun requireFitsHeap(workingBytes: Long) {
+        val runtime = Runtime.getRuntime()
+        val free = runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory())
+        if (workingBytes > (free - 8L * 1024 * 1024).coerceAtLeast(0L) / 2)
+            throw FitsMemoryBudgetExceeded()
+    }
 
     private class RosterCoverage(var complete: Boolean = true)
     private data class VerifiedCurve(val product: MastProductRef, val table: ParsedFitsTable,
@@ -161,25 +173,24 @@ class TessFitsLightCurveEngine @Inject constructor(
     ): VerifiedCurve {
         val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" +
             URLEncoder.encode(product.dataUri, "UTF-8")
-        val bytes = downloadBoundedBytes(url, 18 * 1024 * 1024)
-            ?: throw RejectedCurve("DOWNLOAD_FAILED_OR_TOO_LARGE")
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        val parseContext = kotlinx.coroutines.currentCoroutineContext()
-        val table = parseTessFitsLightCurve(bytes) { parseContext.ensureActive() }
-            ?: throw RejectedCurve("INVALID_FITS")
-        val expected = product.indexedSector ?: product.sectorLabel.removePrefix("Sector ").toIntOrNull()
-        if (expected != null && table.sector != expected) throw RejectedCurve("SECTOR_MISMATCH")
-        if (table.headerTicId?.let { vettingTic(it) }?.trimStart('0') != tic)
-            throw RejectedCurve("TIC_MISMATCH")
-        if (table.qualityFlagStatus != "FILTERED_QUALITY_ZERO") throw RejectedCurve("UNVERIFIED_QUALITY")
-        if (table.times.size < 40) throw RejectedCurve("INSUFFICIENT_CADENCES")
-        val ctx = kotlinx.coroutines.currentCoroutineContext()
-        val rows = detrendLightCurve(table.times, table.fluxes, table.fluxErrors,
-            preserveNativeSampling = preserveNativeSampling, checkActive = { ctx.ensureActive() })
-        if (rows.size < 20 || !rows.first().btjd.isFinite() || !rows.last().btjd.isFinite() ||
-            rows.last().btjd <= rows.first().btjd) throw RejectedCurve("INSUFFICIENT_BASELINE")
-        val sha = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 0xff) }
-        return VerifiedCurve(product, table, rows, bytes.size, sha)
+        return downloadFitsFile(url).use { owned ->
+            val parseContext = kotlinx.coroutines.currentCoroutineContext()
+            parseContext.ensureActive()
+            val table = parseTessFitsLightCurve(owned.file) { parseContext.ensureActive() }
+                ?: throw RejectedCurve("INVALID_FITS")
+            val expected = product.indexedSector ?: product.sectorLabel.removePrefix("Sector ").toIntOrNull()
+            if (expected != null && table.sector != expected) throw RejectedCurve("SECTOR_MISMATCH")
+            if (table.headerTicId?.let { vettingTic(it) }?.trimStart('0') != tic)
+                throw RejectedCurve("TIC_MISMATCH")
+            if (table.qualityFlagStatus != "FILTERED_QUALITY_ZERO") throw RejectedCurve("UNVERIFIED_QUALITY")
+            if (table.times.size < 40) throw RejectedCurve("INSUFFICIENT_CADENCES")
+            val ctx = kotlinx.coroutines.currentCoroutineContext()
+            val rows = detrendLightCurve(table.times, table.fluxes, table.fluxErrors,
+                preserveNativeSampling = preserveNativeSampling, checkActive = { ctx.ensureActive() })
+            if (rows.size < 20 || !rows.first().btjd.isFinite() || !rows.last().btjd.isFinite() ||
+                rows.last().btjd <= rows.first().btjd) throw RejectedCurve("INSUFFICIENT_BASELINE")
+            VerifiedCurve(product, table, rows, owned.length.toInt(), owned.sha256)
+        }
     }
 
     /** The published WASP-12 reference uses sector 20 two-minute SPOC observations. */
@@ -266,6 +277,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                     break
                 } catch (e: CancellationException) {
                     throw e
+                } catch (_: FitsMemoryBudgetExceeded) {
+                    rejected.add("${candidate.sectorLabel}: FITS_MEMORY_BUDGET")
                 } catch (e: java.io.IOException) {
                     rejected.add("${candidate.sectorLabel}: DOWNLOAD_FAILED")
                 } catch (e: RejectedCurve) {
@@ -395,48 +408,29 @@ class TessFitsLightCurveEngine @Inject constructor(
             return PixelAudit("INVALID_EPHEMERIS", uri)
         val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" + URLEncoder.encode(uri, "UTF-8")
         val ctx = kotlinx.coroutines.currentCoroutineContext()
-        return kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-            val call = okHttpClient.newBuilder().readTimeout(45, java.util.concurrent.TimeUnit.SECONDS)
-                .callTimeout(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS).build()
-                .newCall(Request.Builder().url(url).build())
-            continuation.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : okhttp3.Callback {
-                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
-                    continuation.resumeWith(Result.success(PixelAudit("DOWNLOAD_FAILED", uri,
-                        diagnostic = e.javaClass.simpleName)))
-                }
-
-                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
-                    val result = try {
-                        response.use { r ->
-                            val body = r.body
-                            if (!r.isSuccessful || body == null) PixelAudit("UNAVAILABLE", uri, diagnostic = "HTTP ${r.code}")
-                            else {
-                                val digest = java.security.MessageDigest.getInstance("SHA-256")
-                                val hashed = java.security.DigestInputStream(body.byteStream().buffered(),digest)
-                                java.io.DataInputStream(hashed).use { input ->
-                                    val review = TessPixelAudit.read(input,tic,sector,epoch,period,duration) {
-                                        ctx.ensureActive()
-                                        checkActive()
-                                    }
-                                    // A positive row count is assigned only after the
-                                    // parser verifies every observed HDU and exact EOF.
-                                    review.copy(uri=uri, sourceSha256 = if (review.totalRows > 0)
-                                        digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) } else null)
-                                }
-                            }
+        val pixelClient = okHttpClient.newBuilder().readTimeout(45, java.util.concurrent.TimeUnit.SECONDS)
+            .callTimeout(timeoutSeconds, java.util.concurrent.TimeUnit.SECONDS).build()
+        return try {
+            downloadFitsFile(url, pixelClient, addressLimit = Long.MAX_VALUE, checkActive = checkActive).use { owned ->
+                withContext(Dispatchers.IO) {
+                    java.io.DataInputStream(owned.file.inputStream().buffered()).use { input ->
+                        val review = TessPixelAudit.read(input,tic,sector,epoch,period,duration) {
+                            ctx.ensureActive()
+                            checkActive()
                         }
-                    } catch (e: CancellationException) {
-                        continuation.resumeWith(Result.failure(e))
-                        return
-                    } catch (e: java.io.IOException) {
-                        PixelAudit("DOWNLOAD_FAILED",uri, diagnostic = e.javaClass.simpleName)
-                    } catch (e: Exception) {
-                        PixelAudit("INVALID_OR_UNSUPPORTED",uri, diagnostic = e.javaClass.simpleName)
+                        // A positive row count means all required HDUs and exact EOF were verified.
+                        review.copy(uri = uri, sourceSha256 = owned.sha256.takeIf { review.totalRows > 0 })
                     }
-                    continuation.resumeWith(Result.success(result))
                 }
-            })
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: MastFitsHttp) {
+            PixelAudit("UNAVAILABLE", uri, diagnostic = "HTTP ${e.status}")
+        } catch (e: IOException) {
+            PixelAudit("DOWNLOAD_FAILED", uri, diagnostic = e.javaClass.simpleName)
+        } catch (e: Exception) {
+            PixelAudit("INVALID_OR_UNSUPPORTED", uri, diagnostic = e.javaClass.simpleName)
         }
     }
 
@@ -691,39 +685,99 @@ class TessFitsLightCurveEngine @Inject constructor(
         add("values", JsonArray().apply { values.forEach { add(it) } })
     }
 
-    private suspend fun downloadBoundedBytes(url: String, maxBytes: Int): ByteArray? =
+    private class MastFitsHttp(val status: Int) : IOException("MAST HTTP $status")
+
+    private class StagedLightCurve(val file: File, val length: Long, val sha256: String) : AutoCloseable {
+        override fun close() { java.nio.file.Files.deleteIfExists(file.toPath()) }
+    }
+
+    /** File offsets in the shared parser are Int, not a scientific selection criterion. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private suspend fun downloadFitsFile(url: String, client: OkHttpClient = okHttpClient,
+                                         addressLimit: Long = Int.MAX_VALUE.toLong(),
+                                         checkActive: () -> Unit = {}): StagedLightCurve =
         kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-            val call = okHttpClient.newCall(Request.Builder().url(url).get().build())
+            val call = client.newCall(Request.Builder().url(url).header("Accept-Encoding", "identity").get().build())
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object : okhttp3.Callback {
-                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
-                    continuation.resumeWith(Result.failure(e))
+                override fun onFailure(call: okhttp3.Call, e: IOException) {
+                    if (continuation.isActive) continuation.resumeWith(Result.failure(e))
                 }
 
                 override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
                     val result = runCatching {
-                        response.use bounded@{ resp ->
+                        response.use { resp ->
+                            if (!continuation.isActive) throw CancellationException()
+                            if (resp.code != 200) throw MastFitsHttp(resp.code)
                             val body = resp.body
-                            if (!resp.isSuccessful || body == null || !continuation.isActive) return@bounded null
+                            if (body == null || resp.header("Content-Range") != null ||
+                                resp.header("Content-Encoding")?.equals("identity", true) == false)
+                                throw RejectedCurve("DOWNLOAD_RESPONSE_NOT_COMPLETE")
                             val expected = body.contentLength()
-                            if (expected > maxBytes) return@bounded null
-                            val out = ByteArrayOutputStream()
-                            val buf = ByteArray(16 * 1024)
-                            body.byteStream().use { input ->
-                                while (continuation.isActive) {
-                                    val read = input.read(buf)
-                                    if (read < 0) break
-                                    if (read > maxBytes - out.size()) return@bounded null
-                                    out.write(buf, 0, read)
+                            if (expected < 0 && resp.protocol in setOf(okhttp3.Protocol.HTTP_1_0, okhttp3.Protocol.HTTP_1_1) &&
+                                !resp.header("Transfer-Encoding").equals("chunked", ignoreCase = true))
+                                throw RejectedCurve("DOWNLOAD_FRAMING_UNVERIFIED")
+                            if (expected > addressLimit) throw RejectedCurve("FITS_ADDRESS_LIMIT")
+                            // The platform default temporary directory is app-private on Android.
+                            val stage = File.createTempFile("sintesys-lc-", ".fits")
+                            var delivered = false
+                            try {
+                                fun requireRoom(additional: Long) {
+                                    val free = stage.usableSpace
+                                    val reserve = 32L * 1024 * 1024
+                                    if (free < reserve || additional > free - reserve)
+                                        throw IOException("FITS staging storage reserve reached")
                                 }
+                                requireRoom(expected.coerceAtLeast(0))
+                                val digest = MessageDigest.getInstance("SHA-256")
+                                val buffer = ByteArray(64 * 1024)
+                                var count = 0L
+                                stage.outputStream().use { output ->
+                                    body.byteStream().use { input ->
+                                        while (continuation.isActive) {
+                                            checkActive()
+                                            val n = input.read(buffer)
+                                            if (n < 0) break
+                                            if (n == 0) continue
+                                            if (n > addressLimit - count)
+                                                throw RejectedCurve("FITS_ADDRESS_LIMIT")
+                                            if (expected >= 0 && n > expected - count)
+                                                throw java.io.EOFException("MAST FITS response length mismatch")
+                                            requireRoom(n.toLong())
+                                            output.write(buffer, 0, n)
+                                            digest.update(buffer, 0, n)
+                                            count += n
+                                        }
+                                    }
+                                }
+                                if (!continuation.isActive) throw CancellationException()
+                                if (count < 2880 || count % 2880L != 0L ||
+                                    (expected >= 0 && count != expected) || stage.length() != count)
+                                    throw java.io.EOFException("Incomplete MAST FITS")
+                                val directHash = digest.digest()
+                                val stagedDigest = MessageDigest.getInstance("SHA-256")
+                                stage.inputStream().use { input ->
+                                    while (continuation.isActive) {
+                                        checkActive()
+                                        val n = input.read(buffer)
+                                        if (n < 0) break
+                                        stagedDigest.update(buffer, 0, n)
+                                    }
+                                }
+                                if (!continuation.isActive) throw CancellationException()
+                                if (!MessageDigest.isEqual(directHash, stagedDigest.digest()) || stage.length() != count)
+                                    throw IOException("MAST FITS staging verification failed")
+                                val hash = directHash.joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                                StagedLightCurve(stage, count, hash).also { delivered = true }
+                            } finally {
+                                if (!delivered) java.nio.file.Files.deleteIfExists(stage.toPath())
                             }
-                            if (!continuation.isActive || out.size() > maxBytes) return@bounded null
-                            if (expected >= 0 && out.size().toLong() != expected)
-                                throw java.io.EOFException("MAST FITS response length mismatch")
-                            out.toByteArray()
                         }
                     }
-                    continuation.resumeWith(result)
+                    val owned = result.getOrNull()
+                    if (owned != null) {
+                        continuation.resume(owned) { runCatching { owned.close() } }
+                    } else if (continuation.isActive) continuation.resumeWith(result)
                 }
             })
         }
@@ -817,6 +871,8 @@ class TessFitsLightCurveEngine @Inject constructor(
 
             while (blockStart + 2880L <= totalLen && !headerEnded) {
                 checkActive()
+                // A formal END card is mandatory; bound growing metadata by actual heap.
+                requireFitsHeap((headerMap.size.toLong() + 36L) * 320L)
                 for (cardIdx in 0 until 36) {
                     val cardStart = (blockStart + cardIdx * 80L).toInt()
                     val card = input.card(cardStart)
@@ -965,6 +1021,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                         timeCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B') &&
                         fluxCol.typeCode in setOf('D', 'E', 'J', 'K', 'I', 'B')
                     ) {
+                        requireFitsHeap(rowCount.toLong() * 256L)
                         val timesList = ArrayList<Double>(min(rowCount, 30000))
                         val fluxList = ArrayList<Double>(min(rowCount, 30000))
                         val errList = usableError?.let { ArrayList<Double>(min(rowCount, 30000)) }

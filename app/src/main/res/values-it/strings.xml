@@ -12,7 +12,7 @@
 
     <!-- Hardware Montatura Telescopio -->
     <string name="notif_usb_detached_title">Telescopio Disconnesso Fisicamente</string>
-    <string name="notif_usb_detached_desc">Il cavo USB della montatura è stato scollegato. I motori e i comandi GoTo sono stati arrestati automaticamente per sicurezza.</string>
+    <string name="notif_usb_detached_desc">Il cavo USB della montatura si è scollegato. L’arresto dei motori non è confermato. Se la montatura si muove, usa la pulsantiera fisica.</string>
 
     <!-- Finestre Permessi Runtime -->
     <string name="perm_camera_title">Autorizzazione Fotocamera Richiesta per AR</string>

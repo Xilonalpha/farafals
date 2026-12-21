@@ -47,7 +47,9 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
         onAttempt: () -> Unit = {},
         afterChunk: (Call, Long, Long?) -> Unit = { _, _, _ -> },
         asFile: Boolean = false,
+        minFreeBytes: Long = 0,
     ): Result {
+        require(minFreeBytes >= 0)
         val key = sha(url.toByteArray())
         val part = File(dir, "part-$key")
         val meta = File(dir, "meta-$key")
@@ -73,7 +75,7 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
                 previous(part, meta, max)
             }
             try {
-                return transfer(url, max, part, meta, old, progress, afterChunk, asFile)
+                return transfer(url, max, part, meta, old, progress, afterChunk, asFile, minFreeBytes)
             } catch (e: IOException) {
                 val transient = when (e) {
                     is TooLarge, is LocalStorage, is SSLPeerUnverifiedException -> false
@@ -105,6 +107,7 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
     private suspend fun transfer(
         url: String, max: Int, part: File, meta: File, old: Partial?,
         progress: (Long, Long?) -> Unit, afterChunk: (Call, Long, Long?) -> Unit, asFile: Boolean,
+        minFreeBytes: Long,
     ): Result = suspendCancellableCoroutine { continuation ->
         val request = Request.Builder().url(url).header("Accept-Encoding", "identity")
         if (old != null) request.header("Range", "bytes=${old.offset}-").header("If-Range", old.tag)
@@ -158,12 +161,19 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
                         }
                         disk {
                             if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Transfer directory unavailable")
-                            // Per-request cap + a bounded pool of six partials, even after long interruptions.
+                            // Bounded pool of six partials, even after long interruptions.
                             dir.listFiles()?.filter { it.name.startsWith("part-") && it != part }
                                 ?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach {
                                     discard(it, File(dir, "meta-" + it.name.removePrefix("part-")))
                                 }
                         }
+                        fun requireDiskRoom(additional: Long) {
+                            if (minFreeBytes == 0L) return
+                            val free = dir.usableSpace
+                            if (free < minFreeBytes || additional > free - minFreeBytes)
+                                throw LocalStorage(IOException("Transfer storage reserve reached"))
+                        }
+                        requireDiskRoom(total?.minus(offset) ?: 0L)
                         val digest = MessageDigest.getInstance("SHA-256")
                         if (offset > 0 && (part.length() != offset || disk { fileSha(part, digest) } != old?.sha256))
                             throw RangeMismatch()
@@ -179,6 +189,7 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
                                             if (n < 0) break
                                             if (n > max - count) throw TooLarge()
                                             if (total != null && n > total - count) throw RangeMismatch()
+                                            requireDiskRoom(n.toLong())
                                             disk { output.write(buffer, 0, n) }
                                             digest.update(buffer, 0, n)
                                             count += n

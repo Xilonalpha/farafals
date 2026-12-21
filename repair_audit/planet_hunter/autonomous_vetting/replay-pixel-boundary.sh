@@ -20,6 +20,6 @@ cp=${SINTESYS_FITS_CLASSPATH:?provide Gson, OkHttp, Okio, Retrofit, javax.inject
     "$src"/engine/xilon/{TessFitsLightCurveEngine,MastPagedRows,TessPixelCompanion,TessPixelAudit,TessProductIndex,TessArchivePhotometry,TransitShape,HunterSectorPlanner,PlanetHunterPolicy}.kt \
     "$src"/engine/astrometry/AstrometryEngine.kt \
     "$src"/data/remote/api/MastPortalAndGaiaApis.kt \
-    "$src"/domain/model/xilon/XilonModels.kt "$src"/domain/model/exoplanet/{PhotometricModels,StellarTemplateModels}.kt \
+    "$src"/domain/model/xilon/XilonModels.kt "$src"/domain/model/exoplanet/{PhotometricModels,StellarTemplateModels,PointLensMagnification}.kt \
     "$out/VettingTic.kt" "$out/Wasp126Test.kt"
 GITHUB_WORKSPACE="$out" java -Xmx800m -cp "$out/run.jar:$cp" org.junit.runner.JUnitCore com.synthesis.engine.xilon.Wasp126Test

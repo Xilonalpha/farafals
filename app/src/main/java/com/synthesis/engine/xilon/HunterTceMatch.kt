@@ -17,6 +17,29 @@ internal data class HunterTceMatch(val multiplier: Int, val localPeriodIsLonger:
     val predictedLongEvents: Long)
 
 internal object HunterTceMatcher {
+    /** A span alone can bridge gaps. Require cadence coverage in both predicted
+     * transit windows at two distinct long cycles before acting on an association.
+     * This is a geometric check, not a claim that two flux dips were measured. */
+    fun hasPairedCoverage(match: HunterTceMatch, local: HunterEphemeris, archive: HunterEphemeris,
+                          timesBtjd: Sequence<Double>): Boolean {
+        if (match.predictedLongEvents < 2 || local.tic != archive.tic) return false
+        val long = if (match.localPeriodIsLonger) local else archive
+        val short = if (match.localPeriodIsLonger) archive else local
+        fun coveredCycle(time: Double, ephemeris: HunterEphemeris): Double? {
+            val phase = (time - ephemeris.epochBtjd) / ephemeris.periodDays
+            if (!phase.isFinite() || abs(phase) >= (1L shl 50)) return null
+            val cycle = round(phase)
+            return cycle.takeIf { abs(phase - cycle) <= ephemeris.durationHours / (48 * ephemeris.periodDays) }
+        }
+        var first: Double? = null
+        for (t in timesBtjd) {
+            val cycle = coveredCycle(t, long) ?: continue
+            if (coveredCycle(t, short) == null) continue
+            if (first == null) first = cycle else if (cycle != first) return true
+        }
+        return false
+    }
+
     // Identification heuristic, not a significance or confirmation test.
     // Compare 1:1 and simple aliases across the photometric time span, in BTJD/TDB.
     fun compare(local: HunterEphemeris, archive: HunterEphemeris, startBtjd: Double, endBtjd: Double): HunterTceMatch? {

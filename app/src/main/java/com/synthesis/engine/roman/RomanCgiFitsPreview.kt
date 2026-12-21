@@ -1,7 +1,8 @@
 package com.synthesis.engine.roman
 
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import java.io.DataInputStream
+import java.io.File
+import java.io.FileInputStream
 import java.security.MessageDigest
 
 internal data class RomanCgiImagePreview(
@@ -11,6 +12,40 @@ internal data class RomanCgiImagePreview(
     val auxiliaryAudit: RomanCgiFitsPreview.AuxiliaryAudit? = null,
 )
 
+internal class RomanFitsSource private constructor(val size: Int, private val open: (Int) -> DataInputStream) {
+    fun at(offset: Int) = open(offset)
+    fun digest(): String {
+        val hash=MessageDigest.getInstance("SHA-256")
+        at(0).use { input ->
+            val buffer=ByteArray(32*1024)
+            var remaining=size
+            while (remaining>0) {
+                val count=minOf(remaining,buffer.size)
+                input.readFully(buffer,0,count)
+                hash.update(buffer,0,count)
+                remaining-=count
+            }
+        }
+        return hash.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+    }
+    companion object {
+        fun bytes(bytes: ByteArray) = RomanFitsSource(bytes.size) { offset ->
+            DataInputStream(bytes.inputStream(offset,bytes.size-offset))
+        }
+        fun file(file: File, prefix: Int=0): RomanFitsSource {
+            val size=file.length()-prefix
+            require(prefix>=0 && size in 0..RomanCgiFitsPreview.maxBytes.toLong())
+            return RomanFitsSource(size.toInt()) { offset ->
+                val stream=FileInputStream(file)
+                try {
+                    stream.channel.position(prefix.toLong()+offset)
+                    DataInputStream(stream.buffered(32*1024))
+                } catch (e: Exception) { stream.close(); throw e }
+            }
+        }
+    }
+}
+
 /** Bounded display decoder, not a calibration, classification, or source-detection engine. */
 internal object RomanCgiFitsPreview {
     const val maxBytes = 16 * 1024 * 1024
@@ -18,13 +53,15 @@ internal object RomanCgiFitsPreview {
     private const val maxAxis = 2048
     private const val maxPixels = 1_048_576L
 
-    fun parse(bytes: ByteArray): RomanCgiImagePreview {
-        require(bytes.size in block..maxBytes && bytes.size % block == 0)
+    fun parse(bytes: ByteArray) = parse(RomanFitsSource.bytes(bytes))
+
+    fun parse(source: RomanFitsSource): RomanCgiImagePreview {
+        require(source.size in block..maxBytes && source.size % block == 0)
         var offset = 0
         var hdu = 0
         var primary = emptyMap<String,String>()
-        while (offset < bytes.size && hdu < 32) {
-            val (hdr, base) = header(bytes, offset)
+        while (offset < source.size && hdu < 32) {
+            val (hdr, base) = header(source, offset)
             if (hdu == 0) require(hdr["SIMPLE"] == "T") else require(!hdr["XTENSION"].isNullOrBlank())
             if (hdu == 0) primary = hdr
             val bitpix = hdr.getValue("BITPIX").toInt()
@@ -42,7 +79,7 @@ internal object RomanCgiFitsPreview {
             require(hdr["GROUPS"]!="T" && group == 1L && extra in 0..maxBytes.toLong())
             val dataBytes = (count + extra) * (kotlin.math.abs(bitpix) / 8)
             val rounded = (dataBytes + block - 1) / block * block
-            require(base.toLong()+rounded <= bytes.size)
+            require(base.toLong()+rounded <= source.size)
             val image = if(hdu==0) naxis>0 else hdr["XTENSION"]=="IMAGE"
             val name = hdr["EXTNAME"].orEmpty().uppercase(java.util.Locale.ROOT)
             if (image && (hdu==0 || name in listOf("SCI","IMAGE",""))) {
@@ -51,24 +88,24 @@ internal object RomanCgiFitsPreview {
                 val scale = hdr["BSCALE"]?.let(::number) ?: 1.0
                 val zero = hdr["BZERO"]?.let(::number) ?: 0.0
                 val blank = if(bitpix>0) hdr["BLANK"]?.toLong() else null
-                val data = ByteBuffer.wrap(bytes,base,dataBytes.toInt()).order(ByteOrder.BIG_ENDIAN)
-                val values = DoubleArray(count.toInt()) {
+                val values = source.at(base).use { data -> DoubleArray(count.toInt()) {
                     val integer: Long? = when(bitpix) {
-                        8 -> (data.get().toInt() and 255).toLong()
-                        16 -> data.short.toLong()
-                        32 -> data.int.toLong()
-                        64 -> data.long
+                        8 -> data.readUnsignedByte().toLong()
+                        16 -> data.readShort().toLong()
+                        32 -> data.readInt().toLong()
+                        64 -> data.readLong()
                         else -> null
                     }
-                    val digit = integer?.toDouble() ?: if(bitpix == -32) data.float.toDouble() else data.double
+                    val digit = integer?.toDouble() ?: if(bitpix == -32) data.readFloat().toDouble() else data.readDouble()
                     if ((integer!=null && integer==blank) || !digit.isFinite()) Double.NaN
                     else (digit*scale+zero).takeIf(Double::isFinite) ?: Double.NaN
+                }
                 }
                 require(values.any(Double::isFinite))
                 fun meta(key:String)=hdr[key] ?: primary[key]
                 return RomanCgiImagePreview(axes[0].toInt(),axes[1].toInt(),bitpix,values,meta("BUNIT"),
                     meta("DATE-OBS"),meta("TIME-OBS"),meta("TIMESYS"),hdu,
-                    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it.toInt() and 255) })
+                    source.digest())
                 // Orientation, WCS, and time scale are not inferred by this display parser.
             }
             offset = (base + rounded).toInt()
@@ -88,17 +125,19 @@ internal object RomanCgiFitsPreview {
 
     /** Diagnostic for the pinned, already verified commissioning L2b only.
      * Raw unsigned DQ codes are not interpreted as universal quality flags. */
-    fun auditPinnedL2bAuxiliary(bytes: ByteArray, image: RomanCgiImagePreview): AuxiliaryAudit {
-        require(bytes.size == RomanCgiDownload.productBytes && image.sha256 == RomanCgiDownload.sha256)
-        require(MessageDigest.isEqual(MessageDigest.getInstance("SHA-256").digest(bytes),
-            RomanCgiDownload.sha256.chunked(2).map { it.toInt(16).toByte() }.toByteArray()))
+    fun auditPinnedL2bAuxiliary(bytes: ByteArray, image: RomanCgiImagePreview) =
+        auditPinnedL2bAuxiliary(RomanFitsSource.bytes(bytes),image)
+
+    fun auditPinnedL2bAuxiliary(source: RomanFitsSource, image: RomanCgiImagePreview): AuxiliaryAudit {
+        require(source.size == RomanCgiDownload.productBytes && image.sha256 == RomanCgiDownload.sha256)
+        require(source.digest()==RomanCgiDownload.sha256)
         require(image.width == 1024 && image.height == 1024 && image.hdu == 1)
         data class Hdu(val headers: Map<String, String>, val dataOffset: Int)
         val hdus = ArrayList<Hdu>(5)
         var offset = 0
-        while (offset < bytes.size) {
+        while (offset < source.size) {
             require(hdus.size < 5)
-            val (hdr, base) = header(bytes, offset)
+            val (hdr, base) = header(source, offset)
             val axes = hdr.getValue("NAXIS").toInt()
             require(axes in 0..4 && (hdr["PCOUNT"]?.toInt() ?: 0) == 0 &&
                 (hdr["GCOUNT"]?.toInt() ?: 1) == 1)
@@ -111,22 +150,21 @@ internal object RomanCgiFitsPreview {
             require(bitpix in listOf(8, 16, -32))
             val payload = elements * (kotlin.math.abs(bitpix) / 8)
             val end = base + (payload + block - 1) / block * block
-            require(end in (offset + 1).toLong()..bytes.size.toLong())
+            require(end in (offset + 1).toLong()..source.size.toLong())
             hdus.add(Hdu(hdr, base))
             offset = end.toInt()
         }
-        require(hdus.size == 5 && offset == bytes.size)
+        require(hdus.size == 5 && offset == source.size)
 
         fun calibrated(index: Int, name: String, bitpix: String, axes: List<Int>,
-                       bscale: Double = 1.0, bzero: Double = 0.0): ByteBuffer {
+                       bscale: Double = 1.0, bzero: Double = 0.0): Int {
             val (h, offset) = hdus[index]
             require(h["XTENSION"] == "IMAGE" && h["EXTNAME"] == name &&
                 h["BITPIX"] == bitpix && h["NAXIS"]?.toIntOrNull() == axes.size &&
                 axes.withIndex().all { (i, n) -> h["NAXIS${i + 1}"]?.toIntOrNull() == n } &&
                 (h["BSCALE"]?.let(::number) ?: 1.0) == bscale &&
                 (h["BZERO"]?.let(::number) ?: 0.0) == bzero && h["BLANK"] == null && h["ZIMAGE"] != "T")
-            return ByteBuffer.wrap(bytes, offset, axes.reduce(Int::times) *
-                (kotlin.math.abs(bitpix.toInt()) / 8)).order(ByteOrder.BIG_ENDIAN)
+            return offset
         }
         val errors = calibrated(2, "ERR", "-32", listOf(1024, 1024, 1))
         require(hdus[2].headers["LAYER_1"] == "combined_error" &&
@@ -138,9 +176,10 @@ internal object RomanCgiFitsPreview {
         var validError = 0
         var coincident = 0
         var different = 0
+        source.at(errors).use { e -> source.at(quality).use { q ->
         image.pixels.forEach { sample ->
-            val code = quality.short.toInt() + 32768
-            val err = errors.float
+            val code = q.readShort().toInt() + 32768
+            val err = e.readFloat()
             val usableError = err.isFinite() && err > 0
             val finite = sample.isFinite()
             observed[code] = (observed[code] ?: 0) + 1
@@ -149,18 +188,20 @@ internal object RomanCgiFitsPreview {
             if (finite && usableError && code == 0) coincident++
             if (finite != (code == 0)) different++
         }
-        check(!errors.hasRemaining() && !quality.hasRemaining())
-        val finiteBias = (1..1024).count { bias.float.isFinite() }
+        } }
+        val finiteBias = source.at(bias).use { input -> (1..1024).count { input.readFloat().isFinite() } }
         return AuxiliaryAudit(observed, finiteScience, validError, coincident, different, finiteBias)
     }
 
     private fun number(s:String) = s.replace('D','E').replace('d','e').toDouble().also { require(it.isFinite()) }
 
-    private fun header(bytes:ByteArray, start:Int): Pair<Map<String,String>,Int> {
+    private fun header(source:RomanFitsSource, start:Int): Pair<Map<String,String>,Int> = source.at(start).use { input ->
         val fields=linkedMapOf<String,String>()
         var pos=start
-        while (pos+80<=bytes.size && pos-start<block*128) {
-            val card=bytes.decodeToString(pos,pos+80)
+        val raw=ByteArray(80)
+        while (pos+80<=source.size && pos-start<block*128) {
+            input.readFully(raw)
+            val card=raw.decodeToString()
             require(card.length==80 && card.all { it in ' '..'~' })
             val key=card.substring(0,8).trim()
             if (key=="END") return fields to (start+(pos-start+80+block-1)/block*block)

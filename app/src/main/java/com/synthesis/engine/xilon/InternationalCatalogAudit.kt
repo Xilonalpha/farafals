@@ -1,6 +1,11 @@
 package com.synthesis.engine.xilon
 
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.InputStreamReader
+import java.io.PushbackReader
+import java.nio.charset.CodingErrorAction
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Call
@@ -141,6 +146,71 @@ internal object InternationalCatalogAudit {
         return InternationalPageJournal.decodeUtf8(bytes)
     }
 
+    /**
+     * Bulk Exoplanet.eu CSV is not FITS. Stage the complete HTTP entity on disk and then
+     * stream its rows through the existing positional screen, retaining only cone matches.
+     * The stage is private to this read and is never published as a reusable archive/cache.
+     */
+    internal fun readBulkCsv(response: Response, stageRoot: File, source: Source, ra: Double, dec: Double,
+                             ensureReading: () -> Unit = {}): InternationalCatalogEvidence {
+        require(source.bulk && source.table == null)
+        requireCompleteResponse(response.code, response.header("Content-Range"))
+        val body = requireNotNull(response.body)
+        val announced = body.contentLength()
+        if (!stageRoot.isDirectory && !stageRoot.mkdirs() && !stageRoot.isDirectory) {
+            throw IOException("Bulk CSV staging directory unavailable")
+        }
+        // Keep mobile storage headroom, not a fixed science/data-size cap.
+        val headroom = 32L * 1024 * 1024
+        if (stageRoot.usableSpace <= headroom || announced >= 0 && announced > stageRoot.usableSpace - headroom) {
+            throw IOException("Insufficient disk space for bulk CSV")
+        }
+        val stage = File.createTempFile("catalog-bulk-", ".tmp", stageRoot)
+        try {
+            var received = 0L
+            FileOutputStream(stage).buffered().use { out ->
+                val buffer = ByteArray(64 * 1024)
+                val input = body.byteStream()
+                while (true) {
+                    ensureReading()
+                    val size = input.read(buffer)
+                    if (size < 0) break
+                    if (size > stageRoot.usableSpace - headroom) {
+                        throw IOException("Insufficient disk space for bulk CSV")
+                    }
+                    received += size
+                    if (announced >= 0 && received > announced) throw IOException("Bulk CSV length mismatch")
+                    out.write(buffer, 0, size)
+                }
+            }
+            if (announced >= 0 && received != announced) throw IOException("Bulk CSV length mismatch")
+            val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+            return PushbackReader(InputStreamReader(FileInputStream(stage), decoder).buffered(), 1).use { reader ->
+                val first = reader.read()
+                if (first >= 0 && first != 0xFEFF) reader.unread(first)
+                CSVFormat.DEFAULT.builder().setHeader().setSkipHeaderRecord(true).build().parse(reader).use { parser ->
+                    val keys = parser.headerNames
+                    require(keys.distinct().size == keys.size)
+                    val names = source.fields.map { key -> keys.single { it.equals(key, true) } }
+                    val result = evidenceRows(source, parser.asSequence().map { record ->
+                        ensureReading()
+                        require(record.isConsistent)
+                        val marker = record.get(0).trimStart()
+                        require(!marker.startsWith("#ERROR", ignoreCase = true) &&
+                            !(marker.startsWith("#") && marker.contains("QUERY_STATUS", ignoreCase = true) &&
+                                (marker.contains("OVERFLOW", ignoreCase = true) || marker.contains("ERROR", ignoreCase = true))))
+                        names.map { record.get(it).trim() }
+                    }, ra, dec, response.request.url.toString())
+                    require((result.responseRows ?: 0) > 0) { "Empty bulk CSV export" }
+                    result
+                }
+            }
+        } finally {
+            stage.delete()
+        }
+    }
+
     private fun sameOrigin(expected: HttpUrl, actual: HttpUrl): Boolean =
         expected.isHttps && actual.isHttps && expected.host == actual.host &&
             expected.port == actual.port && actual.username.isEmpty() && actual.password.isEmpty() && actual.fragment == null
@@ -190,7 +260,11 @@ internal object InternationalCatalogAudit {
         evidence(s,readRows(s,body),ra,dec,url)
 
     private fun evidence(s:Source, raw: List<List<String>>, ra:Double,dec:Double,url:String,
-                         pages:Int?=null, reachedEnd:Boolean?=null, after:String?=null):InternationalCatalogEvidence {
+                         pages:Int?=null, reachedEnd:Boolean?=null, after:String?=null):InternationalCatalogEvidence =
+        evidenceRows(s, raw.asSequence(), ra, dec, url, pages, reachedEnd, after)
+
+    private fun evidenceRows(s:Source, raw:Sequence<List<String>>, ra:Double,dec:Double,url:String,
+                             pages:Int?=null, reachedEnd:Boolean?=null, after:String?=null):InternationalCatalogEvidence {
         val rows=mutableListOf<String>()
         var count=0
         var omitted=0
@@ -483,6 +557,7 @@ internal object InternationalCatalogAudit {
     }
 
     suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, selected:Set<String>?=null,
+                       bulkTempRoot:File?=checkpointRoot,
                        diagnostic:(String)->Unit = {}):List<InternationalCatalogEvidence> = coroutineScope {
         sources(ra,dec).filter { selected == null || it.name in selected }.map { s -> async(Dispatchers.IO) {
             var last=s.urls.first()
@@ -500,7 +575,7 @@ internal object InternationalCatalogAudit {
                 }
                 last=url
                 try {
-                    suspend fun fetch(queryUrl: String): Pair<String,String> {
+                    suspend fun <T> fetchWith(queryUrl: String, consume: (Response) -> T): T {
                         val call=(if (s.bulk) bulkClient else client).newCall(Request.Builder().url(queryUrl)
                             .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
                         if (s.urls.size > 1) call.timeout().timeout(18,TimeUnit.SECONDS)
@@ -515,9 +590,19 @@ internal object InternationalCatalogAudit {
                                 throw CatalogHttpException(response.code)
                             }
                             require(sameOrigin(queryUrl.toHttpUrl(), response.request.url))
-                            val maxBytes=if(s.bulk) 12_000_000 else InternationalPageJournal.MAX_BODY_BYTES
-                            readCompleteUtf8(response,maxBytes) to response.request.url.toString()
+                            consume(response)
                         }
+                    }
+                    suspend fun fetch(queryUrl: String): Pair<String,String> = fetchWith(queryUrl) { response ->
+                        readCompleteUtf8(response, InternationalPageJournal.MAX_BODY_BYTES) to response.request.url.toString()
+                    }
+                    if (s.bulk) {
+                        val staging = requireNotNull(bulkTempRoot) { "Bulk catalogue needs app-owned staging storage" }
+                        val context = currentCoroutineContext()
+                        val result = fetchWith(url) { response ->
+                            readBulkCsv(response, staging, s, ra, dec) { context.ensureActive() }
+                        }
+                        return@async result.copy(providerAttempts=failedAttempts.toList())
                     }
                     if (s.cursorColumn != null) {
                         try {

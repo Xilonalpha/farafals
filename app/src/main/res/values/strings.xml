@@ -12,7 +12,7 @@
 
     <!-- Hardware Telescope Mount -->
     <string name="notif_usb_detached_title">Telescope Physically Disconnected</string>
-    <string name="notif_usb_detached_desc">The mount USB cable was disconnected. Motors and GoTo commands were stopped automatically for hardware safety.</string>
+    <string name="notif_usb_detached_desc">The mount USB cable was disconnected. Motor stop is not confirmed. Use the physical hand controller if the mount is moving.</string>
 
     <!-- Runtime Permissions Dialogs -->
     <string name="perm_camera_title">Camera Permission Required for AR</string>

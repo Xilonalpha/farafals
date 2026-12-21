@@ -93,7 +93,7 @@ class CelestronNexStarDriverService @Inject constructor(
     companion object {
         const val USB_NOTIFICATION_CHANNEL_ID = "synthesis_telescope_hardware_channel"
         const val USB_DISCONNECT_NOTIFICATION_ID = 4203
-        const val ACTION_USB_PERMISSION = "com.synthesis.USB_PERMISSION"
+        const val ACTION_USB_PERMISSION = "com.synthesis.mount.NEXSTAR_USB_PERMISSION"
 
         /**
          * Strictly parses NexStar 'e' (8-char 32-bit hex) or 'E' (4-char 16-bit hex) coordinate response.
@@ -161,6 +161,7 @@ class CelestronNexStarDriverService @Inject constructor(
         )
     }
 
+    @Volatile private var activeUsbDeviceName: String? = null
     private var usbConnection: UsbDeviceConnection? = null
     private var usbEndpointOut: UsbEndpoint? = null
     private var usbEndpointIn: UsbEndpoint? = null
@@ -190,11 +191,14 @@ class CelestronNexStarDriverService @Inject constructor(
                     }
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
-                    if (_telemetry.value.connectionMode == NexStarConnectionMode.USB_SERIAL || usbConnection != null || _telemetry.value.isConnected) {
+                    @Suppress("DEPRECATION")
+                    val detached = intent.getParcelableExtra<UsbDevice>(UsbManager.EXTRA_DEVICE)
+                    if (_telemetry.value.connectionMode == NexStarConnectionMode.USB_SERIAL &&
+                        detached?.deviceName != null && detached.deviceName == activeUsbDeviceName) {
                         pollingJob?.cancel()
                         slewJob?.cancel()
                         disconnect()
-                        val alertMessage = "ALERTA HARDWARE: Cablul USB NexStar+ a fost deconectat fizic din dispozitiv! Motoarele au fost oprite."
+                        val alertMessage = "ALERTA HARDWARE: Cablul USB NexStar+ s-a deconectat. Oprirea mecanică nu este confirmată; folosește telecomanda fizică dacă montura se mișcă."
                         addLog(alertMessage)
                         triggerUsbDetachedNotification()
                     }
@@ -379,6 +383,7 @@ class CelestronNexStarDriverService @Inject constructor(
             }
 
             usbConnection = connection
+            activeUsbDeviceName = device.deviceName
             usbEndpointOut = epOut
             usbEndpointIn = epIn
 
@@ -451,6 +456,7 @@ class CelestronNexStarDriverService @Inject constructor(
         } catch (_: Exception) {}
 
         usbConnection = null
+        activeUsbDeviceName = null
         usbEndpointOut = null
         usbEndpointIn = null
         wifiSocket = null
@@ -463,6 +469,10 @@ class CelestronNexStarDriverService @Inject constructor(
             mountModel = "Celestron NexStar 6SE (Neconectat)",
             firmwareVersion = "Neinterogat",
             isAligned = false,
+            isAlignmentVerified = false,
+            trackingModeConfirmed = false,
+            emergencyStopConfirmed = false,
+            lastSlewStatus = "DISCONNECTED_MOVEMENT_UNKNOWN",
             isSlewing = false,
             trackingMode = NexStarTrackingMode.OFF,
             currentRaHours = 0.0,
@@ -744,25 +754,26 @@ class CelestronNexStarDriverService @Inject constructor(
         scope.launch { emergencyStopHardwareAndAwait() }
     }
 
-    internal fun emergencyStopHardwareAndAwait(): Boolean {
+    internal fun emergencyStopHardwareAndAwait(): Boolean = synchronized(transportLock) {
         _telemetry.value = _telemetry.value.copy(
             emergencyStopConfirmed = false,
             lastCommandTx = "M (CANCEL_SLEW)"
         )
-        val resp = sendCommandWithResponse("M")
-        val ack = resp?.trim() == "#"
+        val cancelAck = sendCommandWithResponse("M")?.trim() == "#"
+        val status = if (cancelAck) sendCommandWithResponse("L")?.trim() else null
+        val confirmed = status == "0#"
         _telemetry.value = _telemetry.value.copy(
-            isSlewing = !ack && _telemetry.value.isSlewing,
-            emergencyStopConfirmed = ack,
-            lastSlewStatus = if (ack) "HALTED_CONFIRMED" else "HALT_UNCONFIRMED",
-            lastResponseRx = resp ?: "NO_ACK"
+            isSlewing = when (status) { "0#" -> false; "1#" -> true; else -> _telemetry.value.isSlewing },
+            emergencyStopConfirmed = confirmed,
+            lastSlewStatus = if (confirmed) "HALTED_CONFIRMED" else "HALT_UNCONFIRMED",
+            lastResponseRx = status ?: "NO_GOTO_READBACK"
         )
-        if (ack) {
-            addLog("⚠️ OPRIRE DE URGENȚĂ CONFIRMATĂ de montura NexStar ('M' -> '#').")
+        if (confirmed) {
+            addLog("NexStar raportează că nu există GoTo activ după anulare; trackingul și oprirea mecanică nu sunt confirmate.")
         } else {
-            addLog("✗ AVERTISMENT SIGURANȚĂ: Comanda de oprire 'M' NU a primit confirmare '#' de la montură! Oprește manual din telecomandă!")
+            addLog("Oprirea GoTo nu este verificată. Folosește telecomanda fizică dacă montura se mișcă.")
         }
-        return ack
+        confirmed
     }
 
     /**

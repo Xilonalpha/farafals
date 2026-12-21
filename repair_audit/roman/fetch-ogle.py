@@ -14,6 +14,10 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 ORIGIN = "https://www.astrouw.edu.pl/ogle/ogle4/ews/2015/"
 DIRECT = ORIGIN + "blg-0001/phot.dat"
 ARCHIVE = ORIGIN + "blg-0001.tar.gz"
+DIRECT_MIRRORS = (
+    "https://ogle.astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat",
+    "https://astrouw.edu.pl/ogle/ogle4/ews/2015/blg-0001/phot.dat",
+)
 EVENT = "https://ogle.astrouw.edu.pl/ogle4/ews/2015/blg-0001.html"
 SHA = "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186"
 FILE_LIMIT = 1024 * 1024
@@ -73,7 +77,8 @@ def fetch(url, maximum):
 def obtain(loader=fetch, attempts=3):
     errors = []
     for attempt in range(attempts):
-        for url, maximum in ((DIRECT, FILE_LIMIT), (ARCHIVE, TAR_LIMIT)):
+        for url in (DIRECT, *DIRECT_MIRRORS, ARCHIVE):
+            maximum = TAR_LIMIT if url == ARCHIVE else FILE_LIMIT
             try:
                 payload = loader(url, maximum)
                 data = member(payload) if url == ARCHIVE else payload

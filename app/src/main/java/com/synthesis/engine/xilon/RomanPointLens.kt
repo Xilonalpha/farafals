@@ -1,5 +1,7 @@
 package com.synthesis.engine.xilon
 
+import com.synthesis.domain.model.exoplanet.PointLensMagnification
+
 import kotlin.math.*
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -36,16 +38,7 @@ internal object RomanPointLens {
         Residual(sample.day, sample.flux, sample.error, model, (sample.flux - model) / sample.error)
     }
 
-    fun magnification(u: Double): Double {
-        require(u > 0 && u.isFinite())
-        val result = if (u >= 1.0) {
-            val inverse = 1.0 / u
-            val v = inverse * inverse
-            (1.0 + 2.0 * v) / sqrt(1.0 + 4.0 * v)
-        } else (u * u + 2.0) / (u * hypot(u, 2.0))
-        require(result.isFinite())
-        return result
-    }
+    fun magnification(u: Double): Double = PointLensMagnification.amplification(u)
 
     /** Bounded grid + local refinement, not a certificate of a global optimum.
      * Times in one time system; calibrated total flux/errors in common units for one instrument/band.
@@ -174,7 +167,7 @@ internal object RomanPointLens {
     }
 
     private data class Checkpoint(val coarse: Int, val refinement: Int, val best: Fit?)
-    private const val JOURNAL = "roman-point-lens-pspl-journal-v1"
+    private const val JOURNAL = "roman-point-lens-pspl-journal-v2"
 
     private fun fingerprint(rows: List<Sample>, minDays: Double, maxDays: Double,
                             checkActive: () -> Unit): ByteArray {

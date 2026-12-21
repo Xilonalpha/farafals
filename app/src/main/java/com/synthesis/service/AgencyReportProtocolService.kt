@@ -287,7 +287,8 @@ class AgencyReportProtocolService @Inject constructor(
         observerName: String = "SYNTHESIS Photometry Client",
         role: String = "test",
         provenance: String = "UNVERIFIED_CLIENT_ANALYSIS",
-        observationTimeIso: String? = null
+        observationTimeIso: String? = null,
+        observatoryLocationId: String? = null
     ): String {
         require(raDeg.isFinite() && raDeg in 0.0..360.0 && decDeg.isFinite() && decDeg in -90.0..90.0) {
             "Invalid ICRS coordinates for VOEvent: ra=$raDeg, dec=$decDeg"
@@ -298,13 +299,17 @@ class AgencyReportProtocolService @Inject constructor(
             timeZone = TimeZone.getTimeZone("UTC")
         }
         val reportGeneratedIso = dateFormat.format(Date())
-        // SYN-136: Derive observation ISO time from transitEpochBjd (JD 2440587.5 = 1970-01-01T00:00:00Z) when explicit ISO not provided
-        val obsIso = observationTimeIso?.takeIf { it.isNotBlank() } ?: if (transitEpochBjd.isFinite() && transitEpochBjd > 2_400_000.0) {
-            val unixMs = ((transitEpochBjd - 2_440_587.5) * 86_400_000.0).toLong()
-            dateFormat.format(Date(unixMs))
-        } else {
-            "UNKNOWN_OBSERVATION_TIME"
+        // A BJD_TDB value is barycentric dynamical time, not an observed UTC clock time.
+        // Publish an STC time only with explicit offset and observatory origin supplied by the caller.
+        val obsIso = observationTimeIso?.takeIf { it.isNotBlank() }?.let {
+            requireNotNull(runCatching { java.time.OffsetDateTime.parse(it.trim()).toInstant().toString() }.getOrNull()) {
+                "Explicit observation time must be ISO-8601 with a UTC offset"
+            }
         }
+        val observatory = observatoryLocationId?.trim()?.takeIf { it.isNotEmpty() }?.also {
+            require(it.length <= 128 && it.none(Char::isISOControl)) { "Invalid observatory identifier" }
+        }
+        val hasStcTime = obsIso != null && observatory != null
         val eventId = "SYNTHESIS_TRANSIT_${System.currentTimeMillis()}"
 
         val safeObserver = escapeXml(observerName)
@@ -328,7 +333,12 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("      <Param name=\"Target\" value=\"$safeTarget\" ucd=\"meta.id;src\"/>")
         sb.appendLine("      <Param name=\"HostStar\" value=\"$safeHost\" ucd=\"meta.id;src\"/>")
         sb.appendLine("      <Param name=\"DataProvenance\" value=\"$safeProvenance\" ucd=\"meta.note\"/>")
-        sb.appendLine("      <Param name=\"TransitEpochBjd\" value=\"${if (transitEpochBjd.isFinite()) String.format(Locale.US, "%.5f", transitEpochBjd) else "NaN"}\" unit=\"d\" ucd=\"time.epoch\"/>")
+        transitEpochBjd.takeIf { it.isFinite() && it > 2_400_000.0 }?.let {
+            sb.appendLine("      <Param name=\"TransitEpochBjd\" value=\"${String.format(Locale.US, "%.8f", it)}\" unit=\"d\" ucd=\"time.epoch\"/>")
+        }
+        sb.appendLine("      <Param name=\"IcrsRightAscension\" value=\"${String.format(Locale.US, "%.6f", raDeg)}\" unit=\"deg\"/>")
+        sb.appendLine("      <Param name=\"IcrsDeclination\" value=\"${String.format(Locale.US, "%.6f", decDeg)}\" unit=\"deg\"/>")
+        sb.appendLine("      <Param name=\"ObservationTimeStatus\" value=\"${if (hasStcTime) "EXPLICIT_UTC_TOPOCENTRIC" else "UNAVAILABLE_WITH_OBSERVATORY_PROVENANCE"}\"/>")
         sb.appendLine("      <Param name=\"Period\" value=\"${if (periodDays.isFinite() && periodDays > 0.0) String.format(Locale.US, "%.5f", periodDays) else "NaN"}\" unit=\"d\" ucd=\"time.period\"/>")
         sb.appendLine("      <Param name=\"TransitDepth\" value=\"${if (depthPpm.isFinite() && depthPpm >= 0.0) String.format(Locale.US, "%.1f", depthPpm) else "NaN"}\" unit=\"ppm\" ucd=\"phot.flux;arith.ratio\"/>")
         sb.appendLine("      <Param name=\"SignalToNoise\" value=\"${if (snrSigma.isFinite()) String.format(Locale.US, "%.2f", snrSigma) else "NaN"}\" ucd=\"stat.snr\"/>")
@@ -337,18 +347,21 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("    </Group>")
         sb.appendLine("  </What>")
         sb.appendLine("  <WhereWhen>")
-        sb.appendLine("    <ObsDataLocation>")
-        sb.appendLine("      <ObservationLocation>")
-        sb.appendLine("        <AstroCoords coord_system_id=\"TDB-ICRS-BARY\">")
-        sb.appendLine("          <Time unit=\"s\">")
-        sb.appendLine("            <TimeInstant><ISOTime>$obsIso</ISOTime></TimeInstant>")
-        sb.appendLine("          </Time>")
-        sb.appendLine("          <Position2D unit=\"deg\">")
-        sb.appendLine("            <Value2><C1>${String.format(Locale.US, "%.5f", raDeg)}</C1><C2>${String.format(Locale.US, "%.5f", decDeg)}</C2></Value2>")
-        sb.appendLine("          </Position2D>")
-        sb.appendLine("        </AstroCoords>")
-        sb.appendLine("      </ObservationLocation>")
-        sb.appendLine("    </ObsDataLocation>")
+        if (hasStcTime) {
+            sb.appendLine("    <ObsDataLocation>")
+            sb.appendLine("      <ObservatoryLocation id=\"${escapeXml(observatory.orEmpty())}\"/>")
+            sb.appendLine("      <ObservationLocation>")
+            sb.appendLine("        <AstroCoordSystem id=\"UTC-ICRS-TOPO\"/>")
+            sb.appendLine("        <AstroCoords coord_system_id=\"UTC-ICRS-TOPO\">")
+            sb.appendLine("          <Time unit=\"s\">")
+            sb.appendLine("            <TimeInstant><ISOTime>$obsIso</ISOTime></TimeInstant>")
+            sb.appendLine("          </Time>")
+            sb.appendLine("        </AstroCoords>")
+            sb.appendLine("      </ObservationLocation>")
+            sb.appendLine("    </ObsDataLocation>")
+        } else {
+            sb.appendLine("    <Description>Observation time and reference position not jointly established; STC time omitted.</Description>")
+        }
         sb.appendLine("  </WhereWhen>")
         sb.appendLine("  <How>")
         sb.appendLine("    <Description>SYNTHESIS Photometric Transit Analysis Pipeline ($safeProvenance)</Description>")

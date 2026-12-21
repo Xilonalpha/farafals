@@ -57,6 +57,29 @@ class HunterResumableTransportTest {
             .callTimeout(4, TimeUnit.SECONDS).build(), dir,
     )
 
+    @Test fun diskReservationRejectsAdvertisedTransferBeforeStaging() {
+        val dir = folder.newFolder()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val body = object : okhttp3.ResponseBody() {
+                override fun contentType(): okhttp3.MediaType? = null
+                override fun contentLength(): Long = 64_000
+                override fun source(): okio.BufferedSource = okio.Buffer()
+            }
+            okhttp3.Response.Builder().request(chain.request()).protocol(okhttp3.Protocol.HTTP_1_1)
+                .code(200).message("fixture").body(body).build()
+        }.build()
+        val failure = runCatching {
+            runBlocking {
+                HunterResumableTransport(client, dir).download(
+                    "https://example.invalid/mock", Int.MAX_VALUE, { _, _ -> },
+                    asFile = true, minFreeBytes = Long.MAX_VALUE,
+                )
+            }
+        }.exceptionOrNull()
+        assertTrue(failure is HunterResumableTransport.LocalStorage)
+        assertTrue(dir.listFiles()!!.isEmpty())
+    }
+
     @Test fun simultaneousAtomicWritersNeverShareTempOrMixPublishedBytes() {
         val dir = java.nio.file.Files.createTempDirectory("hunter-atomic").toFile()
         val pool = java.util.concurrent.Executors.newFixedThreadPool(4)

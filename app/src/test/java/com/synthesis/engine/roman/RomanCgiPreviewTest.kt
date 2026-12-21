@@ -26,4 +26,26 @@ class RomanCgiPreviewTest {
             RomanCgiDownload.allowedRedirect("https://mast.stsci.edu.example.org/other?token=fixture")
         }
     }
+    @Test fun diskCacheKeepsByteCompatibilityAndRefusesCorruption() {
+        val head=listOf("SIMPLE  = T", "BITPIX  = -32", "NAXIS   = 2", "NAXIS1  = 1", "NAXIS2  = 1", "END")
+            .joinToString(""){it.padEnd(80)}.padEnd(2880).encodeToByteArray()
+        val raw=head+ByteBuffer.allocate(2880).putFloat(4.5f).array()
+        val expected=RomanCgiFitsPreview.parse(raw)
+        val root=kotlin.io.path.createTempDirectory("roman-disk-test").toFile()
+        try {
+            var downloads=0
+            fun load()=RomanCgiVerifiedCache.loadFile(root,"test.fits",raw.size,{ it.write(raw); downloads++ },
+                { source -> RomanCgiFitsPreview.parse(source).also { require(it.sha256==expected.sha256) } },
+                { java.time.Instant.parse("2026-12-20T01:00:00Z") })
+            check(load().locality=="LIVE")
+            val cached=load()
+            check(cached.locality=="CACHE" && downloads==1 && cached.image.pixels.contentEquals(expected.pixels))
+            java.io.RandomAccessFile(root.resolve("roman-verified-test.fits"),"rw").use { file ->
+                file.seek(8L+2880L)
+                file.write(0)
+            }
+            check(load().locality=="LIVE" && downloads==2)
+            check(root.listFiles()!!.none { it.name.endsWith(".partial") })
+        } finally { root.deleteRecursively() }
+    }
 }

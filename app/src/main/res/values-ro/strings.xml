@@ -12,7 +12,7 @@
 
     <!-- Hardware Montură Telescop -->
     <string name="notif_usb_detached_title">Telescop Deconectat Fizic</string>
-    <string name="notif_usb_detached_desc">Cablul USB al monturii a fost deconectat. Motoarele și comenzile GoTo au fost oprite automat pentru protecție.</string>
+    <string name="notif_usb_detached_desc">Cablul USB al monturii s-a deconectat. Oprirea motoarelor nu este confirmată. Folosește telecomanda fizică dacă montura se mișcă.</string>
 
     <!-- Dialoguri Permisiuni Runtime -->
     <string name="perm_camera_title">Permisiune Cameră Necesară pentru AR</string>

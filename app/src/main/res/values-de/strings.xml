@@ -12,7 +12,7 @@
 
     <!-- Teleskop-Montierung Hardware -->
     <string name="notif_usb_detached_title">Teleskop physisch getrennt</string>
-    <string name="notif_usb_detached_desc">Das USB-Kabel der Montierung wurde getrennt. Motoren und GoTo-Befehle wurden zum Schutz automatisch gestoppt.</string>
+    <string name="notif_usb_detached_desc">Das USB-Kabel der Montierung wurde getrennt. Der Motorstopp ist nicht bestätigt. Wenn sich die Montierung bewegt, nutze die Handsteuerung.</string>
 
     <!-- Laufzeit-Berechtigungsdialoge -->
     <string name="perm_camera_title">Kameraberechtigung für AR erforderlich</string>

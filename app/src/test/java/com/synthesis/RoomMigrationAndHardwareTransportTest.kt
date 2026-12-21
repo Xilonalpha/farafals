@@ -146,12 +146,16 @@ class RoomMigrationAndHardwareTransportTest {
 
         override fun executeGet(urlStr: String): JSONObject {
             getUrls.add(urlStr)
-            return getHandler(urlStr)
+            return getHandler(urlStr).also { json ->
+                if (!json.has("ClientTransactionID")) json.put("ClientTransactionID", urlStr.substringAfter("ClientTransactionID=").toInt())
+            }
         }
 
         override fun executePut(urlStr: String, urlEncodedBody: String): JSONObject {
             putCalls.add(urlStr to urlEncodedBody)
-            return putHandler(urlStr, urlEncodedBody)
+            return putHandler(urlStr, urlEncodedBody).also { json ->
+                if (!json.has("ClientTransactionID")) json.put("ClientTransactionID", urlEncodedBody.substringAfter("ClientTransactionID=").toInt())
+            }
         }
     }
 
@@ -183,7 +187,15 @@ class RoomMigrationAndHardwareTransportTest {
         assertTrue(motor.telemetry.value.isSlewing)
         assertFalse(motor.telemetry.value.isCommandConfirmed)
 
-        // Success case: ErrorNumber=0 -> clears isSlewing & confirms
+        // A command ACK alone never confirms that a previously slewing mount stopped.
+        alpaca.transport = MockAlpacaTransport(
+            getHandler = { JSONObject("""{"Value":true,"ErrorNumber":0}""") }
+        )
+        assertFalse(motor.emergencyStopAlpacaAndAwait())
+        assertTrue(motor.telemetry.value.isSlewing)
+        assertFalse(motor.telemetry.value.isCommandConfirmed)
+
+        // Matching ACK and a separate Slewing=false readback establish only driver-reported idle.
         val okTransport = MockAlpacaTransport(
             putHandler = { _, _ -> JSONObject("""{"ErrorNumber":0,"ErrorMessage":""}""") }
         )
@@ -253,9 +265,14 @@ class RoomMigrationAndHardwareTransportTest {
         assertFalse("isTracking must not mutate on Alpaca failure", motor.telemetry.value.isTracking)
         assertFalse(motor.telemetry.value.isCommandConfirmed)
 
-        // Success enabling tracking
+        // An ACK is not sufficient; the GET must return the actual requested state.
+        var tracking = false
         val okTransport = MockAlpacaTransport(
-            putHandler = { _, _ -> JSONObject("""{"ErrorNumber":0}""") }
+            putHandler = { _, body ->
+                tracking = body.startsWith("Tracking=true")
+                JSONObject("""{"ErrorNumber":0,"ErrorMessage":""}""")
+            },
+            getHandler = { JSONObject().put("ErrorNumber", 0).put("Value", tracking) }
         )
         alpaca.transport = okTransport
         assertTrue(motor.setTrackingAlpacaAndAwait(true))
@@ -416,9 +433,17 @@ class RoomMigrationAndHardwareTransportTest {
         assertFalse(driver.telemetry.value.emergencyStopConfirmed)
         assertEquals("HALT_UNCONFIRMED", driver.telemetry.value.lastSlewStatus)
 
-        // Confirmed '#' ACK -> clears isSlewing & HALTED_CONFIRMED
+        // Acknowledgement but GoTo still in progress -> not a confirmed stop.
         driver.attachMockHardwareForTest(
-            ScriptedNexStarTransport(readChunks = ArrayDeque(listOf("#".toByteArray()))),
+            ScriptedNexStarTransport(readChunks = ArrayDeque(listOf("#".toByteArray(), "1#".toByteArray()))),
+            initialSlewing = true
+        )
+        assertFalse(driver.emergencyStopHardwareAndAwait())
+        assertTrue(driver.telemetry.value.isSlewing)
+
+        // Confirmed '#' ACK and '0#' non-slewing response -> clears isSlewing.
+        driver.attachMockHardwareForTest(
+            ScriptedNexStarTransport(readChunks = ArrayDeque(listOf("#".toByteArray(), "0#".toByteArray()))),
             initialSlewing = true
         )
         assertTrue(driver.emergencyStopHardwareAndAwait())

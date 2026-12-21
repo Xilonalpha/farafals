@@ -27,6 +27,7 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -88,14 +89,19 @@ class TelescopeMotorControlService @Inject constructor(
     @ApplicationContext private val context: Context,
     private val alpacaService: AlpacaTelescopeService = AlpacaTelescopeService()
 ) {
-    private var alpacaHost: String? = null
-    private var alpacaPort: Int = 11123
-    private var alpacaDeviceNumber: Int = 0
+    private val alpacaVersion = java.util.concurrent.atomic.AtomicLong()
+    private data class AlpacaEndpoint(val host: String, val port: Int, val device: Int)
+    private var alpacaEndpoint: AlpacaEndpoint? = null
 
     fun configureAlpacaEndpoint(host: String, port: Int = 11123, deviceNumber: Int = 0) {
-        alpacaHost = host.trim().takeIf { it.isNotEmpty() }
-        alpacaPort = port
-        alpacaDeviceNumber = deviceNumber
+        synchronized(alpacaVersion) {
+            alpacaVersion.incrementAndGet()
+            alpacaEndpoint = host.trim().takeIf { it.isNotEmpty() }?.let { AlpacaEndpoint(it, port, deviceNumber) }
+        }
+    }
+
+    private fun beginAlpacaOperation(): Pair<Long, AlpacaEndpoint?> = synchronized(alpacaVersion) {
+        alpacaVersion.incrementAndGet() to alpacaEndpoint
     }
 
     internal fun attachAlpacaForTest(host: String, port: Int = 11123, deviceNumber: Int = 0, initialSlewing: Boolean = false, initialTracking: Boolean = false) {
@@ -113,95 +119,10 @@ class TelescopeMotorControlService @Inject constructor(
     companion object {
         const val USB_NOTIFICATION_CHANNEL_ID = "synthesis_telescope_hardware_channel"
         const val USB_DISCONNECT_NOTIFICATION_ID = 4202
-        const val ACTION_USB_PERMISSION = "com.synthesis.USB_PERMISSION"
+        const val ACTION_USB_PERMISSION = "com.synthesis.mount.GENERIC_USB_PERMISSION"
 
-        fun parseRaToHoursOrNull(raStr: String): Double? {
-            return try {
-                val trimmed = raStr.trim()
-                if (trimmed.isEmpty()) return null
-                // Reject negative signs or invalid characters
-                if (!trimmed.matches(Regex("^[0-9.:\\shmsHMS]+$"))) return null
-                val clean = trimmed
-                    .replace(Regex("[hmsHMS:]"), " ")
-                    .trim()
-                if (clean.isEmpty()) return null
-                val parts = clean.split(Regex("\\s+"))
-                if (parts.isEmpty() || parts.size > 3) return null
-
-                val h = parts[0].toDoubleOrNull() ?: return null
-                if (!h.isFinite() || h < 0.0 || h > 24.0) return null
-
-                val m = if (parts.size >= 2) {
-                    val mv = parts[1].toDoubleOrNull() ?: return null
-                    if (!mv.isFinite() || mv < 0.0 || mv >= 60.0) return null
-                    if (h != floor(h)) return null
-                    mv
-                } else 0.0
-
-                val s = if (parts.size == 3) {
-                    val sv = parts[2].toDoubleOrNull() ?: return null
-                    if (!sv.isFinite() || sv < 0.0 || sv >= 60.0) return null
-                    if (m != floor(m)) return null
-                    sv
-                } else 0.0
-
-                val total = h + m / 60.0 + s / 3600.0
-                if (!total.isFinite() || total < 0.0 || total > 24.0) return null
-                if (total == 24.0 && (m > 0.0 || s > 0.0)) return null
-                total
-            } catch (_: Exception) {
-                null
-            }
-        }
-
-        fun parseDecToDegreesOrNull(decStr: String): Double? {
-            return try {
-                val trimmed = decStr.trim()
-                if (trimmed.isEmpty()) return null
-                val sign = when {
-                    trimmed.startsWith("-") -> -1.0
-                    trimmed.startsWith("+") -> 1.0
-                    else -> 1.0
-                }
-                val body = if (trimmed.startsWith("+") || trimmed.startsWith("-")) {
-                    trimmed.substring(1).trim()
-                } else {
-                    trimmed
-                }
-                if (body.isEmpty()) return null
-                // Reject embedded signs or alphabetic garbage
-                if (!body.matches(Regex("^[0-9.:\\s°′″'\"dDmMsS]+$"))) return null
-                val clean = body
-                    .replace(Regex("[°′″'\"dDmMsS:]"), " ")
-                    .trim()
-                if (clean.isEmpty()) return null
-                val parts = clean.split(Regex("\\s+"))
-                if (parts.isEmpty() || parts.size > 3) return null
-
-                val d = parts[0].toDoubleOrNull() ?: return null
-                if (!d.isFinite() || d < 0.0 || d > 90.0) return null
-
-                val m = if (parts.size >= 2) {
-                    val mv = parts[1].toDoubleOrNull() ?: return null
-                    if (!mv.isFinite() || mv < 0.0 || mv >= 60.0) return null
-                    if (d != floor(d)) return null
-                    mv
-                } else 0.0
-
-                val s = if (parts.size == 3) {
-                    val sv = parts[2].toDoubleOrNull() ?: return null
-                    if (!sv.isFinite() || sv < 0.0 || sv >= 60.0) return null
-                    if (m != floor(m)) return null
-                    sv
-                } else 0.0
-
-                val mag = d + m / 60.0 + s / 3600.0
-                if (!mag.isFinite() || mag > 90.0) return null
-                sign * mag
-            } catch (_: Exception) {
-                null
-            }
-        }
+        fun parseRaToHoursOrNull(raStr: String): Double? = MountCoordinateSafety.rightAscensionHours(raStr)
+        fun parseDecToDegreesOrNull(decStr: String): Double? = MountCoordinateSafety.declinationDegrees(decStr)
     }
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -212,6 +133,7 @@ class TelescopeMotorControlService @Inject constructor(
     private var tcpSocket: Socket? = null
     private var tcpOutputStream: OutputStream? = null
 
+    @Volatile private var activeUsbDeviceName: String? = null
     private var usbConnection: UsbDeviceConnection? = null
     private var usbEndpointOut: UsbEndpoint? = null
     private var usbEndpointIn: UsbEndpoint? = null
@@ -243,11 +165,14 @@ class TelescopeMotorControlService @Inject constructor(
                     addLog("Dispozitiv USB detectat fizic. Apasă 'CABLU USB-OTG' pentru inițializare.")
                 }
                 UsbManager.ACTION_USB_DEVICE_DETACHED -> {
-                    if (_telemetry.value.connectionMode == MountConnectionMode.USB_SERIAL_OTG || usbConnection != null || _telemetry.value.isConnected) {
+                    @Suppress("DEPRECATION")
+                    val detached = intent.getParcelableExtra<UsbDevice>(UsbManager.EXTRA_DEVICE)
+                    if (_telemetry.value.connectionMode == MountConnectionMode.USB_SERIAL_OTG &&
+                        detached?.deviceName != null && detached.deviceName == activeUsbDeviceName) {
                         slewJob?.cancel()
                         readJob?.cancel()
                         disconnect()
-                        val alertMessage = "ALERTA HARDWARE: Cablul USB al monturii a fost deconectat fizic din dispozitiv! Motoarele au fost oprite."
+                        val alertMessage = "ALERTA HARDWARE: Cablul USB al monturii s-a deconectat. Oprirea mecanică nu este confirmată; folosește telecomanda fizică dacă montura se mișcă."
                         addLog(alertMessage)
                         triggerUsbDetachedNotification()
                     }
@@ -441,6 +366,7 @@ class TelescopeMotorControlService @Inject constructor(
         }
 
         usbConnection = connection
+        activeUsbDeviceName = serialDevice.deviceName
         usbEndpointOut = epOut
         usbEndpointIn = epIn
 
@@ -453,7 +379,8 @@ class TelescopeMotorControlService @Inject constructor(
             isConnected = true,
             connectionMode = MountConnectionMode.USB_SERIAL_OTG,
             isParked = false,
-            isTracking = true,
+            isTracking = false,
+            isCommandConfirmed = false,
             lastExecutedCommand = "PORT_DESCHIS: $chipName (9600 8N1)"
         )
 
@@ -484,30 +411,40 @@ class TelescopeMotorControlService @Inject constructor(
 
     fun connectWifi(ip: String = "192.168.4.1", port: Int = 4030) {
         disconnect()
+        val attempt = alpacaVersion.get()
         scope.launch {
+            val socket = Socket()
+            var installed = false
             try {
                 addLog("Tentativă conectare TCP Socket la $ip:$port...")
-                val socket = Socket()
                 socket.connect(InetSocketAddress(ip, port), 3000)
-                tcpSocket = socket
-                tcpOutputStream = socket.getOutputStream()
-                addLog("Conexiune WiFi stabilită cu succes la montură ($ip:$port)!")
-                _telemetry.value = _telemetry.value.copy(
-                    isConnected = true,
-                    connectionMode = MountConnectionMode.WIFI_TCP_SOCKET,
-                    isParked = false,
-                    isTracking = true,
-                    lastExecutedCommand = "TCP_CONNECT_OK"
-                )
-            } catch (e: Exception) {
-                addLog("Eroare conexiune WiFi ($ip:$port): ${e.localizedMessage}. Treci pe Mod Simulare pentru test.")
-                _telemetry.value = _telemetry.value.copy(isConnected = false)
+                val output = socket.getOutputStream()
+                synchronized(alpacaVersion) {
+                    if (alpacaVersion.get() != attempt) return@synchronized
+                    tcpSocket = socket
+                    tcpOutputStream = output
+                    installed = true
+                    _telemetry.update { it.copy(
+                        isConnected = true,
+                        connectionMode = MountConnectionMode.WIFI_TCP_SOCKET,
+                        isParked = false,
+                        isTracking = false,
+                        isCommandConfirmed = false,
+                        lastExecutedCommand = "TCP_CONNECTED_STATE_UNKNOWN"
+                    ) }
+                }
+            } catch (_: Exception) {
+                if (alpacaVersion.get() == attempt) addLog("Conexiune TCP nereușită; starea monturii este necunoscută.")
+            } finally {
+                if (!installed) runCatching { socket.close() }
             }
         }
     }
 
     fun disconnect() {
+        synchronized(alpacaVersion) { alpacaVersion.incrementAndGet() }
         slewJob?.cancel()
+        jogStopJob?.cancel()
         readJob?.cancel()
         readJob = null
         try {
@@ -520,6 +457,7 @@ class TelescopeMotorControlService @Inject constructor(
             usbConnection?.close()
         } catch (_: Exception) {}
         usbConnection = null
+        activeUsbDeviceName = null
         usbEndpointOut = null
         usbEndpointIn = null
         _telemetry.value = _telemetry.value.copy(
@@ -527,6 +465,10 @@ class TelescopeMotorControlService @Inject constructor(
             connectionMode = MountConnectionMode.DISCONNECTED,
             isSlewing = false,
             isTracking = false,
+            isParked = false,
+            isCommandConfirmed = false,
+            targetName = null,
+            slewProgressPercent = 0,
             currentRaFormatted = "N/A",
             currentDecFormatted = "N/A",
             currentRaHours = 0.0,
@@ -595,7 +537,7 @@ class TelescopeMotorControlService @Inject constructor(
         }
         val normRa = raHours
         val clampedDec = decDeg
-        slewToTarget(targetName, formatHoursToRa(normRa), formatDegToDec(clampedDec))
+        slewToTarget(targetName, java.math.BigDecimal.valueOf(normRa).toPlainString(), java.math.BigDecimal.valueOf(clampedDec).toPlainString())
     }
 
     /**
@@ -831,6 +773,10 @@ class TelescopeMotorControlService @Inject constructor(
     fun emergencyStop() {
         slewJob?.cancel()
         jogStopJob?.cancel()
+        if (!_telemetry.value.isConnected) {
+            addLog("Oprire software indisponibilă fără conexiune; starea motoarelor este necunoscută.")
+            return
+        }
         val isSim = _telemetry.value.connectionMode == MountConnectionMode.SIMULATION_MODE
         if (_telemetry.value.protocol == MountProtocol.ASCOM_ALPACA && !isSim) {
             scope.launch { emergencyStopAlpacaAndAwait() }
@@ -849,17 +795,17 @@ class TelescopeMotorControlService @Inject constructor(
             isSlewing = if (isSim) false else _telemetry.value.isSlewing,
             isTracking = if (isSim) false else _telemetry.value.isTracking,
             isCommandConfirmed = isSim,
-            lastExecutedCommand = if (isSim) "EMERGENCY_HALT_SIM" else "EMERGENCY_HALT_SENT_UNCONFIRMED"
+            lastExecutedCommand = if (isSim) "EMERGENCY_HALT_SIM" else "EMERGENCY_HALT_REQUESTED_UNVERIFIED"
         )
-        addLog("⚠️ OPRIRE DE URGENȚĂ MOTOARE ${if (isSim) "EXECUTATĂ [SIMULARE]" else "TRANSMISĂ (neconfirmată hardware)"} (${_telemetry.value.protocol.shortLabel})!")
+        addLog("⚠️ OPRIRE DE URGENȚĂ MOTOARE ${if (isSim) "EXECUTATĂ [SIMULARE]" else "SOLICITATĂ (starea mecanică necunoscută)"} (${_telemetry.value.protocol.shortLabel})!")
     }
 
     /**
      * SYN-144: Sends real ASCOM Alpaca PUT /abortslew and updates stopped state ONLY upon ErrorNumber==0.
      */
     suspend fun emergencyStopAlpacaAndAwait(): Boolean {
-        val host = alpacaHost
-        if (host.isNullOrBlank()) {
+        val (version, endpoint) = beginAlpacaOperation()
+        if (endpoint == null || !_telemetry.value.isConnected || _telemetry.value.protocol != MountProtocol.ASCOM_ALPACA) {
             _telemetry.value = _telemetry.value.copy(
                 isCommandConfirmed = false,
                 lastExecutedCommand = "EMERGENCY_HALT_ALPACA_NO_HOST"
@@ -867,24 +813,30 @@ class TelescopeMotorControlService @Inject constructor(
             addLog("✗ Oprire urgență ASCOM Alpaca eșuată: endpoint neconfigurat. Starea monturii rămâne NECONFIRMATĂ!")
             return false
         }
-        val confirmed = runCatching {
-            alpacaService.abortSlew(host, alpacaPort, alpacaDeviceNumber)
-        }.getOrDefault(false)
-
-        _telemetry.value = if (confirmed) {
-            _telemetry.value.copy(
-                isSlewing = false,
-                isCommandConfirmed = true,
-                lastExecutedCommand = "EMERGENCY_HALT_ALPACA_CONFIRMED"
-            )
-        } else {
-            _telemetry.value.copy(
-                isCommandConfirmed = false,
-                lastExecutedCommand = "EMERGENCY_HALT_ALPACA_UNCONFIRMED"
-            )
+        val confirmed = try {
+            alpacaVersion.get() == version &&
+                alpacaService.abortSlew(endpoint.host, endpoint.port, endpoint.device) &&
+                alpacaVersion.get() == version && alpacaService.getSlewing(endpoint.host, endpoint.port, endpoint.device) == false
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) { false }
+        synchronized(alpacaVersion) {
+            if (alpacaVersion.get() != version) return false
+            _telemetry.value = if (confirmed) {
+                _telemetry.value.copy(
+                    isSlewing = false,
+                    isCommandConfirmed = true,
+                    lastExecutedCommand = "EMERGENCY_HALT_ALPACA_CONFIRMED"
+                )
+            } else {
+                _telemetry.value.copy(
+                    isCommandConfirmed = false,
+                    lastExecutedCommand = "EMERGENCY_HALT_ALPACA_UNCONFIRMED"
+                )
+            }
         }
         addLog(
-            if (confirmed) "✓ Oprire urgență ASCOM Alpaca CONFIRMATĂ de server (ErrorNumber=0)."
+            if (confirmed) "✓ Driverul raportează Slewing=false după AbortSlew; trackingul și oprirea mecanică nu sunt confirmate."
             else "✗ AVERTISMENT SIGURANȚĂ: Oprirea ASCOM Alpaca NU a fost confirmată! Oprește fizic montura!"
         )
         return confirmed
@@ -930,25 +882,14 @@ class TelescopeMotorControlService @Inject constructor(
                 lastExecutedCommand = "SIM_PARK_HOME"
             )
             addLog("[SIMULARE] Telescop parcat la Polul Nord Ceresc (+90° 00′ 00″, tracking oprit).")
-        } else if (proto == MountProtocol.CELESTRON_NEXSTAR || proto == MountProtocol.SKYWATCHER_SYNSCAN) {
-            _telemetry.value = _telemetry.value.copy(
-                isSlewing = false,
-                isTracking = false,
-                isParked = false,
-                isCommandConfirmed = false,
-                lastExecutedCommand = "TRACKING_OFF_ONLY"
-            )
-            addLog("Tracking oprit ('T' 0x00). Protocolul ${proto.shortLabel} necesită comanda dedicată Park/Hibernate din telecomandă pentru parcare mecanică.")
         } else {
-            _telemetry.value = _telemetry.value.copy(
-                isSlewing = false,
-                isTracking = false,
-                isParked = false,
+            // Legacy transport has no position or tracking receipt. Keep the prior measured state.
+            _telemetry.update { it.copy(
                 isCommandConfirmed = false,
-                targetName = "Home / Park (Trimis)",
-                lastExecutedCommand = "PARK_HOME_SENT"
-            )
-            addLog("Comandă Park (:hP#) expediată către montura LX200 (confirmare mecanică neverificată).")
+                lastExecutedCommand = if (proto == MountProtocol.MEADE_LX200)
+                    "PARK_REQUESTED_UNVERIFIED" else "TRACKING_OFF_REQUESTED_UNVERIFIED"
+            ) }
+            addLog("Parcarea mecanică nu este confirmată; folosește telecomanda fizică pentru verificare.")
         }
     }
 
@@ -956,8 +897,8 @@ class TelescopeMotorControlService @Inject constructor(
      * SYN-145: Sends real ASCOM Alpaca PUT /park AND verifies GET /atpark == true before setting isParked=true.
      */
     suspend fun parkMountAlpacaAndAwait(): Boolean {
-        val host = alpacaHost
-        if (host.isNullOrBlank()) {
+        val (version, endpoint) = beginAlpacaOperation()
+        if (endpoint == null || !_telemetry.value.isConnected || _telemetry.value.protocol != MountProtocol.ASCOM_ALPACA) {
             _telemetry.value = _telemetry.value.copy(
                 isParked = false,
                 isCommandConfirmed = false,
@@ -965,9 +906,12 @@ class TelescopeMotorControlService @Inject constructor(
             )
             return false
         }
-        val parkAccepted = runCatching {
-            alpacaService.parkMount(host, alpacaPort, alpacaDeviceNumber)
-        }.getOrDefault(false)
+        val parkAccepted = try {
+            alpacaVersion.get() == version && alpacaService.parkMount(endpoint.host, endpoint.port, endpoint.device)
+        }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { false }
+        if (alpacaVersion.get() != version) return false
         if (!parkAccepted) {
             _telemetry.value = _telemetry.value.copy(
                 isParked = false,
@@ -977,17 +921,21 @@ class TelescopeMotorControlService @Inject constructor(
             addLog("✗ Parcare ASCOM Alpaca respinsă sau eșuată HTTP.")
             return false
         }
-        val atParkVerified = runCatching {
-            alpacaService.getAtPark(host, alpacaPort, alpacaDeviceNumber)
-        }.getOrNull() == true
-
-        _telemetry.value = _telemetry.value.copy(
-            isSlewing = !atParkVerified,
-            isTracking = if (atParkVerified) false else _telemetry.value.isTracking,
-            isParked = atParkVerified,
-            isCommandConfirmed = atParkVerified,
-            lastExecutedCommand = if (atParkVerified) "PARK_ALPACA_CONFIRMED" else "PARK_ALPACA_IN_PROGRESS_UNCONFIRMED"
-        )
+        val atParkVerified = try {
+            alpacaVersion.get() == version && alpacaService.getAtPark(endpoint.host, endpoint.port, endpoint.device) == true
+        }
+        catch (e: CancellationException) { throw e }
+        catch (_: Exception) { false }
+        synchronized(alpacaVersion) {
+            if (alpacaVersion.get() != version) return false
+            _telemetry.value = _telemetry.value.copy(
+                isSlewing = if (atParkVerified) false else _telemetry.value.isSlewing,
+                isTracking = if (atParkVerified) false else _telemetry.value.isTracking,
+                isParked = atParkVerified,
+                isCommandConfirmed = atParkVerified,
+                lastExecutedCommand = if (atParkVerified) "PARK_ALPACA_CONFIRMED" else "PARK_ALPACA_IN_PROGRESS_UNCONFIRMED"
+            )
+        }
         addLog(
             if (atParkVerified) "✓ Parcare ASCOM Alpaca CONFIRMATĂ (atpark=true)."
             else "⚠️ Comandă Park ASCOM Alpaca acceptată, dar atpark NU este încă confirmat true."
@@ -1026,32 +974,38 @@ class TelescopeMotorControlService @Inject constructor(
      * SYN-147: Sends real ASCOM Alpaca PUT /tracking and mutates isTracking ONLY on confirmed ErrorNumber==0.
      */
     suspend fun setTrackingAlpacaAndAwait(enabled: Boolean): Boolean {
-        val host = alpacaHost
-        if (host.isNullOrBlank()) {
+        val (version, endpoint) = beginAlpacaOperation()
+        if (endpoint == null || !_telemetry.value.isConnected || _telemetry.value.protocol != MountProtocol.ASCOM_ALPACA) {
             _telemetry.value = _telemetry.value.copy(
                 isCommandConfirmed = false,
                 lastExecutedCommand = "TRACKING_ALPACA_NO_HOST"
             )
             return false
         }
-        val confirmed = runCatching {
-            alpacaService.setTracking(host, alpacaPort, alpacaDeviceNumber, enabled)
-        }.getOrDefault(false)
-
-        _telemetry.value = if (confirmed) {
-            _telemetry.value.copy(
-                isTracking = enabled,
-                isCommandConfirmed = true,
-                lastExecutedCommand = "TRACKING_${if (enabled) "ON" else "OFF"}_ALPACA_CONFIRMED"
-            )
-        } else {
-            _telemetry.value.copy(
-                isCommandConfirmed = false,
-                lastExecutedCommand = "TRACKING_${if (enabled) "ON" else "OFF"}_ALPACA_UNCONFIRMED"
-            )
+        val confirmed = try {
+            alpacaVersion.get() == version &&
+                alpacaService.setTracking(endpoint.host, endpoint.port, endpoint.device, enabled) &&
+                alpacaVersion.get() == version && alpacaService.getTracking(endpoint.host, endpoint.port, endpoint.device) == enabled
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) { false }
+        synchronized(alpacaVersion) {
+            if (alpacaVersion.get() != version) return false
+            _telemetry.value = if (confirmed) {
+                _telemetry.value.copy(
+                    isTracking = enabled,
+                    isCommandConfirmed = true,
+                    lastExecutedCommand = "TRACKING_${if (enabled) "ON" else "OFF"}_ALPACA_CONFIRMED"
+                )
+            } else {
+                _telemetry.value.copy(
+                    isCommandConfirmed = false,
+                    lastExecutedCommand = "TRACKING_${if (enabled) "ON" else "OFF"}_ALPACA_UNCONFIRMED"
+                )
+            }
         }
         addLog(
-            if (confirmed) "✓ Urmărire ASCOM Alpaca ${if (enabled) "PORNITĂ" else "OPRITĂ"} — CONFIRMAT (ErrorNumber=0)."
+            if (confirmed) "✓ Urmărire ASCOM Alpaca ${if (enabled) "PORNITĂ" else "OPRITĂ"} — CONFIRMAT prin citire Tracking."
             else "✗ Comanda tracking ASCOM Alpaca a eșuat; starea locală rămâne nemodificată."
         )
         return confirmed
@@ -1109,8 +1063,7 @@ class TelescopeMotorControlService @Inject constructor(
 
     private fun addLog(message: String) {
         val timestamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
-        val updated = listOf("[$timestamp] $message") + _telemetry.value.statusLog.take(30)
-        _telemetry.value = _telemetry.value.copy(statusLog = updated)
+        _telemetry.update { it.copy(statusLog = listOf("[$timestamp] $message") + it.statusLog.take(30)) }
     }
 
     // Strict sexagesimal RA/Dec parsing delegates to companion object (SYN-143)

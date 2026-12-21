@@ -117,23 +117,14 @@ object PaczynskiMicrolensingPhysics {
     const val KAPPA_MAS_PER_SOLAR_MASS = 8.144
     const val AU_PER_KMS_IN_DAYS = 1731.4568
 
-    fun magnification(u: Double): Double {
-        require(u.isFinite() && u > 0.0) { "Impact parameter u must be finite and > 0 (got $u)" }
-        val result = if (u >= 1.0) {
-            val inv = 1.0 / u
-            (1.0 + 2.0 * inv * inv) / sqrt(1.0 + 4.0 * inv * inv)
-        } else {
-            (u * u + 2.0) / (u * sqrt(u * u + 4.0))
-        }
-        require(result.isFinite()) { "Magnification outside representable range" }
-        return result
-    }
+    fun magnification(u: Double): Double =
+        com.synthesis.domain.model.exoplanet.PointLensMagnification.amplification(u)
 
     fun relativeParallaxMas(lensDistanceKpc: Double, sourceDistanceKpc: Double): Double {
         require(lensDistanceKpc.isFinite() && sourceDistanceKpc.isFinite() && lensDistanceKpc > 0.0 && sourceDistanceKpc > lensDistanceKpc) {
             "Lens distance ($lensDistanceKpc kpc) must be positive and strictly less than source distance ($sourceDistanceKpc kpc)"
         }
-        return (1.0 / lensDistanceKpc) - (1.0 / sourceDistanceKpc)
+        return ((sourceDistanceKpc - lensDistanceKpc) / sourceDistanceKpc) / lensDistanceKpc
     }
 
     fun einsteinAngleMas(lensMassSolar: Double, lensDistanceKpc: Double, sourceDistanceKpc: Double): Double {

@@ -1,7 +1,7 @@
 package com.synthesis.service
 
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import java.io.DataInputStream
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -87,8 +87,14 @@ class FitsImageParser @Inject constructor() {
         private const val MIN_SKY_SAMPLES = 8
     }
 
-    fun parseFitsHeader(bytes: ByteArray): FitsMetadata {
-        if (bytes.size < 2880) {
+    fun parseFitsHeader(bytes: ByteArray): FitsMetadata =
+        DataInputStream(bytes.inputStream()).use { parseHeader(it,bytes.size.toLong()) }
+
+    fun parseFitsHeader(file: File): FitsMetadata =
+        DataInputStream(file.inputStream().buffered()).use { parseHeader(it,file.length()) }
+
+    private fun parseHeader(input: DataInputStream, length: Long): FitsMetadata {
+        if (length < 2880) {
             throw IllegalArgumentException("Invalid FITS: byte array is smaller than minimum 2880-byte header block.")
         }
 
@@ -117,8 +123,11 @@ class FitsImageParser @Inject constructor() {
         var headerOffset = 0
         var reachedEnd = false
 
-        while (headerOffset + 80 <= bytes.size && !reachedEnd) {
-            val card = String(bytes, headerOffset, 80, Charsets.US_ASCII)
+        val rawCard = ByteArray(80)
+        while (headerOffset.toLong() + 80 <= length && !reachedEnd) {
+            require(headerOffset <= Int.MAX_VALUE - 2880) { "FITS header offset out of range." }
+            input.readFully(rawCard)
+            val card = String(rawCard, Charsets.US_ASCII)
             val key = card.take(8).trim()
 
             when (key) {
@@ -199,7 +208,8 @@ class FitsImageParser @Inject constructor() {
         // Align data offset to next 2880-byte block boundary
         val remainder = headerOffset % 2880
         val dataOffset = if (remainder == 0) headerOffset else headerOffset + (2880 - remainder)
-        require(dataOffset <= bytes.size) { "Truncated FITS header padding." }
+        require(dataOffset <= length) { "Truncated FITS header padding." }
+        require(input.skipBytes(dataOffset-headerOffset)==dataOffset-headerOffset) { "Truncated FITS header padding." }
         require(blankValue == null || bitPix > 0) { "BLANK is only valid for integer FITS images." }
 
         return FitsMetadata(
@@ -235,8 +245,17 @@ class FitsImageParser @Inject constructor() {
         bytes: ByteArray,
         applySnrFilter: Boolean = false,
         snrThreshold: Float = 3.0f
-    ): FitsImageData {
-        val meta = parseFitsHeader(bytes)
+    ): FitsImageData = DataInputStream(bytes.inputStream()).use {
+        decode(it,bytes.size.toLong(),applySnrFilter,snrThreshold)
+    }
+
+    fun parseFitsImage(file: File, applySnrFilter: Boolean = false, snrThreshold: Float = 3.0f): FitsImageData =
+        DataInputStream(file.inputStream().buffered(64 * 1024)).use {
+            decode(it,file.length(),applySnrFilter,snrThreshold)
+        }
+
+    private fun decode(input: DataInputStream, length: Long, applySnrFilter: Boolean, snrThreshold: Float): FitsImageData {
+        val meta = parseHeader(input,length)
         if (meta.nAxis != 2) {
             throw IllegalArgumentException("Unsupported FITS image dimensionality: expected NAXIS=2, got NAXIS=${meta.nAxis}.")
         }
@@ -259,7 +278,7 @@ class FitsImageParser @Inject constructor() {
         }
 
         val expectedDataBytes = numPixelsLong * bytesPerPixel
-        val availableBytes = bytes.size.toLong() - meta.dataOffsetBytes.toLong()
+        val availableBytes = length - meta.dataOffsetBytes.toLong()
         if (availableBytes < expectedDataBytes) {
             throw IllegalArgumentException(
                 "Truncated FITS image data: expected $expectedDataBytes bytes for ${meta.width}x${meta.height} (BITPIX=${meta.bitPix}), but only ${availableBytes.coerceAtLeast(0L)} bytes available."
@@ -274,14 +293,12 @@ class FitsImageParser @Inject constructor() {
         val doublePixels = if (meta.bitPix == 32 || meta.bitPix == 64 || meta.bitPix == -64 || meta.bScale != 1.0 || meta.bZero != 0.0) DoubleArray(numPixels) else null
         val validMask = BooleanArray(numPixels) { true }
         val blank = meta.blankValue
-        val buffer = ByteBuffer.wrap(bytes, meta.dataOffsetBytes, expectedDataBytes.toInt())
-        buffer.order(ByteOrder.BIG_ENDIAN)
 
         // SYN-081: Check integer BLANK before BZERO/BSCALE scaling, and mask NaN/Inf in floating-point images
         when (meta.bitPix) {
             8 -> {
                 for (i in 0 until numPixels) {
-                    val rawInt = buffer.get().toInt() and 0xFF
+                    val rawInt = input.readUnsignedByte()
                     if (blank != null && rawInt.toLong() == blank) {
                         validMask[i] = false
                         pixels[i] = Float.NaN
@@ -294,7 +311,7 @@ class FitsImageParser @Inject constructor() {
             }
             16 -> {
                 for (i in 0 until numPixels) {
-                    val rawShort = buffer.short
+                    val rawShort = input.readShort()
                     if (blank != null && rawShort.toLong() == blank) {
                         validMask[i] = false
                         pixels[i] = Float.NaN
@@ -307,7 +324,7 @@ class FitsImageParser @Inject constructor() {
             }
             32 -> {
                 for (i in 0 until numPixels) {
-                    val rawInt = buffer.int
+                    val rawInt = input.readInt()
                     if (blank != null && rawInt.toLong() == blank) {
                         validMask[i] = false
                         doublePixels!![i] = Double.NaN
@@ -321,7 +338,7 @@ class FitsImageParser @Inject constructor() {
             }
             64 -> {
                 for (i in 0 until numPixels) {
-                    val rawLong = buffer.long
+                    val rawLong = input.readLong()
                     if (blank != null && rawLong == blank) {
                         validMask[i] = false
                         doublePixels!![i] = Double.NaN
@@ -340,7 +357,7 @@ class FitsImageParser @Inject constructor() {
             }
             -32 -> {
                 for (i in 0 until numPixels) {
-                    val raw = buffer.float.toDouble()
+                    val raw = input.readFloat().toDouble()
                     if (!raw.isFinite()) {
                         validMask[i] = false
                         pixels[i] = Float.NaN
@@ -353,7 +370,7 @@ class FitsImageParser @Inject constructor() {
             }
             -64 -> {
                 for (i in 0 until numPixels) {
-                    val raw = buffer.double
+                    val raw = input.readDouble()
                     if (!raw.isFinite()) {
                         validMask[i] = false
                         doublePixels!![i] = Double.NaN
@@ -737,4 +754,35 @@ class FitsImageParser @Inject constructor() {
         if (secondQuote == -1) return null
         return card.substring(firstQuote + 1, secondQuote).trim()
     }
+}
+
+/** Private spool owned by caller; returns size, 0 (empty), -1 (oversize), or -2 (not FITS). */
+internal fun stageLocalFits(input: java.io.InputStream, destination: File, maxBytes: Int,
+    checkActive: () -> Unit = {}
+): Long {
+    require(maxBytes > 0)
+    val chunk = ByteArray(16 * 1024)
+    var length = 0L
+    destination.outputStream().buffered().use { out ->
+        while (true) {
+            checkActive()
+            var n = input.read(chunk,0,minOf(chunk.size.toLong(),maxBytes-length+1).toInt())
+            if (n < 0) break
+            if (n == 0) {
+                val value = input.read()
+                if (value < 0) break
+                chunk[0] = value.toByte()
+                n = 1
+            }
+            length += n
+            if (length > maxBytes) return -1L
+            out.write(chunk,0,n)
+        }
+    }
+    if (length == 0L) return 0L
+    if (length < 2880L) return -2L
+    val first = ByteArray(80)
+    DataInputStream(destination.inputStream()).use { it.readFully(first) }
+    val card = String(first, Charsets.US_ASCII)
+    return if (card.startsWith("SIMPLE  =") && card.substring(9).substringBefore('/').trim()=="T") length else -2L
 }

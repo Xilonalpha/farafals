@@ -74,7 +74,7 @@ fun main(args: Array<String>) {
               "product_sha256": "$dig",
               "analysis_utc": "${java.time.Instant.now()}",
               "time_coordinate": "Hel.JD as published; not UTC",
-              "algorithm": "point-lens-single-band-fitted-blend/2",
+              "algorithm": "point-lens-single-band-fitted-blend/3",
               "peak_hjd": ${fit.peakDay},
               "einstein_days": ${fit.einsteinDays},
               "impact": ${fit.impact},

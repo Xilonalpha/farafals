@@ -37,10 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.synthesis.ui.theme.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import com.synthesis.service.stageLocalFits
 
 /**
  * SYN-506, SYN-507: Bounded streaming FITS reader (default 32 MB safety cap) with FITS 4.0
@@ -122,7 +124,7 @@ fun FitsHeaderSummaryScreen(
     onExportPdf: () -> Unit = {},
     onSharePdf: () -> Unit = {},
     onOpenPdf: () -> Unit = {},
-    onLoadFitsBytes: ((ByteArray) -> Unit)? = null,
+    onLoadFitsFile: (suspend (java.io.File) -> Unit)? = null,
     onOpenTelescopeVision: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -138,41 +140,39 @@ fun FitsHeaderSummaryScreen(
     val fitsPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null && onLoadFitsBytes != null) {
+        if (uri != null && onLoadFitsFile != null) {
             scope.launch {
                 isReadingFits = true
                 loadErrorMessage = null
                 val readOutcome = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openInputStream(uri)?.use { stream ->
-                            readBoundedFitsStream(stream)
-                        } ?: BoundedFitsReadResult.Empty
-                    }
+                    try {
+                        val staged = java.io.File.createTempFile("local-fits-", ".part", context.cacheDir)
+                        try {
+                            val job = kotlinx.coroutines.currentCoroutineContext()
+                            val result = context.contentResolver.openInputStream(uri)?.use { stream ->
+                                stageLocalFits(stream, staged, MAX_FITS_IMPORT_BYTES) { job.ensureActive() }
+                            } ?: 0L
+                            if (result > 0) onLoadFitsFile(staged)
+                            Result.success(result)
+                        } finally {
+                            staged.delete()
+                        }
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (e: Exception) { Result.failure(e) }
                 }
                 isReadingFits = false
                 readOutcome.onSuccess { result ->
-                    when (result) {
-                        is BoundedFitsReadResult.ValidFits -> {
-                            onLoadFitsBytes(result.bytes)
-                            Toast.makeText(
-                                context,
-                                trNow("Fișier FITS citit (${result.bytes.size / 1024} KB) — trimis pentru validare."),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        is BoundedFitsReadResult.TooLarge -> {
-                            val msg = "Fișierul depășește limita de securitate (${result.limitBytes / (1024 * 1024)} MB)."
+                    when {
+                        result > 0 -> Toast.makeText(context,
+                            trNow("Fișier FITS citit (${result / 1024} KB) — trimis pentru validare."),Toast.LENGTH_SHORT).show()
+                        else -> {
+                            val msg = when (result) {
+                                -1L -> "Fișierul depășește limita de securitate (${MAX_FITS_IMPORT_BYTES / (1024 * 1024)} MB)."
+                                -2L -> "Fișierul nu are antet FITS valid."
+                                else -> "Fișierul selectat este gol."
+                            }
                             loadErrorMessage = msg
-                            Toast.makeText(context, trNow(msg), Toast.LENGTH_LONG).show()
-                        }
-                        is BoundedFitsReadResult.InvalidFormat -> {
-                            loadErrorMessage = result.reason
-                            Toast.makeText(context, trNow(result.reason), Toast.LENGTH_LONG).show()
-                        }
-                        BoundedFitsReadResult.Empty -> {
-                            val msg = "Fișierul selectat este gol."
-                            loadErrorMessage = msg
-                            Toast.makeText(context, trNow(msg), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context,trNow(msg),Toast.LENGTH_LONG).show()
                         }
                     }
                 }.onFailure { err ->
@@ -282,9 +282,9 @@ fun FitsHeaderSummaryScreen(
                 }
 
                 // Direct FITS Import & Telescope Vision Actions
-                if (onLoadFitsBytes != null || onOpenTelescopeVision != null) {
+                if (onLoadFitsFile != null || onOpenTelescopeVision != null) {
                     FitsActions(stackFitsActions, "fits_import_actions") { actionWidth ->
-                        if (onLoadFitsBytes != null) {
+                        if (onLoadFitsFile != null) {
                             Button(
                                 onClick = { fitsPickerLauncher.launch(arrayOf("*/*")) },
                                 enabled = !isReadingFits,

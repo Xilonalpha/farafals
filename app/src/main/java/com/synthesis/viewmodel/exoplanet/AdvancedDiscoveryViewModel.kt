@@ -1245,10 +1245,16 @@ class AdvancedDiscoveryViewModel @Inject constructor(
      * SYN-458, SYN-460, SYN-461, SYN-463: Serialized FITS ingest with star centroid targeting,
      * OBJECT identity isolation, full-series baseline renormalization, and chronological BJD ordering.
      */
-    internal suspend fun ingestTelescopeFitsBytesSuspending(bytes: ByteArray) {
+    internal suspend fun ingestTelescopeFitsBytesSuspending(bytes: ByteArray) =
+        ingestTelescopeFits { fitsImageParser.parseFitsImage(bytes, applySnrFilter = false) }
+
+    internal suspend fun ingestTelescopeFitsFileSuspending(file: java.io.File) =
+        ingestTelescopeFits { fitsImageParser.parseFitsImage(file, applySnrFilter = false) }
+
+    private suspend fun ingestTelescopeFits(readImage: () -> com.synthesis.service.FitsImageData) {
         fitsIngestMutex.withLock {
             try {
-                val image = fitsImageParser.parseFitsImage(bytes, applySnrFilter = false)
+                val image = readImage()
                 val meta = image.metadata
                 val state = _telescopeVisionState.value
 
@@ -1631,7 +1637,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun jogMount(direction: String, speed: Float) {
-        val dir = runCatching { SlewDirection.valueOf(direction) }.getOrDefault(SlewDirection.NORTH)
+        val dir = runCatching { SlewDirection.valueOf(direction) }.getOrNull() ?: return
+        if (!speed.isFinite() || speed <= 0f) return
         val rate = when {
             speed >= 400f -> SlewRate.MAX_SLEW
             speed >= 32f -> SlewRate.FIND_64X

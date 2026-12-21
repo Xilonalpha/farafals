@@ -289,13 +289,13 @@ internal class HunterSurveyRunner @Inject constructor(
                     state.retrying(networkCode(e), (e as? HunterResumableTransport.Http)?.status, diagnostic(e))
                 }, onAttempt = {
                     state.checkActive()
-                    checkResources(max)
+                    checkResources(if (asFile) 0 else max)
                     firstProgress = true
                     latestCount = null
                     latestTotal = null
                 }, afterChunk = { call, count, total ->
                     if (BuildConfig.DEBUG) HunterTransportAcceptance.afterChunk?.invoke(product, call, count, total)
-                }, asFile = asFile)
+                }, asFile = asFile, minFreeBytes = if (asFile) 32L * 1024 * 1024 else 0L)
             } catch (e: HunterResumableTransport.Http) {
                 if (filename != null && e.status in setOf(404, 410))
                     throw UnusableCurve(HunterStatus.of(Kind.FITS_GONE, e.status.toLong()))
@@ -346,13 +346,17 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private suspend fun photometry(p: HunterProduct, state: State, product: HunterDownloadProduct,
                                   nativeSampling: Boolean): Observed {
-        val delivery = downloadProduct(p.url, 18*1024*1024, state, product, p.filename, p.tic, asFile = true)
+        // The parser currently uses signed Int byte offsets; disk headroom, not the
+        // old fixed 18 MiB transfer cutoff, protects this streamed delivery.
+        val delivery = downloadProduct(p.url, Int.MAX_VALUE, state, product, p.filename, p.tic, asFile = true)
         val file = delivery as? HunterResumableTransport.Result.FileData ?: error("Expected owned FITS delivery")
         return file.use { owned ->
             state.analyze(p.tic, product)
             val ctx = currentCoroutineContext()
             val table = try {
                 engine.parseTessFitsLightCurve(owned.file) { ctx.ensureActive(); state.checkActive() }
+            } catch (_: TessFitsLightCurveEngine.FitsMemoryBudgetExceeded) {
+                throw Unavailable(HunterErrorCode.MEMORY_LOW)
             } catch (e: IOException) {
                 throw HunterResumableTransport.LocalStorage(e)
             } ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
@@ -636,10 +640,13 @@ internal class HunterSurveyRunner @Inject constructor(
             val window = standard
             currentCoroutineContext().ensureActive()
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
-            if (masks.any { HunterTceMatcher.compare(local, it, a.data.first().btjd, holdout.data.last().btjd) != null })
-                return terminal(Kind.DUPLICATE_REVIEW)
-
             val independent = residualB ?: holdout.data
+            val activeTimes = residualA.asSequence().map { it.btjd } + independent.asSequence().map { it.btjd }
+            if (masks.any { previous ->
+                    HunterTceMatcher.compare(local, previous, a.data.first().btjd, holdout.data.last().btjd)
+                        ?.let { it.multiplier == 1 || HunterTceMatcher.hasPairedCoverage(it, local, previous, activeTimes) } == true
+                }) return terminal(Kind.DUPLICATE_REVIEW)
+
             val sources = catalog ?: catalogue(p, state).also { catalog = it }
             val startBtjd = a.data.first().btjd
             val endBtjd = holdout.data.last().btjd
@@ -649,19 +656,26 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             val exoMatches = matches.filter { it.first.record.optString("source") == "EXOMAST_TCE" }
             val planetMatches = matches.filter { it.first.record.optString("source") == "NASA_PSCOMPPARS" }
+            val coveredMatches = matches.filter { (event, m) ->
+                HunterTceMatcher.hasPairedCoverage(m, local, event.ephemeris, activeTimes)
+            }
+            val coveredEvents = coveredMatches.map { it.first }.toSet()
             val supportedPlanets = planetMatches.filter { (event, m) ->
-                m.multiplier == 1 && event.timing?.supportsDirectMatch(local, startBtjd, endBtjd) == true
+                m.multiplier == 1 && event in coveredEvents &&
+                    event.timing?.supportsDirectMatch(local, startBtjd, endBtjd) == true
             }
             val uniquePlanet = supportedPlanets.singleOrNull()
             // An unsupported or ambiguous NASA candidate match is evidence to
             // review, never a confirmed recovery or input to a catalogue mask.
-            val trustedMatches = exoMatches + listOfNotNull(uniquePlanet)
+            val trustedExo = exoMatches.filter { it.first in coveredEvents }
+            val trustedMatches = trustedExo + listOfNotNull(uniquePlanet)
             val assessment = assessHunterSignal(
                 exactConfirmed = uniquePlanet != null,
-                exactTce = exoMatches.any { it.second.multiplier == 1 },
+                exactTce = trustedExo.any { it.second.multiplier == 1 },
                 harmonic = matches.any { it.second.multiplier > 1 },
                 confirmedHost = sources.hosts > 0,
                 unresolvedHostEvents = sources.toi > 0 || !sources.ctoi.isNullOrEmpty() ||
+                    exoMatches.any { it.second.multiplier == 1 && it.first !in coveredEvents } ||
                     (planetMatches.any { it.second.multiplier == 1 } && uniquePlanet == null) ||
                     sources.hosts > sources.events.count {
                         it.record.optString("source") == "NASA_PSCOMPPARS" && it.timing?.errors != null
@@ -729,8 +743,10 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("relativePeriodError", m.relativePeriodError)
                         .put("phaseErrorDays", m.maximumPhaseErrorDays).put("phaseToleranceDays", m.allowedPhaseErrorDays)
                         .put("predictedLongEvents", m.predictedLongEvents)
+                        .put("atLeastTwoLongCyclesWithPairedTimingCoverage", event in coveredEvents)
                         .put("timingBasis", when {
-                            event.timing == null -> "EXOMAST_POINT_EPHEMERIS_REDETECTION_HEURISTIC"
+                            event.timing == null && event in coveredEvents -> "EXOMAST_POINT_EPHEMERIS_REDETECTION_HEURISTIC"
+                            event.timing == null -> "EXOMAST_TIMING_COVERAGE_UNRESOLVED"
                             event == uniquePlanet?.first -> "NASA_COMPARABLE_DIRECT_EPHEMERIS"
                             else -> "NASA_TIMING_ASSOCIATION_UNRESOLVED"
                         })

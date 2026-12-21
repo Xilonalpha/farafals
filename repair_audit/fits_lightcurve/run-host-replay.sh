@@ -30,10 +30,10 @@ cp=${SINTESYS_FITS_CLASSPATH:?provide dependency jars on the full host classpath
     "$src"/engine/xilon/{TessFitsLightCurveEngine,MastPagedRows,TessPixelCompanion,TessPixelAudit,TessProductIndex,TessArchivePhotometry,TransitShape,HunterSectorPlanner,PlanetHunterPolicy}.kt \
     "$src"/engine/astrometry/AstrometryEngine.kt \
     "$src"/data/remote/api/MastPortalAndGaiaApis.kt \
-    "$src"/domain/model/xilon/XilonModels.kt "$src"/domain/model/exoplanet/{PhotometricModels,StellarTemplateModels}.kt \
+    "$src"/domain/model/xilon/XilonModels.kt "$src"/domain/model/exoplanet/{PhotometricModels,StellarTemplateModels,PointLensMagnification}.kt \
     "$out/VettingTic.kt" \
     app/src/test/java/com/synthesis/engine/xilon/TessFitsProvenanceTest.kt \
-    app/src/test/java/com/synthesis/{Tess101Test,MastRecovery121Test,MastFallback120Test,MastFitsTransportCancellationTest}.kt \
+    app/src/test/java/com/synthesis/{Tess101Test,MastRecovery121Test,MastFallback120Test,MastFitsTransportCancellationTest,MastDiskLightCurveTest}.kt \
     app/src/test/java/com/synthesis/engine/xilon/{MastPagedRowsTest,NativeTessMedianTest}.kt \
     repair_audit/fits_lightcurve/FitsLightCurveLiveReplay.kt
 measure() {
@@ -52,5 +52,5 @@ MEASURE
 measure java -cp "$out/verify-fits.jar:$cp" com.synthesis.engine.xilon.FitsLightCurveLiveReplayKt "$out"
 measure java -cp "$out/verify-fits.jar:$cp:app/src/main/resources" org.junit.runner.JUnitCore \
     com.synthesis.engine.xilon.TessFitsProvenanceTest com.synthesis.Tess101Test \
-    com.synthesis.MastRecovery121Test com.synthesis.MastFallback120Test com.synthesis.MastFitsTransportCancellationTest \
+    com.synthesis.MastRecovery121Test com.synthesis.MastFallback120Test com.synthesis.MastFitsTransportCancellationTest com.synthesis.MastDiskLightCurveTest \
     com.synthesis.engine.xilon.MastPagedRowsTest com.synthesis.engine.xilon.NativeTessMedianTest

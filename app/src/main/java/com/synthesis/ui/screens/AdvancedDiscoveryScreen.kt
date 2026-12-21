@@ -647,7 +647,7 @@ fun AdvancedDiscoveryScreen(
                         onExportPdf = { fitsPdfExportLauncher.launch("sintesys-fits-summary.pdf") },
                         onSharePdf = { viewModel.shareFitsSummaryPdf(context) },
                         onOpenPdf = { viewModel.openFitsSummaryPdf(context) },
-                        onLoadFitsBytes = { bytes -> viewModel.ingestTelescopeFitsBytes(bytes) },
+                        onLoadFitsFile = { file -> viewModel.ingestTelescopeFitsFileSuspending(file) },
                         onOpenTelescopeVision = { viewModel.selectTab(AdvancedTab.TELESCOPE_VISION) }
                     )
                 }
@@ -1082,7 +1082,8 @@ private fun TelescopeControlView(
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                if (telemetry.isSlewing) "⚡ ROTAȚIE MOTOARE (GoTo)"
+                                if (telemetry.connectionMode != MountConnectionMode.SIMULATION_MODE) "STARE MECANICĂ NECONFIRMATĂ"
+                                else if (telemetry.isSlewing) "⚡ ROTAȚIE MOTOARE (GoTo)"
                                 else if (telemetry.isTracking) "★ URMARE SIDERALE ACTIVĂ"
                                 else "MOTOARE OPRITE",
                                 color = if (telemetry.isSlewing) AccentAmber else if (telemetry.isTracking) AccentGreen else Color.White,
@@ -1163,7 +1164,7 @@ private fun TelescopeControlView(
                     ) {
                         Icon(Icons.Default.StopCircle, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("⚠️ OPRIRE DE URGENȚĂ MOTOARE (:Q#)", fontWeight = FontWeight.Black)
+                        Text("⚠️ SOLICITĂ OPRIREA", fontWeight = FontWeight.Black)
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))

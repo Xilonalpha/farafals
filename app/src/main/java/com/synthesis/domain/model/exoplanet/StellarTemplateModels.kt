@@ -174,17 +174,11 @@ data class StellarLightCurveTemplate(
                     1.0 + depthFrac * (saw - 0.5)
                 }
                 "gravitational_microlensing_paczynski" -> {
-                    // 560: Symmetric Paczyński (1986) point-source point-lens amplification A(u) > 1 for all finite u > 0
-                    val tE = effectiveDurPhase / 2.0
-                    val u = kotlin.math.hypot(paczynskiU0, phase / tE)
-                    // Evaluate the ratio of excess amplifications in log space, avoiding
-                    // cancellation at large u and overflow at small u.
-                    fun logExcess(v: Double): Double {
-                        val h = kotlin.math.hypot(v, 2.0)
-                        val logSum = kotlin.math.ln(h) + kotlin.math.ln(1.0 + v / h)
-                        return kotlin.math.ln(16.0) - kotlin.math.ln(v) - kotlin.math.ln(h) - 2.0 * logSum
-                    }
-                    1.0 + depthFrac * kotlin.math.exp((logExcess(u) - logExcess(paczynskiU0)).coerceAtMost(0.0))
+                    // tE is half the display width. Divide after doubling phase to avoid
+                    // underflow of tE for positive subnormal widths, including at the peak.
+                    val u = kotlin.math.hypot(paczynskiU0, (2.0 * phase) / effectiveDurPhase)
+                    val logRatio = PointLensMagnification.logExcess(u) - PointLensMagnification.logExcess(paczynskiU0)
+                    1.0 + depthFrac * kotlin.math.exp(logRatio.coerceAtMost(0.0))
                 }
                 else -> {
                     if (kotlin.math.abs(phase) <= halfWidth) 1.0 - depthFrac else 1.0

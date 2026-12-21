@@ -338,7 +338,8 @@ class RealVettingEngine @Inject constructor(
             internationalCatalogs = if (hasValidCoords && sourceAvailable)
                 InternationalCatalogAudit.search(ra!!, dec!!, File(context.noBackupFilesDir, "international-catalog-pages-v1"),
                     selected = if (fieldOnly) setOf("SIMBAD", "VizieR Gaia DR3", "AAVSO VSX via VizieR",
-                        "ASAS-SN via VizieR") else null)
+                        "ASAS-SN via VizieR") else null,
+                    bulkTempRoot = File(context.cacheDir, "international-bulk-transfer-v1"))
             else emptyList(),
             independentEvidence = independentEvidence,
             independentFitsStatus = independentFitsStatus,

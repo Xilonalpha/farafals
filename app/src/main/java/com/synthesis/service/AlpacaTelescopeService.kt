@@ -132,13 +132,12 @@ class AlpacaTelescopeService @Inject constructor() {
     /**
      * SYN-530 & SYN-536: Validates ErrorNumber == 0 and correlates ClientTransactionID when present.
      */
-    private fun isValidAlpacaOk(response: JSONObject?, expectedTxId: Int): Boolean {
+    private fun isValidAlpacaOk(response: JSONObject?, expectedTxId: Int, requireEcho: Boolean = false): Boolean {
         if (response == null) return false
-        if (response.optInt("ErrorNumber", -1) != 0) return false
-        if (response.has("ClientTransactionID") && !response.isNull("ClientTransactionID")) {
-            val respTxId = response.optInt("ClientTransactionID", Int.MIN_VALUE)
-            if (respTxId != expectedTxId) return false
-        }
+        if ((response.opt("ErrorNumber") as? Number)?.toString() != "0") return false
+        val tx = response.opt("ClientTransactionID")
+        if (tx == null || tx == JSONObject.NULL) return !requireEcho
+        if ((tx as? Number)?.toString() != expectedTxId.toString()) return false
         return true
     }
 
@@ -146,8 +145,8 @@ class AlpacaTelescopeService @Inject constructor() {
      * SYN-530 & SYN-532: Reads a Boolean Value ONLY when ErrorNumber==0, ClientTransactionID matches,
      * and the JSON Value key is explicitly present as a Boolean. Returns null (unknown) otherwise.
      */
-    private fun readCheckedBooleanValue(response: JSONObject?, expectedTxId: Int): Boolean? {
-        if (!isValidAlpacaOk(response, expectedTxId)) return null
+    private fun readCheckedBooleanValue(response: JSONObject?, expectedTxId: Int, requireEcho: Boolean = false): Boolean? {
+        if (!isValidAlpacaOk(response, expectedTxId, requireEcho)) return null
         val resp = response ?: return null
         if (!resp.has("Value") || resp.isNull("Value")) return null
         val raw = resp.opt("Value")
@@ -166,7 +165,7 @@ class AlpacaTelescopeService @Inject constructor() {
         if (!isValidAlpacaOk(response, expectedTxId)) return null
         val resp = response ?: return null
         if (!resp.has("Value") || resp.isNull("Value")) return null
-        val raw = resp.optDouble("Value", Double.NaN)
+        val raw = (resp.opt("Value") as? Number)?.toDouble() ?: return null
         return raw.takeIf { it.isFinite() && domainValidator(it) }
     }
 
@@ -290,7 +289,7 @@ class AlpacaTelescopeService @Inject constructor() {
         val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/slewtocoordinatesasync"
         val body = "RightAscension=$raHours&Declination=$decDegrees&ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
-        isValidAlpacaOk(response, txId)
+        isValidAlpacaOk(response, txId, requireEcho = true)
     }
 
     /**
@@ -301,7 +300,7 @@ class AlpacaTelescopeService @Inject constructor() {
         val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/abortslew"
         val body = "ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
-        isValidAlpacaOk(response, txId)
+        isValidAlpacaOk(response, txId, requireEcho = true)
     }
 
     /** Backwards-compatible alias delegating to official ASCOM Alpaca /abortslew endpoint. */
@@ -313,14 +312,22 @@ class AlpacaTelescopeService @Inject constructor() {
         val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/park"
         val body = "ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
-        isValidAlpacaOk(response, txId)
+        isValidAlpacaOk(response, txId, requireEcho = true)
     }
 
-    suspend fun getAtPark(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean? = withContext(Dispatchers.IO) {
+    suspend fun getAtPark(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean? =
+        getBooleanState(host, port, deviceNumber, "atpark")
+
+    suspend fun getSlewing(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean? =
+        getBooleanState(host, port, deviceNumber, "slewing")
+
+    suspend fun getTracking(host: String, port: Int = 11123, deviceNumber: Int = 0): Boolean? =
+        getBooleanState(host, port, deviceNumber, "tracking")
+
+    private suspend fun getBooleanState(host: String, port: Int, deviceNumber: Int, name: String): Boolean? = withContext(Dispatchers.IO) {
         val txId = nextTxId()
-        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/atpark?ClientID=1&ClientTransactionID=$txId"
-        val response = executeGet(endpoint)
-        readCheckedBooleanValue(response, txId)
+        val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/$name?ClientID=1&ClientTransactionID=$txId"
+        readCheckedBooleanValue(executeGet(endpoint), txId, requireEcho = true)
     }
 
     suspend fun setTracking(host: String, port: Int = 11123, deviceNumber: Int = 0, tracking: Boolean): Boolean = withContext(Dispatchers.IO) {
@@ -328,7 +335,7 @@ class AlpacaTelescopeService @Inject constructor() {
         val endpoint = "${telescopeEndpoint(host, port, deviceNumber)}/tracking"
         val body = "Tracking=$tracking&ClientID=1&ClientTransactionID=$txId"
         val response = executePut(endpoint, body)
-        isValidAlpacaOk(response, txId)
+        isValidAlpacaOk(response, txId, requireEcho = true)
     }
 
     private fun executeGet(urlStr: String): JSONObject = transport.executeGet(urlStr)

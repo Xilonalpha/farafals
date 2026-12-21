@@ -142,7 +142,14 @@ object ProtocolSchemaValidator {
             if (missing.isNotEmpty()) {
                 return SchemaValidationOutcome(false, "VOEvent missing sections: ${missing.joinToString()}")
             }
-            SchemaValidationOutcome(true, "IVOA VOEvent 2.0 XML valid (role=$role, ivorn=$ivorn)")
+            val times = doc.getElementsByTagName("ISOTime")
+            for (i in 0 until times.length) {
+                val time = times.item(i).textContent.trim()
+                val isDateTime = runCatching { javax.xml.datatype.DatatypeFactory.newInstance()
+                    .newXMLGregorianCalendar(time).xmlSchemaType == javax.xml.datatype.DatatypeConstants.DATETIME }.getOrDefault(false)
+                if (!isDateTime) return SchemaValidationOutcome(false, "Invalid VOEvent ISOTime")
+            }
+            SchemaValidationOutcome(true, "VOEvent 2.0 structure checked locally (role=$role, ivorn=$ivorn; not an XSD certificate)")
         } catch (e: Exception) {
             SchemaValidationOutcome(false, "VOEvent XML parse failure: ${e.message}")
         }

@@ -8,6 +8,7 @@ on:
       - 'app/src/test/java/com/synthesis/AuditV38Lots56To57Test.kt'
       - '.github/workflows/rc123-roman.yml'
       - 'app/src/**/Roman*.kt'
+      - 'app/src/**/PointLensMagnification.kt'
       - 'app/src/**/OfficialRomanDiscoveryCard.kt'
       - 'app/src/main/res/**/roman_discovery.xml'
       - 'app/src/test/resources/roman/**'
@@ -46,7 +47,7 @@ jobs:
           set -euo pipefail
           python3 repair_audit/roman/fetch-ogle.py "$RUNNER_TEMP/ogle.dat" roman-evidence/ogle-source.json
           echo "f9c6e1ca91e0f16b2e00240d01410916f93f8b13e549dad4a111a6c3b5ee9186  $RUNNER_TEMP/ogle.dat" | sha256sum -c
-          "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt repair_audit/roman/RomanPointLensReplay.kt -include-runtime -d "$RUNNER_TEMP/roman.jar"
+          "$RUNNER_TEMP/roman-kotlin/kotlinc/bin/kotlinc" app/src/main/java/com/synthesis/domain/model/exoplanet/PointLensMagnification.kt app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt repair_audit/roman/RomanPointLensReplay.kt -include-runtime -d "$RUNNER_TEMP/roman.jar"
           java -jar "$RUNNER_TEMP/roman.jar" "$RUNNER_TEMP/ogle.dat" roman-evidence | tee roman-evidence/ogle.log
           python3 repair_audit/roman/prove-ogle-process-restart.py "$RUNNER_TEMP/roman.jar" "$RUNNER_TEMP/ogle.dat" roman-evidence/process-restart
       - name: Verify the exact public Roman CGI commissioning FITS

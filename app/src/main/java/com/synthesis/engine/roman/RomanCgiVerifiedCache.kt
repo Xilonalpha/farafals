@@ -13,6 +13,40 @@ internal data class RomanCgiCacheResult(
 /** One bounded exact-product cache. Corrupt or incomplete copies are never shown as evidence. */
 internal object RomanCgiVerifiedCache {
     @Synchronized
+    fun loadFile(directory: File, product: String, size: Int, download: (java.io.OutputStream) -> Unit,
+        verify: (RomanFitsSource) -> RomanCgiImagePreview, now: () -> Instant
+    ): RomanCgiCacheResult {
+        require(product.matches(Regex("[a-zA-Z0-9._-]+")) && size in 1..RomanCgiFitsPreview.maxBytes)
+        val target=File(directory,"roman-verified-$product")
+        val prefix=Long.SIZE_BYTES
+        val cached=try {
+            if (target.length()!=prefix.toLong()+size) null else {
+                val utc=java.io.DataInputStream(target.inputStream()).use { Instant.ofEpochMilli(it.readLong()) }
+                require(utc > Instant.EPOCH && utc <= now())
+                RomanCgiCacheResult(verify(RomanFitsSource.file(target,prefix)),utc,"CACHE")
+            }
+        } catch (_: IOException) { null } catch (_: IllegalArgumentException) { null }
+        if (cached!=null) return cached
+        val partial=File.createTempFile("roman-cgi-", ".partial", directory)
+        try {
+            val utc=now()
+            java.io.FileOutputStream(partial).use { raw ->
+                val out=java.io.DataOutputStream(raw.buffered(32*1024))
+                out.writeLong(utc.toEpochMilli())
+                download(out)
+                out.flush()
+                raw.fd.sync()
+            }
+            require(partial.length()==prefix.toLong()+size)
+            val image=verify(RomanFitsSource.file(partial,prefix))
+            try {
+                Files.move(partial.toPath(),target.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING)
+            } catch (_: IOException) { /* verified result can still be displayed */ }
+            return RomanCgiCacheResult(image,Instant.ofEpochMilli(utc.toEpochMilli()),"LIVE")
+        } finally { partial.delete() }
+    }
+
+    @Synchronized
     fun load(
         directory: File, product: String, size: Int, download: () -> ByteArray,
         verify: (ByteArray) -> RomanCgiImagePreview, now: () -> Instant

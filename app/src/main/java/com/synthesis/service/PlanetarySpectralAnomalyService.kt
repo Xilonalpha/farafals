@@ -67,55 +67,47 @@ class PlanetarySpectralAnomalyService @Inject constructor(
             )
         }
 
-        if (!benchmark.primaryTableVerified || retrievedSpectrum.dataOrigin != SpectralDataOrigin.OBSERVATION ||
-            retrievedSpectrum.provenanceSource.isNullOrBlank() || retrievedSpectrum.observableType != benchmark.observableType ||
-            retrievedSpectrum.observableUnit !in setOf("ppm", "ppm (Rp/R*)²")) {
-            return PublicRegistryComparisonResult(
-                comparisonId = "spec_cmp_${System.currentTimeMillis()}",
-                retrievedTargetName = retrievedSpectrum.targetName,
-                matchedBenchmarkId = benchmark.benchmarkId,
-                matchedBenchmarkName = benchmark.targetName,
-                isTargetKnownInPublicRegistry = registry.findBenchmarkByTargetName(retrievedSpectrum.targetName) != null,
-                publicArchiveStatus = "Referință numerică sau observație nevalidată pentru analiză cantitativă.",
-                reducedChiSquared = Double.NaN, degreesOfFreedom = 0, maxDeviationSigma = Double.NaN,
-                totalDataPointsAnalyzed = 0, anomaliesCount = 0, identifiedAnomalies = emptyList(),
-                noveltyIndexPercent = Double.NaN,
-                scientificVerdict = "Comparație neefectuată: sunt necesare tabelul primar verificat și observații compatibile.",
-                followUpRecommendations = listOf("Importă datele primare și incertitudinile documentate."),
-                comparisonPerformed = false,
-                comparabilityWarning = listOfNotNull(
-                    if (!benchmark.primaryTableVerified) "Primary reference table not verified" else null,
-                    if (retrievedSpectrum.dataOrigin != SpectralDataOrigin.OBSERVATION) "Input origin: ${retrievedSpectrum.dataOrigin.name}" else null,
-                    if (retrievedSpectrum.provenanceSource.isNullOrBlank()) "Missing observation provenance" else null,
-                    if (retrievedSpectrum.observableType != benchmark.observableType) "Incompatible observables: ${retrievedSpectrum.observableType.name} vs ${benchmark.observableType.name}" else null,
-                    if (retrievedSpectrum.observableUnit !in setOf("ppm", "ppm (Rp/R*)²")) "Incompatible observable unit" else null
-                ).joinToString("; ")
-            )
-        }
+        return compareAgainstBenchmark(retrievedSpectrum, benchmark)
+    }
 
-        val exactTargetBenchmark = registry.findBenchmarkByTargetName(retrievedSpectrum.targetName)
-        val isTargetKnownInRegistry = exactTargetBenchmark != null
-        val isSameTargetBenchmark = exactTargetBenchmark?.benchmarkId == benchmark.benchmarkId
-
-        // SYN-103 / 564: Check target, observable-type, and provenance comparability
-        val comparabilityNotes = mutableListOf<String>()
-        if (!isSameTargetBenchmark) {
-            comparabilityNotes.add(
-                "Benchmark selectat (${benchmark.targetName}) aparține unui alt obiect decât ținta (${retrievedSpectrum.targetName}); reziduurile reflectă diferențe fizice/instrumentale, nu neapărat anomalii ale aceleiași planete."
-            )
-        }
-        if (retrievedSpectrum.dataOrigin == SpectralDataOrigin.SYNTHETIC_MODEL) {
-            comparabilityNotes.add(
-                "Spectrul de intrare are proveniență SYNTHETIC_MODEL (simulare teoretică), nu observație telescopică directă."
-            )
-        }
-        if (retrievedSpectrum.observableType != SpectralObservableType.UNKNOWN &&
-            retrievedSpectrum.observableType != benchmark.observableType
-        ) {
-            comparabilityNotes.add(
-                "Incompatibilitate de mărime fizică: spectrul de intrare este ${retrievedSpectrum.observableType.name} (${retrievedSpectrum.observableUnit}), iar benchmark-ul este ${benchmark.observableType.name}; comparația numerică directă nu este echivalentă fizic."
-            )
-        }
+    /** The same preflight is used for built-in and future verified primary tables. */
+    internal fun compareAgainstBenchmark(
+        retrievedSpectrum: RetrievedPlanetarySpectrum,
+        benchmark: RegisteredSpectralBenchmark
+    ): PublicRegistryComparisonResult {
+        fun normalizedTarget(value: String) = value.trim().lowercase(java.util.Locale.ROOT).replace(Regex("[\\s-]+"), "")
+        val name = normalizedTarget(retrievedSpectrum.targetName)
+        val isSameTargetBenchmark = name.isNotEmpty() &&
+            (listOf(benchmark.targetName) + benchmark.aliases).any { normalizedTarget(it) == name }
+        val isTargetKnownInRegistry = registry.findBenchmarkByTargetName(retrievedSpectrum.targetName) != null
+        fun rejected(warning: String) = PublicRegistryComparisonResult(
+            comparisonId = "spec_cmp_${System.currentTimeMillis()}",
+            retrievedTargetName = retrievedSpectrum.targetName,
+            matchedBenchmarkId = benchmark.benchmarkId,
+            matchedBenchmarkName = benchmark.targetName,
+            isTargetKnownInPublicRegistry = isTargetKnownInRegistry,
+            publicArchiveStatus = "Referință sau observație neeligibilă pentru analiză cantitativă.",
+            reducedChiSquared = Double.NaN, degreesOfFreedom = 0, maxDeviationSigma = Double.NaN,
+            totalDataPointsAnalyzed = 0, anomaliesCount = 0, identifiedAnomalies = emptyList(),
+            noveltyIndexPercent = Double.NaN,
+            scientificVerdict = "Comparație neefectuată: sunt necesare tabelul primar verificat și observații compatibile.",
+            followUpRecommendations = listOf("Folosește aceeași țintă, mărime fizică, domeniu și rezoluție spectrală compatibile."),
+            comparisonPerformed = false,
+            comparabilityWarning = warning
+        )
+        val incompatible = listOfNotNull(
+            if (!benchmark.primaryTableVerified) "Primary reference table not verified" else null,
+            if (retrievedSpectrum.dataOrigin != SpectralDataOrigin.OBSERVATION) "Input origin: ${retrievedSpectrum.dataOrigin.name}" else null,
+            if (retrievedSpectrum.provenanceSource.isNullOrBlank()) "Missing observation provenance" else null,
+            if (retrievedSpectrum.observableType == SpectralObservableType.UNKNOWN ||
+                retrievedSpectrum.observableType != benchmark.observableType)
+                "Incompatible observables: ${retrievedSpectrum.observableType.name} vs ${benchmark.observableType.name}" else null,
+            if (retrievedSpectrum.observableUnit != "ppm" &&
+                !(retrievedSpectrum.observableType == SpectralObservableType.TRANSMISSION_DEPTH_PPM &&
+                    retrievedSpectrum.observableUnit == "ppm (Rp/R*)²")) "Incompatible observable unit" else null,
+            if (!isSameTargetBenchmark) "Different targets: ${retrievedSpectrum.targetName} vs ${benchmark.targetName}" else null
+        )
+        if (incompatible.isNotEmpty()) return rejected(incompatible.joinToString("; "))
 
         val baselinePoints = benchmark.spectrumPoints.filter {
             it.wavelengthMicrons.isFinite() && it.wavelengthMicrons > 0.0 && it.fluxOrDepthPpm.isFinite() &&
@@ -126,30 +118,11 @@ class PlanetarySpectralAnomalyService @Inject constructor(
                 it.uncertaintyPpm.isFinite() && it.uncertaintyPpm > 0.0
         }
 
-        if (validObservedPoints.isEmpty() || baselinePoints.isEmpty()) {
-            return PublicRegistryComparisonResult(
-                comparisonId = "spec_cmp_${System.currentTimeMillis()}",
-                retrievedTargetName = retrievedSpectrum.targetName,
-                matchedBenchmarkId = benchmark.benchmarkId,
-                matchedBenchmarkName = benchmark.targetName,
-                isTargetKnownInPublicRegistry = isTargetKnownInRegistry,
-                publicArchiveStatus = "Date spectrale insuficiente sau incertitudini nevalide (<= 0 / NaN).",
-                reducedChiSquared = Double.NaN,
-                degreesOfFreedom = 0,
-                maxDeviationSigma = Double.NaN,
-                totalDataPointsAnalyzed = 0,
-                anomaliesCount = 0,
-                identifiedAnomalies = emptyList(),
-                noveltyIndexPercent = Double.NaN,
-                scientificVerdict = "Comparație imposibilă: punctele spectrale trebuie să aibă lungimi de undă, adâncimi și incertitudini strict pozitive finite.",
-                followUpRecommendations = listOf("Furnizează incertitudini fotometrice strict pozitive (> 0 ppm) și puncte finite."),
-                comparisonPerformed = false,
-                reducedChiSquaredNullable = null,
-                maxDeviationSigmaNullable = null,
-                noveltyIndexPercentNullable = null,
-                comparabilityWarning = comparabilityNotes.joinToString(" ").ifBlank { null }
-            )
-        }
+        if (validObservedPoints.isEmpty() || baselinePoints.isEmpty())
+            return rejected("Missing usable wavelength bins or positive uncertainties")
+        if (baselinePoints.map { it.wavelengthMicrons }.distinct().size != baselinePoints.size ||
+            validObservedPoints.map { it.wavelengthMicrons }.distinct().size != validObservedPoints.size)
+            return rejected("Duplicate spectral bins require upstream treatment, not independent residual tests")
 
         // Pair every observed point with closest/interpolated baseline point in overlapping wavelength band FIRST (SYN-095, SYN-098)
         val matchedPairs = validObservedPoints.mapNotNull { obs ->
@@ -164,48 +137,13 @@ class PlanetarySpectralAnomalyService @Inject constructor(
             obsR != null && baseR != null && obsR.isFinite() && baseR.isFinite() && obsR > 0.0 && baseR > 0.0 &&
                 (maxOf(obsR, baseR) / minOf(obsR, baseR) > 10.0)
         }
-        if (hasResolutionMismatch) {
-            comparabilityNotes.add("Diferență de rezoluție spectrală >10x între observație și referință; compararea directă a benzilor înguste este aproximativă.")
-        }
-
-        if (matchedPairs.isEmpty()) {
-            return PublicRegistryComparisonResult(
-                comparisonId = "spec_cmp_${System.currentTimeMillis()}",
-                retrievedTargetName = retrievedSpectrum.targetName,
-                matchedBenchmarkId = benchmark.benchmarkId,
-                matchedBenchmarkName = benchmark.targetName,
-                isTargetKnownInPublicRegistry = isTargetKnownInRegistry,
-                publicArchiveStatus = "Fără suprapunere de lungimi de undă cu benchmark-ul ${benchmark.targetName}.",
-                reducedChiSquared = Double.NaN,
-                degreesOfFreedom = 0,
-                maxDeviationSigma = Double.NaN,
-                totalDataPointsAnalyzed = 0,
-                anomaliesCount = 0,
-                identifiedAnomalies = emptyList(),
-                noveltyIndexPercent = Double.NaN,
-                scientificVerdict = "Comparație neefectuată: nicio suprapunere spectrală în banda benchmark-ului ${benchmark.targetName}.",
-                followUpRecommendations = listOf("Selectează un benchmark cu domeniu spectral compatibil."),
-                comparisonPerformed = false,
-                reducedChiSquaredNullable = null,
-                maxDeviationSigmaNullable = null,
-                noveltyIndexPercentNullable = null,
-                comparabilityWarning = comparabilityNotes.joinToString(" ").ifBlank { null }
-            )
-        }
-
-        // SYN-098: Compute continuum offset strictly on the OVERLAPPING matched pairs & propagate median uncertainty
-        val applyContinuumOffset = !isSameTargetBenchmark
-        val (continuumOffset, continuumOffsetSigma) = if (applyContinuumOffset) {
-            val rawDiffs = matchedPairs.map { (obs, base) -> obs.fluxOrDepthPpm - base.fluxOrDepthPpm }.sorted()
-            val med = medianOfSorted(rawDiffs)
-            val absDevs = rawDiffs.map { abs(it - med) }.sorted()
-            val madSigma = 1.4826 * medianOfSorted(absDevs)
-            // Asymptotic standard error of median: sqrt(pi/2) * sigma / sqrt(N) ≈ 1.2533 * sigma / sqrt(N)
-            val seMed = if (rawDiffs.size >= 2) 1.253314 * madSigma / sqrt(rawDiffs.size.toDouble()) else 0.0
-            med to seMed
-        } else {
-            0.0 to 0.0
-        }
+        if (hasResolutionMismatch)
+            return rejected("Spectral resolving powers differ by more than 10×; convolve/rebin before comparing")
+        if (matchedPairs.isEmpty())
+            return rejected("No overlapping wavelength bins; out-of-band nearest neighbours are not extrapolated")
+        // No fitted cross-target continuum offset: an offset cannot make different planets commensurate.
+        val continuumOffset = 0.0
+        val continuumOffsetSigma = 0.0
 
         val validComparisonsCount = matchedPairs.size
         // SYN-100: Multiple-testing Bonferroni-adjusted local sigma threshold for N compared bands (alpha_global = 0.01)
@@ -348,8 +286,7 @@ class PlanetarySpectralAnomalyService @Inject constructor(
         // absence from the local registry is tracked strictly in isTargetKnownInPublicRegistry & publicArchiveStatus.
 
         // SYN-097: Exact degrees of freedom = N - p (p = 1 if continuumOffset fitted, else 0); NaN if dof <= 0
-        val fittedParamsCount = if (applyContinuumOffset) 1 else 0
-        val degreesOfFreedom = (validComparisonsCount - fittedParamsCount).coerceAtLeast(0)
+        val degreesOfFreedom = validComparisonsCount
         val reducedChiSquared = if (degreesOfFreedom > 0) (sumChiSquared / degreesOfFreedom) else Double.NaN
 
         // 4. Calculate Heuristic Screening Novelty Index (0.0 to 100.0; NOT discovery probability — SYN-102)
@@ -371,11 +308,7 @@ class PlanetarySpectralAnomalyService @Inject constructor(
             noveltyIndex = noveltyIndex
         )
 
-        val publicArchiveStatus = if (isSameTargetBenchmark) {
-            "Înregistrat în Arhiva Publică Locală (Comparat cu ${benchmark.targetName} - ${benchmark.facilityOrPaper})"
-        } else {
-            "Țintă fără spectru propriu în registrul local (Comparat orientativ cu ${benchmark.targetName}, offset continuum = ${continuumOffset.format(1)} ± ${continuumOffsetSigma.format(1)} ppm)"
-        }
+        val publicArchiveStatus = "Aceeași țintă în registrul local (${benchmark.targetName} - ${benchmark.facilityOrPaper})"
 
         return PublicRegistryComparisonResult(
             comparisonId = "spec_cmp_${System.currentTimeMillis()}",
@@ -398,7 +331,7 @@ class PlanetarySpectralAnomalyService @Inject constructor(
             maxDeviationSigmaNullable = maxSigma.takeIf { it.isFinite() },
             noveltyIndexPercentNullable = noveltyIndex.takeIf { it.isFinite() },
             bonferroniAdjustedSigmaThreshold = bonferroniThresholdSigma,
-            comparabilityWarning = comparabilityNotes.joinToString(" ").ifBlank { null },
+            comparabilityWarning = "Descriptive comparison only; shared covariance and line-spread functions are not modeled.",
             noveltyIndexIsHeuristic = true,
             continuumOffsetPpm = continuumOffset,
             continuumOffsetUncertaintyPpm = continuumOffsetSigma
@@ -497,23 +430,16 @@ class PlanetarySpectralAnomalyService @Inject constructor(
         baselinePoints: List<SpectralDataPoint>
     ): SpectralDataPoint? {
         if (baselinePoints.isEmpty()) return null
-        // SYN-095: Pick the CLOSEST baseline point within 0.08 um, NOT firstOrNull
-        val closeMatch = baselinePoints
-            .filter { abs(it.wavelengthMicrons - wavelength) <= 0.08 }
-            .minByOrNull { abs(it.wavelengthMicrons - wavelength) }
-        if (closeMatch != null) return closeMatch
-
-        // Interpolate strictly between two surrounding points; never extrapolate out-of-band wavelengths
         val sorted = baselinePoints.sortedBy { it.wavelengthMicrons }
-        val minWl = sorted.first().wavelengthMicrons
-        val maxWl = sorted.last().wavelengthMicrons
-        if (wavelength < minWl - 0.08 || wavelength > maxWl + 0.08) return null
+        if (wavelength < sorted.first().wavelengthMicrons || wavelength > sorted.last().wavelengthMicrons) return null
+        sorted.firstOrNull { it.wavelengthMicrons == wavelength }?.let { return it }
 
         val lower = sorted.lastOrNull { it.wavelengthMicrons <= wavelength }
         val upper = sorted.firstOrNull { it.wavelengthMicrons >= wavelength }
 
         return when {
-            lower != null && upper != null && lower != upper -> {
+            lower != null && upper != null && lower != upper &&
+                wavelength - lower.wavelengthMicrons <= 0.08 && upper.wavelengthMicrons - wavelength <= 0.08 -> {
                 val ratio = (wavelength - lower.wavelengthMicrons) / (upper.wavelengthMicrons - lower.wavelengthMicrons)
                 val interpFlux = lower.fluxOrDepthPpm + ratio * (upper.fluxOrDepthPpm - lower.fluxOrDepthPpm)
                 // SYN-096: Exact variance propagation for linear interpolation of independent errors:
@@ -534,8 +460,6 @@ class PlanetarySpectralAnomalyService @Inject constructor(
                     resolutionR = interpResolution
                 )
             }
-            lower != null && abs(wavelength - lower.wavelengthMicrons) <= 0.08 -> lower
-            upper != null && abs(upper.wavelengthMicrons - wavelength) <= 0.08 -> upper
             else -> null
         }
     }

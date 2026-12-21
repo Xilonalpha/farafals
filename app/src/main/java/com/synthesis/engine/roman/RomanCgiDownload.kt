@@ -3,7 +3,6 @@ package com.synthesis.engine.roman
 import java.io.File
 import java.io.IOException
 import java.net.URI
-import java.security.MessageDigest
 import java.time.Instant
 import javax.net.ssl.HttpsURLConnection
 
@@ -34,62 +33,65 @@ internal object RomanCgiDownload {
         setRequestProperty("Accept-Encoding", "identity")
     }
 
-    internal fun verifiedImage(bytes: ByteArray): RomanCgiImagePreview {
-        require(bytes.size == productBytes)
-        val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {
-            "%02x".format(it.toInt() and 255)
-        }
-        require(digest == sha256)
-        val image = RomanCgiFitsPreview.parse(bytes)
+    internal fun verifiedImage(bytes: ByteArray): RomanCgiImagePreview = verifiedImage(RomanFitsSource.bytes(bytes))
+
+    private fun verifiedImage(source: RomanFitsSource): RomanCgiImagePreview {
+        require(source.size == productBytes && source.digest() == sha256)
+        val image = RomanCgiFitsPreview.parse(source)
         require(image.sha256 == sha256 && image.width == 1024 && image.height == 1024 &&
             image.bitpix == -32 && image.unit == "photoelectron")
-        return image.copy(auxiliaryAudit = RomanCgiFitsPreview.auditPinnedL2bAuxiliary(bytes, image))
+        return image.copy(auxiliaryAudit = RomanCgiFitsPreview.auditPinnedL2bAuxiliary(source, image))
     }
 
-    /** Diagnostic replay keeps the live path; the app can reuse verified bytes offline. */
+    /** Diagnostic replay keeps the live path; the app can reuse verified files offline. */
     @Throws(IOException::class)
-    fun fetch(): RomanCgiImagePreview = verifiedImage(download())
+    fun fetch(): RomanCgiImagePreview {
+        val temp = File.createTempFile("roman-cgi-replay-", ".partial")
+        try {
+            temp.outputStream().use(::download)
+            return verifiedImage(RomanFitsSource.file(temp))
+        } finally { temp.delete() }
+    }
 
     fun load(cacheDirectory: File): RomanCgiCacheResult =
-        RomanCgiVerifiedCache.load(cacheDirectory, product, productBytes, ::download, ::verifiedImage, Instant::now)
+        RomanCgiVerifiedCache.loadFile(cacheDirectory, product, productBytes, ::download, ::verifiedImage, Instant::now)
 
-    private fun download(): ByteArray {
+    private fun download(output: java.io.OutputStream) {
         try {
             val first = connect(URI(publicUrl))
-            val bytes = try {
+            try {
                 when (first.responseCode) {
-                    200 -> readPinnedSize(first)
+                    200 -> readPinnedSize(first,output)
                     301, 302, 303, 307, 308 -> {
                         val uri = allowedRedirect(requireNotNull(first.getHeaderField("Location")))
                         val second = connect(uri)
                         try {
                             require(second.responseCode == 200)
-                            readPinnedSize(second)
+                            readPinnedSize(second,output)
                         } finally { second.disconnect() }
                     }
                     else -> throw IOException("CGI archive did not return this product")
                 }
             } finally { first.disconnect() }
-            return bytes
         } catch (_: Exception) {
             // Do not leak signed temporary URL or token through an exception/log/export.
             throw IOException("Pinned Roman CGI commissioning FITS is unavailable or changed")
         }
     }
 
-    private fun readPinnedSize(connection: HttpsURLConnection): ByteArray {
+    private fun readPinnedSize(connection: HttpsURLConnection, output: java.io.OutputStream) {
         val contentLength = connection.contentLengthLong
         require(contentLength < 0 || contentLength == productBytes.toLong())
-        return connection.inputStream.use { input ->
-            val bytes = ByteArray(productBytes)
+        connection.inputStream.use { input ->
+            val bytes = ByteArray(32*1024)
             var cursor = 0
-            while (cursor < bytes.size) {
-                val n = input.read(bytes, cursor, bytes.size-cursor)
+            while (cursor < productBytes) {
+                val n = input.read(bytes,0,minOf(bytes.size,productBytes-cursor))
                 require(n > 0) { "Truncated Roman CGI FITS" }
+                output.write(bytes,0,n)
                 cursor += n
             }
             require(input.read() == -1) { "Oversized Roman CGI FITS" }
-            bytes
         }
     }
 }
