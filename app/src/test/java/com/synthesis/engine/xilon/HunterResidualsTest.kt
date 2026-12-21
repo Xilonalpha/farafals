@@ -63,6 +63,11 @@ class HunterResidualsTest {
     @Test fun determinesPeriodEnvelopeByBothSpansAndGridResolution() {
         val single = checkNotNull(HunterResiduals.periodWindow(26.0, 25.0, 1))
         assertEquals(12.5, single.maximum, 1e-10)
+        val discoveryOnly = checkNotNull(HunterResiduals.periodWindow(26.0, 26.0, 1))
+        val interruptedValidation = checkNotNull(HunterResiduals.periodWindow(26.0, 14.0, 1))
+        assertEquals(13.0, discoveryOnly.maximum, 1e-10)
+        assertEquals(7.0, interruptedValidation.maximum, 1e-10)
+        assertTrue(interruptedValidation.gridPoints < discoveryOnly.gridPoints)
         assertTrue(single.gridPoints in 220..4096)
         val multi = checkNotNull(HunterResiduals.periodWindow(54.0, 51.0, 2))
         assertEquals(17.0, multi.maximum, 1e-10)

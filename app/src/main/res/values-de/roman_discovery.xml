@@ -40,4 +40,7 @@
     <string name="xilon_roman_asdf_resumed">Download ab Byte %1$d fortgesetzt.</string>
     <string name="xilon_roman_cgi_live">Geprüfter Archivdownload • Abruf UTC: %1$s</string>
     <string name="xilon_roman_cgi_cache">Geprüfte lokale Kopie • ursprünglicher Abruf UTC: %1$s</string>
+    <string name="xilon_roman_program">MAST-Programm-ID</string>
+    <string name="xilon_roman_timeseries">Öffentliche Roman-Inbetriebnahmebilder mit hoher Kadenz sind verfügbar. Metadaten sind keine kalibrierten Lichtkurven einzelner Quellen. Beispiele: galaktischer Bulge 1054, Ekliptik 1083, M13 1055, LMC 1018. Ein Programm kann weitere Beobachtungen enthalten.</string>
+    <string name="xilon_roman_timeseries_link">STScI-Leitfaden zu Inbetriebnahme-Zeitreihen</string>
 </resources>

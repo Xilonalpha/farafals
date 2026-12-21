@@ -215,8 +215,9 @@ class AavsoEtdReportGenerator @Inject constructor() {
         // baseline-normalized flux (~1.0) must NEVER be added to comparisonStarMag (would falsely export compMag for target!).
         val canEmitStandardMag = refMag != null && session.isInstrumentalFluxRatioCalibrated
         val checkMagStr = "na" // Catalog magnitude is not an instrumental measurement.
-        val compNameStr = escapeCsvField(session.comparisonStarName.trim().take(20).ifBlank { "na" })
-        val checkNameStr = escapeCsvField(session.checkStarName.trim().take(20).ifBlank { "na" })
+        // This artifact is diagnostic-only; preserve identifiers verbatim after whitespace cleanup.
+        val compNameStr = escapeCsvField(session.comparisonStarName.trim().ifBlank { "na" })
+        val checkNameStr = escapeCsvField(session.checkStarName.trim().ifBlank { "na" })
         // SYN-475: Emit explicit AAVSO chart ID or 'na' (never fabricate CHART from candidateName or USER_CHART)
         val chartId = escapeCsvField(session.aavsoChartId.trim().ifBlank { "na" })
         val targetField = escapeCsvField(session.candidateName.trim().ifBlank { "TARGET" })

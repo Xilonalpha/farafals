@@ -59,4 +59,7 @@
     <string name="hunter_exec_validate_index_a">Validez indexul MAST A</string>
     <string name="hunter_exec_validate_index_b">Validez indexul MAST B</string>
     <string name="hunter_exec_transport_cause">Diagnostic conexiune: %1$s</string>
+    <string name="hunter_grid_pending">BLS în așteptare: %1$d/%2$d perioade evaluate, %3$s–%4$s zile. Reia de la punctul salvat.</string>
+    <string name="hunter_grid_blocked">BLS blocat: %1$d/%2$d perioade evaluate, %3$s–%4$s zile. Intervalul nu a fost analizat integral.</string>
+    <string name="hunter_grid_unfinished">BLS nefinalizat: %1$d/%2$d perioade evaluate, %3$s–%4$s zile.</string>
 </resources>

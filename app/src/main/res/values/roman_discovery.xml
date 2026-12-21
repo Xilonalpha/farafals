@@ -40,4 +40,7 @@
     <string name="xilon_roman_asdf_resumed">Download resumed at byte %1$d.</string>
     <string name="xilon_roman_cgi_live">Verified archive download • retrieved UTC: %1$s</string>
     <string name="xilon_roman_cgi_cache">Verified local copy • original retrieval UTC: %1$s</string>
+    <string name="xilon_roman_program">MAST program ID</string>
+    <string name="xilon_roman_timeseries">Public Roman high-cadence commissioning images exist. These metadata are not calibrated per-source light curves. Examples: Galactic Bulge 1054, ecliptic 1083, M13 1055, LMC 1018. A program can include other observations.</string>
+    <string name="xilon_roman_timeseries_link">STScI commissioning time-series guide</string>
 </resources>

@@ -59,4 +59,7 @@
     <string name="hunter_exec_validate_index_a">Convalida dell’indice MAST A</string>
     <string name="hunter_exec_validate_index_b">Convalida dell’indice MAST B</string>
     <string name="hunter_exec_transport_cause">Diagnostica connessione: %1$s</string>
+    <string name="hunter_grid_pending">BLS in attesa: %1$d/%2$d periodi valutati, %3$s–%4$s giorni. Riprende dal punto salvato.</string>
+    <string name="hunter_grid_blocked">BLS bloccato: %1$d/%2$d periodi valutati, %3$s–%4$s giorni. Intervallo non analizzato per intero.</string>
+    <string name="hunter_grid_unfinished">BLS incompleto: %1$d/%2$d periodi valutati, %3$s–%4$s giorni.</string>
 </resources>

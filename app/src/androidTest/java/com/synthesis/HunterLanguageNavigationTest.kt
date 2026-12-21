@@ -24,6 +24,7 @@ class HunterLanguageNavigationTest {
     @Test fun storedRomanianReceiptRendersInEachSelectedLanguageWithoutRunningBatch() {
         val prefs = Settings.prefs(ui.activity)
         val oldStatus = prefs.getString(Settings.STATUS, null)
+        val oldReceipt = prefs.getString(Settings.INDEX, null)
         val initialLanguage = AppLanguageManager.selectedLanguage.value
         val expected = listOf(
             "it" to "Indice MAST · settori 97 e 98",
@@ -52,10 +53,38 @@ class HunterLanguageNavigationTest {
                     }
                     check(prefs.edit().putString(Settings.STATUS, "INDEX MAST • sectoarele 97, 98").commit())
                 }
+                val reasons = listOf(
+                    "BUDGET" to com.synthesis.R.string.hunter_grid_pending,
+                    "UNREPRESENTABLE_GRID" to com.synthesis.R.string.hunter_grid_blocked,
+                )
+                for ((reason, label) in reasons) {
+                    // Test-only receipt; no catalogue, worker, candidate or probability is fabricated.
+                    val grid = org.json.JSONObject()
+                        .put("reason", reason)
+                        .put("requestedGridPoints", 80)
+                        .put("completedGridPoints", 20)
+                        .put("minimumDays", 1.0)
+                        .put("maximumDays", 8.0)
+                    val receipt = org.json.JSONObject()
+                        .put("pair", Settings.selected(prefs).name)
+                        .put("gridStop", grid)
+                    check(prefs.edit().putString(Settings.INDEX, receipt.toString())
+                        .putString(Settings.STATUS, HunterStatus.of(HunterStatus.Kind.RESIDUAL_WORK_LIMIT).encode())
+                        .commit())
+                    val copy = com.synthesis.ui.i18n.localizedAppContext(ui.activity)
+                        .getString(label, 20, 80, "1", "8")
+                    ui.waitUntil(8_000) {
+                        runCatching { ui.onNodeWithTag("planet_hunter_grid_progress", useUnmergedTree = true)
+                            .assertTextEquals(copy) }.isSuccess
+                    }
+                    ui.onNodeWithTag("planet_hunter_grid_progress", useUnmergedTree = true)
+                        .performScrollTo().assertIsDisplayed()
+                }
+                check(prefs.edit().putString(Settings.STATUS, "INDEX MAST • sectoarele 97, 98").commit())
                 ui.onNodeWithTag("xilon_back_button").assertIsDisplayed().performTouchInput { click() }
             }
         } finally {
-            prefs.edit().putString(Settings.STATUS, oldStatus).commit()
+            prefs.edit().putString(Settings.STATUS, oldStatus).putString(Settings.INDEX, oldReceipt).commit()
             ui.runOnUiThread { AppLanguageManager.setLanguage(ui.activity, initialLanguage) }
         }
     }

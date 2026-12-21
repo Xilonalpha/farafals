@@ -143,6 +143,30 @@ internal fun AutonomousPlanetHunterCard() {
                 val pairText = ranPair?.let(::pairLabel)
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 Text(localized.getString(R.string.hunter_last_batch, pairText, it.optInt("indexIntersection"), it.optInt("ebExcluded")))
+                if (status.kind == HunterStatus.Kind.RESIDUAL_WORK_LIMIT &&
+                    (ranPair == selected || (ranPair == null && execution.tic == it.optLong("lastTic")))) {
+                    val grid = it.optJSONObject("gridStop")
+                    val requested = grid?.optInt("requestedGridPoints", 0) ?: 0
+                    val done = grid?.optInt("completedGridPoints", -1) ?: -1
+                    val minimum = grid?.optDouble("minimumDays") ?: Double.NaN
+                    val maximum = grid?.optDouble("maximumDays") ?: Double.NaN
+                    val reason = grid?.optString("reason")
+                    if (requested > 0 && done in 0 until requested && minimum.isFinite() &&
+                        maximum.isFinite() && minimum > 0 && maximum > minimum) {
+                        val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {
+                            maximumFractionDigits = 5
+                        }
+                        val message = when (reason) {
+                            "UNREPRESENTABLE_GRID", "SINGLE_GRID_POINT_EXCEEDS_BUDGET" -> R.string.hunter_grid_blocked
+                            "TIME_SLICE", "BUDGET" -> R.string.hunter_grid_pending
+                            else -> R.string.hunter_grid_unfinished
+                        }
+                        Text(
+                            localized.getString(message, done, requested, fmt.format(minimum), fmt.format(maximum)),
+                            modifier = Modifier.testTag("planet_hunter_grid_progress"),
+                        )
+                    }
+                }
                 if (it.optBoolean("legacySameInputs") && it.optInt("replayOldCohortSize") > 0)
                     Text(localized.getString(R.string.hunter_replay_old_cohort, it.optInt("replayOldCohortDone"),
                         it.optInt("replayOldCohortSize")))

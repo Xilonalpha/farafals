@@ -82,6 +82,11 @@ class AavsoEtdReportGeneratorTest {
         assertFalse("Must not claim WebObs JD submission readiness", report.contains("#DATE=JD\n"))
         assertTrue("Must end with #END", report.trim().endsWith("#END"))
         assertTrue("Must use STD magnitude type when comparison mag and instrumental flux ratio calibration are supplied", report.contains(",STD,"))
+        val compId = "Comparison catalogue identifier 0123456789"
+        val checkId = "Check catalogue identifier 9876543210"
+        val diagnostic = generator.generateAavsoReport(session.copy(comparisonStarName = compId, checkStarName = checkId))
+        assertTrue(diagnostic.contains(compId) && diagnostic.contains(checkId))
+        assertTrue(diagnostic.contains("#DIAGNOSTIC_ONLY=TRUE"))
     }
 
     @Test

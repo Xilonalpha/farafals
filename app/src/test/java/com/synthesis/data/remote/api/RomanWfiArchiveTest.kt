@@ -41,4 +41,24 @@ class RomanWfiArchiveTest {
         } finally { temp.deleteRecursively() }
     }
 
+    @Test fun paginationDoesNotSkipShortPagesOrTruncateAtTwentyThousand() {
+        val page = RomanWfiArchive.parse(source, 1008, 0, 2, retrieved)
+        assertEquals(2, page.nextOffset())
+        assertEquals(20_011, page.copy(offset = 20_010, limit = 10, totalResults = 41_659,
+            rows = page.rows.take(1)).nextOffset())
+        assertEquals(20_011, page.copy(offset = 20_010, limit = 10, totalResults = null,
+            rows = page.rows.take(1)).nextOffset())
+        assertNull(page.copy(offset = 20_010, totalResults = 20_012).nextOffset())
+        assertNull(page.copy(offset = Int.MAX_VALUE, totalResults = null).nextOffset())
+        assertNull(page.copy(totalResults = null, rows = emptyList()).nextOffset())
+    }
+    @Test fun archivedRealMastPageBeyondFormerOffsetLimitParses() {
+        val body = checkNotNull(javaClass.getResourceAsStream("/roman/roman-wfi-program-1055-offset20010.json"))
+            .use { it.readBytes() }
+        val page = RomanWfiArchive.parse(body, 1055, 20_010, 10, "2026-12-21T08:19:00Z")
+        assertEquals(10, page.rows.size)
+        assertTrue(checkNotNull(page.totalResults) > 20_020)
+        assertEquals(20_020, page.nextOffset())
+        assertTrue(page.rows.all { it.instrument == "WFI" })
+    }
 }

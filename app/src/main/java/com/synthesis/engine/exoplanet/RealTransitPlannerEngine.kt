@@ -4,6 +4,7 @@ import com.google.gson.JsonArray
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.google.gson.JsonParser
@@ -20,7 +21,6 @@ import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan2
-import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.log10
@@ -117,15 +117,10 @@ class RealTransitPlannerEngine @Inject constructor(
                 val halfDurDays = (p.durationHours / 24.0) * 0.5
                 val nowBjd = astrometryEngine.unixMsToBjdTdb(nowMs, p.raDeg, p.decDeg)
                 val endBjd = nowBjd + lookaheadDays.toDouble()
-                val firstN = ceil((nowBjd - halfDurDays - p.t0Bjd) / p.periodDays).toLong()
-                var n = firstN
-                while (true) {
+                for (n in transitEpochRange(nowBjd - halfDurDays, endBjd, p.t0Bjd, p.periodDays)) {
+                    ensureActive()
                     val midBjd = p.t0Bjd + n * p.periodDays
-                    if (midBjd > endBjd) break
-                    if (midBjd < nowBjd - halfDurDays) {
-                        n++
-                        continue
-                    }
+                    if (midBjd < nowBjd - halfDurDays || midBjd > endBjd) continue
 
                     // SYN-165: Invert the approximate heliocentric timing model for a screening estimate, not precision timing.
                     val midJd = invertBjdTdbToJdUtc(midBjd, p.raDeg, p.decDeg)
@@ -184,8 +179,6 @@ class RealTransitPlannerEngine @Inject constructor(
                             )
                         }
                     }
-                    n++
-                    if (n - firstN > 30) break
                 }
             }
 
@@ -197,7 +190,7 @@ class RealTransitPlannerEngine @Inject constructor(
                     computedAtMs = nowMs,
                     lookaheadDays = lookaheadDays,
                     planetsEvaluated = planets.size,
-                    events = events.sortedBy { it.midTransitEpochMs }.take(30)
+                    events = events.sortedBy { it.midTransitEpochMs }
                 )
             )
         } catch (e: CancellationException) {

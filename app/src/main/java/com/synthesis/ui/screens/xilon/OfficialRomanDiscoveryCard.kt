@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,9 @@ private fun RomanArchiveDialog(close: () -> Unit) {
     }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
+    var programInput by remember { mutableStateOf("1008") }
+    val requestedProgram = programInput.toIntOrNull()?.takeIf { it > 0 }
+    var priorOffsets by remember { mutableStateOf(emptyList<Int>()) }
     var loading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var page by remember { mutableStateOf<RomanWfiArchive.Page?>(null) }
@@ -82,15 +86,15 @@ private fun RomanArchiveDialog(close: () -> Unit) {
         }
     }
 
-    fun fetch(offset: Int) {
+    fun fetch(program: Int, offset: Int, backStack: List<Int>) {
         if (loading) return
         loading = true
         failed = false
         selected = null
-        page = null
         scope.launch {
             try {
-                page = archive.search(program = 1008, offset = offset, limit = 10)
+                page = archive.search(program = program, offset = offset, limit = 10)
+                priorOffsets = backStack
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -114,6 +118,17 @@ private fun RomanArchiveDialog(close: () -> Unit) {
                     modifier = Modifier.testTag("xilon_roman_analysis_unavailable"),
                     style = MaterialTheme.typography.titleSmall)
                 Text(romanString(R.string.xilon_roman_method))
+                Text(romanString(R.string.xilon_roman_timeseries))
+                TextButton(onClick = {
+                    runCatching { uriHandler.openUri("https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets") }
+                }) { Text(romanString(R.string.xilon_roman_timeseries_link)) }
+                OutlinedTextField(
+                    value = programInput,
+                    onValueChange = { programInput = it.filter { c -> c in '0'..'9' }.take(10) },
+                    label = { Text(romanString(R.string.xilon_roman_program)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().testTag("xilon_roman_program"),
+                )
                 Text(romanString(R.string.xilon_roman_separation))
                 TextButton(onClick = {
                     runCatching { uriHandler.openUri("https://archive.stsci.edu/missions-and-data/roman/") }
@@ -220,22 +235,22 @@ private fun RomanArchiveDialog(close: () -> Unit) {
                         ScientificStreamExportButton(romanString(R.string.xilon_roman_pdf), "$filename.pdf",
                             "application/pdf") { RomanEvidenceExport.writePdf(receipt, it) }
                     }
-                    if (received.offset > 0) TextButton(onClick = { fetch((received.offset - received.limit).coerceAtLeast(0)) }) {
-                        Text(romanString(R.string.xilon_roman_previous))
+                    priorOffsets.lastOrNull()?.let { previous ->
+                        TextButton(onClick = { fetch(received.program, previous, priorOffsets.dropLast(1)) },
+                            enabled = !loading) { Text(romanString(R.string.xilon_roman_previous)) }
                     }
-                    val more = received.totalResults?.let { received.offset + received.rows.size < it }
-                        ?: (received.rows.size == received.limit)
-                    if (received.rows.isNotEmpty() && more && received.offset + received.limit <= 20_000) TextButton(onClick = { fetch(received.offset + received.limit) }) {
-                        Text(romanString(R.string.xilon_roman_next))
+                    received.nextOffset()?.let { next ->
+                        TextButton(onClick = { fetch(received.program, next, priorOffsets + received.offset) },
+                            enabled = !loading) { Text(romanString(R.string.xilon_roman_next)) }
                     }
                 }
             }
         },
         confirmButton = {
             TextButton(
-                enabled = !loading,
+                enabled = !loading && requestedProgram != null,
                 modifier = Modifier.testTag("xilon_roman_fetch"),
-                onClick = { fetch(0) }
+                onClick = { requestedProgram?.let { fetch(it, 0, emptyList()) } }
             ) { Text(romanString(R.string.xilon_roman_fetch)) }
         },
         dismissButton = { TextButton(onClick = close, modifier = Modifier.testTag("xilon_roman_close")) {

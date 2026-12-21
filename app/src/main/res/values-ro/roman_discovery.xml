@@ -40,4 +40,7 @@
     <string name="xilon_roman_asdf_resumed">Descărcare reluată de la octetul %1$d.</string>
     <string name="xilon_roman_cgi_live">Descărcare verificată din arhivă • preluare UTC: %1$s</string>
     <string name="xilon_roman_cgi_cache">Copie locală verificată • preluare inițială UTC: %1$s</string>
+    <string name="xilon_roman_program">Identificator program MAST</string>
+    <string name="xilon_roman_timeseries">Există imagini Roman publice de punere în funcțiune, la cadență ridicată. Metadatele nu sunt curbe de lumină calibrate pe sursă. Exemple: Bulbul Galactic 1054, ecliptică 1083, M13 1055, LMC 1018. Un program poate include și alte observații.</string>
+    <string name="xilon_roman_timeseries_link">Ghid STScI: serii temporale de punere în funcțiune</string>
 </resources>

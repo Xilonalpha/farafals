@@ -353,7 +353,8 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private data class CatalogueEvent(val ephemeris: HunterEphemeris, val record: JSONObject, val fitLastSector: Int? = null)
     private data class Catalogue(val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int)
-    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList())
+    private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
+                              val completedGrids: List<JSONObject> = emptyList())
 
     private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
         val expected=p.tic
@@ -403,23 +404,26 @@ internal class HunterSurveyRunner @Inject constructor(
         p: HunterPair, state: State, checkpoints: File, inputDigest: String, sliceExpired: () -> Boolean,
     ): Search {
         val a = photometryGroup(p.discovery, state, HunterDownloadProduct.FITS_A)
-        // Multi-sector mode needs both observation spans before setting the grid
-        // envelope. Only A fluxes are used to choose a period/epoch.
-        var b: Group? = if (p.multi) photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B) else null
+        // A/B geometry constrains the valid test domain for every roster.
+        // B supplies its observation span, never any flux to the discovery fit.
+        val holdout = photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B)
+        if (holdout.data.first().btjd <= a.data.last().btjd || a.hashes.any { it in holdout.hashes })
+            return Search(HunterStatus.of(Kind.OVERLAPPING))
         var catalog: Catalogue? = null
         var residualA = a.data
         var residualB: List<RawFitsCadence>? = null
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
-        fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList())
+        val completedGrids = mutableListOf<JSONObject>()
+        fun terminal(kind: Kind) = Search(HunterStatus.of(kind), rows.toList(), completedGrids.toList())
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
         var spent = 0L
         var pass = 1
         while (true) {
             currentCoroutineContext().ensureActive()
             val baseline = residualA.last().btjd - residualA.first().btjd
-            val availableB = residualB ?: b?.data
-            val spanB = availableB?.let { it.last().btjd - it.first().btjd } ?: baseline
+            val availableB = residualB ?: holdout.data
+            val spanB = availableB.last().btjd - availableB.first().btjd
             val standard = HunterResiduals.periodWindow(baseline, spanB, pass)
                 ?: return terminal(Kind.RESIDUAL_INSUFFICIENT)
             fun qualifies(fit: TessFitsLightCurveEngine.BlsOutput, inBand: HunterResiduals.Window): Boolean =
@@ -442,10 +446,10 @@ internal class HunterSurveyRunner @Inject constructor(
             if (costPerPoint > limit)
                 throw PendingGrid(gridReceipt(0).put("reason", "SINGLE_GRID_POINT_EXCEEDS_BUDGET"), blocked = true)
             val key = HunterBlsCheckpoint.identity(
-                listOf(inputDigest, p.tic, a.hashes.joinToString(","), b?.hashes?.joinToString(",") ?: "A-only").joinToString(":"),
+                listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
                 pass, standard.minimum, standard.maximum, standard.gridPoints, residualA,
             )
-            val checkpoint = HunterBlsCheckpoint(File(checkpoints, "${pass}-${if (availableB == null) "a" else "ab"}.bin"))
+            val checkpoint = HunterBlsCheckpoint(File(checkpoints, "${pass}-ab.bin"))
             var prefix = checkpoint.load(key, standard.gridPoints)
             var bls: TessFitsLightCurveEngine.BlsOutput?
             do {
@@ -482,17 +486,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 if (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
             } while (bls == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
             if (bls == null) throw PendingGrid(gridReceipt(prefix?.count ?: 0).put("reason", "BUDGET"))
+            if (prefix?.count == standard.gridPoints)
+                completedGrids += gridReceipt(standard.gridPoints).put("discoverySpanDays", baseline)
+                    .put("validationSpanDays", spanB).put("gridDriftDays", standard.gridDriftDays)
             if (!qualifies(bls, standard)) return terminal(Kind.A_BELOW_THRESHOLD)
             val window = standard
             currentCoroutineContext().ensureActive()
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
-            val holdout = b ?: photometryGroup(p.validation, state, HunterDownloadProduct.FITS_B).also { b = it }
-            if (holdout.data.first().btjd <= a.data.last().btjd || a.hashes.any { it in holdout.hashes })
-                return terminal(Kind.OVERLAPPING)
-            // Initial A-only screening avoids downloading B for every quiet star. If
-            // B rules out this period by duration alone, refit A within the narrower
-            // window. No flux or phase in B is used for discovery or this decision.
-            if (local.periodDays > holdout.span / (window.events - 1) && availableB == null) continue
             if (masks.any { HunterTceMatcher.compare(local, it, a.data.first().btjd, holdout.data.last().btjd) != null })
                 return terminal(Kind.DUPLICATE_REVIEW)
 
@@ -520,7 +520,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 else -> null
             }
             if (!HunterResiduals.canMask(matches.isNotEmpty(), failure == null))
-                return Search(checkNotNull(failure), rows)
+                return Search(checkNotNull(failure), rows.toList(), completedGrids.toList())
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
                 org.json.JSONArray(items.map { (event, m) ->
                     JSONObject(event.record.toString()).put("multiple", m.multiplier)
@@ -716,6 +716,9 @@ internal class HunterSurveyRunner @Inject constructor(
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
                 else result.status
             val summary = JSONObject(snapshot.toString()).put("lastTic", tic).put("decision", reason.encode())
+                .put("completedGrids", org.json.JSONArray(result.completedGrids))
+                .put("coverageClaim", "EVALUATED_GRIDS_ONLY")
+                .put("shortBandPromoted", false)
             if (plan != null) summary.put("adaptivePlan", JSONObject()
                 .put("policy", HunterSectorPlanner.POLICY)
                 .put("source", HunterSectorPlanner.SNAPSHOT)

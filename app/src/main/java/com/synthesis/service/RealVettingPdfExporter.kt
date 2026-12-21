@@ -208,7 +208,8 @@ class RealVettingPdfExporter @Inject constructor() {
 
         // Section 4: Gaia DR4/DR3 Neighbor Table (within 60 arcsec)
         val allNeighbors = vetting?.neighborsWithin60Arcsec.orEmpty()
-        val neighbors = allNeighbors.take(minOf(16, ((798f - y - 29f) / 11.5f).toInt().coerceAtLeast(0)))
+        val previewCount = ((798f - y - 29f) / 11.5f).toInt().coerceIn(0, allNeighbors.size)
+        val neighbors = allNeighbors.subList(0, previewCount)
         canvas.drawText(
             "4. ESA GAIA ${allNeighbors.firstOrNull()?.gaiaRelease ?: "DR4/DR3"} NEIGHBORS WITHIN 60\" (showing ${neighbors.size} / ${allNeighbors.size} • TESS pixel = 21\")",
             32f, y, sectionPaint
@@ -222,18 +223,16 @@ class RealVettingPdfExporter @Inject constructor() {
         canvas.drawLine(32f, y, 563f, y, linePaint)
         y += 11f
 
-        if (neighbors.isEmpty()) {
+        if (allNeighbors.isEmpty()) {
             canvas.drawText("No Gaia DR4/DR3 neighborhood records loaded.", 32f, y, bodyPaint)
         } else {
-            var renderedCount = 0
             for (n in neighbors) {
-                if (y > 798f) break
                 val tag = if (n.isTargetStar) "*" else " "
                 val line = String.format(
                     Locale.US,
                     "%s%-19s %8.2f %7.2f %+7.2f %7s %9.4f",
                     tag,
-                    n.sourceId.take(19),
+                    n.sourceId,
                     n.separationArcsec,
                     n.gMag,
                     n.deltaGMag,
@@ -242,18 +241,17 @@ class RealVettingPdfExporter @Inject constructor() {
                 )
                 canvas.drawText(line, 32f, y, bodyPaint)
                 y += 11.5f
-                renderedCount++
             }
-            if (allNeighbors.size > renderedCount) {
+            if (allNeighbors.size > previewCount) {
                 canvas.drawText(
-                    "... truncated: ${allNeighbors.size - renderedCount} additional Gaia DR4/DR3 neighbors exported in companion CSV.",
+                    "${allNeighbors.size - previewCount} additional records follow in the PDF evidence.",
                     32f, y, bodyPaint
                 )
             }
         }
 
         doc.finishPage(page)
-        if (fitsBls != null || !vetting?.internationalCatalogs.isNullOrEmpty()) {
+        if (fitsBls != null || !vetting?.internationalCatalogs.isNullOrEmpty() || previewCount < allNeighbors.size) {
             var pageNumber = 2
             var evidence = doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNumber).create())
             var c = evidence.canvas
@@ -268,7 +266,9 @@ class RealVettingPdfExporter @Inject constructor() {
                     "Positional screening only; not an identity or novelty confirmation.",
                     "Query: ${item.query}") + listOfNotNull(item.coverageNote) + item.rows
             }
-            for (line in (fitsBls?.let { evidenceLines(it) }.orEmpty() + internationalLines)) {
+            val lines = fitsBls?.let { evidenceLines(it) }.orEmpty().asSequence() +
+                internationalLines.asSequence() + gaiaNeighborContinuation(allNeighbors, previewCount)
+            for (line in lines) {
                 var start = 0
                 while (start < line.length) {
                     val n = bodyPaint.breakText(line,start,line.length,true,530f,null).coerceAtLeast(1)
@@ -406,11 +406,20 @@ class RealVettingPdfExporter @Inject constructor() {
         vetting: RealVettingAuditReport?,
         fitsBls: RealFitsBlsResult?
     ) {
-        val sb = StringBuilder()
         require(vettingTic(detection.star.ticId) == cleanTic)
         require(fitsBls == null || vettingTic(fitsBls.ticId) == cleanTic)
         require(vetting == null || (vettingTic(vetting.ticId) == cleanTic &&
             vetting.sourceFitsUri == fitsBls?.dataUri && vetting.usedRawFitsData == (fitsBls != null)))
+        outFile.bufferedWriter(Charsets.UTF_8).use { writeCsvRows(it, cleanTic, detection, vetting, fitsBls) }
+    }
+
+    private fun writeCsvRows(
+        sb: Appendable,
+        cleanTic: String,
+        detection: XilonDetectionResult,
+        vetting: RealVettingAuditReport?,
+        fitsBls: RealFitsBlsResult?
+    ) {
         // Strictly rectangular 7-column RFC-4180 CSV schema for all record types (SYN-369)
         sb.appendLine("record_type,section_or_source,key_or_sep_arcsec,value_or_gmag,unit_or_deltag,ruwe_or_provenance,flux_ratio_or_flag")
 
@@ -552,6 +561,5 @@ class RealVettingPdfExporter @Inject constructor() {
                 ).joinToString(",") { csvEscape(it) }
             )
         }
-        outFile.writeText(sb.toString())
     }
 }

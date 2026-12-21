@@ -94,3 +94,30 @@ a verified live preview. The pinned real CGI regression checks both the exact
 offline copy (network callback forbidden) and rejection after corrupting one byte.
 This is not a Roman science-survey or operational planet detection mode, and
 does not establish Android on-device interoperability or CGI partial-Range support.
+
+### Public commissioning time-series metadata and pagination audit
+
+The [STScI high-cadence dataset guide](https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets/high-cadence-time-series-datasets)
+lists public repeated WFI exposures: J (Galactic Bulge, PID 1054), K (ecliptic,
+1083), L (M13, 1055), M (LMC, 1018). Program selection now accepts a positive
+32-bit program ID rather than forcing 1008. A program query is **not** a
+dataset filter: the guide's visit lists distinguish exposures belonging to
+each dataset, particularly where a program is shared. These public high-cadence
+images do not establish that SINTESYS has calibrated per-star light curves or
+a validated Roman transit/microlensing detector. WFI variability and source
+extraction require independent photometry, timing, masks, calibration, and
+injection/recovery appropriate to the individual datasets.
+
+Actual public MAST POST results (21 Dec 2026 UTC, limited to ten rows per
+query): program 1054 returned 58,566 total metadata rows, 1083 returned 8,999,
+1055 returned 41,659, and 1018 returned 84,065. The M13 program at offset
+20,010 returned 10 rows (first ArchiveFileID 11248436). The exact result is
+pinned for regression as
+`app/src/test/resources/roman/roman-wfi-program-1055-offset20010.json`,
+SHA-256 `da336d21b357e51f56bd99519c61e965b611a7fd91fa128b7070680c3a23e919`.
+Counts are archive metadata rows, not independent exposures or analyzed
+observations. The Android offset 20,000 cutoff was therefore excluding real
+retrievable rows and has been removed. Ten rows remain a UI page size;
+the next page advances by returned count, not requested size. A known positive
+remaining count with zero rows is a rejected response. Pages do not represent
+a transactionally frozen census of a changing live archive.

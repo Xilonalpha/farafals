@@ -59,4 +59,7 @@
     <string name="hunter_exec_validate_index_a">Validating MAST index A</string>
     <string name="hunter_exec_validate_index_b">Validating MAST index B</string>
     <string name="hunter_exec_transport_cause">Transport diagnostic: %1$s</string>
+    <string name="hunter_grid_pending">BLS pending: %1$d/%2$d periods evaluated, %3$s–%4$s d. Resumes from the checkpoint.</string>
+    <string name="hunter_grid_blocked">BLS blocked: %1$d/%2$d periods evaluated, %3$s–%4$s d. The full range was not analyzed.</string>
+    <string name="hunter_grid_unfinished">BLS unfinished: %1$d/%2$d periods evaluated, %3$s–%4$s d.</string>
 </resources>

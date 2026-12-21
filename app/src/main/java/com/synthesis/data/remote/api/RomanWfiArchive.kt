@@ -48,11 +48,18 @@ class RomanWfiArchive(client: OkHttpClient, cacheFile: File? = null) {
         val responseSha256: String,
         val retrievedAtUtc: String,
         val locality: String = "LIVE",
-    )
+    ) {
+        /** Use returned rows, not the requested page size: a short page need not be the last. */
+        fun nextOffset(): Int? {
+            val next = offset.toLong() + rows.size
+            if (rows.isEmpty() || next > Int.MAX_VALUE) return null
+            return next.toInt().takeIf { totalResults == null || it < totalResults }
+        }
+    }
 
     suspend fun search(program: Int = 1008, offset: Int = 0, limit: Int = 10): Page =
         withContext(Dispatchers.IO) {
-            require(program in 1..99_999 && offset in 0..MAX_OFFSET && limit in 1..MAX_ROWS)
+            require(program > 0 && offset >= 0 && limit in 1..MAX_ROWS)
             val payload = """{"conditions":[{"program":"$program"}],"offset":$offset,"limit":$limit,"select_cols":["fileSetName","productLevel","product_type","instrument_name","optical_element","exposure_time","program","ArchiveFileID","dataset_category","access","fileType"]}"""
             val request = Request.Builder().url(ENDPOINT)
                 .post(payload.toRequestBody("application/json".toMediaType())).build()
@@ -90,13 +97,12 @@ class RomanWfiArchive(client: OkHttpClient, cacheFile: File? = null) {
         const val ENDPOINT = "https://mast.stsci.edu/search/roman/api/v0.1/search"
         private const val MAX_BYTES = 512 * 1024
         private const val MAX_ROWS = 50
-        private const val MAX_OFFSET = 20_000
         private val id = Regex("[0-9]{1,24}")
         private val fileSet = Regex("[a-zA-Z0-9_.-]{1,200}")
 
         internal fun parse(body: ByteArray, program: Int, offset: Int, limit: Int, retrieved: String): Page {
-            require(body.size in 1..MAX_BYTES && program in 1..99_999 &&
-                offset in 0..MAX_OFFSET && limit in 1..MAX_ROWS)
+            require(body.size in 1..MAX_BYTES && program > 0 &&
+                offset >= 0 && limit in 1..MAX_ROWS)
             require(retrieved.endsWith("Z"))
             Instant.parse(retrieved)
             val root = JsonParser.parseString(body.decodeToString(throwOnInvalidSequence = true)).asJsonObject
@@ -107,6 +113,7 @@ class RomanWfiArchive(client: OkHttpClient, cacheFile: File? = null) {
             require(rows.size() <= limit)
             val total = root.text("totalResults")?.toIntOrNull() ?: error("Missing MAST result count")
             require(total >= -1 && (total == -1 || rows.size() <= (total - offset).coerceAtLeast(0)))
+            require(total < 0 || offset >= total || rows.size() > 0) { "MAST returned no rows before the declared end" }
             val parsed = rows.map {
                 val row = it.asJsonObject
                 require(row.text("program")?.toIntOrNull() == program)

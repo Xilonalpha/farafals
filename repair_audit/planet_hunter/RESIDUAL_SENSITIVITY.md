@@ -210,3 +210,22 @@ The v3 cursor starts independently of the v2 cursor, because v2 could close a
 target with an unsearched band. Earlier results are retained. The displayed
 legacy replay cohort uses only byte-identical catalogue digests, and this
 migration is not evidence that the earlier cohort has already been rescanned.
+
+## Audit: single-product A/B scope
+
+The initial BLS band now uses the actual span of the holdout group for every
+roster, not just for multi-product rosters. Before this change, the single-pair
+path could stop on a broad A-only global maximum without computing the
+A/B-constrained periodogram. Observed B flux never enters the discovery fit.
+The explicit additional FITS download trades transport cost for a reproducible
+test domain; a failed fetch is not proof of no transit.
+
+The terminal receipt distinguishes evaluated grids from unsearched bands and
+keeps the minimum, maximum, number of points, spans and drift. It does not
+imply all planets, continuous coverage, or validity of the sub-0.6-day band.
+The NASA TESS Sector 1 release documented a 0.2-day SPOC search minimum
+(https://ntrs.nasa.gov/citations/20190002535); this does not calibrate our BLS
+pipeline. Ofir (2014, https://doi.org/10.1051/0004-6361/201220860) relates grid
+spacing to transit duty cycle and cautions that BLS background varies with
+frequency. Independent validation remains necessary before promoting a new
+band or changing statistics on a longer grid.

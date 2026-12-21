@@ -770,7 +770,7 @@ class SynthesisRepository @Inject constructor(
                 require(name.length <= 200 && name.none { it.isISOControl() })
                 val safeFilter = name.replace("'", "''")
                 val adql = if (safeFilter.isNotBlank()) {
-                    "select top 10 pl_name,hostname,pl_rade,pl_orbper,pl_eqt,sy_dist,discoverymethod,disc_year from pscomppars where pl_name = '$safeFilter' or hostname = '$safeFilter'"
+                    "select pl_name,hostname,pl_rade,pl_orbper,pl_eqt,sy_dist,discoverymethod,disc_year from pscomppars where pl_name = '$safeFilter' or hostname = '$safeFilter' order by pl_name"
                 } else {
                     "select top 10 pl_name,hostname,pl_rade,pl_orbper,pl_eqt,sy_dist,discoverymethod,disc_year from pscomppars where pl_rade > 0 and pl_eqt between 180 and 330 order by pl_eqt asc"
                 }
@@ -899,9 +899,8 @@ class SynthesisRepository @Inject constructor(
                     ?: throw IllegalArgumentException("Invalid TIC ID '$ticId' — expected numeric TIC identifier.")
                 require(cleanTic.toLongOrNull()?.let { it > 0L } == true) { "Invalid TIC ID" }
                 val tceJson = mastExoApi.getTces(cleanTic)
-                val tces = tceJson.getAsJsonArray("TCE") ?: return@runCatchingPreservingCancellation emptyList()
-                tces.take(5).mapIndexed { idx, elem ->
-                    val label = elem.asString
+                val tces = parseExoMastTceLabels(tceJson)
+                tces.mapIndexed { idx, label ->
                     ObservationEntity(
                         id = "mast_exo_${cleanTic}_$idx",
                         investigationId = "",

@@ -1,5 +1,6 @@
 package com.synthesis.service
 
+import com.synthesis.engine.xilon.GaiaNeighborStar
 import com.synthesis.engine.xilon.PhaseControl
 import com.synthesis.engine.xilon.RealFitsBlsResult
 
@@ -57,4 +58,19 @@ internal fun evidenceLines(f: RealFitsBlsResult): List<String> = buildList {
         add(controlSummary(entry.controls))
     }
     add("A period error can shift predictions across sectors.")
+}
+
+internal fun gaiaNeighborContinuation(neighbors: List<GaiaNeighborStar>, previewCount: Int): Sequence<String> = sequence {
+    require(previewCount in 0..neighbors.size)
+    if (previewCount < neighbors.size) {
+        yield("GAIA NEIGHBORS CONTINUED (within 60 arcsec; " +
+            "records ${previewCount + 1}–${neighbors.size} of ${neighbors.size} available)")
+        for (i in previewCount until neighbors.size) {
+            val n = neighbors[i]
+            yield("${i + 1} | ${n.gaiaRelease}:${n.sourceId} | target=${n.isTargetStar}")
+            yield("Separation=${metricText(n.separationArcsec)} arcsec | G=${metricText(n.gMag)} mag | " +
+                "delta G=${metricText(n.deltaGMag)} mag | RUWE=${metricText(n.ruwe).ifBlank { "N/A" }} | " +
+                "neighbor/target flux=${metricText(n.fluxRatio)}")
+        }
+    }
 }

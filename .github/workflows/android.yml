@@ -36,6 +36,11 @@ jobs:
     - name: Check four-language resource and message boundaries
       run: python3 repair_audit/ui_visual/check-localization-boundaries.py --out app/build/reports/localization/source-inventory.json
 
+    - name: Inventory Kotlin source limits without claiming semantic coverage
+      run: |
+        python3 -m unittest discover -s repair_audit/limitations -p 'test_*.py'
+        python3 repair_audit/limitations/inventory.py --out app/build/reports/limitations
+
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v4
 
