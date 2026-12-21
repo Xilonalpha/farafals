@@ -141,3 +141,14 @@ The script does not upload to Google Play.
 
 To prepare an unsigned candidate, run `:app:bundleRelease :app:lintRelease`,
 followed by `repair_audit/planet_hunter/verify-release-bundle.sh`.
+
+## XILON photometry acceptance
+
+The release candidate must pass the WASP-126 workflow's additional pinned
+TIC 110996418 / TOI-5171.01 sector 46 LC FITS regression and the folded DVT
+DIP/SPARK resolution and target-ownership regressions. Use the same release
+candidate SHA for the entire ten-workflow matrix. The two paths are reported
+separately in [the reproducible photometry evidence](../xilon_photometry/PATCH_VALIDATION.md).
+The single-sector benchmark is not an independent set of observations, the
+scores are not calibrated FAP, and the benchmark does not clear device or
+scientific release gates.
