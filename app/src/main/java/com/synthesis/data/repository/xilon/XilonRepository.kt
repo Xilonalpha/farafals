@@ -67,6 +67,7 @@ class XilonRepository @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.BROWSE, e)
                 emit(TicPage(failed = true))
             }
         }.flowOn(Dispatchers.IO)
@@ -294,7 +295,8 @@ class XilonRepository @Inject constructor(
                 mastExoApi.getTces(cleanTic)
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.MAST_TCE, e)
                 null
             }
             val tceArray = tcesJson?.getAsJsonArray("TCE")
@@ -330,7 +332,8 @@ class XilonRepository @Inject constructor(
                         headers[event] = header
                     } catch (e: CancellationException) {
                         throw e
-                    } catch (_: Exception) {
+                    } catch (e: Exception) {
+                        XilonDiagnostic.record(XilonStage.MAST_DV_HEADER, e)
                         // An unavailable header cannot establish a period match.
                     }
                 }
@@ -391,7 +394,8 @@ class XilonRepository @Inject constructor(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.MAST_PHOTOMETRY, e)
             }
 
             // 2. Multi-catalog cross-match using the observed/target period for multi-planet systems (Audit Finding 03)
@@ -427,7 +431,9 @@ class XilonRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(e)
+            if (e is MastEventSelectionRequired) return@withContext Result.failure(e)
+            val diagnostic = XilonDiagnostic.record(XilonStage.MAST_RESULT, e)
+            Result.failure(IllegalStateException(diagnostic))
         }
     }
 
@@ -483,8 +489,9 @@ class XilonRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val diagnostic = XilonDiagnostic.record(XilonStage.NASA_CONFIRMED, e)
             pscompparsFailed = true
-            pscompparsError = e.message ?: e.javaClass.simpleName
+            pscompparsError = diagnostic
         }
 
         // 2. Check NASA TESS Objects of Interest (toi)
@@ -575,8 +582,9 @@ class XilonRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val diagnostic = XilonDiagnostic.record(XilonStage.NASA_TOI, e)
             toiFailed = true
-            toiError = e.message ?: e.javaClass.simpleName
+            toiError = diagnostic
         }
 
         // Audit Finding 04: Never report archival absence ("POTENTIAL_NEW_SIGNAL" / "UNRECORDED")
@@ -585,7 +593,7 @@ class XilonRepository @Inject constructor(
             return@withContext ArchivalCrossMatch(
                 status = ArchivalCatalogStatus.NETWORK_UNAVAILABLE,
                 canonicalName = "TIC $cleanTic",
-                officialDisposition = "EROARE REȚEA / ARHIVĂ NASA INDISPONIBILĂ (${pscompparsError ?: toiError ?: "offline"})",
+                officialDisposition = "EROARE REȚEA / ARHIVĂ NASA INDISPONIBILĂ (${listOfNotNull(pscompparsError, toiError).joinToString(", ")})",
                 discoveryYear = null,
                 discoveryFacility = null,
                 literaturePeriodDays = null,
@@ -657,7 +665,8 @@ class XilonRepository @Inject constructor(
             }
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            XilonDiagnostic.record(XilonStage.NASA_HOST_ALIAS, e)
             null
         }
 
@@ -709,7 +718,8 @@ class XilonRepository @Inject constructor(
                 ).firstOrNull()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.NASA_HOST_PROPERTIES, e)
                 null
             }
         } else null
@@ -754,7 +764,8 @@ class XilonRepository @Inject constructor(
                 } else null
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                XilonDiagnostic.record(XilonStage.GAIA_PROPERTIES, e)
                 null
             }
         } else null
@@ -854,7 +865,8 @@ class XilonRepository @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Result.failure(e)
+            val diagnostic = XilonDiagnostic.record(XilonStage.MAST_TIC, e)
+            Result.failure(IllegalStateException(diagnostic))
         }
     }
 

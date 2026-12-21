@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoc_dv_title">NASA TESS SPOC · MAST Data Validation</string>
+    <string name="spoc_dv_howto">Copiază identificatorii și valorile exacte din raportul oficial. Nu folosi perioada sau epoca unui semnal XILON.</string>
+    <string name="spoc_dv_filename">Nume fișier oficial _dvr.xml</string>
+    <string name="spoc_dv_tce">Număr TCE</string>
+    <string name="spoc_dv_period">Perioadă oficială (zile)</string>
+    <string name="spoc_dv_epoch">Epocă oficială (BTJD)</string>
+    <string name="spoc_dv_probability">Probabilitate bootstrap NASA SPOC: %1$s</string>
+    <string name="spoc_dv_identity">TIC %1$s · sectoarele %2$s–%3$s · TCE %4$s</string>
+    <string name="spoc_dv_timing">Perioadă %1$s zile · epocă %2$s BTJD</string>
+    <string name="spoc_dv_process">Sarcină de procesare SPOC: %1$s</string>
+    <string name="spoc_dv_product">Produs: %1$s\n%2$s\nSHA-256: %3$s</string>
+    <string name="spoc_dv_scope">Valabilă doar pentru acest TCE din arhivă. Nu este probabilitatea unui semnal local și nu confirmă o planetă.</string>
+    <string name="spoc_dv_invalid">Identitatea oficială este incompletă sau formatul este invalid.</string>
+    <string name="spoc_dv_archive_zero">Arhiva a raportat 0. Această valoare nu dovedește o probabilitate exact zero.</string>
+    <string name="spoc_dv_unavailable">Probabilitate indisponibilă pentru această intrare din arhivă (diagnostic: %1$s).</string>
+    <string name="spoc_dv_download_failed">Produsul oficial MAST nu a putut fi descărcat.</string>
+    <string name="spoc_dv_checking">Verificare MAST…</string>
+    <string name="spoc_dv_check">Verifică la MAST</string>
+    <string name="spoc_dv_close">Închide</string>
+</resources>

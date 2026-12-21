@@ -8,6 +8,7 @@ import com.synthesis.domain.model.xilon.TicSortOption
 import com.synthesis.domain.model.xilon.PureTicCandidate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.synthesis.data.remote.api.*
@@ -76,8 +77,8 @@ class PureTicRoomRosterTest {
             assertTrue("142087638_TOI_2404.01" in known)
             val filters = MutableStateFlow(TicFilter(query = "Fixture"))
             val offset = MutableStateFlow(0L)
-            val pages = kotlinx.coroutines.channels.Channel<TicPage>(16)
-            val loading = kotlinx.coroutines.channels.Channel<TicPage>(16)
+            val pages = kotlinx.coroutines.channels.Channel<TicPage>(kotlinx.coroutines.channels.Channel.UNLIMITED)
+            val loading = kotlinx.coroutines.channels.Channel<TicPage>(kotlinx.coroutines.channels.Channel.UNLIMITED)
             val job = launch {
                 repo.browse(filters, offset, MutableStateFlow(0L)).collect {
                     if (it.loading) loading.send(it) else pages.send(it)
@@ -99,6 +100,45 @@ class PureTicRoomRosterTest {
                     assertEquals(TicPage(filter = nextFilter), pages.receive())
                     dao.insert(entity("99998766", "new", "New item", 20))
                     assertEquals("new", pages.receive().rows.single().candidateKey)
+                    // Drain loading transitions for that Room revision.
+                    assertEquals(nextFilter, loading.receive().let {
+                        if (it.filter == null) loading.receive().filter else it.filter
+                    })
+
+                    val stalePage = first
+                    val finalFilter = TicFilter(query = "Latest page")
+                    assertFalse(stalePage.isNavigableFor(finalFilter))
+                    assertFalse(TicPage(loading = true, filter = finalFilter).isNavigableFor(finalFilter))
+                    assertFalse(TicPage(failed = true, filter = finalFilter).isNavigableFor(finalFilter))
+
+                    val release = CompletableDeferred<Unit>()
+                    val switching = launch {
+                        release.await()
+                        for (i in 0..12) {
+                            filters.value = TicFilter(query = "Intermediate $i")
+                            offset.value = if (i % 2 == 0) 15L else 0L
+                        }
+                        filters.value = finalFilter
+                        offset.value = 15L
+                    }
+                    val writing = launch(Dispatchers.IO) {
+                        release.await()
+                        dao.insertAll(List(18) { i ->
+                            entity("99998767", "latest$i", "Latest page $i", i.toLong())
+                        })
+                    }
+                    release.complete(Unit)
+                    switching.join()
+                    writing.join()
+                    // Intermediate pages are allowed before the final invalidation; only the
+                    // final snapshot may expose the final filter, 18 matches, and requested page.
+                    var finalPage: TicPage
+                    do { finalPage = pages.receive() } while (
+                        finalPage.filter != finalFilter || finalPage.total != 18L || finalPage.offset != 15L
+                    )
+                    assertTrue(finalPage.isNavigableFor(finalFilter))
+                    assertEquals(listOf("latest2", "latest1", "latest0"),
+                        finalPage.rows.map { it.candidateKey })
                 }
             } finally { job.cancel(); job.join() }
         } finally { db.close() }

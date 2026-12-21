@@ -104,7 +104,7 @@ class XilonViewModel @Inject constructor(
 
     private fun navigableTicPage(): TicPage? {
         val current = TicFilter(_ticSearchQuery.value, _ticHabitableOnly.value, _ticTypeFilter.value, _ticSortOption.value)
-        return ticPage.value.takeIf { it.filter == current && !it.loading && !it.failed }
+        return ticPage.value.takeIf { it.isNavigableFor(current) }
     }
 
     fun nextTicPage() {

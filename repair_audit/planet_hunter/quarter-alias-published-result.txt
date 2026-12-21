@@ -1,0 +1,7 @@
+sector model period_difference_seconds phase1_primary_offset_minutes phase3_halfphase_offset_minutes
+17 TESS_EB_S17 -18.824 2.629 2.472
+17 PUBLISHED_S17_S57_S84 -0.621 3.724 3.719
+57 TESS_EB_S17 -18.824 -111.258 -111.101
+57 PUBLISHED_S17_S57_S84 -0.621 -0.036 -0.031
+84 TESS_EB_S17 -18.824 -186.869 -186.712
+84 PUBLISHED_S17_S57_S84 -0.621 -2.532 -2.527

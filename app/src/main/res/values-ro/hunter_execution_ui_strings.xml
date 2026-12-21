@@ -27,8 +27,8 @@
     <string name="hunter_exec_wait_power">Android a oprit sarcina din cauza unei condiții privind alimentarea sau starea dispozitivului.</string>
     <string name="hunter_exec_wait_platform">Codul motivului de oprire Android: %1$d</string>
     <string name="hunter_exec_current_tic">Ținta curentă: TIC %1$d</string>
-    <string name="hunter_exec_download_known">%1$s · %2$d / %3$d octeți</string>
-    <string name="hunter_exec_download_unknown">%1$s · %2$d octeți primiți; total indisponibil</string>
+    <string name="hunter_exec_download_known">%1$s · descărcat (B): %2$d / %3$d</string>
+    <string name="hunter_exec_download_unknown">%1$s · primit (B): %2$d; total indisponibil</string>
     <string name="hunter_exec_download_generic">Date sursă</string>
     <string name="hunter_exec_product_index_a">Index MAST A</string>
     <string name="hunter_exec_product_index_b">Index MAST B</string>
@@ -59,7 +59,7 @@
     <string name="hunter_exec_validate_index_a">Validez indexul MAST A</string>
     <string name="hunter_exec_validate_index_b">Validez indexul MAST B</string>
     <string name="hunter_exec_transport_cause">Diagnostic conexiune: %1$s</string>
-    <string name="hunter_grid_pending">BLS în așteptare: %1$d/%2$d perioade evaluate, %3$s–%4$s zile. Reia de la punctul salvat.</string>
-    <string name="hunter_grid_blocked">BLS blocat: %1$d/%2$d perioade evaluate, %3$s–%4$s zile. Intervalul nu a fost analizat integral.</string>
-    <string name="hunter_grid_unfinished">BLS nefinalizat: %1$d/%2$d perioade evaluate, %3$s–%4$s zile.</string>
+    <string name="hunter_grid_pending">BLS în așteptare: perioade evaluate: %1$d/%2$d; interval: %3$s–%4$s zile. Reia de la punctul salvat.</string>
+    <string name="hunter_grid_blocked">BLS blocat: perioade evaluate: %1$d/%2$d; interval: %3$s–%4$s zile. Intervalul nu a fost analizat integral.</string>
+    <string name="hunter_grid_unfinished">BLS neterminat: perioade evaluate: %1$d/%2$d; interval: %3$s–%4$s zile.</string>
 </resources>

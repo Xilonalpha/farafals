@@ -66,14 +66,23 @@ class AuditCiTest(unittest.TestCase):
         snapshot = self.fixture_successful_release()
         verdict = ci.sintesys_ci_gate(snapshot)
         self.assertTrue(verdict["passed"])
-        self.assertEqual((9, 59), (verdict["expected_workflows"], verdict["expected_jobs"]))
-        visual = snapshot["runs"][-1]
+        self.assertEqual((10, 60), (verdict["expected_workflows"], verdict["expected_jobs"]))
+        visual = next(run for run in snapshot["runs"] if run["path"].endswith("/rc123-visual-audit.yml"))
         key = "visual (360, 35, 2.0, landscape, ro)"
         lost = next(job for job in visual["jobs"] if job["name"] == key)
         visual["jobs"].remove(lost)
         verdict = ci.sintesys_ci_gate(snapshot)
         self.assertFalse(verdict["passed"])
         self.assertEqual([key], verdict["checks"]["rc123-visual-audit.yml"]["missing_jobs"])
+
+    def test_official_spoc_archive_workflow_is_mandatory(self):
+        snapshot = self.fixture_successful_release()
+        snapshot["runs"] = [
+            run for run in snapshot["runs"] if not run["path"].endswith("/research-spoc-dvr-bootstrap.yml")
+        ]
+        gate = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(gate["passed"])
+        self.assertEqual(["audit"], gate["checks"]["research-spoc-dvr-bootstrap.yml"]["missing_jobs"])
 
     def test_queued_rerun_cannot_inherit_success_or_mix_other_branches(self):
         snapshot = self.fixture_successful_release()
@@ -89,7 +98,7 @@ class AuditCiTest(unittest.TestCase):
 
     def test_duplicate_or_skipped_is_not_green(self):
         snapshot = self.fixture_successful_release()
-        visual = snapshot["runs"][-1]
+        visual = next(run for run in snapshot["runs"] if run["path"].endswith("/rc123-visual-audit.yml"))
         job = visual["jobs"][0]
         visual["jobs"].append({**job, "conclusion": "skipped"})
         gate = ci.sintesys_ci_gate(snapshot)

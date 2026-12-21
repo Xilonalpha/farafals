@@ -6,3 +6,6 @@
 
 # Preserve the exact published IPAC table bytes (including instrument-file padding).
 app/src/main/assets/science/wasp39b-alderson-g395h.tbl -text -diff
+
+# Preserve raw native-SQLite benchmark receipts byte for byte.
+repair_audit/catalog_limits/host-benchmark/receipts/*.log whitespace=-blank-at-eof

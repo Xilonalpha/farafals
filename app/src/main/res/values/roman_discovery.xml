@@ -28,13 +28,13 @@
     <string name="xilon_roman_asdf">Verify one commissioning ASDF (3.2 MB)</string>
     <string name="xilon_roman_asdf_wait">Verifying the ASDF…</string>
     <string name="xilon_roman_asdf_failed">The commissioning file could not be verified.</string>
-    <string name="xilon_roman_asdf_ready">Commissioning segmentation map: %1$s • %2$d bytes. Not analyzed.</string>
+    <string name="xilon_roman_asdf_ready">Commissioning segmentation map: %1$s • size (B): %2$d. Not analyzed.</string>
     <string name="xilon_roman_product_hash">Product SHA-256: %1$s</string>
     <string name="xilon_roman_asdf_save">Save verified ASDF</string>
     <string name="xilon_roman_cgi_view">View one CGI commissioning FITS (10.7 MB)</string>
     <string name="xilon_roman_cgi_wait">Verifying CGI FITS…</string>
     <string name="xilon_roman_cgi_failed">The CGI reference image could not be verified.</string>
-    <string name="xilon_roman_cgi_axes">PSF reference, not a planet detection. Detector X/Y: %1$d × %2$d pixels; not a sky map.</string>
+    <string name="xilon_roman_cgi_axes">PSF reference, not a planet detection. Detector X/Y (px): %1$d × %2$d; not a sky map.</string>
     <string name="xilon_roman_cgi_scale">Display stretch, percentiles 1–99: %1$.4g to %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">Cached file, checksum verified again.</string>
     <string name="xilon_roman_asdf_resumed">Download resumed at byte %1$d.</string>

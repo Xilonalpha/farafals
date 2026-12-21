@@ -21,7 +21,11 @@ import androidx.compose.ui.unit.dp
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.ArchiveKey
 import com.synthesis.engine.validation.TessSpocDvBootstrapImporter.Evidence
-import com.synthesis.ui.i18n.Text
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalContext
+import com.synthesis.R
+import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.localizedAppContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -34,56 +38,59 @@ import javax.net.ssl.HttpsURLConnection
 /** Independent archive import: nothing here receives or changes an app BLS result. */
 @Composable
 internal fun OfficialSpocDvCard() {
+    val text = currentDvrResources()
     var open by remember { mutableStateOf(false) }
     OutlinedButton(
         modifier = Modifier.fillMaxWidth().testTag("spoc_dv_open"),
         onClick = { open = true }
-    ) { Text("NASA TESS SPOC · MAST Data Validation") }
+    ) { Text(text.getString(R.string.spoc_dv_title)) }
     if (open) OfficialSpocDvDialog { open = false }
 }
 
 @Composable
 private fun OfficialSpocDvDialog(close: () -> Unit) {
+    val text = currentDvrResources()
     var file by remember { mutableStateOf("") }
     var tce by remember { mutableStateOf("") }
     var period by remember { mutableStateOf("") }
     var epoch by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var message by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<DvrMessage?>(null) }
     var numeric by remember { mutableStateOf<Evidence.Numeric?>(null) }
     val scope = rememberCoroutineScope()
     AlertDialog(
         modifier = Modifier.testTag("spoc_dv_dialog"),
         onDismissRequest = close,
-        title = { Text("NASA TESS SPOC · MAST Data Validation") },
+        title = { Text(text.getString(R.string.spoc_dv_title)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text("Copiează identificatorii și valorile exacte din raportul oficial. Nu folosi perioada sau epoca unui semnal Xilon.")
+                Text(text.getString(R.string.spoc_dv_howto))
                 OutlinedTextField(file, { file = it.take(128); message = null; numeric = null },
                     Modifier.testTag("spoc_dv_filename"), enabled = !busy, singleLine = true,
-                    label = { Text("Nume fișier _dvr.xml") })
+                    label = { Text(text.getString(R.string.spoc_dv_filename)) })
                 OutlinedTextField(tce, { tce = it.take(8); message = null; numeric = null },
                     Modifier.testTag("spoc_dv_tce"), enabled = !busy, singleLine = true,
-                    label = { Text("Număr TCE") })
+                    label = { Text(text.getString(R.string.spoc_dv_tce)) })
                 OutlinedTextField(period, { period = it.take(64); message = null; numeric = null },
                     Modifier.testTag("spoc_dv_period"), enabled = !busy, singleLine = true,
-                    label = { Text("Perioadă oficială (zile)") })
+                    label = { Text(text.getString(R.string.spoc_dv_period)) })
                 OutlinedTextField(epoch, { epoch = it.take(64); message = null; numeric = null },
                     Modifier.testTag("spoc_dv_epoch"), enabled = !busy, singleLine = true,
-                    label = { Text("Epocă oficială (BTJD)") })
-                message?.let { Text(it, modifier = Modifier.testTag("spoc_dv_status")) }
+                    label = { Text(text.getString(R.string.spoc_dv_epoch)) })
+                message?.let { Text(it.render(text), modifier = Modifier.testTag("spoc_dv_status")) }
                 numeric?.let { result ->
                     val event = result.key
-                    Text("Probabilitate bootstrap NASA SPOC: ${result.probabilityText}",
+                    Text(text.getString(R.string.spoc_dv_probability, result.probabilityText),
                         modifier = Modifier.testTag("spoc_dv_probability"))
-                    Text("TIC ${event.ticId} · sectoare ${event.firstSector}–${event.lastSector} · TCE ${event.tce}")
-                    Text("Perioadă ${event.periodDays} zile · epocă ${event.epochBtjd} BTJD")
-                    Text("Procesare SPOC: ${result.pipelineTaskId}")
-                    Text("Produs: ${event.productFilename}\n${result.sourceUrl}\nSHA-256: ${result.xmlSha256}")
-                    Text("Doar pentru acest TCE din arhivă: nu este probabilitatea unui semnal local și nu confirmă o planetă.")
+                    Text(text.getString(R.string.spoc_dv_identity, event.ticId.toString(), event.firstSector.toString(),
+                        event.lastSector.toString(), event.tce.toString()))
+                    Text(text.getString(R.string.spoc_dv_timing, event.periodDays, event.epochBtjd))
+                    Text(text.getString(R.string.spoc_dv_process, result.pipelineTaskId.toString()))
+                    Text(text.getString(R.string.spoc_dv_product, event.productFilename, result.sourceUrl, result.xmlSha256))
+                    Text(text.getString(R.string.spoc_dv_scope))
                 }
             }
         },
@@ -97,7 +104,7 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
                     val key = explicitArchiveKey(file.trim(), tce.trim(), period.trim(), epoch.trim())
                     val verifiedUrl = key?.let(TessSpocDvBootstrapImporter::verifiedSourceUrl)
                     if (key == null || verifiedUrl == null) {
-                        message = "Identitate oficială incompletă sau format invalid."
+                        message = DvrMessage(R.string.spoc_dv_invalid)
                     } else {
                         busy = true
                         scope.launch {
@@ -107,25 +114,40 @@ private fun OfficialSpocDvDialog(close: () -> Unit) {
                                 }) {
                                     is Evidence.Numeric -> numeric = result
                                     is Evidence.Unavailable -> message = if (result.reason == TessSpocDvBootstrapImporter.Reason.ARCHIVE_REPORTED_ZERO) {
-                                        "Arhiva a raportat 0. Această valoare nu dovedește o probabilitate exact zero."
+                                        DvrMessage(R.string.spoc_dv_archive_zero)
                                     } else {
-                                        "Probabilitate indisponibilă pentru identitatea oficială introdusă (${result.reason.name})."
+                                        DvrMessage(R.string.spoc_dv_unavailable, result.reason.name)
                                     }
                                 }
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (_: IOException) {
-                                message = "Produsul oficial MAST nu a putut fi descărcat."
+                                message = DvrMessage(R.string.spoc_dv_download_failed)
                             } finally {
                                 busy = false
                             }
                         }
                     }
                 }
-            ) { Text(if (busy) "Verificare MAST…" else "Verifică la MAST") }
+            ) { Text(text.getString(if (busy) R.string.spoc_dv_checking else R.string.spoc_dv_check)) }
         },
-        dismissButton = { TextButton(onClick = close, modifier = Modifier.testTag("spoc_dv_close")) { Text("Închide") } }
+        dismissButton = { TextButton(onClick = close, modifier = Modifier.testTag("spoc_dv_close")) { Text(text.getString(R.string.spoc_dv_close)) } }
     )
+}
+
+private data class DvrMessage(val resource: Int, val diagnostic: String? = null) {
+    fun render(context: android.content.Context): String = if (diagnostic == null) {
+        context.getString(resource)
+    } else {
+        context.getString(resource, diagnostic)
+    }
+}
+
+@Composable
+private fun currentDvrResources(): android.content.Context {
+    val context = LocalContext.current
+    val language = LocalAppLanguage.current
+    return remember(context, language) { localizedAppContext(context) }
 }
 
 private val dvrName = Regex("^tess[0-9]{13}-s([0-9]{4})-s([0-9]{4})-([0-9]{16})-[0-9]{5}_dvr[.]xml$")

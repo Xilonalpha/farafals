@@ -77,8 +77,10 @@ The historical table above is frozen. The old scanner stopped when it looked
 for ExoplanetUiState branches and an in-memory candidate list on the disk
 dashboard. Its probes now cover the actual NASA and mixed renderer states,
 including empty, error and paging. The XILON browser also has explicit
-loading, retry, empty and navigation states. Current source count is 147
+loading, retry, empty and navigation states. Current source count is 148
 canonical entries and 7 aliases (19 navigation patterns): 13 screens,
-4 subscreens, 35 tabs, 15 subtabs, 5 panels, 30 overlays and 45 states.
+4 subscreens, 35 tabs, 15 subtabs, 5 panels, 30 overlays and 46 states.
 These are static counts. Rerun check-surfaces.py on the candidate SHA for
 the source anchors. No new device evidence is implied.
+
+The dashboard renderer-loss retry is a separate source-only state. It has not been exercised on an Android device.

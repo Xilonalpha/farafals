@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoc_dv_title">NASA TESS SPOC · MAST Data Validation</string>
+    <string name="spoc_dv_howto">Copy the exact identifiers and values from the official report. Do not use the period or epoch of a XILON signal.</string>
+    <string name="spoc_dv_filename">Official filename _dvr.xml</string>
+    <string name="spoc_dv_tce">TCE number</string>
+    <string name="spoc_dv_period">Official period (days)</string>
+    <string name="spoc_dv_epoch">Official epoch (BTJD)</string>
+    <string name="spoc_dv_probability">NASA SPOC bootstrap probability: %1$s</string>
+    <string name="spoc_dv_identity">TIC %1$s · sectors %2$s–%3$s · TCE %4$s</string>
+    <string name="spoc_dv_timing">Period %1$s days · epoch %2$s BTJD</string>
+    <string name="spoc_dv_process">SPOC processing task: %1$s</string>
+    <string name="spoc_dv_product">Product: %1$s\n%2$s\nSHA-256: %3$s</string>
+    <string name="spoc_dv_scope">Applies only to this archived TCE. It is not the probability for a local signal and does not confirm a planet.</string>
+    <string name="spoc_dv_invalid">The official identity is incomplete or the format is invalid.</string>
+    <string name="spoc_dv_archive_zero">The archive reported 0. This does not establish that the probability is exactly zero.</string>
+    <string name="spoc_dv_unavailable">Probability unavailable for this archive entry (diagnostic: %1$s).</string>
+    <string name="spoc_dv_download_failed">The official MAST product could not be downloaded.</string>
+    <string name="spoc_dv_checking">Checking MAST…</string>
+    <string name="spoc_dv_check">Check MAST</string>
+    <string name="spoc_dv_close">Close</string>
+</resources>

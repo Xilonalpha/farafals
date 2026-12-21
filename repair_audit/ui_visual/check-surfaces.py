@@ -163,6 +163,7 @@ def state_branches():
             "nasa_unavailable": "NASA dashboard snapshot is unavailable.",
             "nasa_scope": "dashboard_nasa_disk_scope",
             "detail_error": "html?.isFailure == true",
+            "renderer_retry": "else if (rendererUnavailable)",
             "detail_paging": "dashboard_mixed_next",
             "populated_graph": "webView.loadDataWithBaseURL",
         }),

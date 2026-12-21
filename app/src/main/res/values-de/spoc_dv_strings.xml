@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="spoc_dv_title">NASA TESS SPOC · MAST Data Validation</string>
+    <string name="spoc_dv_howto">Kopiere die exakten Kennungen und Werte aus dem offiziellen Bericht. Verwende nicht die Periode oder Epoche eines XILON-Signals.</string>
+    <string name="spoc_dv_filename">Offizieller Dateiname _dvr.xml</string>
+    <string name="spoc_dv_tce">TCE-Nummer</string>
+    <string name="spoc_dv_period">Offizielle Periode (Tage)</string>
+    <string name="spoc_dv_epoch">Offizielle Epoche (BTJD)</string>
+    <string name="spoc_dv_probability">NASA-SPOC-Bootstrap-Wahrscheinlichkeit: %1$s</string>
+    <string name="spoc_dv_identity">TIC %1$s · Sektoren %2$s–%3$s · TCE %4$s</string>
+    <string name="spoc_dv_timing">Periode %1$s Tage · Epoche %2$s BTJD</string>
+    <string name="spoc_dv_process">SPOC-Verarbeitungsaufgabe: %1$s</string>
+    <string name="spoc_dv_product">Produkt: %1$s\n%2$s\nSHA-256: %3$s</string>
+    <string name="spoc_dv_scope">Gilt nur für dieses archivierte TCE. Der Wert gilt nicht für ein lokales Signal und bestätigt keinen Planeten.</string>
+    <string name="spoc_dv_invalid">Die offizielle Identität ist unvollständig oder das Format ist ungültig.</string>
+    <string name="spoc_dv_archive_zero">Das Archiv meldet 0. Dies belegt nicht, dass die Wahrscheinlichkeit exakt null ist.</string>
+    <string name="spoc_dv_unavailable">Für diesen Archiveintrag ist keine Wahrscheinlichkeit verfügbar (Diagnose: %1$s).</string>
+    <string name="spoc_dv_download_failed">Das offizielle MAST-Produkt konnte nicht heruntergeladen werden.</string>
+    <string name="spoc_dv_checking">MAST wird geprüft …</string>
+    <string name="spoc_dv_check">Bei MAST prüfen</string>
+    <string name="spoc_dv_close">Schließen</string>
+</resources>

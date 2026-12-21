@@ -40,8 +40,8 @@ internal fun ScientificExportButton(
     label: String,
     suggestedName: String,
     mimeType: String,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     create: suspend () -> ByteArray,
 ) = PreparedScientificDocumentButton(label, suggestedName, mimeType, enabled, modifier) {
     val bytes = create().also { require(it.isNotEmpty()) }
@@ -54,8 +54,8 @@ internal fun ScientificStreamExportButton(
     label: String,
     suggestedName: String,
     mimeType: String,
-    enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     write: suspend (OutputStream) -> Unit,
 ) = PreparedScientificDocumentButton(label, suggestedName, mimeType, enabled, modifier) {
     ScientificDocumentWriter { write(it) }

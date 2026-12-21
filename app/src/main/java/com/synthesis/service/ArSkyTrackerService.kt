@@ -304,39 +304,37 @@ class ArSkyTrackerService @Inject constructor(
                 foundFix = true
             }
 
-            // 2. Request immediate single-shot real fix on Android 11+ from Fused/Network/GPS
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val activeSingleProviders = buildList {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        runCatching { lm.isProviderEnabled(LocationManager.FUSED_PROVIDER) }.getOrDefault(false)
-                    ) {
-                        add(LocationManager.FUSED_PROVIDER)
-                    }
-                    if (runCatching { lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)) {
-                        add(LocationManager.NETWORK_PROVIDER)
-                    }
-                    if (hasFine && runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)) {
-                        add(LocationManager.GPS_PROVIDER)
-                    }
+            // 2. Request immediate single-shot real fix (minSdk 30) from Fused/Network/GPS
+            val activeSingleProviders = buildList {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    runCatching { lm.isProviderEnabled(LocationManager.FUSED_PROVIDER) }.getOrDefault(false)
+                ) {
+                    add(LocationManager.FUSED_PROVIDER)
                 }
-                activeSingleProviders.forEach { provider ->
-                    runCatching {
-                        lm.getCurrentLocation(
-                            provider,
-                            null,
-                            context.mainExecutor
-                        ) { loc ->
-                            if (loc != null && isValidGpsFix(loc)) {
-                                val ageMs = if (loc.time > 0L) (System.currentTimeMillis() - loc.time).takeIf { it >= 0L } ?: Long.MAX_VALUE else Long.MAX_VALUE
-                                val accM = if (loc.hasAccuracy()) loc.accuracy else null
-                                setObserverCoordinates(
-                                    lat = loc.latitude,
-                                    lon = loc.longitude,
-                                    source = if (ageMs <= MAX_LIVE_FIX_AGE_MS && accM != null && accM.isFinite() && accM > 0f && accM <= MAX_LIVE_ACCURACY_M) ObserverLocationSource.GPS_LIVE else ObserverLocationSource.GPS_CACHED,
-                                    fixAgeMs = ageMs,
-                                    accuracyMeters = accM
-                                )
-                            }
+                if (runCatching { lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) }.getOrDefault(false)) {
+                    add(LocationManager.NETWORK_PROVIDER)
+                }
+                if (hasFine && runCatching { lm.isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)) {
+                    add(LocationManager.GPS_PROVIDER)
+                }
+            }
+            activeSingleProviders.forEach { provider ->
+                runCatching {
+                    lm.getCurrentLocation(
+                        provider,
+                        null,
+                        context.mainExecutor
+                    ) { loc ->
+                        if (loc != null && isValidGpsFix(loc)) {
+                            val ageMs = if (loc.time > 0L) (System.currentTimeMillis() - loc.time).takeIf { it >= 0L } ?: Long.MAX_VALUE else Long.MAX_VALUE
+                            val accM = if (loc.hasAccuracy()) loc.accuracy else null
+                            setObserverCoordinates(
+                                lat = loc.latitude,
+                                lon = loc.longitude,
+                                source = if (ageMs <= MAX_LIVE_FIX_AGE_MS && accM != null && accM.isFinite() && accM > 0f && accM <= MAX_LIVE_ACCURACY_M) ObserverLocationSource.GPS_LIVE else ObserverLocationSource.GPS_CACHED,
+                                fixAgeMs = ageMs,
+                                accuracyMeters = accM
+                            )
                         }
                     }
                 }

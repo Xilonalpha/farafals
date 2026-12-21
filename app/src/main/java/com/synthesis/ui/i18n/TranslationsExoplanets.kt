@@ -4,6 +4,7 @@ internal object TranslationsExoplanets {
     val entries: List<QuadText> = listOf(
         QuadText("Previous TIC page", "Pagina TIC anterioară", "Pagina TIC precedente", "Vorherige TIC-Seite"),
         QuadText("Next TIC page", "Pagina TIC următoare", "Pagina TIC successiva", "Nächste TIC-Seite"),
+        QuadText("Reload chart", "Reîncarcă graficul", "Ricarica il grafico", "Diagramm neu laden"),
         QuadText("TIC unavailable · Retry", "TIC indisponibil · Reîncearcă", "TIC non disponibile · Riprova", "TIC nicht verfügbar · Erneut versuchen"),
         QuadText("Matches", "Potriviri", "Risultati", "Treffer"),
         QuadText("Combined catalog is empty.", "Catalogul combinat este gol.", "Il catalogo combinato è vuoto.", "Der kombinierte Katalog ist leer."),

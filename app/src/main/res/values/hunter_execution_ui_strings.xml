@@ -27,8 +27,8 @@
     <string name="hunter_exec_wait_power">Android stopped the job due to a power or device-state constraint.</string>
     <string name="hunter_exec_wait_platform">Android stop reason code: %1$d</string>
     <string name="hunter_exec_current_tic">Current target: TIC %1$d</string>
-    <string name="hunter_exec_download_known">%1$s · %2$d / %3$d bytes</string>
-    <string name="hunter_exec_download_unknown">%1$s · %2$d bytes received; total unavailable</string>
+    <string name="hunter_exec_download_known">%1$s · downloaded (B): %2$d / %3$d</string>
+    <string name="hunter_exec_download_unknown">%1$s · received (B): %2$d; total unavailable</string>
     <string name="hunter_exec_download_generic">Source data</string>
     <string name="hunter_exec_product_index_a">MAST index A</string>
     <string name="hunter_exec_product_index_b">MAST index B</string>
@@ -59,7 +59,7 @@
     <string name="hunter_exec_validate_index_a">Validating MAST index A</string>
     <string name="hunter_exec_validate_index_b">Validating MAST index B</string>
     <string name="hunter_exec_transport_cause">Transport diagnostic: %1$s</string>
-    <string name="hunter_grid_pending">BLS pending: %1$d/%2$d periods evaluated, %3$s–%4$s d. Resumes from the checkpoint.</string>
-    <string name="hunter_grid_blocked">BLS blocked: %1$d/%2$d periods evaluated, %3$s–%4$s d. The full range was not analyzed.</string>
-    <string name="hunter_grid_unfinished">BLS unfinished: %1$d/%2$d periods evaluated, %3$s–%4$s d.</string>
+    <string name="hunter_grid_pending">BLS pending: periods evaluated: %1$d/%2$d; range: %3$s–%4$s d. Resumes from the checkpoint.</string>
+    <string name="hunter_grid_blocked">BLS blocked: periods evaluated: %1$d/%2$d; range: %3$s–%4$s d. The full range was not analyzed.</string>
+    <string name="hunter_grid_unfinished">BLS unfinished: periods evaluated: %1$d/%2$d; range: %3$s–%4$s d.</string>
 </resources>

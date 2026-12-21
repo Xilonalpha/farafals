@@ -3,11 +3,11 @@
     <string name="hunter_idle">Gestoppt · Paar wählen oder einen Lauf manuell starten</string>
     <string name="hunter_scheduled">Geplant · Android startet den Lauf, sobald das System es zulässt</string>
     <string name="hunter_periodic_off">Periodische Suche deaktiviert</string>
-    <string name="hunter_queued">Lauf wartet · Netzwerk, ausreichend Akku und Speicher erforderlich</string>
+    <string name="hunter_queued">Lauf in Warteschlange · erfordert freien Speicherplatz und Netzwerkzugriff</string>
     <string name="hunter_manual_stopped">Manueller Lauf gestoppt · periodische Suche unverändert</string>
     <string name="hunter_timeout">Zeitlimit erreicht · Fortsetzung ab der letzten Position</string>
     <string name="hunter_source_failed">Quelle nicht verfügbar oder Daten nicht validiert · Lauf unvollständig, kein ungeprüfter Hinweis</string>
-    <string name="hunter_index">MAST-Index · Sektoren %1$d und %2$d</string>
+    <string name="hunter_index">MAST-Index · Sektorpaar: %1$d → %2$d</string>
     <string name="hunter_source_changed">Quelle geändert · Teillauf erhalten; der nächste Lauf verwendet den neuen Index</string>
     <string name="hunter_exhausted">Lauf ausgeschöpft · keine neuen Ziele bis zur Indexaktualisierung</string>
     <string name="hunter_analyzing">FITS-Analyse · TIC %1$d</string>
@@ -35,20 +35,17 @@
     <string name="hunter_notification_channel">TESS-Signale zur Prüfung</string>
     <string name="hunter_notification_title">Wiederholtes TESS-Signal · TIC %1$d</string>
     <string name="hunter_notification_body">Kein passendes Ereignis in Exo.MAST. Zur manuellen Prüfung gespeichert, nicht als Entdeckung oder bestätigter Planet.</string>
-    <string name="hunter_sector_pair">Sektoren %1$d → %2$d</string>
-    <string name="hunter_last_batch">Letzter Lauf: %1$s · %2$d gemeinsame TIC-Kennungen · %3$d nach der TESS-EBs-Regel nicht durchsucht.</string>
+    <string name="hunter_last_batch">Letzter Lauf: %1$s · gemeinsame TIC-Kennungen: %2$d · nach der TESS-EBs-Regel ausgeschlossen: %3$d</string>
     <string name="hunter_unknown_pair">unbekanntes Sektorenpaar</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analysiert echte SPOC-Lichtkurven mit zwei Minuten Taktung. Sucht im ersten Sektor und prüft dasselbe Signal im zweiten ohne neue Suche. Nach einer Unterbrechung wird die Analyse am letzten gespeicherten Punkt automatisch fortgesetzt.</string>
     <string name="hunter_periodic_toggle">Alle 12 Stunden, sofern Android es zulässt</string>
     <string name="hunter_alerts_toggle">Optionale lokale Hinweise</string>
     <string name="hunter_alerts_blocked">Android hat Benachrichtigungen blockiert. Geeignete Signale werden weiterhin lokal gespeichert.</string>
-    <string name="hunter_run_once">Lauf starten</string>
-    <string name="hunter_stop_once">Manuellen Lauf stoppen</string>
     <string name="hunter_export_csv">Signalverlauf exportieren (CSV)</string>
     <string name="hunter_export_json">Signalverlauf exportieren (JSON)</string>
     <string name="hunter_counter">Geprüfte Ziele: %1$d · zu prüfende Signale: %2$d</string>
-    <string name="hunter_last_signal">Letztes zu prüfendes Signal: TIC %1$d, %2$d → %3$d; Periode %4$s Tage. In B: %5$d/%6$d Fenster.</string>
+    <string name="hunter_last_signal">Letztes zu prüfendes Signal: TIC %1$d, %2$d → %3$d; Periode (Tage): %4$s. Fenster in B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">Dies ist ein Filter zur Nachprüfung, keine Planetenbestätigung oder Fehlalarmwahrscheinlichkeit. Das Veto nutzt NASA TOI, pscomppars und TESS-EBs v1 mit begrenzter Abdeckung.</string>
     <string name="hunter_exec_product_exomast">Exo.MAST-TCE-Katalog</string>
@@ -65,5 +62,5 @@
     <string name="hunter_adaptive_pair">Adaptiv (%1$s)</string>
     <string name="hunter_adaptive_scope">Wählt anhand eines archivierten Index der Sektoren 1–100 bis zu zwei FITS-Dateien je Gruppe aus. Durchsucht werden nur Ziele, die in beiden Referenzsektoren vorkommen.</string>
     <string name="hunter_depth_scope_not_vetted">Maximum außerhalb des Tiefenbereichs der Suche; nicht als Kandidat geprüft.</string>
-    <string name="hunter_residual_scope_not_searched">Restsuche nicht fortgesetzt: %1$d/%2$d Such- und %3$d/%4$d Validierungsbeobachtungen behalten.</string>
+    <string name="hunter_residual_scope_not_searched">Restsuche nicht fortgesetzt. Behaltene Beobachtungen: Suche %1$d/%2$d; Validierung %3$d/%4$d.</string>
 </resources>

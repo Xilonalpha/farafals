@@ -1,9 +1,9 @@
 package com.synthesis.ui.screens
 
-import android.annotation.SuppressLint
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebSettings
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
@@ -37,7 +37,6 @@ import com.synthesis.ui.theme.TextSecondary
 import com.synthesis.viewmodel.exoplanet.ExoplanetViewModel
 import kotlinx.coroutines.flow.collect
 
-@SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExoplanetDashboardScreen(
@@ -201,15 +200,26 @@ private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?)
                     Text("Combined chart could not be prepared.", modifier = Modifier.padding(16.dp))
                 } else {
                     val loadedHtml = html?.getOrNull()
+                    var rendererUnavailable by remember(loadedHtml) { mutableStateOf(false) }
                     if (loadedHtml == null) {
                         CircularProgressIndicator(color = AccentCyan, modifier = Modifier.align(Alignment.Center))
+                    } else if (rendererUnavailable) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Combined chart could not be prepared.")
+                            OutlinedButton(onClick = { rendererUnavailable = false }) { Text("Reload chart") }
+                        }
                     } else AndroidView(
                         factory = { ctx ->
                             WebView(ctx).apply {
                                 setLayerType(View.LAYER_TYPE_SOFTWARE, null)
                                 settings.apply {
+                                    // The chart draws using its own inline script and SVG only.
                                     javaScriptEnabled = true
-                                    domStorageEnabled = true
+                                    blockNetworkLoads = true
+                                    allowFileAccess = false
+                                    allowContentAccess = false
+                                    domStorageEnabled = false
+                                    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                                     loadWithOverviewMode = true
                                     useWideViewPort = true
                                     setSupportZoom(true)
@@ -219,10 +229,19 @@ private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?)
                                 }
                                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                                 webViewClient = object : WebViewClient() {
-                                    override fun onRenderProcessGone(
-                                        view: WebView?,
-                                        detail: RenderProcessGoneDetail?
+                                    override fun shouldOverrideUrlLoading(
+                                        view: WebView,
+                                        request: WebResourceRequest
                                     ): Boolean = true
+
+                                    override fun onRenderProcessGone(
+                                        view: WebView,
+                                        detail: RenderProcessGoneDetail
+                                    ): Boolean {
+                                        // Remove the unusable view from the composition; onRelease destroys it.
+                                        rendererUnavailable = true
+                                        return true
+                                    }
                                 }
                                 // The update block owns loading so recompositions do not reset chart controls.
                             }
@@ -233,6 +252,7 @@ private fun MixedDiskDashboard(viewModel: ExoplanetViewModel, generation: Long?)
                                 webView.loadDataWithBaseURL(null, loadedHtml, "text/html", "UTF-8", null)
                             }
                         },
+                        onRelease = WebView::destroy,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

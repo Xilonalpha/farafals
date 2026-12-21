@@ -28,13 +28,13 @@
     <string name="xilon_roman_asdf">Eine Inbetriebnahme-ASDF prüfen (3,2 MB)</string>
     <string name="xilon_roman_asdf_wait">ASDF-Datei wird geprüft…</string>
     <string name="xilon_roman_asdf_failed">Die Inbetriebnahmedatei konnte nicht verifiziert werden.</string>
-    <string name="xilon_roman_asdf_ready">Segmentierungskarte: %1$s • %2$d Byte. Nicht analysiert.</string>
+    <string name="xilon_roman_asdf_ready">Segmentierungskarte: %1$s • Größe (B): %2$d. Nicht analysiert.</string>
     <string name="xilon_roman_product_hash">SHA-256 des Produkts: %1$s</string>
     <string name="xilon_roman_asdf_save">Verifizierte ASDF speichern</string>
     <string name="xilon_roman_cgi_view">Ein CGI-FITS zur Inbetriebnahme ansehen (10,7 MB)</string>
     <string name="xilon_roman_cgi_wait">CGI-FITS wird geprüft…</string>
     <string name="xilon_roman_cgi_failed">Das CGI-Referenzbild konnte nicht verifiziert werden.</string>
-    <string name="xilon_roman_cgi_axes">PSF-Referenz, kein Planetennachweis. Detektor X/Y: %1$d × %2$d Pixel; keine Himmelskarte.</string>
+    <string name="xilon_roman_cgi_axes">PSF-Referenz, kein Planetennachweis. Detektor X/Y (px): %1$d × %2$d; keine Himmelskarte.</string>
     <string name="xilon_roman_cgi_scale">Darstellungsbereich, Perzentile 1–99: %1$.4g bis %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">Cache-Datei, Prüfsumme erneut geprüft.</string>
     <string name="xilon_roman_asdf_resumed">Download ab Byte %1$d fortgesetzt.</string>

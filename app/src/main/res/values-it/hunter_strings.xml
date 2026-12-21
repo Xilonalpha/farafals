@@ -3,11 +3,11 @@
     <string name="hunter_idle">Fermo · scegli una coppia o esegui un lotto manualmente</string>
     <string name="hunter_scheduled">Pianificato · Android avvia il lotto quando il sistema lo consente</string>
     <string name="hunter_periodic_off">Ricerca periodica disattivata</string>
-    <string name="hunter_queued">Lotto in attesa · servono rete, batteria e spazio sufficienti</string>
+    <string name="hunter_queued">Lotto in coda · richiede spazio libero e accesso alla rete</string>
     <string name="hunter_manual_stopped">Lotto manuale interrotto · ricerca periodica invariata</string>
     <string name="hunter_timeout">Tempo limite raggiunto · riprende dall’ultima posizione</string>
     <string name="hunter_source_failed">Fonte non disponibile o dati non convalidati · lotto incompleto, nessun avviso non convalidato</string>
-    <string name="hunter_index">Indice MAST · settori %1$d e %2$d</string>
+    <string name="hunter_index">Indice MAST · coppia di settori: %1$d → %2$d</string>
     <string name="hunter_source_changed">Fonte cambiata · lotto parziale conservato; il prossimo lotto userà il nuovo indice</string>
     <string name="hunter_exhausted">Lotto esaurito · nessun nuovo obiettivo fino all’aggiornamento dell’indice</string>
     <string name="hunter_analyzing">Analisi FITS · TIC %1$d</string>
@@ -35,20 +35,17 @@
     <string name="hunter_notification_channel">Segnali TESS da verificare</string>
     <string name="hunter_notification_title">Segnale TESS ripetuto · TIC %1$d</string>
     <string name="hunter_notification_body">Nessun evento corrispondente in Exo.MAST. Salvato per la verifica manuale, non come scoperta o pianeta confermato.</string>
-    <string name="hunter_sector_pair">Settori %1$d → %2$d</string>
-    <string name="hunter_last_batch">Ultimo lotto: %1$s · %2$d TIC in comune · %3$d non analizzati secondo la politica TESS-EBs.</string>
+    <string name="hunter_last_batch">Ultimo lotto: %1$s · TIC in comune: %2$d · esclusi secondo la politica TESS-EBs: %3$d</string>
     <string name="hunter_unknown_pair">coppia di settori sconosciuta</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analizza curve di luce SPOC reali a 2 minuti. Cerca nel primo settore e verifica lo stesso segnale nel secondo senza una nuova ricerca. Dopo un\'interruzione, l\'analisi riprende automaticamente dall\'ultimo punto salvato.</string>
     <string name="hunter_periodic_toggle">Ogni 12 ore quando Android lo consente</string>
     <string name="hunter_alerts_toggle">Avvisi locali facoltativi</string>
     <string name="hunter_alerts_blocked">Android ha bloccato le notifiche; i segnali idonei vengono comunque salvati in locale.</string>
-    <string name="hunter_run_once">Esegui un lotto</string>
-    <string name="hunter_stop_once">Interrompi il lotto manuale</string>
     <string name="hunter_export_csv">Esporta la cronologia dei segnali (CSV)</string>
     <string name="hunter_export_json">Esporta la cronologia dei segnali (JSON)</string>
     <string name="hunter_counter">Obiettivi esaminati: %1$d · segnali da verificare: %2$d</string>
-    <string name="hunter_last_signal">Ultimo segnale da verificare: TIC %1$d, %2$d → %3$d; periodo %4$s giorni. In B: %5$d/%6$d finestre.</string>
+    <string name="hunter_last_signal">Ultimo segnale da verificare: TIC %1$d, %2$d → %3$d; periodo (giorni): %4$s. Finestre in B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">È un filtro per la verifica, non una conferma planetaria né una probabilità di falso allarme. Il veto usa NASA TOI, pscomppars e TESS-EBs v1, a copertura limitata.</string>
     <string name="hunter_exec_product_exomast">Catalogo TCE di Exo.MAST</string>
@@ -65,5 +62,5 @@
     <string name="hunter_adaptive_pair">Adattivo (%1$s)</string>
     <string name="hunter_adaptive_scope">Usa un indice archiviato dei settori 1–100 per selezionare fino a due file FITS per gruppo. La ricerca riguarda solo i bersagli presenti in entrambi i settori di riferimento.</string>
     <string name="hunter_depth_scope_not_vetted">Picco fuori dall’intervallo di profondità della ricerca; non verificato come candidato.</string>
-    <string name="hunter_residual_scope_not_searched">Ricerca residua non proseguita: mantenute %1$d/%2$d osservazioni di ricerca e %3$d/%4$d di verifica.</string>
+    <string name="hunter_residual_scope_not_searched">Ricerca residua non proseguita. Osservazioni mantenute: ricerca %1$d/%2$d; verifica %3$d/%4$d.</string>
 </resources>

@@ -1,0 +1,16 @@
+JUnit version 4.13.2
+.PERF phase=populate_batch_500 repeats=1 wall_ns=556311758 cpu_ns=1260000000
+PERF phase=stage_normalized_roster repeats=1 wall_ns=1175432800 cpu_ns=2900000000
+PERF storage stage_bytes=9969664 source_total_bytes=2641920
+PERF phase=index_all_fixtures repeats=1 wall_ns=526542421 cpu_ns=1110000000
+PERF storage indexed_bytes=10412032
+PERF phase=page_first_15 repeats=10 wall_ns=13824802 cpu_ns=20000000
+PERF phase=page_deep_15 repeats=10 wall_ns=50854844 cpu_ns=160000000
+PERF phase=reindex_10pct repeats=1 wall_ns=242365869 cpu_ns=490000000
+PERF phase=roster_total_including_close_cleanup repeats=1 wall_ns=2025322932 cpu_ns=4720000000
+PERF result rows=10000 native_sqlite=true cold_host_jvm=true rss_baseline_bytes=409165824 rss_peak_sampled_bytes=424976384 rss_hwm_entire_process_bytes=424329216 scratch_peak_sampled_bytes=10412032 scratch_remaining_bytes=0
+
+Time: 9.446
+
+OK (1 test)
+

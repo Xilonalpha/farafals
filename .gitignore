@@ -11,3 +11,6 @@ app/build/
 *.keystore
 *.jks
 keystore.properties
+
+# Verified local release artifacts; never commit them.
+/.release-output/

@@ -93,9 +93,10 @@ statistic to an uncalibrated TESS search.
 ## Exact CI matrix precheck
 
 `python3 repair_audit/final_release/audit-ci.py --require-sintesys-matrix <full-sha>`
-returns a nonzero result until all 9 required workflows and 59 named
+returns a nonzero result until all 10 required workflows and 60 named
 configurations on `integration-rc123` have succeeded. Each workflow uses
-its latest observed run and pinned attempt; a missing, duplicated, skipped
+its latest observed run and pinned attempt. The SPOC DVR replay checks values
+imported from official MAST products; it provides no local or survey FAP. A missing, duplicated, skipped
 or queued configuration is evidence of an unmet gate, not a pass. Update
 the reviewed expected matrix when deliberately changing CI coverage.
 The command neither signs nor publishes and does not replace scientific,
@@ -103,10 +104,10 @@ physical device, or artifact review.
 
 ## Disk browser and timing diagnostics
 
-Require all nine workflows on this revision. Generate the requested coverage
+Require all ten workflows on this revision, including official SPOC DVR archive import. Generate the requested coverage
 denominator in a fresh directory with
 `python3 repair_audit/final_release/device-coverage.py /tmp/new-device-matrix`.
-This blank matrix expands all 147 inventoried surfaces over 1,344 device
+This blank matrix expands all 148 inventoried surfaces over 1,344 device
 configurations (API 30–36 including 32, six base widths, two orientations,
 four languages and four font scales). It cannot import a pass from an older
 build or equate navigation with successful rendering. The existing CI matrix
@@ -118,11 +119,25 @@ remain offline. A positive ASAS-SN fixture cannot clear a SIMBAD outage.
 
 ## Local signing enforcement
 
-`prepare-signed-aab.sh` now requires a clean checkout and a fresh successful
-exact-commit CI query **before** invoking Gradle or inspecting the keystore.
-The CI subprocess does not inherit the four release signing variables. Queued,
-missing, skipped or failed jobs, or an inaccessible GitHub API, block the
-signed build. This still does not waive independent scientific and device
-review or Play Console checks. To prepare an unsigned candidate, use
-`:app:bundleRelease :app:lintRelease` with all four signing variables unset,
-then run `repair_audit/planet_hunter/verify-release-bundle.sh`.
+Gradle builds the release only **unsigned**. It does not configure a release
+keystore from the environment, and Android Studio/AGP injected signing
+settings are refused. The supported local path is `prepare-signed-aab.sh`.
+It requires a clean checkout and a fresh successful exact-commit CI query
+before any signing material is checked. Pending, missing, skipped or failed
+jobs, and unverifiable GitHub responses, block it.
+
+Gradle and the bundle verifier are invoked without the four signing variables.
+The script verifies the unsigned bundle first; then
+[Android's documented separate signing step](https://developer.android.com/build/building-cmdline)
+uses [JDK jarsigner](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jarsigner.html)
+with passwords referenced by environment variable name, not value on the
+command line. A signed output is made available in `.release-output/` only
+after the requested upload certificate is verified on every payload entry
+and bundle/package/version checks pass. An already accepted output is not
+overwritten. This is the repository's supported process, not a way to control
+someone who has the key and changes the script or signs outside the repository.
+Independent device and scientific checks and Play Console review still apply.
+The script does not upload to Google Play.
+
+To prepare an unsigned candidate, run `:app:bundleRelease :app:lintRelease`,
+followed by `repair_audit/planet_hunter/verify-release-bundle.sh`.

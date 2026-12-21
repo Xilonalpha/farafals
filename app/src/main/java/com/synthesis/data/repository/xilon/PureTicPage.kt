@@ -52,6 +52,8 @@ internal data class TicPage(
     val filter: TicFilter? = null
 ) {
     val end get() = offset + rows.size
+
+    fun isNavigableFor(current: TicFilter) = filter == current && !loading && !failed
     companion object { const val SIZE = 15L }
 }
 

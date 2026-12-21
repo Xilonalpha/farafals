@@ -3,11 +3,11 @@
     <string name="hunter_idle">Stopped · choose a pair or run a batch manually</string>
     <string name="hunter_scheduled">Scheduled · Android runs the batch when the system allows</string>
     <string name="hunter_periodic_off">Periodic survey off</string>
-    <string name="hunter_queued">Batch queued · requires sufficient battery, storage and network access</string>
+    <string name="hunter_queued">Batch queued · requires free storage and network access</string>
     <string name="hunter_manual_stopped">Manual batch stopped · periodic survey unchanged</string>
     <string name="hunter_timeout">Time limit reached · resumes from the last position</string>
     <string name="hunter_source_failed">Source unavailable or data could not be validated · batch incomplete, no unverified alert</string>
-    <string name="hunter_index">MAST index · sectors %1$d and %2$d</string>
+    <string name="hunter_index">MAST index · sector pair: %1$d → %2$d</string>
     <string name="hunter_source_changed">Source changed · partial batch retained; the next batch uses the new index</string>
     <string name="hunter_exhausted">Batch exhausted · no new target until the index is updated</string>
     <string name="hunter_analyzing">Analyzing FITS · TIC %1$d</string>
@@ -35,20 +35,17 @@
     <string name="hunter_notification_channel">TESS signals for review</string>
     <string name="hunter_notification_title">Repeated TESS signal · TIC %1$d</string>
     <string name="hunter_notification_body">No matching Exo.MAST event. Saved for manual review; not a discovery or a confirmed planet.</string>
-    <string name="hunter_sector_pair">Sectors %1$d → %2$d</string>
-    <string name="hunter_last_batch">Last batch: %1$s · %2$d shared TIC IDs · %3$d not searched under the TESS-EBs policy.</string>
+    <string name="hunter_last_batch">Last batch: %1$s · shared TIC IDs: %2$d · excluded by the TESS-EBs policy: %3$d</string>
     <string name="hunter_unknown_pair">unknown sector pair</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analyze real two-minute SPOC light curves. Search the first sector and check the same signal in the second without a new search. The analysis resumes automatically from the last checkpoint after an interruption.</string>
     <string name="hunter_periodic_toggle">Every 12 hours when Android allows</string>
     <string name="hunter_alerts_toggle">Optional local alerts</string>
     <string name="hunter_alerts_blocked">Android blocked notifications. Eligible signals are still saved locally.</string>
-    <string name="hunter_run_once">Run a batch</string>
-    <string name="hunter_stop_once">Stop manual batch</string>
     <string name="hunter_export_csv">Export signal history (CSV)</string>
     <string name="hunter_export_json">Export signal history (JSON)</string>
     <string name="hunter_counter">Targets checked: %1$d · signals for review: %2$d</string>
-    <string name="hunter_last_signal">Last signal for review: TIC %1$d, %2$d → %3$d; period %4$s days. In B: %5$d/%6$d windows.</string>
+    <string name="hunter_last_signal">Last signal for review: TIC %1$d, %2$d → %3$d; period (d): %4$s. Windows in B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">This is a screening filter for review, not a planet confirmation or false-alarm probability. The veto uses NASA TOI, pscomppars and TESS-EBs v1, which has limited coverage.</string>
     <string name="hunter_exec_product_exomast">Exo.MAST TCE catalogue</string>
@@ -65,5 +62,5 @@
     <string name="hunter_adaptive_pair">Adaptive (%1$s)</string>
     <string name="hunter_adaptive_scope">Uses an archived index of sectors 1–100 to select up to two FITS files per group. Only targets in both anchor sectors are searched.</string>
     <string name="hunter_depth_scope_not_vetted">Peak outside the survey’s current depth range; not vetted as a candidate.</string>
-    <string name="hunter_residual_scope_not_searched">Further residual search not performed: %1$d/%2$d discovery and %3$d/%4$d holdout observations retained.</string>
+    <string name="hunter_residual_scope_not_searched">Further residual search not performed. Retained observations: discovery %1$d/%2$d; holdout %3$d/%4$d.</string>
 </resources>

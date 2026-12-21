@@ -1,27 +1,37 @@
 #!/usr/bin/env bash
 # Read-only bundle verification. No signing material or uploads.
 set -euo pipefail
-mkdir -p hunter-release-evidence
+evidence="${BUNDLE_EVIDENCE_DIRECTORY:-hunter-release-evidence}"
+mkdir -p -- "$evidence"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 curl -fsSL --retry 3 'https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar' -o "$tmp/bundletool.jar"
 echo "378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584  $tmp/bundletool.jar" | sha256sum -c
 shopt -s nullglob
-bundles=(app/build/outputs/bundle/release/*.aab)
-test "${#bundles[@]}" -eq 1
-bundle="${bundles[0]}"
+if [[ $# == 1 ]]; then
+    bundle="$1"
+    [[ -f "$bundle" && "$bundle" == *.aab ]]
+elif [[ $# == 0 ]]; then
+    bundles=(app/build/outputs/bundle/release/*.aab)
+    test "${#bundles[@]}" -eq 1
+    bundle="${bundles[0]}"
+else
+    echo 'Usage: verify-release-bundle.sh [FILE.aab]' >&2
+    exit 2
+fi
 if [[ -n "${BUNDLE_EXPECTED_UPLOAD_CERT_SHA256:-}" ]]; then
     java repair_audit/final_release/VerifyUploadCertificate.java "$bundle" "$BUNDLE_EXPECTED_UPLOAD_CERT_SHA256"
 fi
 java -jar "$tmp/bundletool.jar" validate --bundle="$bundle"
-java -jar "$tmp/bundletool.jar" dump manifest --bundle="$bundle" --module=base >hunter-release-evidence/manifest.xml
-sha256sum "$bundle" >hunter-release-evidence/bundle.sha256
-java -jar "$tmp/bundletool.jar" dump config --bundle="$bundle" >hunter-release-evidence/bundle-config.json
-python3 - "$bundle" <<'PY'
+java -jar "$tmp/bundletool.jar" dump manifest --bundle="$bundle" --module=base >"$evidence/manifest.xml"
+sha256sum "$bundle" >"$evidence/bundle.sha256"
+java -jar "$tmp/bundletool.jar" dump config --bundle="$bundle" >"$evidence/bundle-config.json"
+python3 - "$bundle" "$evidence" <<'PY'
 import json, os, sys, tempfile, subprocess, zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
-root = ET.parse("hunter-release-evidence/manifest.xml").getroot()
+evidence = Path(sys.argv[2])
+root = ET.parse(evidence/"manifest.xml").getroot()
 a=lambda name: "{http://schemas.android.com/apk/res/android}"+name
 assert root.attrib["package"] == "com.syntesys"
 sdk=root.find("uses-sdk")
@@ -48,7 +58,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             assert load and all(int(row[-1], 0) >= 16384 and
                 int(row[1], 0) % 16384 == int(row[2], 0) % 16384 for row in load), lib
 if native:
-    assert "PAGE_ALIGNMENT_16K" in Path("hunter-release-evidence/bundle-config.json").read_text()
+    assert "PAGE_ALIGNMENT_16K" in (evidence/"bundle-config.json").read_text()
 version=int(root.attrib[a("versionCode")],0)
 assert version > 0
 if os.getenv("BUNDLE_EXPECTED_VERSION_CODE"):
@@ -57,6 +67,6 @@ result={"app":"com.syntesys","minSdk":30,"targetSdk":36,"versionCode":version,"u
         "native_libraries":native,"play_upload":False,
         "remaining_external_checks":["Play versionCode comparison/signing", "foreground service declaration and demonstration",
          "physical camera, memory, billing and device acceptance", "Play store privacy/data safety verification"]}
-Path("hunter-release-evidence/preflight.json").write_text(json.dumps(result, indent=2)+"\n")
+(evidence/"preflight.json").write_text(json.dumps(result, indent=2)+"\n")
 print(result)
 PY

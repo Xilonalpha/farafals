@@ -27,8 +27,8 @@
     <string name="hunter_exec_wait_power">Android ha interrotto l’attività per un vincolo di alimentazione o dello stato del dispositivo.</string>
     <string name="hunter_exec_wait_platform">Codice Android del motivo di arresto: %1$d</string>
     <string name="hunter_exec_current_tic">Obiettivo attuale: TIC %1$d</string>
-    <string name="hunter_exec_download_known">%1$s · %2$d / %3$d byte</string>
-    <string name="hunter_exec_download_unknown">%1$s · %2$d byte ricevuti; totale non disponibile</string>
+    <string name="hunter_exec_download_known">%1$s · scaricato (B): %2$d / %3$d</string>
+    <string name="hunter_exec_download_unknown">%1$s · ricevuto (B): %2$d; totale non disponibile</string>
     <string name="hunter_exec_download_generic">Dati di origine</string>
     <string name="hunter_exec_product_index_a">Indice MAST A</string>
     <string name="hunter_exec_product_index_b">Indice MAST B</string>
@@ -59,7 +59,7 @@
     <string name="hunter_exec_validate_index_a">Convalida dell’indice MAST A</string>
     <string name="hunter_exec_validate_index_b">Convalida dell’indice MAST B</string>
     <string name="hunter_exec_transport_cause">Diagnostica connessione: %1$s</string>
-    <string name="hunter_grid_pending">BLS in attesa: %1$d/%2$d periodi valutati, %3$s–%4$s giorni. Riprende dal punto salvato.</string>
-    <string name="hunter_grid_blocked">BLS bloccato: %1$d/%2$d periodi valutati, %3$s–%4$s giorni. Intervallo non analizzato per intero.</string>
-    <string name="hunter_grid_unfinished">BLS incompleto: %1$d/%2$d periodi valutati, %3$s–%4$s giorni.</string>
+    <string name="hunter_grid_pending">BLS in attesa: periodi valutati: %1$d/%2$d; intervallo: %3$s–%4$s giorni. Riprende dal punto salvato.</string>
+    <string name="hunter_grid_blocked">BLS bloccato: periodi valutati: %1$d/%2$d; intervallo: %3$s–%4$s giorni. Intervallo non analizzato per intero.</string>
+    <string name="hunter_grid_unfinished">BLS incompleto: periodi valutati: %1$d/%2$d; intervallo: %3$s–%4$s giorni.</string>
 </resources>

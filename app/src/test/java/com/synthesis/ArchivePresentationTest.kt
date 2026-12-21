@@ -34,6 +34,16 @@ class ArchivePresentationTest {
         discoveryMethod = null
     )
 
+    @Test fun dashboardHtmlDeclaresAnOfflineOnlyContentPolicy() {
+        val html = RechartsDashboardHtmlBuilder.buildHtml(listOf(catalog))
+        assertTrue(html.contains("http-equiv=\"Content-Security-Policy\""))
+        assertTrue(html.contains("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'"))
+        assertTrue(html.contains("base-uri 'none'; form-action 'none'"))
+        assertFalse(Regex("<script[^>]+src=", RegexOption.IGNORE_CASE).containsMatchIn(html))
+        assertTrue(html.contains("<script>"))
+        assertTrue(html.contains("fixture"))
+    }
+
     @Test fun physicalRadiusAndDerivedRadiusKeepSeparateLabels() {
         val reported = presentedArchiveRadius(catalog)
         assertFalse(reported.estimated)

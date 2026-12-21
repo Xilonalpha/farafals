@@ -12,21 +12,16 @@ android {
     namespace = "com.synthesis"
     compileSdk = 36
 
-    val releaseSigning = listOf(
-        "RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD"
-    ).map { providers.environmentVariable(it).orNull?.takeIf(String::isNotBlank) }
-    require(releaseSigning.all { it == null } || releaseSigning.all { it != null }) {
-        "Incomplete release signing configuration: provide all four RELEASE_* inputs or none."
-    }
-    signingConfigs {
-        if (releaseSigning.all { it != null }) {
-            create("release") {
-                storeFile = file(requireNotNull(releaseSigning[0]))
-                storePassword = releaseSigning[1]
-                keyAlias = releaseSigning[2]
-                keyPassword = releaseSigning[3]
-            }
-        }
+    // Official release signing happens only after the external CI gate.
+    // Reject Android Studio/AGP signing injection, even when passed via -P,
+    // a Gradle properties file, or ORG_GRADLE_PROJECT_*.
+    val injectedSigning = listOf(
+        "store.file", "store.password", "key.alias", "key.password", "store.type",
+        "v1-enabled", "v2-enabled", "v3-enabled", "v4-enabled"
+    )
+    require(injectedSigning.none { providers.gradleProperty("android.injected.signing.$it").isPresent } &&
+        gradle.startParameter.projectProperties.keys.none { it.startsWith("android.injected.signing.") }) {
+        "Gradle release signing is disabled. Use repair_audit/final_release/prepare-signed-aab.sh."
     }
 
     defaultConfig {
@@ -49,7 +44,7 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = null
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

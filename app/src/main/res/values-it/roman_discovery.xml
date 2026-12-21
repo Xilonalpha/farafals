@@ -28,13 +28,13 @@
     <string name="xilon_roman_asdf">Verifica un ASDF di messa in servizio (3,2 MB)</string>
     <string name="xilon_roman_asdf_wait">Verifica del file ASDF…</string>
     <string name="xilon_roman_asdf_failed">Impossibile verificare il file di messa in servizio.</string>
-    <string name="xilon_roman_asdf_ready">Mappa di segmentazione: %1$s • %2$d byte. Non analizzata.</string>
+    <string name="xilon_roman_asdf_ready">Mappa di segmentazione: %1$s • dimensione (B): %2$d. Non analizzata.</string>
     <string name="xilon_roman_product_hash">SHA-256 del prodotto: %1$s</string>
     <string name="xilon_roman_asdf_save">Salva ASDF verificato</string>
     <string name="xilon_roman_cgi_view">Visualizza un FITS CGI di messa in servizio (10,7 MB)</string>
     <string name="xilon_roman_cgi_wait">Verifica del FITS CGI…</string>
     <string name="xilon_roman_cgi_failed">Impossibile verificare l’immagine CGI di riferimento.</string>
-    <string name="xilon_roman_cgi_axes">Riferimento PSF, non rilevamento planetario. Rivelatore X/Y: %1$d × %2$d pixel; non è una mappa celeste.</string>
+    <string name="xilon_roman_cgi_axes">Riferimento PSF, non rilevamento planetario. Rivelatore X/Y (px): %1$d × %2$d; non è una mappa celeste.</string>
     <string name="xilon_roman_cgi_scale">Scala di visualizzazione, percentili 1–99: da %1$.4g a %2$.4g %3$s.</string>
     <string name="xilon_roman_asdf_cache">File in cache, con checksum verificato di nuovo.</string>
     <string name="xilon_roman_asdf_resumed">Download ripreso dal byte %1$d.</string>

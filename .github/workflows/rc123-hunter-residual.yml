@@ -148,6 +148,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Verify the fail-closed local signing gate
         run: python3 -m unittest discover -s repair_audit/final_release -p 'test_*.py'
+      - name: Reject direct AGP signing injection
+        run: |
+          if bash ./gradlew :app:bundleRelease \
+              -Pandroid.injected.signing.store.file=/intentionally-absent-fixture \
+              --no-configuration-cache > "$RUNNER_TEMP/gradle-injection.log" 2>&1; then
+            echo "Direct signing injection was unexpectedly accepted" >&2
+            exit 1
+          fi
+          grep -F 'Gradle release signing is disabled.' "$RUNNER_TEMP/gradle-injection.log"
       - name: Build unsigned release variant
         run: |
           unset RELEASE_STORE_FILE RELEASE_STORE_PASSWORD RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD

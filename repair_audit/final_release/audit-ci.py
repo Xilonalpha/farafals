@@ -106,6 +106,7 @@ def sintesys_expected_jobs():
         "wasp126.yml": {"spoc"},
         "international-catalog-probe.yml": {"probe"},
         "research-planet-hunter.yml": {"audit"},
+        "research-spoc-dvr-bootstrap.yml": {"audit"},
         "rc123-roman.yml": {"roman_jvm"},
         "rc123-hunter-device.yml": {f"verify ({api})" for api in (30, 35, 36)},
         "rc123-device.yml": {f"emulator ({api})" for api in api_matrix},

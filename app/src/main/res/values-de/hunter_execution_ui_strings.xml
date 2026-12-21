@@ -27,8 +27,8 @@
     <string name="hunter_exec_wait_power">Android hat den Auftrag aufgrund einer Energie- oder Gerätezustandsbedingung gestoppt.</string>
     <string name="hunter_exec_wait_platform">Android-Code für den Stoppgrund: %1$d</string>
     <string name="hunter_exec_current_tic">Aktuelles Ziel: TIC %1$d</string>
-    <string name="hunter_exec_download_known">%1$s · %2$d / %3$d Byte</string>
-    <string name="hunter_exec_download_unknown">%1$s · %2$d Byte empfangen; Gesamtgröße nicht verfügbar</string>
+    <string name="hunter_exec_download_known">%1$s · empfangen (B): %2$d / %3$d</string>
+    <string name="hunter_exec_download_unknown">%1$s · empfangen (B): %2$d; Gesamtgröße nicht verfügbar</string>
     <string name="hunter_exec_download_generic">Quelldaten</string>
     <string name="hunter_exec_product_index_a">MAST-Index A</string>
     <string name="hunter_exec_product_index_b">MAST-Index B</string>
@@ -59,7 +59,7 @@
     <string name="hunter_exec_validate_index_a">MAST-Index A wird geprüft</string>
     <string name="hunter_exec_validate_index_b">MAST-Index B wird geprüft</string>
     <string name="hunter_exec_transport_cause">Verbindungsdiagnose: %1$s</string>
-    <string name="hunter_grid_pending">BLS pausiert: %1$d/%2$d Perioden geprüft, %3$s–%4$s Tage. Fortsetzung ab gespeichertem Stand.</string>
-    <string name="hunter_grid_blocked">BLS blockiert: %1$d/%2$d Perioden geprüft, %3$s–%4$s Tage. Bereich nicht vollständig analysiert.</string>
-    <string name="hunter_grid_unfinished">BLS unvollständig: %1$d/%2$d Perioden geprüft, %3$s–%4$s Tage.</string>
+    <string name="hunter_grid_pending">BLS pausiert: geprüfte Perioden: %1$d/%2$d; Bereich: %3$s–%4$s Tage. Fortsetzung ab gespeichertem Stand.</string>
+    <string name="hunter_grid_blocked">BLS blockiert: geprüfte Perioden: %1$d/%2$d; Bereich: %3$s–%4$s Tage. Bereich nicht vollständig analysiert.</string>
+    <string name="hunter_grid_unfinished">BLS unvollständig: geprüfte Perioden: %1$d/%2$d; Bereich: %3$s–%4$s Tage.</string>
 </resources>

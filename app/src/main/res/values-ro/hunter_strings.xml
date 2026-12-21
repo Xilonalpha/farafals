@@ -3,11 +3,11 @@
     <string name="hunter_idle">Oprit · alege o pereche sau rulează manual</string>
     <string name="hunter_scheduled">Programat · Android pornește lotul când permite sistemul</string>
     <string name="hunter_periodic_off">Sondaj periodic oprit</string>
-    <string name="hunter_queued">Lot în așteptare · necesită rețea, baterie și spațiu suficiente</string>
+    <string name="hunter_queued">Lot în așteptare · necesită spațiu liber și acces la rețea</string>
     <string name="hunter_manual_stopped">Lot manual oprit · sondajul periodic nu este modificat</string>
     <string name="hunter_timeout">Limită de timp atinsă · reia de la ultima poziție</string>
     <string name="hunter_source_failed">Sursă indisponibilă sau date nevalidate · lot incomplet, fără alertă nevalidată</string>
-    <string name="hunter_index">Index MAST · sectoarele %1$d și %2$d</string>
+    <string name="hunter_index">Index MAST · pereche de sectoare: %1$d → %2$d</string>
     <string name="hunter_source_changed">Sursa s-a schimbat · lotul parțial a fost păstrat; următorul lot va folosi noul index</string>
     <string name="hunter_exhausted">Lot epuizat · nicio țintă nouă până la actualizarea indexului</string>
     <string name="hunter_analyzing">Analiză FITS · TIC %1$d</string>
@@ -35,20 +35,17 @@
     <string name="hunter_notification_channel">Semnale TESS pentru verificare</string>
     <string name="hunter_notification_title">Semnal repetat TESS · TIC %1$d</string>
     <string name="hunter_notification_body">Fără corespondent în Exo.MAST. Salvat pentru verificare manuală, nu ca descoperire sau planetă confirmată.</string>
-    <string name="hunter_sector_pair">Sectoarele %1$d → %2$d</string>
-    <string name="hunter_last_batch">Ultimul lot: %1$s · %2$d TIC comune · %3$d neanalizate conform politicii TESS-EBs.</string>
+    <string name="hunter_last_batch">Ultimul lot: %1$s · TIC comune: %2$d · excluse conform politicii TESS-EBs: %3$d</string>
     <string name="hunter_unknown_pair">pereche de sectoare necunoscută</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. După o întrerupere, analiza se reia automat de la ultimul punct salvat.</string>
     <string name="hunter_periodic_toggle">Fundal la 12 ore, când permite Android</string>
     <string name="hunter_alerts_toggle">Alerte locale opționale</string>
     <string name="hunter_alerts_blocked">Android a blocat alertele; semnalele eligibile tot se salvează local.</string>
-    <string name="hunter_run_once">Rulează un lot</string>
-    <string name="hunter_stop_once">Oprește lotul manual</string>
     <string name="hunter_export_csv">Exportă istoricul semnalelor (CSV)</string>
     <string name="hunter_export_json">Exportă istoricul semnalelor (JSON)</string>
     <string name="hunter_counter">Ținte tratate: %1$d · semnale pentru revizie: %2$d</string>
-    <string name="hunter_last_signal">Ultimul semnal pentru revizie: TIC %1$d, %2$d → %3$d; perioadă %4$s zile. În B: %5$d/%6$d ferestre.</string>
+    <string name="hunter_last_signal">Ultimul semnal pentru revizie: TIC %1$d, %2$d → %3$d; perioadă (zile): %4$s. Ferestre în B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
     <string name="hunter_caveat">Este un filtru de revizie, nu confirmare de planetă sau probabilitate de alarmă falsă. Veto-ul utilizează NASA TOI, pscomppars și catalogul TESS-EBs v1, a cărui acoperire este limitată.</string>
     <string name="hunter_exec_product_exomast">Catalogul de evenimente Exo.MAST</string>
@@ -65,5 +62,5 @@
     <string name="hunter_adaptive_pair">Adaptiv (%1$s)</string>
     <string name="hunter_adaptive_scope">Folosește un index arhivat al sectoarelor 1–100 și selectează cel mult două fișiere FITS pe grup. Sunt analizate numai țintele prezente în ambele sectoare de referință.</string>
     <string name="hunter_depth_scope_not_vetted">Vârf în afara intervalului de adâncime al sondajului; neverificat drept candidat.</string>
-    <string name="hunter_residual_scope_not_searched">Căutarea reziduală nu a continuat: %1$d/%2$d observații de detecție și %3$d/%4$d de validare păstrate.</string>
+    <string name="hunter_residual_scope_not_searched">Căutarea reziduală nu a continuat. Observații păstrate: detecție %1$d/%2$d; validare %3$d/%4$d.</string>
 </resources>

@@ -4,6 +4,7 @@ on:
     branches: [integration-rc123]
     paths:
       - '.github/workflows/research-spoc-dvr-bootstrap.yml'
+      - 'repair_audit/final_release/RELEASE_GATE.md'
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt'
       - 'repair_audit/dv_archive/OfficialDvrReplay.kt'
       - 'repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md'
@@ -24,6 +25,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify the four official SPOC card locales
+        run: python3 repair_audit/dv_archive/check-spoc-dv-localization.py
       - name: Compile the real Android Kotlin importer and exercise failure boundaries
         run: |
           set -o pipefail
