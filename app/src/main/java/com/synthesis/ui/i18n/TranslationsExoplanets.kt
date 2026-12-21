@@ -45,7 +45,6 @@ internal object TranslationsExoplanets {
         QuadText("Chart mass only", "Doar masa eligibilă", "Solo massa idonea", "Nur geeignete Masse"),
         QuadText("Mass (Earth masses)", "Masă (mase terestre)", "Massa (masse terrestri)", "Masse (Erdmassen)"),
         QuadText("Chart mass requires measured-mass catalogue provenance.", "Graficul folosește doar mase cu proveniență de măsurare în catalog.", "Il grafico usa solo masse con provenienza di misura nel catalogo.", "Das Diagramm verwendet nur Massen mit Messnachweis im Katalog."),
-        QuadText("Loaded records", "Înregistrări încărcate", "Record caricati", "Geladene Datensätze"),
         QuadText("Local records", "Înregistrări locale", "Record locali", "Lokale Datensätze"),
         QuadText("Periods under one day", "Perioade sub o zi", "Periodi sotto un giorno", "Perioden unter einem Tag"),
         // Exoplanet Screen & Dashboard
