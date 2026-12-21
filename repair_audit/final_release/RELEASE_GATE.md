@@ -173,3 +173,15 @@ The [autonomous signal-review lot](../planet_hunter/autonomous_vetting/) adds
 selected-sector TPF diagnostics, persisted field receipts, and a real FITS/process-restart
 CI check on API 35. Validate the same 60 jobs. Host evidence is not an Android
 campaign or a justification for releasing an unsigned candidate.
+
+The [new cumulative science/software ledger](../planet_hunter/lot_scoped_policy/README.md)
+records the exact orbital association, paired-window scope, log-grid resolution,
+Gaia listing identity, on-disk diagnostic integrity and recovery-session changes.
+The application source/test tree first appears in `fd82e49abea433545d5d1ecf60ead97aececc359`. For those exact
+sources, all 569 JVM tests passed (no failures, errors or skips); 14 Python
+release checks passed; the debug APK built (SHA-256
+`d424b0e9277ffccc30b2e2df9b546df6c1b6940f05d186343629535a40e32228`)
+and Android test Kotlin compiled without executing instrumentation here.
+This documentation-only release-gate refresh triggers all ten workflows on
+one audit commit, including the path-scoped Roman and official SPOC jobs. A
+queued workflow or a host FITS replay does not clear the Android release gate.
