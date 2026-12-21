@@ -38,4 +38,9 @@
     <string name="notif_transit_post_blocked">Notifications are blocked by Android permission, app settings or the transit channel.</string>
     <string name="notif_transit_post_requested">Notification submitted to Android; display is not confirmed. %1$s</string>
     <string name="notif_transit_post_failed">Could not submit the transit notification to Android.</string>
+    <string name="transit_radar_model_scope">Approximate predictions from static ephemerides. Live photometry and orbital uncertainty are not included.</string>
+    <string name="transit_radar_window_open">Predicted window open</string>
+    <string name="transit_radar_countdown">In about %1$d h</string>
+    <string name="transit_radar_unavailable">Prediction unavailable</string>
+    <string name="transit_radar_feasibility_hint">Equipment heuristic only: %1$s. Not a site-specific sensitivity assessment.</string>
 </resources>

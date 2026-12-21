@@ -401,15 +401,30 @@ class ScientificIntegrityAuditTest {
             exomoonEngine = ExomoonTidalOceanEngine(),
             spaceWeatherEngine = SpaceWeatherMagnetosphereEngine()
         )
-        val targets = repo.getCuratedLiveTransits().associateBy { it.ticId }
+        val clock = java.time.Instant.parse("2026-12-21T21:32:28Z").toEpochMilli()
+        val targets = repo.getCuratedLiveTransits(clock).associateBy { it.ticId }
 
         val toi1895 = targets["384159646"]!!
         assertEquals("Octans", toi1895.constellation)
-        assertEquals("16h 14m 51s", toi1895.rightAscension)
-        assertEquals("-81° 40′ 50″", toi1895.declination)
+        assertEquals("243.7134590", toi1895.rightAscension)
+        assertEquals("-81.6805970", toi1895.declination)
+        assertEquals(5.0652033, requireNotNull(toi1895.transitDurationHours), 1e-8)
+        assertNull(toi1895.apparentVisualMag) // NASA supplies TESS magnitude here, not Johnson V.
+        assertNull(toi1895.nextTransitEpochBtjd) // TOI snapshot says BJD without an explicit TDB scale.
+        assertNull(toi1895.hoursUntilIngress)
 
-        val toi1231 = targets["447061717"]!!
-        assertEquals("-52° 28′ 04″", toi1231.declination)
+        val toi1231 = targets.getValue("447061717")
+        assertEquals("-52.4678724", toi1231.declination)
+        assertEquals(24.245586, toi1231.periodDays, 1e-8)
+        assertEquals(4920.0, requireNotNull(toi1231.transitDepthPpm), 1e-8)
+        assertEquals(2458685.1163 - 2457000.0 + 112 * 24.245586,
+            requireNotNull(toi1231.nextTransitEpochBtjd), 1e-8)
+
+        val toi700 = targets.getValue("150428135")
+        assertEquals(27.80978, toi700.periodDays, 1e-8)
+        assertEquals(2458964.8112 - 2457000.0 + 88 * 27.80978,
+            requireNotNull(toi700.nextTransitEpochBtjd), 1e-8)
+        assertNull(toi700.transitDepthPpm) // Missing in the matching NASA PS literature row.
     }
 
     @Test

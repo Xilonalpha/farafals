@@ -1328,7 +1328,7 @@ private fun TelescopeControlView(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            "RA: ${t.rightAscension} • Dec: ${t.declination} • V = ${t.apparentVisualMag} mag",
+                            "RA: ${t.rightAscension} • Dec: ${t.declination} • V = ${t.apparentVisualMag ?: "N/A"} mag",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -1966,7 +1966,7 @@ private fun SkyRadarView(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        "Propagare orbitală în timp real cu predicția ferestrelor de tranzit deasupra coordonatelor tale GPS.",
+                        stringResource(R.string.transit_radar_model_scope),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextSecondary
                     )
@@ -1991,7 +1991,7 @@ private fun SkyRadarView(
                         title = { titleModifier ->
                             Column(modifier = titleModifier) {
                                 Text(t.candidateName, style = MaterialTheme.typography.titleMedium, color = Color.White)
-                                Text("Constelație: ${t.constellation} • V = ${t.apparentVisualMag} mag", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                                Text("Constelație: ${t.constellation} • V = ${t.apparentVisualMag ?: "N/A"} mag", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
                             }
                         }, badge = {
                             Surface(
@@ -1999,7 +1999,12 @@ private fun SkyRadarView(
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    t.hoursUntilIngress.takeIf { it.isFinite() }?.let { "IN ~${it.roundToInt()}h" } ?: "N/A",
+                                    when {
+                                        t.isInProgress -> stringResource(R.string.transit_radar_window_open)
+                                        t.hoursUntilIngress != null && t.hoursUntilIngress.isFinite() ->
+                                            stringResource(R.string.transit_radar_countdown, t.hoursUntilIngress.roundToInt())
+                                        else -> stringResource(R.string.transit_radar_unavailable)
+                                    },
                                     color = AccentAmber,
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -2015,11 +2020,16 @@ private fun SkyRadarView(
                             maxItemsInEachRow = if (LocalDensity.current.fontScale >= 1.3f) 2 else 3) {
                         AstroMetricItem("Ascensie Dreaptă", t.rightAscension)
                         AstroMetricItem("Declinație", t.declination)
-                        AstroMetricItem("Adâncime Tranzit", t.transitDepthPpm.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
+                        AstroMetricItem("Adâncime Tranzit", t.transitDepthPpm?.takeIf { it.isFinite() }?.let { "${it.roundToInt()} ppm" } ?: "N/A")
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Fezabilitate Telescop: ${t.amateurTelescopeFeasibility}", style = MaterialTheme.typography.bodySmall, color = AccentGreen)
+                    Text(t.ephemerisReferenceDate, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                    Text(
+                        stringResource(R.string.transit_radar_feasibility_hint, tr(t.amateurTelescopeFeasibility)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
 
                     Spacer(modifier = Modifier.height(14.dp))
 
@@ -2040,6 +2050,7 @@ private fun SkyRadarView(
                     // BUTON ALERTA GPS
                     OutlinedButton(
                         onClick = { onSendGpsAlert(t) },
+                        enabled = t.nextTransitEpochBtjd != null,
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {

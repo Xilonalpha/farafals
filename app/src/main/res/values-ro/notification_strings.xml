@@ -38,4 +38,9 @@
     <string name="notif_transit_post_blocked">Notificările sunt blocate de permisiunea Android, setările aplicației sau canalul pentru tranzite.</string>
     <string name="notif_transit_post_requested">Notificarea a fost transmisă sistemului Android; afișarea nu este confirmată. %1$s</string>
     <string name="notif_transit_post_failed">Notificarea de tranzit nu a putut fi transmisă sistemului Android.</string>
+    <string name="transit_radar_model_scope">Predicții aproximative din efemeride statice. Nu includ fotometrie live sau incertitudinea orbitală.</string>
+    <string name="transit_radar_window_open">Fereastră estimată deschisă</string>
+    <string name="transit_radar_countdown">Peste aproximativ %1$d h</string>
+    <string name="transit_radar_unavailable">Predicție indisponibilă</string>
+    <string name="transit_radar_feasibility_hint">Estimare orientativă pentru echipament: %1$s. Nu include sensibilitatea la locul observației.</string>
 </resources>

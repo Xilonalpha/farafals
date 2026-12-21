@@ -13,7 +13,7 @@ import kotlin.math.floor
  * Propagates linear transit ephemerides with:
  * - Strict positive finite period validation (P > 0)
  * - Explicit separation of IN_PROGRESS transits from upcoming transits
- * - Unified AstrometryEngine Roemer light-time BTJD calculation with explicit timeScale reporting
+ * - Explicitly approximate geocentric clock with a heliocentric light-time correction
  */
 @Singleton
 class TransitSkyRadarEngine @Inject constructor() {
@@ -26,73 +26,35 @@ class TransitSkyRadarEngine @Inject constructor() {
         constellation: String,
         rightAscension: String,
         declination: String,
-        apparentVisualMag: Double,
+        apparentVisualMag: Double?,
         periodDays: Double,
         transitDurationHours: Double,
-        epochBtjd: Double,
-        transitDepthPpm: Double,
-        currentBtjd: Double? = null
+        epochBtjd: Double?,
+        transitDepthPpm: Double?,
+        currentBtjd: Double? = null,
+        nowMillis: Long = System.currentTimeMillis()
     ): LiveTransitTarget {
         require(periodDays.isFinite() && periodDays > 0.0) {
             "Perioada orbitală trebuie să fie finită și strict pozitivă (primit: $periodDays zile)."
         }
-        require(epochBtjd.isFinite()) {
+        require(epochBtjd == null || epochBtjd.isFinite()) {
             "Epoca de referință BTJD trebuie să fie finită (primit: $epochBtjd)."
         }
-        val safeDurationHours = if (transitDurationHours.isFinite() && transitDurationHours >= 0.0) transitDurationHours else 0.0
-
-        val (resolvedCurrentTime, resolvedTimeScale) = if (currentBtjd != null && currentBtjd.isFinite()) {
-            currentBtjd to "BTJD"
+        val durationHours = transitDurationHours.takeIf {
+            it.isFinite() && it > 0.0 && it / 24.0 < periodDays
+        }
+        // A missing barycentric estimate must not be replaced by a clock on a different scale.
+        val resolvedTime = if (currentBtjd != null) {
+            currentBtjd.takeIf(Double::isFinite)
         } else {
-            val exactBtjd = computeTargetBtjdOrNull(
-                unixMs = System.currentTimeMillis(),
-                raStr = rightAscension,
-                decStr = declination
-            )
-            if (exactBtjd != null) {
-                exactBtjd to "BTJD"
-            } else {
-                val jdUtc = (System.currentTimeMillis() / 86_400_000.0) + 2440587.5
-                val jdTt = jdUtc + (69.184 / 86_400.0)
-                (jdTt - 2457000.0) to "JD_TT_MINUS_2457000_NO_ROEMER"
-            }
+            computeTargetBtjdOrNull(nowMillis, rightAscension, declination)
         }
-
-        val halfDurationDays = (safeDurationHours / 2.0) / 24.0
-        val cyclesElapsed = (resolvedCurrentTime - epochBtjd) / periodDays
-
-        // Check if a transit is currently IN PROGRESS (between ingress and egress of floor or ceil cycle)
-        val floorCycle = floor(cyclesElapsed)
-        val ceilCycle = ceil(cyclesElapsed)
-        val floorEpoch = epochBtjd + floorCycle * periodDays
-        val ceilEpoch = epochBtjd + ceilCycle * periodDays
-
-        val inProgressEpoch: Double? = when {
-            resolvedCurrentTime in (floorEpoch - halfDurationDays)..(floorEpoch + halfDurationDays) -> floorEpoch
-            resolvedCurrentTime in (ceilEpoch - halfDurationDays)..(ceilEpoch + halfDurationDays) -> ceilEpoch
-            else -> null
-        }
-
-        val isInProgress = inProgressEpoch != null
-        val nextEpoch: Double
-        val hoursUntilIngress: Double
-
-        if (isInProgress) {
-            nextEpoch = inProgressEpoch!!
-            hoursUntilIngress = 0.0
-        } else {
-            // Next transit whose egress is strictly in the future
-            val candidateEpoch = if (ceilEpoch - halfDurationDays > resolvedCurrentTime) {
-                ceilEpoch
-            } else {
-                epochBtjd + (ceilCycle + 1.0) * periodDays
-            }
-            nextEpoch = candidateEpoch
-            hoursUntilIngress = ((nextEpoch - halfDurationDays - resolvedCurrentTime) * 24.0).coerceAtLeast(0.0)
-        }
+        val prediction = if (epochBtjd != null && resolvedTime != null && durationHours != null) {
+            predict(epochBtjd, periodDays, durationHours, resolvedTime)
+        } else null
 
         val feasibility = when {
-            !apparentVisualMag.isFinite() || !transitDepthPpm.isFinite() || transitDepthPpm <= 0.0 || transitDepthPpm >= 1e6 ->
+            apparentVisualMag == null || !apparentVisualMag.isFinite() || transitDepthPpm == null || !transitDepthPpm.isFinite() || transitDepthPpm <= 0.0 || transitDepthPpm >= 1e6 ->
                 "UNKNOWN (insufficient physical parameters)"
             apparentVisualMag <= 11.0 && transitDepthPpm >= 2000.0 ->
                 "★ HIGH (Accessible to 8\" SCT + CMOS Camera)"
@@ -112,18 +74,40 @@ class TransitSkyRadarEngine @Inject constructor() {
             declination = declination,
             apparentVisualMag = apparentVisualMag,
             periodDays = periodDays,
-            transitDurationHours = safeDurationHours,
-            nextTransitEpochBtjd = nextEpoch,
-            hoursUntilIngress = hoursUntilIngress,
+            transitDurationHours = durationHours,
+            nextTransitEpochBtjd = prediction?.midpoint,
+            hoursUntilIngress = prediction?.hoursUntilIngress,
             transitDepthPpm = transitDepthPpm,
             amateurTelescopeFeasibility = feasibility,
-            isInProgress = isInProgress,
-            timeScale = resolvedTimeScale
+            isInProgress = prediction?.inProgress == true,
+            timeScale = if (prediction != null) "BTJD" else "UNAVAILABLE"
         )
     }
 
+    private data class Prediction(val midpoint: Double, val hoursUntilIngress: Double, val inProgress: Boolean)
+
+    private fun predict(epoch: Double, period: Double, durationHours: Double, time: Double): Prediction? {
+        val halfDuration = durationHours / 48.0
+        val cycles = (time - epoch) / period
+        val previous = epoch + floor(cycles) * period
+        val following = epoch + ceil(cycles) * period
+        // Guard nonfinite arithmetic and values that cannot resolve a transit window at this epoch.
+        if (!previous.isFinite() || !following.isFinite() || previous + halfDuration <= previous - halfDuration ||
+            following + halfDuration <= following - halfDuration
+        ) return null
+        for (midpoint in listOf(previous, following)) {
+            if (time in (midpoint - halfDuration)..(midpoint + halfDuration)) {
+                return Prediction(midpoint, 0.0, true)
+            }
+        }
+        val midpoint = if (following - halfDuration > time) following else following + period
+        val hours = (midpoint - halfDuration - time) * 24.0
+        return if (midpoint.isFinite() && hours.isFinite() && hours > 0.0) Prediction(midpoint, hours, false) else null
+    }
+
     /**
-     * Computes target-specific BTJD (BJD_TDB - 2457000.0) via unified [AstrometryEngine.unixMsToBjdTdb].
+     * Approximates target-specific BTJD using [AstrometryEngine.unixMsToBjdTdb], which uses a
+     * heliocentric approximation, not a numerically validated barycentric ephemeris.
      * Returns null when coordinates are unparseable or out of valid ICRS range (never labels JD_TT as BTJD).
      */
     fun computeTargetBtjdOrNull(unixMs: Long, raStr: String, decStr: String): Double? {
@@ -145,7 +129,7 @@ class TransitSkyRadarEngine @Inject constructor() {
         astrometryEngine.unixMsToBjdTdb(unixMs, coordinates.raDegrees, coordinates.decDegrees) - 2457000.0
 
     /**
-     * Target-specific BTJD; throws IllegalArgumentException if coordinates cannot be parsed into valid ICRS.
+     * Approximate target-specific BTJD; throws IllegalArgumentException if coordinates cannot be parsed into valid ICRS.
      */
     fun computeTargetBtjd(unixMs: Long, raStr: String, decStr: String): Double {
         return computeTargetBtjdOrNull(unixMs, raStr, decStr)
@@ -153,37 +137,38 @@ class TransitSkyRadarEngine @Inject constructor() {
     }
 
     private fun parseRaToDegrees(raw: String): Double? {
-        val clean = raw.trim()
-        clean.toDoubleOrNull()?.let { deg ->
-            return if (deg.isFinite() && deg in 0.0..360.0) deg else null
-        }
-        val nums = Regex("[-+]?\\d+(?:\\.\\d+)?").findAll(clean).mapNotNull { it.value.toDoubleOrNull() }.toList()
-        if (nums.size >= 2) {
-            val h = nums[0]
-            val m = nums[1]
-            val s = nums.getOrElse(2) { 0.0 }
-            if (h !in 0.0..24.0 || m < 0.0 || m >= 60.0 || s < 0.0 || s >= 60.0 || nums.size > 3) return null
-            val deg = (h + m / 60.0 + s / 3600.0) * 15.0
-            return if (deg in 0.0..360.0) deg % 360.0 else null
-        }
-        return null
+        parseDecimal(raw)?.let { return it.takeIf { deg -> deg in 0.0..360.0 }?.rem(360.0) }
+        return parseSexagesimal(raw, raPattern, maxMajor = 24)?.let { (it * 15.0) % 360.0 }
     }
 
     private fun parseDecToDegrees(raw: String): Double? {
-        val clean = raw.trim()
-        clean.toDoubleOrNull()?.let { deg ->
-            return if (deg.isFinite() && deg in -90.0..90.0) deg else null
-        }
-        val sign = if (clean.startsWith("-")) -1.0 else 1.0
-        val nums = Regex("\\d+(?:\\.\\d+)?").findAll(clean).mapNotNull { it.value.toDoubleOrNull() }.toList()
-        if (nums.size >= 2) {
-            val d = nums[0]
-            val m = nums[1]
-            val s = nums.getOrElse(2) { 0.0 }
-            if (d !in 0.0..90.0 || m < 0.0 || m >= 60.0 || s < 0.0 || s >= 60.0 || nums.size > 3) return null
-            val deg = sign * (d + m / 60.0 + s / 3600.0)
-            return if (deg in -90.0..90.0) deg else null
-        }
-        return null
+        parseDecimal(raw)?.let { return it.takeIf { deg -> deg in -90.0..90.0 } }
+        return parseSexagesimal(raw, decPattern, maxMajor = 90)
+    }
+
+    private fun parseDecimal(raw: String): Double? = raw.trim().takeIf(decimalPattern::matches)?.toDoubleOrNull()
+
+    private fun parseSexagesimal(raw: String, unitsPattern: Regex, maxMajor: Int): Double? {
+        val clean = raw.trim().replace('−', '-')
+        val match = unitsPattern.matchEntire(clean) ?: colonPattern.matchEntire(clean)
+            ?: spacedPattern.matchEntire(clean) ?: return null
+        val (signedMajor, minutes, seconds) = match.destructured
+        if (maxMajor == 24 && signedMajor.startsWith("-")) return null
+        val major = signedMajor.toIntOrNull()?.let { kotlin.math.abs(it) } ?: return null
+        val minute = minutes.toIntOrNull() ?: return null
+        val second = if (seconds.isBlank()) 0.0 else seconds.toDoubleOrNull() ?: return null
+        if (major > maxMajor || minute !in 0..59 || second !in 0.0..<60.0 ||
+            (major == maxMajor && (minute != 0 || second != 0.0))
+        ) return null
+        val degrees = major + minute / 60.0 + second / 3600.0
+        return if (signedMajor.startsWith("-")) -degrees else degrees
+    }
+
+    private companion object {
+        val decimalPattern = Regex("""[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?""")
+        val colonPattern = Regex("""([+-]?[0-9]{1,2}):([0-9]{1,2})(?::([0-9]{1,2}(?:\.[0-9]+)?))?""")
+        val spacedPattern = Regex("""([+-]?[0-9]{1,2})\s+([0-9]{1,2})(?:\s+([0-9]{1,2}(?:\.[0-9]+)?))?""")
+        val raPattern = Regex("""([+]?[0-9]{1,2})[hH]\s*([0-9]{1,2})[mM](?:\s*([0-9]{1,2}(?:\.[0-9]+)?)[sS])?""")
+        val decPattern = Regex("""([+-]?[0-9]{1,2})[°dD]\s*([0-9]{1,2})['′mM](?:\s*([0-9]{1,2}(?:\.[0-9]+)?)["″sS])?""")
     }
 }

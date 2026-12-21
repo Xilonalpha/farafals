@@ -66,8 +66,9 @@ class GpsTransitNotifier @Inject constructor(
         val ra = target.rightAscension
         val dec = target.declination
         val durationH = target.transitDurationHours
-        if (target.timeScale != "BTJD" || !durationH.isFinite() || durationH <= 0.0 ||
-            !target.nextTransitEpochBtjd.isFinite() || !target.periodDays.isFinite() || target.periodDays <= 0.0) {
+        val midpoint = target.nextTransitEpochBtjd
+        if (target.timeScale != "BTJD" || durationH == null || !durationH.isFinite() || durationH <= 0.0 ||
+            midpoint == null || !midpoint.isFinite() || !target.periodDays.isFinite() || target.periodDays <= 0.0) {
             return Pair(false, strings.getString(R.string.notif_transit_invalid_ephemeris, targetName))
         }
         val radar = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
@@ -78,10 +79,10 @@ class GpsTransitNotifier @Inject constructor(
         fun forward(millis: Long) = radar.computeTargetBtjd(millis, coordinates)
         val halfDurationDays = durationH / 48.0
         val ingressMillis = TransitAlertPolicy.estimateEpochMillis(
-            target.nextTransitEpochBtjd - halfDurationDays, nowMillis, ::forward,
+            midpoint - halfDurationDays, nowMillis, ::forward,
         )
         val egressMillis = TransitAlertPolicy.estimateEpochMillis(
-            target.nextTransitEpochBtjd + halfDurationDays, nowMillis, ::forward,
+            midpoint + halfDurationDays, nowMillis, ::forward,
         )
         if (ingressMillis == null || egressMillis == null || ingressMillis >= egressMillis) {
             return Pair(false, strings.getString(R.string.notif_transit_missing_ingress, targetName))
@@ -130,11 +131,11 @@ class GpsTransitNotifier @Inject constructor(
             isPastEgress -> strings.getString(R.string.notif_transit_ended, targetName, visibilityNote)
             isInPredictedWindow -> strings.getString(
                 R.string.notif_transit_in_window, targetName, constellation, ra, dec,
-                target.apparentVisualMag.toString(), target.transitDurationHours.toString(), visibilityNote,
+                (target.apparentVisualMag?.toString() ?: "N/A"), target.transitDurationHours.toString(), visibilityNote,
             )
             else -> strings.getString(
                 R.string.notif_transit_upcoming, countdownStr, localClockTime, targetName,
-                constellation, ra, dec, target.apparentVisualMag.toString(),
+                constellation, ra, dec, (target.apparentVisualMag?.toString() ?: "N/A"),
                 SynthesisTranslator.translate(
                     target.amateurTelescopeFeasibility,
                     AppLanguageManager.readEffectiveLanguage(context),
@@ -175,7 +176,7 @@ class GpsTransitNotifier @Inject constructor(
         }
         val sent = try {
             notificationManager.notify(
-                TransitAlertPolicy.eventTag(target.ticId, targetName, target.periodDays, target.nextTransitEpochBtjd),
+                TransitAlertPolicy.eventTag(target.ticId, targetName, target.periodDays, midpoint),
                 NOTIFICATION_ID, builder.build(),
             )
             true

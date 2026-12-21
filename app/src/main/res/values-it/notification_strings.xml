@@ -38,4 +38,9 @@
     <string name="notif_transit_post_blocked">Le notifiche sono bloccate dal permesso Android, dalle impostazioni dell’app o dal canale dei transiti.</string>
     <string name="notif_transit_post_requested">Notifica inoltrata ad Android; visualizzazione non confermata. %1$s</string>
     <string name="notif_transit_post_failed">Impossibile inoltrare ad Android la notifica del transito.</string>
+    <string name="transit_radar_model_scope">Previsioni approssimative da effemeridi statiche. Non includono fotometria in tempo reale né incertezza orbitale.</string>
+    <string name="transit_radar_window_open">Finestra prevista aperta</string>
+    <string name="transit_radar_countdown">Tra circa %1$d h</string>
+    <string name="transit_radar_unavailable">Previsione non disponibile</string>
+    <string name="transit_radar_feasibility_hint">Indicazione euristica per la strumentazione: %1$s. Non stima la sensibilità sul sito.</string>
 </resources>

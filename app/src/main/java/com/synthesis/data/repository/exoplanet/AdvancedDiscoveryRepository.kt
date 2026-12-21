@@ -263,54 +263,57 @@ class AdvancedDiscoveryRepository @Inject constructor(
         )
     }
 
-    fun getCuratedLiveTransits(): List<LiveTransitTarget> {
+    fun getCuratedLiveTransits(nowMillis: Long = System.currentTimeMillis()): List<LiveTransitTarget> {
         return listOf(
             skyRadarEngine.computeNextTransit(
                 candidateName = "TOI-700 e (Habitable Zone Terrestrial)",
                 ticId = "150428135",
                 constellation = "Dorado",
-                rightAscension = "06h 28m 23s",
-                declination = "-65° 34′ 46″",
-                apparentVisualMag = 13.1,
-                periodDays = 27.810124,
-                transitDurationHours = 2.65,
-                epochBtjd = 1331.35,
-                transitDepthPpm = 433.0
+                rightAscension = "97.0957165",
+                declination = "-65.5786149",
+                apparentVisualMag = 13.151,
+                periodDays = 27.80978,
+                transitDurationHours = 2.777,
+                epochBtjd = 2458964.8112 - 2457000.0,
+                transitDepthPpm = null,
+                nowMillis = nowMillis
             ).copy(
-                ephemerisReferenceDate = "Gilbert et al. (2023, ApJL 944:L35) • referință statică",
-                ephemerisUncertaintyNote = "P = 27.80978 ± 0.00046 d; incertitudine propagată neliniar pe epoci îndepărtate — verificați efemeridele live ExoFOP/ETD.",
+                ephemerisReferenceDate = "Gilbert et al. (2023), doi:10.3847/2041-8213/acb599 • NASA Exoplanet Archive PS",
+                ephemerisUncertaintyNote = "P: +0.00046/−0.00040 d; T0: +0.0058/−0.0045 d. Static linear prediction; joint posterior/covariance not available.",
                 isLiveEphemeris = false
             ),
             skyRadarEngine.computeNextTransit(
                 candidateName = "TOI-1231 b (Temperate Sub-Neptune)",
                 ticId = "447061717",
                 constellation = "Vela",
-                rightAscension = "10h 26m 59s",
-                declination = "-52° 28′ 04″",
-                apparentVisualMag = 12.3,
-                periodDays = 24.2456,
-                transitDurationHours = 3.21,
-                epochBtjd = 1551.84,
-                transitDepthPpm = 4900.0
+                rightAscension = "156.7472600",
+                declination = "-52.4678724",
+                apparentVisualMag = 12.36,
+                periodDays = 24.245586,
+                transitDurationHours = 3.24,
+                epochBtjd = 2458685.1163 - 2457000.0,
+                transitDepthPpm = 0.492 * 10_000.0,
+                nowMillis = nowMillis
             ).copy(
-                ephemerisReferenceDate = "Burt et al. (2021, AJ 162:87) • referință statică",
-                ephemerisUncertaintyNote = "P = 24.245586 ± 0.000066 d; referință statică din 2021 (nu interogare live NASA TAP).",
+                ephemerisReferenceDate = "Burt et al. (2021), doi:10.3847/1538-3881/ac0432 • NASA Exoplanet Archive PS",
+                ephemerisUncertaintyNote = "P: +0.000064/−0.000066 d; T0: +0.00048/−0.00049 d. Static linear prediction; joint posterior/covariance not available.",
                 isLiveEphemeris = false
             ),
             skyRadarEngine.computeNextTransit(
                 candidateName = "TOI-1895.01 (Long-Period TESS Candidate)",
                 ticId = "384159646",
                 constellation = "Octans",
-                rightAscension = "16h 14m 51s",
-                declination = "-81° 40′ 50″",
-                apparentVisualMag = 10.20,
+                rightAscension = "243.7134590",
+                declination = "-81.6805970",
+                apparentVisualMag = null,
                 periodDays = 748.0739416,
-                transitDurationHours = 11.8,
-                epochBtjd = 1662.41,
-                transitDepthPpm = 4065.0
+                transitDurationHours = 5.0652033,
+                epochBtjd = null, // TOI table supplies BJD without an explicit TDB time scale.
+                transitDepthPpm = 4627.3105593,
+                nowMillis = nowMillis
             ).copy(
-                ephemerisReferenceDate = "ExoFOP-TESS snapshot static (neconfirmat / candidat perioadă lungă)",
-                ephemerisUncertaintyNote = "Candidat cu perioadă lungă și incertitudine semnificativă pe efemeridă; necesita verificare live pe NASA ExoFOP înainte de programare telescop.",
+                ephemerisReferenceDate = "NASA Exoplanet Archive TOI 1895.01 • PC • rowupdate 2025-07-22",
+                ephemerisUncertaintyNote = "Catalogue T0: 2459362.934319 BJD ±0.001513 d; P ±0.0011631 d. TDB is not explicit: no countdown or transit alert.",
                 isLiveEphemeris = false
             )
         )

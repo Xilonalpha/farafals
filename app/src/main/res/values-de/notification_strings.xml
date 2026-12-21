@@ -38,4 +38,9 @@
     <string name="notif_transit_post_blocked">Android-Berechtigung, App-Einstellungen oder der Transitkanal blockieren die Benachrichtigungen.</string>
     <string name="notif_transit_post_requested">Benachrichtigung an Android übergeben; Anzeige nicht bestätigt. %1$s</string>
     <string name="notif_transit_post_failed">Die Transitbenachrichtigung konnte nicht an Android übermittelt werden.</string>
+    <string name="transit_radar_model_scope">Ungefähre Vorhersagen aus statischen Ephemeriden. Keine Live-Fotometrie oder Berücksichtigung der Bahnunsicherheit.</string>
+    <string name="transit_radar_window_open">Vorhergesagtes Zeitfenster offen</string>
+    <string name="transit_radar_countdown">In etwa %1$d h</string>
+    <string name="transit_radar_unavailable">Vorhersage nicht verfügbar</string>
+    <string name="transit_radar_feasibility_hint">Faustregel zur Ausrüstung: %1$s. Keine standortspezifische Empfindlichkeitsabschätzung.</string>
 </resources>

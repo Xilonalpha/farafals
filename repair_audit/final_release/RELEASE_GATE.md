@@ -227,3 +227,11 @@ See [evidence and remaining coverage](../audit_registry/lot-subsystems.md). The 
 ## Hunter evidence lot
 
 See [FITS custody, held-out timing and export evidence](../audit_registry/lot-hunter-evidence.md). This requires exact-commit CI; it does not authorize distribution.
+
+### Transit radar science integrity follow-up
+
+The baseline `72f39c7` curated radar audit is documented in
+[`repair_audit/transit_radar`](../transit_radar/README.md).
+The app withholds alerts for incompatible/unknown timing and uses only coherent
+published ephemeris rows for the curated estimates. The independent Astropy clock
+comparison is not Android instrumentation or a bound on timing uncertainty.

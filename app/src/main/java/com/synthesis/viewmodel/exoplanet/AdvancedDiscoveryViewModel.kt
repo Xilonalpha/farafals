@@ -538,15 +538,19 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             appendLine("# Synthesis Transit Ephemeris Export ($format)")
             appendLine("Target: ${transit.candidateName} (TIC ${transit.ticId})")
             appendLine("RA: ${transit.rightAscension} | Dec: ${transit.declination} (${transit.constellation})")
-            appendLine("Period: ${String.format(Locale.US, "%.6f", transit.periodDays)} d | Duration: ${String.format(Locale.US, "%.2f", transit.transitDurationHours)} h")
-            appendLine("Depth: ${String.format(Locale.US, "%.1f", transit.transitDepthPpm)} ppm | Vmag: ${transit.apparentVisualMag}")
-            if (transit.timeScale == "BTJD") {
-                appendLine("Predicted Mid-Transit (BTJD, approximate): ${String.format(Locale.US, "%.5f", transit.nextTransitEpochBtjd)}")
+            val duration = transit.transitDurationHours?.let { String.format(Locale.US, "%.2f h", it) } ?: "unavailable"
+            appendLine("Period: ${String.format(Locale.US, "%.6f", transit.periodDays)} d | Duration: $duration")
+            appendLine("Ephemeris reference: ${transit.ephemerisReferenceDate}")
+            val depth = transit.transitDepthPpm?.let { String.format(Locale.US, "%.1f ppm", it) } ?: "unavailable"
+            appendLine("Depth: $depth | Vmag: ${transit.apparentVisualMag ?: "unavailable"}")
+            if (transit.timeScale == "BTJD" && transit.nextTransitEpochBtjd != null) {
+                appendLine("Predicted Mid-Transit (BTJD, linear ephemeris; approximate observer clock): ${String.format(Locale.US, "%.5f", transit.nextTransitEpochBtjd)}")
             } else {
                 appendLine("Predicted Mid-Transit: unavailable (unverified time scale ${transit.timeScale})")
             }
             appendLine(transit.ephemerisUncertaintyNote)
-            appendLine("Hours Until Ingress: ${String.format(Locale.US, "%.2f", transit.hoursUntilIngress)} h")
+            val countdown = transit.hoursUntilIngress?.let { String.format(Locale.US, "%.2f h", it) } ?: "unavailable"
+            appendLine("Hours Until Ingress: $countdown")
         }
     }
 
@@ -1625,10 +1629,16 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             it.candidateName.equals(ra, ignoreCase = true)
         }
         if (liveMatch != null) {
-            telescopeMotorControlService.slewToTarget(
+            val coords = com.synthesis.engine.exoplanet.TransitSkyRadarEngine()
+                .parseTargetCoordinates(liveMatch.rightAscension, liveMatch.declination)
+            if (coords == null) {
+                _alertSuccessMessage.value = "Ținta '$ra' nu are coordonate RA/Dec validate pentru orientare GoTo."
+                return
+            }
+            telescopeMotorControlService.slewToTargetCoordinates(
                 targetName = liveMatch.candidateName,
-                raHoursStr = liveMatch.rightAscension,
-                decDegStr = liveMatch.declination
+                raHours = coords.raDegrees / 15.0,
+                decDeg = coords.decDegrees
             )
         } else if (dec != null) {
             telescopeMotorControlService.slewToTarget(
