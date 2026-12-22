@@ -192,3 +192,12 @@ dips at every predicted cycle. This case alone cannot establish the binary
 period, a universal rejection rule or the completeness of a vetting test.
 The production matcher and binary catalog gate remain unchanged. The
 existing failed 75 ppm and short-duration controls are retained.
+
+## 22 December compiled-engine reference follow-up
+
+[Reference supplement](20261222/README.md) includes all 21 limit mappings,
+direct upstream celerite2 OU (168 exact fit comparisons), TLS with published
+stellar parameters, DAVE C++ modshift and Lightkurve (52 FITS). One new correct
+short-period known target recovered after separate reference detrending, but
+one binary control also passed numerical gates; no production algorithm
+promotion, FAP or release authorization. No prior experiment silently replaced.
