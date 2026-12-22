@@ -6,4 +6,8 @@ import okhttp3.Call
 internal object HunterTransportAcceptance {
     @Volatile
     var afterChunk: ((HunterDownloadProduct, Call, Long, Long?) -> Unit)? = null
+    /** Suspend the real debug worker at the durable cursor boundary, so an
+     * external process kill can exercise recovery without mocking science. */
+    @Volatile
+    var afterTargetCursorCommit: (suspend (Long, String) -> Unit)? = null
 }

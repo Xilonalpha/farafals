@@ -250,40 +250,114 @@ class HunterRealFitsManualTest {
     }
 }
 
-/** Independently exercises the real worker's expanded A/B roster and the
- * no-recorded-events campaign, not a local replay or a predefined ephemeris.
- * Invoked explicitly by the API35 live workflow on its dedicated emulator. */
+/** Real expanded-roster campaign. A permanent fixture separately preserves
+ * TIC 15363900; the live target selection never supplies a TIC or ephemeris.
+ * The API35 harness can kill/relaunch the process between completed targets. */
 @RunWith(AndroidJUnit4::class)
 class HunterExpandedAutonomousAcceptanceTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
+    private val pair=com.synthesis.engine.xilon.HunterSectorPair.SOUTH_9_12
+    private val campaign=com.synthesis.service.worker.HunterDiscoveryCampaign.NO_RECORDED_EVENTS
+    private fun files(x:org.json.JSONArray?)=(0 until (x?.length() ?: 0))
+        .mapNotNull { x?.optString(it) }.filter { it.isNotBlank() }
+    private fun records(x:org.json.JSONArray?)=(0 until (x?.length() ?: 0)).mapNotNull{x?.optJSONObject(it)}
+    private fun accepted(r:JSONObject, event:String="CURSOR_COMMITTED"):Boolean {
+        val plan=r.optJSONObject("selectedPlan") ?: return false
+        val preflight=r.optJSONObject("preflight") ?: return false
+        val grids=records(r.optJSONArray("completedGrids"))
+        val products=records(r.optJSONArray("verifiedProducts"))
+        val firstPassBands=grids.filter{it.optInt("pass")==1 && it.optBoolean("executed") &&
+            it.optLong("requestedGridPoints")>0 &&
+            it.optLong("completedGridPoints")==it.optLong("requestedGridPoints") &&
+            it.optLong("remainingGridPoints",-1)==0L}.map{it.optString("band")}.toSet()
+        val discovery=files(plan.optJSONArray("discoveryFiles"))
+        val validation=files(plan.optJSONArray("validationFiles"))
+        val verified=products.filter{it.optString("sha256").matches(Regex("[0-9a-f]{64}")) &&
+            it.optLong("downloadBytes")>0}.map{it.optString("filename")}.toSet()
+        return r.optString("campaign")==campaign.name && r.optString("seedPair")==pair.name &&
+            r.optString("event")==event && r.optLong("tic")>0 &&
+            plan.optString("seedTargetScope")=="AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP" &&
+            plan.optLong("seedTargetCount")>0 &&
+            preflight.optString("eligibility")=="ELIGIBLE" &&
+            preflight.optInt("toi",-1)==0 && preflight.optInt("confirmed",-1)==0 &&
+            preflight.optInt("exoMastTce",-1)==0 && preflight.optInt("exofopCtoiCount",-1)==0 &&
+            discovery.isNotEmpty() && validation.isNotEmpty() &&
+            discovery.toSet().intersect(validation.toSet()).isEmpty() &&
+            verified.containsAll(discovery+validation) &&
+            firstPassBands.containsAll(setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY")) &&
+            r.optString("fapStatus")=="UNAVAILABLE_NOT_ESTIMATED"
+    }
+
     @Test fun autonomousSelectionCommitsARealBlindTarget() {
-        assumeTrue("Dedicated live expanded-roster acceptance",
-            InstrumentationRegistry.getArguments().getString("hunterExpanded") == "true")
+        val args=InstrumentationRegistry.getArguments()
+        assumeTrue("Dedicated live expanded-roster acceptance",args.getString("hunterExpanded")=="true")
+        val stage=args.getString("hunterExpandedStage") ?: "single"
+        require(stage in setOf("single","prepare","resume"))
         val activity=ui.activity
         val prefs=Settings.prefs(activity)
-        val pair=com.synthesis.engine.xilon.HunterSectorPair.SOUTH_9_12
-        val campaign=com.synthesis.service.worker.HunterDiscoveryCampaign.NO_RECORDED_EVENTS
-        val previousPair=Settings.selected(prefs)
-        val previousCampaign=Settings.selectedCampaign(prefs)
-        val previousAlerts=prefs.getBoolean(Settings.ALERTS,false)
         val root=java.io.File(activity.noBackupFilesDir,"hunter-target-outcomes-v1")
-        val existing=hashSetOf<String>()
-        com.synthesis.service.worker.HunterTargetOutcomeReceipt.forEachVerified(root) { hash,_ ->
-            existing.add(hash); true
+        val markerFile=java.io.File(activity.noBackupFilesDir,"hunter-expanded-restart.json")
+        val marker=if(stage=="resume") JSONObject(markerFile.readText()) else null
+        val previousPair=marker?.getString("previousPair")?.let(Settings::parsePair) ?: Settings.selected(prefs)
+        val previousCampaign=marker?.getString("previousCampaign")?.let {
+            com.synthesis.service.worker.HunterDiscoveryCampaign.fromStored(it)
+        } ?: Settings.selectedCampaign(prefs)
+        val previousAlerts=marker?.getBoolean("previousAlerts") ?: prefs.getBoolean(Settings.ALERTS,false)
+        fun allReceipts():Map<String,String> = linkedMapOf<String,String>().also { found ->
+            val summary=com.synthesis.service.worker.HunterTargetOutcomeReceipt.forEachVerified(root){hash,raw->
+                found[hash]=raw;true
+            }
+            check(summary.rejected==0L && summary.unreadableShards==0 && summary.oversized==0L)
         }
-        check(Settings.activeSession(prefs)==null)
-        check(Settings.select(activity,pair))
-        Settings.selectCampaign(activity,campaign)
-        Settings.setAlerts(activity,false) // Dedicated emulator evidence only, not a production policy.
-        var evidence: Pair<String,String>?=null
+        val baseline=if(marker==null) allReceipts().keys.toSet() else files(marker.getJSONArray("baselineHashes")).toSet()
+        val prepared=marker?.let{files(it.getJSONArray("preparedTics")).map(String::toLong).toSet()}.orEmpty()
+        val boundary=marker?.getLong("interruptedTic") ?: 0L
+        var token=marker?.getString("token")
+        var identity=marker?.getString("identity")
+        val afterRestart=marker!=null
+        if(afterRestart) {
+            assertNotEquals("Expected a different application process",marker!!.getInt("pid"),android.os.Process.myPid())
+            assertEquals(token,Settings.activeSession(prefs)?.token)
+            assertEquals(pair,Settings.activeSession(prefs)?.pair)
+            assertEquals(campaign,Settings.activeSession(prefs)?.campaign)
+            assertTrue(prefs.getLong(Settings.PROCESSED,0)>=marker.getLong("processed"))
+        } else {
+            check(Settings.activeSession(prefs)==null)
+            check(Settings.select(activity,pair))
+            Settings.selectCampaign(activity,campaign)
+            Settings.setAlerts(activity,false)
+        }
+        var keepSession=false
+        // Actual fourth eligible scored precommit (not a manufactured fixture):
+        // suspend after the cursor transaction but before its terminal receipt.
+        val collisionFreeCount=java.util.concurrent.atomic.AtomicInteger()
+        val interrupted=java.util.concurrent.atomic.AtomicReference<Pair<Long,String>?>(null)
+        val pauseAtCursor=kotlinx.coroutines.CompletableDeferred<Unit>()
+        if(stage=="prepare") HunterTransportAcceptance.afterTargetCursorCommit={tic,sha->
+            val source=java.io.File(java.io.File(root,sha.take(2)),"$sha.json").readText(Charsets.UTF_8)
+            val actual=JSONObject(source)
+            if(accepted(actual,"WORKER_RETURNED_PRECOMMIT") && collisionFreeCount.incrementAndGet()==4) {
+                interrupted.set(tic to sha)
+                Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_CURSOR_INTERRUPTED tic=$tic precommitSha256=$sha")
+                pauseAtCursor.await()
+            }
+        }
         var lastCheck=0L
+        var evidence=emptyMap<String,String>()
+        val requested=System.currentTimeMillis()
+        val desired=if(stage=="single") 1 else 3 // CI sample only; no production target cap.
         try {
             ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
             ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
             ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
-            val requested=System.currentTimeMillis()
-            ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            if (!afterRestart) {
+                ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+                token=checkNotNull(Settings.activeSession(prefs)).token
+            }
+            // No second START tap, recovery enqueue or test scheduling hook.
+            // Application startup repairs WorkManager after force-stop; the
+            // OS does not run our jobs while the app remains force-stopped.
             ui.waitUntil(480_000) {
                 val state=Settings.snapshot(prefs)
                 if (state.updatedAtMillis>=requested && state.phase==HunterRunPhase.FAILED)
@@ -291,60 +365,97 @@ class HunterExpandedAutonomousAcceptanceTest {
                 val now=SystemClock.elapsedRealtime()
                 if (now-lastCheck>=1500L) {
                     lastCheck=now
-                    com.synthesis.service.worker.HunterTargetOutcomeReceipt.forEachVerified(root) { hash,raw ->
-                        if (hash !in existing && evidence==null) {
-                            val r=JSONObject(raw)
-                            val plan=r.optJSONObject("selectedPlan")
-                            val preflight=r.optJSONObject("preflight")
-                            val grids=r.optJSONArray("completedGrids")
-                            val products=r.optJSONArray("verifiedProducts")
-                            val firstPassBands=(0 until (grids?.length() ?: 0)).mapNotNull{grids?.optJSONObject(it)}
-                                .filter { it.optInt("pass")==1 && it.optBoolean("executed") &&
-                                    it.optLong("requestedGridPoints")>0 &&
-                                    it.optLong("completedGridPoints")==it.optLong("requestedGridPoints") }
-                                .map { it.optString("band") }.toSet()
-                            val complete=firstPassBands.containsAll(setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY"))
-                            val a=plan?.optJSONArray("discoveryFiles")
-                            val b=plan?.optJSONArray("validationFiles")
-                            val verified=(0 until (products?.length() ?: 0)).mapNotNull { products?.optJSONObject(it) }
-                                .filter{it.optString("sha256").matches(Regex("[0-9a-f]{64}")) &&
-                                    it.optLong("downloadBytes")>0}
-                                .map{it.optString("filename")}.toSet()
-                            fun files(x: org.json.JSONArray?)=(0 until (x?.length() ?: 0))
-                                .mapNotNull { x?.optString(it) }.filter { it.isNotBlank() }
-                            val discovery=files(a); val validation=files(b)
-                            if (r.optString("campaign")==campaign.name && r.optString("seedPair")==pair.name &&
-                                r.optString("event")=="CURSOR_COMMITTED" && r.optLong("tic")>0 &&
-                                plan!=null && plan.optString("seedTargetScope")=="AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP" &&
-                                plan.optLong("seedTargetCount")>0 &&
-                                preflight!=null && preflight.optString("eligibility")=="ELIGIBLE" &&
-                                preflight.optInt("toi",-1)==0 && preflight.optInt("confirmed",-1)==0 &&
-                                preflight.optInt("exoMastTce",-1)==0 && preflight.optInt("exofopCtoiCount",-1)==0 &&
-                                discovery.isNotEmpty() && validation.isNotEmpty() &&
-                                discovery.toSet().intersect(validation.toSet()).isEmpty() &&
-                                verified.containsAll(discovery+validation) && complete &&
-                                r.optString("fapStatus")=="UNAVAILABLE_NOT_ESTIMATED")
-                                evidence=hash to raw
-                        }
-                        true
+                    evidence=allReceipts().filterKeys{it !in baseline}.filterValues{raw->
+                        val r=JSONObject(raw)
+                        r.optString("campaign")==campaign.name && r.optString("seedPair")==pair.name
                     }
+                    val complete=evidence.mapValues{JSONObject(it.value)}.filterValues{accepted(it)}
+                    if(identity==null) identity=complete.values.firstOrNull()?.optString("inputIdentity")
+                    val same=complete.values.filter{it.optString("inputIdentity")==identity}
+                    assertEquals("Duplicated committed TIC in the same scan",same.size,same.map{it.getLong("tic")}.toSet().size)
                 }
-                evidence!=null
+                val usable=evidence.values.map(::JSONObject).filter{accepted(it) &&
+                    it.optString("inputIdentity")==identity && it.getLong("tic")>boundary}
+                val fits=prefs.getString(Settings.LAST_VERIFIED_FITS,null)?.let{JSONObject(it)}
+                usable.size>=desired && (stage!="prepare" || interrupted.get()?.second?.let{it in evidence}==true) && (!afterRestart || (fits!=null &&
+                    fits.optString("sessionToken")==token && fits.optString("source")=="MANUAL_WORK" &&
+                    fits.optLong("tic")>boundary))
             }
-            val (hash,raw)=checkNotNull(evidence)
-            val receipt=JSONObject(raw)
-            java.io.File(activity.noBackupFilesDir,"hunter-expanded-ci-receipt.json").writeText(raw,Charsets.UTF_8)
-            Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_AUTONOMOUS_COMMITTED tic=${receipt.getLong("tic")} " +
-                "receiptSha256=$hash grids=${receipt.getJSONArray("completedGrids").length()} " +
-                "products=${receipt.getJSONArray("verifiedProducts").length()} fap=UNAVAILABLE")
+            val scoped=evidence.filterValues{JSONObject(it).optString("inputIdentity")==identity}
+            val complete=scoped.mapValues{JSONObject(it.value)}.filterValues{accepted(it)}
+            val chosen=complete.entries.sortedBy{it.value.getLong("tic")}
+            val committed=chosen.map{it.value.getLong("tic")}
+            for ((sha,r) in chosen) {
+                val precommit=r.getString("relatedPrecommitSha256")
+                val original=JSONObject(checkNotNull(scoped[precommit]){"Missing exact precommit $precommit"})
+                assertEquals("WORKER_RETURNED_PRECOMMIT",original.getString("event"))
+                assertEquals(r.getLong("tic"),original.getLong("tic"))
+                assertEquals(r.getString("inputIdentity"),original.getString("inputIdentity"))
+                Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_AUTONOMOUS_COMMITTED tic=${r.getLong("tic")} " +
+                    "receiptSha256=$sha grids=${r.getJSONArray("completedGrids").length()} " +
+                    "products=${r.getJSONArray("verifiedProducts").length()} fap=UNAVAILABLE")
+            }
+            if (!afterRestart) {
+                java.io.File(activity.noBackupFilesDir,"hunter-expanded-ci-receipt.json")
+                    .writeText(checkNotNull(scoped[chosen.first().key]),Charsets.UTF_8)
+            }
+            if(stage=="prepare") {
+                val (interruptedTic,interruptedSha)=checkNotNull(interrupted.get())
+                check(interruptedTic>committed.maxOrNull()!!)
+                check(scoped[interruptedSha]?.let{JSONObject(it).optString("event")=="WORKER_RETURNED_PRECOMMIT"}==true)
+                check(scoped.values.none{JSONObject(it).optString("relatedPrecommitSha256")==interruptedSha})
+                markerFile.writeText(JSONObject().put("token",checkNotNull(token)).put("identity",checkNotNull(identity))
+                    .put("baselineHashes",org.json.JSONArray(baseline.toList()))
+                    .put("preparedTics",org.json.JSONArray(committed.map{it.toString()}))
+                    .put("interruptedTic",interruptedTic).put("interruptedSha",interruptedSha)
+                    .put("preparedPrecommits",org.json.JSONArray(scoped.filterValues{
+                        JSONObject(it).optString("event")=="WORKER_RETURNED_PRECOMMIT"}.keys.toList()))
+                    .put("processed",prefs.getLong(Settings.PROCESSED,0)).put("pid",android.os.Process.myPid())
+                    .put("previousPair",previousPair.name).put("previousCampaign",previousCampaign.name)
+                    .put("previousAlerts",previousAlerts).toString())
+                keepSession=true
+                Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_PREPARED targets=${committed.size} boundary=${committed.maxOrNull()}")
+                return
+            }
+            if(afterRestart) {
+                assertTrue(committed.containsAll(prepared))
+                assertEquals(token,Settings.activeSession(prefs)?.token)
+                val before=files(marker!!.getJSONArray("preparedPrecommits")).toSet()
+                val interruptedSha=marker.getString("interruptedSha")
+                val recovered=chosen.single{it.value.getLong("tic")==boundary}
+                assertEquals(interruptedSha,recovered.value.getString("relatedPrecommitSha256"))
+                Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_PRECOMMIT_RECOVERED tic=$boundary precommitSha256=$interruptedSha")
+                for((sha,raw) in scoped) {
+                    val r=JSONObject(raw)
+                    // Any new precommit at or before a previously verified
+                    // committed TIC would be unnecessary repeated science.
+                    assertFalse("Repeated precommit for an already finished TIC",
+                        sha !in before && r.optString("event")=="WORKER_RETURNED_PRECOMMIT" &&
+                            r.getLong("tic")<=boundary)
+                }
+                Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_AUTO_RESUMED noStartTap=true targets=${committed.size} new=${committed.count{it>boundary}}")
+            }
+            val ledger=JSONObject().put("scope","CI_AUTONOMOUS_SAMPLE_NOT_CALIBRATION")
+                .put("preparedTics",org.json.JSONArray(prepared.sorted()))
+                .put("completeTics",org.json.JSONArray(committed))
+                .put("automaticRecoveryAfterReopen",afterRestart)
+                .put("interruptedTic",marker?.getLong("interruptedTic") ?: JSONObject.NULL)
+                .put("interruptedPrecommitSha256",marker?.getString("interruptedSha") ?: JSONObject.NULL)
+                .put("records",org.json.JSONArray(scoped.map{(hash,raw)->JSONObject().put("sha256",hash).put("raw",raw)}))
+            java.io.File(activity.noBackupFilesDir,"hunter-expanded-ci-ledger.json").writeText(ledger.toString(),Charsets.UTF_8)
             ui.onNodeWithTag("planet_hunter_stop").performScrollTo().assertIsDisplayed().performTouchInput { click() }
             ui.waitUntil(15_000){Settings.snapshot(prefs).phase==HunterRunPhase.STOPPED}
         } finally {
-            ui.runOnUiThread {
-                Settings.stopOnce(activity)
-                Settings.select(activity,previousPair)
-                Settings.selectCampaign(activity,previousCampaign)
-                Settings.setAlerts(activity,previousAlerts)
+            if(!keepSession) {
+                HunterTransportAcceptance.afterTargetCursorCommit=null
+                pauseAtCursor.complete(Unit)
+                markerFile.delete()
+                ui.runOnUiThread {
+                    Settings.stopOnce(activity)
+                    Settings.select(activity,previousPair)
+                    Settings.selectCampaign(activity,previousCampaign)
+                    Settings.setAlerts(activity,previousAlerts)
+                }
             }
         }
     }

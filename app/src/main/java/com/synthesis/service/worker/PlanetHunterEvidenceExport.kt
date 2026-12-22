@@ -17,6 +17,7 @@ internal object PlanetHunterEvidenceExport {
         val signalHistory: String? = null,
         val allStoredSignals: Map<String, *> = emptyMap<String, Any>(),
         val targetOutcomeDirectory: java.io.File? = null,
+        val unpromotedDirectory: java.io.File? = null,
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","searchPass","minSearchedPeriodDays","maxSearchedPeriodDays","gridPoints","gridPointLimit","gridDriftDaysPerStep","minRequiredEpochs","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
@@ -101,6 +102,21 @@ internal object PlanetHunterEvidenceExport {
 
     private val rawGson = com.google.gson.GsonBuilder().disableHtmlEscaping().serializeNulls().create()
 
+    /** Include every verified historical unpromoted receipt, not just the
+     * last run's diagnostics. A missing legacy FAP field is not a probability.
+     * Hash/JSON/schema checks verify local bytes only, not the underlying FITS. */
+    private fun unpromoted(s: Snapshot, consume: (String,String,JsonObject)->Unit) =
+        HunterTargetOutcomeReceipt.forEachVerified(s.unpromotedDirectory){hash,raw->
+            val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
+                HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_UNPROMOTED_V1" &&
+                    (HunterEvidenceIdentity.integer(it,"tic") ?: 0L)>0L &&
+                    it.get("diagnostic")?.isJsonObject==true &&
+                    (it.get("fapStatus") == null || it.get("fapStatus").isJsonNull ||
+                        HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED")
+            }
+            if(row==null) false else {consume(hash,raw,row);true}
+        }
+
     fun json(s: Snapshot): String = StringWriter().apply { writeJson(s, this) }.toString()
 
     fun writeJson(s: Snapshot, output: Writer) {
@@ -126,6 +142,13 @@ internal object PlanetHunterEvidenceExport {
             addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
             addProperty("catalog_disposition",candidate?.let { HunterEvidenceIdentity.text(it,"catalogDisposition") } ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
+            addProperty("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            addProperty("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            add("probability_semantics",JsonObject().apply {
+                addProperty("FAP","Noise/systematics false alarm for the complete search procedure")
+                addProperty("FPP","Astrophysical false-positive posterior conditional on signal and scenario model")
+                addProperty("NFPP","Nearby-source false-positive posterior conditional on signal and scenario model")
+            })
             add("period_uncertainty_days",JsonNull.INSTANCE)
             add("epoch_uncertainty_btjd_days",JsonNull.INSTANCE)
             add("depth_uncertainty_ppm",JsonNull.INSTANCE)
@@ -196,7 +219,26 @@ internal object PlanetHunterEvidenceExport {
             "\n  \"target_outcome_receipt_count\": ${outcomeAudit.verified}," +
             "\n  \"target_outcome_rejected_count\": ${outcomeAudit.rejected}," +
             "\n  \"target_outcome_oversized_count\": ${outcomeAudit.oversized}," +
-            "\n  \"target_outcome_unreadable_shards\": ${outcomeAudit.unreadableShards}\n}\n")
+            "\n  \"target_outcome_unreadable_shards\": ${outcomeAudit.unreadableShards},\n  \"unpromoted_signal_receipts\": [")
+        var rejectedReviewRows=0L
+        val reviewAudit=unpromoted(s){hash,raw,row->
+            if(rejectedReviewRows++>0) output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(JsonObject().apply {
+                addProperty("verified_unpromoted_receipt_sha256",hash)
+                addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
+                addProperty("raw_receipt_json",raw)
+                addProperty("fits_bytes_rechecked_on_export",false)
+                addProperty("export_classification","UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
+                add("receipt",row)
+            },output)
+        }
+        output.write("\n  ],\n  \"unpromoted_signal_export_scope\": \"LIVE_APPEND_ONLY_REVIEW_RECEIPTS_NOT_A_CALIBRATION_POPULATION\","+
+            "\n  \"unpromoted_signal_directory_present\": ${reviewAudit.directoryPresent},"+
+            "\n  \"unpromoted_signal_receipt_count\": ${reviewAudit.verified},"+
+            "\n  \"unpromoted_signal_rejected_count\": ${reviewAudit.rejected},"+
+            "\n  \"unpromoted_signal_oversized_count\": ${reviewAudit.oversized},"+
+            "\n  \"unpromoted_signal_unreadable_shards\": ${reviewAudit.unreadableShards}\n}\n")
     }
 
     private val monoFields = listOf("dipDepthPpm", "thresholdWidthLowerHours", "thresholdWidthUpperHours",
@@ -226,7 +268,10 @@ internal object PlanetHunterEvidenceExport {
         val columns=common+buildFields.keys.map { "exporter_$it" }+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
             "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }+
             listOf("declared_product_linkage", "fits_bytes_rechecked_on_export", "rejected_archive_receipt_count",
-                "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count")
+                "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count",
+                "verified_unpromoted_receipt_sha256","unpromoted_signal_record_json",
+                "unpromoted_signal_rejected_count","unpromoted_signal_oversized_count","unpromoted_signal_unreadable_shards",
+                "fpp_status","nfpp_status")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -254,7 +299,7 @@ internal object PlanetHunterEvidenceExport {
                 monoFields.map { numberOrText(measurement, it) } +
                 listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?:
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
-            output.write((payload + listOf("", "", "")).joinToString(",",transform=::csv)+"\r\n")
+            output.write((payload + List(8){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED")).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
@@ -263,13 +308,34 @@ internal object PlanetHunterEvidenceExport {
         val lastRun = obj(s.lastSourceReceipt)
         if (!written || lastRun?.has("scopeNotEvaluated") == true || lastRun?.has("ebWithheld") == true)
             row(null)
-        if (audit.rejectedEntries != 0L || audit.rejectedLegacyKeys != 0L || audit.rejectedMonoKeys != 0L) {
+        val unpromotedAudit=unpromoted(s){hash,raw,record->
+            val values=MutableList(columns.size){""}
+            fun field(k:String,v:String){values[columns.indexOf(k)]=v}
+            field("evidence_status","UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
+            field("fap_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("source_scope","verified_unpromoted_receipt")
+            field("tic",numberOrText(record,"tic"))
+            field("campaign",numberOrText(record,"campaign"))
+            field("analysisRevision",numberOrText(record,"analysisRevision"))
+            field("verified_unpromoted_receipt_sha256",hash)
+            field("unpromoted_signal_record_json",raw)
+            field("fits_bytes_rechecked_on_export","false")
+            buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
+            output.write(values.joinToString(",",transform=::csv)+"\r\n")
+        }
+        if (audit.rejectedEntries != 0L || audit.rejectedLegacyKeys != 0L || audit.rejectedMonoKeys != 0L ||
+            unpromotedAudit.rejected != 0L || unpromotedAudit.oversized != 0L || unpromotedAudit.unreadableShards != 0) {
             val diagnostic = MutableList(columns.size) { "" }
             diagnostic[0] = "RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"
             buildFields.values.forEachIndexed { index, value -> diagnostic[common.size+index]=value.orEmpty() }
-            diagnostic[columns.size - 3] = audit.rejectedEntries.toString()
-            diagnostic[columns.size - 2] = audit.rejectedLegacyKeys.toString()
-            diagnostic[columns.size - 1] = audit.rejectedMonoKeys.toString()
+            diagnostic[columns.indexOf("rejected_archive_receipt_count")] = audit.rejectedEntries.toString()
+            diagnostic[columns.indexOf("rejected_legacy_storage_key_count")] = audit.rejectedLegacyKeys.toString()
+            diagnostic[columns.indexOf("rejected_mono_storage_key_count")] = audit.rejectedMonoKeys.toString()
+            diagnostic[columns.indexOf("unpromoted_signal_rejected_count")]=unpromotedAudit.rejected.toString()
+            diagnostic[columns.indexOf("unpromoted_signal_oversized_count")]=unpromotedAudit.oversized.toString()
+            diagnostic[columns.indexOf("unpromoted_signal_unreadable_shards")]=unpromotedAudit.unreadableShards.toString()
             output.write(diagnostic.joinToString(",", transform = ::csv) + "\r\n")
         }
     }

@@ -66,6 +66,36 @@ internal object HunterTargetOutcomeReceipt {
         }
         return stats
     }
+    /** Recover the terminal receipt from the exact durable precommit recorded
+     * by the same transaction that advanced the scientific cursor.
+     * A retry after a process death must not repeat the committed science.
+     * The derived bytes are deterministic on the same JSON implementation. */
+    fun committedFromPrecommit(
+        root: File, precommitSha: String, tic: Long, campaign: String,
+        seedPair: String, sourceDigest: String,
+    ): ByteArray {
+        require(precommitSha.matches(Regex("[0-9a-f]{64}")) && tic > 0)
+        val path = root.toPath().resolve(precommitSha.take(2)).resolve("$precommitSha.json")
+        if (!Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS) || Files.size(path) > 8L * 1024 * 1024)
+            throw IOException("Missing or oversized Hunter precommit")
+        val bytes = Files.readAllBytes(path)
+        val actual = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        if (actual != precommitSha) throw IOException("Hunter precommit integrity")
+        val record = try {
+            JSONObject(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
+        } catch (e: Exception) {
+            throw IOException("Invalid Hunter precommit", e)
+        }
+        if (record.optString("schema") != "SINTESYS_HUNTER_TARGET_OUTCOME_V1" ||
+            record.optString("event") != "WORKER_RETURNED_PRECOMMIT" ||
+            !record.isNull("relatedPrecommitSha256") ||
+            record.optLong("tic") != tic || record.optString("campaign") != campaign ||
+            record.optString("seedPair") != seedPair || record.optString("inputIdentity") != sourceDigest)
+            throw IOException("Hunter precommit scope mismatch")
+        return record.put("event", "CURSOR_COMMITTED")
+            .put("relatedPrecommitSha256", precommitSha).toString().toByteArray(Charsets.UTF_8)
+    }
+
     fun build(
         tic: Long, campaign: String, seedPair: String, sourceDigest: String, writer: JSONObject,
         selectedPlan: JSONObject, products: JSONArray, gridReceipts: List<JSONObject>,
@@ -99,5 +129,6 @@ internal object HunterTargetOutcomeReceipt {
             .put("coverageClaim","PARTIAL_WORKER_RECEIPT_NOT_COMPLETE_CALIBRATION_ENDPOINT")
             .put("calibrationEndpointStatus","UNRESOLVED_NOT_FULL_WORKER")
             .put("nullAdjudication","NOT_PERFORMED").put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("fppStatus","UNAVAILABLE_NOT_ESTIMATED").put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
     }
 }

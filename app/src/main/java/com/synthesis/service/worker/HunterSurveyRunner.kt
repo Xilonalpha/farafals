@@ -1,4 +1,5 @@
 package com.synthesis.service.worker
+import com.synthesis.engine.xilon.HunterTransitCoverageReview
 import com.synthesis.engine.xilon.measuredRows
 import com.synthesis.engine.xilon.thirdAliasConflict
 
@@ -129,11 +130,19 @@ internal class HunterSurveyRunner @Inject constructor(
         // Bounded by selected target products; no photometry is retained.
         private var evidenceTarget: Long? = null
         private val evidenceProducts = linkedMapOf<String,JSONObject>()
+        private val unpromotedReferences = linkedSetOf<String>()
         fun startTargetEvidence(tic: Long) {
             evidenceTarget = tic
             evidenceProducts.clear()
+            unpromotedReferences.clear()
         }
         fun targetProductEvidence() = org.json.JSONArray(evidenceProducts.values.map { JSONObject(it.toString()) })
+        fun recordUnpromoted(hash: String): String {
+            check(hash.matches(Regex("[0-9a-f]{64}")))
+            unpromotedReferences.add(hash)
+            return hash
+        }
+        fun unpromotedEvidence() = unpromotedReferences.toList()
 
 
         fun checkActive() {
@@ -595,23 +604,24 @@ internal class HunterSurveyRunner @Inject constructor(
         val completedGrids = mutableListOf<JSONObject>()
         var shortBandReview: JSONObject? = null
         var hasReviewBox = false
-        fun retainShortReview(review: JSONObject): String {
+        fun retainPassReview(review: JSONObject, lane: String): String {
             val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
                         .put("receiptWriterBuild", receiptWriterBuild())
-                .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane","SHORT_PERIOD")
+                .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane",lane)
                 .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
-                .put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
+                .put("inputIdentity",inputDigest).put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
                 .put("discoveryProducts",a.receipt()).put("validationProducts",holdout.receipt())
-                .put("diagnostic",review)
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("diagnostic",review)
             val payload = receipt.toString().toByteArray(Charsets.UTF_8)
             checkResources(payload.size)
             state.checkActive()
             return try {
-                HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-unpromoted-v1"),payload)
+                state.recordUnpromoted(HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-unpromoted-v1"),payload))
             } catch (e: IOException) {
                 throw HunterResumableTransport.LocalStorage(e)
             }
         }
+        fun retainShortReview(review: JSONObject): String = retainPassReview(review,"SHORT_PERIOD")
         fun terminal(kind: Kind, unvetted: JSONObject? = null): Search {
             val evidence = unvetted ?: shortBandReview?.let { JSONObject() }
             shortBandReview?.let { evidence?.put("shortPeriodReview", it) }
@@ -1095,6 +1105,14 @@ internal class HunterSurveyRunner @Inject constructor(
                     JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
                 return summarizeNativeTrialEvidence(result,progress)
             }
+            fun coverageReview(period: Double, epoch: Double, hours: Double,
+                               checkActive: () -> Unit): JSONObject {
+                fun describe(rows: List<RawFitsCadence>) = HunterTransitCoverageReview.evaluate(
+                    rows.asSequence().map { it.btjd }, period, epoch, hours, checkActive) ?: JSONObject.NULL
+                return JSONObject().put("scope","FIXED_A_CADENCE_COVERAGE_ONLY_NO_VETO_OR_FAP")
+                    .put("upstreamRevision","e752373d025efafd764a2534121ff682e6c4b28c")
+                    .put("A_used",describe(residualA)).put("B_used",describe(availableB))
+            }
             suspend fun unvalidatedAlternatives(reason: String): JSONObject {
                 val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
                     .put("astropyBls",nativePeriodReview())
@@ -1119,6 +1137,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     val h = predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
                     val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
                     val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
+                    trace.put("transitCoverageReview", coverageReview(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
                     trace.put("dominantFixedBReview",JSONObject().put("status",h.status).put("covered",h.covered)
                         .put("supported",h.supported).put("control",h.control)
                         .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
@@ -1178,10 +1197,25 @@ internal class HunterSurveyRunner @Inject constructor(
             val local = HunterEphemeris(p.tic, bls.bestPeriodDays, bls.bestEpochBtjd, bls.transitDurationHours)
             val independent = residualB ?: holdout.data
             val activeTimes = residualA.asSequence().map { it.btjd } + independent.asSequence().map { it.btjd }
-            if (masks.any { previous ->
-                    HunterTceMatcher.compare(local, previous, a.data.first().btjd, holdout.data.last().btjd)
-                        ?.let { it.multiplier == 1 || HunterTceMatcher.hasPairedCoverage(it, local, previous, activeTimes) } == true
-                }) return terminal(Kind.DUPLICATE_REVIEW)
+            val previousMaskMatches = masks.mapNotNull { previous ->
+                val match=HunterTceMatcher.compare(local,previous,a.data.first().btjd,holdout.data.last().btjd)
+                    ?: return@mapNotNull null
+                if(match.multiplier==1 || HunterTceMatcher.hasPairedCoverage(match,local,previous,activeTimes))
+                    previous to match else null
+            }
+            fun dominantTrialEvidence() = JSONObject().put("trialPeriodDays",local.periodDays)
+                .put("epochBtjd",local.epochBtjd).put("durationHours",local.durationHours)
+                .put("depthPpm",bls.transitDepthPpm).put("uncalibratedSde",bls.uncensoredSde ?: JSONObject.NULL)
+            if(previousMaskMatches.isNotEmpty()) return terminal(Kind.DUPLICATE_REVIEW,
+                JSONObject().put("scope","DUPLICATE_RESIDUAL_ORBITAL_REVIEW_NOT_PROMOTED")
+                    .put("reason","MATCHES_PREVIOUS_MASK").put("pass",pass)
+                    .put("dominantTrial",dominantTrialEvidence())
+                    .put("matchedMasks",org.json.JSONArray(previousMaskMatches.map{(prior,m)->
+                        JSONObject().put("periodDays",prior.periodDays).put("epochBtjd",prior.epochBtjd)
+                            .put("durationHours",prior.durationHours).put("multiplier",m.multiplier)
+                            .put("relativePeriodError",m.relativePeriodError)
+                            .put("phaseErrorDays",m.maximumPhaseErrorDays)
+                    })).put("alternativeStatus","NOT_EVALUATED_AFTER_DUPLICATE_MASK"))
 
             val sources = catalog ?: catalogue(p, state).also { catalog = it }
             val startBtjd = a.data.first().btjd
@@ -1318,6 +1352,9 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("crossTrendEvidence",referenceEvidence(local.periodDays,local.epochBtjd,local.durationHours,
                         bls.transitDepthPpm/1e6) { samplingContext.ensureActive(); state.checkActive() })
                     .put("fixedBoxHarmonicReview",harmonicEvidence)
+                    .put("transitCoverageReview",coverageReview(local.periodDays,local.epochBtjd,local.durationHours) {
+                        samplingContext.ensureActive(); state.checkActive()
+                    })
                     .put("gridResolution",resolution?.let {
                         JSONObject().put("A_nearestLogStepDriftBoundMinutes",it.maxHalfStepTimingDriftMinutes)
                             .put("phaseBinMinutes",it.phaseBinMinutes).put("fitDurationInPhaseBins",it.durationInPhaseBins)
@@ -1384,6 +1421,25 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("catalogTimingMarginDays", event.timing?.errors
                             ?.timingMarginDays(event.ephemeris, startBtjd, endBtjd)?.takeIf { it.isFinite() } ?: JSONObject.NULL)
                 })
+            fun retainedMaskDecision(reason: String) = JSONObject()
+                .put("scope","RESIDUAL_MASK_DECISION_NOT_A_NEW_PLANET").put("reason",reason).put("pass",pass)
+                .put("dominantTrial",dominantTrialEvidence())
+                .put("localNumericalDecision",failure?.encode() ?: JSONObject.NULL)
+                .put("catalogAssessment",assessment.name).put("catalogCoverage",sources.coverage(p.tic))
+                .put("trustedCatalogMatches",matchRecords(trustedMatches))
+                .put("maskEligibleMatches",matchRecords(maskEligibleMatches))
+                .put("A_oddEven",af.oddEvenSigmaDiff).put("A_secondary",af.secondarySnr)
+                .put("B_oddEven",bf.oddEvenSigmaDiff).put("B_secondary",bf.secondarySnr)
+                .put("B_status",held.status).put("B_covered",held.covered).put("B_supported",held.supported)
+                .put("B_controls",org.json.JSONArray(held.controls.map{c->
+                    JSONObject().put("hits",c.hits).put("covered",c.covered)
+                }))
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            // A trusted prior event can supply a historical mask despite a local
+            // failure. Preserve that failed pass before it can disappear from
+            // the next residual iteration; this does not promote or alert it.
+            if(failure!=null) retainPassReview(retainedMaskDecision("LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY"),
+                "REJECTED_RESIDUAL_PASS")
             // Even a numerical pass can be a periodic variable. If ALL fixed-A
             // sector model comparisons prefer a sinusoid, perform the same
             // resumable A-ranked alternative search otherwise used after a failed
@@ -1446,11 +1502,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 // In the blind campaigns the residual series is defined solely by the
                 // fit in A, not by catalogue ephemerides or by flux from B.
                 if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
-                    return terminal(Kind.HARMONIC_REVIEW)
+                    return terminal(Kind.HARMONIC_REVIEW,retainedMaskDecision("HARMONIC_ONLY_NO_RESIDUAL_MASK"))
                 local
             } else if (uniqueEarlierAlias == null) {
                 if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
-                    return terminal(Kind.HARMONIC_REVIEW)
+                    return terminal(Kind.HARMONIC_REVIEW,retainedMaskDecision("HARMONIC_ONLY_NO_RESIDUAL_MASK"))
                 local
             } else {
                 val (event, match) = uniqueEarlierAlias
@@ -1517,6 +1573,26 @@ internal class HunterSurveyRunner @Inject constructor(
         val scope = campaign.checkpoint(HunterResiduals.checkpointScope(pair)) +
             if (broaden) HunterSurveyCoverage.PAIRED_ROSTER_POLICY + "_" else ""
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
+        val pendingOutcomeKey = scope + "pending_outcome_commit"
+        val outcomeRoot = File(context.noBackupFilesDir, "hunter-target-outcomes-v1")
+        // The cursor transaction persists a pointer to its verified precommit.
+        // Recover the missing terminal record before touching another target,
+        // even if new catalogue inputs will subsequently require a fresh scan.
+        fun finishPendingOutcome(): Boolean {
+            val precommit = prefs.getString(pendingOutcomeKey, null) ?: return true
+            state.checkActive()
+            try {
+                val payload = HunterTargetOutcomeReceipt.committedFromPrecommit(
+                    outcomeRoot, precommit, prefs.getLong(scope + "cursor", 0L),
+                    campaign.name, pair.name, prefs.getString(scope + "digest", null).orEmpty())
+                checkResources(payload.size)
+                HunterSignalHistory.persistUnpromoted(outcomeRoot, payload)
+            } catch (e: IOException) {
+                throw HunterResumableTransport.LocalStorage(e)
+            }
+            return Settings.commitWhileCurrent(prefs, state.session) { it.remove(pendingOutcomeKey) }
+        }
+        if (!finishPendingOutcome()) return Outcome.ABORTED
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
         }
@@ -1634,6 +1710,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 return Outcome.YIELDED
             }
             val (tic, indexedProducts, cadenceInventory) = queue.next()
+            if (BuildConfig.DEBUG) Log.i("HunterTransport","HUNTER_TARGET_BEGIN campaign=${campaign.name} pair=${pair.name} tic=$tic")
             val monoProducts = if (mono) indexesAll.mapNotNull { it.first[tic] }.sortedBy { it.sector } else emptyList()
             // The chosen products, rather than nominal configured sectors,
             // define the A/B observation span. HunterPair still checks nonempty
@@ -1654,16 +1731,17 @@ internal class HunterSurveyRunner @Inject constructor(
             fun outcomeRecord(event: String, result: Search? = null,
                               cursor: HunterStatus? = null, savedCount: Int? = null,
                               alertEligible: Int? = null, pending: PendingGrid? = null,
-                              diagnosticType: String? = null, precommitSha: String? = null): String {
+                              diagnosticType: String? = null): String {
                 val record = HunterTargetOutcomeReceipt.build(tic,campaign.name,pair.name,digest,
                     receiptWriterBuild(),selectedPlan(),state.targetProductEvidence(),
                     result?.completedGrids ?: pending?.completed.orEmpty(),pending?.receipt,event,
                     result?.status?.encode(),cursor?.encode(),result?.rows?.size,savedCount,
-                    alertEligible,result?.campaignSelection,diagnosticType,precommitSha)
+                    alertEligible,result?.campaignSelection,diagnosticType)
+                    .put("unpromotedEvidenceSha256",org.json.JSONArray(state.unpromotedEvidence()))
                 val payload = record.toString().toByteArray(Charsets.UTF_8)
                 checkResources(payload.size)
                 return try {
-                    HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-target-outcomes-v1"),payload)
+                    HunterSignalHistory.persistUnpromoted(outcomeRoot,payload)
                 } catch (e: IOException) {
                     throw HunterResumableTransport.LocalStorage(e)
                 }
@@ -1809,7 +1887,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     checkResources(payload.size)
                     state.checkActive()
                     val sha = try {
-                        HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir, "hunter-unpromoted-v1"), payload)
+                        state.recordUnpromoted(HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir, "hunter-unpromoted-v1"), payload))
                     } catch (e: IOException) {
                         throw HunterResumableTransport.LocalStorage(e)
                     }
@@ -1847,6 +1925,7 @@ internal class HunterSurveyRunner @Inject constructor(
             summary.put("targetOutcomeSha256",targetOutcomeSha)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
+                    .putString(pendingOutcomeKey,targetOutcomeSha)
                     .putLong(scope + "considered",considered).putLong(scope + "searched",searched)
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
@@ -1891,13 +1970,10 @@ internal class HunterSurveyRunner @Inject constructor(
                         .putString(Settings.LATEST, row.toString())
                 }
             }) return Outcome.ABORTED
-            // A second record only after cursor transaction succeeds. If this
-            // audit write fails, the precommit record still exists and remains
-            // explicitly incomplete; do not pretend notification delivery.
-            try { outcomeRecord("CURSOR_COMMITTED",result,reason,saved.size,catalogAlertEligibleCount,precommitSha=targetOutcomeSha) }
-            catch (e: Exception) {
-                if (BuildConfig.DEBUG) Log.w("HunterTransport","TARGET_OUTCOME_COMMIT_RECEIPT_FAILED type=${diagnostic(e)}")
-            }
+            if (BuildConfig.DEBUG) HunterTransportAcceptance.afterTargetCursorCommit?.invoke(tic,targetOutcomeSha)
+            // The second record is linked to the persisted cursor transaction.
+            // If storage fails, retry repairs that record, not the completed target.
+            if (!finishPendingOutcome()) return Outcome.ABORTED
             targetCheckpoints.deleteRecursively()
             // Persist the signal receipt first; explicit STOP prevents a later alert.
             saved.filter { row ->
