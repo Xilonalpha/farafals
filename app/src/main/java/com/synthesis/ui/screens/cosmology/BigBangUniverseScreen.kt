@@ -192,16 +192,18 @@ fun BigBangUniverseScreen(
                             label = { Text(epoch.name, fontSize = 11.sp) }
                         )
                     }
-                    val preRecSelected = currentZ > 1100.0
-                    FilterChip(
-                        selected = preRecSelected,
-                        modifier = Modifier.testTag("cosmology_pre_recombination"),
-                        onClick = {
-                            logRedshiftU = ln(1.0 + 2000.0).toFloat().coerceIn(0f, maxU)
-                        },
-                        label = { Text("Pre-Recombinare (z = 2000)", fontSize = 11.sp) }
-                    )
                 }
+                // The out-of-domain example must remain reachable without
+                // scrolling a nested horizontal list, especially in landscape
+                // with enlarged fonts. Keep the epoch list above unchanged.
+                FilterChip(
+                    selected = currentZ > 1100.0,
+                    modifier = Modifier.fillMaxWidth().testTag("cosmology_pre_recombination"),
+                    onClick = {
+                        logRedshiftU = ln(1.0 + 2000.0).toFloat().coerceIn(0f, maxU)
+                    },
+                    label = { Text("Pre-Recombinare (z = 2000)", fontSize = 11.sp) }
+                )
 
                 if (!snapshotMatchesSelection) {
                     Column(modifier = Modifier.fillMaxWidth().testTag("cosmology_pending_result").padding(8.dp),

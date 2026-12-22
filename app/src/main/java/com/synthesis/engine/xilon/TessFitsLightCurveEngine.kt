@@ -172,11 +172,12 @@ class TessFitsLightCurveEngine @Inject constructor(
                                      val rows: List<RawFitsCadence>, val bytes: Int, val sha256: String)
 
     private suspend fun loadVerifiedCurve(
-        product: MastProductRef, tic: String, preserveNativeSampling: Boolean = false
+        product: MastProductRef, tic: String, preserveNativeSampling: Boolean = false,
+        downloadUrl: String? = null, client: OkHttpClient = okHttpClient
     ): VerifiedCurve {
-        val url = "https://mast.stsci.edu/api/v0.1/Download/file?uri=" +
-            URLEncoder.encode(product.dataUri, "UTF-8")
-        return downloadFitsFile(url).use { owned ->
+        val url = downloadUrl ?: ("https://mast.stsci.edu/api/v0.1/Download/file?uri=" +
+            URLEncoder.encode(product.dataUri, "UTF-8"))
+        return downloadFitsFile(url, client).use { owned ->
             val parseContext = kotlinx.coroutines.currentCoroutineContext()
             parseContext.ensureActive()
             val table = parseTessFitsLightCurve(owned.file) { parseContext.ensureActive() }
@@ -198,29 +199,40 @@ class TessFitsLightCurveEngine @Inject constructor(
 
     /** The published WASP-12 reference uses sector 20 two-minute SPOC observations. */
     internal suspend fun loadWasp12ArchivePhotometry(): TessArchivePhotometry = withContext(Dispatchers.IO) {
-        // Pinned to the SPOC file listed by STScI in tesscurl_sector_20_lc.sh.
-        // The file is downloaded (not bundled) and headers are verified before using any samples.
-        val products = listOf(MastProductRef(
-            dataUri = "mast:TESS/product/tess2019357164649-s0020-0000000086396382-0165-s_lc.fits",
+        // Pinned STScI sector-20 product. Both official delivery routes served
+        // identical bytes during the transport regression. Keep the MAST product
+        // identifier distinct from the actual transport URL.
+        val product = MastProductRef(
+            dataUri = WASP12_DATA_URI,
             provenance = "SPOC • official STScI sector 20 product list",
             sectorLabel = "Sector $WASP12_SECTOR",
             indexedSector = WASP12_SECTOR
-        ))
-        for (product in products) {
+        )
+        val routes = wasp12OfficialArchiveUrls()
+        val client = okHttpClient.newBuilder().callTimeout(25, java.util.concurrent.TimeUnit.SECONDS).build()
+        val failures = mutableListOf<String>()
+        for (url in routes) {
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            val curve = try { loadVerifiedCurve(product, WASP12_TIC) }
+            val curve = try { loadVerifiedCurve(product, WASP12_TIC, downloadUrl = url, client = client) }
                 catch (e: CancellationException) { throw e }
-                catch (_: RejectedCurve) { continue }
-                catch (_: java.io.IOException) { continue }
+                catch (e: IOException) {
+                    // A second official origin is for transient transport errors
+                    // only. Never retry a failed trust or local storage check.
+                    if (e is FitsMemoryBudgetExceeded ||
+                        !wasp12MayRetryTransport(e, (e as? MastFitsHttp)?.status)) throw e
+                    failures += "${java.net.URI(url).host}: ${e.javaClass.simpleName}" +
+                        if (e is MastFitsHttp) " ${e.status}" else ""
+                    continue
+                }
             val table = curve.table
-            if (table.sector != WASP12_SECTOR || !matchesTessCadence(table.nativeCadenceSeconds, 120)) continue
-            if (table.fluxColumnName != "PDCSAP_FLUX") continue
+            if (table.sector != WASP12_SECTOR || !matchesTessCadence(table.nativeCadenceSeconds, 120) ||
+                table.fluxColumnName != "PDCSAP_FLUX") throw RejectedCurve("WASP12_PRODUCT_METADATA_MISMATCH")
             val points = normalizeTessArchivePhotometry(table.times, table.fluxes, table.fluxErrors)
-            if (points.size < 40) continue
+            if (points.size < 40) throw RejectedCurve("INSUFFICIENT_WASP12_CADENCES")
             return@withContext TessArchivePhotometry(WASP12_TIC, WASP12_SECTOR, product.dataUri,
-                table.fluxColumnName, requireNotNull(table.nativeCadenceSeconds), points)
+                table.fluxColumnName, requireNotNull(table.nativeCadenceSeconds), points, url, curve.sha256)
         }
-        error("MAST: no verified SPOC PDCSAP 120-second light curve for WASP-12 (TIC $WASP12_TIC, sector $WASP12_SECTOR)")
+        error("MAST: no verified SPOC PDCSAP 120-second light curve for WASP-12 (TIC $WASP12_TIC, sector $WASP12_SECTOR): ${failures.joinToString("; ")}")
     }
 
     // Conservative isolated-dip screening, not a confirmed transit or calibrated FAP.

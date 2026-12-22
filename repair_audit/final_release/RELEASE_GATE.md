@@ -377,3 +377,40 @@ No test assertion or threshold is relaxed. The residual LHS scientific
 benchmark and SIMBAD provider outage retain their actual failing verdicts
 if repeated by CI; the product is not described as fully scientifically
 validated. This gate still does not sign or publish.
+
+### 22 December cumulative blocking-check follow-up
+Candidate cf48d5f4591ec059fd1e86157dfee600bbc5c434 APK run 51143694160
+passed 793 JVM tests (0 failures/errors/skips), lint 0 errors/56 warnings.
+The exported debug APK is 86,090,781 bytes, SHA-256
+108d7aea0c1060e48f36f435d948f6b64c1fabf04c0c52a21dd693db3d6731d6;
+its archive digest, v2 debug signature and exact source SHA embedded in DEX
+were independently verified. Not a signed release AAB.
+
+Visual run 51140499038 on 2859617 exposed the out-of-domain cosmology chip
+nested in horizontal scrolling (candidate assertion line 590), most often
+on smaller and enlarged-font displays. Place that existing chip on its own
+vertical row without changing its selection or physics; the existing real
+tap and warning assertions remain intact. Baseline-only failures remain
+baseline evidence. In one focused 393dp form test, Pixel Launcher ANR
+occurred before the workflow script began and the IME assertion then timed
+out; do not suppress the failure or misattribute it to the app. Recheck
+the existing route on the final exact CI commit.
+
+The live WASP-12 test on one candidate emulator returned no verified FITS.
+Preserve the exact SPOC product and every FITS check; use official STScI
+archive transport with the official MAST file API as transient-error
+fallback, retaining the actual source URL and SHA-256 in observation
+provenance. Both URLs plus the STScI alias returned HTTP 200 on the host
+with 1,926,720 identical FITS bytes (SHA-256
+bf74a16f6e0c40b693a66de922e142d446cb44cee5bb7f26843062e436957f63).
+Trust failures, rate limits and data/identity failures remain non-success.
+Host TessArchivePhotometryTest 3/3 passed with original normalization
+and ground-export tests; full application/Android validation still required.
+
+See [actual worker recovery](../planet_hunter/hunter-sensitivity-20261222/device-resume-2859617/README.md).
+The independent FAP/FPP/NFPP scientific acceptance remains open and no
+local probabilities are enabled; the preceding measured weak-signal
+sensitivity failure and false-positive challenge remain in the scientific
+dossier. Reproduced GERBLS correction and validated existing diagnostics
+cannot establish combined-engine superiority or a calibrated conditional
+probability. Do not sign until science and every release gate pass.

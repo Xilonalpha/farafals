@@ -1708,7 +1708,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     hostStar = "WASP-12",
                     isRealData = true,
                     timeScale = PhotometricTimeScale.BJD_TDB,
-                    timeOriginNote = "Arhivă MAST/TESS • S${data.sector} • ${data.cadenceSeconds} s • ${data.fluxColumn} • QUALITY=0 • BTJD + 2457000 → BJD_TDB; flux / mediana seriei; ${data.dataUri}",
+                    timeOriginNote = "Arhivă MAST/TESS • S${data.sector} • ${data.cadenceSeconds} s • ${data.fluxColumn} • QUALITY=0 • BTJD + 2457000 → BJD_TDB; flux / mediana seriei; ${data.dataUri}; ${data.sourceUrl}; SHA-256 ${data.fitsSha256}",
                     archiveDataUri = data.dataUri,
                     photometricOrigin = PhotometricOrigin.TESS_ARCHIVE
                 )
