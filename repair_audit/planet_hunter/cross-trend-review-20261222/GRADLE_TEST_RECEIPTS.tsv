@@ -1,0 +1,16 @@
+suite	tests	passed	failed	skipped	seconds
+com.synthesis.engine.xilon.HunterBlsCheckpointTest	7	7	0	0	2.639
+com.synthesis.engine.xilon.HunterBoundarySplitTest	3	3	0	0	0.004
+com.synthesis.engine.xilon.HunterChronologicalSpaceTest	4	4	0	0	0.33
+com.synthesis.engine.xilon.HunterCoherentShadowTest	2	2	0	0	0.006
+com.synthesis.engine.xilon.HunterCorrelatedTransitDiagnosticTest	3	3	0	0	0.083
+com.synthesis.engine.xilon.HunterCrossTrendReviewTest	4	4	0	0	0.04
+com.synthesis.engine.xilon.HunterHoldoutChronologyTest	2	2	0	0	0.001
+com.synthesis.engine.xilon.HunterJointTransitDiagnosticTest	6	6	0	0	0.02
+com.synthesis.engine.xilon.HunterMetadataIdentityTest	2	2	0	0	0.007
+com.synthesis.engine.xilon.HunterOrbitalAssociationTest	3	3	0	0	0.032
+com.synthesis.engine.xilon.HunterPairedTimingCoverageTest	2	2	0	0	0.0
+com.synthesis.engine.xilon.HunterResidualsTest	9	9	0	0	0.012
+com.synthesis.engine.xilon.HunterSectorPlannerTest	5	5	0	0	0.387
+com.synthesis.engine.xilon.HunterSurveyCoverageTest	2	2	0	0	0.002
+com.synthesis.engine.xilon.HunterWindowEvidenceTest	4	4	0	0	0.003

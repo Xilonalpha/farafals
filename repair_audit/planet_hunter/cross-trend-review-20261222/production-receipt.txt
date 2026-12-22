@@ -1,0 +1,1 @@
+60 rows byte-identical between exact source extraction and compiled production

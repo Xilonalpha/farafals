@@ -21,6 +21,7 @@ internal object HunterCorrelatedTransitDiagnostic {
     data class Fit(
         val baseline: Double, val baselineSlopePerDay: Double, val primaryDepth: Double,
         val secondaryDepth: Double, val secondaryConditionalError: Double, val rows: Long,
+        val primaryConditionalError: Double, val depthDifferenceConditionalError: Double,
     )
 
     /** Conditional model-sensitivity evidence for an A-frozen ephemeris. These
@@ -75,6 +76,15 @@ internal object HunterCorrelatedTransitDiagnostic {
     ): Fit? {
         require(exposureDays.isFinite() && exposureDays > 0 &&
             exposureDays < minOf(primary.period,secondary.period) / 2)
+        return fitProfiles(samples, { primary.exposureProfile(it,exposureDays) },
+            { secondary.exposureProfile(it,exposureDays) }, noise, checkCancelled)
+    }
+
+    /** Same celerite2-verified exponential-covariance solver with independently
+     * defined normalized exposure-integrated templates. */
+    internal fun fitProfiles(samples: Sequence<HunterJointTransitDiagnostic.Sample>,
+        primaryProfile: (Double) -> Double, secondaryProfile: (Double) -> Double,
+        noise: Noise, checkCancelled: () -> Unit = {}): Fit? {
         checkCancelled()
         val ncol = 4
         val normal = Array(ncol) { DoubleArray(ncol) }
@@ -107,8 +117,9 @@ internal object HunterCorrelatedTransitDiagnostic {
             z[0] = 1.0
             z[1] = row.time - origin
             if (!z[1].isFinite()) return null
-            z[2] = -primary.exposureProfile(row.time, exposureDays)
-            z[3] = -secondary.exposureProfile(row.time, exposureDays)
+            z[2] = -primaryProfile(row.time)
+            z[3] = -secondaryProfile(row.time)
+            if(!z[2].isFinite() || !z[3].isFinite()) return null
             z[4] = row.relativeFlux
             for (i in z.indices) {
                 val innovation = z[i] - state[i]
@@ -155,7 +166,20 @@ internal object HunterCorrelatedTransitDiagnostic {
         // Last diagonal of (XᵀC⁻¹X)⁻¹ equals inverse final pivot
         // on this scaling. Conditional on known kernel and measurement variances.
         val error = 1.0 / l[3][3] / q[3]
-        if (coeff.any { !it.isFinite() } || !error.isFinite() || error <= 0.0) return null
-        return Fit(coeff[0],coeff[1],coeff[2],coeff[3],error,used)
+        // Var(c^T beta) = ||L^-1 D^-1 c||². In particular retain the
+        // covariance of the two depth estimates for odd/even comparisons.
+        fun contrastError(first: Double, second: Double): Double {
+            val x = DoubleArray(ncol)
+            x[2] = first/q[2]; x[3] = second/q[3]
+            for (i in 0 until ncol) {
+                for (j in 0 until i) x[i] -= l[i][j]*x[j]
+                x[i] /= l[i][i]
+            }
+            return sqrt(x.sumOf{it*it})
+        }
+        val firstError=contrastError(1.0,0.0)
+        val differenceError=contrastError(-1.0,1.0)
+        if (coeff.any { !it.isFinite() } || listOf(error,firstError,differenceError).any { !it.isFinite()||it<=0 }) return null
+        return Fit(coeff[0],coeff[1],coeff[2],coeff[3],error,used,firstError,differenceError)
     }
 }

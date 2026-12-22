@@ -1,0 +1,1 @@
+TIC, band, selected A phase, A depth, A conditional error, B depth at fixed A phase, B conditional error, A in-window rows, B in-window rows. Flux fraction. These are exploratory conditional white-error measurements and not calibrated FAP.

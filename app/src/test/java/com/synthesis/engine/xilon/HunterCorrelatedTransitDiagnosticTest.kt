@@ -66,6 +66,8 @@ class HunterCorrelatedTransitDiagnosticTest {
         assertEquals(rhs[2][0],fit.primaryDepth,1e-10)
         assertEquals(rhs[3][0],fit.secondaryDepth,1e-10)
         assertEquals(kotlin.math.sqrt(rhs[3][4]),fit.secondaryConditionalError,1e-10)
+        assertEquals(kotlin.math.sqrt(rhs[2][3]),fit.primaryConditionalError,1e-10)
+        assertEquals(kotlin.math.sqrt(rhs[2][3]+rhs[3][4]-2*rhs[2][4]),fit.depthDifferenceConditionalError,1e-10)
     }
 
     private fun eliminate(a: Array<DoubleArray>, x: Array<DoubleArray>) {

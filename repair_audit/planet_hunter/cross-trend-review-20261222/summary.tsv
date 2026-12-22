@@ -1,0 +1,8 @@
+cohort	N	A_correct_peak	A_qualified_match	baseline_complete_numeric	cross_trend_corroborated_review
+new_short	4	3	2	0	0
+new_sub100ppm	2	0	0	0	0
+new_standard	4	3	3	1	1
+new_EB_detached	4	NA	NA	1	1
+new_EB_other	4	NA	NA	0	0
+known_LHS3844_old	1	1	1	0	1
+known_grazing_EB_old	1	NA	NA	0	0
