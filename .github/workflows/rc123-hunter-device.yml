@@ -57,7 +57,13 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh && if [[ "${{ matrix.api }}" == 35 ]]; then HUNTER_DUPLICATE_PREBUILT=true bash repair_audit/planet_hunter/verify-known-duplicate-android.sh "$RUNNER_TEMP/known-duplicate"; fi
+            HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh && if [ "${{ matrix.api }}" = "35" ]; then HUNTER_DUPLICATE_PREBUILT=true bash repair_audit/planet_hunter/verify-known-duplicate-android.sh "$RUNNER_TEMP/known-duplicate"; fi
+      - name: Require duplicate replay evidence on Android 15
+        if: matrix.api == 35
+        run: |
+          test -s hunter-device-evidence/known-duplicate/receipt.json
+          grep -Fq 'OK (1 test)' hunter-device-evidence/known-duplicate/instrumentation.txt
+          sha256sum -c hunter-device-evidence/known-duplicate/receipt.sha256
       - uses: actions/upload-artifact@v4
         if: always()
         with:
