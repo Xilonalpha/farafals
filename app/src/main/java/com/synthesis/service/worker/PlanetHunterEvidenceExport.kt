@@ -267,11 +267,11 @@ internal object PlanetHunterEvidenceExport {
         val buildFields=com.synthesis.AppBuildIdentity.current.fields()
         val columns=common+buildFields.keys.map { "exporter_$it" }+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
             "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }+
-            listOf("declared_product_linkage", "fits_bytes_rechecked_on_export", "rejected_archive_receipt_count",
-                "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count",
+            listOf("declared_product_linkage", "fits_bytes_rechecked_on_export",
                 "verified_unpromoted_receipt_sha256","unpromoted_signal_record_json",
                 "unpromoted_signal_rejected_count","unpromoted_signal_oversized_count","unpromoted_signal_unreadable_shards",
-                "fpp_status","nfpp_status")
+                "fpp_status","nfpp_status",
+                "rejected_archive_receipt_count", "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -299,7 +299,7 @@ internal object PlanetHunterEvidenceExport {
                 monoFields.map { numberOrText(measurement, it) } +
                 listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?:
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
-            output.write((payload + List(8){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED")).joinToString(",",transform=::csv)+"\r\n")
+            output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""}).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
