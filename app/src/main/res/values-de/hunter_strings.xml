@@ -58,7 +58,7 @@
     <string name="hunter_residual_insufficient">Nach dem Maskieren sind zu wenige Daten nutzbar; kein zusätzliches Signal gemeldet.</string>
     <string name="hunter_residual_split_failed">Das Restsignal wiederholte sich nicht in beiden Hälften des Prüfsektors.</string>
     <string name="hunter_residual_work_limit">Die Restsignalsuche hat ihr Rechenbudget erreicht. Weitere Signale sind nicht ausgeschlossen.</string>
-    <string name="hunter_replay_old_cohort">Ziele des vorherigen Bestands erneut geprüft: %1$d / %2$d</string>
+    <string name="hunter_replay_old_cohort">Ziele des vorherigen Bestands berücksichtigt (keine vollständige Abdeckung): %1$d / %2$d</string>
     <string name="hunter_adaptive_pair">Adaptiv (%1$s)</string>
     <string name="hunter_adaptive_scope">Wählt anhand eines archivierten Index der Sektoren 1–109 bis zu zwei FITS-Dateien je Gruppe aus. Durchsucht werden nur Ziele, die in beiden Referenzsektoren vorkommen.</string>
     <string name="hunter_depth_scope_not_vetted">Maximum außerhalb des Tiefenbereichs der Suche; nicht als Kandidat geprüft.</string>

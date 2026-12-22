@@ -1,0 +1,155 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kspDebugKotlin UP-TO-DATE
+> Task :app:compileDebugKotlin
+w: file://repo/app/src/main/java/com/synthesis/data/remote/api/RomanWfiProductDownload.kt:42:53 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/main/java/com/synthesis/di/AppModule.kt:69:45 'fun setLenient(): GsonBuilder!' is deprecated. Deprecated in Java.
+w: file://repo/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:208:21 Condition is always 'false'.
+w: file://repo/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:208:70 Condition is always 'false'.
+w: file://repo/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:209:21 Condition is always 'false'.
+w: file://repo/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:209:71 Condition is always 'false'.
+w: file://repo/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:210:21 Condition is always 'false'.
+w: file://repo/app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt:62:21 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file://repo/app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt:63:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file://repo/app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt:86:70 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.collections.IndexedValue<com.synthesis.engine.xilon.RomanPointLens.Sample>?'.
+w: file://repo/app/src/main/java/com/synthesis/service/AavsoEtdReportGenerator.kt:264:52 Condition is always 'true'.
+w: file://repo/app/src/main/java/com/synthesis/service/worker/HunterResumableTransport.kt:331:44 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt:1333:21 Condition is always 'true'.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/ApiKeysSettingsDialog.kt:256:31 'constructor(capitalization: KeyboardCapitalization = ..., autoCorrect: Boolean, keyboardType: KeyboardType = ..., imeAction: ImeAction = ..., platformImeOptions: PlatformImeOptions? = ..., showKeyboardOnFocus: Boolean? = ..., hintLocales: LocaleList? = ...): KeyboardOptions' is deprecated. Please use the new constructor that takes optional autoCorrectEnabled parameter.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:116:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:188:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:228:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEnhancedView.kt:423:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:184:56 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:345:40 'val Icons.Filled.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.HelpOutline.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:591:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:690:51 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/MastBatchProcessingView.kt:797:44 'val Icons.Filled.ShowChart: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ShowChart.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/RomanMicrolensingView.kt:600:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/SmartScopeView.kt:168:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt:132:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt:137:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/terra/AntarcticaSubglacialDashboard.kt:124:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:129:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:284:44 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:361:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/i18n/AppLanguageManager.kt:131:22 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt:2412:35 'val Icons.Filled.ArrowForwardIos: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowForwardIos.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/AnomaliesScreen.kt:41:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/DiscoveriesScreen.kt:41:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/EvidenceGraphScreen.kt:44:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:71:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:252:35 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:372:39 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:73:43 'val Icons.Filled.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.CompareArrows.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:202:56 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:526:13 Condition is always 'true'.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:539:62 'val Icons.Filled.LibraryBooks: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LibraryBooks.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:832:48 'val Icons.Filled.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.FactCheck.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:901:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:906:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/LivePhotometryView.kt:395:44 'val Icons.Filled.Article: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Article.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/NewInvestigationScreen.kt:44:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/SynthesizedResearchScreen.kt:143:45 'val Icons.Filled.NoteAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.NoteAdd.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/cosmology/BigBangUniverseScreen.kt:454:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:519:76 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:524:76 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:746:72 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:751:72 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/xilon/RealVettingAndFitsCards.kt:657:40 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://repo/app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt:1565:40 'val Icons.Filled.ShowChart: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ShowChart.
+
+> Task :app:javaPreCompileDebug UP-TO-DATE
+
+> Task :app:compileDebugJavaWithJavac
+
+
+
+
+> Task :app:hiltAggregateDepsDebug
+> Task :app:hiltJavaCompileDebug
+> Task :app:transformDebugClassesWithAsm
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file://repo/app/src/test/java/com/synthesis/FlightReportIntegrityTest.kt:34:17 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/test/java/com/synthesis/FlightReportIntegrityTest.kt:34:17 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt:37:109 'fun create(contentType: MediaType?, content: String): ResponseBody' is deprecated. Moved to extension function. Put the 'content' argument first to fix Java.
+w: file://repo/app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt:45:41 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt:147:45 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt:183:50 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://repo/app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt:260:107 'fun create(contentType: MediaType?, content: String): ResponseBody' is deprecated. Moved to extension function. Put the 'content' argument first to fix Java.
+w: file://repo/app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt:311:51 Java type mismatch: inferred type is 'T?', but 'T' was expected.
+w: file://repo/app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt:125:89 Java type mismatch: inferred type is 'T?', but 'T' was expected.
+
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltAggregateDepsDebugUnitTest
+> Task :app:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:transformDebugUnitTestClassesWithAsm
+
+> Task :app:testDebugUnitTest
+
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:processDebugAndroidTestManifest UP-TO-DATE
+> Task :app:generateDebugAndroidTestBuildConfig UP-TO-DATE
+> Task :app:checkDebugAndroidTestAarMetadata UP-TO-DATE
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:mapDebugAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugAndroidTestResources UP-TO-DATE
+> Task :app:mergeDebugAndroidTestResources UP-TO-DATE
+> Task :app:processDebugAndroidTestResources UP-TO-DATE
+> Task :app:kspDebugAndroidTestKotlin
+> Task :app:compileDebugAndroidTestKotlin
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:l8DexDesugarLibDebug UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics
+> Task :app:mergeDebugJavaResource
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
+w: Detected multiple Kotlin daemon sessions at
+
+BUILD SUCCESSFUL in 5m 1s
+63 actionable tasks: 22 executed, 41 up-to-date

@@ -556,6 +556,7 @@ internal class HunterSurveyRunner @Inject constructor(
         fun retainShortReview(review: JSONObject): String {
             val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
                 .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane","SHORT_PERIOD")
+                .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                 .put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
                 .put("discoveryProducts",a.receipt()).put("validationProducts",holdout.receipt())
                 .put("diagnostic",review)
@@ -1346,8 +1347,12 @@ internal class HunterSurveyRunner @Inject constructor(
             val supplement = if (pair.adaptive && !mono) HunterSectorPlanner.cadenceInventory(batch.toSet()) else emptyMap()
             batch.asSequence().map { tic -> Triple(tic, metadata[tic].orEmpty(), supplement[tic]) }
         }.iterator()
-        val legacyScopes = if (campaign == HunterDiscoveryCampaign.INDEX_ROSTER)
-            HunterResiduals.previousCheckpointScopes(pair) else emptyList()
+        val legacyScopes = when (campaign) {
+            HunterDiscoveryCampaign.INDEX_ROSTER -> HunterResiduals.previousCheckpointScopes(pair) +
+                campaign.previousCheckpoint(HunterResiduals.checkpointScope(pair))
+            HunterDiscoveryCampaign.SINGLE_DIP_REVIEW -> emptyList()
+            else -> listOf(campaign.previousCheckpoint(HunterResiduals.checkpointScope(pair)))
+        }
         val exactLegacyScopes = legacyScopes.filter { prefs.getString(it + "digest", null) == digest }
         val legacyCursor = exactLegacyScopes.maxOfOrNull { prefs.getLong(it + "cursor", 0) } ?: 0L
         val sameLegacyInputs = exactLegacyScopes.isNotEmpty()
@@ -1355,6 +1360,7 @@ internal class HunterSurveyRunner @Inject constructor(
             HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("campaign", campaign.name)
             .put("archivesSha", digest).put("previousCursor", initialCursor)
+            .put("analysisRevision",if (mono) JSONObject.NULL else HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
             .put("discoverySectors", org.json.JSONArray(pair.discovery)).put("validationSectors", org.json.JSONArray(pair.validation))
             .put("indexIntersection", common.size).put("ebExcluded", withheld.size)
             .put("seedIndexUnion",coverageRoster.unionCount)
@@ -1367,6 +1373,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("ticIds", org.json.JSONArray(withheld)))
             .put("legacyCursor", legacyCursor).put("legacySameInputs", sameLegacyInputs)
             .put("replayOldCohortSize", replayProgress.cohortSize).put("replayOldCohortDone", replayProgress.finished)
+            .put("replayOldCohortMeaning","CURSOR_CONSIDERED_ONLY_NOT_COMPLETE_GRID_COVERAGE")
         val noTargets = !queue.hasNext()
         while (queue.hasNext()) {
             currentCoroutineContext().ensureActive()
@@ -1486,6 +1493,7 @@ internal class HunterSurveyRunner @Inject constructor(
             currentCoroutineContext().ensureActive()
             var updatedHistory = history
             val saved = result.rows.filter { candidate ->
+                candidate.put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                 if (HunterSignalHistory.alreadyReviewed(candidate, updatedHistory) ||
                     HunterSignalHistory.alreadyReviewed(candidate, completeHistory)) false
                 else { updatedHistory = listOf(candidate) + updatedHistory; true }
@@ -1504,6 +1512,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     // a storage interruption must not move this target's scientific cursor.
                     val record = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
                         .put("tic", tic).put("campaign", campaign.name).put("seedPair",pair.name)
+                        .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                         .put("inputIdentity",digest).put("inputIdentitySha256",sha(digest.toByteArray(Charsets.UTF_8)))
                         .put("searchTermination",result.status.kind.name).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                         .put("completedGrids",org.json.JSONArray(result.completedGrids)).put("diagnostic",evidence)

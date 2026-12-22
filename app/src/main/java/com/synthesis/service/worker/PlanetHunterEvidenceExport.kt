@@ -19,7 +19,7 @@ internal object PlanetHunterEvidenceExport {
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","searchPass","minSearchedPeriodDays","maxSearchedPeriodDays","gridPoints","gridPointLimit","gridDriftDaysPerStep","minRequiredEpochs","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
-        "A_secondary","B_secondary","holdoutEpochAnchoredGridHalfStepDriftMinutes","holdoutDriftScope","holdoutEphemerisCovarianceStatus","catalogs","catalogDisposition","signalAssessment","campaign","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
+        "A_secondary","B_secondary","holdoutEpochAnchoredGridHalfStepDriftMinutes","holdoutDriftScope","holdoutEphemerisCovarianceStatus","catalogs","catalogDisposition","signalAssessment","campaign","analysisRevision","tceListUrl","toiHostEntries","confirmedHostEntries","ebSha","reviewedAt","review")
     private val provenance=listOf("pair","archivesSha","previousCursor","indexIntersection","ebExcluded","lastTic","decision","legacyCursor","legacySameInputs","replayOldCohortSize","replayOldCohortDone")
 
     private fun obj(s: String?) = HunterEvidenceIdentity.obj(s)

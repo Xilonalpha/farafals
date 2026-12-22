@@ -1,0 +1,1 @@
+SELECT source_id,dr3_source_id,angular_distance,magnitude_difference,proper_motion_propagation,probable_match FROM gaiadr4.dr3_neighbourhood WHERE dr3_source_id=5094154336332482176

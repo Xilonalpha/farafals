@@ -37,6 +37,16 @@ class HunterSignalHistoryTest {
         assertTrue(HunterExoMast.needsManualReview(HunterStatus.Kind.NO_CATALOG_MATCH))
     }
 
+    @Test fun newAlgorithmReviewIsSavedButSameOrbitalSignalDoesNotNotifyAgain() {
+        // Structural receipt simulation, not observed photometry.
+        val old = row(2.3329, 3041.455, HunterStatus.Kind.NO_CATALOG_MATCH)
+        val fresh = JSONObject(old.toString()).put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
+        assertFalse(HunterSignalHistory.alreadyReviewed(fresh,listOf(old)))
+        assertTrue(HunterSignalHistory.previouslyAlertable(fresh,listOf(old)))
+        assertTrue(HunterSignalHistory.alreadyReviewed(fresh,listOf(fresh)))
+        assertEquals(2,HunterSignalHistory.read(HunterSignalHistory.prepend(fresh,listOf(old)),null).size)
+    }
+
     @Test fun retainsDistinctUnpromotedReceiptsAndDoesNotConvertThemToReviewedSignals() {
         val root = java.nio.file.Files.createTempDirectory("hunter-review-test").toFile()
         try {

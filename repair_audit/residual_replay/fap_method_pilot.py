@@ -32,9 +32,17 @@ def engine_slice(s):
     def part(a,b):
         i=s.index(a)
         return s[i:s.index(b,i)]
-    return ("package com.synthesis.engine.xilon\nimport java.nio.*\nimport kotlin.math.*\n"
+    # All numerical replay callers must retain the real production resource guard.
+    # Older pinned source versions predate this class and keep their original slice.
+    guard = part("    internal class FitsMemoryBudgetExceeded", "    private class RosterCoverage") \
+        if "    internal class FitsMemoryBudgetExceeded" in s else ""
+    if "requireFitsHeap(" in s and not guard:
+        raise ValueError("Production FITS heap guard missing from source slice")
+    return ("package com.synthesis.engine.xilon\n" + ("import java.io.IOException\n" if guard else "")
+            + "import java.nio.*\nimport kotlin.math.*\n"
             + part("data class RawFitsCadence","data class RealFitsBlsResult")
             + "data class MastPhotometryPoint(val phase:Double,val detrendedFlux:Double,val modelFlux:Double?)\nclass Engine {\n"
+            + guard
             + part("    private data class FitsColumnDef","    private data class MastProductRef")
             + "\n" + part("    internal data class ParsedFitsTable","\n}\n\ninternal fun supportedEpochs")
             + "\n}\n" + part("internal fun supportedEpochs","data class SectorCheck") + "\n")

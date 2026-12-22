@@ -45,10 +45,10 @@ class HunterLanguageNavigationTest {
         val oldReceipt = prefs.getString(Settings.INDEX, null)
         val initialLanguage = AppLanguageManager.selectedLanguage.value
         val expected = listOf(
-            "it" to "Indice MAST · settori 97 e 98",
-            "de" to "MAST-Index · Sektoren 97 und 98",
-            "en" to "MAST index · sectors 97 and 98",
-            "ro" to "Index MAST · sectoarele 97 și 98",
+            "it" to "Indice MAST · coppia di settori: 97 → 98",
+            "de" to "MAST-Index · Sektorpaar: 97 → 98",
+            "en" to "MAST index · sector pair: 97 → 98",
+            "ro" to "Index MAST · pereche de sectoare: 97 → 98",
         )
         check(prefs.edit().putString(Settings.STATUS, "INDEX MAST • sectoarele 97, 98").commit())
         try {
@@ -59,6 +59,10 @@ class HunterLanguageNavigationTest {
                 ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
                 ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
                 ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+                ui.waitUntil(8_000) {
+                    runCatching { ui.onNodeWithTag("planet_hunter_status", useUnmergedTree = true)
+                        .assertTextEquals(translated) }.isSuccess
+                }
                 ui.onNodeWithTag("planet_hunter_status", useUnmergedTree = true).assertTextEquals(translated)
                 if (code == "it") {
                     val status = HunterStatus.of(HunterStatus.Kind.ANALYZING, 25155310)

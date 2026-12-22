@@ -1,0 +1,4 @@
+> Task :app:compileDebugKotlin
+FAILURE: Build failed with an exception.
+Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)
+Retry with one worker and in-process compiler succeeded; daemon disappearance cause not established.

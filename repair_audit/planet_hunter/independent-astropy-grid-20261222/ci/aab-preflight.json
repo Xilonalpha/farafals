@@ -1,0 +1,11 @@
+{
+  "scope": "compiled production app inputs match final staged candidate; debug-only Compose host excluded; no signature",
+  "app": "com.syntesys",
+  "minSdk": 30,
+  "targetSdk": 36,
+  "unsigned": true,
+  "versionCode": "71",
+  "sha256": "dc77105dfa499a5f834356c32230d6a5610ae234d8f2860b6187e3655ff04188",
+  "bytes": 25373281,
+  "native_16k_and_astropy_source_bytes_verified": true
+}

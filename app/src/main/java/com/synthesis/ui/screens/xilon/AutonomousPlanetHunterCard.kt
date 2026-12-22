@@ -60,7 +60,7 @@ internal fun AutonomousPlanetHunterCard() {
     var campaign by remember(p) { mutableStateOf(Settings.selectedCampaign(p)) }
     var enabled by remember(p) { mutableStateOf(p.getBoolean(Settings.ENABLED,false)) }
     var alerts by remember(p) { mutableStateOf(p.getBoolean(Settings.ALERTS,false)) }
-    var status by remember(p) { mutableStateOf(HunterStatus.decode(null)) }
+    var status by remember(p) { mutableStateOf(HunterStatus.decode(p.getString(Settings.STATUS,null))) }
     var reviews by remember(p) { mutableLongStateOf(0) }
     var processed by remember(p) { mutableLongStateOf(0) }
     var last by remember(p) { mutableStateOf<JSONObject?>(null) }

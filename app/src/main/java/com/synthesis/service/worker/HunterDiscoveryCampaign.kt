@@ -4,7 +4,13 @@ package com.synthesis.service.worker
 internal enum class HunterDiscoveryCampaign {
     INDEX_ROSTER, NO_RECORDED_EVENTS, KNOWN_HOST_RESIDUALS, SINGLE_DIP_REVIEW;
 
-    fun checkpoint(base: String): String = when (this) {
+    /** Scientific review revision, independent of the source-population digest.
+     * A new review must not inherit a cursor from the pre-Astropy/covariance cohort.
+     * Single-dip search is unchanged; do not repeat it solely for periodic review upgrades. */
+    fun checkpoint(base: String): String = if (this == SINGLE_DIP_REVIEW) previousCheckpoint(base)
+        else previousCheckpoint(base) + PERIODIC_REVIEW_REVISION + "_"
+
+    fun previousCheckpoint(base: String): String = when (this) {
         INDEX_ROSTER -> base + "physical_depth_v1_"
         SINGLE_DIP_REVIEW -> base + "campaign_" + name + "_"
         // A cursor meaning “standard band checked” cannot imply the short band was reviewed.
@@ -24,6 +30,7 @@ internal enum class HunterDiscoveryCampaign {
     }
 
     companion object {
+        const val PERIODIC_REVIEW_REVISION = "astropy_covariance_occultation_v1"
         fun fromStored(raw: String?): HunterDiscoveryCampaign = entries.firstOrNull { it.name == raw } ?: INDEX_ROSTER
     }
 }

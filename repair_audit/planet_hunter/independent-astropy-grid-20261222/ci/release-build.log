@@ -1,0 +1,140 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:generateReleaseResValues
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:mergeReleaseResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processApplicationManifestReleaseForBundle
+> Task :app:checkReleaseAarMetadata
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseManifestForPackage
+> Task :app:processReleaseResources
+> Task :app:bundleReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:mergeReleaseArtProfile
+> Task :app:expandReleaseL8ArtProfileWildcards
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateReleaseBuildConfig
+> Task :app:kspReleaseKotlin
+> Task :app:compileReleaseKotlin
+w: file://REPO/app/src/main/java/com/synthesis/data/remote/api/RomanWfiProductDownload.kt:42:53 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://REPO/app/src/main/java/com/synthesis/di/AppModule.kt:69:45 'fun setLenient(): GsonBuilder!' is deprecated. Deprecated in Java.
+w: file://REPO/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:208:21 Condition is always 'false'.
+w: file://REPO/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:208:70 Condition is always 'false'.
+w: file://REPO/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:209:21 Condition is always 'false'.
+w: file://REPO/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:209:71 Condition is always 'false'.
+w: file://REPO/app/src/main/java/com/synthesis/domain/model/xilon/Tic141913165Report.kt:210:21 Condition is always 'false'.
+w: file://REPO/app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt:62:21 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file://REPO/app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt:63:27 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.String?'.
+w: file://REPO/app/src/main/java/com/synthesis/engine/xilon/RomanPointLens.kt:86:70 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'kotlin.collections.IndexedValue<com.synthesis.engine.xilon.RomanPointLens.Sample>?'.
+w: file://REPO/app/src/main/java/com/synthesis/service/AavsoEtdReportGenerator.kt:264:52 Condition is always 'true'.
+w: file://REPO/app/src/main/java/com/synthesis/service/worker/HunterResumableTransport.kt:331:44 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'java.io.File?'.
+w: file://REPO/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt:1333:21 Condition is always 'true'.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/ApiKeysSettingsDialog.kt:256:31 'constructor(capitalization: KeyboardCapitalization = ..., autoCorrect: Boolean, keyboardType: KeyboardType = ..., imeAction: ImeAction = ..., platformImeOptions: PlatformImeOptions? = ..., showKeyboardOnFocus: Boolean? = ..., hintLocales: LocaleList? = ...): KeyboardOptions' is deprecated. Please use the new constructor that takes optional autoCorrectEnabled parameter.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:116:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:188:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEducationalCard.kt:228:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/AtmosphericTsmEnhancedView.kt:423:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:184:56 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:345:40 'val Icons.Filled.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.HelpOutline.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:591:21 'fun Divider(modifier: Modifier = ..., thickness: Dp = ..., color: Color = ...): Unit' is deprecated. Renamed to HorizontalDivider.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/ExtraterrestrialLifeView.kt:690:51 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/MastBatchProcessingView.kt:797:44 'val Icons.Filled.ShowChart: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ShowChart.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/RomanMicrolensingView.kt:600:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/SmartScopeView.kt:168:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt:132:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/exoplanet/SpaceWeatherMagnetosphereView.kt:137:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/terra/AntarcticaSubglacialDashboard.kt:124:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:129:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:284:44 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/components/terra/TerraDiscoveryPipelineDashboard.kt:361:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/i18n/AppLanguageManager.kt:131:22 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/AdvancedDiscoveryScreen.kt:2412:35 'val Icons.Filled.ArrowForwardIos: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowForwardIos.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/AnomaliesScreen.kt:41:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/DiscoveriesScreen.kt:41:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/EvidenceGraphScreen.kt:44:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:71:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:252:35 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/InvestigationDetailScreen.kt:372:39 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:73:43 'val Icons.Filled.CompareArrows: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.CompareArrows.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:202:56 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:526:13 Condition is always 'true'.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:539:62 'val Icons.Filled.LibraryBooks: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.LibraryBooks.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:832:48 'val Icons.Filled.FactCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.FactCheck.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:901:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/JwstTransmissionSpectroscopyView.kt:906:64 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/LivePhotometryView.kt:395:44 'val Icons.Filled.Article: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Article.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/NewInvestigationScreen.kt:44:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/SynthesizedResearchScreen.kt:143:45 'val Icons.Filled.NoteAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.NoteAdd.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/cosmology/BigBangUniverseScreen.kt:454:52 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:519:76 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:524:76 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:746:72 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/terra/TerraFrontierScreen.kt:751:72 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/xilon/RealVettingAndFitsCards.kt:657:40 'val Icons.Filled.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.OpenInNew.
+w: file://REPO/app/src/main/java/com/synthesis/ui/screens/xilon/XilonDiscoveryScreen.kt:1565:40 'val Icons.Filled.ShowChart: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ShowChart.
+
+> Task :app:javaPreCompileRelease
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:hiltAggregateDepsRelease
+> Task :app:hiltJavaCompileRelease
+> Task :app:transformReleaseClassesWithAsm
+> Task :app:dexBuilderRelease
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeExtDexRelease
+> Task :app:mergeDexRelease
+> Task :app:l8DexDesugarLibRelease
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:processReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseNativeLibs
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libastropy_bls.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :app:writeReleaseAppMetadata
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:extractProguardFiles
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease SKIPPED
+> Task :app:lintVitalRelease SKIPPED
+> Task :app:parseReleaseIntegrityConfig
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+> Task :app:generateReleaseLintReportModel
+> Task :app:bundleReleaseClassesToCompileJar
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:generateReleaseUnitTestLintModel
+> Task :app:lintAnalyzeRelease
+> Task :app:lintAnalyzeReleaseUnitTest
+
+> Task :app:lintReportRelease
+Wrote HTML report to file://REPO/app/build/reports/lint-results-release.html
+
+> Task :app:lintRelease
+
+BUILD SUCCESSFUL in 9m 35s
+63 actionable tasks: 63 executed

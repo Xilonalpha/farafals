@@ -16,15 +16,36 @@ report_exit() {
 }
 trap report_exit EXIT
 adb logcat -c
+# Evidence of the actual emulator clock/security patch and host TLS path.
+# Do not install CA certificates, disable hostname verification, or switch to HTTP.
+adb shell date -u > hunter-device-evidence/device-utc.txt
+adb shell getprop ro.build.version.security_patch > hunter-device-evidence/android-security-patch.txt
+(timeout 20 openssl s_client -connect archive.stsci.edu:443 -servername archive.stsci.edu \
+    -verify_return_error -showcerts </dev/null > hunter-device-evidence/host-stsci-tls.txt 2>&1) || true
 if [[ "${HUNTER_PROCESS_RESTART:-false}" == "true" ]]; then
-    restart_args=(-Pandroid.testInstrumentationRunnerArguments.hunterRestartStage=prepare)
+    # connectedDebugAndroidTest may uninstall the instrumentation package on completion.
+    # Install the exact built pair once; both invocations run in the same retained app data.
+    bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+    app=app/build/outputs/apk/debug/app-debug.apk
+    test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    test -f "$app" && test -f "$test_apk"
+    sha256sum "$app" "$test_apk" > hunter-device-evidence/restart-apk-pair.sha256
+    adb install -r -t "$app"
+    adb install -r -t "$test_apk"
+    adb shell pm list instrumentation | tee hunter-device-evidence/instrumentation-before-prepare.txt
+    grep -Fq 'com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner (target=com.syntesys.debug)' \
+        hunter-device-evidence/instrumentation-before-prepare.txt
+    adb shell am instrument -w -r -e class com.synthesis.HunterRealFitsManualTest \
+        -e hunterLive true -e hunterDropIndexA true -e hunterRestartStage prepare \
+        com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner | \
+        tee hunter-device-evidence/process-prepare-instrumentation.txt
+    grep -Fq 'OK (1 test)' hunter-device-evidence/process-prepare-instrumentation.txt
 else
-    restart_args=()
+    bash ./gradlew :app:connectedDebugAndroidTest --stacktrace \
+        -Pandroid.testInstrumentationRunnerArguments.class=com.synthesis.HunterRealFitsManualTest \
+        -Pandroid.testInstrumentationRunnerArguments.hunterLive=true \
+        -Pandroid.testInstrumentationRunnerArguments.hunterDropIndexA=true
 fi
-bash ./gradlew :app:connectedDebugAndroidTest --stacktrace \
-    -Pandroid.testInstrumentationRunnerArguments.class=com.synthesis.HunterRealFitsManualTest \
-    -Pandroid.testInstrumentationRunnerArguments.hunterLive=true \
-    -Pandroid.testInstrumentationRunnerArguments.hunterDropIndexA=true "${restart_args[@]}"
 collect
 grep -Fq 'REAL_FITS_VERIFIED ' hunter-device-evidence/live-fit-and-stop.log
 if [[ "${HUNTER_PROCESS_RESTART:-false}" == "true" ]]; then
@@ -34,6 +55,9 @@ if [[ "${HUNTER_PROCESS_RESTART:-false}" == "true" ]]; then
         echo 'Hunter application process survived force-stop' >&2
         exit 1
     fi
+    adb shell pm list instrumentation | tee hunter-device-evidence/instrumentation-before-resume.txt
+    grep -Fq 'com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner (target=com.syntesys.debug)' \
+        hunter-device-evidence/instrumentation-before-resume.txt
     adb shell am instrument -w -r -e class com.synthesis.HunterRealFitsManualTest \
         -e hunterLive true -e hunterRestartStage resume \
         com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner |

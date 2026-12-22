@@ -77,6 +77,20 @@ class HunterEvidenceIdentityTest {
         assertTrue(HunterSignalHistory.previouslyAlertable(row(b=prod(47,shaC)),history))
     }
 
+    @Test fun sameFitsNewReviewRevisionPersistsBothWithNoDuplicateAlert() {
+        val old = row()
+        val revised = row().put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
+        assertFalse(HunterSignalHistory.alreadyReviewed(revised,listOf(old)))
+        assertTrue(HunterSignalHistory.previouslyAlertable(revised,listOf(old)))
+        assertTrue(HunterSignalHistory.alreadyReviewed(revised,listOf(revised)))
+        val a = old.toString()
+        val b = revised.toString()
+        val s = snapshot(b,mapOf(archiveKey(a) to a,archiveKey(b) to b))
+        val out = json(PlanetHunterEvidenceExport.json(s))
+        assertEquals(2,out.get("exported_signal_count").asInt)
+        assertTrue(PlanetHunterEvidenceExport.csv(s).contains(HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION))
+    }
+
     @Test fun signedDiagnosticIsNotPhysicalDepthAndMalformedValuesNeverExport() {
         for (invalid in listOf(-3.2, 0.0, 1_000_000.0, "NaN", "1e900", JSONObject.NULL, JSONArray().put(1))) {
             val raw = row().put("depth",invalid).toString()

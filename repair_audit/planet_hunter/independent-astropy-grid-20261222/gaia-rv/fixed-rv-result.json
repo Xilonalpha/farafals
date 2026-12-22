@@ -1,0 +1,61 @@
+{
+  "source_id": "5094154336332482176",
+  "n_original": 33,
+  "n_valid": 33,
+  "BTJD_span": [
+    -49.90704087493941,
+    1868.0865792082623
+  ],
+  "rv_minmax": [
+    -5.511932,
+    35.86087
+  ],
+  "error_minmax": [
+    1.7626158,
+    16.408192
+  ],
+  "period_days_fixed": 2.2354928230661564,
+  "epoch_btjd_fixed": 1412.7010952811065,
+  "fits": {
+    "constant": {
+      "coefficients_km_s": [
+        4.514276213913114
+      ],
+      "conditional_errors_km_s": [
+        0.4982955644758967
+      ],
+      "chi2": 62.266924848607225,
+      "dof": 32,
+      "amplitude_km_s": null
+    },
+    "fixed_transit_phase": {
+      "coefficients_km_s": [
+        4.565922548391642,
+        0.13941272039207772
+      ],
+      "conditional_errors_km_s": [
+        0.5613637399715558,
+        0.6978324485458959
+      ],
+      "chi2": 62.227012941162215,
+      "dof": 31,
+      "amplitude_km_s": null
+    },
+    "fixed_period_free_phase": {
+      "coefficients_km_s": [
+        4.563316760752352,
+        0.14328626598718744,
+        0.07758099654851655
+      ],
+      "conditional_errors_km_s": [
+        0.5620783966468903,
+        0.699102470695679,
+        0.8436074686675936
+      ],
+      "chi2": 62.21855567739175,
+      "dof": 30,
+      "amplitude_km_s": 0.16294098639081564
+    }
+  },
+  "scope": "conditional weighted circular diagnostic; correlated errors, period uncertainty and eccentricity not modelled; not association or FAP"
+}

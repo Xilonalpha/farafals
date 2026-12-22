@@ -2,12 +2,19 @@ package com.synthesis.engine.xilon
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import org.junit.Assert.*
 import java.io.File
 
 class InternationalLiveTest {
+    @get:Rule val folder = TemporaryFolder()
+
     @Test fun toi700() {
-        val evidence = runBlocking { InternationalCatalogAudit.search(97.0967865903209,-65.5793115481931) { println(it) } }
+        val staging = folder.newFolder("bulk-staging")
+        val evidence = runBlocking { InternationalCatalogAudit.search(97.0967865903209,-65.5793115481931,
+            bulkTempRoot = staging) { println(it) } }
+        assertTrue("Temporary bulk staging must be cleaned",staging.listFiles().orEmpty().isEmpty())
         File(requireNotNull(System.getenv("GITHUB_WORKSPACE")), "international-catalog-probe.json")
             .writeText(com.google.gson.Gson().toJson(evidence))
         evidence.forEach { println(it.catalog + " " + it.status + " " + it.rows.size) }
@@ -33,7 +40,7 @@ class InternationalLiveTest {
         val dec = 28.785305555555556
         val source = InternationalCatalogAudit.sources(ra, dec).single { it.name.startsWith("ASAS-SN") }
         val evidence = runBlocking {
-            InternationalCatalogAudit.search(ra, dec).single { it.catalog == source.name }
+            InternationalCatalogAudit.search(ra, dec, selected = setOf(source.name)).single { it.catalog == source.name }
         }
         assertEquals(true, evidence.scopeReachedEnd)
         assertTrue((evidence.pagesReceived ?: 0) >= 2)

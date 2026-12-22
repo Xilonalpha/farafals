@@ -37,12 +37,16 @@ class HunterResidualDeviceTest {
         val pair = HunterSectorPair.SOUTH_97_98
         val old = "scope_${pair.name}_"
         val v2 = "scope_multiplanet_wide_v2_${pair.name}_"
-        val current = HunterResiduals.checkpointScope(pair)
-        check(current !in listOf(old, v2) && v2 in HunterResiduals.previousCheckpointScopes(pair))
+        val base = HunterResiduals.checkpointScope(pair)
+        val campaign = com.synthesis.service.worker.HunterDiscoveryCampaign.INDEX_ROSTER
+        val prior = campaign.previousCheckpoint(base)
+        val current = campaign.checkpoint(base)
+        check(current !in listOf(old, v2, base, prior) && v2 in HunterResiduals.previousCheckpointScopes(pair))
         val ordinalFixture = (1L..3000L).toList()
         try {
             check(prefs.edit().putString(old+"digest", "fixture").putLong(old+"cursor", 2955)
-                .putString(v2+"digest", "fixture").putLong(v2+"cursor", 3000).commit())
+                .putString(v2+"digest", "fixture").putLong(v2+"cursor", 3000)
+                .putString(prior+"digest","fixture").putLong(prior+"cursor", 2955).commit())
             val initial = HunterResiduals.resumeCursor(prefs.getString(current+"digest", null), "fixture",
                 prefs.getLong(current+"cursor",0))
             check(initial == 0L)
@@ -52,7 +56,7 @@ class HunterResidualDeviceTest {
             val resumed = HunterResiduals.resumeCursor(reopened.getString(current+"digest", null), "fixture",
                 reopened.getLong(current+"cursor",0))
             check(resumed == 1250L && reopened.getLong(old+"cursor",0) == 2955L &&
-                reopened.getLong(v2+"cursor",0) == 3000L)
+                reopened.getLong(v2+"cursor",0) == 3000L && reopened.getLong(prior+"cursor",0) == 2955L)
             check(HunterResiduals.replayProgress(ordinalFixture, 2955, resumed).finished == 1250)
         } finally {
             context.deleteSharedPreferences(fixture)
@@ -88,6 +92,30 @@ class HunterResidualDeviceTest {
         }
     }
 
+    /** Actual emulator process samples, not physical handset RAM nor global peak RSS. */
+    private fun measureRealFits(label: String, run: () -> Unit) {
+        val active = java.util.concurrent.atomic.AtomicBoolean(true)
+        val maxPss = java.util.concurrent.atomic.AtomicLong(android.os.Debug.getPss())
+        val begin = android.os.SystemClock.elapsedRealtime()
+        val cpu = android.os.Process.getElapsedCpuTime()
+        val sampler = Thread {
+            while (active.get()) {
+                maxPss.accumulateAndGet(android.os.Debug.getPss(), { a,b -> maxOf(a,b) })
+                try { Thread.sleep(250) } catch (_: InterruptedException) { break }
+            }
+        }
+        sampler.start()
+        try {
+            run()
+        } finally {
+            active.set(false)
+            sampler.interrupt()
+            sampler.join()
+            maxPss.accumulateAndGet(android.os.Debug.getPss(), { a,b -> maxOf(a,b) })
+            Log.i("HunterResidualCI", "HUNTER_REAL_FITS_RESOURCE case=$label wallMs=${android.os.SystemClock.elapsedRealtime()-begin} cpuMs=${android.os.Process.getElapsedCpuTime()-cpu} maxSampledProcessPssKiB=${maxPss.get()} intervalMs=250")
+        }
+    }
+
     @Test fun archivedFITSAndIndependentResidualControls() {
         assumeTrue("Run with hash-checked FITS assets staged by the dedicated CI job",
             InstrumentationRegistry.getArguments().getString("hunterResidual") == "true")
@@ -96,13 +124,17 @@ class HunterResidualDeviceTest {
         val engine = TessFitsLightCurveEngine(api, OkHttpClient())
         val log: (String) -> Unit = { Log.i("HunterResidualCI", it) }
         HunterResidualRegression.cases.forEach { f ->
-            HunterResidualRegression.check(engine, f, { name ->
+            measureRealFits("TIC_${f.tic}") {
+                HunterResidualRegression.check(engine, f, { name ->
+                    assets.open("hunterResidual/$name").use { it.readBytes() }
+                }, log)
+            }
+        }
+        measureRealFits("L98_59") {
+            HunterResidualRegression.positiveL9859(engine, { name ->
                 assets.open("hunterResidual/$name").use { it.readBytes() }
             }, log)
         }
-        HunterResidualRegression.positiveL9859(engine, { name ->
-            assets.open("hunterResidual/$name").use { it.readBytes() }
-        }, log)
         HunterResidualRegression.injectedControls(engine, log)
         HunterBlindWideRegression.positive(engine, { name ->
             assets.open("hunterResidual/$name").use { it.readBytes() }

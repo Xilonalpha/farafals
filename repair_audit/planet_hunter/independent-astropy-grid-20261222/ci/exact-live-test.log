@@ -1,0 +1,30 @@
+JUnit version 4.13.2
+.ESO ObsCore pointings paging unavailable HTTP_502
+ESO ObsCore pointings archive.eso.org: HTTP_502
+SIMBAD paging unavailable IO_InterruptedIOException
+SIMBAD simbad.cfa.harvard.edu: IO_InterruptedIOException
+SIMBAD HTTP 503
+SIMBAD paging unavailable HTTP_503
+SIMBAD simbad.idia.ac.za: HTTP_503
+SIMBAD HTTP 404
+SIMBAD paging unavailable HTTP_404
+SIMBAD simbad.cds.unistra.fr: HTTP_404
+SIMBAD paging unavailable IO_InterruptedIOException
+SIMBAD simbad.cfa.harvard.edu: IO_InterruptedIOException
+SIMBAD UNAVAILABLE 0
+VizieR Gaia DR3 POSITIONAL_RESULTS_UNVERIFIED 25
+AAVSO VSX via VizieR POSITIONAL_RESULTS_UNVERIFIED 1
+ASAS-SN via VizieR NO_ROWS_RETURNED_NOT_EXCLUSION 0
+Exoplanet.eu POSITIONAL_RESULTS_UNVERIFIED 4
+ESO ObsCore pointings UNAVAILABLE 0
+E.
+Time: 73.956
+There was 1 failure:
+1) toi700(com.synthesis.engine.xilon.InternationalLiveTest)
+java.lang.AssertionError: Official provider diagnostics: SIMBAD [simbad.cfa.harvard.edu: IO_InterruptedIOException, simbad.idia.ac.za: HTTP_503, simbad.cds.unistra.fr: HTTP_404, simbad.cfa.harvard.edu: IO_InterruptedIOException], ESO ObsCore pointings [archive.eso.org: HTTP_502]
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.synthesis.engine.xilon.InternationalLiveTest.toi700(InternationalLiveTest.kt:22)
+
+FAILURES!!!
+Tests run: 2,  Failures: 1

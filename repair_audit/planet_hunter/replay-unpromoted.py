@@ -21,12 +21,7 @@ ROSTER = ("Kepler-1031 b", "Kepler-785 b", "HAT-P-68 b", "K2-183 b")
 
 def source():
     s = ENGINE.read_text(encoding="utf-8")
-    a = s.index("    internal class FitsMemoryBudgetExceeded")
-    b = s.index("    private class RosterCoverage", a)
-    x = engine_slice(s)
-    x = x.replace("import java.nio.*", "import java.io.IOException\nimport java.nio.*")
-    x = x.replace("class Engine {\n", "class Engine {\n" + s[a:b])
-    return x + s[s.index("data class SectorCheck"):s.index("internal fun isolatedDipEpoch")]
+    return engine_slice(s) + s[s.index("data class SectorCheck"):s.index("internal fun isolatedDipEpoch")]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

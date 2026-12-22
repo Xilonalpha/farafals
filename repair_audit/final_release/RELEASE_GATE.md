@@ -349,3 +349,6 @@ Parent ae1a73a. Debug application and instrumentation APKs compiled. 737 JVM tes
 Verify all four packaged libastropy_bls.so binaries and Astropy-LICENSE.rst. Run AstropyBackendTest on devices; host replay alone does not certify ABI loading. See ../planet_hunter/astropy-native/README.md. 737 JVM checks passed. Android instrumentation compiled. Scope remains review only. No release authorization.
 
 The audit routing table covers 1276 IDs. route-intake.py assigns work categories without inferring test verdicts. Shared test names point to the same regression, not independent samples. The 67 added VERIFIED_PROTECTION entries identify the parent where those tests already existed; they are not new repairs. 562 pending IDs lack individual source descriptions.
+
+## Common Kernel–Astra candidate, 22 December
+Revalidate all ten workflows on the exact new candidate after the shared 1d4e7c8 merge. [Independent Astropy and fixed B comparison](../planet_hunter/independent-astropy-grid-20261222/REPORT.md) does not justify replacing the production search. Corrected periodic review revision and actual test-harness defects; no FAP, no promotion changes, no catalogue migration changes. See [final acceptance evidence](ACCEPTANCE_COMMON_20261222.md). Device and international service failures must remain failures until genuinely verified, and TLS must remain intact.

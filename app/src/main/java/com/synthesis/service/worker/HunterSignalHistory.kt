@@ -74,7 +74,11 @@ internal object HunterSignalHistory {
 
     fun alreadyReviewed(candidate: JSONObject, history: List<JSONObject>): Boolean = history.any { prior ->
         val kind = runCatching { HunterStatus.Kind.valueOf(candidate.optString("catalogDisposition")) }.getOrNull()
-        kind != null && prior.optString("catalogDisposition") == kind.name && same(candidate, prior, sameSources = true)
+        // A newer review of the same observations is a separate evidence receipt,
+        // not an additional planet. previouslyAlertable still deduplicates alerts by signal.
+        kind != null && prior.optString("catalogDisposition") == kind.name &&
+            prior.optString("analysisRevision", "") == candidate.optString("analysisRevision", "") &&
+            same(candidate, prior, sameSources = true)
     }
 
     // Reclassify legacy data without issuing another review notification for the same signal.
