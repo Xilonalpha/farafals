@@ -68,7 +68,7 @@ internal class HunterAutonomousVetting @Inject constructor(
             }
         }
         ensureCurrent()
-        return JSONObject().put("schema","HUNTER_SPATIAL_AND_FIELD_REVIEW_V1")
+        return JSONObject().put("schema","HUNTER_SPATIAL_AND_FIELD_REVIEW_V2")
             .put("status","REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED")
             .put("identitySha256",signal)
             .put("fixedEphemerisSource","DISCOVERY_GROUP_A_ONLY")
@@ -138,7 +138,7 @@ internal class HunterAutonomousVetting @Inject constructor(
 
 internal fun hunterVettingIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>): String =
     HunterResumableTransport.sha(buildString {
-        append("hunter-vetting-v2|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
+        append("hunter-vetting-v3|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
         for (item in products)
             append("|${item.group}:${item.product.sector}:${item.product.filename}:${item.sha}")
     }.toByteArray(Charsets.UTF_8))
@@ -155,4 +155,7 @@ internal fun hunterPixelReceipt(sector: Int, lcSha: String, group: String, p: Pi
         .put("controlPhase",p.controlPhase?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         .put("centroidOffsetPixels",p.offset?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         .put("centroidUncertaintyPixels",p.offsetUncertaintyPixels?.takeIf { it.isFinite() && it >= 0.0 } ?: JSONObject.NULL)
+        .put("gaussianTargetCaptureFraction",p.gaussianTargetCaptureFraction?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        .put("apertureCaptureModel","GAUSSIAN_SIGMA_0_75_PIXEL_NOMINAL_TARGET_NOT_DILUTION")
+        .put("sourceSpecificDilutionStatus","UNAVAILABLE_NO_VERIFIED_TESS_BAND_ROSTER_AT_OBSERVATION_EPOCH")
         .put("scope","DIFFERENCE_IMAGE_SCREENING_NOT_A_PRF_CONFIRMATION")

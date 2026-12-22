@@ -1,0 +1,11 @@
+debug APK compiled from cumulative 671a774 + this lot.
+SHA-256 ae1e26411f578bb07df9603d63997a089044cac22a7e1e8b7368f32fc8bfe089
+85,694,294 bytes; zip integrity verified; apksigner verifies APK v2.
+package com.syntesys.debug, versionCode 71, versionName 7.1, minSdk 30, targetSdk 36.
+Local compileDebugKotlin, ksp, Hilt Java, dex and assembleDebug succeeded.
+Debug signing only; no release signing, production publication or device runtime claim.
+Standalone numeric JUnit: 16/16 pass; all project unit tests first attempt
+666 tests/13 failures from the read-only Robolectric cache lock only.
+Retry uses verified Android 36 instrumented runtime via existing offline
+ROBOLECTRIC_DEPENDENCY_DIR (no source or test modifications).
+Full retry after cache isolation: 731 tests, 0 failures, 0 errors, 0 skipped; 190 suites. Android instrumentation compiled; no device execution. APK byte-identical.

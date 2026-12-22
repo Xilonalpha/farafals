@@ -19,7 +19,8 @@ data class PixelAudit(
     val controlPhase: Double? = null,
     val localizationMethod: String? = null,
     val offsetUncertaintyPixels: Double? = null,
-    val sourceSha256: String? = null
+    val sourceSha256: String? = null,
+    val gaussianTargetCaptureFraction: Double? = null
 )
 
 // Strict SPOC 11x11 schema. One row at a time, never allocate the entire TPF.
@@ -277,6 +278,12 @@ internal object TessPixelAudit {
         val collectedCount = collected.count { it }
         val optimalCount = optimal.count { it }
         val adequateMask = collectedCount >= 3 && optimalCount > 0 && collected[(y.roundToInt() - 1) * 11 + x.roundToInt() - 1]
+        // Conditional single-source aperture fraction at nominal TESS target
+        // position, not actual dilution. No TESS-band neighbor roster or PRF
+        // has been established by the current field audit.
+        val capture = TessApertureContamination.capture(optimal.indices.filter { optimal[it] }.map {
+            TessApertureContamination.Pixel(1+it%11,1+it/11)
+        },x,y).takeIf { adequateMask }
         val distance = offset(signal,x,y)
         val comparison = offset(control,x,y)
         val state = when {
@@ -297,6 +304,7 @@ internal object TessPixelAudit {
             controlOffset=comparison.takeIf { adequateMask }, diagnostic=diagnostic, totalRows=n,
             usableRows=usable,controlEvents=control.size,collectedPixels=collectedCount,
             photometricAperturePixels=optimalCount,controlPhase=controlPhase,
-            localizationMethod="TEMPORAL_INTERPOLATION_POSITIVE_PIXEL_CENTROID_DIAGNOSTIC")
+            localizationMethod="TEMPORAL_INTERPOLATION_POSITIVE_PIXEL_CENTROID_DIAGNOSTIC",
+            gaussianTargetCaptureFraction=capture)
     }
 }

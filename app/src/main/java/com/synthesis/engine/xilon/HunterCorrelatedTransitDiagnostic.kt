@@ -11,10 +11,11 @@ import kotlin.math.sqrt
  * No mask, no interpolated data and no statistically calibrated alert/FAP.
  */
 internal object HunterCorrelatedTransitDiagnostic {
-    data class Noise(val amplitude: Double, val correlationDays: Double) {
+    data class Noise(val amplitude: Double, val correlationDays: Double, val jitter: Double = 0.0) {
         init {
             require(amplitude.isFinite() && amplitude >= 0.0 && (amplitude*amplitude).isFinite())
             require(correlationDays.isFinite() && correlationDays > 0.0)
+            require(jitter.isFinite() && jitter >= 0.0 && (jitter*jitter).isFinite())
         }
     }
 
@@ -109,7 +110,7 @@ internal object HunterCorrelatedTransitDiagnostic {
                 stateVar = decay * decay * stateVar - stationary * expm1(-2.0 * u)
                 for (i in state.indices) state[i] *= decay
             }
-            val whiteVar = 1.0 / row.weight
+            val whiteVar = 1.0 / row.weight + noise.jitter*noise.jitter
             val v = stateVar + whiteVar
             if (v <= 0.0 || !v.isFinite()) return null
             val gain = stateVar / v

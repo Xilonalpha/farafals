@@ -44,6 +44,9 @@ import com.synthesis.engine.xilon.HunterCorrelatedTransitDiagnostic
 import com.synthesis.engine.xilon.HunterReferenceTrend
 import com.synthesis.engine.xilon.HunterCrossTrendReview
 import com.synthesis.engine.xilon.HunterSecondaryModelShift
+import com.synthesis.engine.xilon.HunterNoiseEstimator
+import com.synthesis.engine.xilon.HunterConditionalReview
+import com.synthesis.engine.xilon.HunterHeldoutStack
 import com.synthesis.engine.xilon.HUNTER_BLS_PHASE_BINS
 import com.synthesis.engine.xilon.measureIsolatedDip
 import java.io.File
@@ -622,6 +625,74 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("trend","SAVGOL_721_2_GAP5_3ITER_3SIGMA_NATIVE120")
                     .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                 if (!native || pass != 1) return receipt.put("status","UNAVAILABLE_NON_NATIVE_OR_RESIDUAL")
+                // Independent covariance and geometry review uses the original
+                // measured rows, even when the alternate trend cannot be aligned.
+                val exposure = 120.0/86400
+                val shapes = HunterConditionalReview.shapes(period,epoch,duration,depth)
+                if (shapes.isNotEmpty()) {
+                    val estimated = HunterNoiseEstimator.estimate(residualA,period,epoch,duration/24,exposure,check)
+                    val conditional = JSONObject().put("scope","DISCOVERY_A_ONLY_OU_PLUS_JITTER_AND_CONDITIONAL_GEOMETRY_NOT_PROMOTION")
+                        .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                    fun finite(x: Double?): Any = x?.takeIf{it.isFinite()} ?: JSONObject.NULL
+                    fun depthFit(f: HunterCorrelatedTransitDiagnostic.Fit?) = f?.let {
+                        JSONObject().put("firstDepthPpm",finite(it.primaryDepth*1e6))
+                            .put("secondDepthPpm",finite(it.secondaryDepth*1e6))
+                            .put("firstConditionalErrorPpm",finite(it.primaryConditionalError*1e6))
+                            .put("secondConditionalErrorPpm",finite(it.secondaryConditionalError*1e6))
+                            .put("differenceConditionalErrorPpm",finite(it.depthDifferenceConditionalError*1e6))
+                            .put("rows",it.rows)
+                    } ?: JSONObject.NULL
+                    conditional.put("shapeAssumptions",org.json.JSONArray(shapes.map { shape ->
+                        val m=shape.model
+                        JSONObject().put("name",shape.name).put("radiusRatioAssumed",m.radiusRatio)
+                            .put("impactAssumed",m.impactParameter).put("u1Assumed",m.u1).put("u2Assumed",m.u2)
+                            .put("aOverRConditional",m.aOverR)
+                    }))
+                    if (estimated == null) conditional.put("status","UNAVAILABLE_NO_ESTIMABLE_A_COVARIANCE")
+                    else {
+                        val noise = estimated.noise
+                        conditional.put("status","ESTIMATED_ON_A_NOT_VALIDATED_AS_NOISE_LAW")
+                            .put("amplitudePpm",finite(noise.amplitude*1e6))
+                            .put("correlationDays",noise.correlationDays).put("jitterPpm",finite(noise.jitter*1e6))
+                            .put("whiteComparatorJitterPpm",finite(estimated.whiteNoise.jitter*1e6))
+                            .put("A_profileLogLikelihood",estimated.logLikelihood)
+                            .put("A_whiteProfileLogLikelihood",estimated.whiteLogLikelihood)
+                            .put("A_outOfTransitRows",estimated.rows).put("trials",estimated.trials)
+                            .put("numericalBoundary",estimated.boundary)
+                            .put("amplitudeUpper",estimated.amplitudeUpper).put("jitterUpper",estimated.jitterUpper)
+                            .put("tauLowerDays",estimated.tauLowerDays).put("tauUpperDays",estimated.tauUpperDays)
+                        val shiftPhase=HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)?.discovery?.phase ?: .5
+                        conditional.put("secondaryPhaseFrozenAOrHalfPhase",shiftPhase)
+                        val fitsBySector=holdout.sectors.map { sector ->
+                            check()
+                            val points=availableB.filter{it.btjd>=sector.observation.data.first().btjd && it.btjd<=sector.observation.data.last().btjd}
+                            val values=HunterConditionalReview.fit(points,shapes,noise,exposure,shiftPhase,check)
+                            val ll=HunterNoiseEstimator.evaluate(points,period,epoch,duration/24,exposure,noise,check)
+                            val white=HunterNoiseEstimator.evaluate(points,period,epoch,duration/24,exposure,estimated.whiteNoise,check)
+                            Triple(sector.product.sector,values,JSONObject().put("sector",sector.product.sector)
+                                .put("B_profileLogLikelihood_A_covariance",finite(ll))
+                                .put("B_profileLogLikelihood_A_white",finite(white))
+                                .put("fits",org.json.JSONArray(values.map { v -> JSONObject().put("shape",v.shape)
+                                    .put("primarySecondary",depthFit(v.primarySecondary)).put("evenOdd",depthFit(v.parity)) })))
+                        }
+                        conditional.put("B",org.json.JSONArray(fitsBySector.map{it.third}))
+                        conditional.put("B_conditionalStack",org.json.JSONArray(shapes.map { shape ->
+                            val rows=fitsBySector.mapNotNull { (sector,values,_) ->
+                                values.firstOrNull{it.shape==shape.name}?.primarySecondary?.let {
+                                    HunterHeldoutStack.Measurement(sector,it.primaryDepth,it.primaryConditionalError)
+                                }
+                            }
+                            val stack=HunterHeldoutStack.combine(rows)
+                            JSONObject().put("shape",shape.name).put("includedSectors",org.json.JSONArray(rows.map{it.sector}))
+                                .put("allSelectedSectorsFit",rows.size==fitsBySector.size && stack!=null)
+                                .put("conditionalDepthPpm",finite(stack?.depth?.times(1e6)))
+                                .put("conditionalErrorUpperBoundUnknownSectorCovariancePpm",finite(stack?.covarianceAgnosticConditionalErrorUpperBound?.times(1e6)))
+                                .put("minSectorDepthPpm",finite(stack?.minimumDepth?.times(1e6)))
+                                .put("maxSectorDepthPpm",finite(stack?.maximumDepth?.times(1e6)))
+                        }))
+                    }
+                    receipt.put("individualCovarianceReview",conditional)
+                }
                 val aAlt = a.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 val bAlt = holdout.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 check()
