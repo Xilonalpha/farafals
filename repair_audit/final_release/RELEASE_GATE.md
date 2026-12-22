@@ -287,3 +287,37 @@ The candidate remains blocked for publication.
 The requested matrix has 149 surfaces across 1344 configurations, 200256
 rows initially NOT_RUN. Require actual captures, Android runtime tests,
 phone acceptance, billing and Play version comparison before signing.
+
+## Resume after a32a2a6: evidence integrity and retry recovery
+
+The Hunter origin backoff file is advisory and separate from the verified FITS
+prefix. An empty, nondecimal or overlong deadline is discarded, not retried as
+a persistent storage failure. Well-formed future Retry-After deadlines and the
+ETag/size/hash binding of the FITS prefix remain in effect. The loopback
+regression proves exact reconstruction with HTTP 206 and If-Range after each
+of these three corruptions. This is a JVM transport test, not a physical
+device/reconnection test.
+
+Both visual workflows now check actual screenshot dimensions against the
+requested 160 dpi viewport; matching font and orientation alone cannot pass.
+They reject missing capture receipts, conflicting repeated receipts and PNG
+dimensions that disagree with the claimed geometry. This is in addition to
+all existing route assertions. An exact viewport is not a verdict on UI
+state, legibility or Android coverage. Run the independent host regressions
+with `python3 -m unittest discover -s repair_audit/final_release`.
+
+The [independent archival panel](../planet_hunter/independent-native-a32a2a6/NOTE.md)
+used 12 original FITS. Three previously published periods were recovered
+blind in the relevant diagnostic bands, but none passed fixed-ephemeris
+holdout. One eclipsing-binary control passed temporal repetition at 40/40
+with no phase-control hits. Keep non-planet vetting and production gates;
+this panel is not an estimate of completeness or false-alarm probability.
+
+Targeted evidence: the same new transport regression failed on the exact
+parent with `Invalid retry deadline metadata` and passed on the patched
+production source; the full standalone transport suite passed 16/16. All
+49 host Python tests in final_release, limitations, reference_methods,
+residual_replay and roman passed. Both host visual shell scripts passed
+`bash -n`. The exact parent matrix exposed 60/60 named jobs on ten
+workflows at 02:06 UTC, all queued without an assigned runner. No Android
+device result or signed artifact is established by these checks.

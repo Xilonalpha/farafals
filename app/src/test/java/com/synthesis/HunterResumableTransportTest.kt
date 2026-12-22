@@ -163,6 +163,35 @@ class HunterResumableTransportTest {
         }
     }
 
+    @Test fun corruptOriginRetryDoesNotBlockRequestsOrDiscardVerifiedPartial() {
+        for (invalidRetry in listOf("", "not-a-deadline", "9".repeat(21))) {
+            val dir = folder.newFolder()
+            server({ peer, _ ->
+                peer.accept().use { c ->
+                    val headers = c.headers()
+                    assertEquals("bytes=$split-", headers["range"])
+                    assertEquals(etag, headers["if-range"])
+                    val suffix = payload.copyOfRange(split, payload.size)
+                    c.send("206 Partial Content", suffix.size, suffix,
+                        "ETag: $etag\r\nContent-Range: bytes $split-${payload.lastIndex}/${payload.size}\r\n")
+                }
+            }) { url ->
+                val key = HunterResumableTransport.sha(url.toByteArray())
+                val prefix = payload.copyOf(split)
+                File(dir, "part-$key").writeBytes(prefix)
+                File(dir, "meta-$key").writeText(
+                    "${payload.size}\n$etag\n$split\n${HunterResumableTransport.sha(prefix)}")
+                val origin = url.substringBeforeLast('/')
+                val retry = File(dir, "retry-${HunterResumableTransport.sha(origin.toByteArray())}")
+                retry.writeText(invalidRetry)
+                val result = runBlocking { transport(dir).download(url, payload.size, { _, _ -> }) }
+                    as HunterResumableTransport.Result.Data
+                assertArrayEquals(payload, result.body)
+                assertFalse(retry.exists())
+            }
+        }
+    }
+
     @Test fun brokenSocketResumesOnlyMissingBytes() {
         server({ peer, _ ->
             peer.accept().use { connection ->

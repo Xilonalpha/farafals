@@ -46,6 +46,11 @@ if timeout 60s adb exec-out run-as com.syntesys.debug tar -C files/visual-audit/
 else
   rc=1
 fi
+if ! python3 repair_audit/ui_visual/verify-capture-viewport.py \
+    "$out/after" "$AUDIT_WIDTH" 800 "$layout" 2.0 > "$out/after/viewport-verification.txt" 2>&1; then
+  rc=1
+fi
+cat "$out/after/viewport-verification.txt"
 if ! tr -d '\r' < "$out/route.log" | grep -Eq '^OK \(1 test\)$'; then rc=1; fi
 if grep -q 'am_anr\|am_crash' "$out/events.log"; then rc=1; fi
 printf '%s\t%s\n' "$AUDIT_ROUTE" "$rc" > "$out/after/test-verdicts.tsv"

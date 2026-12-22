@@ -119,6 +119,12 @@ phase() {
     fi
     find "$out/$stage" -name '*.png' -printf '%f %s\n' | sort > "$out/$stage/screenshot-index.txt"
     wc -l "$out/$stage/screenshot-index.txt"
+    if ! python3 "$GITHUB_WORKSPACE/repair_audit/ui_visual/verify-capture-viewport.py" \
+        "$out/$stage" "$AUDIT_WIDTH" "$height" "$AUDIT_LAYOUT" "$AUDIT_FONT" \
+        > "$out/$stage/viewport-verification.txt" 2>&1; then
+      rc=1
+    fi
+    cat "$out/$stage/viewport-verification.txt"
   fi
   printf '%s\n' "$rc" > "$out/$stage/exit-code.txt"
   return "$rc"

@@ -253,9 +253,14 @@ internal class HunterResumableTransport(private val client: OkHttpClient, privat
 
     private fun storedRetryDeadline(file: File): Long = disk {
         if (!file.exists()) return@disk 0L
-        if (file.length() !in 1L..20L) throw IOException("Invalid retry deadline metadata")
-        val deadline = file.readText().toLongOrNull()?.takeIf { it >= 0L }
-            ?: throw IOException("Invalid retry deadline metadata")
+        val deadline = if (file.length() in 1L..20L)
+            file.readText(Charsets.US_ASCII).toLongOrNull()?.takeIf { it >= 0L } else null
+        if (deadline == null) {
+            // This advisory sidecar can be corrupted independently of the FITS prefix.
+            // Retaining an invalid deadline would prevent all requests to this origin.
+            Files.deleteIfExists(file.toPath())
+            return@disk 0L
+        }
         if (deadline <= System.currentTimeMillis()) Files.deleteIfExists(file.toPath())
         deadline
     }
