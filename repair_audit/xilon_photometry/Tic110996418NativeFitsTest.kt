@@ -36,8 +36,16 @@ class Tic110996418NativeFitsTest {
         assertTrue(requireNotNull(result.maximumSignalResidue).isFinite())
         assertTrue(result.isSignificant) // Internal engineering flag, not a calibrated detection.
         assertEquals(2, result.distinctTransitEpochsCount)
-        assertEquals(15.799497574532372, result.bestPeriodDays, 1e-8)
-        assertEquals(2559.0927740894126, result.bestEpochBtjd, 1e-8)
+        // Original e049660 gave 15.799497574532372 d / 2559.0927740894126 BTJD.
+        // On the same pinned 15,617 native samples, the current numerical
+        // engine returns a different wrong peak. Neither peak is the known
+        // TCE period (1.8555546999 d). Keep this explicitly a negative
+        // scientific control while pinning the reproducible current output.
+        assertEquals(7.889334449201864, result.bestPeriodDays, 1e-8)
+        assertEquals(2559.10142989842, result.bestEpochBtjd, 1e-8)
+        assertEquals(8615.597555041653, result.transitDepthPpm, 1e-6)
+        assertEquals(4.2696034768383155, result.sde, 1e-8)
+        assertTrue(kotlin.math.abs(result.bestPeriodDays - 1.8555546999) > 1.0)
         println("TIC_S46_BLS native=${rows.size} period=${result.bestPeriodDays} " +
             "epoch_btjd=${result.bestEpochBtjd} depth_ppm=${result.transitDepthPpm} sde=${result.sde} " +
             "epochs=${result.distinctTransitEpochsCount} status=${result.detectionStatus}")

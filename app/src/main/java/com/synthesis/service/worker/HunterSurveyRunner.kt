@@ -1124,8 +1124,23 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("A_driftBoundOverFitDuration",it.maxHalfStepDriftOverDuration)
                     } ?: JSONObject.NULL)
             }
-            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(if (failure.kind == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else failure.kind.name)
-                .put("transitWindowEvidence",samplingEvidence(includePooled = false)))
+            if (!canContinue) {
+                val reason=checkNotNull(failure).kind
+                val evidence=unvalidatedAlternatives(if (reason == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else reason.name)
+                    .put("transitWindowEvidence",samplingEvidence(includePooled = false))
+                    .put("postDetectionCatalogAssessmentOnly",assessment.name)
+                    .put("catalogAssociationNotIndependentValidation",true)
+                    .put("catalogCoverage",sources.coverage(p.tic))
+                    .put("supportedDirectCatalogAssociations",org.json.JSONArray(
+                        trustedMatches.filter{it.second.multiplier==1}.map{JSONObject(it.first.record.toString())}))
+                if (native && pass == 1 && reason in setOf(Kind.A_ECLIPSE_WARNING,Kind.B_ECLIPSE_WARNING)) {
+                    state.checkActive()
+                    evidence.put("occultationPhysicsReview",autonomousVetting.occultationReview(local,bls.transitDepthPpm,
+                        af.secondaryDepthPpm,af.secondaryErrorPpm,bf.secondaryDepthPpm,bf.secondaryErrorPpm))
+                    state.checkActive()
+                }
+                return terminal(reason,evidence)
+            }
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
                 org.json.JSONArray(items.map { (event, m) ->
                     JSONObject(event.record.toString()).put("multiple", m.multiplier)

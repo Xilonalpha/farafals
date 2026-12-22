@@ -1,0 +1,7 @@
+Debug APK signature verified v2; ZIP CRC verified; stable source hash:
+f2b41fa8c95edc9c55ac6567204e5f9d93ba42fa15296064b0bf9c15ac9f0477  app/build/outputs/apk/debug/app-debug.apk
+Native AstroPy libs in final APK equal source:
+arm64-v8a b741955e0d632eb2e300e19dcdd33f6827e08a62aec41987e70a6737cf3ea2d6
+armeabi-v7a 1e9d5d5914631d98bfd79a87c114f1439b848b762508817b432e889085a40e66
+x86 1d086a411db2f6055d207a1d5c2516395946ddb469f59782220888b5effb68bc
+x86_64 4e6c0d77e64bb7b544d4ac34a5a671684905633d110522dcfbc2d90da788a31e

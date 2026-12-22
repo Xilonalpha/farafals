@@ -1,0 +1,1 @@
+{"service": "Mast.Catalogs.Filtered.Tic", "format": "json", "params": {"columns": "ID,version,mass,e_mass,rad,e_rad,Teff,e_Teff,contratio", "filters": [{"paramName": "ID", "values": ["229510866"]}]}}

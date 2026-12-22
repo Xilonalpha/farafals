@@ -6,13 +6,14 @@ import subprocess
 import json
 from urllib.parse import urlencode
 import sys
+import runpy
 from tempfile import TemporaryDirectory
 from concurrent.futures import ThreadPoolExecutor
 
 HERE=Path(__file__).resolve().parent
 AUDIT=HERE.parent/"residual_replay"
 sys.path.insert(0,str(AUDIT))
-from fap_method_pilot import ENGINE,engine_slice
+from fap_method_pilot import ENGINE
 from fap_selective import path_index,materialize,WASP
 from fap_noise_inputs import download,write,sha
 
@@ -44,11 +45,9 @@ def main():
     if not isinstance(toi,list) or not toi or not all(int(r["tid"])==WASP for r in toi):
         raise ValueError("Known NASA TOI catalogue veto could not be established")
     print("NASA TOI known-target veto established:",toi,flush=True)
-    raw=ENGINE.read_text()
-    i=raw.index("data class SectorCheck")
-    j=raw.index("internal fun isolatedDipEpoch",i) if "internal fun isolatedDipEpoch" in raw[i:] else len(raw)
-    kernel=engine_slice(raw)+raw[i:j]
-    shape=SHAPE.read_text()
+    # Use the same production source extraction as other Hunter replays.
+    # This includes the actual memory-budget guard, never a stub.
+    kernel=runpy.run_path(str(HERE/"replay-unpromoted.py"))["source"]()
     # Test the production policy against the real STScI index/EB source and the actual
     # FITS parser/detrender/BLS/frozen phase predictor used by the Worker.
     with TemporaryDirectory() as td:

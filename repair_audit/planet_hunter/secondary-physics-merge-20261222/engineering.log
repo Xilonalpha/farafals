@@ -1,0 +1,5 @@
+NASA TOI known-target veto established: [{'tid': 25155310, 'toi': '114.01', 'tfopwg_disp': 'KP'}]
+INDEX A 13000 B 12992 shared 3022 EB entries 4578
+KNOWN CONTROL ONLY: TIC 25155310 BLS SIGNIFICANT_TRANSIT p=3.2894401996709144, B fixed REPEATED 11/11, controls [PhaseControl(percent=25, covered=11, hits=0), PhaseControl(percent=50, covered=10, hits=0), PhaseControl(percent=75, covered=11, hits=0)]
+Repeat gate: true; no local review can treat this known planet as new.
+SHADOW_NO_PROMOTION P=6.579675871720598 S98=CONTROL_ALERT 6/6

@@ -1,0 +1,11 @@
+Final full JVM Gradle test run: 734/734 test cases, 191 suites, 0 failures/errors/skips.
+compileDebugAndroidTestKotlin succeeded, assembleDebug succeeded.
+The final incremental run included the last provenance field change; compiled
+HunterAutonomousVetting.class contains secondaryMeasurement and fixed-half-phase method tag.
+Build used exact offline Robolectric Android 36 instrumented runtime
+android-all-instrumented-16-robolectric-13921718-i7.jar SHA1 d13a33227927de4f98e8f85f91ce68cee55c0ae6.
+Debug APK SHA-256 86538e6d77efe69d211d15ad4f4a710dbe1f0aff19723dce15aaed5c03c26bcf
+86,754,573 bytes, zip integrity passed, APK Signature Scheme v2 verified (debug key only).
+Inside APK: NASA TESS response asset SHA-256 f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050.
+Package com.syntesys.debug versionCode 71 versionName 7.1, minSdk 30, targetSdk 36.
+No Android instrumented tests executed on a device; no release signing or publication.

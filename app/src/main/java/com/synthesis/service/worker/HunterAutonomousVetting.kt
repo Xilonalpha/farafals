@@ -1,6 +1,11 @@
 package com.synthesis.service.worker
 
 import android.util.AtomicFile
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.synthesis.data.remote.api.MastPortalApi
+import com.synthesis.engine.xilon.HunterOccultationPhysics
+import java.security.MessageDigest
 import com.synthesis.data.repository.xilon.XilonRepository
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterProduct
@@ -25,8 +30,89 @@ internal data class HunterVettingProduct(val product: HunterProduct, val sha: St
 internal class HunterAutonomousVetting @Inject constructor(
     private val photometry: TessFitsLightCurveEngine,
     private val xilon: XilonRepository,
-    private val fieldVetting: RealVettingEngine
+    private val fieldVetting: RealVettingEngine,
+    private val mast: MastPortalApi,
+    @ApplicationContext private val context: Context
 ) {
+    /** Optional physical review of measured secondary contrasts; no change
+     * to the timing, repeat, morphology, catalogue or FAP decision. The TIC
+     * input is read by exact identity, separately from planet catalogue fits. */
+    suspend fun occultationReview(fixed: HunterEphemeris, primaryPpm: Double,
+        secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?): JSONObject {
+        val scope = JSONObject().put("scope","CONDITIONAL_OCCULTATION_PHYSICS_NO_VETO_OVERRIDE")
+            .put("primaryBoxDepthPpm",primaryPpm).put("impactParameterStatus","NOT_FITTED")
+            .put("secondaryPhase",0.5)
+            .put("secondaryMeasurement","LEGACY_FIXED_HALF_PHASE_EVENT_MEANS_UNCALIBRATED_ERROR")
+            .put("primaryDepthAndPeriodUncertainty","NOT_ESTIMATED")
+            .put("fap","UNAVAILABLE_NOT_ESTIMATED")
+        fun finite(v: Double?): Any = v?.takeIf{it.isFinite()} ?: JSONObject.NULL
+        scope.put("A_secondaryDepthPpm",finite(secondaryA)).put("A_secondaryConditionalErrorPpm",finite(errorA))
+            .put("B_secondaryDepthPpm",finite(secondaryB)).put("B_secondaryConditionalErrorPpm",finite(errorB))
+        if (listOfNotNull(secondaryA,secondaryB).none{it.isFinite()&&it>0})
+            return scope.put("status","NO_POSITIVE_SECONDARY_MEASURED")
+        return try {
+            withTimeoutOrNull(30_000L) {
+                val query=JSONObject().put("service","Mast.Catalogs.Filtered.Tic").put("format","json")
+                    .put("params",JSONObject().put("columns","ID,version,mass,e_mass,rad,e_rad,Teff,e_Teff,contratio")
+                        .put("filters",JSONArray().put(JSONObject().put("paramName","ID")
+                            .put("values",JSONArray().put(fixed.tic.toString())))))
+                val result=mast.invokePortalQuery(query.toString())
+                val data=result.getAsJsonArray("data")
+                if(result.get("status")?.asString!="COMPLETE"||data==null||data.size()!=1)
+                    return@withTimeoutOrNull scope.put("status","TIC_QUERY_INCOMPLETE")
+                val r=data[0].asJsonObject
+                if(r.get("ID")?.asString?.toLongOrNull()!=fixed.tic)
+                    return@withTimeoutOrNull scope.put("status","TIC_IDENTITY_MISMATCH")
+                fun number(k:String)=r.get(k)?.takeUnless{it.isJsonNull}?.asDouble?.takeIf{it.isFinite()}
+                val m=number("mass");val rad=number("rad");val teff=number("Teff")
+                val em=number("e_mass")?.takeIf{it>=0};val er=number("e_rad")?.takeIf{it>=0};val et=number("e_Teff")?.takeIf{it>=0}
+                scope.put("ticSource","MAST Mast.Catalogs.Filtered.Tic")
+                    .put("ticVersion",r.get("version")?.takeUnless{it.isJsonNull}?.asString ?: JSONObject.NULL)
+                    .put("massSolar",finite(m)).put("massReportedErrorSolar",finite(em))
+                    .put("radiusSolar",finite(rad)).put("radiusReportedErrorSolar",finite(er))
+                    .put("temperatureK",finite(teff)).put("temperatureReportedErrorK",finite(et))
+                    .put("ticContaminationRatio",finite(number("contratio")))
+                if(m==null||rad==null||teff==null)
+                    return@withTimeoutOrNull scope.put("status","TIC_PHYSICS_UNAVAILABLE")
+                val star=HunterOccultationPhysics.Star(m,rad,teff)
+                if(!HunterOccultationPhysics.validStar(star))
+                    return@withTimeoutOrNull scope.put("status","TIC_PHYSICS_INVALID")
+                val response=context.assets.open("science/tess-response-function-v2.0.csv").use{it.readBytes()}
+                val digest=MessageDigest.getInstance("SHA-256").digest(response).joinToString(""){"%02x".format(it)}
+                if(digest!="f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050")
+                    return@withTimeoutOrNull scope.put("status","PASSBAND_INTEGRITY_FAILED")
+                val band=response.toString(Charsets.UTF_8).lineSequence().map{it.trim()}
+                    .filter{it.isNotBlank()&&!it.startsWith("#")}.map{
+                        val f=it.split(',');require(f.size==2)
+                        HunterOccultationPhysics.PassbandPoint(f[0].toDouble(),f[1].toDouble())
+                    }.toList()
+                scope.put("responseSha256",digest).put("responseSource","NASA HEASARC TESS response v2.0")
+                fun diagnostic(sec:Double?,error:Double?):Any {
+                    if(sec==null)return JSONObject.NULL
+                    val p=primaryPpm/1e6;val d=sec/1e6
+                    val fit=HunterOccultationPhysics.evaluate(fixed.periodDays,p,d,star,band)?:return JSONObject.NULL
+                    val range=HunterOccultationPhysics.albedoRange(fixed.periodDays,p,d,error?.div(1e6),star,em,er)
+                    return JSONObject().put("aOverRConditional",fit.aOverR)
+                        .put("boxRadiusEarthConditional",fit.radiusEarth)
+                        .put("reflectionOnlyAlbedoProxy",fit.reflectionOnlyAlbedo)
+                        .put("albedoConditionalReportedErrorBoxLower",finite(range?.lower))
+                        .put("albedoConditionalReportedErrorBoxUpper",finite(range?.upper))
+                        .put("bolometricTemperatureProxyNotTessBrightnessK",fit.bolometricTemperatureProxy)
+                        .put("equilibriumKAssumingBondAlbedo03Redistributed",fit.equilibriumT03)
+                        .put("tessBlackbodyBrightnessTemperatureK",finite(fit.tessBlackbodyBrightnessTemperature))
+                        .put("illustrativeThermalPlusReflectionEnvelopePpm",finite(fit.illustrativeTessOccultationEnvelope?.times(1e6)))
+                        .put("dr25ThreeScalarSubcriteriaOnly",fit.reflectionOnlyAlbedo>0&&fit.reflectionOnlyAlbedo<1&&fit.radiusEarth<30&&sec<.1*primaryPpm)
+                        .put("dr25FullCriterion","NOT_EVALUABLE_IMPACT_PARAMETER_NOT_FITTED")
+                }
+                val a=diagnostic(secondaryA,errorA);val b=diagnostic(secondaryB,errorB)
+                scope.put("status",if(a===JSONObject.NULL&&b===JSONObject.NULL) "NO_ESTIMABLE_CONDITIONAL_MODEL"
+                    else "CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION")
+                    .put("A",a).put("B",b)
+            } ?: scope.put("status","TIC_QUERY_TIMEOUT")
+        } catch(e: CancellationException){throw e}
+        catch(_:Exception){scope.put("status","OCCULTATION_PHYSICS_UNAVAILABLE")}
+    }
+
     suspend fun review(
         fixed: HunterEphemeris,
         products: List<HunterVettingProduct>,
