@@ -1,0 +1,1 @@
+Original binary grid manifest and all 101,376 scores are preserved in these ordered parts. Reconstruct: cat grid.tar.gz.b64.part* | base64 -d > grid.tar.gz; sha256sum -c grid-archive.sha256; tar -xzf grid.tar.gz; sha256sum -c SHA256SUMS.txt. The actual original freeze before B and all scores remain unchanged.

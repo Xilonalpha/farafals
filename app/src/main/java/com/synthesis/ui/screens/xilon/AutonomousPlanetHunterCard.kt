@@ -251,6 +251,15 @@ internal fun AutonomousPlanetHunterCard() {
                         }
                         Text(localized.getString(R.string.hunter_sweet_amplitude, amplitude("A"), amplitude("B")))
                     }
+                it.optJSONObject("transitWindowEvidence")?.optJSONObject("fixedBoxHarmonicReview")
+                    ?.takeIf { it.optBoolean("alternativeSearchTriggered") }
+                    ?.let { review ->
+                        val outcomes=review.optJSONObject("alternativeEvidence")?.optJSONArray("alternateRankOutcomes")
+                        val count=(0 until (outcomes?.length() ?: 0)).count {
+                            outcomes?.optJSONObject(it)?.optJSONObject("box") != null
+                        }
+                        Text(localized.getString(R.string.hunter_competing_harmonic_review,count))
+                    }
                 it.optJSONObject("pixelAndExternalVetting")?.let { review ->
                     val pixels = review.optJSONArray("pixels")
                     val targets = pixels?.length() ?: 0

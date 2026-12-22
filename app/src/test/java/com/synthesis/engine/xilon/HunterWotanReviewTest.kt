@@ -25,8 +25,18 @@ class HunterWotanReviewTest {
             assertEquals(f[i],r.rawFlux,0.0)
             assertEquals(f[i]/expected[i]-1.0,r.detrendedFlux,1e-13)
             assertEquals(errors[i]/expected[i],r.fluxError!!,1e-15)
+            assertEquals(errors[i],r.rawFluxError!!,0.0)
         }
         assertSame(data,input.flatten {})
+    }
+
+    @Test fun fixedBoxHarmonicUsesIdenticalOriginalErrorsAfterWotanCache() {
+        val errors=DoubleArray(t.size){ .0002+it*1e-6 }
+        val input=HunterWotanReviewInput(Triple(t,f,errors))
+        val before=checkNotNull(input.fixedBoxHarmonic(.5,.135,.09){})
+        assertNotNull(input.flatten {})
+        val after=checkNotNull(input.fixedBoxHarmonic(.5,.135,.09){})
+        assertEquals(before,after)
     }
 
     @Test fun invalidInputAndCancellationFailWithoutImputation() {

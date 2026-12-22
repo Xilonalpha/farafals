@@ -68,4 +68,5 @@
     <string name="hunter_alternate_peaks_review">Vârfurile grilei apar în dosar; efemeridele alternative nu au fost verificate.</string>
     <string name="hunter_vetting_scope_receipt">Doar verificări preliminare: rânduri de pixeli citite pentru %1$d/%2$d produse; %3$d fișe de catalog poziționale. Nu este o confirmare.</string>
     <string name="hunter_sweet_amplitude">SWEET: modulație maximă în afara tranzitului A/B: %1$s / %2$s ppm. Indicator descriptiv, nu probabilitate.</string>
+    <string name="hunter_competing_harmonic_review">Model armonic concurent în A/B: %1$d ipoteze alternative evaluate. Nu stabilește originea semnalului.</string>
 </resources>

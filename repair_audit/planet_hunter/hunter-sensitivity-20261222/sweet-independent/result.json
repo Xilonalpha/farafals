@@ -1,0 +1,2594 @@
+[
+  {
+    "tic": "219852882",
+    "name": "TOI-1346 b",
+    "reference_period": "1.7622538",
+    "class": "PLANET_SHALLOW",
+    "split": "CAL",
+    "depth_ppm": "733.5551",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000219852882-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+      "sha": "bef81dc9450d35b4cc78bb0b24addd8c1aa73a32b68882501c13f7ee00feafe4",
+      "rawRows": 19337,
+      "validRows": 18424,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0002/1985/2882/tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+      "period": 9.955038720102708,
+      "epoch": 1692.1701084257772,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0034790838884602732,
+      "gridPoints": 81320,
+      "likelihood": 660.574190082186
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+      "sha": "bef81dc9450d35b4cc78bb0b24addd8c1aa73a32b68882501c13f7ee00feafe4",
+      "rawRows": 19337,
+      "validRows": 18424,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0002/1985/2882/tess2019198215352-s0014-0000000219852882-0150-s_lc.fits"
+    },
+    "period": 9.955038720102708,
+    "epoch": 1692.1701084257772,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        300.1009424507729,
+        29.870530737551583,
+        10.046722808092008
+      ],
+      [
+        2611.4042105421017,
+        23.564700914189128,
+        110.81847463507097
+      ],
+      [
+        244.17888133746894,
+        29.89960278709948,
+        8.166626261765012
+      ]
+    ],
+    "exoOotRows": 18110,
+    "leoOotRows": 17795,
+    "leoRatio": 103.87398228774423,
+    "leoAmpPpm": 2650.3444602072877,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        4.977519360051354,
+        4.976805526396913,
+        300.100942450773,
+        29.870530737551512
+      ],
+      [
+        9.955038720102708,
+        9.843877329006078,
+        2611.404210542083,
+        23.564700914189117
+      ],
+      [
+        19.910077440205416,
+        19.798916049108787,
+        244.17888133746416,
+        29.899602787099486
+      ]
+    ]
+  },
+  {
+    "tic": "219852882",
+    "name": "TOI-1346 b",
+    "reference_period": "1.7622538",
+    "class": "PLANET_SHALLOW",
+    "split": "CAL",
+    "depth_ppm": "733.5551",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000219852882-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+      "sha": "bef81dc9450d35b4cc78bb0b24addd8c1aa73a32b68882501c13f7ee00feafe4",
+      "rawRows": 19337,
+      "validRows": 18424,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0002/1985/2882/tess2019198215352-s0014-0000000219852882-0150-s_lc.fits",
+      "period": 9.955038720102708,
+      "epoch": 1692.1701084257772,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0034790838884602732,
+      "gridPoints": 81320,
+      "likelihood": 660.574190082186
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019226182529-s0015-0000000219852882-0151-s_lc.fits",
+      "sha": "e32f0db6b47694dd15aac9e4008a5e6872b5422251a2edac392117af710edf07",
+      "rawRows": 18757,
+      "validRows": 15274,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0015/0000/0002/1985/2882/tess2019226182529-s0015-0000000219852882-0151-s_lc.fits"
+    },
+    "period": 9.955038720102708,
+    "epoch": 1692.1701084257772,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        680.7524682466423,
+        29.74356575018476,
+        22.88738592959096
+      ],
+      [
+        1794.1041111103739,
+        26.297055940571823,
+        68.22452350425968
+      ],
+      [
+        272.2908025930138,
+        30.19564879745946,
+        9.017550986217696
+      ]
+    ],
+    "exoOotRows": 14797,
+    "leoOotRows": 14400,
+    "leoRatio": 67.88507941104399,
+    "leoAmpPpm": 1794.5588588919036,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        4.977519360051354,
+        4.977307958084817,
+        680.7524682466443,
+        29.74356575018477
+      ],
+      [
+        9.955038720102708,
+        9.843467910696074,
+        1794.1041111103807,
+        26.297055940571823
+      ],
+      [
+        19.910077440205416,
+        19.79850663079878,
+        272.29080259301617,
+        30.195648797459516
+      ]
+    ]
+  },
+  {
+    "tic": "428679607",
+    "name": "TOI-1669 c",
+    "reference_period": "2.6800535",
+    "class": "PLANET_SHALLOW",
+    "split": "HOLDOUT",
+    "depth_ppm": "456.0",
+    "sectorA": "19",
+    "sectorB": "20",
+    "fileA": "tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+    "fileB": "tess2019357164649-s0020-0000000428679607-0165-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+      "sha": "5233e892c472f029e98ef6cd0154e9df9ea3a45ee19d2e5f89455fb6ba46125d",
+      "rawRows": 18052,
+      "validRows": 16730,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0019/0000/0004/2867/9607/tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+      "period": 2.6786451604493906,
+      "epoch": 1816.9578776030307,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.00045008622152907865,
+      "gridPoints": 70219,
+      "likelihood": 53.39389017302874
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+      "sha": "5233e892c472f029e98ef6cd0154e9df9ea3a45ee19d2e5f89455fb6ba46125d",
+      "rawRows": 18052,
+      "validRows": 16730,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0019/0000/0004/2867/9607/tess2019331140908-s0019-0000000428679607-0164-s_lc.fits"
+    },
+    "period": 2.6786451604493906,
+    "epoch": 1816.9578776030307,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        20.800725137621725,
+        9.302886648984138,
+        2.235943091910416
+      ],
+      [
+        38.39195904085226,
+        9.299493783066888,
+        4.1283923551579536
+      ],
+      [
+        19.42681423753095,
+        9.303166755468423,
+        2.088193703086299
+      ]
+    ],
+    "exoOotRows": 16415,
+    "leoOotRows": 16055,
+    "leoRatio": 3.734600455263894,
+    "leoAmpPpm": 34.37151835594676,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        1.3393225802246953,
+        1.3393100473557895,
+        20.800725137621765,
+        9.302886648984162
+      ],
+      [
+        2.6786451604493906,
+        2.6507764524003004,
+        38.391959040852356,
+        9.299493783066902
+      ],
+      [
+        5.357290320898781,
+        5.329220752136279,
+        19.426814237530838,
+        9.303166755468421
+      ]
+    ]
+  },
+  {
+    "tic": "428679607",
+    "name": "TOI-1669 c",
+    "reference_period": "2.6800535",
+    "class": "PLANET_SHALLOW",
+    "split": "HOLDOUT",
+    "depth_ppm": "456.0",
+    "sectorA": "19",
+    "sectorB": "20",
+    "fileA": "tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+    "fileB": "tess2019357164649-s0020-0000000428679607-0165-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+      "sha": "5233e892c472f029e98ef6cd0154e9df9ea3a45ee19d2e5f89455fb6ba46125d",
+      "rawRows": 18052,
+      "validRows": 16730,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0019/0000/0004/2867/9607/tess2019331140908-s0019-0000000428679607-0164-s_lc.fits",
+      "period": 2.6786451604493906,
+      "epoch": 1816.9578776030307,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.00045008622152907865,
+      "gridPoints": 70219,
+      "likelihood": 53.39389017302874
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019357164649-s0020-0000000428679607-0165-s_lc.fits",
+      "sha": "8ad845cbb439f06f233b6bbb2363877b576f4e816da634092fcaa05e2cb1cab7",
+      "rawRows": 18954,
+      "validRows": 17630,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0020/0000/0004/2867/9607/tess2019357164649-s0020-0000000428679607-0165-s_lc.fits"
+    },
+    "period": 2.6786451604493906,
+    "epoch": 1816.9578776030307,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        28.828929965318842,
+        8.814436419484498,
+        3.2706492614311546
+      ],
+      [
+        22.041286424259006,
+        8.815552454044028,
+        2.500272846104822
+      ],
+      [
+        42.74163547595807,
+        8.811323798169894,
+        4.850762093754343
+      ]
+    ],
+    "exoOotRows": 17242,
+    "leoOotRows": 16849,
+    "leoRatio": 4.607463866522022,
+    "leoAmpPpm": 41.40100349414588,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        1.3393225802246953,
+        1.3390263460660299,
+        28.828929965318977,
+        8.814436419484482
+      ],
+      [
+        2.6786451604493906,
+        2.6505882385836586,
+        22.04128642425903,
+        8.815552454044022
+      ],
+      [
+        5.357290320898781,
+        5.3292333990330505,
+        42.74163547595818,
+        8.81132379816988
+      ]
+    ]
+  },
+  {
+    "tic": "350618622",
+    "name": "TOI-201 d",
+    "reference_period": "5.84889",
+    "class": "PLANET_SHALLOW",
+    "split": "CAL",
+    "depth_ppm": "109.0",
+    "sectorA": "1",
+    "sectorB": "2",
+    "fileA": "tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+    "fileB": "tess2018234235059-s0002-0000000350618622-0121-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+      "sha": "ec3738a4621bdebcce369ce06e26d413857a9a3e03321a856153c4f5daebca78",
+      "rawRows": 20076,
+      "validRows": 18279,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0003/5061/8622/tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+      "period": 3.3812208027303763,
+      "epoch": 1328.2198211055243,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0002088431399122996,
+      "gridPoints": 87686,
+      "likelihood": 111.51963681815919
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+      "sha": "ec3738a4621bdebcce369ce06e26d413857a9a3e03321a856153c4f5daebca78",
+      "rawRows": 20076,
+      "validRows": 18279,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0003/5061/8622/tess2018206045859-s0001-0000000350618622-0120-s_lc.fits"
+    },
+    "period": 3.3812208027303763,
+    "epoch": 1328.2198211055243,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        15.236659554237498,
+        5.440792460005465,
+        2.800448586532226
+      ],
+      [
+        126.30434693840218,
+        5.35907697467401,
+        23.568302440008374
+      ],
+      [
+        68.95520092546857,
+        5.418066913563807,
+        12.726900945583255
+      ]
+    ],
+    "exoOotRows": 17102,
+    "leoOotRows": 15992,
+    "leoRatio": 20.075485112342886,
+    "leoAmpPpm": 120.99601126203119,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.6906104013651881,
+        1.690501358714028,
+        15.236659554237672,
+        5.440792460005474
+      ],
+      [
+        3.3812208027303763,
+        3.2700331028605456,
+        126.30434693840236,
+        5.359076974674007
+      ],
+      [
+        6.762441605460753,
+        6.650475838016201,
+        68.9552009254687,
+        5.418066913563798
+      ]
+    ]
+  },
+  {
+    "tic": "350618622",
+    "name": "TOI-201 d",
+    "reference_period": "5.84889",
+    "class": "PLANET_SHALLOW",
+    "split": "CAL",
+    "depth_ppm": "109.0",
+    "sectorA": "1",
+    "sectorB": "2",
+    "fileA": "tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+    "fileB": "tess2018234235059-s0002-0000000350618622-0121-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+      "sha": "ec3738a4621bdebcce369ce06e26d413857a9a3e03321a856153c4f5daebca78",
+      "rawRows": 20076,
+      "validRows": 18279,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0003/5061/8622/tess2018206045859-s0001-0000000350618622-0120-s_lc.fits",
+      "period": 3.3812208027303763,
+      "epoch": 1328.2198211055243,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0002088431399122996,
+      "gridPoints": 87686,
+      "likelihood": 111.51963681815919
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2018234235059-s0002-0000000350618622-0121-s_lc.fits",
+      "sha": "c43e7430a94bb77f84d42767c86c4f9116fc7dbe2f42eac802b5ee4afc196794",
+      "rawRows": 19737,
+      "validRows": 18299,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0003/5061/8622/tess2018234235059-s0002-0000000350618622-0121-s_lc.fits"
+    },
+    "period": 3.3812208027303763,
+    "epoch": 1328.2198211055243,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        53.81862130814128,
+        7.238866712019257,
+        7.434674991153243
+      ],
+      [
+        116.1911686424708,
+        7.197187064026365,
+        16.14396952709873
+      ],
+      [
+        102.9576572765845,
+        7.205654160677554,
+        14.288453897557485
+      ]
+    ],
+    "exoOotRows": 17033,
+    "leoOotRows": 15784,
+    "leoRatio": 16.819778578894443,
+    "leoAmpPpm": 138.43439112415368,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.6906104013651881,
+        1.6906005677070515,
+        53.81862130814123,
+        7.23886671201925
+      ],
+      [
+        3.3812208027303763,
+        3.2699976246970497,
+        116.19116864247093,
+        7.197187064026378
+      ],
+      [
+        6.762441605460753,
+        6.651218427427425,
+        102.95765727658451,
+        7.205654160677569
+      ]
+    ]
+  },
+  {
+    "tic": "279741379",
+    "name": "HD 21749 c",
+    "reference_period": "7.789787",
+    "class": "PLANET_SHALLOW",
+    "split": "HOLDOUT",
+    "depth_ppm": "169.0703",
+    "sectorA": "1",
+    "sectorB": "2",
+    "fileA": "tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+    "fileB": "tess2018234235059-s0002-0000000279741379-0121-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+      "sha": "5ee950aa2c6babcd4cc617ce488b9789f12d6c69d8427121e68795c4deeb8454",
+      "rawRows": 20076,
+      "validRows": 18277,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0002/7974/1379/tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+      "period": 7.898590757467702,
+      "epoch": 1326.6328745736532,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0005284129441837952,
+      "gridPoints": 87686,
+      "likelihood": 1640.8346287858733
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+      "sha": "5ee950aa2c6babcd4cc617ce488b9789f12d6c69d8427121e68795c4deeb8454",
+      "rawRows": 20076,
+      "validRows": 18277,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0002/7974/1379/tess2018206045859-s0001-0000000279741379-0120-s_lc.fits"
+    },
+    "period": 7.898590757467702,
+    "epoch": 1326.6328745736532,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        17.85927786316448,
+        5.306706033156951,
+        3.3654168426849953
+      ],
+      [
+        252.6254744431541,
+        4.94436800441962,
+        51.09358247956865
+      ],
+      [
+        195.22156448952424,
+        5.0992801349000265,
+        38.2841419425865
+      ]
+    ],
+    "exoOotRows": 17640,
+    "leoOotRows": 17001,
+    "leoRatio": 51.01881509306629,
+    "leoAmpPpm": 251.66259447928496,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.949295378733851,
+        3.949014323954484,
+        17.8592778631646,
+        5.306706033156949
+      ],
+      [
+        7.898590757467702,
+        7.786560993306407,
+        252.6254744431529,
+        4.9443680044196245
+      ],
+      [
+        15.797181514935405,
+        15.685025500036316,
+        195.22156448952393,
+        5.099280134900002
+      ]
+    ]
+  },
+  {
+    "tic": "279741379",
+    "name": "HD 21749 c",
+    "reference_period": "7.789787",
+    "class": "PLANET_SHALLOW",
+    "split": "HOLDOUT",
+    "depth_ppm": "169.0703",
+    "sectorA": "1",
+    "sectorB": "2",
+    "fileA": "tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+    "fileB": "tess2018234235059-s0002-0000000279741379-0121-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+      "sha": "5ee950aa2c6babcd4cc617ce488b9789f12d6c69d8427121e68795c4deeb8454",
+      "rawRows": 20076,
+      "validRows": 18277,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0001/0000/0002/7974/1379/tess2018206045859-s0001-0000000279741379-0120-s_lc.fits",
+      "period": 7.898590757467702,
+      "epoch": 1326.6328745736532,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0005284129441837952,
+      "gridPoints": 87686,
+      "likelihood": 1640.8346287858733
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2018234235059-s0002-0000000279741379-0121-s_lc.fits",
+      "sha": "b018715ca5f487a491b996b1e010a376b056f81af90db27948576623577bf78f",
+      "rawRows": 19737,
+      "validRows": 18298,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0002/7974/1379/tess2018234235059-s0002-0000000279741379-0121-s_lc.fits"
+    },
+    "period": 7.898590757467702,
+    "epoch": 1326.6328745736532,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        60.210173857705,
+        3.9007760769059865,
+        15.43543455728493
+      ],
+      [
+        45.26891224537568,
+        3.9114846397577407,
+        11.573332484869333
+      ],
+      [
+        45.320442392682814,
+        3.910221872896337,
+        11.59024829430294
+      ]
+    ],
+    "exoOotRows": 17831,
+    "leoOotRows": 17360,
+    "leoRatio": 15.482815874227294,
+    "leoAmpPpm": 61.86061173374391,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.949295378733851,
+        3.9492912910612232,
+        60.21017385770455,
+        3.900776076905995
+      ],
+      [
+        7.898590757467702,
+        7.786770928961312,
+        45.26891224537578,
+        3.9114846397577416
+      ],
+      [
+        15.797181514935405,
+        15.685361686429014,
+        45.32044239268342,
+        3.9102218728963387
+      ]
+    ]
+  },
+  {
+    "tic": "236887394",
+    "name": "Qatar-1 b",
+    "reference_period": "1.4200242",
+    "class": "PLANET_DEEP",
+    "split": "CAL",
+    "depth_ppm": "21400.0",
+    "sectorA": "17",
+    "sectorB": "21",
+    "fileA": "tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+    "fileB": "tess2020020091053-s0021-0000000236887394-0167-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+      "sha": "ea35517227da353afc550027fbcefaf4608d8866388e743281ebf492eef0e308",
+      "rawRows": 18012,
+      "validRows": 14117,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/3688/7394/tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+      "period": 1.4200334778131438,
+      "epoch": 1766.0066098491477,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.019639344422739943,
+      "gridPoints": 60061,
+      "likelihood": 12466.737031303695
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+      "sha": "ea35517227da353afc550027fbcefaf4608d8866388e743281ebf492eef0e308",
+      "rawRows": 18012,
+      "validRows": 14117,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/3688/7394/tess2019279210107-s0017-0000000236887394-0161-s_lc.fits"
+    },
+    "period": 1.4200334778131438,
+    "epoch": 1766.0066098491477,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        67.91984914615557,
+        35.576128409377496,
+        1.9091411062102137
+      ],
+      [
+        163.2492085000018,
+        35.55291590343763,
+        4.591724879708591
+      ],
+      [
+        243.77074797378978,
+        35.517973164336105,
+        6.8633068347087445
+      ]
+    ],
+    "exoOotRows": 13567,
+    "leoOotRows": 13023,
+    "leoRatio": 6.443117243728951,
+    "leoAmpPpm": 225.66354863129413,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        0.7100167389065719,
+        0.7099079237539279,
+        67.91984914615472,
+        35.57612840937752
+      ],
+      [
+        1.4200334778131438,
+        1.3922502299865247,
+        163.2492085000011,
+        35.552915903437736
+      ],
+      [
+        2.8400669556262876,
+        2.8122837077996685,
+        243.77074797378995,
+        35.517973164336105
+      ]
+    ]
+  },
+  {
+    "tic": "236887394",
+    "name": "Qatar-1 b",
+    "reference_period": "1.4200242",
+    "class": "PLANET_DEEP",
+    "split": "CAL",
+    "depth_ppm": "21400.0",
+    "sectorA": "17",
+    "sectorB": "21",
+    "fileA": "tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+    "fileB": "tess2020020091053-s0021-0000000236887394-0167-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+      "sha": "ea35517227da353afc550027fbcefaf4608d8866388e743281ebf492eef0e308",
+      "rawRows": 18012,
+      "validRows": 14117,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/3688/7394/tess2019279210107-s0017-0000000236887394-0161-s_lc.fits",
+      "period": 1.4200334778131438,
+      "epoch": 1766.0066098491477,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.019639344422739943,
+      "gridPoints": 60061,
+      "likelihood": 12466.737031303695
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2020020091053-s0021-0000000236887394-0167-s_lc.fits",
+      "sha": "9c3ae37e0c05489990c5c7b4155d6e4d2f444ade595725bb2ef39403afcc27e9",
+      "rawRows": 19694,
+      "validRows": 18058,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0021/0000/0002/3688/7394/tess2020020091053-s0021-0000000236887394-0167-s_lc.fits"
+    },
+    "period": 1.4200334778131438,
+    "epoch": 1766.0066098491477,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        71.99350738247875,
+        33.69539006832305,
+        2.136598129195117
+      ],
+      [
+        145.04383317353705,
+        33.682042864547,
+        4.3062659161391625
+      ],
+      [
+        244.54166490519088,
+        33.64839754851658,
+        7.267557527891006
+      ]
+    ],
+    "exoOotRows": 17354,
+    "leoOotRows": 16644,
+    "leoRatio": 6.388135115068515,
+    "leoAmpPpm": 216.20568021329944,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        0.7100167389065719,
+        0.7098968720584073,
+        71.99350738247871,
+        33.69539006832309
+      ],
+      [
+        1.4200334778131438,
+        1.3921305994051192,
+        145.04383317353685,
+        33.68204286454701
+      ],
+      [
+        2.8400669556262876,
+        2.8121603241338455,
+        244.54166490519185,
+        33.648397548516584
+      ]
+    ]
+  },
+  {
+    "tic": "158588995",
+    "name": "TOI-674 b",
+    "reference_period": "1.977143",
+    "class": "PLANET_DEEP",
+    "split": "HOLDOUT",
+    "depth_ppm": "13877.306",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000158588995-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+      "sha": "a1b6ca135da90089ca8ad352dcf8abee01c1f7743e6a5d3341171c4f850d4fbb",
+      "rawRows": 18187,
+      "validRows": 15492,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5858/8995/tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+      "period": 1.9774362083889474,
+      "epoch": 1544.5233432688112,
+      "durationDays": 0.027777777777777776,
+      "depth": 0.013327112604286744,
+      "gridPoints": 65043,
+      "likelihood": 2048.7931892357537
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+      "sha": "a1b6ca135da90089ca8ad352dcf8abee01c1f7743e6a5d3341171c4f850d4fbb",
+      "rawRows": 18187,
+      "validRows": 15492,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5858/8995/tess2019058134432-s0009-0000000158588995-0139-s_lc.fits"
+    },
+    "period": 1.9774362083889474,
+    "epoch": 1544.5233432688112,
+    "durationDays": 0.027777777777777776,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        156.14227603549352,
+        36.64983587103563,
+        4.260381317529795
+      ],
+      [
+        164.60699818388517,
+        36.64699357395573,
+        4.4916917359591535
+      ],
+      [
+        159.58715837508058,
+        36.64817590954209,
+        4.3545730289274465
+      ]
+    ],
+    "exoOotRows": 15252,
+    "leoOotRows": 15012,
+    "leoRatio": 3.5534683379698246,
+    "leoAmpPpm": 126.48883803456634,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        0.9887181041944737,
+        0.9887177209322553,
+        156.14227603549264,
+        36.64983587103569
+      ],
+      [
+        1.9774362083889474,
+        1.9635028929123286,
+        164.60699818388395,
+        36.64699357395577
+      ],
+      [
+        3.954872416777895,
+        3.940590410237097,
+        159.5871583750804,
+        36.648175909542104
+      ]
+    ]
+  },
+  {
+    "tic": "158588995",
+    "name": "TOI-674 b",
+    "reference_period": "1.977143",
+    "class": "PLANET_DEEP",
+    "split": "HOLDOUT",
+    "depth_ppm": "13877.306",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000158588995-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+      "sha": "a1b6ca135da90089ca8ad352dcf8abee01c1f7743e6a5d3341171c4f850d4fbb",
+      "rawRows": 18187,
+      "validRows": 15492,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5858/8995/tess2019058134432-s0009-0000000158588995-0139-s_lc.fits",
+      "period": 1.9774362083889474,
+      "epoch": 1544.5233432688112,
+      "durationDays": 0.027777777777777776,
+      "depth": 0.013327112604286744,
+      "gridPoints": 65043,
+      "likelihood": 2048.7931892357537
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019085135100-s0010-0000000158588995-0140-s_lc.fits",
+      "sha": "e3e9c3b64de54aa0ea5eb6c0755f4f0f1ed49594678c69efc1bd334f16c25fb9",
+      "rawRows": 18900,
+      "validRows": 14493,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0001/5858/8995/tess2019085135100-s0010-0000000158588995-0140-s_lc.fits"
+    },
+    "period": 1.9774362083889474,
+    "epoch": 1544.5233432688112,
+    "durationDays": 0.027777777777777776,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        209.59871109407038,
+        37.09958543720414,
+        5.649624075957489
+      ],
+      [
+        140.95326155206396,
+        37.121739369013916,
+        3.7970543392619103
+      ],
+      [
+        114.62403343534736,
+        37.12825470333562,
+        3.087245397103179
+      ]
+    ],
+    "exoOotRows": 14293,
+    "leoOotRows": 14093,
+    "leoRatio": 6.229725023941003,
+    "leoAmpPpm": 227.3538060961755,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        0.9887181041944737,
+        0.9887014075285221,
+        209.5987110940703,
+        37.09958543720413
+      ],
+      [
+        1.9774362083889474,
+        1.9634458226668694,
+        140.95326155206266,
+        37.121739369013866
+      ],
+      [
+        3.954872416777895,
+        3.940827309813333,
+        114.62403343534768,
+        37.128254703335706
+      ]
+    ]
+  },
+  {
+    "tic": "310003988",
+    "name": "WASP-113 b",
+    "reference_period": "4.54216874538",
+    "class": "PLANET_DEEP",
+    "split": "CAL",
+    "depth_ppm": "8090.000000000001",
+    "sectorA": "23",
+    "sectorB": "24",
+    "fileA": "tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+    "fileB": "tess2020106103520-s0024-0000000310003988-0180-s_lc.fits",
+    "nominee": {
+      "filename": "tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+      "sha": "374789d0167bc1e275fb71da3c4e85391723ee021335dbaca9424eba9e49ac55",
+      "rawRows": 19279,
+      "validRows": 15009,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0023/0000/0003/1000/3988/tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+      "period": 4.535137213593336,
+      "epoch": 1932.22187129473,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.008302258436814222,
+      "gridPoints": 72537,
+      "likelihood": 3004.671771690221
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+      "sha": "374789d0167bc1e275fb71da3c4e85391723ee021335dbaca9424eba9e49ac55",
+      "rawRows": 19279,
+      "validRows": 15009,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0023/0000/0003/1000/3988/tess2020078014623-s0023-0000000310003988-0177-s_lc.fits"
+    },
+    "period": 4.535137213593336,
+    "epoch": 1932.22187129473,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        153.93863406117305,
+        24.763019180638356,
+        6.216472754725085
+      ],
+      [
+        159.49701699467843,
+        24.760507864005987,
+        6.441589076875805
+      ],
+      [
+        178.68550221749175,
+        24.750394429825104,
+        7.219501197207968
+      ]
+    ],
+    "exoOotRows": 14664,
+    "leoOotRows": 14305,
+    "leoRatio": 7.9835358245414305,
+    "leoAmpPpm": 193.77204033221852,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        2.267568606796668,
+        2.266940580944662,
+        153.93863406117578,
+        24.76301918063833
+      ],
+      [
+        4.535137213593336,
+        4.479438878262897,
+        159.497016994678,
+        24.76050786400596
+      ],
+      [
+        9.070274427186671,
+        9.014576091856231,
+        178.68550221749237,
+        24.750394429825104
+      ]
+    ]
+  },
+  {
+    "tic": "310003988",
+    "name": "WASP-113 b",
+    "reference_period": "4.54216874538",
+    "class": "PLANET_DEEP",
+    "split": "CAL",
+    "depth_ppm": "8090.000000000001",
+    "sectorA": "23",
+    "sectorB": "24",
+    "fileA": "tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+    "fileB": "tess2020106103520-s0024-0000000310003988-0180-s_lc.fits",
+    "nominee": {
+      "filename": "tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+      "sha": "374789d0167bc1e275fb71da3c4e85391723ee021335dbaca9424eba9e49ac55",
+      "rawRows": 19279,
+      "validRows": 15009,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0023/0000/0003/1000/3988/tess2020078014623-s0023-0000000310003988-0177-s_lc.fits",
+      "period": 4.535137213593336,
+      "epoch": 1932.22187129473,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.008302258436814222,
+      "gridPoints": 72537,
+      "likelihood": 3004.671771690221
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2020106103520-s0024-0000000310003988-0180-s_lc.fits",
+      "sha": "d1942f8f3f514d05e5ac265530345902aef67487fbba698b6da6fddd144f4ce4",
+      "rawRows": 19074,
+      "validRows": 17421,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0024/0000/0003/1000/3988/tess2020106103520-s0024-0000000310003988-0180-s_lc.fits"
+    },
+    "period": 4.535137213593336,
+    "epoch": 1932.22187129473,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        303.0000671751859,
+        25.823977952053284,
+        11.733283994346586
+      ],
+      [
+        401.8119637849555,
+        25.73494850930529,
+        15.613474557357966
+      ],
+      [
+        67.69177437400322,
+        25.922165311973856,
+        2.611347221936561
+      ]
+    ],
+    "exoOotRows": 17031,
+    "leoOotRows": 16640,
+    "leoRatio": 14.610357226004728,
+    "leoAmpPpm": 339.63973834594265,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        2.267568606796668,
+        2.2674688614239527,
+        303.00006717518716,
+        25.82397795205321
+      ],
+      [
+        4.535137213593336,
+        4.479476406712932,
+        401.8119637849556,
+        25.73494850930529
+      ],
+      [
+        9.070274427186671,
+        9.014488219765173,
+        67.69177437400306,
+        25.922165311973863
+      ]
+    ]
+  },
+  {
+    "tic": "151825527",
+    "name": "TOI-672 b",
+    "reference_period": "3.633581",
+    "class": "PLANET_DEEP",
+    "split": "HOLDOUT",
+    "depth_ppm": "8668.442",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000151825527-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+      "sha": "ca9478128ac66c6fdd01c9423d3c270fee08ce459fe2f04ab745082508e175a2",
+      "rawRows": 18187,
+      "validRows": 15771,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5182/5527/tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+      "period": 3.6328881751363316,
+      "epoch": 1546.4842536797426,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.008349820702705634,
+      "gridPoints": 65534,
+      "likelihood": 924.4304786539659
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+      "sha": "ca9478128ac66c6fdd01c9423d3c270fee08ce459fe2f04ab745082508e175a2",
+      "rawRows": 18187,
+      "validRows": 15771,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5182/5527/tess2019058134432-s0009-0000000151825527-0139-s_lc.fits"
+    },
+    "period": 3.6328881751363316,
+    "epoch": 1546.4842536797426,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        210.87673628789807,
+        34.4639695643086,
+        6.11875935807131
+      ],
+      [
+        325.521307785966,
+        34.40600772313079,
+        9.461176385399735
+      ],
+      [
+        474.38340128884715,
+        34.289239576232696,
+        13.834760034097172
+      ]
+    ],
+    "exoOotRows": 15531,
+    "leoOotRows": 15291,
+    "leoRatio": 14.687265659269844,
+    "leoAmpPpm": 499.43696231258275,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        1.8164440875681658,
+        1.816124593898329,
+        210.87673628789702,
+        34.46396956430862
+      ],
+      [
+        3.6328881751363316,
+        3.6050362207499145,
+        325.5213077859674,
+        34.40600772313075
+      ],
+      [
+        7.265776350272663,
+        7.237792335356289,
+        474.3834012888467,
+        34.289239576232724
+      ]
+    ]
+  },
+  {
+    "tic": "151825527",
+    "name": "TOI-672 b",
+    "reference_period": "3.633581",
+    "class": "PLANET_DEEP",
+    "split": "HOLDOUT",
+    "depth_ppm": "8668.442",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000151825527-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+      "sha": "ca9478128ac66c6fdd01c9423d3c270fee08ce459fe2f04ab745082508e175a2",
+      "rawRows": 18187,
+      "validRows": 15771,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0001/5182/5527/tess2019058134432-s0009-0000000151825527-0139-s_lc.fits",
+      "period": 3.6328881751363316,
+      "epoch": 1546.4842536797426,
+      "durationDays": 0.05555555555555555,
+      "depth": 0.008349820702705634,
+      "gridPoints": 65534,
+      "likelihood": 924.4304786539659
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019085135100-s0010-0000000151825527-0140-s_lc.fits",
+      "sha": "46c9535ad020d8540d891a307eb04371bb4aa26e956c8257f1650da46675e0ec",
+      "rawRows": 18900,
+      "validRows": 13757,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0001/5182/5527/tess2019085135100-s0010-0000000151825527-0140-s_lc.fits"
+    },
+    "period": 3.6328881751363316,
+    "epoch": 1546.4842536797426,
+    "durationDays": 0.05555555555555555,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        88.89023439797344,
+        34.303204900486506,
+        2.5913098981813434
+      ],
+      [
+        359.7126028759731,
+        34.16972321374005,
+        10.527231977440438
+      ],
+      [
+        598.6863008400016,
+        33.93333704833373,
+        17.64301282798238
+      ]
+    ],
+    "exoOotRows": 13557,
+    "leoOotRows": 13357,
+    "leoRatio": 9.072126351589434,
+    "leoAmpPpm": 306.72303359935427,
+    "leoPublishedFlag": false,
+    "kotlin": [
+      [
+        1.8164440875681658,
+        1.8163524121999837,
+        88.89023439797288,
+        34.30320490048651
+      ],
+      [
+        3.6328881751363316,
+        3.6050107166572047,
+        359.71260287597215,
+        34.169723213740106
+      ],
+      [
+        7.265776350272663,
+        7.2378988917935345,
+        598.6863008400098,
+        33.93333704833385
+      ]
+    ]
+  },
+  {
+    "tic": "207493152",
+    "name": "EB TIC 207493152",
+    "reference_period": "9.127649787504923",
+    "class": "EB_DETACHED",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "15",
+    "sectorB": "16",
+    "fileA": "tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+    "fileB": "tess2019253231442-s0016-0000000207493152-0152-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+      "sha": "478c463c2e8b8312b480ab30f263d8f13ca3b611282deae819e68dfc8c1eae22",
+      "rawRows": 18757,
+      "validRows": 14995,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0015/0000/0002/0749/3152/tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+      "period": 9.1242961744325,
+      "epoch": 1713.7241550801348,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.01981915450198063,
+      "gridPoints": 66408,
+      "likelihood": 62246.7096889534
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+      "sha": "478c463c2e8b8312b480ab30f263d8f13ca3b611282deae819e68dfc8c1eae22",
+      "rawRows": 18757,
+      "validRows": 14995,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0015/0000/0002/0749/3152/tess2019226182529-s0015-0000000207493152-0151-s_lc.fits"
+    },
+    "period": 9.1242961744325,
+    "epoch": 1713.7241550801348,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        313.8559164881088,
+        14.334642470459098,
+        21.89492462995883
+      ],
+      [
+        735.7312114420811,
+        13.341776309291951,
+        55.14492181447212
+      ],
+      [
+        510.4349191575266,
+        13.937398369547337,
+        36.62340026620798
+      ]
+    ],
+    "exoOotRows": 14677,
+    "leoOotRows": 14358,
+    "leoRatio": 18.951389795696194,
+    "leoAmpPpm": 284.06354498100586,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        4.56214808721625,
+        4.561476452113214,
+        313.8559164881111,
+        14.334642470459096
+      ],
+      [
+        9.1242961744325,
+        9.013130632585996,
+        735.731211442073,
+        13.341776309292003
+      ],
+      [
+        18.248592348865,
+        18.137426807018496,
+        510.43491915752344,
+        13.937398369547337
+      ]
+    ]
+  },
+  {
+    "tic": "207493152",
+    "name": "EB TIC 207493152",
+    "reference_period": "9.127649787504923",
+    "class": "EB_DETACHED",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "15",
+    "sectorB": "16",
+    "fileA": "tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+    "fileB": "tess2019253231442-s0016-0000000207493152-0152-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+      "sha": "478c463c2e8b8312b480ab30f263d8f13ca3b611282deae819e68dfc8c1eae22",
+      "rawRows": 18757,
+      "validRows": 14995,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0015/0000/0002/0749/3152/tess2019226182529-s0015-0000000207493152-0151-s_lc.fits",
+      "period": 9.1242961744325,
+      "epoch": 1713.7241550801348,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.01981915450198063,
+      "gridPoints": 66408,
+      "likelihood": 62246.7096889534
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019253231442-s0016-0000000207493152-0152-s_lc.fits",
+      "sha": "b26084102bed81ff5acb509617b1f43d8ca9c833bb5451c92054e7c13309bdd3",
+      "rawRows": 17765,
+      "validRows": 14980,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0016/0000/0002/0749/3152/tess2019253231442-s0016-0000000207493152-0152-s_lc.fits"
+    },
+    "period": 9.1242961744325,
+    "epoch": 1713.7241550801348,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        338.18668512091807,
+        14.543726343389856,
+        23.25309739306422
+      ],
+      [
+        806.9976692904628,
+        13.416864904349259,
+        60.14800588987548
+      ],
+      [
+        529.7916298256766,
+        14.14763611869057,
+        37.447360490546124
+      ]
+    ],
+    "exoOotRows": 14660,
+    "leoOotRows": 14342,
+    "leoRatio": 38.70417732368046,
+    "leoAmpPpm": 625.4948407808936,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        4.56214808721625,
+        4.56179284424281,
+        338.18668512091676,
+        14.54372634338982
+      ],
+      [
+        9.1242961744325,
+        9.013140027707161,
+        806.9976692904663,
+        13.416864904349234
+      ],
+      [
+        18.248592348865,
+        16.860454904182497,
+        529.7916298256769,
+        14.14763611869063
+      ]
+    ]
+  },
+  {
+    "tic": "306107122",
+    "name": "EB TIC 306107122",
+    "reference_period": "7.7598310421986305",
+    "class": "EB_DETACHED",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "12",
+    "sectorB": "13",
+    "fileA": "tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+    "fileB": "tess2019169103026-s0013-0000000306107122-0146-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+      "sha": "10624425883ea1c6d583a6cf1530a7e9346d4d69fc28f11a329fff7b14b6f1b5",
+      "rawRows": 20119,
+      "validRows": 14345,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0012/0000/0003/0610/7122/tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+      "period": 7.761258997495721,
+      "epoch": 1630.4358185302415,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.07549505122359938,
+      "gridPoints": 67366,
+      "likelihood": 4371719.307609172
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+      "sha": "10624425883ea1c6d583a6cf1530a7e9346d4d69fc28f11a329fff7b14b6f1b5",
+      "rawRows": 20119,
+      "validRows": 14345,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0012/0000/0003/0610/7122/tess2019140104343-s0012-0000000306107122-0144-s_lc.fits"
+    },
+    "period": 7.761258997495721,
+    "epoch": 1630.4358185302415,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        4287.132047095005,
+        114.83236498839544,
+        37.33383047129829
+      ],
+      [
+        3014.896977967638,
+        117.9925841671955,
+        25.551580205206193
+      ],
+      [
+        1438.0546037001295,
+        120.14970322773131,
+        11.968856893257954
+      ]
+    ],
+    "exoOotRows": 13877,
+    "leoOotRows": 13411,
+    "leoRatio": 41.44045482927955,
+    "leoAmpPpm": 4275.290347253158,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.8806294987478607,
+        3.879327668700853,
+        4287.132047095006,
+        114.83236498839554
+      ],
+      [
+        7.761258997495721,
+        7.648813317625715,
+        3014.896977967632,
+        117.99258416719533
+      ],
+      [
+        15.522517994991443,
+        15.410072315121436,
+        1438.0546037001093,
+        120.14970322773141
+      ]
+    ]
+  },
+  {
+    "tic": "306107122",
+    "name": "EB TIC 306107122",
+    "reference_period": "7.7598310421986305",
+    "class": "EB_DETACHED",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "12",
+    "sectorB": "13",
+    "fileA": "tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+    "fileB": "tess2019169103026-s0013-0000000306107122-0146-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+      "sha": "10624425883ea1c6d583a6cf1530a7e9346d4d69fc28f11a329fff7b14b6f1b5",
+      "rawRows": 20119,
+      "validRows": 14345,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0012/0000/0003/0610/7122/tess2019140104343-s0012-0000000306107122-0144-s_lc.fits",
+      "period": 7.761258997495721,
+      "epoch": 1630.4358185302415,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.07549505122359938,
+      "gridPoints": 67366,
+      "likelihood": 4371719.307609172
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019169103026-s0013-0000000306107122-0146-s_lc.fits",
+      "sha": "b2cda73cc564de7e0c271eecd1458e5988efd83d902fead219791da1a958f0c6",
+      "rawRows": 20479,
+      "validRows": 17217,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0013/0000/0003/0610/7122/tess2019169103026-s0013-0000000306107122-0146-s_lc.fits"
+    },
+    "period": 7.761258997495721,
+    "epoch": 1630.4358185302415,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        4197.612611301762,
+        108.38484697956201,
+        38.72877739167081
+      ],
+      [
+        3869.5767988950242,
+        109.27035839533778,
+        35.41286818969679
+      ],
+      [
+        716.333563528354,
+        113.04395789350866,
+        6.336770021827838
+      ]
+    ],
+    "exoOotRows": 16749,
+    "leoOotRows": 16298,
+    "leoRatio": 45.4559838120288,
+    "leoAmpPpm": 4605.74884858822,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.8806294987478607,
+        3.880472176993009,
+        4197.612611301797,
+        108.38484697956191
+      ],
+      [
+        7.761258997495721,
+        7.649886095021486,
+        3869.5767988950424,
+        109.2703583953376
+      ],
+      [
+        15.522517994991443,
+        15.41114509251721,
+        716.333563528362,
+        113.04395789350886
+      ]
+    ]
+  },
+  {
+    "tic": "219998089",
+    "name": "EB TIC 219998089",
+    "reference_period": "6.2021456686024745",
+    "class": "EB_DETACHED",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "2",
+    "sectorB": "3",
+    "fileA": "tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+    "fileB": "tess2018263035959-s0003-0000000219998089-0123-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+      "sha": "903d914be48f3fb1bff27781b571478b70d44374983329def07670cb15e23fd6",
+      "rawRows": 19737,
+      "validRows": 18298,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0002/1999/8089/tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+      "period": 3.100872085686366,
+      "epoch": 1356.5678101204926,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.12648014606757152,
+      "gridPoints": 84723,
+      "likelihood": 11973999.165825564
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+      "sha": "903d914be48f3fb1bff27781b571478b70d44374983329def07670cb15e23fd6",
+      "rawRows": 19737,
+      "validRows": 18298,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0002/1999/8089/tess2018234235059-s0002-0000000219998089-0121-s_lc.fits"
+    },
+    "period": 3.100872085686366,
+    "epoch": 1356.5678101204926,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": true,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        1573.2390783898322,
+        76.92002775773477,
+        20.452918755371012
+      ],
+      [
+        2442.819510797562,
+        75.6027343884989,
+        32.31125872041444
+      ],
+      [
+        1263.8157947416623,
+        77.21653112362793,
+        16.36716615407423
+      ]
+    ],
+    "exoOotRows": 16874,
+    "leoOotRows": 15516,
+    "leoRatio": 66.61459291737974,
+    "leoAmpPpm": 1106.8743724202968,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.550436042843183,
+        1.5500802201029271,
+        1573.2390783898438,
+        76.92002775773463
+      ],
+      [
+        3.100872085686366,
+        2.9895581572314525,
+        2442.8195107975534,
+        75.60273438849892
+      ],
+      [
+        6.201744171372732,
+        6.090430242917818,
+        1263.8157947416603,
+        77.21653112362795
+      ]
+    ]
+  },
+  {
+    "tic": "219998089",
+    "name": "EB TIC 219998089",
+    "reference_period": "6.2021456686024745",
+    "class": "EB_DETACHED",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "2",
+    "sectorB": "3",
+    "fileA": "tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+    "fileB": "tess2018263035959-s0003-0000000219998089-0123-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+      "sha": "903d914be48f3fb1bff27781b571478b70d44374983329def07670cb15e23fd6",
+      "rawRows": 19737,
+      "validRows": 18298,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0002/1999/8089/tess2018234235059-s0002-0000000219998089-0121-s_lc.fits",
+      "period": 3.100872085686366,
+      "epoch": 1356.5678101204926,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.12648014606757152,
+      "gridPoints": 84723,
+      "likelihood": 11973999.165825564
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2018263035959-s0003-0000000219998089-0123-s_lc.fits",
+      "sha": "6165f21bcd7f6abbdd8257950359405399cad6c6ab5ddc3eaad31b9753948d95",
+      "rawRows": 19692,
+      "validRows": 13172,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0003/0000/0002/1999/8089/tess2018263035959-s0003-0000000219998089-0123-s_lc.fits"
+    },
+    "period": 3.100872085686366,
+    "epoch": 1356.5678101204926,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": true,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        1556.747212686011,
+        87.49620892736927,
+        17.792167589549727
+      ],
+      [
+        2397.6457364108583,
+        85.95747694963315,
+        27.893393588271103
+      ],
+      [
+        1380.953409006606,
+        87.65235577547487,
+        15.754892116578992
+      ]
+    ],
+    "exoOotRows": 12112,
+    "leoOotRows": 11086,
+    "leoRatio": 62.19734595422417,
+    "leoAmpPpm": 938.7457374379071,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.550436042843183,
+        1.5503624592802498,
+        1556.7472126860087,
+        87.49620892736961
+      ],
+      [
+        3.100872085686366,
+        2.9896826946484345,
+        2397.6457364108705,
+        85.95747694963289
+      ],
+      [
+        6.201744171372732,
+        6.090546484455473,
+        1380.953409006613,
+        87.65235577547477
+      ]
+    ]
+  },
+  {
+    "tic": "282051803",
+    "name": "EB TIC 282051803",
+    "reference_period": "2.4636030945034824",
+    "class": "EB_DETACHED",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "10",
+    "sectorB": "11",
+    "fileA": "tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+    "fileB": "tess2019112060037-s0011-0000000282051803-0143-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+      "sha": "8fd57042f89356318d53cb3a1a901a49e9a1326793bd28a63c6f188b3e1a5396",
+      "rawRows": 18900,
+      "validRows": 15543,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0002/8205/1803/tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+      "period": 2.4637076919362326,
+      "epoch": 1573.0286526997083,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.057234182601773015,
+      "gridPoints": 68504,
+      "likelihood": 3260417.9604256586
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+      "sha": "8fd57042f89356318d53cb3a1a901a49e9a1326793bd28a63c6f188b3e1a5396",
+      "rawRows": 18900,
+      "validRows": 15543,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0002/8205/1803/tess2019085135100-s0010-0000000282051803-0140-s_lc.fits"
+    },
+    "period": 2.4637076919362326,
+    "epoch": 1573.0286526997083,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        2027.1085606716365,
+        35.62144671485141,
+        56.906968908325894
+      ],
+      [
+        2788.6411496638875,
+        31.761679468157123,
+        87.79891984174382
+      ],
+      [
+        151.49523591212025,
+        39.15502582558746,
+        3.8691134207634583
+      ]
+    ],
+    "exoOotRows": 14823,
+    "leoOotRows": 14103,
+    "leoRatio": 102.34039446655719,
+    "leoAmpPpm": 2576.7140527079846,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.2318538459681163,
+        1.2317256089178994,
+        2027.1085606716365,
+        35.621446714851295
+      ],
+      [
+        2.4637076919362326,
+        2.408132098149694,
+        2788.641149663892,
+        31.76167946815707
+      ],
+      [
+        4.927415383872465,
+        4.871839790085926,
+        151.49523591212193,
+        39.155025825587366
+      ]
+    ]
+  },
+  {
+    "tic": "282051803",
+    "name": "EB TIC 282051803",
+    "reference_period": "2.4636030945034824",
+    "class": "EB_DETACHED",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "10",
+    "sectorB": "11",
+    "fileA": "tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+    "fileB": "tess2019112060037-s0011-0000000282051803-0143-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+      "sha": "8fd57042f89356318d53cb3a1a901a49e9a1326793bd28a63c6f188b3e1a5396",
+      "rawRows": 18900,
+      "validRows": 15543,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0002/8205/1803/tess2019085135100-s0010-0000000282051803-0140-s_lc.fits",
+      "period": 2.4637076919362326,
+      "epoch": 1573.0286526997083,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.057234182601773015,
+      "gridPoints": 68504,
+      "likelihood": 3260417.9604256586
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019112060037-s0011-0000000282051803-0143-s_lc.fits",
+      "sha": "7f1d16a14a560b39082e678ab545ed7f888bb5b8e770d10f82604fd2deb79583",
+      "rawRows": 19527,
+      "validRows": 11700,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0011/0000/0002/8205/1803/tess2019112060037-s0011-0000000282051803-0143-s_lc.fits"
+    },
+    "period": 2.4637076919362326,
+    "epoch": 1573.0286526997083,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        1517.4021019349723,
+        33.62972976064228,
+        45.12085326688609
+      ],
+      [
+        819.9003143644373,
+        35.634575594089476,
+        23.008561227271354
+      ],
+      [
+        272.55061386069906,
+        36.38717980084305,
+        7.490292332421551
+      ]
+    ],
+    "exoOotRows": 11220,
+    "leoOotRows": 10740,
+    "leoRatio": 46.31887188781629,
+    "leoAmpPpm": 1264.4137270445553,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        1.2318538459681163,
+        1.2317866398912363,
+        1517.402101934976,
+        33.6297297606423
+      ],
+      [
+        2.4637076919362326,
+        2.408099993100569,
+        819.9003143644419,
+        35.634575594089576
+      ],
+      [
+        4.927415383872465,
+        4.8718076850367975,
+        272.55061386069696,
+        36.387179800843036
+      ]
+    ]
+  },
+  {
+    "tic": "48499902",
+    "name": "EB TIC 48499902",
+    "reference_period": "7.5811852606032994",
+    "class": "EB_OTHER",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000048499902-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+      "sha": "ebb7e8d9ff886d3e448bc97cbf3b18ba8116e617ba5692aeee93551e450e0301",
+      "rawRows": 19337,
+      "validRows": 14290,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0000/4849/9902/tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+      "period": 7.622868392721315,
+      "epoch": 1687.0027167971034,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.36190823736759536,
+      "gridPoints": 81321,
+      "likelihood": 6972499.634076887
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+      "sha": "ebb7e8d9ff886d3e448bc97cbf3b18ba8116e617ba5692aeee93551e450e0301",
+      "rawRows": 19337,
+      "validRows": 14290,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0000/4849/9902/tess2019198215352-s0014-0000000048499902-0150-s_lc.fits"
+    },
+    "period": 7.622868392721315,
+    "epoch": 1687.0027167971034,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        72556.84505004509,
+        918.2384726993465,
+        79.01743088236073
+      ],
+      [
+        55676.76977596943,
+        994.0129032109705,
+        56.01211975832121
+      ],
+      [
+        6085.597053164792,
+        1100.2125560431564,
+        5.531292130541802
+      ]
+    ],
+    "exoOotRows": 13811,
+    "leoOotRows": 13333,
+    "leoRatio": 76.74767459893589,
+    "leoAmpPpm": 56381.18245898793,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.8114341963606573,
+        3.8111623199822895,
+        72556.84505004571,
+        918.2384726993462
+      ],
+      [
+        7.622868392721315,
+        7.5111424528052195,
+        55676.769775969195,
+        994.0129032109703
+      ],
+      [
+        15.24573678544263,
+        15.133311835695396,
+        6085.597053164941,
+        1100.2125560431575
+      ]
+    ]
+  },
+  {
+    "tic": "48499902",
+    "name": "EB TIC 48499902",
+    "reference_period": "7.5811852606032994",
+    "class": "EB_OTHER",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "14",
+    "sectorB": "15",
+    "fileA": "tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+    "fileB": "tess2019226182529-s0015-0000000048499902-0151-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+      "sha": "ebb7e8d9ff886d3e448bc97cbf3b18ba8116e617ba5692aeee93551e450e0301",
+      "rawRows": 19337,
+      "validRows": 14290,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0014/0000/0000/4849/9902/tess2019198215352-s0014-0000000048499902-0150-s_lc.fits",
+      "period": 7.622868392721315,
+      "epoch": 1687.0027167971034,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.36190823736759536,
+      "gridPoints": 81321,
+      "likelihood": 6972499.634076887
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019226182529-s0015-0000000048499902-0151-s_lc.fits",
+      "sha": "b8a6334d8d50c8a9307764c6209f516d0d202036a4db58be889308b008f307a3",
+      "rawRows": 18757,
+      "validRows": 13235,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0015/0000/0000/4849/9902/tess2019226182529-s0015-0000000048499902-0151-s_lc.fits"
+    },
+    "period": 7.622868392721315,
+    "epoch": 1687.0027167971034,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        71837.47792195769,
+        943.6325990214971,
+        76.12865218565976
+      ],
+      [
+        68233.77354222907,
+        967.2611375062867,
+        70.54328029568497
+      ],
+      [
+        34026.08850413825,
+        1087.9396848519598,
+        31.275712227344947
+      ]
+    ],
+    "exoOotRows": 12769,
+    "leoOotRows": 12327,
+    "leoRatio": 69.25525940262357,
+    "leoAmpPpm": 61020.10374915956,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        3.8114341963606573,
+        3.810457906216516,
+        71837.47792195753,
+        943.632599021496
+      ],
+      [
+        7.622868392721315,
+        7.511676119017542,
+        68233.77354222929,
+        967.2611375062862
+      ],
+      [
+        15.24573678544263,
+        15.134544511738858,
+        34026.08850413831,
+        1087.9396848519602
+      ]
+    ]
+  },
+  {
+    "tic": "308085294",
+    "name": "EB TIC 308085294",
+    "reference_period": "4.3329138296699",
+    "class": "EB_OTHER",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "2",
+    "sectorB": "5",
+    "fileA": "tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+    "fileB": "tess2018319095959-s0005-0000000308085294-0125-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+      "sha": "0ba197b6a5663a6ab9d60285f9d236a0d65105b5063952d19861170ba7bed587",
+      "rawRows": 19737,
+      "validRows": 17575,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0003/0808/5294/tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+      "period": 4.316734863341358,
+      "epoch": 1355.4435280826792,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0021424370044350782,
+      "gridPoints": 78400,
+      "likelihood": 36431.636704899545
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+      "sha": "0ba197b6a5663a6ab9d60285f9d236a0d65105b5063952d19861170ba7bed587",
+      "rawRows": 19737,
+      "validRows": 17575,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0003/0808/5294/tess2018234235059-s0002-0000000308085294-0121-s_lc.fits"
+    },
+    "period": 4.316734863341358,
+    "epoch": 1355.4435280826792,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        477.5320855954174,
+        10.498830049949092,
+        45.484314282974125
+      ],
+      [
+        1154.4154454978916,
+        6.865395250602941,
+        168.14988844182088
+      ],
+      [
+        131.62492813846882,
+        11.057340475591678,
+        11.903850517131298
+      ]
+    ],
+    "exoOotRows": 16787,
+    "leoOotRows": 15984,
+    "leoRatio": 152.5647336910465,
+    "leoAmpPpm": 1106.1073717477666,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        2.158367431670679,
+        2.1582624512871007,
+        477.53208559541605,
+        10.498830049949099
+      ],
+      [
+        4.316734863341358,
+        4.205445958052223,
+        1154.4154454978932,
+        6.865395250602917
+      ],
+      [
+        8.633469726682716,
+        8.522031002742096,
+        131.6249281384693,
+        11.057340475591669
+      ]
+    ]
+  },
+  {
+    "tic": "308085294",
+    "name": "EB TIC 308085294",
+    "reference_period": "4.3329138296699",
+    "class": "EB_OTHER",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "2",
+    "sectorB": "5",
+    "fileA": "tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+    "fileB": "tess2018319095959-s0005-0000000308085294-0125-s_lc.fits",
+    "nominee": {
+      "filename": "tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+      "sha": "0ba197b6a5663a6ab9d60285f9d236a0d65105b5063952d19861170ba7bed587",
+      "rawRows": 19737,
+      "validRows": 17575,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0002/0000/0003/0808/5294/tess2018234235059-s0002-0000000308085294-0121-s_lc.fits",
+      "period": 4.316734863341358,
+      "epoch": 1355.4435280826792,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.0021424370044350782,
+      "gridPoints": 78400,
+      "likelihood": 36431.636704899545
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2018319095959-s0005-0000000308085294-0125-s_lc.fits",
+      "sha": "5cc3cd494f39805495b2ac7b17120c85faa9156efe7463c6a971e2aa1a94ad31",
+      "rawRows": 18944,
+      "validRows": 17016,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0005/0000/0003/0808/5294/tess2018319095959-s0005-0000000308085294-0125-s_lc.fits"
+    },
+    "period": 4.316734863341358,
+    "epoch": 1355.4435280826792,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        396.88013305721773,
+        11.167731954126115,
+        35.538114156705156
+      ],
+      [
+        1267.7709060718298,
+        6.363867959297712,
+        199.2138922712242
+      ],
+      [
+        130.95507291258224,
+        11.537369278354229,
+        11.350514120950681
+      ]
+    ],
+    "exoOotRows": 16216,
+    "leoOotRows": 15434,
+    "leoRatio": 185.08514358405148,
+    "leoAmpPpm": 1232.898898067436,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        2.158367431670679,
+        2.1578631482166797,
+        396.88013305721535,
+        11.167731954126095
+      ],
+      [
+        4.316734863341358,
+        4.205122070800124,
+        1267.7709060718341,
+        6.363867959297726
+      ],
+      [
+        8.633469726682716,
+        8.521847279255262,
+        130.95507291258215,
+        11.537369278354232
+      ]
+    ]
+  },
+  {
+    "tic": "381948745",
+    "name": "EB TIC 381948745",
+    "reference_period": "1.5957514104352202",
+    "class": "EB_OTHER",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000381948745-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+      "sha": "e1981c2cc65a97fc3a4895d0364c4f4f78651c277b553e810636de13f3c00b23",
+      "rawRows": 18187,
+      "validRows": 15252,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0003/8194/8745/tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+      "period": 1.5986543410765863,
+      "epoch": 1546.1980232676374,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.05820374676942746,
+      "gridPoints": 64072,
+      "likelihood": 2189468.5730771935
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+      "sha": "e1981c2cc65a97fc3a4895d0364c4f4f78651c277b553e810636de13f3c00b23",
+      "rawRows": 18187,
+      "validRows": 15252,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0003/8194/8745/tess2019058134432-s0009-0000000381948745-0139-s_lc.fits"
+    },
+    "period": 1.5986543410765863,
+    "epoch": 1546.1980232676374,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        1365.2718320596396,
+        92.27724920015245,
+        14.795324350190795
+      ],
+      [
+        7648.768732136427,
+        68.65047774300402,
+        111.41610347956964
+      ],
+      [
+        441.5512338758771,
+        92.87233542872562,
+        4.754389257441935
+      ]
+    ],
+    "exoOotRows": 14291,
+    "leoOotRows": 13290,
+    "leoRatio": 237.66965225521164,
+    "leoAmpPpm": 5203.933679055473,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        0.7993271705382932,
+        0.7992976811114425,
+        1365.2718320596273,
+        92.27724920015231
+      ],
+      [
+        1.5986543410765863,
+        1.5430713002042795,
+        7648.768732136395,
+        68.65047774300375
+      ],
+      [
+        3.1973086821531727,
+        3.141725641280866,
+        441.5512338758784,
+        92.87233542872582
+      ]
+    ]
+  },
+  {
+    "tic": "381948745",
+    "name": "EB TIC 381948745",
+    "reference_period": "1.5957514104352202",
+    "class": "EB_OTHER",
+    "split": "CAL",
+    "depth_ppm": "",
+    "sectorA": "9",
+    "sectorB": "10",
+    "fileA": "tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+    "fileB": "tess2019085135100-s0010-0000000381948745-0140-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+      "sha": "e1981c2cc65a97fc3a4895d0364c4f4f78651c277b553e810636de13f3c00b23",
+      "rawRows": 18187,
+      "validRows": 15252,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0003/8194/8745/tess2019058134432-s0009-0000000381948745-0139-s_lc.fits",
+      "period": 1.5986543410765863,
+      "epoch": 1546.1980232676374,
+      "durationDays": 0.1111111111111111,
+      "depth": 0.05820374676942746,
+      "gridPoints": 64072,
+      "likelihood": 2189468.5730771935
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019085135100-s0010-0000000381948745-0140-s_lc.fits",
+      "sha": "2e97b200a0d8eb231d17241f09c54d7c96b3433385f29d0369b0f92bed56651e",
+      "rawRows": 18900,
+      "validRows": 13808,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0010/0000/0003/8194/8745/tess2019085135100-s0010-0000000381948745-0140-s_lc.fits"
+    },
+    "period": 1.5986543410765863,
+    "epoch": 1546.1980232676374,
+    "durationDays": 0.1111111111111111,
+    "referenceDirectMatch": true,
+    "referenceHalfMatch": false,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        3947.3301955247107,
+        140.24662507287826,
+        28.14563411756615
+      ],
+      [
+        9704.193341746388,
+        117.68729592508262,
+        82.45744169297494
+      ],
+      [
+        190.3663422587222,
+        144.44930231926253,
+        1.3178765089358038
+      ]
+    ],
+    "exoOotRows": 12857,
+    "leoOotRows": 11916,
+    "leoRatio": 123.37463507833652,
+    "leoAmpPpm": 6390.974114610426,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        0.7993271705382932,
+        0.7988117831541088,
+        3947.330195524709,
+        140.24662507287803
+      ],
+      [
+        1.5986543410765863,
+        1.5430511151058148,
+        9704.193341746402,
+        117.68729592508284
+      ],
+      [
+        3.1973086821531727,
+        3.1417054561823967,
+        190.36634225872513,
+        144.44930231926236
+      ]
+    ]
+  },
+  {
+    "tic": "241017747",
+    "name": "EB TIC 241017747",
+    "reference_period": "2.329397128550351",
+    "class": "EB_OTHER",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "17",
+    "sectorB": "18",
+    "fileA": "tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+    "fileB": "tess2019306063752-s0018-0000000241017747-0162-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+      "sha": "32b1f4cb771d36456d72a98874e3cf6f9dee972b325f99deb5c1a418f033fca0",
+      "rawRows": 18012,
+      "validRows": 13072,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/4101/7747/tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+      "period": 1.166967305442623,
+      "epoch": 1765.7578866076262,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.16008482695745682,
+      "gridPoints": 60014,
+      "likelihood": 680377574.2817385
+    },
+    "side": "A",
+    "source": {
+      "filename": "tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+      "sha": "32b1f4cb771d36456d72a98874e3cf6f9dee972b325f99deb5c1a418f033fca0",
+      "rawRows": 18012,
+      "validRows": 13072,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/4101/7747/tess2019279210107-s0017-0000000241017747-0161-s_lc.fits"
+    },
+    "period": 1.166967305442623,
+    "epoch": 1765.7578866076262,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": true,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        3096.6262004040714,
+        428.44894530975284,
+        7.22752672005138
+      ],
+      [
+        22884.596024557122,
+        375.59530950674474,
+        60.928865311472094
+      ],
+      [
+        5913.277495827859,
+        425.96723134966896,
+        13.88200091610745
+      ]
+    ],
+    "exoOotRows": 10691,
+    "leoOotRows": 8214,
+    "leoRatio": 47.55966370532175,
+    "leoAmpPpm": 8971.985235531665,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        0.5834836527213115,
+        0.5834369554707689,
+        3096.6262004040914,
+        428.4489453097542
+      ],
+      [
+        1.166967305442623,
+        1.0556677151160694,
+        22884.59602455713,
+        375.5953095067443
+      ],
+      [
+        2.333934610885246,
+        2.222627744213819,
+        5913.277495827868,
+        425.9672313496693
+      ]
+    ]
+  },
+  {
+    "tic": "241017747",
+    "name": "EB TIC 241017747",
+    "reference_period": "2.329397128550351",
+    "class": "EB_OTHER",
+    "split": "HOLDOUT",
+    "depth_ppm": "",
+    "sectorA": "17",
+    "sectorB": "18",
+    "fileA": "tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+    "fileB": "tess2019306063752-s0018-0000000241017747-0162-s_lc.fits",
+    "nominee": {
+      "filename": "tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+      "sha": "32b1f4cb771d36456d72a98874e3cf6f9dee972b325f99deb5c1a418f033fca0",
+      "rawRows": 18012,
+      "validRows": 13072,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0017/0000/0002/4101/7747/tess2019279210107-s0017-0000000241017747-0161-s_lc.fits",
+      "period": 1.166967305442623,
+      "epoch": 1765.7578866076262,
+      "durationDays": 0.2222222222222222,
+      "depth": 0.16008482695745682,
+      "gridPoints": 60014,
+      "likelihood": 680377574.2817385
+    },
+    "side": "B",
+    "source": {
+      "filename": "tess2019306063752-s0018-0000000241017747-0162-s_lc.fits",
+      "sha": "aeac484a99df031016251bc6f1f599ffd909d99b934cc43df502615f857009c9",
+      "rawRows": 17554,
+      "validRows": 15152,
+      "source": "https://stpubdata.s3.amazonaws.com/tess/public/tid/s0018/0000/0002/4101/7747/tess2019306063752-s0018-0000000241017747-0162-s_lc.fits"
+    },
+    "period": 1.166967305442623,
+    "epoch": 1765.7578866076262,
+    "durationDays": 0.2222222222222222,
+    "referenceDirectMatch": false,
+    "referenceHalfMatch": true,
+    "referenceDoubleMatch": false,
+    "exo": [
+      [
+        14260.081453715135,
+        507.113479742131,
+        28.12009939267723
+      ],
+      [
+        26786.90165657009,
+        468.34002320979647,
+        57.195414291062406
+      ],
+      [
+        18915.61493033257,
+        500.6617553149891,
+        37.78122600643202
+      ]
+    ],
+    "exoOotRows": 12354,
+    "leoOotRows": 9575,
+    "leoRatio": 42.026162514356876,
+    "leoAmpPpm": 6923.686463341072,
+    "leoPublishedFlag": true,
+    "kotlin": [
+      [
+        0.5834836527213115,
+        0.5834297645810659,
+        14260.08145371516,
+        507.1134797421309
+      ],
+      [
+        1.166967305442623,
+        1.05584158655229,
+        26786.90165657012,
+        468.34002320979585
+      ],
+      [
+        2.333934610885246,
+        2.2226839213908254,
+        18915.61493033268,
+        500.6617553149885
+      ]
+    ]
+  }
+]

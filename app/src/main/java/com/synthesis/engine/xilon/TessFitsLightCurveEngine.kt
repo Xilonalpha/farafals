@@ -30,7 +30,10 @@ data class RawFitsCadence(
     val btjd: Double,
     val rawFlux: Double,
     val detrendedFlux: Double,
-    val fluxError: Double? = null
+    val fluxError: Double? = null,
+    // Preserve the actual admitted native FITS error for a later A-frozen trend.
+    // Grouped and arbitrary synthetic data do not establish original cadence errors.
+    val rawFluxError: Double? = null
 )
 
 data class BlsPeriodogramPoint(
@@ -1309,7 +1312,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                 if (!med.isFinite() || med <= 0.0) continue
                 val norm = sortedFluxes[j] / med - 1.0
                 val err = sortedErrors?.get(j)?.takeIf { it.isFinite() && it > 0.0 }?.div(med)
-                if (norm in -1.0..0.25) result.add(RawFitsCadence(t,sortedFluxes[j],norm,err))
+                if (norm in -1.0..0.25) result.add(RawFitsCadence(t,sortedFluxes[j],norm,err,
+                    sortedErrors?.get(j)?.takeIf { it.isFinite() && it > 0.0 }))
             }
             return result
         }
@@ -1415,14 +1419,15 @@ class TessFitsLightCurveEngine @Inject constructor(
             val relErr = binnedErrors?.get(i)?.takeIf { it.isFinite() && it > 0.0 }?.div(med)
             // SYN-094: Only clip extreme positive cosmic-ray spikes (> +25%) and non-physical < -100%, preserving deep eclipses!
             if (norm <= 0.25 && norm >= -1.0) {
-                out.add(RawFitsCadence(btjd = ti, rawFlux = binnedFluxes[i], detrendedFlux = norm, fluxError = relErr))
+                out.add(RawFitsCadence(btjd = ti, rawFlux = binnedFluxes[i], detrendedFlux = norm, fluxError = relErr,
+                    rawFluxError = if (preserveNativeSampling) binnedErrors?.get(i)?.takeIf { it.isFinite() && it > 0.0 } else null))
             }
         }
         return out
     }
 
     /** Exact median of a multiset in O(log window) per update, duplicates counted. */
-    private class CenteredMedianWindow {
+    internal class CenteredMedianWindow {
         private val lo = java.util.TreeMap<Double, Int>()
         private val hi = java.util.TreeMap<Double, Int>()
         private var lowCount = 0

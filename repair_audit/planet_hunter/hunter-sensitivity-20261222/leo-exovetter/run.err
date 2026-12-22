@@ -1,0 +1,8 @@
+/tmp/sint-weak-study/exovetter/exovetter/leo.py:16: RuntimeWarning: invalid value encountered in scalar divide
+  mean = np.sum(w * y) / np.sum(w)
+/tmp/sint-weak-study/exovetter/exovetter/leo.py:21: RuntimeWarning: divide by zero encountered in scalar divide
+  err = 1 / np.sqrt(np.sum(w))
+/tmp/sint-weak-study/exovetter/exovetter/leo.py:222: RuntimeWarning: invalid value encountered in sqrt
+  chi = ses_mes_results["MES"] / np.sqrt(chi2 / (N_transit - 1))
+/tmp/sint-weak-study/exovetter/exovetter/leo.py:222: RuntimeWarning: invalid value encountered in scalar divide
+  chi = ses_mes_results["MES"] / np.sqrt(chi2 / (N_transit - 1))

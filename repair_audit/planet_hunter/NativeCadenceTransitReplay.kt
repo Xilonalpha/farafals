@@ -32,9 +32,18 @@ fun main(files: Array<String>) {
         val peak = engine.runBoxLeastSquares(a, w.minimum, w.maximum, w.gridPoints)
         // The published period is used only after the fit. Do not select or refit holdout events.
         val knownMatch = peak.isSignificant && abs(peak.bestPeriodDays - knownPeriod) <= if (shortBand) .0008 else .075
-        val holdout = if (peak.isSignificant) predictSector(
+        val review = if (peak.isSignificant) HunterMaskedHoldout.evaluate(
             b,peak.bestEpochBtjd,peak.bestPeriodDays,peak.transitDurationHours,peak.transitDepthPpm/1e6,
-        ) else SectorCheck("NO_SIGNIFICANT_DISCOVERY")
+            eligibleNativeFirstPass120 = name == "NATIVE_120",
+            morphologyPass = { rows ->
+                val m = engine.computeOddEvenAndSecondary(rows,peak.bestPeriodDays,peak.bestEpochBtjd,peak.transitDurationHours)
+                PlanetHunterPolicy.passesVeto(m.oddEvenSigmaDiff,m.secondarySnr)
+            }
+        ) else null
+        val holdout = review?.effective ?: SectorCheck("NO_SIGNIFICANT_DISCOVERY")
+        if (review != null) println("MASKED_HOLDOUT_DIAGNOSTIC TIC=$tic mode=$name scope=${review.status} " +
+            "old=${review.baseline.supported}/${review.baseline.covered} new=${holdout.supported}/${holdout.covered} " +
+            "controls=${review.separateControls.joinToString("/") { it.hits.toString() }}")
         val off = if (peak.isSignificant) predictSector(
             b,peak.bestEpochBtjd + peak.bestPeriodDays/8,peak.bestPeriodDays,peak.transitDurationHours,peak.transitDepthPpm/1e6,
         ) else SectorCheck("NO_SIGNIFICANT_DISCOVERY")

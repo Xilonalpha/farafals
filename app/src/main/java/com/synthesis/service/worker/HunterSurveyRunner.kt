@@ -50,6 +50,8 @@ import com.synthesis.engine.xilon.HunterSecondaryModelShift
 import com.synthesis.engine.xilon.HunterNoiseEstimator
 import com.synthesis.engine.xilon.HunterConditionalReview
 import com.synthesis.engine.xilon.HunterHeldoutStack
+import com.synthesis.engine.xilon.HunterMaskedHoldout
+import com.synthesis.engine.xilon.HunterFixedBoxHarmonicReview
 import com.synthesis.engine.xilon.HUNTER_BLS_PHASE_BINS
 import com.synthesis.engine.xilon.measureIsolatedDip
 import java.io.File
@@ -937,6 +939,33 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("validationSpanDays", spanB).put("gridDriftDays", wanted.gridDriftDays)
                 return Triple(bls, completeCount, key)
             }
+            // Use the frozen A timing and original admitted B FITS errors only on
+            // the validated review scope; residual and multisector paths are unchanged.
+            fun maskedHoldout(period: Double, epoch: Double, hours: Double, depth: Double,
+                              independent: List<RawFitsCadence>, check: () -> Unit): HunterMaskedHoldout.Review =
+                HunterMaskedHoldout.evaluate(independent,epoch,period,hours,depth,
+                    native && pass == 1 && holdout.sectors.size == 1 &&
+                        holdout.sectors.single().observation.excludedErrors == 0,
+                    morphologyPass = { b ->
+                        val shape = engine.computeOddEvenAndSecondary(b,period,epoch,hours)
+                        PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
+                    }, checkActive = check)
+
+            fun maskedReceipt(review: HunterMaskedHoldout.Review): JSONObject {
+                fun describe(s: SectorCheck) = JSONObject().put("status",s.status)
+                    .put("covered",s.covered).put("supported",s.supported).put("control",s.control)
+                return JSONObject().put("scope","FIXED_A_MASKED_NATIVE_SINGLE_SECTOR_120S_STRICT_REPEAT")
+                    .put("status",review.status).put("applied",review.applied)
+                    .put("baseline",describe(review.baseline))
+                    .put("maskedPrimary", review.maskedPrimary?.let(::describe) ?: JSONObject.NULL)
+                    .put("effective",describe(review.effective))
+                    .put("separatelyMaskedControls",org.json.JSONArray(review.separateControls.map { ctl ->
+                        JSONObject().put("phase",ctl.percent/100.0).put("covered",ctl.covered).put("hits",ctl.hits)
+                    })).put("extraControl",review.extraControl?.let { ctl ->
+                        JSONObject().put("phase",ctl.phase).put("covered",ctl.covered).put("hits",ctl.hits)
+                    } ?: JSONObject.NULL).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            }
+
             // Native discovery campaigns cover a separate short band without changing
             // any automatic acceptance rule or deriving a mask from that fit.
             if (native) {
@@ -947,7 +976,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 for (short in bands) {
                     val (fit, count) = scanWindow(short, shortReview = true)
                     val box = fit.diagnosticBox
-                    val held = box?.let { predictSector(availableB,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
+                    val maskContext = currentCoroutineContext()
+                    val maskedReview = box?.let {
+                        maskedHoldout(it.periodDays,it.epochBtjd,it.durationHours,it.depthPpm/1e6,availableB) {
+                            maskContext.ensureActive(); state.checkActive()
+                        }
+                    }
+                    val held = maskedReview?.effective
                     val af = box?.let { engine.computeOddEvenAndSecondary(residualA,it.periodDays,it.epochBtjd,it.durationHours) }
                     val bf = box?.let { engine.computeOddEvenAndSecondary(availableB,it.periodDays,it.epochBtjd,it.durationHours) }
                     val aVeto = af?.let { PlanetHunterPolicy.passesVeto(it.oddEvenSigmaDiff,it.secondarySnr) }
@@ -972,6 +1007,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("passesStandardNumericalControlsOnThisBand",qualifies(fit, short) &&
                             HunterResiduals.depthGate(fit.transitDepthPpm) == HunterResiduals.DepthGate.WITHIN &&
                             held?.let { HunterResiduals.passesRepeat(pass,it) } == true && aVeto == true && bVeto == true && (pass == 1 || HunterResiduals.passesSplit(shortSplit)))
+                        .put("maskedHoldoutEvidence",maskedReview?.let(::maskedReceipt) ?: JSONObject.NULL)
                         .put("holdoutStatus",held?.status ?: JSONObject.NULL)
                         .put("holdoutSupported",held?.supported ?: JSONObject.NULL)
                         .put("holdoutCovered",held?.covered ?: JSONObject.NULL)
@@ -1191,7 +1227,15 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterSignalAssessment.INCOMPLETE_CHECKS -> Kind.CAMPAIGN_UNVERIFIED
             }
             val af = engine.computeOddEvenAndSecondary(residualA, local.periodDays, local.epochBtjd, local.durationHours)
-            val held = predictSector(independent, local.epochBtjd, local.periodDays, local.durationHours, bls.transitDepthPpm / 1e6)
+            val maskContext = currentCoroutineContext()
+            val maskedReview = maskedHoldout(local.periodDays,local.epochBtjd,local.durationHours,
+                bls.transitDepthPpm / 1e6,independent) {
+                maskContext.ensureActive(); state.checkActive()
+            }
+            // The frozen mask can repair individual held-out detections, but the
+            // standard promotion path requires an independent end-to-end benefit.
+            // Retain original promotion evidence; publish the separate review.
+            val held = maskedReview.baseline
             val split = if (pass > 1 && HunterResiduals.passesRepeat(pass, held))
                 HunterResiduals.splitHoldout(independent, local, bls.transitDepthPpm / 1e6) else emptyList()
             val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
@@ -1218,6 +1262,33 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterResiduals.canMask(maskEligibleMatches.any { it.second.multiplier == 1 } || uniqueEarlierAlias != null, failure == null)
                 else failure == null
             val samplingContext = currentCoroutineContext()
+            // A fixed-A competing model comparison on original measured PDCSAP.
+            // Every physical selected sector must contribute; a missing result
+            // never becomes a negative. This can only extend A-ranked investigation.
+            fun rawHarmonic(group: Group): List<HunterFixedBoxHarmonicReview.Measurement?> =
+                group.sectors.map { sector ->
+                    samplingContext.ensureActive(); state.checkActive()
+                    if (!native || pass != 1 || sliceExpired()) null
+                    else sector.observation.wotanInput?.fixedBoxHarmonic(local.periodDays,local.epochBtjd,
+                        local.durationHours/24) { samplingContext.ensureActive(); state.checkActive() }
+                }
+            val harmonicA=rawHarmonic(a)
+            val harmonicB=rawHarmonic(holdout)
+            val harmonicGroup=HunterFixedBoxHarmonicReview.groupReview(harmonicA,harmonicB)
+            fun harmonicSide(group: Group, values: List<HunterFixedBoxHarmonicReview.Measurement?>) =
+                org.json.JSONArray(group.sectors.zip(values).map { (sector,fit) ->
+                    JSONObject().put("sector",sector.product.sector).put("fitsSha256",sector.observation.digest)
+                        .put("fit",fit?.let{ v -> JSONObject().put("rows",v.rows).put("inTransitRows",v.inTransitRows)
+                            .put("boxDepthPpm",v.boxDepthPpm).put("boxConditionalWhiteErrorPpm",v.boxConditionalWhiteErrorPpm)
+                            .put("harmonicAmplitudePpm",v.harmonicAmplitudePpm)
+                            .put("harmonicMinusBoxWhiteLogLikelihood",v.harmonicMinusBoxWhiteLogLikelihood)
+                        }?:JSONObject.NULL)
+                })
+            val harmonicEvidence=JSONObject().put("scope","RAW_PDCSAP_FIXED_A_MODEL_CONTRAST_DESCRIPTIVE_NO_VETO_OR_FAP")
+                .put("status",harmonicGroup.name)
+                .put("method","ASTROPY_8_0_3_BLS_COMPUTE_STATS_HARMONIC")
+                .put("A",harmonicSide(a,harmonicA)).put("B",harmonicSide(holdout,harmonicB))
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
             fun samplingEvidence(includePooled: Boolean = true): JSONObject {
                 fun describe(series: List<RawFitsCadence>) = HunterWindowEvidence.sampling(series, local) {
                     samplingContext.ensureActive()
@@ -1245,6 +1316,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     } else JSONObject.NULL)
                     .put("crossTrendEvidence",referenceEvidence(local.periodDays,local.epochBtjd,local.durationHours,
                         bls.transitDepthPpm/1e6) { samplingContext.ensureActive(); state.checkActive() })
+                    .put("fixedBoxHarmonicReview",harmonicEvidence)
                     .put("gridResolution",resolution?.let {
                         JSONObject().put("A_nearestLogStepDriftBoundMinutes",it.maxHalfStepTimingDriftMinutes)
                             .put("phaseBinMinutes",it.phaseBinMinutes).put("fitDurationInPhaseBins",it.durationInPhaseBins)
@@ -1264,6 +1336,7 @@ internal class HunterSurveyRunner @Inject constructor(
             if (!canContinue) {
                 val reason=checkNotNull(failure).kind
                 val evidence=unvalidatedAlternatives(if (reason == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else reason.name)
+                    .put("maskedHoldoutEvidence",maskedReceipt(maskedReview).put("promotionPolicy","REVIEW_ONLY_BASELINE_GATES_UNCHANGED"))
                     .put("transitWindowEvidence",samplingEvidence(includePooled = false))
                     .put("postDetectionCatalogAssessmentOnly",assessment.name)
                     .put("catalogAssociationNotIndependentValidation",true)
@@ -1310,6 +1383,14 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("catalogTimingMarginDays", event.timing?.errors
                             ?.timingMarginDays(event.ephemeris, startBtjd, endBtjd)?.takeIf { it.isFinite() } ?: JSONObject.NULL)
                 })
+            // Even a numerical pass can be a periodic variable. If ALL fixed-A
+            // sector model comparisons prefer a sinusoid, perform the same
+            // resumable A-ranked alternative search otherwise used after a failed
+            // gate. Keep this signal, its normal vetting, and residual path.
+            if (failure == null && harmonicGroup == HunterFixedBoxHarmonicReview.GroupReview.ALL_FAVOR_HARMONIC) {
+                harmonicEvidence.put("alternativeSearchTriggered",true)
+                    .put("alternativeEvidence",unvalidatedAlternatives("COMPETING_HARMONIC_BOTH_GROUPS"))
+            } else harmonicEvidence.put("alternativeSearchTriggered",false)
             val vettingReceipt = if (failure == null) spatialReview() else null
             if (failure == null) rows += JSONObject()
                     .put("astropyBls",nativePeriodReview())
@@ -1321,6 +1402,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("duration", local.durationHours).put("depth", bls.transitDepthPpm)
                 .put("depthEvidence", HunterResiduals.depthEvidence(bls.transitDepthPpm))
                 .put("sde", bls.sde).put("B_supported", held.supported).put("B_covered", held.covered)
+                .put("maskedHoldoutEvidence",maskedReceipt(maskedReview).put("promotionPolicy","REVIEW_ONLY_BASELINE_GATES_UNCHANGED"))
                 .put("B_control_support", held.controls.joinToString("/") { "${it.hits}/${it.covered}" })
                 .put("B_split", org.json.JSONArray(split.map { JSONObject().put("status", it.status)
                     .put("covered", it.covered).put("supported", it.supported).put("control", it.control) }))

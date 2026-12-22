@@ -1,0 +1,13 @@
+sector	orbit1	c1start	c1end	orbit2	c2start	c2end	pageSHA256	source
+3	13	111297	120978	14	121788	130988	6d94f3019dae122f2fa2b3abd7aea48af21e3a27f00d6993041cba0e40129ea3	https://heasarc.gsfc.nasa.gov/docs/tess/sector3_summary.html
+4	15	132081	141159	16	141908	150764	a3888323cd935676e3dcbd6af69029c70b9f2b4655d65c5a8118ae0a83eced45	https://heasarc.gsfc.nasa.gov/docs/tess/sector4_summary.html
+5	17	151467	160375	18	161347	170601	2cf118ed1bdadc4652723871fa706ee4bac880b81697ecccb4e7092b43d1516f	https://heasarc.gsfc.nasa.gov/docs/tess/sector5_summary.html
+6	19	171185	179687	20	180468	189064	569e1d1c4d8ce81de93aac3bdd828081e3f936b2a71d55bb1b31334ed2161475	https://heasarc.gsfc.nasa.gov/docs/tess/sector6_summary.html
+9	25	227348	236222	26	237073	245534	4ee0ca39319b65a209dac7a4cdf8c177cfa4ddffe0d746bf61db56ee25d56cb1	https://heasarc.gsfc.nasa.gov/docs/tess/sector9_summary.html
+10	27	246223	255117	28	255821	265122	9156b810934e6ec5b4eca26b9adbb3d7d9a224bd689e5d7671b153d6664c0038	https://heasarc.gsfc.nasa.gov/docs/tess/sector10_summary.html
+14	35	328243	337632	36	338316	347579	51de3ea1d9a6c73c8a535c5cbb3d9f0136a6bd6679a8e879e32dfdc4ea900d58	https://heasarc.gsfc.nasa.gov/docs/tess/sector14_summary.html
+15	37	348411	357409	38	358186	367167	3d8d44b0a5a50468f2567d130b30369825d709d8c4c97d833f9f32e9fa434a3d	https://heasarc.gsfc.nasa.gov/docs/tess/sector15_summary.html
+20	47	442831	451729	48	452833	461784	576629164bc2b822dac3621801d2b36af663f8eae667e0e89476a4aaebcfe728	https://heasarc.gsfc.nasa.gov/docs/tess/sector20_summary.html
+21	49	462941	472707	50	473374	482634	f2861f4e3e618cff895caa706bb994d55cd0a7aeb629523080a27a510560b772	https://heasarc.gsfc.nasa.gov/docs/tess/sector21_summary.html
+27	61	582349	590884	62	591619	599894	03d756b556f546f888dcc35bd7a6137f395418bc8db9bdc343daf6b4bbf14e89	https://heasarc.gsfc.nasa.gov/docs/tess/sector27_summary.html
+28	63	600761	609484	64	610341	618942	f7482ec2680924dbb3b137654f6e915d82942142decbf911eb1b9b5a96377312	https://heasarc.gsfc.nasa.gov/docs/tess/sector28_summary.html

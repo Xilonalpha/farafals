@@ -1,0 +1,74 @@
+[
+  {
+    "tic": 152561354,
+    "table": "toi",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+toi+WHERE+tid%3D152561354&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 152561354,
+    "table": "ps",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+pscomppars+WHERE+tic_id%3D%27TIC+152561354%27+OR+tic_id%3D%27152561354%27&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 141974066,
+    "table": "toi",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+toi+WHERE+tid%3D141974066&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 141974066,
+    "table": "ps",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+pscomppars+WHERE+tic_id%3D%27TIC+141974066%27+OR+tic_id%3D%27141974066%27&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 399841395,
+    "table": "toi",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+toi+WHERE+tid%3D399841395&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 399841395,
+    "table": "ps",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+pscomppars+WHERE+tic_id%3D%27TIC+399841395%27+OR+tic_id%3D%27399841395%27&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 307433518,
+    "table": "toi",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+toi+WHERE+tid%3D307433518&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  },
+  {
+    "tic": 307433518,
+    "table": "ps",
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=SELECT+COUNT%28%2A%29+AS+rows_count+FROM+pscomppars+WHERE+tic_id%3D%27TIC+307433518%27+OR+tic_id%3D%27307433518%27&format=json",
+    "status": "RETRIEVED",
+    "size": 22,
+    "sha256": "1c9b6083f7e96c9f7aa411b7c9b9f20f339cf18c0c0ccc23f27165e341012ddc",
+    "body": "[\n{\"rows_count\": 0}\n]\n"
+  }
+]

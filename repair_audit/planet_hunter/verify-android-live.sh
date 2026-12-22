@@ -66,6 +66,28 @@ if [[ "${HUNTER_PROCESS_RESTART:-false}" == "true" ]]; then
     grep -Fq 'OK (1 test)' hunter-device-evidence/process-restart-instrumentation.txt
     collect
     grep -Fq 'HUNTER_PROCESS_RESUMED sameSession=true ' hunter-device-evidence/live-fit-and-stop.log
+    # Real expanded-roster campaign; no fixture ephemeris or mocked catalog.
+    adb shell am force-stop com.syntesys.debug
+    adb shell am instrument -w -r -e class com.synthesis.HunterExpandedAutonomousAcceptanceTest \
+        -e hunterExpanded true com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner | \
+        tee hunter-device-evidence/expanded-autonomous-instrumentation.txt
+    grep -Fq 'OK (1 test)' hunter-device-evidence/expanded-autonomous-instrumentation.txt
+    collect
+    grep -Fq 'HUNTER_EXPANDED_AUTONOMOUS_COMMITTED ' hunter-device-evidence/live-fit-and-stop.log
+    adb exec-out run-as com.syntesys.debug cat no_backup/hunter-expanded-ci-receipt.json \
+        > hunter-device-evidence/expanded-autonomous-receipt.json
+    python3 - <<'PY_VERIFY_EXPANDED'
+import hashlib,json,pathlib,re
+root=pathlib.Path("hunter-device-evidence")
+raw=(root/"expanded-autonomous-receipt.json").read_bytes()
+d=json.loads(raw)
+sha=hashlib.sha256(raw).hexdigest()
+log=(root/"live-fit-and-stop.log").read_text()
+assert re.search(r"HUNTER_EXPANDED_AUTONOMOUS_COMMITTED .*receiptSha256="+sha+r" ",log)
+assert d["campaign"]=="NO_RECORDED_EVENTS" and d["event"]=="CURSOR_COMMITTED"
+assert d["fapStatus"]=="UNAVAILABLE_NOT_ESTIMATED"
+print("EXPANDED_AUTONOMOUS_RECEIPT_VERIFIED",sha)
+PY_VERIFY_EXPANDED
 else
     grep -Fq 'MANUAL_STOP_CONFIRMED ' hunter-device-evidence/live-fit-and-stop.log
 fi

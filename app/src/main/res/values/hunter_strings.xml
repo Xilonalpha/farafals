@@ -68,4 +68,5 @@
     <string name="hunter_alternate_peaks_review">The grid peaks remain available in the evidence; alternate ephemerides were not vetted.</string>
     <string name="hunter_vetting_scope_receipt">Vetting diagnostics only: pixel rows read for %1$d/%2$d products; %3$d positional catalog records. Not a confirmation.</string>
     <string name="hunter_sweet_amplitude">SWEET: maximum out-of-transit modulation A/B: %1$s / %2$s ppm. Descriptive only, not a probability.</string>
+    <string name="hunter_competing_harmonic_review">Competing harmonic model in A/B: %1$d alternative trials reviewed. Not a planetary or false-positive verdict.</string>
 </resources>

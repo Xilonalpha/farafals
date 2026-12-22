@@ -80,8 +80,11 @@ def main():
                           "\ntypealias TessFitsLightCurveEngine = Engine\n")
         jar = work / "replay.jar"
         dependencies = ("TransitShape.kt", "PlanetHunterPolicy.kt", "HunterTceMatch.kt", "HunterResiduals.kt")
+        masked = work / "HunterMaskedHoldout.kt"
+        masked.write_text(ENGINE.with_name("HunterMaskedHoldout.kt").read_text().replace(
+            "TessFitsLightCurveEngine.CenteredMedianWindow", "Engine.CenteredMedianWindow"))
         subprocess.run([opts.kotlinc, engine, HERE / ("NativeCadenceTransitReplay.kt" if mode else "CadenceFitsReplay.kt"),
-                        *(ENGINE.with_name(f) for f in dependencies), "-include-runtime", "-d", jar],
+                        *(ENGINE.with_name(f) for f in dependencies), masked, "-include-runtime", "-d", jar],
                        check=True)
         subprocess.run(["java", "-Xmx384m", "-jar", jar, *([mode] if mode else []), *inputs], check=True)
 

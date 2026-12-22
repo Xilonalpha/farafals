@@ -249,3 +249,103 @@ class HunterRealFitsManualTest {
         }
     }
 }
+
+/** Independently exercises the real worker's expanded A/B roster and the
+ * no-recorded-events campaign, not a local replay or a predefined ephemeris.
+ * Invoked explicitly by the API35 live workflow on its dedicated emulator. */
+@RunWith(AndroidJUnit4::class)
+class HunterExpandedAutonomousAcceptanceTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun autonomousSelectionCommitsARealBlindTarget() {
+        assumeTrue("Dedicated live expanded-roster acceptance",
+            InstrumentationRegistry.getArguments().getString("hunterExpanded") == "true")
+        val activity=ui.activity
+        val prefs=Settings.prefs(activity)
+        val pair=com.synthesis.engine.xilon.HunterSectorPair.SOUTH_9_12
+        val campaign=com.synthesis.service.worker.HunterDiscoveryCampaign.NO_RECORDED_EVENTS
+        val previousPair=Settings.selected(prefs)
+        val previousCampaign=Settings.selectedCampaign(prefs)
+        val previousAlerts=prefs.getBoolean(Settings.ALERTS,false)
+        val root=java.io.File(activity.noBackupFilesDir,"hunter-target-outcomes-v1")
+        val existing=hashSetOf<String>()
+        com.synthesis.service.worker.HunterTargetOutcomeReceipt.forEachVerified(root) { hash,_ ->
+            existing.add(hash); true
+        }
+        check(Settings.activeSession(prefs)==null)
+        check(Settings.select(activity,pair))
+        Settings.selectCampaign(activity,campaign)
+        Settings.setAlerts(activity,false) // Dedicated emulator evidence only, not a production policy.
+        var evidence: Pair<String,String>?=null
+        var lastCheck=0L
+        try {
+            ui.onNodeWithTag("home_content").performScrollToNode(hasTestTag("catalog_item_xilon_ai"))
+            ui.onNodeWithTag("catalog_item_xilon_ai").assertIsDisplayed().performTouchInput { click() }
+            ui.onNodeWithTag("xilon_content").performScrollToNode(hasTestTag("planet_hunter_card"))
+            val requested=System.currentTimeMillis()
+            ui.onNodeWithTag("planet_hunter_run").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(480_000) {
+                val state=Settings.snapshot(prefs)
+                if (state.updatedAtMillis>=requested && state.phase==HunterRunPhase.FAILED)
+                    throw AssertionError("Expanded real Hunter stopped at ${state.product}: ${state.errorCode}, HTTP ${state.httpCode}")
+                val now=SystemClock.elapsedRealtime()
+                if (now-lastCheck>=1500L) {
+                    lastCheck=now
+                    com.synthesis.service.worker.HunterTargetOutcomeReceipt.forEachVerified(root) { hash,raw ->
+                        if (hash !in existing && evidence==null) {
+                            val r=JSONObject(raw)
+                            val plan=r.optJSONObject("selectedPlan")
+                            val preflight=r.optJSONObject("preflight")
+                            val grids=r.optJSONArray("completedGrids")
+                            val products=r.optJSONArray("verifiedProducts")
+                            val firstPassBands=(0 until (grids?.length() ?: 0)).mapNotNull{grids?.optJSONObject(it)}
+                                .filter { it.optInt("pass")==1 && it.optBoolean("executed") &&
+                                    it.optLong("requestedGridPoints")>0 &&
+                                    it.optLong("completedGridPoints")==it.optLong("requestedGridPoints") }
+                                .map { it.optString("band") }.toSet()
+                            val complete=firstPassBands.containsAll(setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY"))
+                            val a=plan?.optJSONArray("discoveryFiles")
+                            val b=plan?.optJSONArray("validationFiles")
+                            val verified=(0 until (products?.length() ?: 0)).mapNotNull { products?.optJSONObject(it) }
+                                .filter{it.optString("sha256").matches(Regex("[0-9a-f]{64}")) &&
+                                    it.optLong("downloadBytes")>0}
+                                .map{it.optString("filename")}.toSet()
+                            fun files(x: org.json.JSONArray?)=(0 until (x?.length() ?: 0))
+                                .mapNotNull { x?.optString(it) }.filter { it.isNotBlank() }
+                            val discovery=files(a); val validation=files(b)
+                            if (r.optString("campaign")==campaign.name && r.optString("seedPair")==pair.name &&
+                                r.optString("event")=="CURSOR_COMMITTED" && r.optLong("tic")>0 &&
+                                plan!=null && plan.optString("seedTargetScope")=="AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP" &&
+                                plan.optLong("seedTargetCount")>0 &&
+                                preflight!=null && preflight.optString("eligibility")=="ELIGIBLE" &&
+                                preflight.optInt("toi",-1)==0 && preflight.optInt("confirmed",-1)==0 &&
+                                preflight.optInt("exoMastTce",-1)==0 && preflight.optInt("exofopCtoiCount",-1)==0 &&
+                                discovery.isNotEmpty() && validation.isNotEmpty() &&
+                                discovery.toSet().intersect(validation.toSet()).isEmpty() &&
+                                verified.containsAll(discovery+validation) && complete &&
+                                r.optString("fapStatus")=="UNAVAILABLE_NOT_ESTIMATED")
+                                evidence=hash to raw
+                        }
+                        true
+                    }
+                }
+                evidence!=null
+            }
+            val (hash,raw)=checkNotNull(evidence)
+            val receipt=JSONObject(raw)
+            java.io.File(activity.noBackupFilesDir,"hunter-expanded-ci-receipt.json").writeText(raw,Charsets.UTF_8)
+            Log.i("HunterRealFitsAcceptance","HUNTER_EXPANDED_AUTONOMOUS_COMMITTED tic=${receipt.getLong("tic")} " +
+                "receiptSha256=$hash grids=${receipt.getJSONArray("completedGrids").length()} " +
+                "products=${receipt.getJSONArray("verifiedProducts").length()} fap=UNAVAILABLE")
+            ui.onNodeWithTag("planet_hunter_stop").performScrollTo().assertIsDisplayed().performTouchInput { click() }
+            ui.waitUntil(15_000){Settings.snapshot(prefs).phase==HunterRunPhase.STOPPED}
+        } finally {
+            ui.runOnUiThread {
+                Settings.stopOnce(activity)
+                Settings.select(activity,previousPair)
+                Settings.selectCampaign(activity,previousCampaign)
+                Settings.setAlerts(activity,previousAlerts)
+            }
+        }
+    }
+}
