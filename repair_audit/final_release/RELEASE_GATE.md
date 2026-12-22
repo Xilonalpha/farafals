@@ -343,3 +343,9 @@ Parent ae1a73a. Debug application and instrumentation APKs compiled. 737 JVM tes
 * Room 13 preserves TOI identifier, radius, temperature, insolation and update metadata on new writes. Null historical values stay unknown. Mixed join v4 forces cache refresh. Numeric filters use catalog radius first. The local backup writer streams ordered pages into a same-directory staging file; the String endpoint still requires memory for its return value.
 * See ../planet_hunter/third-paired/README.md and manifests. The third-phase harmonic check is a conservative review route. No additional planet passed on the subsequent cohort. Catalog veto still required. A measurement-only recovery path for partial uncertainty arrays is restricted to native paired review. No FAP or new sensitivity claim.
 * 965 pending and 172 partial audit identifiers. One experimental requirement remains. No release sign-off. Physical camera, purchases, background operation, device performance and visual matrix still require execution.
+
+## Astropy native checkpoint
+
+Verify all four packaged libastropy_bls.so binaries and Astropy-LICENSE.rst. Run AstropyBackendTest on devices; host replay alone does not certify ABI loading. See ../planet_hunter/astropy-native/README.md. 737 JVM checks passed. Android instrumentation compiled. Scope remains review only. No release authorization.
+
+The audit routing table covers 1276 IDs. route-intake.py assigns work categories without inferring test verdicts. Shared test names point to the same regression, not independent samples. The 67 added VERIFIED_PROTECTION entries identify the parent where those tests already existed; they are not new repairs. 562 pending IDs lack individual source descriptions.

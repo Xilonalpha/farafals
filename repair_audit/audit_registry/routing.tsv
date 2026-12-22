@@ -1,0 +1,1277 @@
+id	state	action	source_or_topics	shared_evidence_or_intake
+SCI-001	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-002	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-003	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-004	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-005	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-006	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-007	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-008	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-009	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-010	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-011	PENDING_RECONCILIATION	recover_individual_source	SCI-001–011	SCI-001–011
+SCI-012	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-013	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-014	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-015	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-016	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-017	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-018	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-019	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-020	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-021	PENDING_RECONCILIATION	recover_individual_source	SCI-012–021	SCI-012–021
+SCI-022	PENDING_RECONCILIATION	recover_individual_source	SCI-022–026	SCI-022–026
+SCI-023	PENDING_RECONCILIATION	recover_individual_source	SCI-022–026	SCI-022–026
+SCI-024	PENDING_RECONCILIATION	recover_individual_source	SCI-022–026	SCI-022–026
+SCI-025	PENDING_RECONCILIATION	recover_individual_source	SCI-022–026	SCI-022–026
+SCI-026	PENDING_RECONCILIATION	recover_individual_source	SCI-022–026	SCI-022–026
+SCI-027	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-028	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-029	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-030	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-031	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-032	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-033	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-034	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-035	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-036	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-037	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-038	PENDING_RECONCILIATION	recover_individual_source	SCI-027–038	SCI-027–038
+SCI-039	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-040	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-041	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-042	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-043	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-044	PENDING_RECONCILIATION	recover_individual_source	SCI-039–044	SCI-039–044
+SCI-045	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-046	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-047	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-048	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-049	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-050	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-051	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-052	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-053	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-054	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-055	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-056	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-057	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-058	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-059	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-060	PENDING_RECONCILIATION	recover_individual_source	SCI-045–060	SCI-045–060
+SCI-061	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-062	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-063	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-064	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-065	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-066	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-067	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-068	PENDING_RECONCILIATION	recover_individual_source	SCI-061–068	SCI-061–068
+SCI-069	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-070	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-071	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-072	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-073	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-074	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-075	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-076	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-077	PENDING_RECONCILIATION	recover_individual_source	SCI-069–077	SCI-069–077
+SCI-078	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-079	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-080	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-081	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-082	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-083	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-084	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-085	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-086	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-087	PENDING_RECONCILIATION	recover_individual_source	SCI-078–087	SCI-078–087
+SCI-088	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-089	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-090	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-091	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-092	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-093	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-094	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-095	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-096	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-097	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-098	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-099	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-100	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-101	PENDING_RECONCILIATION	recover_individual_source	SCI-088–101	SCI-088–101
+SCI-102	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-103	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-104	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-105	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-106	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-107	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-108	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-109	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-110	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-111	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-112	PENDING_RECONCILIATION	recover_individual_source	SCI-102–112	SCI-102–112
+SCI-113	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-114	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-115	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-116	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-117	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-118	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-119	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-120	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-121	PENDING_RECONCILIATION	recover_individual_source	SCI-113–121	SCI-113–121
+SCI-122	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-123	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-124	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-125	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-126	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-127	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-128	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-129	PENDING_RECONCILIATION	recover_individual_source	SCI-122–129	SCI-122–129
+SCI-130	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-131	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-132	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-133	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-134	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-135	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-136	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-137	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-138	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-139	PARTIALLY_VERIFIED	recover_individual_source	SCI-130–141	HunterMonoScienceTest (3/3)
+SCI-140	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-141	PENDING_RECONCILIATION	recover_individual_source	SCI-130–141	SCI-130–141
+SCI-142	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-143	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-144	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-145	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-146	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-147	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-148	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-149	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-150	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-151	PENDING_RECONCILIATION	recover_individual_source	SCI-142–151	SCI-142–151
+SCI-152	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-153	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-154	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-155	PARTIALLY_VERIFIED	recover_individual_source	SCI-152–161	HunterOrbitalAssociationTest (3/3)
+SCI-156	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-157	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-158	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-159	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-160	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-161	PENDING_RECONCILIATION	recover_individual_source	SCI-152–161	SCI-152–161
+SCI-162	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-163	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-164	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-165	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-166	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-167	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-168	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-169	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-170	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-171	PENDING_RECONCILIATION	recover_individual_source	SCI-162–171	SCI-162–171
+SCI-172	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-173	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-174	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-175	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-176	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-177	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-178	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-179	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-180	PENDING_RECONCILIATION	recover_individual_source	SCI-172–180	SCI-172–180
+SCI-181	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-182	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-183	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-184	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-185	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-186	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-187	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-188	PENDING_RECONCILIATION	recover_individual_source	SCI-181–188	SCI-181–188
+SCI-189	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-190	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-191	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-192	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-193	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-194	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-195	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-196	PENDING_RECONCILIATION	recover_individual_source	SCI-189–196	SCI-189–196
+SCI-197	PENDING_RECONCILIATION	recover_individual_source	SCI-197–200	SCI-197–200
+SCI-198	PENDING_RECONCILIATION	recover_individual_source	SCI-197–200	SCI-197–200
+SCI-199	PENDING_RECONCILIATION	recover_individual_source	SCI-197–200	SCI-197–200
+SCI-200	PENDING_RECONCILIATION	recover_individual_source	SCI-197–200	SCI-197–200
+SCI-201	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-202	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-203	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-204	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-205	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-206	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-207	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-208	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-209	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-210	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-211	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-212	PENDING_RECONCILIATION	recover_individual_source	SCI-201–212	SCI-201–212
+SCI-213	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-214	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-215	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-216	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-217	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-218	PENDING_RECONCILIATION	recover_individual_source	SCI-213–218	SCI-213–218
+SCI-219	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-220	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-221	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-222	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-223	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-224	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-225	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-226	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-227	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-228	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-229	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-230	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-231	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-232	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-233	PARTIALLY_VERIFIED	recover_individual_source	SCI-219–234	InternationalBulkCatalogueTest; repair_audit/fits_disk_routes/VALIDATION.md
+SCI-234	PENDING_RECONCILIATION	recover_individual_source	SCI-219–234	SCI-219–234
+SCI-235	PENDING_RECONCILIATION	recover_individual_source	SCI-235–238	SCI-235–238
+SCI-236	PENDING_RECONCILIATION	recover_individual_source	SCI-235–238	SCI-235–238
+SCI-237	PENDING_RECONCILIATION	recover_individual_source	SCI-235–238	SCI-235–238
+SCI-238	PENDING_RECONCILIATION	recover_individual_source	SCI-235–238	SCI-235–238
+SCI-239	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-240	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-241	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-242	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-243	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-244	PENDING_RECONCILIATION	recover_individual_source	SCI-239–244	SCI-239–244
+SCI-245	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-246	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-247	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-248	PARTIALLY_VERIFIED	recover_individual_source	SCI-245–252	HunterEvidenceIdentityTest (8/8)
+SCI-249	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-250	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-251	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-252	PENDING_RECONCILIATION	recover_individual_source	SCI-245–252	SCI-245–252
+SCI-253	PENDING_RECONCILIATION	recover_individual_source	SCI-253–255	SCI-253–255
+SCI-254	PARTIALLY_VERIFIED	recover_individual_source	SCI-253–255	PlanetHunterEvidenceLifecycleTest (7/7)
+SCI-255	PENDING_RECONCILIATION	recover_individual_source	SCI-253–255	SCI-253–255
+SCI-256	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-257	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-258	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-259	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-260	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-261	PENDING_RECONCILIATION	recover_individual_source	SCI-256–261	SCI-256–261
+SCI-262	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-263	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-264	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-265	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-266	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-267	PENDING_RECONCILIATION	recover_individual_source	SCI-262–267	SCI-262–267
+SCI-268	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-269	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-270	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-271	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-272	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-273	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-274	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-275	PENDING_RECONCILIATION	recover_individual_source	SCI-268–275	SCI-268–275
+SCI-276	PENDING_RECONCILIATION	recover_individual_source	SCI-276–277	SCI-276–277
+SCI-277	PENDING_RECONCILIATION	recover_individual_source	SCI-276–277	SCI-276–277
+SCI-278	PENDING_RECONCILIATION	recover_individual_source	SCI-278–282	SCI-278–282
+SCI-279	PENDING_RECONCILIATION	recover_individual_source	SCI-278–282	SCI-278–282
+SCI-280	PENDING_RECONCILIATION	recover_individual_source	SCI-278–282	SCI-278–282
+SCI-281	PENDING_RECONCILIATION	recover_individual_source	SCI-278–282	SCI-278–282
+SCI-282	PENDING_RECONCILIATION	recover_individual_source	SCI-278–282	SCI-278–282
+SCI-283	PENDING_RECONCILIATION	recover_individual_source	SCI-283–286	SCI-283–286
+SCI-284	PENDING_RECONCILIATION	recover_individual_source	SCI-283–286	SCI-283–286
+SCI-285	PENDING_RECONCILIATION	recover_individual_source	SCI-283–286	SCI-283–286
+SCI-286	PENDING_RECONCILIATION	recover_individual_source	SCI-283–286	SCI-283–286
+SCI-287	PENDING_RECONCILIATION	recover_individual_source	SCI-287–290	SCI-287–290
+SCI-288	PENDING_RECONCILIATION	recover_individual_source	SCI-287–290	SCI-287–290
+SCI-289	PENDING_RECONCILIATION	recover_individual_source	SCI-287–290	SCI-287–290
+SCI-290	PENDING_RECONCILIATION	recover_individual_source	SCI-287–290	SCI-287–290
+SCI-291	PENDING_RECONCILIATION	recover_individual_source	SCI-291–293	SCI-291–293
+SCI-292	PENDING_RECONCILIATION	recover_individual_source	SCI-291–293	SCI-291–293
+SCI-293	PENDING_RECONCILIATION	recover_individual_source	SCI-291–293	SCI-291–293
+SCI-294	PENDING_RECONCILIATION	recover_individual_source	SCI-294–297	SCI-294–297
+SCI-295	PENDING_RECONCILIATION	recover_individual_source	SCI-294–297	SCI-294–297
+SCI-296	PENDING_RECONCILIATION	recover_individual_source	SCI-294–297	SCI-294–297
+SCI-297	PENDING_RECONCILIATION	recover_individual_source	SCI-294–297	SCI-294–297
+SCI-298	PENDING_RECONCILIATION	recover_individual_source	SCI-298–300	SCI-298–300
+SCI-299	PENDING_RECONCILIATION	recover_individual_source	SCI-298–300	SCI-298–300
+SCI-300	PENDING_RECONCILIATION	recover_individual_source	SCI-298–300	SCI-298–300
+SCI-301	PENDING_RECONCILIATION	recover_individual_source	SCI-301–302	SCI-301–302
+SCI-302	PENDING_RECONCILIATION	recover_individual_source	SCI-301–302	SCI-301–302
+SCI-303	PENDING_RECONCILIATION	recover_individual_source	SCI-303–305	SCI-303–305
+SCI-304	PENDING_RECONCILIATION	recover_individual_source	SCI-303–305	SCI-303–305
+SCI-305	PENDING_RECONCILIATION	recover_individual_source	SCI-303–305	SCI-303–305
+SCI-306	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	HunterExoMastTest + HunterHoldoutChronologyTest
+SCI-307	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,temporal,numerical	HunterExoMastTest + HunterHoldoutChronologyTest
+SCI-308	VERIFIED_CORRECTION	preserve_regression	storage	TessFitsProvenanceTest.rejectsFullBlockOfTruncatedTrailingExtensionAfterLightCurve + real 23.63MB 20s FITS replay
+SCI-309	VERIFIED_CORRECTION	preserve_regression	astronomy	HunterResumableTransportTest.sameLengthDamagedPrefixRequiresFullFreshTransfer
+SCI-310	PARTIALLY_VERIFIED	verify_remaining_scope	manual	HunterResumableTransportTest + official MAST replay
+SCI-311	PARTIALLY_VERIFIED	verify_remaining_scope	export	HunterResumableTransportTest + official MAST replay
+SCI-312	PARTIALLY_VERIFIED	verify_remaining_scope	storage,runtime	HunterResumableTransportTest + official MAST replay
+SCI-313	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	HunterMonoEvidenceTest
+SCI-314	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	HunterVettingReceiptTest
+SCI-315	VERIFIED_CORRECTION	preserve_regression	export,astronomy	HunterMonoEvidenceTest.structuredMono*
+SCI-316	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	HunterExoMastTest + HunterHoldoutChronologyTest
+SCI-317	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	HunterMonoScienceTest
+SCI-318	VERIFIED_CORRECTION	preserve_regression	astronomy	PlanetHunterEvidenceLifecycleTest + HunterSignalHistoryTest
+SCI-319	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,temporal	HunterJointTransitDiagnosticTest
+SCI-320	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	HunterCorrelatedTransitDiagnosticTest
+SCI-321	VERIFIED_CORRECTION	preserve_regression	export,astronomy	PlanetHunterEvidenceLifecycleTest
+SCI-322	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	PlanetHunterEvidenceLifecycleTest
+SCI-323	PARTIALLY_VERIFIED	verify_remaining_scope	manual	HunterResidualsTest + HunterBoundarySplitTest
+SCI-324	VERIFIED_CORRECTION	preserve_regression	astronomy	HunterBlsCheckpointTest.checksumConsistentButScientificallyInvalidManifestRecomputes; fileSpectrumMatchesUninterruptedBlsOnRealFits
+SCI-325	PARTIALLY_VERIFIED	verify_remaining_scope	storage,runtime	HunterResumableTransportTest + official MAST replay
+SCI-326	VERIFIED_CORRECTION	preserve_regression	export,numerical	HunterExoMastTest + HunterHoldoutChronologyTest + PlanetHunterEvidenceLifecycleTest
+SCI-327	PARTIALLY_VERIFIED	verify_remaining_scope	temporal	HunterWindowEvidenceTest
+SCI-328	PARTIALLY_VERIFIED	verify_remaining_scope	storage	HunterWindowEvidenceTest.conflictingFluxOrErrorAtSameCenterDoesNotSupportWindowGeometry
+SCI-329	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	PlanetHunterEvidenceLifecycleTest and real S97 FITS replay
+SCI-330	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	PlanetHunterEvidenceLifecycleTest
+SCI-331	VERIFIED_CORRECTION	preserve_regression	export,numerical	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: signedDiagnosticIsNotPhysicalDepthAndMalformedValuesNeverExport
+SCI-332	VERIFIED_CORRECTION	preserve_regression	manual	app/src/test/java/com/synthesis/service/worker/HunterEvidenceIdentityTest.kt: unboundLineageIsNotEqualityAndOldTimingOnlyDoesNotBlockReview
+SCI-333	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	HunterMonoEvidenceTest
+SCI-334	PARTIALLY_VERIFIED	verify_remaining_scope	storage	PlanetHunterEvidenceLifecycleTest
+SCI-335	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	PlanetHunterEvidenceLifecycleTest
+SCI-336	VERIFIED_CORRECTION	preserve_regression	android,export,astronomy	TessSurveyWorkManagerTest + source traversal
+SCI-337	VERIFIED_CORRECTION	preserve_regression	storage,astronomy,numerical	TessSurveyWorkManagerTest + source traversal
+SCI-338	VERIFIED_CORRECTION	preserve_regression	astronomy	PlanetHunterEvidenceLifecycleTest
+SCI-339	VERIFIED_CORRECTION	preserve_regression	export	TessSurveyWorkManagerTest + source traversal
+SCI-340	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TessSurveyWorkManagerTest + source traversal
+SCI-341	VERIFIED_CORRECTION	preserve_regression	android,astronomy	TessSurveyWorkManagerTest + source traversal
+SCI-342	VERIFIED_CORRECTION	preserve_regression	android,astronomy,runtime	TessSurveyWorkManagerTest + source traversal
+SCI-343	VERIFIED_CORRECTION	preserve_regression	android,storage,astronomy	TessSurveyWorkManagerTest + source traversal.newSurveyRequestUsesFrozenCriteriaAndDoesNotReadLegacyMutablePreferences
+SCI-344	PARTIALLY_VERIFIED	verify_remaining_scope	android	HunterLanguageNavigationTest compiled, not executed here
+SCI-345	PARTIALLY_VERIFIED	verify_remaining_scope	manual	.github/workflows/rc123-hunter-residual.yml; verify-residual-android.sh
+SCI-346	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	repair_audit/planet_hunter/replay-residuals.py
+SCI-347	PENDING_RECONCILIATION	inspect_code	android,astronomy,runtime	SCI-347
+SCI-348	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-348
+SCI-349	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-349
+SCI-350	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-350
+SCI-351	PENDING_RECONCILIATION	inspect_code	numerical	SCI-351
+SCI-352	PENDING_RECONCILIATION	inspect_code	export	SCI-352
+SCI-353	PENDING_RECONCILIATION	inspect_code	export,astronomy	SCI-353
+SCI-354	PENDING_RECONCILIATION	inspect_code	android,storage,astronomy	SCI-354
+SCI-355	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-355
+SCI-356	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-356
+SCI-357	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-357
+SCI-358	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-358
+SCI-359	PENDING_RECONCILIATION	inspect_code	manual	SCI-359
+SCI-360	PENDING_RECONCILIATION	inspect_code	numerical	SCI-360
+SCI-361	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-361
+SCI-362	PENDING_RECONCILIATION	inspect_code	android	SCI-362
+SCI-363	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-363
+SCI-364	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-364
+SCI-365	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	NasaArchiveIndexedMergeTest
+SCI-366	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	NasaArchiveDiskIndexedTest
+SCI-367	PENDING_RECONCILIATION	inspect_code	storage,astronomy,numerical	SCI-367
+SCI-368	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MixedCatalogDiskJoinTest
+SCI-369	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MixedCatalogDiskJoinTest
+SCI-370	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-370
+SCI-371	PENDING_RECONCILIATION	inspect_code	storage,astronomy,runtime	SCI-371
+SCI-372	PENDING_RECONCILIATION	inspect_code	storage,astronomy,runtime	SCI-372
+SCI-373	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-373
+SCI-374	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-374
+SCI-375	PARTIALLY_VERIFIED	verify_remaining_scope	export	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12
+SCI-376	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-376
+SCI-377	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-377
+SCI-378	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	Source tracing; see frozen-intake/READOUT.md.
+SCI-379	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	Source tracing; see frozen-intake/READOUT.md.
+SCI-380	PENDING_RECONCILIATION	inspect_code	purchases,astronomy	SCI-380
+SCI-381	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	Read-only trace to PeriodicTransitAnalysisEngine and ground export.
+SCI-382	PARTIALLY_VERIFIED	verify_remaining_scope	android	Read-only field defaults and producer audit.
+SCI-383	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	test_spectral_residual_badge.py
+SCI-384	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	Source tracing; see frozen-intake/READOUT.md.
+SCI-385	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-385
+SCI-386	PENDING_RECONCILIATION	inspect_code	purchases,astronomy,temporal	SCI-386
+SCI-387	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-387
+SCI-388	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-388
+SCI-389	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-389
+SCI-390	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-390
+SCI-391	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-391
+SCI-392	PENDING_RECONCILIATION	inspect_code	storage,astronomy,numerical	SCI-392
+SCI-393	PENDING_RECONCILIATION	inspect_code	manual	SCI-393
+SCI-394	PENDING_RECONCILIATION	inspect_code	storage	SCI-394
+SCI-395	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-395
+SCI-396	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-396
+SCI-397	PENDING_RECONCILIATION	inspect_code	numerical	SCI-397
+SCI-398	PENDING_RECONCILIATION	inspect_code	storage,export,astronomy	SCI-398
+SCI-399	PENDING_RECONCILIATION	inspect_code	manual	SCI-399
+SCI-400	PARTIALLY_VERIFIED	verify_remaining_scope	storage	SynthesizedResearchRoomTest; repair_audit/final_release/research_archive/SqliteReplay.kt
+SCI-401	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	SynthesizedResearchRoomTest; repair_audit/final_release/research_archive/SqliteReplay.kt
+SCI-402	PENDING_RECONCILIATION	inspect_code	manual	SCI-402
+SCI-403	VERIFIED_CORRECTION	preserve_regression	android	HealthPayloadTest.mars (official JPL response plus identity, schema, error mutations)
+SCI-404	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-404
+SCI-405	PENDING_RECONCILIATION	inspect_code	export,astronomy,numerical	SCI-405
+SCI-406	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-406
+SCI-407	PENDING_RECONCILIATION	inspect_code	temporal,numerical	SCI-407
+SCI-408	PENDING_RECONCILIATION	inspect_code	export	SCI-408
+SCI-409	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-409
+SCI-410	PENDING_RECONCILIATION	inspect_code	privacy_transport,storage	SCI-410
+SCI-411	PENDING_RECONCILIATION	inspect_code	manual	SCI-411
+SCI-412	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-412
+SCI-413	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-413
+SCI-414	PENDING_RECONCILIATION	inspect_code	temporal,numerical	SCI-414
+SCI-415	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-415
+SCI-416	PENDING_RECONCILIATION	inspect_code	manual	SCI-416
+SCI-417	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy,temporal	InvestigationHorizonsTableTest
+SCI-418	VERIFIED_PROTECTION	preserve_regression	android	InvestigationHorizonsResumeTest + InvestigationHorizonsTableTest
+SCI-419	PENDING_RECONCILIATION	inspect_code	export,astronomy	SCI-419
+SCI-420	PENDING_RECONCILIATION	inspect_code	manual	SCI-420
+SCI-421	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-421
+SCI-422	PENDING_RECONCILIATION	inspect_code	storage,export,runtime	SCI-422
+SCI-423	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-423
+SCI-424	PENDING_RECONCILIATION	inspect_code	storage,temporal	SCI-424
+SCI-425	PENDING_RECONCILIATION	inspect_code	numerical	SCI-425
+SCI-426	PENDING_RECONCILIATION	inspect_code	manual	SCI-426
+SCI-427	PENDING_RECONCILIATION	inspect_code	export	SCI-427
+SCI-428	PENDING_RECONCILIATION	inspect_code	android	SCI-428
+SCI-429	PENDING_RECONCILIATION	inspect_code	astronomy,runtime	SCI-429
+SCI-430	PENDING_RECONCILIATION	inspect_code	manual	SCI-430
+SCI-431	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-431
+SCI-432	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-432
+SCI-433	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	TransitPlannerSnapshotTest; TransitPlannerFilterTest; official NASA TAP responses
+SCI-434	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-434
+SCI-435	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-435
+SCI-436	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-436
+SCI-437	VERIFIED_CORRECTION	preserve_regression	export,astronomy	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12
+SCI-438	PENDING_RECONCILIATION	inspect_code	export,astronomy,numerical	SCI-438
+SCI-439	PENDING_RECONCILIATION	inspect_code	export,astronomy,temporal	SCI-439
+SCI-440	PENDING_RECONCILIATION	inspect_code	storage,export	SCI-440
+SCI-441	PENDING_RECONCILIATION	inspect_code	storage,export	SCI-441
+SCI-442	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-442
+SCI-443	PENDING_RECONCILIATION	inspect_code	manual	SCI-443
+SCI-444	PENDING_RECONCILIATION	inspect_code	manual	SCI-444
+SCI-445	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-445
+SCI-446	PENDING_RECONCILIATION	inspect_code	android	SCI-446
+SCI-447	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-447
+SCI-448	PENDING_RECONCILIATION	inspect_code	runtime	SCI-448
+SCI-449	PENDING_RECONCILIATION	inspect_code	storage	SCI-449
+SCI-450	PARTIALLY_VERIFIED	verify_remaining_scope	storage,export,numerical	PureTicRoomRosterTest.streamedSnapshotCrossesPagesAndFailedWriteCannotReplaceGoodExport
+SCI-451	PARTIALLY_VERIFIED	verify_remaining_scope	runtime	PureTicRoomRosterTest.streamedSnapshotCrossesPagesAndFailedWriteCannotReplaceGoodExport
+SCI-452	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	PureTicRoomRosterTest.storedMeasurementsAndAnonymousIdentitySurvivePaging
+SCI-453	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy,numerical	PureTicRoomRosterTest.storedMeasurementsAndAnonymousIdentitySurvivePaging
+SCI-454	PENDING_RECONCILIATION	inspect_code	storage	SCI-454
+SCI-455	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-455
+SCI-456	VERIFIED_CORRECTION	preserve_regression	manual	app/src/test/java/com/synthesis/data/repository/InvestigationArchiveProcessingTest.kt: writerAndVerifierUseSameUtf8LineBoundaryWithoutReplacingPriorArchive
+SCI-457	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-457
+SCI-458	VERIFIED_PROTECTION	preserve_regression	numerical	app/src/test/java/com/synthesis/data/repository/InvestigationArchiveProcessingTest.kt: smallScopesRetainAllRowsAndLargeOnesNeverFeedBiasedPrefix
+SCI-459	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-459
+SCI-460	PENDING_RECONCILIATION	inspect_code	storage	SCI-460
+SCI-461	VERIFIED_CORRECTION	preserve_regression	astronomy	PureTicRoomRosterTest.failedReindexKeepsPreviousCountAndOrdering
+SCI-462	VERIFIED_CORRECTION	preserve_regression	astronomy	PureTicRoomRosterTest.storedMeasurementsAndAnonymousIdentitySurvivePaging
+SCI-463	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	PureTicRoomRosterTest.storedMeasurementsAndAnonymousIdentitySurvivePaging
+SCI-464	VERIFIED_CORRECTION	preserve_regression	export,astronomy,temporal	XilonDvtRowCustodyTest + real S46 archive replay
+SCI-465	PENDING_RECONCILIATION	inspect_code	storage,astronomy,numerical	SCI-465
+SCI-466	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-466
+SCI-467	PENDING_RECONCILIATION	inspect_code	manual	SCI-467
+SCI-468	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-468
+SCI-469	VERIFIED_PROTECTION	preserve_regression	export	PublishedKepler9TimingTest
+SCI-470	VERIFIED_CORRECTION	preserve_regression	export,astronomy,numerical	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py
+SCI-471	PARTIALLY_VERIFIED	verify_remaining_scope	manual	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py
+SCI-472	VERIFIED_CORRECTION	preserve_regression	numerical	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py
+SCI-473	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-474	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-475	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-476	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-476
+SCI-477	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-477
+SCI-478	VERIFIED_PROTECTION	preserve_regression	manual	VisualSkyJpegTest (3/3); real CDS preview earlier.
+SCI-479	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	VisualSkyJpegTest and instrumented preview tests compiled.
+SCI-480	PENDING_RECONCILIATION	inspect_code	export,astronomy,numerical	SCI-480
+SCI-481	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	SkyHorizonsTest
+SCI-482	PENDING_RECONCILIATION	inspect_code	android,storage	SCI-482
+SCI-483	PENDING_RECONCILIATION	inspect_code	export,astronomy,numerical	SCI-483
+SCI-484	PARTIALLY_VERIFIED	verify_remaining_scope	manual	VettingIdentity98Test
+SCI-485	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	GaiaGeometry106Test
+SCI-486	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TessEb105Test
+SCI-487	PARTIALLY_VERIFIED	verify_remaining_scope	android	ScoutNotificationRouteTest
+SCI-488	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	GaiaRosterDigestTest
+SCI-489	PARTIALLY_VERIFIED	verify_remaining_scope	manual	Tap105Test
+SCI-490	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TransitEpochRangeTest
+SCI-491	PARTIALLY_VERIFIED	verify_remaining_scope	storage	CandidateRecommendationIntegrityTest
+SCI-492	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TessPixelCompanionTest
+SCI-493	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TransitWindow96Test
+SCI-494	PARTIALLY_VERIFIED	verify_remaining_scope	android	SpectralBibliographyTest
+SCI-495	VERIFIED_PROTECTION	preserve_regression	astronomy,temporal	TransitEphemerisTimeStandardTest; TransitPlannerFilterTest
+SCI-496	PARTIALLY_VERIFIED	verify_remaining_scope	android	InvestigationHorizonsResumeTest + InvestigationHorizonsTableTest
+SCI-497	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	XilonDiagnosticTest
+SCI-498	PARTIALLY_VERIFIED	verify_remaining_scope	storage,numerical	PublishedWasp39TransmissionTest
+SCI-499	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	GaiaNeighborEvidenceTest
+SCI-500	PARTIALLY_VERIFIED	verify_remaining_scope	manual	HealthPayloadTest
+SCI-501	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	TerraPresentationTest
+SCI-502	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	GaiaHostTest
+SCI-503	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	OfficialNeoEphemerisTest
+SCI-504	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	PureTicOfficialToiTest
+SCI-505	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	AdvancedEvidenceBoundaryTest
+SCI-506	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	Transit100Test
+SCI-507	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	PixelShape108Test
+SCI-508	PARTIALLY_VERIFIED	verify_remaining_scope	manual	AirlessClimateReferenceTest
+SCI-509	PARTIALLY_VERIFIED	verify_remaining_scope	android,export,astronomy	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12
+SCI-510	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	WorkerStatusTranslationTest
+SCI-511	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy,numerical	RomanEvidenceExportTest
+SCI-512	PARTIALLY_VERIFIED	verify_remaining_scope	manual	AtmosphereDecoderCatalogTest
+SCI-513	VERIFIED_CORRECTION	preserve_regression	manual	app/src/test/java/com/synthesis/PublishedKepler9TimingTest.kt; repair_audit/planet_hunter/kepler9-covariance-reference.py
+SCI-514	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	PhaseCoverage122Test
+SCI-515	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	MastFitsTransportCancellationTest
+SCI-516	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	AgencyReportFapRegressionTest
+SCI-517	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	FixedBlsShadowTest
+SCI-518	PARTIALLY_VERIFIED	verify_remaining_scope	manual	ReviewPhysicsTest
+SCI-519	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	MultiSector119Test
+SCI-520	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	AdvancedModuleRegistryTest
+SCI-521	VERIFIED_CORRECTION	preserve_regression	astronomy	app/src/test/java/com/synthesis/MastExplicitEventIdentityTest.kt; HunterExoMastTest; pinned official DVR replay
+SCI-522	PARTIALLY_VERIFIED	verify_remaining_scope	storage	InvestigationEonetWindowTest
+SCI-523	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	InvestigationSentinelPagingTest
+SCI-524	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-525	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-526	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-527	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-528	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-529	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-530	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-531	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-532	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-533	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-534	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-535	PENDING_RECONCILIATION	recover_individual_source	SCI-524–535	SCI-524–535
+SCI-536	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-537	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-538	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-539	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-540	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-541	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-542	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-543	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-544	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-545	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-546	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-547	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-548	PENDING_RECONCILIATION	recover_individual_source	SCI-536–548	SCI-536–548
+SCI-549	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-550	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-551	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-552	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-553	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-554	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-555	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-556	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-557	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-558	PENDING_RECONCILIATION	recover_individual_source	SCI-549–558	SCI-549–558
+SCI-559	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-560	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-561	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-562	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-563	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-564	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-565	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-566	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-567	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-568	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-569	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-570	PENDING_RECONCILIATION	recover_individual_source	SCI-559–570	SCI-559–570
+SCI-571	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-572	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-573	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-574	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-575	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-576	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-577	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-578	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-579	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-580	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-581	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-582	PENDING_RECONCILIATION	recover_individual_source	SCI-571–582	SCI-571–582
+SCI-583	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-584	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-585	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-586	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-587	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-588	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-589	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-590	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-591	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-592	PENDING_RECONCILIATION	recover_individual_source	SCI-583–592	SCI-583–592
+SCI-593	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-594	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-595	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-596	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-597	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-598	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-599	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-600	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-601	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-602	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-603	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-604	PENDING_RECONCILIATION	recover_individual_source	SCI-593–604	SCI-593–604
+SCI-605	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-606	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-607	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-608	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-609	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-610	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-611	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-612	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-613	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-614	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-615	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-616	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-617	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-618	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-619	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-620	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-621	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-622	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-623	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-624	PENDING_RECONCILIATION	recover_individual_source	SCI-605–624	SCI-605–624
+SCI-625	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-626	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-627	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-628	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-629	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-630	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-631	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-632	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-633	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-634	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-635	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-636	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-637	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-638	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-639	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-640	PENDING_RECONCILIATION	recover_individual_source	SCI-625–640	SCI-625–640
+SCI-641	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-642	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-643	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-644	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-645	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-646	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-647	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-648	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-649	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-650	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-651	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-652	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-653	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-654	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-655	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-656	PENDING_RECONCILIATION	recover_individual_source	SCI-641–656	SCI-641–656
+SCI-657	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-658	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-659	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-660	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-661	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-662	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-663	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-664	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-665	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-666	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-667	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-668	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-669	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-670	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-671	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-672	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-673	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-674	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-675	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-676	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-677	PENDING_RECONCILIATION	recover_individual_source	SCI-657–677	SCI-657–677
+SCI-678	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-679	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-680	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-681	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-682	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-683	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-684	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-685	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-686	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-687	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-688	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-689	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-690	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-691	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-692	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-693	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-694	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-695	PENDING_RECONCILIATION	recover_individual_source	SCI-678–695	SCI-678–695
+SCI-696	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-697	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-698	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-699	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-700	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-701	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-702	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-703	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-704	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-705	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-706	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-707	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-708	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-709	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-710	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-711	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-712	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-713	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-714	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-715	PENDING_RECONCILIATION	recover_individual_source	SCI-696–715	SCI-696–715
+SCI-716	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-717	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-718	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-719	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-720	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-721	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-722	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-723	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-724	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-725	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-726	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-727	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-728	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-729	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-730	PENDING_RECONCILIATION	recover_individual_source	SCI-716–730	SCI-716–730
+SCI-731	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-732	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-733	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-734	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-735	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-736	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-737	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-738	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-739	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-740	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-741	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-742	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-743	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-744	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-745	PENDING_RECONCILIATION	recover_individual_source	SCI-731–745	SCI-731–745
+SCI-746	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-747	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-748	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-749	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-750	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-751	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-752	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-753	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-754	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-755	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-756	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-757	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-758	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-759	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-760	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-761	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-762	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-763	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-764	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-765	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-766	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-767	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-768	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-769	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-770	PENDING_RECONCILIATION	recover_individual_source	SCI-746–770	SCI-746–770
+SCI-771	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-772	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-773	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-774	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-775	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-776	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-777	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-778	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-779	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-780	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-781	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-782	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-783	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-784	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-785	PENDING_RECONCILIATION	recover_individual_source	SCI-771–785	SCI-771–785
+SCI-786	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-786
+SCI-787	PENDING_RECONCILIATION	inspect_code	purchases,astronomy	SCI-787
+SCI-788	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-788
+SCI-789	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-789
+SCI-790	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-790
+SCI-791	PENDING_RECONCILIATION	inspect_code	numerical	SCI-791
+SCI-792	PENDING_RECONCILIATION	inspect_code	android,export,astronomy,numerical	SCI-792
+SCI-793	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-793
+SCI-794	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-794
+SCI-795	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-795
+SCI-796	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-796
+SCI-797	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-797
+SCI-798	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-798
+SCI-799	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-799
+SCI-800	PENDING_RECONCILIATION	inspect_code	manual	SCI-800
+SCI-801	PENDING_RECONCILIATION	inspect_code	storage	SCI-801
+SCI-802	PENDING_RECONCILIATION	inspect_code	storage	SCI-802
+SCI-803	PENDING_RECONCILIATION	inspect_code	manual	SCI-803
+SCI-804	PENDING_RECONCILIATION	inspect_code	manual	SCI-804
+SCI-805	PENDING_RECONCILIATION	inspect_code	manual	SCI-805
+SCI-806	PENDING_RECONCILIATION	inspect_code	manual	SCI-806
+SCI-807	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-807
+SCI-808	PENDING_RECONCILIATION	inspect_code	android,astronomy,temporal,runtime	SCI-808
+SCI-809	PENDING_RECONCILIATION	inspect_code	numerical,runtime	SCI-809
+SCI-810	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-810
+SCI-811	PENDING_RECONCILIATION	inspect_code	manual	SCI-811
+SCI-812	PENDING_RECONCILIATION	inspect_code	manual	SCI-812
+SCI-813	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-813
+SCI-814	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-814
+SCI-815	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-815
+SCI-816	PENDING_RECONCILIATION	inspect_code	android,astronomy,numerical	SCI-816
+SCI-817	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-817
+SCI-818	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-818
+SCI-819	PENDING_RECONCILIATION	inspect_code	manual	SCI-819
+SCI-820	PENDING_RECONCILIATION	inspect_code	manual	SCI-820
+SCI-821	PENDING_RECONCILIATION	inspect_code	android,export,temporal	SCI-821
+SCI-822	PENDING_RECONCILIATION	inspect_code	manual	SCI-822
+SCI-823	PENDING_RECONCILIATION	inspect_code	numerical	SCI-823
+SCI-824	PENDING_RECONCILIATION	inspect_code	manual	SCI-824
+SCI-825	PENDING_RECONCILIATION	inspect_code	manual	SCI-825
+SCI-826	PENDING_RECONCILIATION	inspect_code	numerical	SCI-826
+SCI-827	PENDING_RECONCILIATION	inspect_code	manual	SCI-827
+SCI-828	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-828
+SCI-829	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-829
+SCI-830	PENDING_RECONCILIATION	inspect_code	android,temporal	SCI-830
+SCI-831	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV36Lots54To55AndRoomV9Test.syn511_to_520_roomMigration8To9PreservesRowsCompositePksNullSentinelsAndCascadeFk
+SCI-832	VERIFIED_PROTECTION	preserve_regression	storage,astronomy	AuditV36Lots54To55AndRoomV9Test.syn511_to_520_roomMigration8To9PreservesRowsCompositePksNullSentinelsAndCascadeFk
+SCI-833	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV36Lots54To55AndRoomV9Test.syn511_to_520_roomMigration8To9PreservesRowsCompositePksNullSentinelsAndCascadeFk
+SCI-834	VERIFIED_PROTECTION	preserve_regression	manual	AuditV36Lots54To55AndRoomV9Test.syn511_to_520_roomMigration8To9PreservesRowsCompositePksNullSentinelsAndCascadeFk
+SCI-835	VERIFIED_PROTECTION	preserve_regression	storage	AuditV36Lots54To55AndRoomV9Test.syn511_to_520_roomMigration8To9PreservesRowsCompositePksNullSentinelsAndCascadeFk
+SCI-836	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-836
+SCI-837	VERIFIED_PROTECTION	preserve_regression	manual	AuditV36Lots54To55AndRoomV9Test.syn521_syn522_syn525_syn526_syn527_syn529_aiServiceCoreSafetyContracts
+SCI-838	VERIFIED_PROTECTION	preserve_regression	privacy_transport	AuditV36Lots54To55AndRoomV9Test.syn521_syn522_syn525_syn526_syn527_syn529_aiServiceCoreSafetyContracts
+SCI-839	VERIFIED_PROTECTION	preserve_regression	privacy_transport	AuditV36Lots54To55AndRoomV9Test.syn521_syn522_syn525_syn526_syn527_syn529_aiServiceCoreSafetyContracts
+SCI-840	VERIFIED_PROTECTION	preserve_regression	manual	AuditV36Lots54To55AndRoomV9Test.syn521_syn522_syn525_syn526_syn527_syn529_aiServiceCoreSafetyContracts
+SCI-841	VERIFIED_PROTECTION	preserve_regression	privacy_transport	AuditV36Lots54To55AndRoomV9Test.syn521_syn522_syn525_syn526_syn527_syn529_aiServiceCoreSafetyContracts
+SCI-842	PENDING_RECONCILIATION	inspect_code	privacy_transport	SCI-842
+SCI-843	PENDING_RECONCILIATION	review_coverage	runtime	SCI-843
+SCI-844	PENDING_RECONCILIATION	review_coverage	manual	SCI-844
+SCI-845	VERIFIED_PROTECTION	preserve_regression	privacy_transport,storage	AuditV36Lots54To55AndRoomV9Test.syn528_userApiKeysStoreEncryptsAtRestMigratesLegacyPlaintextAndWipesCleanly
+SCI-846	PENDING_RECONCILIATION	review_coverage	privacy_transport	SCI-846
+SCI-847	VERIFIED_PROTECTION	preserve_regression	manual	AlpacaTransportLoopbackTest and MountSafetyReceiptTest.
+SCI-848	VERIFIED_PROTECTION	preserve_regression	storage	AlpacaTransportLoopbackTest and MountSafetyReceiptTest.
+SCI-849	VERIFIED_PROTECTION	preserve_regression	manual	AuditV36Lots54To55AndRoomV9Test.syn537_to_545_dossierDefaultTicHtmlOfflineAndSentinelGbifDtos
+SCI-850	PENDING_RECONCILIATION	review_coverage	astronomy,numerical	SCI-850
+SCI-851	VERIFIED_PROTECTION	preserve_regression	android	AuditV49Lots58To63Test.syn567_calibratedCameraFovComputesHardwareAngleCropAndFrontCamera
+SCI-852	VERIFIED_PROTECTION	preserve_regression	android	AuditV49Lots58To63Test.syn567_calibratedCameraFovComputesHardwareAngleCropAndFrontCamera
+SCI-853	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn567_calibratedCameraFovComputesHardwareAngleCropAndFrontCamera
+SCI-854	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn568_syn569_enu3dProjectionNearZenithRollAndHorizonSeparation
+SCI-855	PENDING_RECONCILIATION	review_coverage	android,astronomy	SCI-855
+SCI-856	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn570_syn571_syn572_radarSubHorizonTapDistanceAndMountSlewSafetyGate
+SCI-857	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn570_syn571_syn572_radarSubHorizonTapDistanceAndMountSlewSafetyGate
+SCI-858	PENDING_RECONCILIATION	review_coverage	temporal	SCI-858
+SCI-859	VERIFIED_PROTECTION	preserve_regression	android,runtime	AuditV49Lots58To63Test.syn576_syn578_exoplanetSyncBadgeDistinguishesLocalSyncedStaleAndError
+SCI-860	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn580_syn581_syn582_phaseXFractionPreservesNonUniformSpacing
+SCI-861	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-861
+SCI-862	VERIFIED_PROTECTION	preserve_regression	astronomy,numerical	AuditV49Lots58To63Test.syn586_syn589_midTransitReferenceDrawnOnlyWhenZeroWithinPhaseBounds
+SCI-863	PARTIALLY_VERIFIED	verify_remaining_scope	purchases	FitsImageAndBillingTest
+SCI-864	VERIFIED_PROTECTION	preserve_regression	purchases	AuditV49Lots58To63Test.syn590_syn591_noHardcodedFallbackProductsAndPricingPhaseMapping
+SCI-865	VERIFIED_PROTECTION	preserve_regression	purchases	AuditV49Lots58To63Test.syn592_syn594_unacknowledgedPurchaseRejectedAndClockRollbackCannotExtendTrial
+SCI-866	PENDING_RECONCILIATION	inspect_code	purchases,astronomy	SCI-866
+SCI-867	VERIFIED_PROTECTION	preserve_regression	purchases	AuditV49Lots58To63Test.syn592_syn594_unacknowledgedPurchaseRejectedAndClockRollbackCannotExtendTrial
+SCI-868	PENDING_RECONCILIATION	review_coverage	manual	SCI-868
+SCI-869	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn595_syn596_workManagerInitRespectsUserDisableAndCustomCriteriaAcrossRestarts
+SCI-870	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-870
+SCI-871	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn601_systemLanguageResolutionDoesNotMutateGlobalDefaultLocale
+SCI-872	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.syn604_syn605_syn606_syn607_syn608_syn609_translatorLookupCollisionsAnnotatedAndProtectedSpans
+SCI-873	PENDING_RECONCILIATION	review_coverage	privacy_transport,android	SCI-873
+SCI-874	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV49Lots58To63Test.lot66_climateEngineZeroPressureHasZeroGreenhouseAndRejectsInvalidInputs
+SCI-875	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-875
+SCI-876	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding01_syntheticWasp12bLabeledHonestlyInReportsAndTranslations
+SCI-877	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding02_tfopwgDispositionsSeparatedAndFalsePositivesExcluded
+SCI-878	VERIFIED_PROTECTION	preserve_regression	manual	AuditRev2ComplianceTest.finding02_tfopwgDispositionsSeparatedAndFalsePositivesExcluded
+SCI-879	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding03_multiPlanetOrderIndependenceAndFlatCurveNeverValidated
+SCI-880	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-880
+SCI-881	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding03_multiPlanetOrderIndependenceAndFlatCurveNeverValidated
+SCI-882	VERIFIED_PROTECTION	preserve_regression	manual	AuditRev2ComplianceTest.finding03_multiPlanetOrderIndependenceAndFlatCurveNeverValidated
+SCI-883	VERIFIED_PROTECTION	preserve_regression	manual	AuditRev2ComplianceTest.finding04_networkErrorReturnsNetworkStatusNotSuccessOrUnrecorded
+SCI-884	VERIFIED_PROTECTION	preserve_regression	temporal	AuditRev2ComplianceTest.finding05_relativeMinutesNotCorruptedToBtjdAndFitsDateObsParsed
+SCI-885	PENDING_RECONCILIATION	review_coverage	astronomy,temporal	SCI-885
+SCI-886	PENDING_RECONCILIATION	review_coverage	numerical	SCI-886
+SCI-887	VERIFIED_PROTECTION	preserve_regression	android,astronomy	AuditRev2ComplianceTest.finding06_exofopExporterPreservesOriginalSectorWithoutFabricatedHeasarcValidatedTag
+SCI-888	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding07_isolatedSingleDipAndSinglePointOutlierNotConfirmedAsPeriodic
+SCI-889	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding07_isolatedSingleDipAndSinglePointOutlierNotConfirmedAsPeriodic
+SCI-890	VERIFIED_PROTECTION	preserve_regression	manual	AuditRev2ComplianceTest.finding08_pscompparsDepthPercentConversionAndExplicitPhaseUnit
+SCI-891	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding08_pscompparsDepthPercentConversionAndExplicitPhaseUnit
+SCI-892	VERIFIED_PROTECTION	preserve_regression	purchases	AuditRev2ComplianceTest.finding09_unknownSkuRejectedAndNotCoercedToYearly
+SCI-893	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding10_fitsQualityColumnStatusAndAavsoFilterAndCsvEscaping
+SCI-894	PENDING_RECONCILIATION	inspect_code	manual	SCI-894
+SCI-895	VERIFIED_PROTECTION	preserve_regression	export,astronomy,numerical	AuditRev2ComplianceTest.finding10_fitsQualityColumnStatusAndAavsoFilterAndCsvEscaping
+SCI-896	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditRev2ComplianceTest.finding11_physicalModelLimitsExplicitlyDistinguished
+SCI-897	VERIFIED_PROTECTION	preserve_regression	astronomy,numerical	AuditRev2ComplianceTest.findings12_13_17_fitsStrictValidationTruncationAndBitpix64Precision
+SCI-898	PENDING_RECONCILIATION	review_coverage	astronomy,runtime	SCI-898
+SCI-899	PENDING_RECONCILIATION	inspect_code	android,export,astronomy,numerical	SCI-899
+SCI-900	VERIFIED_PROTECTION	preserve_regression	numerical	AuditRev2ComplianceTest.finding18_massRadiusFiniteBelowBoundaryAndFlagsJovianDegeneracy
+SCI-901	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testKempton2018TsmAndInputValidation_SYN001_SYN010
+SCI-902	VERIFIED_PROTECTION	preserve_regression	manual	AuditV21RegressionTest.testKopparapu2013HabitableZoneAndOutOfDomain_SYN051
+SCI-903	VERIFIED_PROTECTION	preserve_regression	manual	AuditV21RegressionTest.testKeplerThirdLawAndPlanckBlackbodyBenchmarks
+SCI-904	PENDING_RECONCILIATION	review_coverage	manual	SCI-904
+SCI-905	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-905
+SCI-906	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-906
+SCI-907	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testBayesianWeightedEphemerisAndSingleTransitPeriod_SYN024_SYN025
+SCI-908	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testBayesianWeightedEphemerisAndSingleTransitPeriod_SYN024_SYN025
+SCI-909	VERIFIED_PROTECTION	preserve_regression	astronomy,numerical	AuditV21RegressionTest.testBayesianWeightedEphemerisAndSingleTransitPeriod_SYN024_SYN025
+SCI-910	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testExomoonHillStabilitySeparateEccentricities_SYN036
+SCI-911	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testTelescopePhotometryRelativeDepthAndChi2Unavailable_SYN043_SYN044
+SCI-912	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV21RegressionTest.testTelescopePhotometryRelativeDepthAndChi2Unavailable_SYN043_SYN044
+SCI-913	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV21RegressionTest.testFitsBitpix32Precision_SYN082
+SCI-914	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV21RegressionTest.testDataNormalizerUncertaintyScalingAndSeismicScales_SYN067_SYN224
+SCI-915	VERIFIED_PROTECTION	preserve_regression	temporal	AuditV21RegressionTest.testCorrelationZeroRetentionAndSimultaneousImportControl_SYN039_SYN054
+SCI-916	PENDING_RECONCILIATION	review_coverage	manual	SCI-916
+SCI-917	VERIFIED_PROTECTION	preserve_regression	manual	AuditV21RegressionTest.testXilonDetectorSecondaryCoverageNotTested_SYN342
+SCI-918	PENDING_RECONCILIATION	review_coverage	manual	SCI-918
+SCI-919	VERIFIED_PROTECTION	preserve_regression	android	AuditV21RegressionTest.testBinPhotometryHalfOpenAndRechartsAndTtvBuilder_SYN375_SYN378_SYN382_SYN384
+SCI-920	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testBinPhotometryHalfOpenAndRechartsAndTtvBuilder_SYN375_SYN378_SYN382_SYN384
+SCI-921	PENDING_RECONCILIATION	check_assertions	manual	SCI-921
+SCI-922	PENDING_RECONCILIATION	check_assertions	manual	SCI-922
+SCI-923	PENDING_RECONCILIATION	inspect_code	astronomy,runtime	SCI-923
+SCI-924	PENDING_RECONCILIATION	check_assertions	manual	SCI-924
+SCI-925	PENDING_RECONCILIATION	inspect_code	storage	SCI-925
+SCI-926	PENDING_RECONCILIATION	inspect_code	storage	SCI-926
+SCI-927	PENDING_RECONCILIATION	inspect_code	runtime	SCI-927
+SCI-928	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-928
+SCI-929	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-929
+SCI-930	PENDING_RECONCILIATION	inspect_code	android,export	SCI-930
+SCI-931	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-931
+SCI-932	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-932
+SCI-933	PENDING_RECONCILIATION	review_coverage	export,astronomy	SCI-933
+SCI-934	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-934
+SCI-935	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-935
+SCI-936	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-936
+SCI-937	PENDING_RECONCILIATION	review_coverage	astronomy,numerical	SCI-937
+SCI-938	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-938
+SCI-939	PENDING_RECONCILIATION	check_assertions	manual	SCI-939
+SCI-940	PENDING_RECONCILIATION	check_assertions	manual	SCI-940
+SCI-941	PENDING_RECONCILIATION	inspect_code	numerical	SCI-941
+SCI-942	PENDING_RECONCILIATION	inspect_code	manual	SCI-942
+SCI-943	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-943
+SCI-944	PENDING_RECONCILIATION	inspect_code	manual	SCI-944
+SCI-945	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-945
+SCI-946	PENDING_RECONCILIATION	inspect_code	manual	SCI-946
+SCI-947	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-947
+SCI-948	PENDING_RECONCILIATION	inspect_code	storage	SCI-948
+SCI-949	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-949
+SCI-950	PENDING_RECONCILIATION	inspect_code	manual	SCI-950
+SCI-951	PENDING_RECONCILIATION	inspect_code	manual	SCI-951
+SCI-952	VERIFIED_CORRECTION	preserve_regression	astronomy	NasaArchiveCatalogIngestTest; indexed merge test
+SCI-953	VERIFIED_CORRECTION	preserve_regression	storage,astronomy	NasaArchiveCatalogIngestTest; indexed merge test
+SCI-954	VERIFIED_CORRECTION	preserve_regression	astronomy	NasaArchiveCatalogIngestTest: official PSCompPars TAP replay for HIP 65426 b and HR 8799 b, plus synthetic limit/cross-method controls.
+SCI-955	VERIFIED_CORRECTION	preserve_regression	astronomy	NasaArchiveCatalogIngestTest; indexed merge test
+SCI-956	PENDING_RECONCILIATION	inspect_code	manual	SCI-956
+SCI-957	PENDING_RECONCILIATION	inspect_code	storage	SCI-957
+SCI-958	PENDING_RECONCILIATION	check_assertions	storage	SCI-958
+SCI-959	PENDING_RECONCILIATION	inspect_code	storage,runtime	SCI-959
+SCI-960	PENDING_RECONCILIATION	inspect_code	storage	SCI-960
+SCI-961	PENDING_RECONCILIATION	inspect_code	manual	SCI-961
+SCI-962	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-962
+SCI-963	PENDING_RECONCILIATION	inspect_code	manual	SCI-963
+SCI-964	PENDING_RECONCILIATION	inspect_code	manual	SCI-964
+SCI-965	PENDING_RECONCILIATION	inspect_code	manual	SCI-965
+SCI-966	PENDING_RECONCILIATION	inspect_code	manual	SCI-966
+SCI-967	PENDING_RECONCILIATION	inspect_code	numerical	SCI-967
+SCI-968	PENDING_RECONCILIATION	inspect_code	manual	SCI-968
+SCI-969	PENDING_RECONCILIATION	inspect_code	export,astronomy	SCI-969
+SCI-970	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-970
+SCI-971	PENDING_RECONCILIATION	inspect_code	manual	SCI-971
+SCI-972	PENDING_RECONCILIATION	inspect_code	manual	SCI-972
+SCI-973	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-973
+SCI-974	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-974
+SCI-975	PENDING_RECONCILIATION	inspect_code	manual	SCI-975
+SCI-976	PENDING_RECONCILIATION	inspect_code	manual	SCI-976
+SCI-977	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-977
+SCI-978	PENDING_RECONCILIATION	inspect_code	manual	SCI-978
+SCI-979	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-979
+SCI-980	PENDING_RECONCILIATION	inspect_code	manual	SCI-980
+SCI-981	PENDING_RECONCILIATION	inspect_code	numerical	SCI-981
+SCI-982	PENDING_RECONCILIATION	inspect_code	storage	SCI-982
+SCI-983	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-983
+SCI-984	PENDING_RECONCILIATION	check_assertions	runtime	SCI-984
+SCI-985	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-985
+SCI-986	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-986
+SCI-987	PARTIALLY_VERIFIED	verify_remaining_scope	manual	MixedCatalogDiskJoinTest
+SCI-988	PARTIALLY_VERIFIED	verify_remaining_scope	manual	MixedCatalogDiskJoinTest
+SCI-989	PENDING_RECONCILIATION	inspect_code	manual	SCI-989
+SCI-990	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	MixedCatalogDiskJoinTest
+SCI-991	PENDING_RECONCILIATION	inspect_code	manual	SCI-991
+SCI-992	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MixedCatalogDiskJoinTest
+SCI-993	PENDING_RECONCILIATION	check_assertions	manual	SCI-993
+SCI-994	PENDING_RECONCILIATION	inspect_code	storage	SCI-994
+SCI-995	PENDING_RECONCILIATION	inspect_code	storage	SCI-995
+SCI-996	PENDING_RECONCILIATION	check_assertions	android	SCI-996
+SCI-997	PENDING_RECONCILIATION	inspect_code	manual	SCI-997
+SCI-998	PENDING_RECONCILIATION	inspect_code	storage	SCI-998
+SCI-999	PENDING_RECONCILIATION	check_assertions	manual	SCI-999
+SCI-1000	PENDING_RECONCILIATION	inspect_code	storage,numerical	SCI-1000
+SCI-1001	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1001
+SCI-1002	PENDING_RECONCILIATION	inspect_code	astronomy,temporal,runtime	SCI-1002
+SCI-1003	PENDING_RECONCILIATION	check_assertions	privacy_transport,astronomy	SCI-1003
+SCI-1004	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1004
+SCI-1005	PENDING_RECONCILIATION	check_assertions	astronomy,numerical	SCI-1005
+SCI-1006	PENDING_RECONCILIATION	check_assertions	manual	SCI-1006
+SCI-1007	PENDING_RECONCILIATION	inspect_code	manual	SCI-1007
+SCI-1008	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1008
+SCI-1009	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1009
+SCI-1010	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1010
+SCI-1011	PENDING_RECONCILIATION	check_assertions	manual	SCI-1011
+SCI-1012	PENDING_RECONCILIATION	check_assertions	manual	SCI-1012
+SCI-1013	PENDING_RECONCILIATION	check_assertions	manual	SCI-1013
+SCI-1014	PENDING_RECONCILIATION	inspect_code	numerical	SCI-1014
+SCI-1015	PENDING_RECONCILIATION	inspect_code	storage,export	SCI-1015
+SCI-1016	PENDING_RECONCILIATION	inspect_code	android,runtime	SCI-1016
+SCI-1017	PENDING_RECONCILIATION	inspect_code	manual	SCI-1017
+SCI-1018	PENDING_RECONCILIATION	check_assertions	manual	SCI-1018
+SCI-1019	PENDING_RECONCILIATION	inspect_code	export	SCI-1019
+SCI-1020	PENDING_RECONCILIATION	inspect_code	temporal	SCI-1020
+SCI-1021	PENDING_RECONCILIATION	check_assertions	export,temporal	SCI-1021
+SCI-1022	VERIFIED_PROTECTION	preserve_regression	storage	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1023	PARTIALLY_VERIFIED	verify_remaining_scope	storage	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1024	PARTIALLY_VERIFIED	verify_remaining_scope	runtime	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1025	VERIFIED_PROTECTION	preserve_regression	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1026	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1027	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1028	PARTIALLY_VERIFIED	verify_remaining_scope	storage	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1029	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1030	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1031	PARTIALLY_VERIFIED	verify_remaining_scope	runtime	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1032	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1033	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	RomanWfiArchiveTest + source traversal in SCI-1190-review.md
+SCI-1034	PENDING_RECONCILIATION	check_assertions	storage	SCI-1034
+SCI-1035	PARTIALLY_VERIFIED	verify_remaining_scope	manual	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1036	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy,temporal	InvestigationCatalogPagingTest.sameCountButReplacedUsgsEventDoesNotMakeAVerifiedWindow
+SCI-1037	VERIFIED_PROTECTION	preserve_regression	manual	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1038	VERIFIED_PROTECTION	preserve_regression	manual	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1039	PENDING_RECONCILIATION	inspect_code	storage	SCI-1039
+SCI-1040	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1041	PENDING_RECONCILIATION	check_assertions	numerical	SCI-1041
+SCI-1042	PENDING_RECONCILIATION	check_assertions	manual	SCI-1042
+SCI-1043	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1043
+SCI-1044	PENDING_RECONCILIATION	inspect_code	export,numerical	SCI-1044
+SCI-1045	PENDING_RECONCILIATION	inspect_code	storage	SCI-1045
+SCI-1046	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV21RegressionTest.testDataNormalizerUncertaintyScalingAndSeismicScales_SYN067_SYN224
+SCI-1047	VERIFIED_PROTECTION	preserve_regression	manual	AuditV21RegressionTest.testDataNormalizerUncertaintyScalingAndSeismicScales_SYN067_SYN224
+SCI-1048	PENDING_RECONCILIATION	review_coverage	manual	SCI-1048
+SCI-1049	PENDING_RECONCILIATION	check_assertions	manual	SCI-1049
+SCI-1050	PENDING_RECONCILIATION	inspect_code	android	SCI-1050
+SCI-1051	PENDING_RECONCILIATION	inspect_code	android	SCI-1051
+SCI-1052	PENDING_RECONCILIATION	check_assertions	manual	SCI-1052
+SCI-1053	PENDING_RECONCILIATION	review_coverage	android,astronomy	SCI-1053
+SCI-1054	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1054
+SCI-1055	PENDING_RECONCILIATION	review_coverage	android	SCI-1055
+SCI-1056	PENDING_RECONCILIATION	check_assertions	storage	SCI-1056
+SCI-1057	PENDING_RECONCILIATION	check_assertions	manual	SCI-1057
+SCI-1058	VERIFIED_PROTECTION	preserve_regression	numerical	AuditV21RegressionTest.testAnomalyDetectorZeroExpectedAndPatternDetectorIdenticalTimestamps_SYN065_SYN221
+SCI-1059	PENDING_RECONCILIATION	inspect_code	manual	SCI-1059
+SCI-1060	PENDING_RECONCILIATION	inspect_code	numerical	SCI-1060
+SCI-1061	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-1061
+SCI-1062	PENDING_RECONCILIATION	check_assertions	manual	SCI-1062
+SCI-1063	PENDING_RECONCILIATION	inspect_code	temporal	SCI-1063
+SCI-1064	PENDING_RECONCILIATION	inspect_code	manual	SCI-1064
+SCI-1065	PENDING_RECONCILIATION	review_coverage	temporal	SCI-1065
+SCI-1066	PARTIALLY_VERIFIED	verify_remaining_scope	android,storage	Compile navigation and audit unique caller; VisualAuditCaptureTest investigation path compiled only.
+SCI-1067	VERIFIED_PROTECTION	preserve_regression	astronomy	SynthesizedResearchRoomTest.legacyFabricatedSeedsStayHiddenBeforeBackgroundCleanup
+SCI-1068	VERIFIED_CORRECTION	preserve_regression	astronomy	SynthesizedResearchRoomTest.legacyFabricatedSeedsStayHiddenBeforeBackgroundCleanup
+SCI-1069	PARTIALLY_VERIFIED	verify_remaining_scope	manual	Source review and syntax test; no end-to-end UI test of manual save
+SCI-1070	PARTIALLY_VERIFIED	verify_remaining_scope	export	MassAndPhotometryAuditTest.manualResearchEnvelopeRejectsNonJsonAndNonObjectWithoutClaimingProvenance
+SCI-1071	VERIFIED_PROTECTION	preserve_regression	astronomy	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1072	VERIFIED_PROTECTION	preserve_regression	astronomy	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1073	VERIFIED_CORRECTION	preserve_regression	export	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1074	PARTIALLY_VERIFIED	verify_remaining_scope	storage,numerical	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1075	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1076	VERIFIED_CORRECTION	preserve_regression	numerical	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1077	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1078	VERIFIED_PROTECTION	preserve_regression	astronomy,runtime	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1079	PARTIALLY_VERIFIED	verify_remaining_scope	android	Source navigation trace and compiled VisualAuditCaptureTest.
+SCI-1080	PENDING_RECONCILIATION	inspect_code	numerical	SCI-1080
+SCI-1081	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1081
+SCI-1082	PENDING_RECONCILIATION	check_assertions	manual	SCI-1082
+SCI-1083	PENDING_RECONCILIATION	inspect_code	numerical	SCI-1083
+SCI-1084	PENDING_RECONCILIATION	review_coverage	manual	SCI-1084
+SCI-1085	PENDING_RECONCILIATION	review_coverage	android	SCI-1085
+SCI-1086	PENDING_RECONCILIATION	check_assertions	manual	SCI-1086
+SCI-1087	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-1087
+SCI-1088	PENDING_RECONCILIATION	inspect_code	android	SCI-1088
+SCI-1089	PENDING_RECONCILIATION	inspect_code	android,numerical	SCI-1089
+SCI-1090	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1090
+SCI-1091	PENDING_RECONCILIATION	inspect_code	temporal	SCI-1091
+SCI-1092	PENDING_RECONCILIATION	check_assertions	manual	SCI-1092
+SCI-1093	PENDING_RECONCILIATION	inspect_code	android	SCI-1093
+SCI-1094	VERIFIED_PROTECTION	preserve_regression	astronomy,numerical	HunterOrbitalAssociationTest.sourceLimitsAndErrorGrowthRemainConservative
+SCI-1095	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1095
+SCI-1096	VERIFIED_PROTECTION	preserve_regression	manual	HunterExoMastTest; HunterResidualsTest; HunterOrbitalAssociationTest
+SCI-1097	VERIFIED_CORRECTION	preserve_regression	manual	InvestigationObservationProvenanceTest; RoomMigrationAndHardwareTransportTest
+SCI-1098	VERIFIED_CORRECTION	preserve_regression	storage,temporal	InvestigationObservationProvenanceTest; RoomMigrationAndHardwareTransportTest
+SCI-1099	VERIFIED_CORRECTION	preserve_regression	export,numerical	InvestigationObservationProvenanceTest; RoomMigrationAndHardwareTransportTest
+SCI-1100	VERIFIED_CORRECTION	preserve_regression	manual	InvestigationObservationProvenanceTest
+SCI-1101	VERIFIED_PROTECTION	preserve_regression	manual	AuditV21RegressionTest.testHypothesisEngineScopedIdsAndEmptyInput_SYN195_SYN196
+SCI-1102	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-1102
+SCI-1103	PENDING_RECONCILIATION	check_assertions	manual	SCI-1103
+SCI-1104	PENDING_RECONCILIATION	check_assertions	manual	SCI-1104
+SCI-1105	PARTIALLY_VERIFIED	verify_remaining_scope	temporal	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1106	VERIFIED_PROTECTION	preserve_regression	manual	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1107	PARTIALLY_VERIFIED	verify_remaining_scope	manual	TerraFeedContractsTest; provider replay
+SCI-1108	PARTIALLY_VERIFIED	verify_remaining_scope	manual	TerraFeedContractsTest; provider replay
+SCI-1109	VERIFIED_PROTECTION	preserve_regression	astronomy	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1110	VERIFIED_CORRECTION	preserve_regression	manual	TerraFeedContractsTest + TerraInvestigationFeedsTest
+SCI-1111	PENDING_RECONCILIATION	check_assertions	manual	SCI-1111
+SCI-1112	PARTIALLY_VERIFIED	verify_remaining_scope	manual	TestApiKeyCipher; injected migration/store tests; API 36 service compilation
+SCI-1113	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TestApiKeyCipher; injected migration/store tests; API 36 service compilation
+SCI-1114	PARTIALLY_VERIFIED	verify_remaining_scope	storage	TestApiKeyCipher; injected migration/store tests; API 36 service compilation
+SCI-1115	PARTIALLY_VERIFIED	verify_remaining_scope	manual	TestApiKeyCipher; injected migration/store tests; API 36 service compilation
+SCI-1116	VERIFIED_PROTECTION	preserve_regression	manual	AuditV49Lots58To63Test.lot67_enumsDialogsAndContentDescriptionsTranslateAcrossAllFourLanguages
+SCI-1117	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1117
+SCI-1118	PENDING_RECONCILIATION	check_assertions	manual	SCI-1118
+SCI-1119	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-1119
+SCI-1120	VERIFIED_CORRECTION	preserve_regression	astronomy	XilonChartHtmlTextTest
+SCI-1121	PARTIALLY_VERIFIED	verify_remaining_scope	storage	XilonChartHtmlTextTest; Compose source review
+SCI-1122	PARTIALLY_VERIFIED	verify_remaining_scope	storage	XilonChartHtmlTextTest; Compose source review
+SCI-1123	PARTIALLY_VERIFIED	verify_remaining_scope	manual	XilonChartHtmlTextTest; Compose source review
+SCI-1124	PENDING_RECONCILIATION	inspect_code	android	SCI-1124
+SCI-1125	PENDING_RECONCILIATION	inspect_code	android,numerical	SCI-1125
+SCI-1126	VERIFIED_PROTECTION	preserve_regression	astronomy	AuditV21RegressionTest.testBinPhotometryHalfOpenAndRechartsAndTtvBuilder_SYN375_SYN378_SYN382_SYN384
+SCI-1127	VERIFIED_PROTECTION	preserve_regression	manual	OfficialNeoFeedsTest.officialCadAndEsaCloseKeepProviderTimeAndUnitsSeparateFromRisk; onlyOfficialRiskFeedsDisplayPublishedCumulativeProbabilities
+SCI-1128	PENDING_RECONCILIATION	review_coverage	export	SCI-1128
+SCI-1129	PENDING_RECONCILIATION	inspect_code	manual	SCI-1129
+SCI-1130	PENDING_RECONCILIATION	check_assertions	manual	SCI-1130
+SCI-1131	VERIFIED_PROTECTION	preserve_regression	manual	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct; MassAndPhotometryAuditTest.emissionAtSevenPointFiveMicrometresMatchesIndependentDecimalPlanckRatio
+SCI-1132	VERIFIED_PROTECTION	preserve_regression	manual	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct
+SCI-1133	VERIFIED_CORRECTION	preserve_regression	export,astronomy	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct
+SCI-1134	PARTIALLY_VERIFIED	verify_remaining_scope	manual	Source/formula audit and unavailable-mass test.
+SCI-1135	VERIFIED_CORRECTION	preserve_regression	astronomy	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct
+SCI-1136	VERIFIED_PROTECTION	preserve_regression	manual	MassAndPhotometryAuditTest.emissionAtSevenPointFiveMicrometresMatchesIndependentDecimalPlanckRatio
+SCI-1137	PARTIALLY_VERIFIED	verify_remaining_scope	manual	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct
+SCI-1138	VERIFIED_PROTECTION	preserve_regression	astronomy	MassAndPhotometryAuditTest.unverifiedMassRangesAndScenarioRemainDistinct
+SCI-1139	VERIFIED_PROTECTION	preserve_regression	manual	StatisticalDiagnosticsAuditTest
+SCI-1140	VERIFIED_CORRECTION	preserve_regression	astronomy,numerical	StatisticalDiagnosticsAuditTest
+SCI-1141	VERIFIED_CORRECTION	preserve_regression	manual	StatisticalDiagnosticsAuditTest; AgencyReportFapRegressionTest
+SCI-1142	VERIFIED_CORRECTION	preserve_regression	astronomy	StatisticalDiagnosticsAuditTest; AgencyReportFapRegressionTest
+SCI-1143	VERIFIED_PROTECTION	preserve_regression	astronomy	StatisticalDiagnosticsAuditTest; AgencyReportFapRegressionTest
+SCI-1144	VERIFIED_CORRECTION	preserve_regression	numerical	StatisticalDiagnosticsAuditTest
+SCI-1145	VERIFIED_PROTECTION	preserve_regression	numerical,runtime	StatisticalDiagnosticsAuditTest
+SCI-1146	VERIFIED_CORRECTION	preserve_regression	numerical	TransitRadarTimeIntegrityTest.badDurationsAndUnknownEphemerisDoNotAcquireZeroValues
+SCI-1147	VERIFIED_CORRECTION	preserve_regression	astronomy,temporal	TransitRadarTimeIntegrityTest.noCrossScaleClockFallback; verify-snapshot.py
+SCI-1148	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,numerical	verify-snapshot.py; compare-clock.py
+SCI-1149	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	verify-snapshot.py; localized XML and source review
+SCI-1150	VERIFIED_CORRECTION	preserve_regression	astronomy	TransitRadarTimeIntegrityTest.refusesCoordinateFragmentsAndRespectsPublishedCoordinateUnits; TransitAlertAstrometryTest
+SCI-1151	PENDING_RECONCILIATION	check_assertions	astronomy	SCI-1151
+SCI-1152	PENDING_RECONCILIATION	check_assertions	manual	SCI-1152
+SCI-1153	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-1153
+SCI-1154	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1154
+SCI-1155	PENDING_RECONCILIATION	review_coverage	manual	SCI-1155
+SCI-1156	VERIFIED_CORRECTION	preserve_regression	astronomy	TtvJointRegressionTest
+SCI-1157	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-1157
+SCI-1158	VERIFIED_CORRECTION	preserve_regression	manual	TtvJointRegressionTest
+SCI-1159	VERIFIED_CORRECTION	preserve_regression	astronomy	TtvJointRegressionTest
+SCI-1160	PENDING_RECONCILIATION	review_coverage	numerical	SCI-1160
+SCI-1161	PENDING_RECONCILIATION	review_coverage	manual	SCI-1161
+SCI-1162	PENDING_RECONCILIATION	check_assertions	manual	SCI-1162
+SCI-1163	VERIFIED_PROTECTION	preserve_regression	astronomy	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1164	VERIFIED_PROTECTION	preserve_regression	astronomy	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1165	VERIFIED_PROTECTION	preserve_regression	manual	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1166	VERIFIED_CORRECTION	preserve_regression	storage	OfficialDvrReplay; TessSpocDvrTransportTest
+SCI-1167	VERIFIED_PROTECTION	preserve_regression	numerical	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1168	VERIFIED_PROTECTION	preserve_regression	numerical	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1169	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1170	VERIFIED_CORRECTION	preserve_regression	astronomy	repair_audit/dv_archive/OfficialDvrReplay.kt (two real reports), TessSpocDvrTransportTest
+SCI-1171	VERIFIED_PROTECTION	preserve_regression	numerical	ScientificScopeControlsTest; RomanPointLensReplay
+SCI-1172	VERIFIED_PROTECTION	preserve_regression	numerical	ScientificScopeControlsTest; RomanPointLensReplay
+SCI-1173	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1174	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1175	VERIFIED_PROTECTION	preserve_regression	manual	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1176	PARTIALLY_VERIFIED	verify_remaining_scope	storage,temporal	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1177	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1178	VERIFIED_CORRECTION	preserve_regression	numerical	MassAndPhotometryAuditTest.romanWeightsAndChiSquareAreStableOverCommonFluxUnitRescaling; Independent verify-ogle-weighted-fit.py on 5,025 official OGLE rows
+SCI-1179	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1180	VERIFIED_PROTECTION	preserve_regression	temporal	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1181	PARTIALLY_VERIFIED	verify_remaining_scope	storage	RomanPointLensCheckpointEvidenceTest; documented real OGLE PSPL replay
+SCI-1182	VERIFIED_CORRECTION	preserve_regression	astronomy,numerical	RomanPointLensCheckpointEvidenceTest
+SCI-1183	VERIFIED_CORRECTION	preserve_regression	storage	RomanCgiPreviewTest; fits_disk_routes/VALIDATION.md
+SCI-1184	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1185	VERIFIED_PROTECTION	preserve_regression	storage,numerical	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1186	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,numerical	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1187	VERIFIED_PROTECTION	preserve_regression	numerical	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1188	PARTIALLY_VERIFIED	verify_remaining_scope	manual	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1189	VERIFIED_PROTECTION	preserve_regression	numerical	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1190	VERIFIED_CORRECTION	preserve_regression	manual	RomanCgiPreviewTest; repair_audit/roman/RomanCgiReplay.kt (official pinned Roman FITS)
+SCI-1191	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1192	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,numerical	CosmologyScopeRegressionTest
+SCI-1193	VERIFIED_PROTECTION	preserve_regression	numerical	CosmologyScopeRegressionTest
+SCI-1194	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1195	VERIFIED_CORRECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1196	VERIFIED_CORRECTION	preserve_regression	storage	CosmologyScopeRegressionTest
+SCI-1197	VERIFIED_CORRECTION	preserve_regression	runtime	CosmologyScopeRegressionTest
+SCI-1198	VERIFIED_CORRECTION	preserve_regression	astronomy,numerical	CosmologyScopeRegressionTest
+SCI-1199	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1200	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	CosmologyScopeRegressionTest
+SCI-1201	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1202	PARTIALLY_VERIFIED	verify_remaining_scope	manual	CosmologyScopeRegressionTest
+SCI-1203	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1204	VERIFIED_PROTECTION	preserve_regression	manual	CosmologyScopeRegressionTest
+SCI-1205	PARTIALLY_VERIFIED	verify_remaining_scope	android,export	CosmologyScopeRegressionTest
+SCI-1206	PARTIALLY_VERIFIED	verify_remaining_scope	storage,export,astronomy	CosmologyScopeRegressionTest
+SCI-1207	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	CosmologyScopeRegressionTest
+SCI-1208	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	CosmologyScopeRegressionTest
+SCI-1209	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	CosmologyScopeRegressionTest
+SCI-1210	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,numerical	CosmologyScopeRegressionTest
+SCI-1211	VERIFIED_CORRECTION	preserve_regression	manual	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1212	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1213	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1214	PARTIALLY_VERIFIED	verify_remaining_scope	manual	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1215	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1216	VERIFIED_PROTECTION	preserve_regression	manual	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1217	VERIFIED_CORRECTION	preserve_regression	numerical	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1218	VERIFIED_PROTECTION	preserve_regression	manual	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1219	PARTIALLY_VERIFIED	verify_remaining_scope	manual	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1220	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1221	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1222	PARTIALLY_VERIFIED	verify_remaining_scope	temporal	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1223	PARTIALLY_VERIFIED	verify_remaining_scope	android,storage,export,astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1224	VERIFIED_PROTECTION	preserve_regression	astronomy	MagnetosphereProvenanceTest + MagnetosphereDimensionalReferenceTest
+SCI-1225	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,temporal	TransitAlertPolicyTest; production call-flow inspected
+SCI-1226	VERIFIED_CORRECTION	preserve_regression	manual	TransitAlertAstrometryTest
+SCI-1227	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,temporal,runtime	TransitObserverClockTest; TransitAlertAstrometryTest; prior Astropy diagnostics
+SCI-1228	NEEDS_EXPERIMENT	experiment	astronomy,numerical	TransitAlertPolicyTest; production call-flow inspected
+SCI-1229	PARTIALLY_VERIFIED	verify_remaining_scope	android,astronomy	TransitAlertPolicyTest; production call-flow inspected
+SCI-1230	PARTIALLY_VERIFIED	verify_remaining_scope	android	TransitAlertPolicyTest; production call-flow inspected
+SCI-1231	VERIFIED_PROTECTION	preserve_regression	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1232	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1233	VERIFIED_PROTECTION	preserve_regression	manual	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1234	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1235	VERIFIED_CORRECTION	preserve_regression	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1236	VERIFIED_CORRECTION	preserve_regression	manual	InvestigationCatalogPagingTest; see SCI-1231-1236.md
+SCI-1237	PARTIALLY_VERIFIED	verify_remaining_scope	manual	InvestigationCatalogPagingTest.sameCountButReplacedUsgsEventDoesNotMakeAVerifiedWindow
+SCI-1238	VERIFIED_PROTECTION	preserve_regression	astronomy	InvestigationHorizonsResumeTest
+SCI-1239	VERIFIED_CORRECTION	preserve_regression	astronomy,temporal	InvestigationHorizonsResumeTest
+SCI-1240	VERIFIED_CORRECTION	preserve_regression	storage	InvestigationHorizonsResumeTest
+SCI-1241	VERIFIED_PROTECTION	preserve_regression	manual	InvestigationHorizonsResumeTest
+SCI-1242	VERIFIED_CORRECTION	preserve_regression	temporal	InvestigationHorizonsResumeTest
+SCI-1243	VERIFIED_CORRECTION	preserve_regression	export,astronomy	FlightReportIntegrityTest
+SCI-1244	VERIFIED_CORRECTION	preserve_regression	astronomy	FlightReportIntegrityTest
+SCI-1245	VERIFIED_CORRECTION	preserve_regression	storage,export	FlightReportIntegrityTest
+SCI-1246	VERIFIED_CORRECTION	preserve_regression	numerical	FlightReportIntegrityTest
+SCI-1247	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TicCatalogueEvidenceStateTest; existing TessHeasarcValidationEngineTest
+SCI-1248	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	TicCatalogueEvidenceStateTest; existing TessHeasarcValidationEngineTest
+SCI-1249	VERIFIED_CORRECTION	preserve_regression	manual	TicCatalogueEvidenceStateTest; PartialAuditResolutionTest
+SCI-1250	VERIFIED_CORRECTION	preserve_regression	temporal	TicCatalogueEvidenceStateTest; PartialAuditResolutionTest
+SCI-1251	VERIFIED_CORRECTION	preserve_regression	astronomy	TicCatalogueEvidenceStateTest; PartialAuditResolutionTest
+SCI-1252	VERIFIED_CORRECTION	preserve_regression	export,astronomy	TicCatalogueEvidenceStateTest; PartialAuditResolutionTest
+SCI-1253	VERIFIED_PROTECTION	preserve_regression	manual	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1254	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1255	VERIFIED_CORRECTION	preserve_regression	astronomy	XilonPhotometryResolutionTest (official S46 DVT archive + synthetic negatives)
+SCI-1256	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-1256
+SCI-1257	VERIFIED_CORRECTION	preserve_regression	astronomy	TargetStarCoordinateSemanticsTest
+SCI-1258	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	NasaArchiveCatalogIngestTest / catalog integration
+SCI-1259	PENDING_RECONCILIATION	review_coverage	astronomy	SCI-1259
+SCI-1260	PENDING_RECONCILIATION	inspect_code	android	SCI-1260
+SCI-1261	PARTIALLY_VERIFIED	verify_remaining_scope	android	Existing label regression and static review
+SCI-1262	PARTIALLY_VERIFIED	verify_remaining_scope	manual	ExomoonEvidenceLabelsTest
+SCI-1263	PARTIALLY_VERIFIED	verify_remaining_scope	manual	ExomoonEvidenceLabelsTest
+SCI-1264	PARTIALLY_VERIFIED	verify_remaining_scope	android	ExomoonEvidenceLabelsTest
+SCI-1265	PENDING_RECONCILIATION	check_assertions	manual	SCI-1265
+SCI-1266	PENDING_RECONCILIATION	check_assertions	manual	SCI-1266
+SCI-1267	PENDING_RECONCILIATION	inspect_code	android	SCI-1267
+SCI-1268	PENDING_RECONCILIATION	check_assertions	manual	SCI-1268
+SCI-1269	PENDING_RECONCILIATION	check_assertions	export	SCI-1269
+SCI-1270	PENDING_RECONCILIATION	inspect_code	android	SCI-1270
+SCI-1271	PENDING_RECONCILIATION	review_coverage	manual	SCI-1271
+SCI-1272	VERIFIED_PROTECTION	preserve_regression	astronomy	TessSpocEvidenceExportTest; OfficialDvrExportReplay; verify-spoc-export.py
+SCI-1273	VERIFIED_PROTECTION	preserve_regression	manual	OfficialDvrReplay; TessSpocDvrTransportTest; source review of two-leg transport
+SCI-1274	VERIFIED_CORRECTION	preserve_regression	storage	OfficialDvrReplay; TessSpocDvrTransportTest
+SCI-1275	VERIFIED_CORRECTION	preserve_regression	runtime	TessSpocDvrTransportTest
+SCI-1276	PARTIALLY_VERIFIED	verify_remaining_scope	storage,export	TessSpocEvidenceExportTest; OfficialDvrExportReplay; verify-spoc-export.py; ReleaseNavigationTest compiled

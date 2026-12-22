@@ -56,3 +56,4 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
 -dontwarn org.bouncycastle.**
+-keep class com.synthesis.engine.xilon.AstropyBls { *; }

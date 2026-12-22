@@ -906,6 +906,23 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum).put("pass",pass))
             }
+            fun nativePeriodReview(): JSONObject {
+                val periods = bls.periodogram.map { it.periodDays }.distinct()
+                val fits = com.synthesis.engine.xilon.AstropyBls.evaluate(residualA, periods) { state.checkActive() }
+                val best = fits.maxByOrNull { it.likelihood }
+                val result = JSONObject().put("backend","ASTROPY_8_0_3_FAST_LIKELIHOOD")
+                    .put("scope","DISCOVERY_PEAK_REFIT_REVIEW_ONLY").put("requested",periods.size)
+                    .put("evaluated",fits.size).put("promotion",false)
+                if (best == null) return result.put("status","UNAVAILABLE")
+                val validation = predictSector(residualB ?: holdout.data, best.epoch, best.period,
+                    best.durationDays*24, best.depth)
+                return result.put("status",if (fits.size == periods.size) "COMPLETE" else "PARTIAL")
+                    .put("periodDays",best.period).put("epochBtjd",best.epoch)
+                    .put("durationHours",best.durationDays*24).put("relativeDepth",best.depth)
+                    .put("conditionalDepthError",best.error).put("logLikelihood",best.likelihood)
+                    .put("fixedBStatus",validation.status).put("coveredB",validation.covered)
+                    .put("supportedB",validation.supported).put("controlB",validation.control)
+            }
             fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid =
                 PendingGrid(progress.put("band","STANDARD").put("pass",pass)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum)
@@ -916,6 +933,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     completedGrids.toList(),false)
             suspend fun unvalidatedAlternatives(reason: String): JSONObject {
                 val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
+                    .put("astropyBls",nativePeriodReview())
                     .put("reason",reason).put("pass",pass).put("peakScoreIsNotFap",true)
                     .put("disposition", "NOT_PROMOTED_REQUIRES_INVESTIGATION")
                     .put("weightingMode", bls.weightingMode)
@@ -1134,6 +1152,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }, ensureCurrent = state::checkActive)
             } else null
             if (failure == null) rows += JSONObject()
+                    .put("astropyBls",nativePeriodReview())
                 .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
                 .put("fileA", p.a.filename).put("fileB", p.b.filename).put("shaA", a.hashes.first()).put("shaB", holdout.hashes.first())
                 .put("discoveryProducts", a.receipt()).put("validationProducts", holdout.receipt())
