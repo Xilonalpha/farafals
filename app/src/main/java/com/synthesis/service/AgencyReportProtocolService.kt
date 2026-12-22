@@ -101,6 +101,7 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("# OBSERVATION_ORIGIN   : ${session.effectivePhotometricOrigin.name}")
         sb.appendLine("# ORIGIN_AUTHENTICATED : NO (local provenance label or observer declaration only)")
         sb.appendLine("# Engine: SYNTHESIS On-Device Photometry Pipeline")
+        sb.appendLine("# EXPORT_SOFTWARE: ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("################################################################################")
         sb.appendLine("# REPORT_GENERATED_UTC : $nowIso")
         sb.appendLine("# TARGET_IDENTIFIER    : ${session.candidateName.ifBlank { "N/A" }}")
@@ -200,6 +201,9 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("  <DESCRIPTION>SYNTHESIS Exoplanet Photometric Time-Series Protocol - VOTable 1.4 format (schema validation not asserted)</DESCRIPTION>")
         sb.appendLine("  <RESOURCE name=\"$safeCandidate\">")
         sb.appendLine("    <TABLE name=\"photometry_series\">")
+        com.synthesis.AppBuildIdentity.current.fields().forEach { (k,v) ->
+            sb.appendLine("      <PARAM name=\"exporter_$k\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(v ?: "UNKNOWN")}\"/>")
+        }
         sb.appendLine("      <PARAM name=\"target\" datatype=\"char\" arraysize=\"*\" value=\"$safeCandidate\"/>")
         sb.appendLine("      <PARAM name=\"host_star\" datatype=\"char\" arraysize=\"*\" value=\"$safeHost\"/>")
         sb.appendLine("      <PARAM name=\"observer\" datatype=\"char\" arraysize=\"*\" value=\"$safeObserver\"/>")
@@ -318,6 +322,9 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("  </Who>")
         sb.appendLine("  <What>")
         sb.appendLine("    <Group name=\"AstrophysicalParameters\">")
+        com.synthesis.AppBuildIdentity.current.fields().forEach { (k,v) ->
+            sb.appendLine("      <Param name=\"exporter_$k\" value=\"${escapeXml(v ?: "UNKNOWN")}\"/>")
+        }
         sb.appendLine("      <Param name=\"Target\" value=\"$safeTarget\" ucd=\"meta.id;src\"/>")
         sb.appendLine("      <Param name=\"HostStar\" value=\"$safeHost\" ucd=\"meta.id;src\"/>")
         sb.appendLine("      <Param name=\"DataProvenance\" value=\"$safeProvenance\" ucd=\"meta.note\"/>")

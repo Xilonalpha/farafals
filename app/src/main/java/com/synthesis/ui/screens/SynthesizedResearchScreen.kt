@@ -936,6 +936,9 @@ internal fun buildStructuredResearchExport(entity: SynthesizedResearchEntity): S
 
     return org.json.JSONObject().apply {
         put("schema_version", "1.1")
+        put("exporter_build", org.json.JSONObject().apply {
+            com.synthesis.AppBuildIdentity.current.fields().forEach { (key,value) -> put(key,value ?: org.json.JSONObject.NULL) }
+        })
         put("id", entity.id)
         put("title", entity.title)
         put("target_name", entity.targetName)

@@ -84,4 +84,67 @@ class HunterSignalHistoryTest {
         assertEquals(12, history.size)
         assertEquals(3.9, history.first().getDouble("period"), 1e-12)
     }
+
+    @Test fun monoReevaluationDoesNotOverwritePriorEvidence() {
+        val raw = "{\"tic\":231717326,\"candidateDips\":[{\"duration\":1.2}]}"
+        val same = "{\"candidateDips\":[{\"duration\":1.200}],\"tic\":231717326}"
+        val revised = raw.replace("1.2","1.3")
+        val key = HunterSignalHistory.monoReceiptKey("campaign","digest",tic,raw)
+        assertTrue(key.matches(Regex("mono_screen_[0-9a-f]{64}")))
+        assertEquals(key,HunterSignalHistory.monoReceiptKey("campaign","digest",tic,same))
+        assertNotEquals(key,HunterSignalHistory.monoReceiptKey("campaign","digest",tic,revised))
+        assertNotEquals(key,HunterSignalHistory.monoReceiptKey("campaign","new-digest",tic,raw))
+        val legacyKey = "mono_screen_" + HunterResumableTransport.sha("campaign:digest:$tic".toByteArray())
+        assertNotEquals(key,legacyKey)
+    }
+
+    @Test fun replacementConservesEveryLegacyTimingRowAndQuarantinesRawWithoutPromotion() {
+        val category = HunterStatus.Kind.KNOWN_UNCONFIRMED
+        val rows = (0..14).map { row(2.5+it*.1,3041.6,category) }
+        val invalid = JSONObject(rows[0].toString()).put("tic", tic+1)
+        val hot = org.json.JSONArray(rows).put(invalid).put("ambiguous").toString()
+        val malformed = "{ broken legacy receipt"
+        val global = row(9.0,3041.6,category,tic+2).toString()
+        val old = HunterSignalHistory.preserveBeforeReplacement(hot,malformed,global,tic,emptyMap<String,String>())
+        assertEquals(16,old.keys.count { it.startsWith("signal_timing_archive_") })
+        assertTrue(old.values.contains(hot))
+        assertTrue(old.values.contains(malformed))
+        assertEquals(2,old.keys.count { it.startsWith("signal_legacy_quarantine_") })
+        assertEquals(15,HunterSignalHistory.read(null,null,old,tic).size)
+        assertEquals(1,HunterSignalHistory.read(null,null,old,tic+2).size)
+        assertTrue(HunterSignalHistory.read(null,null,old,tic+1).isEmpty())
+        assertTrue(HunterSignalHistory.read(null,null,old,tic).all { HunterSignalHistory.latestReview(it.toString()) == null })
+        assertTrue(HunterSignalHistory.previouslyAlertable(rows[0],HunterSignalHistory.read(null,null,old,tic)))
+        // Simulate a second migration/update or a restored preference map.
+        assertTrue(HunterSignalHistory.preserveBeforeReplacement(hot,malformed,global,tic,old).isEmpty())
+        for ((key,value) in old) {
+            assertTrue(key.endsWith(HunterResumableTransport.sha(value.toByteArray(Charsets.UTF_8))))
+        }
+    }
+
+    @Test fun verifiedLegacyReviewIsAvailableAfterReplacingHotAndLatest() {
+        val category = HunterStatus.Kind.NO_CATALOG_MATCH
+        fun product(sector: Int, digest: String): JSONObject {
+            val file = "tess2021336043614-s%04d-%016d-0217-s_lc.fits".format(sector,tic)
+            return JSONObject().put("sector",sector).put("filename",file).put("sha256",digest)
+                .put("url",com.synthesis.engine.xilon.HunterProduct(tic,sector,file).url)
+                .put("fluxColumn","PDCSAP_FLUX").put("timeReference","BTJD_TDB").put("cadenceSeconds",120)
+                .put("samplingPolicy","NATIVE_TIMESTAMPS").put("qualityPolicy","QUALITY_ZERO")
+                .put("rawCadences",6000).put("retainedCadences",5999)
+        }
+        val a = product(46,"a".repeat(64))
+        val b = product(47,"b".repeat(64))
+        val raw = row(2.5,3041.6,category).put("review", HunterEvidenceIdentity.REVIEW)
+            .put("sectorA",46).put("shaA",a.getString("sha256")).put("fileA",a.getString("filename"))
+            .put("sectorB",47).put("shaB",b.getString("sha256")).put("fileB",b.getString("filename"))
+            .put("discoveryProducts",org.json.JSONArray().put(a)).put("validationProducts",org.json.JSONArray().put(b)).toString()
+        assertNotNull(HunterSignalHistory.latestReview(raw))
+        val saved = HunterSignalHistory.preserveBeforeReplacement("[$raw]",raw,raw,tic,emptyMap<String,String>())
+        assertEquals(1,saved.size)
+        val entry = saved.entries.single()
+        assertTrue(entry.key.startsWith("signal_archive_"))
+        assertNotNull(HunterEvidenceIdentity.archiveRow(entry.key,entry.value))
+        assertEquals(1,HunterSignalHistory.read(null,null,saved,tic).size)
+        assertTrue(HunterSignalHistory.preserveBeforeReplacement("[$raw]",raw,raw,tic,saved).isEmpty())
+    }
 }

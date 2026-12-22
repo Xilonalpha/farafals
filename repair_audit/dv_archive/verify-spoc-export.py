@@ -23,7 +23,11 @@ for receipt in receipts:
         "sectors_observed_mask_index_0_is_sector_0", "tce_number",
         "official_period_days_decimal", "official_epoch_btjd_tdb_decimal",
         "pipeline_task_id", "bootstrap_transit_count", "bootstrap_significance_decimal",
+        "exporter_app_version_name", "exporter_app_version_code", "exporter_app_application_id",
+        "exporter_source_git_head", "exporter_source_git_state", "exporter_source_exact_git_commit",
     }
+    assert d["exporter_source_git_state"] == "UNKNOWN"
+    assert d["exporter_source_exact_git_commit"] is None
     assert d["source"] == "NASA TESS SPOC / MAST Data Validation Results XML"
     assert d["scope"] == "Official archived TCE only; not a local detection FAP or a planet probability"
     assert d["schema"] == "syntesys.tess-spoc-dvr-bootstrap-receipt.v1"

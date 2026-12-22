@@ -85,7 +85,7 @@ fun LivePhotometryView(
                 }
             } },
             confirmButton = { TextButton(enabled = fluxConfirmed && timeConfirmed && detector in setOf("CCD", "DSLR") && binning in setOf("1x1", "2x2", "3x3", "4x4") && exposure.toDoubleOrNull()?.let { it.isFinite() && it > 0 } == true && filter.isNotBlank(), onClick = {
-                onGenerateAavsoExoplanet(com.synthesis.service.AavsoExoplanetMetadata("SINTESYS", detector, binning, exposure.toDouble(), filter, fluxConfirmed, timeConfirmed))
+                onGenerateAavsoExoplanet(com.synthesis.service.AavsoExoplanetMetadata("SINTESYS ${com.synthesis.AppBuildIdentity.current.label()}", detector, binning, exposure.toDouble(), filter, fluxConfirmed, timeConfirmed))
                 showAavsoDialog = false
             }) { Text("Generează") } },
             dismissButton = { TextButton(onClick = { showAavsoDialog = false }) { Text("Anulează") } }

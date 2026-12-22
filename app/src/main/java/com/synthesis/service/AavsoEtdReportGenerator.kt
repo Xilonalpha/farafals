@@ -110,6 +110,7 @@ class AavsoEtdReportGenerator @Inject constructor() {
         sb.appendLine("PRIMARY_COMP_STAR      : $compLabel (V=$compMagStr)")
         sb.appendLine("CHECK_STAR             : $checkLabel (V=$checkMagStr)")
         sb.appendLine("REDUCTION_SOFTWARE     : SYNTHESIS On-Device Photometry Pipeline")
+        sb.appendLine("EXPORT_SOFTWARE        : ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("------------------------------------------------------------------------")
         sb.appendLine("TRANSIT DIAGNOSTICS:")
         sb.appendLine("DETECTION_STATUS       : ${if (hasDetectedEvent) "EVENT_DETECTED" else "NO_VALIDATED_TRANSIT_DETECTED"}")
@@ -216,7 +217,7 @@ class AavsoEtdReportGenerator @Inject constructor() {
         // SYN-472: Never fabricate observer code from observerName or truncate explicit OBSCODE
         val obsCode = session.aavsoObserverCode.trim().uppercase(Locale.US).ifBlank { "NA" }
         sb.appendLine("#OBSCODE=$obsCode")
-        sb.appendLine("#SOFTWARE=SYNTHESIS Mobile Photometry Engine")
+        sb.appendLine("#SOFTWARE=SYNTHESIS Mobile Photometry Engine ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("#DELIM=,")
         sb.appendLine("#DATE=DIAGNOSTIC_ONLY")
         sb.appendLine("#TIMESCALE=${session.timeScale.label}")

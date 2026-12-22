@@ -109,6 +109,7 @@ internal object PlanetHunterEvidenceExport {
         val monos = monoScreens(s, archiveAudit).iterator()
         val root=JsonObject().apply {
             addProperty("schema","sintesys-planet-hunter-evidence/2")
+            add("exporter_build",rawGson.toJsonTree(com.synthesis.AppBuildIdentity.current.fields()))
             addProperty("status", when {
                 candidate!=null || rows.hasNext() -> "LOCAL_REVIEW_NOT_CONFIRMED"
                 monos.hasNext() -> "SINGLE_DIP_SCREEN_ONLY"
@@ -193,7 +194,8 @@ internal object PlanetHunterEvidenceExport {
         val common=listOf("evidence_status","fap_status","period_uncertainty_days","epoch_uncertainty_btjd_days","depth_uncertainty_ppm","duration_uncertainty_hours",
             "uncertainty_status","score_units","selected_pair_at_export","stored_run_status","resolved_target_count",
             "saved_review_count","exported_at_epoch_millis","source_scope")
-        val columns=common+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
+        val buildFields=com.synthesis.AppBuildIdentity.current.fields()
+        val columns=common+buildFields.keys.map { "exporter_$it" }+scalars+provenance.map { "source_$it" }+listOf("full_signal_record_json", "scope_not_evaluated_json", "eb_withheld_json","single_dip_screen_json",
             "mono_epoch_btjd", "mono_sector", "mono_product_sha256")+monoFields.map { "mono_$it" }+
             listOf("declared_product_linkage", "fits_bytes_rechecked_on_export", "rejected_archive_receipt_count",
                 "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count")
@@ -215,7 +217,7 @@ internal object PlanetHunterEvidenceExport {
                 if (mono!=null) "single_dip_product" else if (candidate!=null) "candidate_roster" else "last_run")
             val dip = mono?.getAsJsonArray("candidateDips")?.get(0)?.takeIf { it.isJsonObject }?.asJsonObject
             val measurement = dip?.get("measurement")?.takeIf { it.isJsonObject }?.asJsonObject
-            val payload=values+scalars.map { numberOrText(candidate ?: mono,it) }+provenance.map { numberOrText(source,it) }+
+            val payload=values+buildFields.values.map { it.orEmpty() }+scalars.map { numberOrText(candidate ?: mono,it) }+provenance.map { numberOrText(source,it) }+
                 listOf(candidate?.let { rawGson.toJson(it) }.orEmpty(),
                     source?.get("scopeNotEvaluated")?.let { rawGson.toJson(it) }.orEmpty(),
                     source?.get("ebWithheld")?.let { rawGson.toJson(it) }.orEmpty(),
@@ -236,6 +238,7 @@ internal object PlanetHunterEvidenceExport {
         if (audit.rejectedEntries != 0L || audit.rejectedLegacyKeys != 0L || audit.rejectedMonoKeys != 0L) {
             val diagnostic = MutableList(columns.size) { "" }
             diagnostic[0] = "RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"
+            buildFields.values.forEachIndexed { index, value -> diagnostic[common.size+index]=value.orEmpty() }
             diagnostic[columns.size - 3] = audit.rejectedEntries.toString()
             diagnostic[columns.size - 2] = audit.rejectedLegacyKeys.toString()
             diagnostic[columns.size - 1] = audit.rejectedMonoKeys.toString()

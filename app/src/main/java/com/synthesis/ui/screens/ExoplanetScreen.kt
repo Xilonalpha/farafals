@@ -417,7 +417,7 @@ fun ExoplanetScreen(
                                 label = {
                                     Text(
                                         when (filter) {
-                                            ExoplanetFilter.ALL -> "All Candidates"
+                                            ExoplanetFilter.ALL -> filter.title
                                             ExoplanetFilter.PURE_TIC_NO_TOI -> "TIC records"
                                             else -> filter.title
                                         },
@@ -716,12 +716,13 @@ private fun ArchiveDiskPageActions(offset: Long, next: Long?, setOffset: (Long) 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExoplanetCandidateCard(
     candidate: ExoplanetCandidate,
     onScanXilon: (String) -> Unit = {}
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(candidate.archiveObjectKey, candidate.toiId, candidate.ticId) { mutableStateOf(false) }
     val populationFlags = archivePopulationFlags(candidate, applySingleStarHabitableZone = !candidate.isCircumbinary)
     val similarity = archiveRadiusTemperatureSimilarity(candidate)
     val radius = presentedArchiveRadius(candidate)
@@ -730,111 +731,118 @@ fun ExoplanetCandidateCard(
     )
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("archive_record_card"),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         shape = RoundedCornerShape(12.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
 
-            // Top Row: Name, Catalog Badge, Disposition
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(candidate.toiId, color = TextPrimary, style = MaterialTheme.typography.titleMedium)
-                    val identifiers = listOfNotNull(
-                        candidate.ticId.takeIf { it.isNotBlank() },
-                        candidate.officialToiId?.takeIf { it != candidate.toiId },
-                        candidate.kicId,
-                        candidate.officialKoiId?.takeIf { it != candidate.toiId }
-                    )
-                    if (identifiers.isNotEmpty()) {
-                        Text(identifiers.joinToString(" • "), color = TextSecondary, style = MaterialTheme.typography.labelMedium)
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // Catalog source badge
-                    Surface(
-                        color = Color(candidate.catalogSource.badgeColorHex).copy(alpha = 0.2f),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            tr(provenanceLabel) + " • " + candidate.catalogSource.displayName,
-                            color = Color(candidate.catalogSource.badgeColorHex),
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-
-                    DispositionBadge(candidate.disposition)
-                }
+            // The title and identifiers own all available width. Provenance and
+            // disposition never compete with them for horizontal space.
+            Text(
+                candidate.toiId, color = TextPrimary, style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth().testTag("archive_record_title")
+            )
+            val identifiers = archiveCardIdentifiers(candidate)
+            if (identifiers.isNotEmpty()) {
+                Text(
+                    identifiers.joinToString(" • "), color = TextSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.fillMaxWidth().testTag("archive_record_identifiers")
+                )
             }
 
-            // Badges row: Habitable Zone & ESI
-            if (populationFlags.inHabitableZone || (similarity ?: 0f) >= 0.70f || candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
-                        Surface(color = Color(0xFFFF1744).copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                            Text(if (candidate.officialToiId == null) "TIC • TOI status not established" else "TIC with catalog TOI match", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+            Spacer(Modifier.height(6.dp))
+            // A single wrapping badge group for both combined and NASA pages.
+            // Source provenance remains visible even when the source enum itself
+            // merely repeats the confirmed disposition.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().testTag("archive_record_badges"),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                val sourceLabel = archiveCardSourceLabel(candidate)
+                Surface(
+                    color = Color(candidate.catalogSource.badgeColorHex).copy(alpha = 0.2f),
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        listOfNotNull(tr(provenanceLabel), sourceLabel?.let { tr(it) }).joinToString(" • "),
+                        color = Color(candidate.catalogSource.badgeColorHex),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            .testTag("archive_record_provenance"),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+
+                DispositionBadge(candidate.disposition, Modifier.testTag("archive_record_disposition"))
+
+                if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                    Surface(color = Color(0xFFFF1744).copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                        Text(if (candidate.officialToiId == null) "TIC • TOI status not established" else "TIC with catalog TOI match", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                }
+                if (populationFlags.inHabitableZone) {
+                    Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                        Text("HABITABLE ZONE", color = AccentCyan, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                }
+                similarity?.let { esi ->
+                    if (esi >= 0.70f) {
+                        Surface(color = AccentGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                            Text("${tr("Radius–Teq similarity")}: ${String.format(Locale.US, "%.2f", esi)} / 1", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                         }
                     }
-                    if (populationFlags.inHabitableZone) {
-                        Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                            Text("HABITABLE ZONE", color = AccentCyan, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                        }
-                    }
-                    similarity?.let { esi ->
-                        if (esi >= 0.70f) {
-                            Surface(color = AccentGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                                Text("${tr("Radius–Teq similarity")}: ${String.format(Locale.US, "%.2f", esi)} / 1", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                            }
-                        }
-                    }
-                    if (populationFlags.unvetted && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
-                        Surface(color = AccentAmber.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                            Text("UNVETTED SIGNAL", color = AccentAmber, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                        }
+                }
+                if (populationFlags.unvetted && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                    Surface(color = AccentAmber.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
+                        Text("UNVETTED SIGNAL", color = AccentAmber, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Metrics Grid
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MetricColumn(
-                    if (radius.estimated) "EST. RADIUS" else "RADIUS",
-                    radius.formattedValue,
-                    if (radius.estimated) AccentAmber else if (radius.valueEarth != null) AccentCyan else TextSecondary,
-                    Modifier.weight(1f)
-                )
+            // Preserve a readable minimum width instead of forcing four tiny
+            // weighted columns on narrow displays or at larger font scales.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = if (maxWidth / LocalDensity.current.fontScale >= 360.dp) 4 else 2
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().testTag("archive_record_metrics"),
+                    maxItemsInEachRow = columns,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    MetricColumn(
+                        if (radius.estimated) "EST. RADIUS" else "RADIUS",
+                        radius.formattedValue,
+                        if (radius.estimated) AccentAmber else if (radius.valueEarth != null) AccentCyan else TextSecondary,
+                        Modifier.weight(1f)
+                    )
 
-                candidate.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 }?.let {
-                    MetricColumn("PERIOD", "${String.format(Locale.US, "%.1f", it)} d", AccentAmber, Modifier.weight(1f))
-                } ?: MetricColumn("PERIOD", "N/A", TextSecondary, Modifier.weight(1f))
+                    candidate.orbitalPeriodDays?.takeIf { it.isFinite() && it > 0.0 }?.let {
+                        MetricColumn("PERIOD", "${String.format(Locale.US, "%.1f", it)} d", AccentAmber, Modifier.weight(1f))
+                    } ?: MetricColumn("PERIOD", "N/A", TextSecondary, Modifier.weight(1f))
 
-                candidate.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }?.let {
-                    MetricColumn("TEMP", "${it.toInt()} K", if (candidate.isInHabitableZone) AccentCyan else TextPrimary, Modifier.weight(1f))
-                } ?: MetricColumn(
-                    if (candidate.effectiveTempK != null || candidate.discoveryMethod.equals("Imaging", true))
-                        stringResource(R.string.exoplanet_temperature_effective_model) else "TEMP",
-                    candidate.effectiveTempK?.takeIf { it.isFinite() && it > 0 }?.let { "${it.toInt()} K" } ?: "N/A",
-                    TextSecondary, Modifier.weight(1f)
-                )
+                    candidate.equilibriumTempK?.takeIf { it.isFinite() && it > 0.0 }?.let {
+                        MetricColumn("TEMP", "${it.toInt()} K", if (candidate.isInHabitableZone) AccentCyan else TextPrimary, Modifier.weight(1f))
+                    } ?: MetricColumn(
+                        if (candidate.effectiveTempK != null || candidate.discoveryMethod.equals("Imaging", true))
+                            stringResource(R.string.exoplanet_temperature_effective_model) else "TEMP",
+                        candidate.effectiveTempK?.takeIf { it.isFinite() && it > 0 }?.let { "${it.toInt()} K" } ?: "N/A",
+                        TextSecondary, Modifier.weight(1f)
+                    )
 
-                MetricColumn("TRIAGE", tr("Not rated"), TextSecondary, Modifier.weight(1f))
+                    MetricColumn("TRIAGE", tr("Not rated"), TextSecondary, Modifier.weight(1f))
+                }
             }
 
             // Expand / Collapse Action & Direct Scan Button
             Spacer(modifier = Modifier.height(8.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().testTag("archive_record_actions"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 TextButton(
                     onClick = { expanded = !expanded },
@@ -843,27 +851,25 @@ fun ExoplanetCandidateCard(
                     Text(if (expanded) "Hide Analysis" else "View Astrophysical Analysis", color = AccentCyan, style = MaterialTheme.typography.labelMedium)
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    candidate.stellarTessMagnitude?.takeIf { it.isFinite() }?.let {
-                        Text("${if (candidate.photometricBand in setOf("UNKNOWN", "Catalog_Mag")) tr("Mag (band unknown)") else candidate.photometricBand}: ${String.format(Locale.US, "%.1f", it)}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
-                    }
+                candidate.stellarTessMagnitude?.takeIf { it.isFinite() }?.let {
+                    Text("${if (candidate.photometricBand in setOf("UNKNOWN", "Catalog_Mag")) tr("Mag (band unknown)") else candidate.photometricBand}: ${String.format(Locale.US, "%.1f", it)}", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                }
 
-                    val rawTic = candidate.ticId.replace("TIC", "", ignoreCase = true).trim()
-                    if (rawTic.matches(Regex("[0-9]+")) && (rawTic.toLongOrNull() ?: 0L) > 0L) {
-                        FilledTonalButton(
-                            onClick = { onScanXilon(rawTic) },
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF1744).copy(alpha = 0.25f) else AccentCyan.copy(alpha = 0.2f),
-                                contentColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF5252) else AccentCyan
-                            ),
-                            shape = RoundedCornerShape(6.dp),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
-                            modifier = Modifier.minimumInteractiveComponentSize()
-                        ) {
-                            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(12.dp))
-                            Spacer(modifier = Modifier.width(3.dp))
-                            Text("SCAN XILON", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                        }
+                val rawTic = candidate.ticId.replace("TIC", "", ignoreCase = true).trim()
+                if (rawTic.matches(Regex("[0-9]+")) && (rawTic.toLongOrNull() ?: 0L) > 0L) {
+                    FilledTonalButton(
+                        onClick = { onScanXilon(rawTic) },
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF1744).copy(alpha = 0.25f) else AccentCyan.copy(alpha = 0.2f),
+                            contentColor = if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) Color(0xFFFF5252) else AccentCyan
+                        ),
+                        shape = RoundedCornerShape(6.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(12.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text("SCAN XILON", fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -971,12 +977,39 @@ fun ExoplanetCandidateCard(
     }
 }
 
+/** Presentation only; never change catalogue identity or filter membership. */
+internal fun archiveCardIdentifiers(candidate: ExoplanetCandidate): List<String> {
+    val title = candidate.toiId.trim()
+    val tic = candidate.ticId.trim().takeIf { it.isNotBlank() }?.let {
+        if (it.all(Char::isDigit)) "TIC $it" else it
+    }
+    val kic = candidate.kicId?.trim()?.takeIf { it.isNotBlank() }?.let {
+        if (it.all(Char::isDigit)) "KIC $it" else it
+    }
+    fun key(value: String) = value.trim().uppercase(Locale.ROOT).replace(Regex("\\s+"), "")
+    return listOfNotNull(tic, candidate.officialToiId, kic, candidate.officialKoiId)
+        .filter { it.isNotBlank() && key(it) != key(title) }.distinctBy(::key)
+}
+
+internal fun archiveCardSourceLabel(candidate: ExoplanetCandidate): String? {
+    val confirmedBadge = candidate.disposition in setOf(
+        TfopwgDisposition.CONFIRMED, TfopwgDisposition.CP, TfopwgDisposition.KP,
+        TfopwgDisposition.CONFIRMED_BENCHMARK
+    )
+    return when {
+        confirmedBadge && candidate.catalogSource == ExoplanetCatalogSource.CONFIRMED -> null
+        confirmedBadge && candidate.catalogSource == ExoplanetCatalogSource.CONFIRMED_BENCHMARK -> "Benchmark"
+        else -> candidate.catalogSource.displayName
+    }
+}
+
 @Composable
-fun DispositionBadge(disposition: TfopwgDisposition) {
+fun DispositionBadge(disposition: TfopwgDisposition, modifier: Modifier = Modifier) {
     val (color, label) = when (disposition) {
         TfopwgDisposition.PC, TfopwgDisposition.CANDIDATE -> AccentCyan to "CANDIDATE"
         TfopwgDisposition.APC -> AccentAmber to "AMBIGUOUS"
-        TfopwgDisposition.CONFIRMED, TfopwgDisposition.CP, TfopwgDisposition.KP -> AccentGreen to "CONFIRMED"
+        TfopwgDisposition.CONFIRMED, TfopwgDisposition.CP, TfopwgDisposition.KP,
+        TfopwgDisposition.CONFIRMED_BENCHMARK -> AccentGreen to "CONFIRMED"
         TfopwgDisposition.FP, TfopwgDisposition.FA -> AccentRed to "FALSE POSITIVE"
         else -> TextSecondary to disposition.name
     }
@@ -984,7 +1017,7 @@ fun DispositionBadge(disposition: TfopwgDisposition) {
         Text(
             label,
             color = color,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = modifier.padding(horizontal = 6.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall
         )
     }

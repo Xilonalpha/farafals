@@ -34,13 +34,14 @@ internal class TessSpocEvidenceExport private constructor(
     }
 
     companion object {
-        private val serializer = GsonBuilder().setPrettyPrinting().create()
+        private val serializer = GsonBuilder().serializeNulls().setPrettyPrinting().create()
 
         fun fromVerified(result: TessSpocDvBootstrapImporter.Evidence.Numeric): TessSpocEvidenceExport {
             val k = result.key
             check(TessSpocDvBootstrapImporter.verifiedSourceUrl(k) == result.sourceUrl)
             val json = JsonObject().apply {
                 addProperty("schema", "syntesys.tess-spoc-dvr-bootstrap-receipt.v1")
+                com.synthesis.AppBuildIdentity.current.fields().forEach { (k,v) -> addProperty("exporter_$k",v) }
                 addProperty("source", "NASA TESS SPOC / MAST Data Validation Results XML")
                 addProperty("scope", "Official archived TCE only; not a local detection FAP or a planet probability")
                 addProperty("product_filename", k.productFilename)

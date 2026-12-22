@@ -352,3 +352,13 @@ The audit routing table covers 1276 IDs. route-intake.py assigns work categories
 
 ## Common Kernel–Astra candidate, 22 December
 Revalidate all ten workflows on the exact new candidate after the shared 1d4e7c8 merge. [Independent Astropy and fixed B comparison](../planet_hunter/independent-astropy-grid-20261222/REPORT.md) does not justify replacing the production search. Corrected periodic review revision and actual test-harness defects; no FAP, no promotion changes, no catalogue migration changes. See [final acceptance evidence](ACCEPTANCE_COMMON_20261222.md). Device and international service failures must remain failures until genuinely verified, and TLS must remain intact.
+
+## Frozen product acceptance follow-up, 22 December
+
+User approved keeping the common scientific engine and stopping the full-grid
+research direction (no demonstrated gain on the independent sample).
+The next candidate addresses only archive card layout, exact running build
+identity and history-safe updates, in addition to the prior CI repairs.
+All ten workflows must run on the exact candidate; the latest APK and unsigned
+AAB must be built from its clean checkout (not a dirty pre-commit tree).
+See [follow-up acceptance scope](ACCEPTANCE_PRODUCT_20261222.md).

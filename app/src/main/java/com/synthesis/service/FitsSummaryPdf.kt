@@ -21,6 +21,7 @@ internal fun formatFitsSummary(metadata: FitsMetadata): String = buildString {
 internal fun writeFitsSummaryPdf(metadata: FitsMetadata, output: OutputStream) {
     require(metadata.width > 0 && metadata.height > 0) { "Antet FITS fără dimensiuni valide" }
     val lines = listOf("SINTESYS - FITS HEADER SUMMARY", "Parsed local FITS metadata. No scientific certification.") +
+        listOf("Export software: ${com.synthesis.AppBuildIdentity.current.label()}").flatMap { it.chunked(80) } +
         formatFitsSummary(metadata).lineSequence().flatMap { line -> line.chunked(80).asSequence() }.toList()
     val document = PdfDocument()
     try {

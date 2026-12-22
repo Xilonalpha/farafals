@@ -78,6 +78,12 @@ import retrofit2.HttpException
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings as Settings
 import com.synthesis.service.worker.AutonomousPlanetHunterSettings.Session
 
+private fun receiptWriterBuild() = JSONObject().apply {
+    com.synthesis.AppBuildIdentity.current.fields().forEach { (key, value) ->
+        put(key, value ?: JSONObject.NULL)
+    }
+}
+
 @Singleton
 internal class HunterSurveyRunner @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -555,6 +561,7 @@ internal class HunterSurveyRunner @Inject constructor(
         var hasReviewBox = false
         fun retainShortReview(review: JSONObject): String {
             val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                        .put("receiptWriterBuild", receiptWriterBuild())
                 .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane","SHORT_PERIOD")
                 .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                 .put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
@@ -1494,13 +1501,14 @@ internal class HunterSurveyRunner @Inject constructor(
             var updatedHistory = history
             val saved = result.rows.filter { candidate ->
                 candidate.put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
+                candidate.put("receiptWriterBuild", receiptWriterBuild())
                 if (HunterSignalHistory.alreadyReviewed(candidate, updatedHistory) ||
                     HunterSignalHistory.alreadyReviewed(candidate, completeHistory)) false
                 else { updatedHistory = listOf(candidate) + updatedHistory; true }
             }
             val reason = if (result.rows.isNotEmpty() && saved.isEmpty()) HunterStatus.of(Kind.DUPLICATE_REVIEW)
                 else result.status
-            val summary = JSONObject(snapshot.toString()).put("lastTic", tic).put("decision", reason.encode())
+            val summary = JSONObject(snapshot.toString()).put("receiptWriterBuild", receiptWriterBuild()).put("lastTic", tic).put("decision", reason.encode())
                 .put("completedGrids", org.json.JSONArray(result.completedGrids))
                 .put("coverageClaim", "EVALUATED_GRIDS_ONLY")
                 .put("shortBandPromoted", false)
@@ -1511,6 +1519,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     // Independent from accepted-signal history and notifications. Write first;
                     // a storage interruption must not move this target's scientific cursor.
                     val record = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                        .put("receiptWriterBuild", receiptWriterBuild())
                         .put("tic", tic).put("campaign", campaign.name).put("seedPair",pair.name)
                         .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                         .put("inputIdentity",digest).put("inputIdentitySha256",sha(digest.toByteArray(Charsets.UTF_8)))
@@ -1553,12 +1562,29 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putLong(Settings.PROCESSED, prefs.getLong(Settings.PROCESSED, 0) + 1)
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 result.monoScreen?.let { mono ->
+                    mono.put("receiptWriterBuild", receiptWriterBuild())
                     if (mono.optJSONArray("candidateDips")?.length() == 1) {
-                        val key = sha((scope + ":" + digest + ":" + tic).toByteArray(Charsets.UTF_8))
-                        tx.putString("mono_screen_$key",mono.toString())
+                        val raw = mono.toString()
+                        val key = HunterSignalHistory.monoReceiptKey(scope,digest,tic,raw)
+                        // A content-addressed re-evaluation is separate history, not a
+                        // replacement of the earlier campaign receipt. Keep the legacy key.
+                        if (!prefs.contains(key)) tx.putString(key,raw)
+                        else {
+                            val existing = HunterEvidenceIdentity.obj(prefs.getString(key,null))
+                            val incoming = HunterEvidenceIdentity.obj(raw)
+                            check(existing != null && incoming != null &&
+                                HunterEvidenceIdentity.canonicalHash(existing) == HunterEvidenceIdentity.canonicalHash(incoming)) {
+                                "Mono archive digest collision or corruption"
+                            }
+                        }
                     }
                 }
                 if (saved.isNotEmpty()) {
+                    // Conserve legacy rows and rejected raw data in the same commit
+                    // before replacing the bounded cache and global latest pointer.
+                    HunterSignalHistory.preserveBeforeReplacement(hotJson, latestJson,
+                        prefs.getString(Settings.LATEST, null), tic, prefs.all)
+                        .forEach { (key, value) -> tx.putString(key, value) }
                     val compactRoster = JSONObject(summary.toString())
                     compactRoster.optJSONObject("ebWithheld")?.remove("ticIds")
                     saved.forEach { receipt ->

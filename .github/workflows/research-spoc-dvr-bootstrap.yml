@@ -9,6 +9,8 @@ on:
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocDvrTransport.kt'
       - 'repair_audit/dv_archive/OfficialDvrReplay.kt'
       - 'app/src/main/java/com/synthesis/engine/validation/TessSpocEvidenceExport.kt'
+      - 'app/src/main/java/com/synthesis/AppBuildIdentity.kt'
+      - 'repair_audit/StandaloneUnknownBuildConfig.kt'
       - 'repair_audit/dv_archive/OfficialDvrExportReplay.kt'
       - 'repair_audit/dv_archive/verify-spoc-export.py'
       - 'repair_audit/dv_archive/OFFICIAL_SPOC_BOOTSTRAP.md'
@@ -55,6 +57,7 @@ jobs:
           "$RUNNER_TEMP/kotlinc/bin/kotlinc" -cp "$RUNNER_TEMP/gson.jar" \
             app/src/main/java/com/synthesis/engine/validation/TessSpocDvBootstrapImporter.kt \
             app/src/main/java/com/synthesis/engine/validation/TessSpocEvidenceExport.kt \
+            app/src/main/java/com/synthesis/AppBuildIdentity.kt repair_audit/StandaloneUnknownBuildConfig.kt \
             repair_audit/dv_archive/OfficialDvrExportReplay.kt -include-runtime -d "$RUNNER_TEMP/dvr-export.jar"
           java -cp "$RUNNER_TEMP/dvr-export.jar:$RUNNER_TEMP/gson.jar" OfficialDvrExportReplayKt dvr-evidence dvr-evidence/receipts
           python3 repair_audit/dv_archive/verify-spoc-export.py dvr-evidence dvr-evidence/receipts | tee dvr-evidence/receipt-checks.log

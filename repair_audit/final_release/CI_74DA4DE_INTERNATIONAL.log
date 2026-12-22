@@ -1,0 +1,16 @@
+2026-12-22T11:00:46.1259164Z     SIMBAD paging unavailable IO_InterruptedIOException
+2026-12-22T11:00:46.1259803Z     SIMBAD simbad.cfa.harvard.edu: IO_InterruptedIOException
+2026-12-22T11:00:55.0258068Z     SIMBAD paging unavailable TRANSPORT_TIMEOUT
+2026-12-22T11:00:55.0258992Z     SIMBAD simbad.idia.ac.za: TRANSPORT_TIMEOUT
+2026-12-22T11:00:56.7256831Z     SIMBAD HTTP 404
+2026-12-22T11:00:56.7257154Z     SIMBAD paging unavailable HTTP_404
+2026-12-22T11:00:56.7257468Z     SIMBAD simbad.cds.unistra.fr: HTTP_404
+2026-12-22T11:01:18.7257262Z     SIMBAD paging unavailable IO_InterruptedIOException
+2026-12-22T11:01:19.6256794Z     SIMBAD simbad.cfa.harvard.edu: IO_InterruptedIOException
+2026-12-22T11:01:19.6257595Z     SIMBAD UNAVAILABLE 0
+2026-12-22T11:01:19.6258927Z     Exoplanet.eu POSITIONAL_RESULTS_UNVERIFIED 4
+2026-12-22T11:01:19.6259266Z     ESO ObsCore pointings POSITIONAL_RESULTS_UNVERIFIED 248
+2026-12-22T11:01:19.6259614Z InternationalLiveTest > toi700 FAILED
+2026-12-22T11:01:19.6260720Z     java.lang.AssertionError: Official provider diagnostics: SIMBAD [simbad.cfa.harvard.edu: IO_InterruptedIOException, simbad.idia.ac.za: TRANSPORT_TIMEOUT, simbad.cds.unistra.fr: HTTP_404, simbad.cfa.harvard.edu: IO_InterruptedIOException]
+2026-12-22T11:01:27.7257622Z 2 tests completed, 1 failed
+2026-12-22T11:01:27.9313591Z BUILD FAILED in 4m 45s

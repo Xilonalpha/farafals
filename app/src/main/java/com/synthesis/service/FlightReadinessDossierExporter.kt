@@ -45,6 +45,7 @@ class FlightReadinessDossierExporter private constructor(private val cacheDirect
         gson.toJsonTree(dossier).asJsonObject.apply {
             // The engine's legacy comparison digest is not a digest of this export.
             remove("verificationHash")
+            add("exporter_build",gson.toJsonTree(com.synthesis.AppBuildIdentity.current.fields()))
             addProperty("reportScope","LOCAL_BENCHMARK_COMPARISON_ONLY_NOT_NASA_ESA_CERTIFICATION")
             addProperty("digestScope","COMPACT_JSON_PAYLOAD_WITHOUT_LOCAL_PAYLOAD_SHA256")
         }
@@ -61,6 +62,7 @@ class FlightReadinessDossierExporter private constructor(private val cacheDirect
         val tolStr = String.format(Locale.US, "%.1f", dossier.maxErrorTolerancePercent)
         val sb = StringBuilder()
         sb.appendLine("# ASTROPHYSICS SOLVER VERIFICATION & VALIDATION (V&V) REPORT")
+        sb.appendLine("**Export software:** ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("Local benchmark comparison only. Not a NASA/ESA certification or operational readiness assessment.")
         sb.appendLine()
         sb.appendLine("**Dossier ID:** `${dossier.dossierId}`")

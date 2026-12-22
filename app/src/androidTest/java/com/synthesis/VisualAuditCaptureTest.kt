@@ -288,6 +288,23 @@ class VisualAuditCaptureTest {
             }
             archive.performScrollToNode(hasTestTag("archive_combined_counts"))
             tag("archive_combined_counts").assertIsDisplayed()
+            // Exercise the real viewport/orientation/font-scale in this
+            // existing emulator matrix, separately from constrained-card
+            // Compose measurements. No artificial density override here.
+            archive.performScrollToNode(hasTestTag("archive_record_title"))
+            val titleNodes = ui.onAllNodesWithTag("archive_record_title", useUnmergedTree = true)
+            val cardNodes = ui.onAllNodesWithTag("archive_record_card", useUnmergedTree = true)
+            val observedTitle = titleNodes.onFirst()
+            val observedCard = cardNodes.onFirst()
+            val titleBounds = observedTitle.getUnclippedBoundsInRoot()
+            val cardBounds = observedCard.getUnclippedBoundsInRoot()
+            val titleWidth = titleBounds.right - titleBounds.left
+            val cardWidth = cardBounds.right - cardBounds.left
+            check(kotlin.math.abs((titleWidth - cardWidth).value + 24f) <= 1f) {
+                "Archive title does not occupy full card content width: title=$titleWidth card=$cardWidth"
+            }
+            capture("exoplanet-archive-record-layout")
+            archive.performScrollToNode(hasTestTag("archive_combined_counts"))
             if (ui.onAllNodesWithTag("archive_combined_next").fetchSemanticsNodes().isNotEmpty()) {
                 tag("archive_combined_next").performScrollTo()
                 tap("archive_combined_next")

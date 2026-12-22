@@ -7,6 +7,32 @@ plugins {
     id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
+// Compute source identity from the actual checkout, never a caller-provided SHA.
+// Providers track command output as a configuration input (including HEAD changes).
+fun observedGit(vararg args: String): String? = runCatching {
+    val result = providers.exec {
+        workingDir(rootDir)
+        commandLine(listOf("git") + args)
+        isIgnoreExitValue = true
+    }
+    if (result.result.get().exitValue == 0) result.standardOutput.asText.get().trim() else null
+}.getOrNull()
+
+val observedHead = observedGit("rev-parse", "--verify", "HEAD")?.takeIf {
+    it.matches(Regex("[0-9a-f]{40}"))
+}
+val observedTrackedStatus = observedGit("status", "--porcelain=v1", "--untracked-files=no")
+val observedUntrackedInputs = observedGit("ls-files", "--others", "--exclude-standard", "--",
+    "app", "gradle", "build.gradle.kts", "settings.gradle.kts", "gradle.properties",
+    "gradlew", "gradlew.bat", "buildSrc", "build-logic", "libs")
+val claimedCiHead = providers.environmentVariable("GITHUB_SHA").orNull
+val sourceState = when {
+    observedHead == null || observedTrackedStatus == null || observedUntrackedInputs == null -> "UNKNOWN"
+    claimedCiHead != null && claimedCiHead != observedHead -> "CI_HEAD_MISMATCH"
+    observedTrackedStatus.isNotEmpty() || observedUntrackedInputs.isNotEmpty() -> "DIRTY"
+    else -> "CLEAN"
+}
+
 android {
     bundle { language { enableSplit = false } }
     namespace = "com.synthesis"
@@ -30,6 +56,8 @@ android {
         targetSdk = 36
         versionCode = providers.gradleProperty("playVersionCode").orNull?.toInt() ?: 71
         versionName = "7.1"
+        buildConfigField("String", "SOURCE_GIT_HEAD", "\"${observedHead ?: "UNKNOWN"}\"")
+        buildConfigField("String", "SOURCE_GIT_STATE", "\"$sourceState\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

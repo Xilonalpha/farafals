@@ -447,7 +447,7 @@ fun HomeScreen(
                                         shape = RoundedCornerShape(4.dp)
                                     ) {
                                         Text(
-                                            if (syncInfo.isOnline) "ONLINE • v7.0" else "STANDBY • v7.0",
+                                            androidx.compose.ui.res.stringResource(if (syncInfo.isOnline) com.synthesis.R.string.home_online_version else com.synthesis.R.string.home_standby_version, com.synthesis.AppBuildIdentity.current.versionName),
                                             color = if (syncInfo.isOnline) AccentGreen else AccentAmber,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
@@ -457,7 +457,7 @@ fun HomeScreen(
                                     }
                                 }
                                 Text(
-                                    "Observator & Astrofizică Multi-Catalog • v7.0",
+                                    androidx.compose.ui.res.stringResource(com.synthesis.R.string.home_observatory_version, com.synthesis.AppBuildIdentity.current.versionName),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = TextSecondary,
                                     fontSize = 11.sp
@@ -631,17 +631,38 @@ fun HomeScreen(
                             )
                         }
                         Text(
-                            "Observator & Astrofizică Multi-Catalog • v7.0",
+                            androidx.compose.ui.res.stringResource(com.synthesis.R.string.home_observatory_version, com.synthesis.AppBuildIdentity.current.versionName),
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
                         Text(
-                            if (syncInfo.isOnline) "ONLINE • v7.0" else "STANDBY • v7.0",
+                            androidx.compose.ui.res.stringResource(if (syncInfo.isOnline) com.synthesis.R.string.home_online_version else com.synthesis.R.string.home_standby_version, com.synthesis.AppBuildIdentity.current.versionName),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (syncInfo.isOnline) AccentGreen else AccentAmber,
                             fontWeight = FontWeight.Bold
                         )
                     }
+                }
+            }
+
+            item(key = "home_build_identity") {
+                val build = com.synthesis.AppBuildIdentity.current
+                val state = when (build.sourceState) {
+                    "CLEAN" -> com.synthesis.R.string.build_source_clean
+                    "DIRTY" -> com.synthesis.R.string.build_source_dirty
+                    "CI_HEAD_MISMATCH" -> com.synthesis.R.string.build_source_ci_mismatch
+                    else -> com.synthesis.R.string.build_source_unknown
+                }
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    androidx.compose.material3.Text(
+                        text = androidx.compose.ui.res.stringResource(com.synthesis.R.string.build_identity_label,
+                            build.versionName, build.versionCode,
+                            androidx.compose.ui.res.stringResource(state), build.head ?: "UNKNOWN", build.applicationId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        modifier = Modifier.fillMaxWidth().testTag("home_build_identity"),
+                        softWrap = true
+                    )
                 }
             }
 

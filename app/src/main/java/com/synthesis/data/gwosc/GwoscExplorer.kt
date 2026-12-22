@@ -142,9 +142,10 @@ internal object GwoscExplorer {
         fun cell(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
         val writer = stream.writer(Charsets.UTF_8).buffered()
         val s = strain.product
-        writer.write("event_version,detector,sample_hz,source_url,gzip_sha256,segment_start_gps,sample_index,strain_h")
+        writer.write("event_version,detector,sample_hz,source_url,gzip_sha256,segment_start_gps,exporter_build,exporter_application_id,sample_index,strain_h")
         writer.newLine()
-        val meta = listOf(strain.event.id, s.detector, SAMPLE_HZ.toString(), s.source, strain.sha256, s.startGps.toString())
+        val meta = listOf(strain.event.id, s.detector, SAMPLE_HZ.toString(), s.source, strain.sha256, s.startGps.toString(), com.synthesis.AppBuildIdentity.current.label(),
+            com.synthesis.AppBuildIdentity.current.applicationId)
             .joinToString(",") { cell(it) }
         strain.samples.forEachIndexed { index, value ->
             writer.write(meta)

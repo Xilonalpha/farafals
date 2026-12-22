@@ -20,6 +20,8 @@ internal object TranslationsEnumsAndDialogs {
 
         // ExoplanetFilter & ExoplanetCatalogSource & ExoplanetSyncBadgeState
         QuadText("All Candidates", "Toți candidații", "Tutti i candidati", "Alle Kandidaten"),
+        QuadText("All records", "Toate înregistrările", "Tutti i record", "Alle Datensätze"),
+        QuadText("Benchmark", "Referință", "Benchmark", "Referenz"),
         QuadText("New Unvetted Worlds", "Lumi Noi Nevalidate", "Nuovi Mondi Non Validati", "Neue Ungeprüfte Welten"),
         QuadText("TIC Without TOI", "TIC Fără TOI", "TIC Senza TOI", "TIC Ohne TOI"),
         QuadText("Confirmed Planets", "Confirmate", "Pianeti Confermati", "Bestätigte Planeten"),

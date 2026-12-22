@@ -120,6 +120,10 @@ class RealVettingPdfExporter @Inject constructor() {
         y += 14f
         canvas.drawText("Internal review only, no ExoFOP certification | $utcNow | Catalog: ${detection.archivalCrossMatch.canonicalName}", 32f, y, bodyPaint)
         y += 12f
+        canvas.drawText("Export software: v${com.synthesis.AppBuildIdentity.current.versionName} (${com.synthesis.AppBuildIdentity.current.versionCode}) | ${com.synthesis.AppBuildIdentity.current.sourceState}", 32f, y, bodyPaint)
+        y += 12f
+        canvas.drawText("Git HEAD: ${com.synthesis.AppBuildIdentity.current.head ?: "UNKNOWN"}", 32f, y, bodyPaint)
+        y += 12f
         canvas.drawText("ExoFOP URL: https://exofop.ipac.caltech.edu/tess/target.php?id=$cleanTic", 32f, y, bodyPaint)
         y += 8f
         canvas.drawLine(32f, y, 563f, y, linePaint)
@@ -474,6 +478,9 @@ class RealVettingPdfExporter @Inject constructor() {
             metricRow("fits_bls", "mast_primary_query_fully_paged", it.mastPrimaryRosterComplete, "boolean", "MAST")
             if (it.preserveNativeSampling)
                 metricRow("fits_bls", "detrending", "EXACT_CENTERED_24H_MEDIAN", "method", it.dataUri)
+        }
+        com.synthesis.AppBuildIdentity.current.fields().forEach { (key,value) ->
+            metricRow("export_software",key,value,"text","running_exporter_not_historical_analysis")
         }
         metricRow("report","export_scope","INTERNAL_REVIEW_ONLY","status","no_ExoFOP_certification")
         metricRow("vetting", "overall_status", vetting?.overallStatus?.name ?: "NOT_RUN", "status", "local_vetting")

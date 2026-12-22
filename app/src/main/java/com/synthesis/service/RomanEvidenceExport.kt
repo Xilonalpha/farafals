@@ -86,7 +86,7 @@ internal data class RomanArchiveReceipt(
         "decision_reason" to if (productSha256 == null) "METADATA_DOES_NOT_VALIDATE_PHOTOMETRY_OR_A_DETECTION"
             else "COMMISSIONING_FILE_INTEGRITY_ONLY_NO_DETECTION",
         "false_alarm_probability" to null,
-    )
+    ) + com.synthesis.AppBuildIdentity.current.fields().mapKeys { "exporter_${it.key}" }
 }
 
 internal object RomanEvidenceExport {

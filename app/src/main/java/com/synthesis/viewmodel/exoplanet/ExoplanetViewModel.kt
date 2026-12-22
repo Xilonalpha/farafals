@@ -26,7 +26,7 @@ enum class ExoplanetFilter(
     val displayName: String = title,
     val badgeColorHex: Long = 0xFF00E5FF
 ) {
-    ALL("Toate Candidates"),
+    ALL("All records"),
     PURE_TIC_NO_TOI("🪐 TIC with no verified TOI", badgeColorHex = 0xFFFF1744),
     UNVETTED_NEW_WORLDS("Lumi Noi Nevalidate", badgeColorHex = 0xFFE040FB),
     HABITABLE_ZONE("Zona Habitabilă", badgeColorHex = 0xFF00E5FF),

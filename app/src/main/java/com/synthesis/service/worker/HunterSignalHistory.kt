@@ -27,6 +27,82 @@ internal object HunterSignalHistory {
         return true
     }
 
+    /** Re-evaluation of one mono campaign must retain prior receipts from that input. */
+    fun monoReceiptKey(scope: String, inputDigest: String, tic: Long, raw: String): String {
+        val scopeKey = HunterResumableTransport.sha("$scope:$inputDigest:$tic".toByteArray(Charsets.UTF_8))
+        val row = HunterEvidenceIdentity.obj(raw)
+        val content = row?.let(HunterEvidenceIdentity::canonicalHash)
+            ?: HunterResumableTransport.sha(raw.toByteArray(Charsets.UTF_8))
+        return "mono_screen_" + HunterResumableTransport.sha("MONO_RECEIPT_V2:$scopeKey:$content"
+            .toByteArray(Charsets.UTF_8))
+    }
+
+    private const val TIMING_ARCHIVE = "signal_timing_archive_"
+    private const val LEGACY_QUARANTINE = "signal_legacy_quarantine_"
+
+    private fun timingArchiveRow(key: String, raw: String): com.google.gson.JsonObject? {
+        if (key != TIMING_ARCHIVE + HunterResumableTransport.sha(raw.toByteArray(Charsets.UTF_8))) return null
+        return HunterEvidenceIdentity.obj(raw)?.takeIf { timingOnly(it) && usable(it, null) }
+    }
+
+    /**
+     * Never discard an older value when replacing the bounded hot cache, including on an
+     * upgrade from versions predating append-only review receipts. Verified review rows
+     * go to the existing export-compatible archive; timing-only historical data stays
+     * available for matching, never review export; malformed or mismatched data is kept
+     * byte-for-byte in quarantine without trusting it as evidence. Equivalent archived
+     * rows are not copied again. The caller commits this with the new cursor/receipt.
+     */
+    fun preserveBeforeReplacement(history: String?, legacy: String?, globalLatest: String?,
+                                  expectedTic: Long, archive: Map<String, *>): Map<String, String> {
+        val known = hashSetOf<String>()
+        for ((key, raw) in archive) {
+            if (raw !is String) continue
+            val row = when {
+                key.startsWith("signal_archive_") -> HunterEvidenceIdentity.archiveRow(key, raw)
+                key.startsWith(TIMING_ARCHIVE) -> timingArchiveRow(key, raw)
+                else -> null
+            }
+            if (row != null) known.add(HunterEvidenceIdentity.canonicalHash(row))
+        }
+        val additions = linkedMapOf<String, String>()
+        fun store(prefix: String, raw: String) {
+            val key = prefix + HunterResumableTransport.sha(raw.toByteArray(Charsets.UTF_8))
+            // A present identical receipt is already conserved. If an archive value
+            // under this digest were corrupt, don't overwrite it; fail closed.
+            val prior = archive[key]
+            if (prior != null) {
+                check(prior == raw) { "Legacy archive digest collision or corruption" }
+            } else additions[key] = raw
+        }
+        fun retain(row: com.google.gson.JsonObject, raw: String, tic: Long?): Boolean {
+            if (!usable(row, tic)) return false
+            if (known.add(HunterEvidenceIdentity.canonicalHash(row))) {
+                store(if (timingOnly(row)) TIMING_ARCHIVE else "signal_archive_", raw)
+            }
+            return true
+        }
+        fun retainLatest(raw: String?, tic: Long?) {
+            if (raw == null) return
+            val row = HunterEvidenceIdentity.obj(raw)
+            if (row == null || !retain(row, raw, tic)) store(LEGACY_QUARANTINE, raw)
+        }
+        if (history != null) {
+            val parsed = HunterEvidenceIdentity.array(history)
+            // Preserve the original container once when any part is invalid, rather than
+            // serializing ambiguous or truncated data into a seemingly valid receipt.
+            var invalid = parsed == null
+            if (parsed != null) for (value in parsed) {
+                if (!value.isJsonObject || !retain(value.asJsonObject, value.toString(), expectedTic))
+                    invalid = true
+            }
+            if (invalid) store(LEGACY_QUARANTINE, history)
+        }
+        retainLatest(legacy, expectedTic)
+        retainLatest(globalLatest, null)
+        return additions
+    }
+
     fun latestReview(raw: String?): JSONObject? = HunterEvidenceIdentity.obj(raw)
         ?.takeIf(HunterEvidenceIdentity::review)?.let { JSONObject(it.toString()) }
 
@@ -48,8 +124,12 @@ internal object HunterSignalHistory {
         return buildList {
             rows.forEach { add(JSONObject(it.toString())) }
             if (expectedTic != null) for ((key, raw) in archive) {
-                if (!key.startsWith("signal_archive_") || raw !is String) continue
-                val row = HunterEvidenceIdentity.archiveRow(key, raw) ?: continue
+                if (raw !is String) continue
+                val row = when {
+                    key.startsWith("signal_archive_") -> HunterEvidenceIdentity.archiveRow(key, raw)
+                    key.startsWith(TIMING_ARCHIVE) -> timingArchiveRow(key, raw)
+                    else -> null
+                } ?: continue
                 if (usable(row, expectedTic) && known.add(HunterEvidenceIdentity.canonicalHash(row))) add(JSONObject(row.toString()))
             }
         }

@@ -53,7 +53,7 @@ def main():
         entry = HERE / "RealMonoReplay.kt"
         jar = tmp / "mono.jar"
         subprocess.run([args.kotlinc, "-cp", args.classpath, "-include-runtime", "-d", str(jar),
-                        *map(str, (unit, ENGINE.with_name("TransitShape.kt"), receipt, export, entry,
+                        *map(str, (unit, ENGINE.with_name("TransitShape.kt"), receipt, export, APP / "AppBuildIdentity.kt", HERE.parent / "StandaloneUnknownBuildConfig.kt", entry,
                                   TESTS / "HunterMonoScienceTest.kt", TESTS / "HunterMonoEvidenceTest.kt"))], check=True)
         cp = str(jar) + ":" + args.classpath
         subprocess.run(["java", "-cp", cp, "org.junit.runner.JUnitCore",

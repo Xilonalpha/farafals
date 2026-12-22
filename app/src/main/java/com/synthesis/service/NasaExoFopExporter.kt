@@ -84,7 +84,8 @@ class NasaExoFopExporter @Inject constructor(
         val pipelineSoftware: String = "SYNTHESIS Space Science OS (XILON Autonomous Transit Detector & SPARK Engine)",
         val generatedAtUtc: String,
         val totalDiscoveriesExported: Int,
-        val discoveries: List<ExoFopCtoiRecord>
+        val discoveries: List<ExoFopCtoiRecord>,
+        val exporterBuild: Map<String,String?> = com.synthesis.AppBuildIdentity.current.fields()
     )
 
     suspend fun exportAllDiscoveriesJson(): String = withContext(Dispatchers.IO) {
@@ -396,6 +397,7 @@ class NasaExoFopExporter @Inject constructor(
         sb.appendLine("# INTERNAL RESEARCH TABLE — NOT FOR CTOI SUBMISSION")
         sb.appendLine("# Format: SYNTHESIS internal CSV; official compatibility not verified")
         sb.appendLine("# Reduction Engine: SYNTHESIS Space Science OS (XILON Autonomous Inversion & SPARK Pipeline)")
+        sb.appendLine("# Export software: ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("# Exported At (UTC): $nowIso")
         sb.appendLine("# Total Records: ${records.size}")
         sb.appendLine("# Coordinate Reference Frame: ICRS J2000 (Equatorial) / IAU 1958 (Galactic)")
