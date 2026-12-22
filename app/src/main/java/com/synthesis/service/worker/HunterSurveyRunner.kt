@@ -420,8 +420,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
             } else null
             val spareAfterReference = heap.maxMemory() - (heap.totalMemory() - heap.freeMemory())
-            val wotan = if (nativeSampling && hunterGroupedTrend &&
-                spareAfterReference > table.times.size.toLong() * 200L)
+            val wotan = if (spareAfterReference > table.times.size.toLong() * 200L)
                 HunterWotanReviewInput(Triple(table.times,table.fluxes,checkNotNull(table.fluxErrors))) else null
             Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded,wotan)
         }
@@ -469,6 +468,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val membership get() = HunterCatalogueMembership(toi, hosts,
             events.count { it.record.optString("source") == "EXOMAST_TCE" }, ctoi?.size)
         fun coverage(tic: Long) = JSONObject().put("toi",toi).put("confirmed",hosts).put("exoMastTce",membership.tce)
+            .put("nasaRowCountCheck","MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT")
             .put("exofopCtoiCount",ctoi?.size ?: JSONObject.NULL)
             .put("exofopCtoiUrl", HunterCtoi.url(tic)).put("exofopCtoiSha256", ctoiSha ?: JSONObject.NULL)
             .put("exofopCtoiStatus", if (ctoi == null) "UNAVAILABLE_OR_INVALID" else "CHECKED_HOST_ROWS")
@@ -492,6 +492,16 @@ internal class HunterSurveyRunner @Inject constructor(
         require(toi.all { it.tid == expected } && hosts.all {
             it.ticId?.trim()?.removePrefix("TIC")?.trim()?.toLongOrNull() == expected
         }) { "Identitate de catalog invalidă." }
+        // A truncated or changing TAP response is never evidence of absence.
+        // Count the exact same predicates, including the accepted TIC spelling.
+        val toiCounts=withTimeout(35_000) { archiveApi.queryToiSurveyCount(
+            "SELECT COUNT(*) AS rows_count FROM toi WHERE tid=$expected") }
+        val hostCounts=withTimeout(35_000) { archiveApi.queryToiSurveyCount(
+            "SELECT COUNT(*) AS rows_count FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
+        require(hunterCatalogCountMatches(toi.size,toiCounts.map { it.rowsCount }) &&
+            hunterCatalogCountMatches(hosts.size,hostCounts.map { it.rowsCount })) {
+            "NASA TAP catalogue row count mismatch."
+        }
         val compared = mutableListOf<CatalogueEvent>()
         val tceListUrl = HunterExoMast.listUrl(expected)
         withTimeout(95_000) {
@@ -661,6 +671,29 @@ internal class HunterSurveyRunner @Inject constructor(
                 val receipt = JSONObject().put("scope","FIXED_A_CROSS_TREND_REVIEW_NO_PROMOTION")
                     .put("trend","SAVGOL_721_2_GAP5_3ITER_3SIGMA_NATIVE120")
                     .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                // SWEET uses original measured flux, independently per sector;
+                // do not transform its descriptive amplitude ratio into a veto.
+                if (pass == 1) {
+                    fun sweetSides(group: Group) = org.json.JSONArray(group.sectors.map { sector ->
+                        check()
+                        val fit = if (sliceExpired()) null else sector.observation.wotanInput?.sweet(
+                            period,epoch,duration/24,check)
+                        JSONObject().put("sector",sector.product.sector).put("fitsSha256",sector.observation.digest)
+                            .put("status",if (fit == null) "UNAVAILABLE_OR_DEFERRED" else "EVALUATED")
+                            .put("fits",fit?.let { values -> org.json.JSONArray(values.map { v ->
+                                JSONObject().put("nominalPeriodDays",v.nominalPeriodDays)
+                                    .put("effectiveFitPeriodDays",v.effectiveFitPeriodDays)
+                                    .put("amplitudePpm",v.amplitudePpm)
+                                    .put("residualScaleErrorPpm",v.residualScaleErrorPpm)
+                                    .put("nominalAmplitudeRatioNotCalibrated",v.nominalAmplitudeRatio ?: JSONObject.NULL)
+                                    .put("outOfTransitRows",v.usedRows)
+                            }) } ?: JSONObject.NULL)
+                    })
+                    receipt.put("sweetReview",JSONObject().put("scope","RAW_PDCSAP_FIXED_A_DESCRIPTIVE_NO_VETO_OR_FAP")
+                        .put("upstreamCommit","e752373d025efafd764a2534121ff682e6c4b28c")
+                        .put("method","EXOVETTER_SWEET_CONSTANT_WEIGHT_SIN_COS")
+                        .put("A",sweetSides(a)).put("B",sweetSides(holdout)))
+                } else receipt.put("sweetReview",JSONObject().put("scope","RESIDUAL_UNAVAILABLE_OTHER_SIGNALS_NOT_REMOVED"))
                 if (!native || pass != 1) return receipt.put("status","UNAVAILABLE_NON_NATIVE_OR_RESIDUAL")
                 // Independent covariance and geometry review uses the original
                 // measured rows, even when the alternate trend cannot be aligned.
@@ -1394,7 +1427,12 @@ internal class HunterSurveyRunner @Inject constructor(
     ): Outcome {
         val pair = state.session?.pair ?: Settings.selected(prefs)
         val campaign = state.session?.campaign ?: Settings.selectedCampaign(prefs)
-        val scope = campaign.checkpoint(HunterResiduals.checkpointScope(pair))
+        // Preserve the historical strict-intersection cursor and outcomes.
+        // Multi-group periodic campaigns now admit a target with at least one
+        // actual seed product in each fixed chronological A/B group.
+        val broaden = pair.multi && campaign != HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
+        val scope = campaign.checkpoint(HunterResiduals.checkpointScope(pair)) +
+            if (broaden) HunterSurveyCoverage.PAIRED_ROSTER_POLICY + "_" else ""
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
@@ -1436,7 +1474,16 @@ internal class HunterSurveyRunner @Inject constructor(
         val coverageRoster = HunterSurveyCoverage.roster(indexesAll.map { it.first.keys })
         val common = coverageRoster.matchingSeedTics
         val mono = campaign == HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
-        val roster = if (mono) indexesAll.asSequence().flatMap { it.first.keys.asSequence() }.toSet() else common
+        val roster = when {
+            mono -> indexesAll.asSequence().flatMap { it.first.keys.asSequence() }.toSet()
+            broaden -> HunterSurveyCoverage.pairedRoster(ixA.map { it.first.keys }, ixB.map { it.first.keys })
+            else -> common
+        }
+        val rosterScope = when {
+            mono -> "SELECTED_INDEX_UNION"
+            broaden -> "AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP"
+            else -> "SELECTED_INDEX_INTERSECTION"
+        }
         require(roster.isNotEmpty())
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
         val ebSha = sha(eb)
@@ -1444,7 +1491,8 @@ internal class HunterSurveyRunner @Inject constructor(
         val planningDigest = if (pair.adaptive) listOf(HunterSectorPlanner.POLICY, HunterSectorPlanner.MANIFEST_SHA256,
             HunterSectorPlanner.CADENCE_INDEX_SHA256)
             else emptyList()
-        val digest = (indexesAll.map { it.second } + ebSha + planningDigest).joinToString(":")
+        val rosterPolicy = if (broaden) listOf(HunterSurveyCoverage.PAIRED_ROSTER_POLICY) else emptyList()
+        val digest = (indexesAll.map { it.second } + ebSha + planningDigest + rosterPolicy).joinToString(":")
         val pinned = tokenKey?.let { prefs.getString(it, null) }
         if (pinned != null && pinned != digest) {
             Settings.commitWhileCurrent(prefs, state.session) {
@@ -1485,7 +1533,7 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("indexIntersection", common.size).put("ebExcluded", withheld.size)
             .put("seedIndexUnion",coverageRoster.unionCount)
             .put("notInEverySeedIndex",coverageRoster.outsideSeedIntersection)
-            .put("seedTargetScope",if (mono) "SELECTED_INDEX_UNION" else "SELECTED_INDEX_INTERSECTION")
+            .put("seedTargetScope",rosterScope)
             .put("seedTargetCount",roster.size)
             .put("eligibleAfterEbPolicy",eligible.size)
             .put("ebWithheld", JSONObject().put("scope", "NOT_SEARCHED_BY_EB_POLICY")
@@ -1504,7 +1552,10 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             val (tic, indexedProducts, cadenceInventory) = queue.next()
             val monoProducts = if (mono) indexesAll.mapNotNull { it.first[tic] }.sortedBy { it.sector } else emptyList()
-            val seed = if (mono) null else HunterPair(ixA.map { it.first.getValue(tic) }, ixB.map { it.first.getValue(tic) })
+            // The chosen products, rather than nominal configured sectors,
+            // define the A/B observation span. HunterPair still checks nonempty
+            // disjoint chronological groups and one TIC. FITS gates are unchanged.
+            val seed = if (mono) null else HunterPair(ixA.mapNotNull { it.first[tic] }, ixB.mapNotNull { it.first[tic] })
             val plan = if (pair.adaptive && seed != null) HunterSectorPlanner.choose(
                 seed, indexedProducts + cadenceInventory?.standardSupplement.orEmpty(),
             ) else null
@@ -1513,6 +1564,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("discoveryFiles",org.json.JSONArray((p?.discovery ?: monoProducts).map { it.filename }))
                 .put("validationFiles",org.json.JSONArray(p?.validation.orEmpty().map { it.filename }))
                 .put("cadenceSeconds",120).put("seedIndexReceipts",seedIndexes)
+                .put("seedTargetScope",rosterScope).put("seedTargetCount",roster.size)
             state.startTargetEvidence(tic)
             // Content-addressed records survive last-summary replacement. They
             // are not candidate history and never enter a FAP denominator.

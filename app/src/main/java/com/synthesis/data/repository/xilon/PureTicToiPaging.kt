@@ -27,4 +27,28 @@ internal object PureTicToiPaging {
         }
         return previous
     }
+    /** The historical polling route used a numeric cursor with a textual order.
+     * Its legacy cursor is not a valid resume token for this exact route. */
+    fun pollingQuery(fields:String, before:String?, pageSize:Int=12):String {
+        require(before == null || format.matches(before))
+        require(pageSize>0)
+        val seek=if(before==null) "" else " and toi < '$before'"
+        return "select top $pageSize $fields from toi where pl_trandep >= 300 and ra >= 0 and dec >= -90$seek order by toi desc"
+    }
+
+    /** Validate the entire raw response before consuming any prefix. In
+     * descending order the consumed cursor is the final visited raw key. */
+    fun verifiedDescendingKeys(keys:List<String?>,before:String?,pageSize:Int=12):List<String> {
+        require(before == null || format.matches(before))
+        require(keys.size<=pageSize)
+        var previous=before
+        return keys.map { raw ->
+            val key=requireNotNull(raw) { "NASA TOI polling page key missing" }
+            require(format.matches(key) && (previous?.let { key<it } != false)) {
+                "NASA TOI polling page is not strictly decreasing"
+            }
+            previous=key
+            key
+        }
+    }
 }

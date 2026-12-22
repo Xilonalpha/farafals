@@ -4,6 +4,17 @@ import java.math.BigInteger
 
 /** Selection and execution coverage are separate; an indexed TIC is not a searched TIC. */
 internal object HunterSurveyCoverage {
+    const val PAIRED_ROSTER_POLICY = "at_least_one_per_ab_v1"
+
+    /** A periodic split needs at least one product in each fixed A/B group,
+     * not every configured sector. This is metadata admission only. */
+    fun pairedRoster(discovery: List<Set<Long>>, validation: List<Set<Long>>): Set<Long> {
+        require(discovery.isNotEmpty() && validation.isNotEmpty())
+        val first = discovery.asSequence().flatMap { it.asSequence() }.toSet()
+        return validation.asSequence().flatMap { it.asSequence() }
+            .filter { it in first }.toSet()
+    }
+
     data class Roster(val unionCount: Int, val matchingSeedTics: Set<Long>) {
         val outsideSeedIntersection get() = unionCount - matchingSeedTics.size
     }

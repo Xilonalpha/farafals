@@ -36,6 +36,7 @@
     <string name="hunter_notification_title">Semnal repetat TESS · TIC %1$d</string>
     <string name="hunter_notification_body">Fără corespondent în Exo.MAST. Salvat pentru verificare manuală, nu ca descoperire sau planetă confirmată.</string>
     <string name="hunter_last_batch">Ultimul lot: %1$s · TIC comune: %2$d · excluse conform politicii TESS-EBs: %3$d</string>
+    <string name="hunter_last_batch_ab_roster">Ultimul lot: %1$s · TIC cu produse A/B: %2$d · excluse conform politicii TESS-EBs: %3$d</string>
     <string name="hunter_unknown_pair">pereche de sectoare necunoscută</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analizează curbe reale SPOC de 2 minute. Caută semnalul în primul sector și îl verifică fără o nouă căutare în următorul. După o întrerupere, analiza se reia automat de la ultimul punct salvat.</string>
@@ -66,4 +67,5 @@
     <string name="hunter_vetting_resume">Verificarea se reia de la ultimul punct salvat.</string>
     <string name="hunter_alternate_peaks_review">Vârfurile grilei apar în dosar; efemeridele alternative nu au fost verificate.</string>
     <string name="hunter_vetting_scope_receipt">Doar verificări preliminare: rânduri de pixeli citite pentru %1$d/%2$d produse; %3$d fișe de catalog poziționale. Nu este o confirmare.</string>
+    <string name="hunter_sweet_amplitude">SWEET: modulație maximă în afara tranzitului A/B: %1$s / %2$s ppm. Indicator descriptiv, nu probabilitate.</string>
 </resources>

@@ -36,6 +36,7 @@
     <string name="hunter_notification_title">Segnale TESS ripetuto · TIC %1$d</string>
     <string name="hunter_notification_body">Nessun evento corrispondente in Exo.MAST. Salvato per la verifica manuale, non come scoperta o pianeta confermato.</string>
     <string name="hunter_last_batch">Ultimo lotto: %1$s · TIC in comune: %2$d · esclusi secondo la politica TESS-EBs: %3$d</string>
+    <string name="hunter_last_batch_ab_roster">Ultimo lotto: %1$s · TIC con prodotti A/B: %2$d · esclusi secondo la politica TESS-EBs: %3$d</string>
     <string name="hunter_unknown_pair">coppia di settori sconosciuta</string>
     <string name="hunter_module_title">Autonomous Planet Hunter</string>
     <string name="hunter_search_explanation">Analizza curve di luce SPOC reali a 2 minuti. Cerca nel primo settore e verifica lo stesso segnale nel secondo senza una nuova ricerca. Dopo un\'interruzione, l\'analisi riprende automaticamente dall\'ultimo punto salvato.</string>
@@ -66,4 +67,5 @@
     <string name="hunter_vetting_resume">La verifica riprende dal punto salvato.</string>
     <string name="hunter_alternate_peaks_review">I picchi della griglia sono nel dossier; le effemeridi alternative non sono state verificate.</string>
     <string name="hunter_vetting_scope_receipt">Solo verifiche preliminari: righe di pixel lette per %1$d/%2$d prodotti; %3$d schede di catalogo posizionali. Non è una conferma.</string>
+    <string name="hunter_sweet_amplitude">SWEET: modulazione massima fuori transito A/B: %1$s / %2$s ppm. Indicatore descrittivo, non probabilità.</string>
 </resources>

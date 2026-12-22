@@ -4,6 +4,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterDiscoveryCampaignTest {
+    @Test fun emptyResponseRequiresAValidIndependentCount() {
+        assertTrue(hunterCatalogCountMatches(0,listOf(0L)))
+        assertTrue(hunterCatalogCountMatches(7,listOf(7L)))
+        assertFalse(hunterCatalogCountMatches(0,listOf(3L)))
+        assertFalse(hunterCatalogCountMatches(7,listOf(8L)))
+        assertFalse(hunterCatalogCountMatches(0,emptyList()))
+        assertFalse(hunterCatalogCountMatches(0,listOf(null)))
+        assertFalse(hunterCatalogCountMatches(0,listOf(0L,0L)))
+    }
+
     private fun archive(tic: Long) =
         requireNotNull(javaClass.getResource("/hunter/ctoi/$tic.pipe")).readText()
 

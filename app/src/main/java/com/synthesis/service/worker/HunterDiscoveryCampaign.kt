@@ -34,6 +34,12 @@ internal enum class HunterDiscoveryCampaign {
         fun fromStored(raw: String?): HunterDiscoveryCampaign = entries.firstOrNull { it.name == raw } ?: INDEX_ROSTER
     }
 }
+/** A successful HTTP/JSON response alone does not establish that a TAP table
+ * was complete. Check the same predicate independently; this is a count
+ * consistency check, not a transactional snapshot or proof of a physical null. */
+internal fun hunterCatalogCountMatches(receivedRows: Int, counts: List<Long?>): Boolean =
+    receivedRows >= 0 && counts.size == 1 && counts.single() == receivedRows.toLong()
+
 internal enum class CampaignEligibility { ELIGIBLE, OUT_OF_SCOPE, CATALOG_INCOMPLETE }
 internal data class HunterCatalogueMembership(val toi: Int, val confirmed: Int, val tce: Int, val ctoi: Int?) {
     init { require(toi >= 0 && confirmed >= 0 && tce >= 0 && (ctoi == null || ctoi >= 0)) }

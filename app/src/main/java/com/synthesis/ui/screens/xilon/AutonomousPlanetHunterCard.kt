@@ -167,9 +167,12 @@ internal fun AutonomousPlanetHunterCard() {
                     ?: localized.getString(R.string.hunter_unknown_pair)
                 val intersection=it.optInt("indexIntersection",-1)
                 val excluded=it.optInt("ebExcluded",-1)
-                if (intersection>=0 && excluded>=0)
-                    Text(localized.getString(R.string.hunter_last_batch,pairText,intersection,excluded))
-                else Text("$pairText • N/A")
+                val pairedRoster = it.optString("seedTargetScope") == "AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP"
+                val rosterCount = if (pairedRoster) it.optInt("seedTargetCount",-1) else intersection
+                if (rosterCount>=0 && excluded>=0) {
+                    val label = if (pairedRoster) R.string.hunter_last_batch_ab_roster else R.string.hunter_last_batch
+                    Text(localized.getString(label,pairText,rosterCount,excluded))
+                } else Text("$pairText • N/A")
                 val campaignProcessed=it.optLong("campaignTargetsProcessed",-1)
                 val campaignScored=it.optLong("campaignTargetsScored",-1)
                 if (campaignProcessed>=0 && campaignScored>=0) Text(localized.getString(R.string.hunter_campaign_counts,
@@ -227,6 +230,27 @@ internal fun AutonomousPlanetHunterCard() {
                 Text(localized.getString(R.string.hunter_last_signal, it.optLong("tic"), it.optInt("sectorA"),
                     it.optInt("sectorB"), period, it.optInt("B_supported"), it.optInt("B_covered")))
                 Text(localized.getString(R.string.hunter_fits_files, it.optString("fileA"), it.optString("fileB")))
+                it.optJSONObject("transitWindowEvidence")?.optJSONObject("crossTrendEvidence")
+                    ?.optJSONObject("sweetReview")?.takeIf {
+                        it.optString("scope") == "RAW_PDCSAP_FIXED_A_DESCRIPTIVE_NO_VETO_OR_FAP"
+                    }?.let { sweet ->
+                        val fmt = java.text.NumberFormat.getNumberInstance(Locale.forLanguageTag(language.code)).apply {
+                            maximumFractionDigits = 1
+                        }
+                        fun amplitude(side: String): String {
+                            val sectors = sweet.optJSONArray(side) ?: return "N/A"
+                            if (sectors.length() == 0) return "N/A"
+                            val peaks = (0 until sectors.length()).mapNotNull { i ->
+                                val fits = sectors.optJSONObject(i)?.optJSONArray("fits") ?: return@mapNotNull null
+                                (0 until fits.length()).mapNotNull { j ->
+                                    fits.optJSONObject(j)?.optDouble("amplitudePpm")?.takeIf { v -> v.isFinite() && v >= 0 }
+                                }.maxOrNull()
+                            }
+                            if (peaks.size != sectors.length()) return "N/A"
+                            return peaks.maxOrNull()?.let { v -> fmt.format(v) } ?: "N/A"
+                        }
+                        Text(localized.getString(R.string.hunter_sweet_amplitude, amplitude("A"), amplitude("B")))
+                    }
                 it.optJSONObject("pixelAndExternalVetting")?.let { review ->
                     val pixels = review.optJSONArray("pixels")
                     val targets = pixels?.length() ?: 0

@@ -5,6 +5,18 @@ package com.synthesis.engine.xilon
 // never on every target; the resulting review is not a detection gate.
 internal class HunterWotanReviewInput(private var input: Triple<DoubleArray,DoubleArray,DoubleArray>?) {
     private var cached: List<RawFitsCadence>? = null
+    fun sweet(period: Double, epoch: Double, durationDays: Double,
+              check: () -> Unit): List<HunterSweetReview.Measurement>? {
+        check()
+        val source = input
+        val heap = Runtime.getRuntime()
+        val count = source?.first?.size ?: cached?.size ?: return null
+        if (heap.maxMemory() - (heap.totalMemory() - heap.freeMemory()) <= count.toLong()*200) return null
+        if (source != null) return HunterSweetReview.fit(source.first,source.second,period,epoch,durationDays,check)
+        val rows = cached ?: return null
+        return HunterSweetReview.fit(DoubleArray(rows.size) { rows[it].btjd },
+            DoubleArray(rows.size) { rows[it].rawFlux },period,epoch,durationDays,check)
+    }
     fun flatten(check: () -> Unit): List<RawFitsCadence>? {
         check()
         cached?.let { return it }

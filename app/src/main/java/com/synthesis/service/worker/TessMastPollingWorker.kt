@@ -24,6 +24,7 @@ import com.synthesis.data.remote.api.ExoplanetArchiveApi
 import com.synthesis.data.remote.api.MastExoApi
 import com.synthesis.data.remote.api.MastPortalApi
 import com.synthesis.data.repository.xilon.PureTicCatalogRepository
+import com.synthesis.data.repository.xilon.PureTicToiPaging
 import com.synthesis.data.repository.xilon.XilonRepository
 import com.synthesis.domain.model.xilon.PureTicCandidate
 import com.synthesis.engine.physics.AstrophysicsConstants
@@ -61,31 +62,30 @@ class TessMastPollingWorker @AssistedInject constructor(
         try {
             val prevSector = prefs.getInt(KEY_LAST_SCOUTED_SECTOR, 0)
             val nextSector = if (prevSector <= 0) 1 else prevSector + 1
-            val lastToiCursor = prefs.getString(KEY_LAST_TOI_CURSOR_EXACT, null)?.toDoubleOrNull() ?: -1.0
+            // Do not resume a historic numeric cursor in a textual ordering.
+            // Retain old preference and stored results; restart exact sweep.
+            val lastToiCursor = prefs.getString(KEY_LAST_TOI_CURSOR_LEXICAL_V2, null)
             val discoveredCandidates = mutableListOf<PureTicCandidate>()
             val seenCandidateKeys = prefs.getStringSet(KEY_SEEN_CANDIDATE_KEYS, emptySet())?.toMutableSet() ?: mutableSetOf()
             var tapError: String? = null
             var vizierError: String? = null
-            var lowestToiSeen: Double? = null
+            var lastVisitedToi: String? = null
             var tapReturnedRows = 0
 
             try {
-                val cursorClause = if (lastToiCursor > 0.0) {
-                    String.format(Locale.US, " and toi < %.10f", lastToiCursor)
-                } else {
-                    ""
-                }
-                val query = "select top 12 tid,toi,tfopwg_disp,ra,dec,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_rade,pl_insol from toi where pl_trandep >= 300 and ra >= 0 and dec >= -90$cursorClause order by toi desc"
-                val toiRows = exoplanetArchiveApi.queryToiTable(query)
-                tapReturnedRows = toiRows.size
+                val fields = "tid,toi,toi as archive_toi_key,tfopwg_disp,ra,dec,st_tmag,st_dist,st_rad,st_teff,pl_orbper,pl_trandep,pl_trandurh,pl_rade,pl_insol,pl_eqt,rowupdate"
+                val query=PureTicToiPaging.pollingQuery(fields,lastToiCursor)
+                val toiRows=exoplanetArchiveApi.queryToiTable(query)
+                tapReturnedRows=toiRows.size
+                val keys=PureTicToiPaging.verifiedDescendingKeys(toiRows.map { it.archiveToiKey },lastToiCursor)
 
-                for (dto in toiRows) {
-                    val toiNum = dto.toi
-                    if (toiNum != null && toiNum.isFinite() && toiNum > 0.0) {
-                        lowestToiSeen = if (lowestToiSeen == null) toiNum else minOf(lowestToiSeen!!, toiNum)
-                    }
+                for ((index,dto) in toiRows.withIndex()) {
+                    val rawToi=keys[index]
+                    lastVisitedToi=rawToi
+                    val toiNum=dto.toi
                     val tidStr = dto.tid?.takeIf { it > 0 }?.toString() ?: continue
-                    if (toiNum == null || !toiNum.isFinite() || toiNum <= 0.0) continue
+                    if (toiNum == null || !toiNum.isFinite() || toiNum <= 0.0 ||
+                        rawToi.toDoubleOrNull()!=toiNum) continue
                     val candidateKey = "${tidStr}_TOI_$toiNum"
                     if (pureTicCatalogRepo.containsPolledToiKey(candidateKey) ||
                         candidateKey in seenCandidateKeys || "TIC:$tidStr:TOI:$toiNum" in seenCandidateKeys) continue
@@ -99,14 +99,9 @@ class TessMastPollingWorker @AssistedInject constructor(
                         val tceJson = mastExoApi.getTces(tidStr)
                         val tceArr = tceJson.getAsJsonArray("TCE")
                         if (tceArr != null && tceArr.size() > 0) {
-                            val secPart = tceArr[0].asString.split(":").firstOrNull()
-                            if (!secPart.isNullOrBlank()) {
-                                sectorLabel = if (tceArr.size() > 1) {
-                                    "MAST • stea cu mai multe semnale, sector neverificat"
-                                } else {
-                                    "MAST ($secPart)"
-                                }
-                            }
+                            // Even a single TCE on the TIC is only host evidence.
+                            // This polling route has no event-level ephemeris comparison.
+                            sectorLabel = "MAST • listă la nivel TIC, sector neverificat"
                         }
                     } catch (e: CancellationException) {
                         throw e
@@ -126,7 +121,7 @@ class TessMastPollingWorker @AssistedInject constructor(
 
                     val candidate = PureTicCandidate(
                         ticId = tidStr,
-                        name = "TIC $tidStr • TOI-${dto.toi ?: "N/A"} ($disp)",
+                        name = "TIC $tidStr • TOI-$rawToi ($disp)",
                         sector = sectorLabel,
                         apparentMag = tmag,
                         estimatedPeriodDays = periodDays,
@@ -137,8 +132,13 @@ class TessMastPollingWorker @AssistedInject constructor(
                         stellarMassSun = 0.0,
                         distancePc = dist,
                         discoveryOrigin = "NASA Exoplanet Archive TAP Live Polling",
-                        whyNoToi = "Sincronizat live din NASA TOI table (TOI-${dto.toi ?: "N/A"}, dispoziție $disp).",
-                        potentialPlanetaryType = if (rpEarth > 0.0) "TOI $disp (${String.format(Locale.US, "%.2f", rpEarth)} R⊕)" else "TOI $disp",
+                        whyNoToi = "Sincronizat live din NASA TOI table (TOI-$rawToi, dispoziție $disp).",
+                        potentialPlanetaryType = if (rpEarth > 0.0) {
+                            val radiusLabel = String.format(Locale.US, "%.2f", rpEarth)
+                            if (dto.plRadE?.let { it.isFinite() && it > 0.0 } == true)
+                                "TOI $disp ($radiusLabel R⊕)"
+                            else "TOI $disp (~$radiusLabel R⊕, model)"
+                        } else "TOI $disp",
                         isInHabitableZone = inHz,
                         scientificPriority = "NASA TAP LIVE • $disp",
                         scientificNotes = "TIC $tidStr (RA=${String.format(Locale.US, "%.4f", raVal)}°, Dec=${String.format(Locale.US, "%.4f", decVal)}°).",
@@ -148,7 +148,12 @@ class TessMastPollingWorker @AssistedInject constructor(
                         profileSymmetryDeltaSigma = Double.NaN,
                         raDeg = raVal,
                         decDeg = decVal,
-                        candidateKey = candidateKey,
+                        candidateKey = candidateKey, // Legacy numeric dedup key retained.
+                        officialToiId = rawToi,
+                        toiCatalogRadiusEarth = dto.plRadE?.takeIf { it.isFinite() && it > 0.0 },
+                        toiCatalogTeqK = dto.plEqt?.takeIf { it.isFinite() && it > 0.0 },
+                        toiCatalogInsolation = dto.plInsol?.takeIf { it.isFinite() && it > 0.0 },
+                        toiCatalogRowUpdated = dto.rowUpdate,
                         hasValidCoordinates = true,
                         tmagAvailable = tmag.isFinite(),
                         snrMeasured = false,
@@ -185,15 +190,16 @@ class TessMastPollingWorker @AssistedInject constructor(
 
             // Advance TOI cursor independently of whether rows were filtered/duplicated; wrap to top if exhausted
             val nextCursorValue = when {
-                lowestToiSeen != null -> lowestToiSeen!!
-                tapError == null && tapReturnedRows == 0 -> -1.0
+                tapError != null -> lastToiCursor
+                lastVisitedToi != null -> lastVisitedToi
+                tapReturnedRows == 0 -> null
                 else -> lastToiCursor
             }
 
             coroutineContext.ensureActive()
             val editor = prefs.edit()
                 .putLong(KEY_LAST_MAST_POLL_TIMESTAMP, System.currentTimeMillis())
-                .putString(KEY_LAST_TOI_CURSOR_EXACT, nextCursorValue.toString())
+                .putString(KEY_LAST_TOI_CURSOR_LEXICAL_V2, nextCursorValue)
                 .putStringSet(KEY_SEEN_CANDIDATE_KEYS, seenCandidateKeys)
 
             if (discoveredCandidates.isNotEmpty()) {
@@ -313,6 +319,7 @@ class TessMastPollingWorker @AssistedInject constructor(
         const val KEY_TOTAL_MAST_CANDIDATES = "key_total_mast_candidates"
         const val KEY_LAST_SCOUTED_SECTOR = "key_last_scouted_sector"
         const val KEY_LAST_TOI_CURSOR_EXACT = "key_last_toi_cursor_exact"
+        const val KEY_LAST_TOI_CURSOR_LEXICAL_V2 = "key_last_toi_cursor_lexical_v2"
         const val KEY_LAST_TOI_CURSOR = "key_last_toi_cursor"
         const val KEY_SEEN_CANDIDATE_KEYS = "key_seen_candidate_keys"
         const val KEY_LATEST_POLLED_TIC = "key_latest_polled_tic"

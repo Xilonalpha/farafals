@@ -48,4 +48,22 @@ class PureTicToiPagingTest {
         assertTrue("1200.01" in accepted)
         assertEquals("1351.01", PureTicToiPaging.verifiedEnd(emptyList(), cursor))
     }
+    @Test fun pollingUsesExactDescendingOrderAndRetainsUnvisitedSuffix() {
+        val page=listOf("999.10","999.09","1050.10","1050.01","105.01","1049.01")
+        val key=PureTicToiPaging.verifiedDescendingKeys(page,null)
+        assertEquals(page,key)
+        val visited=key[1] // polling budget consumed only two rows
+        val query=PureTicToiPaging.pollingQuery("toi,toi as archive_toi_key",visited)
+        assertTrue(query.contains("toi < '999.09'"))
+        assertTrue(query.endsWith("order by toi desc"))
+        assertEquals(page.drop(2),PureTicToiPaging.verifiedDescendingKeys(page.drop(2),visited))
+        for (invalid in listOf(listOf("105.01","1050.10"),listOf("999.10","999.10"),listOf(null),listOf("1050.1"))) {
+            assertThrows(IllegalArgumentException::class.java) {
+                PureTicToiPaging.verifiedDescendingKeys(invalid,null)
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            PureTicToiPaging.pollingQuery("toi","999.10' OR '1'='1")
+        }
+    }
 }
