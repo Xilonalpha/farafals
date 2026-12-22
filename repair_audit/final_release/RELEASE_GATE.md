@@ -261,3 +261,29 @@ tests do not substitute for physical Android document-provider validation.
 - [Hunter sensitivity scope and unpromoted signal evidence](../planet_hunter/SENSITIVITY_RECONCILIATION.md).
 
 - [Lotul cumulativ Hunter, proveniență și FAP](../planet_hunter/FINALIZATION_LOT1.md).
+
+## 7a791f1 candidate evidence and full matrix request
+
+Application tree from 7a791f1b541598aa772c0e427db61feff5bb01f1. This gate
+update requests the path-filtered visual, international and SPOC workflows
+alongside the other exact-commit checks. A queued workflow is unverified.
+The candidate remains blocked for publication.
+
+- 700/700 JVM debug tests, 46/46 Python tests in the five suites listed in
+  the preceding native-review audit, 0 lint errors and 39 warnings. Both
+  debug and instrumented APKs built. The additional UsableSpace warning in
+  HunterMastIndexCache concerns a conservative cache-only storage check.
+- The [stream and residual experiment](../planet_hunter/STREAM_AND_RECOVERY.md)
+  preserves control failures. Local FAP remains unavailable. Both saved
+  SPOC TCE exports passed verify-spoc-export.py against re-downloaded XML
+  for TIC 307210830. This does not rerun the Android importer.
+- Unsigned bundle 71, com.syntesys, API 30–36 passed bundletool 1.18.2 and
+  the repository preflight including native alignment. Used the cached JAR
+  with the pinned SHA-256, substituting only the download in a scratch copy.
+  Local build hashes follow. Signing and Google Play upload are excluded.
+    a8e124c3982ff79eea5fd4a30d29253bc1c48f0476549b112979794eae931ec1  SINTESYS-7a791f1-debug.apk
+    d81ce89b969969fef0fe52bd9cebbd6b4bb5ac292e7ac55baf5f1b12aa148c9a  SINTESYS-7a791f1-unsigned.aab
+
+The requested matrix has 149 surfaces across 1344 configurations, 200256
+rows initially NOT_RUN. Require actual captures, Android runtime tests,
+phone acceptance, billing and Play version comparison before signing.
