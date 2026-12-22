@@ -9,6 +9,9 @@ on:
       - '.github/workflows/rc123-hunter-device.yml'
       - 'app/src/main/java/com/synthesis/engine/xilon/**'
       - 'repair_audit/planet_hunter/verify-android-live.sh'
+      - 'repair_audit/planet_hunter/*known-duplicate*'
+      - 'repair_audit/planet_hunter/known-duplicate-fixtures/**'
+      - 'app/src/androidTest/java/com/synthesis/HunterKnownDuplicateDeviceTest.kt'
       - 'app/src/androidTest/java/com/synthesis/HunterRealFitsManualTest.kt'
       - 'app/src/main/java/com/synthesis/service/worker/*Hunter*.kt'
       - 'app/src/main/java/com/synthesis/ui/screens/xilon/*Hunter*.kt'
@@ -23,7 +26,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +46,9 @@ jobs:
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm
           mkdir -p hunter-device-evidence
           printf '%s\n' "$GITHUB_SHA" > hunter-device-evidence/source-commit.txt
+      - name: Fetch verified duplicate-planet replay fixtures
+        if: matrix.api == 35
+        run: bash repair_audit/planet_hunter/fetch-known-duplicate-fixture.sh "$RUNNER_TEMP/known-duplicate"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -50,7 +56,8 @@ jobs:
           disk-size: 2048M
           target: google_apis
           disable-animations: true
-          script: HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh
+          script: |
+            HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh && if [[ "${{ matrix.api }}" == 35 ]]; then HUNTER_DUPLICATE_PREBUILT=true bash repair_audit/planet_hunter/verify-known-duplicate-android.sh "$RUNNER_TEMP/known-duplicate"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

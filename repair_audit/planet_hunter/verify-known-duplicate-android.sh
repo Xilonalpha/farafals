@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Real archived fixture, not a discovery/worker run. Run on a connected emulator or handset.
+set -euo pipefail
+: "${1:?Provide absolute directory with the SHA-checked fixture files}"
+root=$(realpath "$1")
+repo=$(pwd)
+evidence=${HUNTER_DUPLICATE_EVIDENCE_DIR:-$repo/hunter-device-evidence/known-duplicate}
+mkdir -p "$evidence"
+(cd "$root" && sha256sum -c "$repo/repair_audit/planet_hunter/known-duplicate-SHA256SUMS") | tee "$evidence/fixture-verification.txt"
+if [[ ${HUNTER_DUPLICATE_PREBUILT:-false} != true ]]; then
+    bash ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --stacktrace
+    app=app/build/outputs/apk/debug/app-debug.apk
+    testapk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+    sha256sum "$app" "$testapk" > "$evidence/apk-pair.sha256"
+    adb install -r -t "$app"
+    adb install -r -t "$testapk"
+fi
+adb shell getprop ro.build.version.sdk > "$evidence/android-api.txt"
+remote=no_backup/hunter-known-duplicate-test
+adb shell run-as com.syntesys.debug mkdir -p "$remote"
+while read -r hash file; do
+    adb exec-in run-as com.syntesys.debug sh -c "'cat > $remote/$file'" < "$root/$file"
+done < repair_audit/planet_hunter/known-duplicate-SHA256SUMS
+adb exec-in run-as com.syntesys.debug sh -c "'cat > $remote/SHA256SUMS'" < repair_audit/planet_hunter/known-duplicate-SHA256SUMS
+adb shell am instrument -w -r -e class com.synthesis.HunterKnownDuplicateDeviceTest -e hunterKnownDuplicate true \
+  com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$evidence/instrumentation.txt"
+grep -Fq 'OK (1 test)' "$evidence/instrumentation.txt"
+adb exec-out run-as com.syntesys.debug cat "$remote/receipt.json" > "$evidence/receipt.json"
+sha256sum "$evidence/receipt.json" > "$evidence/receipt.sha256"
+python3 - "$evidence/receipt.json" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+assert r['scope']=='ANDROID_KNOWN_EVENT_REPLAY_NOT_WORKER_CAMPAIGN'
+assert r['tic']==376981340 and r['catalogDisposition']=='TCE_REDETECTED' and r['manualAlertEligible'] is False
+assert r['preflightNoRecordedEvents']=='OUT_OF_SCOPE' and r['bCovered']==r['bSupported']==5
+assert len(r['tceMatches'])==3 and len(r['pixelAudits'])==2
+assert r['counterpartPhotometry']=='NO_TESS_TARGET_NAME_PRODUCTS_IN_COMPLETED_LOOKUP'
+print('ANDROID_KNOWN_EVENT_REPLAY_RECEIPT_VERIFIED')
+PY
