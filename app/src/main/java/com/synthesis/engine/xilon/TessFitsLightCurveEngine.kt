@@ -1496,6 +1496,46 @@ class TessFitsLightCurveEngine @Inject constructor(
         return alternatives
     }
 
+    /** Preserve the first three exact greedy picks, then sample the remaining
+     * spectrum once per Rayleigh-width cell. A cell winner may collide with a
+     * stronger neighbour. This is coverage for review, not a significance test. */
+    internal fun adaptiveShadowTrials(
+        count: Int, baseline: Double, dominant: Double, periodAt: (Int) -> Double,
+        replay: ((Double) -> Unit) -> Unit,
+    ): List<Double> {
+        val first = fullSpectrumShadowTrials(count, baseline, dominant, periodAt, replay)
+        if (first.size < 3) return first
+        val chosen = java.util.TreeSet<Double>()
+        chosen.add(1.0 / dominant)
+        first.forEach { chosen.add(1.0 / it) }
+        fun separate(f: Double): Boolean =
+            chosen.floor(f)?.let { (f - it) * baseline < 1 } != true &&
+                chosen.ceiling(f)?.let { (it - f) * baseline < 1 } != true
+        val best = mutableMapOf<Long, Pair<Int,Double>>()
+        var index = 0
+        replay { power ->
+            val i = index++
+            check(i < count)
+            if (power.isFinite() && power > 0) {
+                val f = 1.0 / periodAt(i)
+                if (f.isFinite() && f > 0 && separate(f)) {
+                    val cell = (f * baseline).toLong()
+                    if (power > (best[cell]?.second ?: 0.0)) best[cell] = i to power
+                }
+            }
+        }
+        check(index == count)
+        val result = first.toMutableList()
+        for ((i, _) in best.values.sortedWith(compareByDescending<Pair<Int,Double>> { it.second }.thenBy { it.first })) {
+            val p = periodAt(i)
+            if (separate(1.0 / p)) {
+                result.add(p)
+                chosen.add(1.0 / p)
+            }
+        }
+        return result
+    }
+
     internal data class BlsOutput(
         val bestPeriodDays: Double,
         val bestEpochBtjd: Double,
@@ -1550,6 +1590,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         onCommit: (Int) -> Unit = {},
         fixedTrialOnly: Boolean = false,
         collectShadowRegions: Boolean = false,
+        adaptiveRegions: Boolean = false,
         checkActive: () -> Unit = {},
     ): BlsOutput? {
         val n = cadences.size
@@ -1774,7 +1815,9 @@ class TessFitsLightCurveEngine @Inject constructor(
                 bestEpochBtjd.isFinite() && bestDepthFrac.isFinite() && bestDepthFrac in 0.0..1.0 && bestDepthFrac > 0.0)
                 BlsDiagnosticBox(bestPeriod,bestEpochBtjd,durationHours,bestDepthFrac*1e6) else null,
             shadowRegionTrials = if (collectShadowRegions && !fixedTrialOnly && bestSr > 0.0)
-                fullSpectrumShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay) else emptyList(),
+                if (adaptiveRegions) adaptiveShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay)
+                else fullSpectrumShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay)
+            else emptyList(),
         )
     }
 

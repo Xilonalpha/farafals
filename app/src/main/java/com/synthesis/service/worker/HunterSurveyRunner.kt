@@ -520,6 +520,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val masks = mutableListOf<HunterEphemeris>()
         val completedGrids = mutableListOf<JSONObject>()
         var shortBandReview: JSONObject? = null
+        var hasReviewBox = false
         fun retainShortReview(review: JSONObject): String {
             val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
                 .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane","SHORT_PERIOD")
@@ -541,7 +542,7 @@ internal class HunterSurveyRunner @Inject constructor(
             if (evidence != null) {
                 val hasStandardFit = evidence.optJSONObject("dominantTrial") != null ||
                     (evidence.optJSONArray("alternateBoxTrials")?.length() ?: 0) > 0
-                val fits = hasStandardFit || shortBandReview?.optJSONObject("dominantTrial") != null
+                val fits = hasStandardFit || hasReviewBox
                 evidence.put("evidenceClass", when {
                     kind in setOf(Kind.A_ECLIPSE_WARNING, Kind.B_ECLIPSE_WARNING, Kind.B_CONTROL_ALERT) ->
                         "CONTRARY_INDICATOR_NOT_ASTROPHYSICAL_REJECTION"
@@ -574,7 +575,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
                     fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
             suspend fun scanWindow(wanted: HunterResiduals.Window, shortReview: Boolean): Triple<TessFitsLightCurveEngine.BlsOutput, Int, ByteArray> {
-                fun gridReceipt(completed: Int) = JSONObject().put("band", if (shortReview) "SHORT_REVIEW_ONLY" else "STANDARD").put("minimumDays", wanted.minimum)
+                fun gridReceipt(completed: Int) = JSONObject().put("band", if (!shortReview) "STANDARD" else if (wanted.minimum < HunterResiduals.SHORT_MIN_PERIOD_DAYS) "ULTRA_REVIEW_ONLY" else "SHORT_REVIEW_ONLY").put("minimumDays", wanted.minimum)
                     .put("maximumDays", wanted.maximum).put("requestedGridPoints", wanted.gridPoints)
                     .put("completedGridPoints", completed).put("remainingGridPoints", wanted.gridPoints - completed)
                     .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
@@ -593,7 +594,11 @@ internal class HunterSurveyRunner @Inject constructor(
                     listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
                     pass, wanted.minimum, wanted.maximum, wanted.gridPoints, residualA,
                 )
-                val stem = if (shortReview) "${pass}-short-ab" else "${pass}-ab"
+                val stem = when {
+                    !shortReview -> "${pass}-ab"
+                    wanted.minimum < HunterResiduals.SHORT_MIN_PERIOD_DAYS -> "${pass}-ultra-ab"
+                    else -> "${pass}-short-ab"
+                }
                 val manifest = File(checkpoints, "$stem.spectrum")
                 val (bls, completeCount) = try {
                     checkResources(256 * 8)
@@ -617,7 +622,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             val context = currentCoroutineContext()
                             var latest = completed
                             output = engine.scanBoxLeastSquares(residualA, wanted.minimum, wanted.maximum,
-                                wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview, onCommit = { count ->
+                                wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview, adaptiveRegions = native, onCommit = { count ->
                                     spent += (count - latest) * costPerPoint
                                     latest = count
                                     if (count < wanted.gridPoints) {
@@ -645,15 +650,20 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             // Native discovery campaigns cover a separate short band without changing
             // any automatic acceptance rule or deriving a mask from that fit.
-            if (native && pass == 1) {
-                val short = HunterResiduals.periodWindow(baseline, spanB, pass, shortBand = true)
-                if (short == null) {
-                    shortBandReview = JSONObject().put("scope","SHADOW_ONLY_NO_PROMOTION").put("status","INSUFFICIENT_OBSERVATION_SPAN")
-                } else {
+            if (native) {
+                val bands = listOfNotNull(
+                    HunterResiduals.periodWindow(baseline, spanB, pass, shortBand = true),
+                    HunterResiduals.ultraWindow(baseline, spanB, pass)
+                )
+                for (short in bands) {
                     val (fit, count) = scanWindow(short, shortReview = true)
                     val box = fit.diagnosticBox
                     val held = box?.let { predictSector(availableB,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
                     val review = JSONObject().put("scope","SHADOW_ONLY_NO_PROMOTION")
+                        .put("pass",pass).put("residual",pass > 1)
+                        .put("gridDriftDays",short.gridDriftDays)
+                        .put("appliedMasks",org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
+                            .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
                         .put("status",fit.detectionStatus).put("minimumDays",short.minimum).put("maximumDays",short.maximum)
                         .put("requestedGridPoints",short.gridPoints).put("completedGridPoints",count)
                         .put("dominantTrial",box?.let {
@@ -664,15 +674,25 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("supportedEpochsInA",fit.distinctTransitEpochsCount)
                         .put("passesStandardNumericalControlsOnThisBand",qualifies(fit, short) &&
                             HunterResiduals.depthGate(fit.transitDepthPpm) == HunterResiduals.DepthGate.WITHIN &&
-                            held?.let { HunterResiduals.passesRepeat(1,it) } == true)
+                            held?.let { HunterResiduals.passesRepeat(pass,it) } == true)
                         .put("holdoutStatus",held?.status ?: JSONObject.NULL)
                         .put("holdoutSupported",held?.supported ?: JSONObject.NULL)
                         .put("holdoutCovered",held?.covered ?: JSONObject.NULL)
                         .put("holdoutControlHits",held?.control ?: JSONObject.NULL)
                         .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
-                    if (box != null && count == short.gridPoints)
+                    if (box != null && count == short.gridPoints) {
+                        hasReviewBox = true
                         review.put("unpromotedReceiptSha256",retainShortReview(review))
-                    shortBandReview = review
+                    }
+                    if (pass == 1 && short.minimum == HunterResiduals.SHORT_MIN_PERIOD_DAYS) {
+                        shortBandReview = review
+                    } else {
+                        val root = shortBandReview ?: JSONObject().also { shortBandReview = it }
+                        val extra = root.optJSONArray("additionalReviews") ?: org.json.JSONArray().also {
+                            root.put("additionalReviews",it)
+                        }
+                        extra.put(review)
+                    }
                 }
             }
             val (bls, completeCount, key) = scanWindow(standard, shortReview = false)
@@ -723,6 +743,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         val check = predictSector(availableB, box.epochBtjd, box.periodDays, box.durationHours, box.depthPpm/1e6)
                         JSONObject().put("trialPeriodDays",period).put("epochBtjd",box.epochBtjd)
                             .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
+                            .put("holdoutControlHits",check.control).put("hasControlCoverage",check.hasControlCoverage)
                             .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
                     }
                 } catch (e: IOException) {
@@ -734,7 +755,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val shadow = org.json.JSONArray(results.outcomes.mapNotNull { it.optJSONObject("box") })
                 return trace.put("alternateBoxTrials",shadow)
                     .put("alternateRankOutcomes",org.json.JSONArray(results.outcomes))
-                    .put("alternateScope","AT_MOST_THREE_SEPARATED_A_RANKED_REGIONS_FROM_COMPLETE_GRID")
+                    .put("alternateScope",if (native) "FIRST_THREE_THEN_RAYLEIGH_CELL_WINNERS_A_ONLY" else "AT_MOST_THREE_SEPARATED_A_RANKED_REGIONS_FROM_COMPLETE_GRID")
                     .put("alternatePurpose","EXPLORATORY_NOT_VALIDATION_OR_MASK_INPUT")
                     .put("alternateSliceEnded",false)
             }

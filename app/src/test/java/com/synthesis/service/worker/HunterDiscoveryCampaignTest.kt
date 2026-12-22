@@ -22,7 +22,8 @@ class HunterDiscoveryCampaignTest {
         assertEquals("legacy_campaign_SINGLE_DIP_REVIEW_", HunterDiscoveryCampaign.SINGLE_DIP_REVIEW.checkpoint("legacy_"))
         for (c in listOf(HunterDiscoveryCampaign.NO_RECORDED_EVENTS,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS)) {
             assertNotEquals("legacy_campaign_${c.name}_",c.checkpoint("legacy_"))
-            assertTrue(c.checkpoint("legacy_").endsWith("_native_review_v2_"))
+            assertNotEquals("legacy_campaign_${c.name}_native_review_v2_",c.checkpoint("legacy_"))
+            assertTrue(c.checkpoint("legacy_").endsWith("_native_review_v3_"))
         }
     }
 

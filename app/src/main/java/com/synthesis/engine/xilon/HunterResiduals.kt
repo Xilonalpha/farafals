@@ -25,18 +25,22 @@ internal object HunterResiduals {
         fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + HUNTER_BLS_PHASE_BINS * 25)
     }
 
+    // Independent review grid. Preserve the existing spectrum and its SDE normalization.
+    fun ultraWindow(spanA: Double, spanB: Double, pass: Int): Window? =
+        plan(spanA, spanB, pass, .20, SHORT_MIN_PERIOD_DAYS, .005)
+
     /** At least N centers must fit in each group. Gaps do not count as coverage. */
-    fun periodWindow(spanA: Double, spanB: Double, pass: Int, shortBand: Boolean = false): Window? {
+    fun periodWindow(spanA: Double, spanB: Double, pass: Int, shortBand: Boolean = false): Window? =
+        if (shortBand) plan(spanA, spanB, pass, SHORT_MIN_PERIOD_DAYS, MIN_PERIOD_DAYS, SHORT_GRID_STEP_DRIFT_DAYS)
+        else plan(spanA, spanB, pass, MIN_PERIOD_DAYS, Double.POSITIVE_INFINITY, MAX_GRID_STEP_DRIFT_DAYS)
+
+    private fun plan(spanA: Double, spanB: Double, pass: Int, min: Double, upper: Double, driftLimit: Double): Window? {
         if (!spanA.isFinite() || !spanB.isFinite() || spanA <= 0 || spanB <= 0) return null
         val events = requiredEvents(pass)
-        val min = if (shortBand) SHORT_MIN_PERIOD_DAYS else MIN_PERIOD_DAYS
-        val max = (minOf(spanA, spanB) / (events - 1)).let {
-            if (shortBand) minOf(it, MIN_PERIOD_DAYS) else it
-        }
+        val max = minOf(minOf(spanA, spanB) / (events - 1), upper)
         if (!max.isFinite() || max <= min) return null
         val spanLog = ln(max) - ln(min)
         val standard = (ceil(spanLog * spanA / .025) + 1.0).coerceIn(220.0, LEGACY_GRID_POINTS.toDouble())
-        val driftLimit = if (shortBand) SHORT_GRID_STEP_DRIFT_DAYS else MAX_GRID_STEP_DRIFT_DAYS
         val required = ceil(spanLog / ln1p(driftLimit / spanA)) + 1.0
         val exact = maxOf(standard, required)
         // Reject unrepresentable plans. Never quietly reduce period coverage/resolution.

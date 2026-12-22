@@ -34,7 +34,7 @@ fun main(args: Array<String>) {
         val bSpan = b.last().btjd-b.first().btjd
         val window = requireNotNull(HunterResiduals.periodWindow(aSpan,bSpan,1))
         val scan = requireNotNull(engine.scanBoxLeastSquares(a,window.minimum,window.maximum,window.gridPoints,
-            collectShadowRegions=true))
+            collectShadowRegions=true,adaptiveRegions=args.getOrNull(2)=="ADAPTIVE"))
         fun row(arm: String, rank: Int, box: Engine.BlsDiagnosticBox?) {
             // Fixed prediction: no changes based on B flux.
             val hb = box?.let { predictSector(b,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
@@ -44,17 +44,28 @@ fun main(args: Array<String>) {
                 hb?.covered,hb?.control,hb?.let { HunterResiduals.passesRepeat(1,it) })
         }
         row("DOMINANT",0,scan.diagnosticBox)
-        if (args.getOrNull(2) == "SHORT") {
-            val short = requireNotNull(HunterResiduals.periodWindow(aSpan,bSpan,1,shortBand=true))
-            val fit = engine.runBoxLeastSquares(a,short.minimum,short.maximum,short.gridPoints)
-            val box = fit.diagnosticBox
-            val held = box?.let { predictSector(b,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
-            emit("TRIAL",tic,sectors,"SHORT_BAND_REVIEW",0,box?.periodDays,box?.epochBtjd,box?.durationHours,
-                box?.depthPpm,fit.uncensoredSde,fit.distinctTransitEpochsCount,held?.status,held?.supported,
-                held?.covered,held?.control,held?.let { HunterResiduals.passesRepeat(1,it) })
+        if (args.getOrNull(2) in listOf("SHORT","ULTRA")) {
+            val ultra = args[2] == "ULTRA"
+            val bands = listOfNotNull(HunterResiduals.periodWindow(aSpan,bSpan,1,shortBand=true),
+                if (ultra) HunterResiduals.ultraWindow(aSpan,bSpan,1) else null)
+            check(bands.size == if (ultra) 2 else 1)
+            for ((index,short) in bands.withIndex()) {
+                val fit = requireNotNull(engine.scanBoxLeastSquares(a,short.minimum,short.maximum,short.gridPoints))
+                val box = fit.diagnosticBox
+                val held = box?.let { predictSector(b,it.epochBtjd,it.periodDays,it.durationHours,it.depthPpm/1e6) }
+                emit("TRIAL",tic,sectors,if (index==0) "SHORT_BAND_REVIEW" else "ULTRA_REVIEW_ONLY",0,box?.periodDays,box?.epochBtjd,box?.durationHours,
+                    box?.depthPpm,fit.uncensoredSde,fit.distinctTransitEpochsCount,held?.status,held?.supported,
+                    held?.covered,held?.control,held?.let { HunterResiduals.passesRepeat(1,it) })
+            }
             continue
         }
-        val before = engine.shadowTrialPeriods(scan.periodogram,aSpan)
+        val before = if (args.getOrNull(2) == "ADAPTIVE") {
+            val previous = requireNotNull(engine.scanBoxLeastSquares(a,window.minimum,window.maximum,window.gridPoints,
+                collectShadowRegions=true))
+            check(previous == scan.copy(shadowRegionTrials=previous.shadowRegionTrials))
+            check(scan.shadowRegionTrials.take(previous.shadowRegionTrials.size) == previous.shadowRegionTrials)
+            previous.shadowRegionTrials
+        } else engine.shadowTrialPeriods(scan.periodogram,aSpan)
         val after = scan.shadowRegionTrials
         emit("COVERAGE",tic,sectors,"BEFORE_ROSTER_SIZE",before.size)
         emit("COVERAGE",tic,sectors,"AFTER_ROSTER_SIZE",after.size)

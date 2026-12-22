@@ -137,7 +137,7 @@ SCI-135	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
 SCI-136	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
 SCI-137	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
 SCI-138	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
-SCI-139	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
+SCI-139	GROUP_ONLY	SCI-130–141	PARTIALLY_VERIFIED	HunterMonoReceipt.kt:8-31	Cumulative dbb0ddc62c3f line 57: Single-dip threshold widths can be mistaken for physical duration.	Separate measured cadence brackets from unknown physical duration.	HunterMonoScienceTest (3/3)	JVM debug, zero skipped; see native-review.md	—	No physical duration fit or calibrated errors.
 SCI-140	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
 SCI-141	GROUP_ONLY	SCI-130–141	PENDING_RECONCILIATION							—
 SCI-142	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
@@ -153,7 +153,7 @@ SCI-151	GROUP_ONLY	SCI-142–151	PENDING_RECONCILIATION							—
 SCI-152	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
 SCI-153	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
 SCI-154	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
-SCI-155	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
+SCI-155	GROUP_ONLY	SCI-152–161	PARTIALLY_VERIFIED	HunterTceMatch.kt:45-80	Cumulative dbb0ddc62c3f line 82: Independent rewrapping can hide a cycle slip.	Check both endpoints of the affine timing residual with one cycle identity.	HunterOrbitalAssociationTest (3/3)	JVM debug, zero skipped; see native-review.md	—	Predicted centres alone do not prove actual cadence coverage or allow arbitrary TTV.
 SCI-156	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
 SCI-157	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
 SCI-158	GROUP_ONLY	SCI-152–161	PENDING_RECONCILIATION							—
@@ -246,13 +246,13 @@ SCI-244	GROUP_ONLY	SCI-239–244	PENDING_RECONCILIATION							—
 SCI-245	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-246	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-247	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
-SCI-248	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
+SCI-248	GROUP_ONLY	SCI-245–252	PARTIALLY_VERIFIED	HunterEvidenceIdentity.kt:80-124	Cumulative dbb0ddc62c3f line 82: Text equality conflates archive integrity with equivalent JSON representations.	Verify raw digest separately from canonical member and number ordering.	HunterEvidenceIdentityTest (8/8)	JVM debug, zero skipped; see native-review.md	—	Scoped to receipt identity. No end-to-end export memory or device claim.
 SCI-249	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-250	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-251	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-252	GROUP_ONLY	SCI-245–252	PENDING_RECONCILIATION							—
 SCI-253	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
-SCI-254	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
+SCI-254	GROUP_ONLY	SCI-253–255	PARTIALLY_VERIFIED	PlanetHunterRunResume.kt:7-9	Cumulative dbb0ddc62c3f line 74: A resumed job may have stale scope.	Check active token, pair and campaign with explicit legacy exception.	PlanetHunterEvidenceLifecycleTest (7/7)	JVM debug, zero skipped; see native-review.md	—	Actual WorkManager transitions and UI after process death unverified.
 SCI-255	GROUP_ONLY	SCI-253–255	PENDING_RECONCILIATION							—
 SCI-256	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—
 SCI-257	GROUP_ONLY	SCI-256–261	PENDING_RECONCILIATION							—

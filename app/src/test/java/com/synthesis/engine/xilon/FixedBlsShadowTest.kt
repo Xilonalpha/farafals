@@ -67,4 +67,24 @@ class FixedBlsShadowTest {
         assertEquals(listOf(2.7,4.0,7.0),engine.shadowTrialPeriods(peaks,30.0))
         assertTrue(engine.shadowTrialPeriods(peaks,0.0).isEmpty())
     }
+
+    @Test fun reviewExtendsBeyondThreeWithoutReorderingOrDuplicatingRegions() {
+        val p = listOf(1.0,2.0,3.0,4.0,5.0,5.001,9.0,12.0)
+        val power = listOf(10.0,9.0,8.0,7.0,6.0,6.0,5.0,Double.NaN)
+        val picks = engine.adaptiveShadowTrials(p.size,30.0,1.0,{p[it]}) { power.forEach(it) }
+        assertEquals(listOf(2.0,3.0,4.0,5.0,9.0), picks)
+    }
+
+    @Test fun ultraGridTracksSpanAndResidualCoverageWithoutChangingOtherBands() {
+        val w = requireNotNull(HunterResiduals.ultraWindow(27.0,26.0,1))
+        assertEquals(.2,w.minimum,0.0)
+        assertEquals(.35,w.maximum,0.0)
+        assertTrue(w.gridDriftDays <= .0050000001)
+        val residual = requireNotNull(HunterResiduals.ultraWindow(54.0,26.0,2))
+        assertEquals(4,residual.events)
+        assertTrue(residual.gridPoints > w.gridPoints)
+        assertNull(HunterResiduals.ultraWindow(27.0,.5,2))
+        assertNull(HunterResiduals.ultraWindow(Double.NaN,26.0,1))
+        assertEquals(w.maximum,HunterResiduals.periodWindow(27.0,26.0,1,true)!!.minimum,0.0)
+    }
 }

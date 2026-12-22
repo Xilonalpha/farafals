@@ -18,16 +18,18 @@ def main():
     parser.add_argument("--kotlinc", default="kotlinc")
     parser.add_argument("--java", default="java")
     parser.add_argument("--kotlin-stdlib", type=Path)
+    parser.add_argument("--ultra", action="store_true")
     a = parser.parse_args()
     root = a.out.resolve()
     data = root / "data"
     data.mkdir(exist_ok=True, parents=True)
     inputs = [HERE / "review-coverage-products.tsv",HERE / "short-review-products.tsv"]
+    if a.ultra: inputs.append(HERE / "ultra-products.tsv")
     roster = []
     for path in inputs:
         with path.open(newline="", encoding="utf-8") as f:
             roster += list(csv.DictReader(f, delimiter="\t"))
-    assert len(roster) == 10 and len({(r["TIC"],r["sector"]) for r in roster}) == 10
+    assert len(roster) == (14 if a.ultra else 10) and len({(r["TIC"],r["sector"]) for r in roster}) == len(roster)
     def fetch(row):
         if row["status"] != "FITS":
             return
@@ -61,6 +63,16 @@ def main():
         launch = ["-jar", str(jar)]
     extras = [ENGINE.with_name(f"{s}.kt") for s in ("HunterResiduals", "HunterTceMatch", "PlanetHunterPolicy", "TransitShape")]
     subprocess.run([a.kotlinc, *flags, "-d", str(jar), str(sx), str(HERE / "ShadowRegionReplay.kt"),*map(str, extras)],check=True)
+    if a.ultra:
+        result = subprocess.check_output([a.java,"-Xmx600m",*launch,str(data),str(inputs[-1]),"ULTRA"],text=True)
+        (root/"ultra-results.tsv").write_text(result,encoding="utf-8")
+        print(result,flush=True)
+        adaptive = subprocess.check_output([a.java,"-Xmx600m",*launch,str(data),str(inputs[0]),"ADAPTIVE"],text=True)
+        (root/"adaptive-results.tsv").write_text(adaptive,encoding="utf-8")
+        for filename in ("ultra-results.tsv","adaptive-results.tsv"):
+            oracle = HERE/filename
+            if oracle.exists():
+                assert (root/filename).read_bytes() == oracle.read_bytes(), filename
     for (input_, path, mode) in zip(inputs, ("review-coverage-results.tsv","short-review-results.tsv"), ([],["SHORT"])):
         out = subprocess.check_output([a.java,"-Xmx600m",*launch,str(data),str(input_),*mode],text=True)
         (root/path).write_text(out,encoding="utf-8")
