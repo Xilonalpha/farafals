@@ -1,0 +1,28 @@
+--- a/app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt
++++ b/app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt
+@@ -181,8 +181,13 @@
+             if (row==null) false else {
+                 if(outcomes++>0) output.write(",")
+                 output.write("\n    ")
+-                rawGson.toJson(row.apply { addProperty("verified_target_outcome_sha256",hash)
+-                    addProperty("fits_bytes_rechecked_on_export",false) },output)
++                rawGson.toJson(JsonObject().apply {
++                    addProperty("verified_target_outcome_sha256",hash)
++                    addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
++                    addProperty("raw_receipt_json",raw)
++                    addProperty("fits_bytes_rechecked_on_export",false)
++                    add("receipt",row)
++                },output)
+                 true
+             }
+         }
+--- a/app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt
++++ b/app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt
+@@ -83,6 +83,7 @@
+         require(dedupCount==null||catalogAlertEligibleCount==null||catalogAlertEligibleCount<=dedupCount)
+         return JSONObject().put("schema","SINTESYS_HUNTER_TARGET_OUTCOME_V1")
+             .put("tic",tic).put("campaign",campaign).put("seedPair",seedPair)
++            .put("inputIdentity",sourceDigest)
+             .put("inputIdentitySha256",MessageDigest.getInstance("SHA-256").digest(sourceDigest.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) })
+             .put("receiptWriterBuild",writer).put("selectedPlan",selectedPlan)
+             .put("verifiedProducts",products).put("completedGrids",JSONArray(gridReceipts.map(::compactGrid)))

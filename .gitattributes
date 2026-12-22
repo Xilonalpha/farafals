@@ -12,3 +12,5 @@ repair_audit/catalog_limits/host-benchmark/receipts/*.log whitespace=-blank-at-e
 
 # Preserve frozen scientific study byte receipts, including CSV-writer CRLF.
 repair_audit/planet_hunter/scientific-acceptance-20261222/** -text whitespace=cr-at-eol,-blank-at-eof
+# Preserve exact unified-engine study receipts and provenance.
+repair_audit/planet_hunter/unified-engine-20261222/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

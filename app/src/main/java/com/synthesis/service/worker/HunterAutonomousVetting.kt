@@ -37,6 +37,20 @@ internal class HunterAutonomousVetting @Inject constructor(
     /** Optional physical review of measured secondary contrasts; no change
      * to the timing, repeat, morphology, catalogue or FAP decision. The TIC
      * input is read by exact identity, separately from planet catalogue fits. */
+    suspend fun cachedOccultationReview(
+        fixed: HunterEphemeris, products: List<HunterVettingProduct>, checkpoints: File,
+        primaryPpm: Double, secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?,
+        beforeStage: () -> Unit, ensureCurrent: () -> Unit
+    ): JSONObject {
+        val key = hunterOccultationReviewIdentity(fixed, products,
+            primaryPpm, secondaryA, errorA, secondaryB, errorB)
+        currentCoroutineContext().ensureActive()
+        ensureCurrent()
+        return cached(checkpoints, "$key-occultation", beforeStage) {
+            occultationReview(fixed, primaryPpm, secondaryA, errorA, secondaryB, errorB)
+        }.also { ensureCurrent() }
+    }
+
     suspend fun occultationReview(fixed: HunterEphemeris, primaryPpm: Double,
         secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?): JSONObject {
         val scope = JSONObject().put("scope","CONDITIONAL_OCCULTATION_PHYSICS_NO_VETO_OVERRIDE")
@@ -224,7 +238,7 @@ internal class HunterAutonomousVetting @Inject constructor(
 
 internal fun hunterVettingIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>): String =
     HunterResumableTransport.sha(buildString {
-        append("hunter-vetting-v3|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
+        append("hunter-vetting-v4-rectangular|${fixed.tic}|${fixed.periodDays}|${fixed.epochBtjd}|${fixed.durationHours}")
         for (item in products)
             append("|${item.group}:${item.product.sector}:${item.product.filename}:${item.sha}")
     }.toByteArray(Charsets.UTF_8))
@@ -245,3 +259,15 @@ internal fun hunterPixelReceipt(sector: Int, lcSha: String, group: String, p: Pi
         .put("apertureCaptureModel","GAUSSIAN_SIGMA_0_75_PIXEL_NOMINAL_TARGET_NOT_DILUTION")
         .put("sourceSpecificDilutionStatus","UNAVAILABLE_NO_VERIFIED_TESS_BAND_ROSTER_AT_OBSERVATION_EPOCH")
         .put("scope","DIFFERENCE_IMAGE_SCREENING_NOT_A_PRF_CONFIRMATION")
+
+/** Exact A/B source identity plus every measured contrast supplied to the conditional model.
+ * Never re-use a cached physics receipt for a different source product or numerical fit.
+ */
+internal fun hunterOccultationReviewIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>,
+    primaryPpm: Double, secondaryA: Double?, errorA: Double?, secondaryB: Double?, errorB: Double?): String =
+    HunterResumableTransport.sha(buildString {
+        append("hunter-occultation-v1|").append(hunterVettingIdentity(fixed, products))
+        for (value in listOf(primaryPpm, secondaryA, errorA, secondaryB, errorB)) {
+            append('|').append(value?.toBits()?.toString(16) ?: "null")
+        }
+    }.toByteArray(Charsets.UTF_8))

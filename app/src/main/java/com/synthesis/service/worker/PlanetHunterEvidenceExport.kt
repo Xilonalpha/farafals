@@ -16,6 +16,7 @@ internal object PlanetHunterEvidenceExport {
         val status: String, val processed: Long, val savedCount: Long, val exportedAt: Long,
         val signalHistory: String? = null,
         val allStoredSignals: Map<String, *> = emptyMap<String, Any>(),
+        val targetOutcomeDirectory: java.io.File? = null,
     )
     private val scalars=listOf("tic","sectorA","sectorB","fileA","fileB","shaA","shaB","nA","nB","period",
         "epoch","duration","searchPass","minSearchedPeriodDays","maxSearchedPeriodDays","gridPoints","gridPointLimit","gridDriftDaysPerStep","minRequiredEpochs","gridWorkSpent","gridWorkLimit","retainedA","retainedB","depth","sde","B_supported","B_covered","B_control_support","A_oddEven","B_oddEven",
@@ -168,7 +169,34 @@ internal object PlanetHunterEvidenceExport {
             }, output)
         }
         output.write("\n  ],\n  \"rejected_legacy_storage_key_count\": ${archiveAudit.rejectedLegacyKeys}," +
-            "\n  \"rejected_mono_storage_key_count\": ${archiveAudit.rejectedMonoKeys}\n}\n")
+            "\n  \"rejected_mono_storage_key_count\": ${archiveAudit.rejectedMonoKeys},\n  \"target_outcome_receipts\": [")
+        var outcomes = 0L
+        val outcomeAudit = HunterTargetOutcomeReceipt.forEachVerified(s.targetOutcomeDirectory) { hash,raw ->
+            val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
+                HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_TARGET_OUTCOME_V1" &&
+                    HunterEvidenceIdentity.text(it,"calibrationEndpointStatus")=="UNRESOLVED_NOT_FULL_WORKER" &&
+                    HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED" &&
+                    HunterEvidenceIdentity.text(it,"nullAdjudication")=="NOT_PERFORMED"
+            }
+            if (row==null) false else {
+                if(outcomes++>0) output.write(",")
+                output.write("\n    ")
+                rawGson.toJson(JsonObject().apply {
+                    addProperty("verified_target_outcome_sha256",hash)
+                    addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
+                    addProperty("raw_receipt_json",raw)
+                    addProperty("fits_bytes_rechecked_on_export",false)
+                    add("receipt",row)
+                },output)
+                true
+            }
+        }
+        output.write("\n  ],\n  \"target_outcome_export_scope\": \"LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT\"," +
+            "\n  \"target_outcome_directory_present\": ${outcomeAudit.directoryPresent}," +
+            "\n  \"target_outcome_receipt_count\": ${outcomeAudit.verified}," +
+            "\n  \"target_outcome_rejected_count\": ${outcomeAudit.rejected}," +
+            "\n  \"target_outcome_oversized_count\": ${outcomeAudit.oversized}," +
+            "\n  \"target_outcome_unreadable_shards\": ${outcomeAudit.unreadableShards}\n}\n")
     }
 
     private val monoFields = listOf("dipDepthPpm", "thresholdWidthLowerHours", "thresholdWidthUpperHours",

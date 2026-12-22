@@ -54,4 +54,53 @@ class HunterAlternativeCheckpointTest {
             assertEquals(2.0, corrected.outcomes[0].getJSONObject("box").getDouble("period"),0.0)
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun nativeEvidenceRetainsLowerRankRepeatWithoutSelectingOnB() {
+        val root = Files.createTempDirectory("hunter-native-all-trials").toFile()
+        try {
+            val periods = listOf(4.0,4.1,8.0)
+            fun worker() = HunterAlternativeCheckpoint(root,"sha-A-B",1,"ASTROPY_NATIVE_REVIEW",periods)
+            fun fit(period: Double): JSONObject? = when(period) {
+                4.0 -> JSONObject().put("periodDays",period).put("logLikelihood",100.0)
+                    .put("fixedBStatus","CONTROL_ALERT").put("promotion",true)
+                4.1 -> JSONObject().put("periodDays",period).put("logLikelihood",80.0)
+                    .put("fixedBStatus","REPEATED")
+                else -> null
+            }
+            val work = arrayListOf<Double>()
+            val partial = worker().resume({}, {work.size == 1}) { work += it; fit(it) }
+            assertFalse(partial.complete)
+            assertThrows(IllegalArgumentException::class.java) {
+                summarizeNativeTrialEvidence(JSONObject(),partial)
+            }
+            val complete = worker().resume({}, {false}) {work += it; fit(it)}
+            assertEquals(periods,work)
+            val summary = summarizeNativeTrialEvidence(JSONObject().put("promotion",false),complete)
+            assertEquals("PARTIAL",summary.getString("status"))
+            assertEquals(2,summary.getInt("evaluated"))
+            assertEquals(3,summary.getInt("completedTrials"))
+            assertEquals(4.0,summary.getDouble("periodDays"),0.0)
+            assertEquals("CONTROL_ALERT",summary.getString("fixedBStatus"))
+            assertFalse(summary.getBoolean("promotion"))
+            assertEquals("REPEATED",summary.getJSONArray("trialOutcomes").getJSONObject(1)
+                .getJSONObject("box").getString("fixedBStatus"))
+            assertEquals("NO_ESTIMABLE_BOX",summary.getJSONArray("trialOutcomes").getJSONObject(2)
+                .getString("outcome"))
+            assertEquals(0,HunterAlternativeCheckpoint(root,"sha-A-B",1,"DISCOVERY_GATE",periods)
+                .resume({},{true}) {error("cross-engine proof leaked")}.outcomes.size)
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun exactByteCommitDoesNotRequireJsonPropertyOrder() {
+        val root = Files.createTempDirectory("hunter-many-fields").toFile()
+        try {
+            fun worker() = HunterAlternativeCheckpoint(root,"sha-A-B",1,"ASTROPY_NATIVE_REVIEW",listOf(1.0))
+            val many = JSONObject()
+            // 30 distinct keys force org.json map rehashing on the JVM.
+            for(i in 0 until 30) many.put("trial_field_$i",i.toDouble()/7)
+            assertTrue(worker().resume({},{false}) {many}.complete)
+            val read = worker().resume({},{false}) {error("durable proof lost")}.outcomes.single().getJSONObject("box")
+            for(i in 0 until 30) assertEquals(i.toDouble()/7,read.getDouble("trial_field_$i"),0.0)
+        } finally {root.deleteRecursively()}
+    }
 }

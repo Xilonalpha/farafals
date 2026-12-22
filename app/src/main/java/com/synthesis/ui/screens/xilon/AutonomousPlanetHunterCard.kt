@@ -74,7 +74,8 @@ internal fun AutonomousPlanetHunterCard() {
         return Export.Snapshot(newest,all[Settings.INDEX] as? String,
             Settings.selected(p).name,HunterStatus.decode(all[Settings.STATUS] as? String).encode(),
             all[Settings.PROCESSED] as? Long ?: 0L,all[Settings.REVIEWS] as? Long ?: 0L,System.currentTimeMillis(),
-            tic?.let { all["signal_reviews_$it"] as? String }, all)
+            tic?.let { all["signal_reviews_$it"] as? String }, all,
+            java.io.File(context.noBackupFilesDir,"hunter-target-outcomes-v1"))
     }
     val requestPermission=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         permissionDenied=!allowed

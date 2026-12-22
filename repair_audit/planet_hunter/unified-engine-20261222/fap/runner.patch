@@ -1,0 +1,135 @@
+--- a/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
++++ b/app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+@@ -122,6 +122,15 @@
+         var current = HunterExecutionSnapshot(HunterRunPhase.STARTING, source = source)
+             private set
+         private var lastBytesMs = 0L
++        // Bounded by selected target products; no photometry is retained.
++        private var evidenceTarget: Long? = null
++        private val evidenceProducts = linkedMapOf<String,JSONObject>()
++        fun startTargetEvidence(tic: Long) {
++            evidenceTarget = tic
++            evidenceProducts.clear()
++        }
++        fun targetProductEvidence() = org.json.JSONArray(evidenceProducts.values.map { JSONObject(it.toString()) })
++
+ 
+         fun checkActive() {
+             if (!Settings.current(prefs, session)) throw CancellationException("Hunter scope no longer active")
+@@ -154,6 +163,14 @@
+                 .put("source", source.name).put("sessionToken", session?.token ?: JSONObject.NULL)
+             if (!Settings.commitWhileCurrent(prefs, session) { it.putString(Settings.LAST_VERIFIED_FITS, receipt.toString()) })
+                 throw CancellationException("Hunter scope no longer active")
++            if (evidenceTarget == product.tic) {
++                val lane = current.product?.name
++                val key = "${lane.orEmpty()}:${product.filename}:$sha256"
++                evidenceProducts[key] = JSONObject().put("sector",product.sector)
++                    .put("filename",product.filename).put("sha256",sha256)
++                    .put("lane",lane ?: JSONObject.NULL).put("downloadBytes",byteCount)
++                    .put("fitsTableRows",fitsTableRows).put("rawCadences",raw).put("retainedCadences",retained)
++            }
+         }
+ 
+         fun retrying(code: HunterErrorCode, http: Int?, types: String) {
+@@ -1400,6 +1417,26 @@
+                 .put("discoveryFiles",org.json.JSONArray((p?.discovery ?: monoProducts).map { it.filename }))
+                 .put("validationFiles",org.json.JSONArray(p?.validation.orEmpty().map { it.filename }))
+                 .put("cadenceSeconds",120)
++            state.startTargetEvidence(tic)
++            // Content-addressed records survive last-summary replacement. They
++            // are not candidate history and never enter a FAP denominator.
++            fun outcomeRecord(event: String, result: Search? = null,
++                              cursor: HunterStatus? = null, savedCount: Int? = null,
++                              alertEligible: Int? = null, pending: PendingGrid? = null,
++                              diagnosticType: String? = null, precommitSha: String? = null): String {
++                val record = HunterTargetOutcomeReceipt.build(tic,campaign.name,pair.name,digest,
++                    receiptWriterBuild(),selectedPlan(),state.targetProductEvidence(),
++                    result?.completedGrids ?: pending?.completed.orEmpty(),pending?.receipt,event,
++                    result?.status?.encode(),cursor?.encode(),result?.rows?.size,savedCount,
++                    alertEligible,result?.campaignSelection,diagnosticType,precommitSha)
++                val payload = record.toString().toByteArray(Charsets.UTF_8)
++                checkResources(payload.size)
++                return try {
++                    HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-target-outcomes-v1"),payload)
++                } catch (e: IOException) {
++                    throw HunterResumableTransport.LocalStorage(e)
++                }
++            }
+             val describeAdaptiveCoverage: (Int) -> JSONObject? = if (plan == null || p == null || seed == null) { { null } } else {
+                 val standard = indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation
+                 val fast = cadenceInventory?.fastProducts.orEmpty()
+@@ -1475,6 +1512,7 @@
+                     .put("selectedPlan",selectedPlan())
+                     .put("completedGrids",org.json.JSONArray(pending.completed))
+                     .put("adaptivePlan",describeAdaptiveCoverage(pending.completed.size))
++                pendingSummary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_PENDING_GRID",pending=pending))
+                 if (!Settings.commitWhileCurrent(prefs, state.session) {
+                     it.putString(Settings.STATUS, HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT).encode())
+                         .putString(Settings.INDEX, pendingSummary.toString())
+@@ -1485,8 +1523,11 @@
+                 return if (pending.blocked) Outcome.FAILED else Outcome.YIELDED
+             } catch (e: UnusableCurve) {
+                     // A previously started numerical scan is not a terminal negative.
+-                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") || it.name.endsWith(".spectrum") } == true)
++                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") || it.name.endsWith(".spectrum") } == true) {
++                        try { outcomeRecord("UNRESOLVED_WORKER_EXCEPTION",Search(e.status),diagnosticType="SOURCE_CHANGED_AFTER_CHECKPOINT") }
++                        catch (_: Exception) { /* Original failure takes priority. */ }
+                         throw Unavailable(HunterErrorCode.SOURCE_CHANGED)
++                    }
+                     val http = e.status.arguments.firstOrNull()?.toInt()
+                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
+                     state.publish(state.current.copy(errorCode = code, httpCode = http))
+@@ -1496,6 +1537,14 @@
+                             .put("tic", tic).put("decision", e.status.encode()).put("at", System.currentTimeMillis()).toString())
+                     }
+                     Search(e.status)
++                } catch (e: Exception) {
++                    // Preserve failure evidence when storage permits. Never hide
++                    // the original exception, or count this as a quiet target.
++                    if (e !is CancellationException) {
++                        try { outcomeRecord("UNRESOLVED_WORKER_EXCEPTION",diagnosticType=diagnostic(e)) }
++                        catch (_: Exception) { /* Original failure takes priority. */ }
++                    }
++                    throw e
+                 }
+             currentCoroutineContext().ensureActive()
+             var updatedHistory = history
+@@ -1539,8 +1588,13 @@
+             }
+             result.campaignSelection?.let { summary.put("campaignSelection",it) }
+             result.monoScreen?.let { summary.put("monoScreen",it) }
++            val catalogAlertEligibleCount = saved.count { row ->
++                HunterExoMast.needsManualReview(Kind.valueOf(row.getString("catalogDisposition")))
++            }
+             if (reason.kind == Kind.CAMPAIGN_UNVERIFIED && result.campaignSelection != null &&
+                 result.completedGrids.isEmpty()) {
++                summary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_CAMPAIGN_PREFLIGHT",
++                    result,reason,saved.size,catalogAlertEligibleCount))
+                 // It is neither eligible nor excluded. Keep the same target for the
+                 // next worker retry, and do not advance the scientific cursor.
+                 if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
+@@ -1556,6 +1610,10 @@
+             val searched = (if (sameCampaignSources) prefs.getLong(scope + "searched",0) else 0L) +
+                 if (reason.kind == Kind.CAMPAIGN_OUT_OF_SCOPE || (result.completedGrids.isEmpty() && result.monoScreen == null)) 0 else 1
+             summary.put("campaignTargetsProcessed",considered).put("campaignTargetsScored",searched)
++            // Persist scientific terminal outcome before advancing the cursor,
++            // including no-signal/invalid-FITS and policy-excluded targets.
++            val targetOutcomeSha = outcomeRecord("WORKER_RETURNED_PRECOMMIT",result,reason,saved.size,catalogAlertEligibleCount)
++            summary.put("targetOutcomeSha256",targetOutcomeSha)
+             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
+                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
+                     .putLong(scope + "considered",considered).putLong(scope + "searched",searched)
+@@ -1601,6 +1659,13 @@
+                         .putString(Settings.LATEST, row.toString())
+                 }
+             }) return Outcome.ABORTED
++            // A second record only after cursor transaction succeeds. If this
++            // audit write fails, the precommit record still exists and remains
++            // explicitly incomplete; do not pretend notification delivery.
++            try { outcomeRecord("CURSOR_COMMITTED",result,reason,saved.size,catalogAlertEligibleCount,precommitSha=targetOutcomeSha) }
++            catch (e: Exception) {
++                if (BuildConfig.DEBUG) Log.w("HunterTransport","TARGET_OUTCOME_COMMIT_RECEIPT_FAILED type=${diagnostic(e)}")
++            }
+             targetCheckpoints.deleteRecursively()
+             // Persist the signal receipt first; explicit STOP prevents a later alert.
+             saved.filter { row ->

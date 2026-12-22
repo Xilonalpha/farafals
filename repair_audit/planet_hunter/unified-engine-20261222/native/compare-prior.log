@@ -1,0 +1,5 @@
+comparisons 48 max differences {'period': 0, 'epoch': 0, 'depth': 0, 'error': 0, 'durationDays': 2.7755575615628914e-17, 'likelihood': 0, 'snr': 0}
+179317684 REPEATED true true [('4.235187951519148', 'true', 'true'), ('4.226410827489346', 'true', 'true'), ('4.2395833465714885', 'true', 'true'), ('4.222029089067968', 'true', 'true'), ('4.243983303286238', 'true', 'true')]
+31415131 CONTROL_ALERT false false [('0.7905858312616022', 'false', 'false')]
+393491149 CONTROL_ALERT false false [('0.8311843558922402', 'false', 'false')]
+470677450 CONTROL_ALERT false false [('4.471276632335118', 'false', 'true')]

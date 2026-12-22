@@ -122,6 +122,15 @@ internal class HunterSurveyRunner @Inject constructor(
         var current = HunterExecutionSnapshot(HunterRunPhase.STARTING, source = source)
             private set
         private var lastBytesMs = 0L
+        // Bounded by selected target products; no photometry is retained.
+        private var evidenceTarget: Long? = null
+        private val evidenceProducts = linkedMapOf<String,JSONObject>()
+        fun startTargetEvidence(tic: Long) {
+            evidenceTarget = tic
+            evidenceProducts.clear()
+        }
+        fun targetProductEvidence() = org.json.JSONArray(evidenceProducts.values.map { JSONObject(it.toString()) })
+
 
         fun checkActive() {
             if (!Settings.current(prefs, session)) throw CancellationException("Hunter scope no longer active")
@@ -154,6 +163,14 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("source", source.name).put("sessionToken", session?.token ?: JSONObject.NULL)
             if (!Settings.commitWhileCurrent(prefs, session) { it.putString(Settings.LAST_VERIFIED_FITS, receipt.toString()) })
                 throw CancellationException("Hunter scope no longer active")
+            if (evidenceTarget == product.tic) {
+                val lane = current.product?.name
+                val key = "${lane.orEmpty()}:${product.filename}:$sha256"
+                evidenceProducts[key] = JSONObject().put("sector",product.sector)
+                    .put("filename",product.filename).put("sha256",sha256)
+                    .put("lane",lane ?: JSONObject.NULL).put("downloadBytes",byteCount)
+                    .put("fitsTableRows",fitsTableRows).put("rawCadences",raw).put("retainedCadences",retained)
+            }
         }
 
         fun retrying(code: HunterErrorCode, http: Int?, types: String) {
@@ -914,23 +931,6 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum).put("pass",pass))
             }
-            fun nativePeriodReview(): JSONObject {
-                val periods = bls.periodogram.map { it.periodDays }.distinct()
-                val fits = com.synthesis.engine.xilon.AstropyBls.evaluate(residualA, periods) { state.checkActive() }
-                val best = fits.maxByOrNull { it.likelihood }
-                val result = JSONObject().put("backend","ASTROPY_8_0_3_FAST_LIKELIHOOD")
-                    .put("scope","DISCOVERY_PEAK_REFIT_REVIEW_ONLY").put("requested",periods.size)
-                    .put("evaluated",fits.size).put("promotion",false)
-                if (best == null) return result.put("status","UNAVAILABLE")
-                val validation = predictSector(residualB ?: holdout.data, best.epoch, best.period,
-                    best.durationDays*24, best.depth)
-                return result.put("status",if (fits.size == periods.size) "COMPLETE" else "PARTIAL")
-                    .put("periodDays",best.period).put("epochBtjd",best.epoch)
-                    .put("durationHours",best.durationDays*24).put("relativeDepth",best.depth)
-                    .put("conditionalDepthError",best.error).put("logLikelihood",best.likelihood)
-                    .put("fixedBStatus",validation.status).put("coveredB",validation.covered)
-                    .put("supportedB",validation.supported).put("controlB",validation.control)
-            }
             fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid =
                 PendingGrid(progress.put("band","STANDARD").put("pass",pass)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum)
@@ -939,6 +939,46 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("executed",completeCount==standard.gridPoints)
                     .put("reason",reason).put("phase",phase).put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),
                     completedGrids.toList(),false)
+            suspend fun nativePeriodReview(): JSONObject {
+                // All trials are selected by discovery A, before reading their B scores.
+                // Keep the historical A-only maximum for compatibility, but do not
+                // discard lower ranked fits or choose a replacement by optimizing B.
+                val periods = bls.periodogram.map { it.periodDays }.distinct()
+                val result = JSONObject().put("backend","ASTROPY_8_0_3_FAST_LIKELIHOOD")
+                    .put("scope","DISCOVERY_PEAK_REFIT_REVIEW_ONLY").put("requested",periods.size)
+                    .put("trialScope","EXACT_A_SHORTLIST_NOT_INDEPENDENT_FULL_GRID")
+                    .put("nomination","DISCOVERY_A_ONLY").put("selectionUsesHoldout",false)
+                    .put("promotion",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                if (periods.isEmpty()) return result.put("status","UNAVAILABLE").put("evaluated",0)
+                val context = currentCoroutineContext()
+                val ensureCurrent = { context.ensureActive(); state.checkActive() }
+                checkResources()
+                ensureCurrent()
+                val prepared = com.synthesis.engine.xilon.AstropyBls.prepare(residualA,ensureCurrent)
+                    ?: return result.put("status","UNAVAILABLE").put("evaluated",0)
+                // Existing durable per-rank journal; distinct reason prevents reuse
+                // of a Kotlin box receipt as an Astropy fit.
+                val checkpoint = HunterAlternativeCheckpoint(checkpoints, HunterResumableTransport.sha(key),
+                    pass,"ASTROPY_NATIVE_REVIEW",periods)
+                val progress = try {
+                    checkpoint.resume(ensureCurrent,sliceExpired) { period ->
+                        checkResources()
+                        // Finish and durably commit a started rank before yielding.
+                        // Cancellation remains cooperative; throwing on the time
+                        // slice after JNI returns would discard the completed fit.
+                        evaluateNativeTrial(prepared,period,residualA,availableB,ensureCurrent) { data, p0, t0, d0 ->
+                            val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
+                            PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
+                        }
+                    }
+                } catch (e: IOException) {
+                    if (e is Unavailable) throw e
+                    throw HunterResumableTransport.LocalStorage(e)
+                }
+                if (!progress.complete) throw reviewPending("ASTROPY_TIME_SLICE","ASTROPY_REFIT",
+                    JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
+                return summarizeNativeTrialEvidence(result,progress)
+            }
             suspend fun unvalidatedAlternatives(reason: String): JSONObject {
                 val trace = JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION")
                     .put("astropyBls",nativePeriodReview())
@@ -1132,6 +1172,16 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("A_driftBoundOverFitDuration",it.maxHalfStepDriftOverDuration)
                     } ?: JSONObject.NULL)
             }
+            val vettingObservations by lazy(LazyThreadSafetyMode.NONE) {
+                a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
+                    holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
+            }
+            fun beforeVettingStage() {
+                if (sliceExpired()) throw reviewPending("VETTING_TIME_SLICE","VETTING")
+                checkResources()
+            }
+            suspend fun spatialReview() = autonomousVetting.review(local, vettingObservations, checkpoints,
+                residualSearch = pass > 1, beforeStage = ::beforeVettingStage, ensureCurrent = state::checkActive)
             if (!canContinue) {
                 val reason=checkNotNull(failure).kind
                 val evidence=unvalidatedAlternatives(if (reason == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else reason.name)
@@ -1141,10 +1191,25 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("catalogCoverage",sources.coverage(p.tic))
                     .put("supportedDirectCatalogAssociations",org.json.JSONArray(
                         trustedMatches.filter{it.second.multiplier==1}.map{JSONObject(it.first.record.toString())}))
-                if (native && pass == 1 && reason in setOf(Kind.A_ECLIPSE_WARNING,Kind.B_ECLIPSE_WARNING)) {
+                val reviewScope = HunterEclipseReviewScope.select(native,pass,reason,
+                    HunterResiduals.passesRepeat(pass,held))
+                if (reviewScope != HunterEclipseReviewScope.NOT_APPLICABLE) {
                     state.checkActive()
-                    evidence.put("occultationPhysicsReview",autonomousVetting.occultationReview(local,bls.transitDepthPpm,
-                        af.secondaryDepthPpm,af.secondaryErrorPpm,bf.secondaryDepthPpm,bf.secondaryErrorPpm))
+                    // Re-use the exact same fixed A timing, paired FITS lineage and
+                    // resumable vetting route as an accepted local review. A true
+                    // planetary occultation can raise a contrary indicator; neither
+                    // that nor spatial evidence clears a numerical veto here.
+                    evidence.put("eclipseWarningReviewScope",reviewScope.name)
+                        .put("eclipseWarningRetained",true)
+                    evidence.put("occultationPhysicsReview",autonomousVetting.cachedOccultationReview(
+                        local,vettingObservations,checkpoints,bls.transitDepthPpm,
+                        af.secondaryDepthPpm,af.secondaryErrorPpm,bf.secondaryDepthPpm,bf.secondaryErrorPpm,
+                        ::beforeVettingStage,state::checkActive))
+                    if (reviewScope == HunterEclipseReviewScope.PHYSICS_AND_SPATIAL_REVIEW_ONLY)
+                        evidence.put("pixelAndExternalVetting",spatialReview())
+                    else evidence.put("pixelAndExternalVetting",JSONObject()
+                        .put("status","NOT_RUN_FIXED_A_HOLDOUT_NOT_REPEATED")
+                        .put("fap","UNAVAILABLE_NOT_ESTIMATED"))
                     state.checkActive()
                 }
                 return terminal(reason,evidence)
@@ -1166,14 +1231,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("catalogTimingMarginDays", event.timing?.errors
                             ?.timingMarginDays(event.ephemeris, startBtjd, endBtjd)?.takeIf { it.isFinite() } ?: JSONObject.NULL)
                 })
-            val vettingReceipt = if (failure == null) {
-                val observations = a.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"A") } +
-                    holdout.sectors.map { HunterVettingProduct(it.product,it.observation.digest,"B") }
-                autonomousVetting.review(local, observations, checkpoints, residualSearch = pass > 1, beforeStage = {
-                    if (sliceExpired()) throw reviewPending("VETTING_TIME_SLICE","VETTING")
-                    checkResources()
-                }, ensureCurrent = state::checkActive)
-            } else null
+            val vettingReceipt = if (failure == null) spatialReview() else null
             if (failure == null) rows += JSONObject()
                     .put("astropyBls",nativePeriodReview())
                 .put("tic", p.tic).put("sectorA", p.a.sector).put("sectorB", p.b.sector)
@@ -1400,6 +1458,26 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("discoveryFiles",org.json.JSONArray((p?.discovery ?: monoProducts).map { it.filename }))
                 .put("validationFiles",org.json.JSONArray(p?.validation.orEmpty().map { it.filename }))
                 .put("cadenceSeconds",120)
+            state.startTargetEvidence(tic)
+            // Content-addressed records survive last-summary replacement. They
+            // are not candidate history and never enter a FAP denominator.
+            fun outcomeRecord(event: String, result: Search? = null,
+                              cursor: HunterStatus? = null, savedCount: Int? = null,
+                              alertEligible: Int? = null, pending: PendingGrid? = null,
+                              diagnosticType: String? = null, precommitSha: String? = null): String {
+                val record = HunterTargetOutcomeReceipt.build(tic,campaign.name,pair.name,digest,
+                    receiptWriterBuild(),selectedPlan(),state.targetProductEvidence(),
+                    result?.completedGrids ?: pending?.completed.orEmpty(),pending?.receipt,event,
+                    result?.status?.encode(),cursor?.encode(),result?.rows?.size,savedCount,
+                    alertEligible,result?.campaignSelection,diagnosticType,precommitSha)
+                val payload = record.toString().toByteArray(Charsets.UTF_8)
+                checkResources(payload.size)
+                return try {
+                    HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-target-outcomes-v1"),payload)
+                } catch (e: IOException) {
+                    throw HunterResumableTransport.LocalStorage(e)
+                }
+            }
             val describeAdaptiveCoverage: (Int) -> JSONObject? = if (plan == null || p == null || seed == null) { { null } } else {
                 val standard = indexedProducts + cadenceInventory?.standardSupplement.orEmpty() + seed.discovery + seed.validation
                 val fast = cadenceInventory?.fastProducts.orEmpty()
@@ -1475,6 +1553,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("selectedPlan",selectedPlan())
                     .put("completedGrids",org.json.JSONArray(pending.completed))
                     .put("adaptivePlan",describeAdaptiveCoverage(pending.completed.size))
+                pendingSummary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_PENDING_GRID",pending=pending))
                 if (!Settings.commitWhileCurrent(prefs, state.session) {
                     it.putString(Settings.STATUS, HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT).encode())
                         .putString(Settings.INDEX, pendingSummary.toString())
@@ -1485,8 +1564,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 return if (pending.blocked) Outcome.FAILED else Outcome.YIELDED
             } catch (e: UnusableCurve) {
                     // A previously started numerical scan is not a terminal negative.
-                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") || it.name.endsWith(".spectrum") } == true)
+                    if (targetCheckpoints.listFiles()?.any { it.name.endsWith(".bin") || it.name.endsWith(".spectrum") } == true) {
+                        try { outcomeRecord("UNRESOLVED_WORKER_EXCEPTION",Search(e.status),diagnosticType="SOURCE_CHANGED_AFTER_CHECKPOINT") }
+                        catch (_: Exception) { /* Original failure takes priority. */ }
                         throw Unavailable(HunterErrorCode.SOURCE_CHANGED)
+                    }
                     val http = e.status.arguments.firstOrNull()?.toInt()
                     val code = if (http == null) HunterErrorCode.INVALID_DATA else HunterErrorCode.HTTP
                     state.publish(state.current.copy(errorCode = code, httpCode = http))
@@ -1496,6 +1578,14 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("tic", tic).put("decision", e.status.encode()).put("at", System.currentTimeMillis()).toString())
                     }
                     Search(e.status)
+                } catch (e: Exception) {
+                    // Preserve failure evidence when storage permits. Never hide
+                    // the original exception, or count this as a quiet target.
+                    if (e !is CancellationException) {
+                        try { outcomeRecord("UNRESOLVED_WORKER_EXCEPTION",diagnosticType=diagnostic(e)) }
+                        catch (_: Exception) { /* Original failure takes priority. */ }
+                    }
+                    throw e
                 }
             currentCoroutineContext().ensureActive()
             var updatedHistory = history
@@ -1539,8 +1629,13 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             result.campaignSelection?.let { summary.put("campaignSelection",it) }
             result.monoScreen?.let { summary.put("monoScreen",it) }
+            val catalogAlertEligibleCount = saved.count { row ->
+                HunterExoMast.needsManualReview(Kind.valueOf(row.getString("catalogDisposition")))
+            }
             if (reason.kind == Kind.CAMPAIGN_UNVERIFIED && result.campaignSelection != null &&
                 result.completedGrids.isEmpty()) {
+                summary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_CAMPAIGN_PREFLIGHT",
+                    result,reason,saved.size,catalogAlertEligibleCount))
                 // It is neither eligible nor excluded. Keep the same target for the
                 // next worker retry, and do not advance the scientific cursor.
                 if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
@@ -1556,6 +1651,10 @@ internal class HunterSurveyRunner @Inject constructor(
             val searched = (if (sameCampaignSources) prefs.getLong(scope + "searched",0) else 0L) +
                 if (reason.kind == Kind.CAMPAIGN_OUT_OF_SCOPE || (result.completedGrids.isEmpty() && result.monoScreen == null)) 0 else 1
             summary.put("campaignTargetsProcessed",considered).put("campaignTargetsScored",searched)
+            // Persist scientific terminal outcome before advancing the cursor,
+            // including no-signal/invalid-FITS and policy-excluded targets.
+            val targetOutcomeSha = outcomeRecord("WORKER_RETURNED_PRECOMMIT",result,reason,saved.size,catalogAlertEligibleCount)
+            summary.put("targetOutcomeSha256",targetOutcomeSha)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
                     .putLong(scope + "considered",considered).putLong(scope + "searched",searched)
@@ -1601,6 +1700,13 @@ internal class HunterSurveyRunner @Inject constructor(
                         .putString(Settings.LATEST, row.toString())
                 }
             }) return Outcome.ABORTED
+            // A second record only after cursor transaction succeeds. If this
+            // audit write fails, the precommit record still exists and remains
+            // explicitly incomplete; do not pretend notification delivery.
+            try { outcomeRecord("CURSOR_COMMITTED",result,reason,saved.size,catalogAlertEligibleCount,precommitSha=targetOutcomeSha) }
+            catch (e: Exception) {
+                if (BuildConfig.DEBUG) Log.w("HunterTransport","TARGET_OUTCOME_COMMIT_RECEIPT_FAILED type=${diagnostic(e)}")
+            }
             targetCheckpoints.deleteRecursively()
             // Persist the signal receipt first; explicit STOP prevents a later alert.
             saved.filter { row ->

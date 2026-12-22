@@ -1,5 +1,8 @@
 package com.synthesis.service.worker
 
+import com.synthesis.engine.xilon.AstropyBls
+import com.synthesis.engine.xilon.RawFitsCadence
+import com.synthesis.engine.xilon.predictSector
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -97,10 +100,62 @@ internal class HunterAlternativeCheckpoint(
         try {
             FileOutputStream(temp.toFile()).use { it.write(envelope); it.fd.sync() }
             Files.move(temp, dest, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            if (recover(rank, row.getDouble("trialPeriodDays"))?.toString() != row.toString())
+            // Verify the exact committed bytes, then validate the decoded rank.
+            // JSON object property order is not semantic and can change on parse
+            // (host org.json reorders sufficiently large objects).
+            if (!Files.readAllBytes(dest).contentEquals(envelope) ||
+                recover(rank, row.getDouble("trialPeriodDays")) == null)
                 throw IOException("Alternative checkpoint write verification failed")
         } finally {
             Files.deleteIfExists(temp)
         }
     }
+}
+
+/** The full A-nominated shortlist remains review evidence. B results are recorded,
+ * not used to select the compatibility maximum or to create a detection decision. */
+internal fun summarizeNativeTrialEvidence(
+    result: JSONObject, progress: HunterAlternativeCheckpoint.Progress
+): JSONObject {
+    require(progress.complete)
+    val fits = progress.outcomes.mapNotNull { it.optJSONObject("box") }
+    result.put("evaluated",fits.size).put("completedTrials",progress.outcomes.size)
+        .put("trialOutcomes",org.json.JSONArray(progress.outcomes))
+    val best = fits.maxByOrNull { it.getDouble("logLikelihood") }
+        ?: return result.put("status","UNAVAILABLE")
+    result.put("status",if (fits.size == progress.required) "COMPLETE" else "PARTIAL")
+    // Explicit fields avoid overwriting the outer provenance, scope or gate.
+    for (field in listOf("periodDays","epochBtjd","durationHours","relativeDepth",
+        "conditionalDepthError","logLikelihood","conditionalSnr","fixedBStatus",
+        "coveredB","supportedB","controlB","B_controlCoverage","A_morphologyPass","B_morphologyPass")) {
+        if (best.has(field)) result.put(field,best.get(field))
+    }
+    return result
+}
+
+/** Shared Kotlin/NDK review route used by the autonomous worker and reproducible
+ * host replay. The discovery-only prepared input determines the ephemeris;
+ * the independent series is evaluated at that fixed ephemeris. */
+internal fun evaluateNativeTrial(
+    prepared: AstropyBls.Prepared, period: Double,
+    discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
+    check: () -> Unit,
+    morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
+): JSONObject? {
+    val fit = prepared.fit(period,check) ?: return null
+    val hours = fit.durationDays*24
+    val validation = predictSector(holdout,fit.epoch,fit.period,hours,fit.depth)
+    check()
+    val av = morphologyPass(discovery,fit.period,fit.epoch,hours)
+    check()
+    val bv = morphologyPass(holdout,fit.period,fit.epoch,hours)
+    check()
+    return JSONObject().put("periodDays",fit.period).put("epochBtjd",fit.epoch)
+        .put("durationHours",hours).put("relativeDepth",fit.depth)
+        .put("conditionalDepthError",fit.error).put("logLikelihood",fit.likelihood)
+        .put("conditionalSnr",fit.snr)
+        .put("fixedBStatus",validation.status).put("coveredB",validation.covered)
+        .put("supportedB",validation.supported).put("controlB",validation.control)
+        .put("B_controlCoverage",validation.hasControlCoverage)
+        .put("A_morphologyPass",av).put("B_morphologyPass",bv)
 }
