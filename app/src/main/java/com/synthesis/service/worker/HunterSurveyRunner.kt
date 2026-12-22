@@ -51,6 +51,7 @@ import com.synthesis.engine.xilon.HunterNoiseEstimator
 import com.synthesis.engine.xilon.HunterConditionalReview
 import com.synthesis.engine.xilon.HunterHeldoutStack
 import com.synthesis.engine.xilon.HunterMaskedHoldout
+import com.synthesis.engine.xilon.SectorCheck
 import com.synthesis.engine.xilon.HunterFixedBoxHarmonicReview
 import com.synthesis.engine.xilon.HUNTER_BLS_PHASE_BINS
 import com.synthesis.engine.xilon.measureIsolatedDip
