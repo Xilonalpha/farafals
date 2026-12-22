@@ -30,4 +30,8 @@
     <string name="theory_jwst_wasp39_title">JWST Transmission Spectroscopy — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">The atmospheric absorption profile reveals carbon dioxide (CO₂ at 4.3 µm), water vapor (H₂O), and sulfur dioxide (SO₂) produced by stellar photochemistry on this hot gas giant.</string>
     <string name="exoplanet_temperature_effective_model">T_eff (model)</string>
+    <string name="jwst_residual_large">Large deviation from reference</string>
+    <string name="jwst_residual_above_comparison_threshold">Deviation above comparison threshold</string>
+    <string name="jwst_residual_moderate">Moderate deviation</string>
+    <string name="jwst_residual_marginal">Marginal deviation</string>
 </resources>

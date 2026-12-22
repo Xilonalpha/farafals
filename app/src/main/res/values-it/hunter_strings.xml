@@ -60,7 +60,7 @@
     <string name="hunter_residual_work_limit">La ricerca residua ha raggiunto il limite di calcolo. Non si escludono altri segnali.</string>
     <string name="hunter_replay_old_cohort">Obiettivi del lotto precedente riverificati: %1$d / %2$d</string>
     <string name="hunter_adaptive_pair">Adattivo (%1$s)</string>
-    <string name="hunter_adaptive_scope">Usa un indice archiviato dei settori 1–100 per selezionare fino a due file FITS per gruppo. La ricerca riguarda solo i bersagli presenti in entrambi i settori di riferimento.</string>
+    <string name="hunter_adaptive_scope">Usa un indice archiviato dei settori 1–109 per selezionare fino a due file FITS per gruppo. La ricerca riguarda solo i bersagli presenti in entrambi i settori di riferimento.</string>
     <string name="hunter_depth_scope_not_vetted">Picco fuori dall’intervallo di profondità della ricerca; non verificato come candidato.</string>
     <string name="hunter_residual_scope_not_searched">Ricerca residua non proseguita. Osservazioni mantenute: ricerca %1$d/%2$d; verifica %3$d/%4$d.</string>
     <string name="hunter_vetting_resume">La verifica riprende dal punto salvato.</string>

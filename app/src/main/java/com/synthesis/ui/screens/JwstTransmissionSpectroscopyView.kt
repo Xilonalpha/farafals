@@ -754,7 +754,12 @@ fun PlanetarySpectralAnomalyComparatorSection(viewModel: AdvancedDiscoveryViewMo
                                     }
                                 ) {
                                     Text(
-                                        anomaly.noveltyLevel.badgeLabel,
+                                        stringResource(when (anomaly.noveltyLevel) {
+                                            AnomalyNoveltyLevel.BREAKTHROUGH_CANDIDATE -> R.string.jwst_residual_large
+                                            AnomalyNoveltyLevel.HIGH_SIGNIFICANCE -> R.string.jwst_residual_above_comparison_threshold
+                                            AnomalyNoveltyLevel.MODERATE_DEVIATION -> R.string.jwst_residual_moderate
+                                            AnomalyNoveltyLevel.MARGINAL_OUTLIER -> R.string.jwst_residual_marginal
+                                        }),
                                         color = when (anomaly.noveltyLevel) {
                                             AnomalyNoveltyLevel.BREAKTHROUGH_CANDIDATE -> AccentGreen
                                             AnomalyNoveltyLevel.HIGH_SIGNIFICANCE -> AccentAmber

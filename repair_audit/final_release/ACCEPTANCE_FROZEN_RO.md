@@ -115,3 +115,32 @@ fixture-urile publice originale și declinația de pol exactă. Această verific
 nu execută Compose sau Android. Cele patru regresii Python noi pentru
 politicile IME și etichetele de model/poziție fizică eșuează la bază și trec
 cu modificările; nu substituie capturile reale sau testarea tastaturii.
+
+## Revizuirea acceptată după 48136a9
+
+[Crosswalk pentru 976 ID inițial pendinte](../audit_registry/frozen-intake/READOUT.md):
+șapte familii comune de verificare, descrieri de grup păstrate, fără a da
+verdicte automate. Patru ID au primit verificare parțială actuală (SCI-378,
+379, 383, 384). Starea actualizată: 79 corecții verificate, 57 protecții
+verificate, 167 parțiale, 972 încă fără verdict și 1 necesită experiment.
+Aceste 972 sunt rutate, nu închise. Nu sunt numărate ca defecte sau
+condiții noi de cercetare doar fiindcă lipsesc verdictul individual.
+
+[Toate cele 21 poziții Hunter deschise/parțiale](../planet_hunter/FROZEN_21_REVIEW.tsv)
+au fost revăzute pe sursă și probele deja existente. Două probleme semantice
+active corectate: domeniul de index standard este S1–109 (nu S1–100)
+și starea incertitudinilor PSCompPars nu este atribuită unui header Exo.MAST.
+Niciuna dintre cele 21 limite de sensibilitate/validare/resurse nu este
+declarată eliminată fără dovadă. Conservăm protecțiile și declarăm impactul
+concret: BLS și grila nu sunt exhaustive; filtrele limitează promovarea;
+unele planete de perioadă scurtă, cu tranzite slabe, suprapuse sau
+circumbinare rămân neidentificate. Nu reluăm cercetările FAP sau lărgirea
+arhitecturii. Pentru SCI-383, patru limbi afișează abateri relative ale
+spectrului, nu „descoperire majoră/SNR sigma”. Pragurile existente nu s-au
+schimbat. Patru teste statice noi (Hunter și JWST) trec; acestea nu
+substituie execuția Android. Limitele de fizică, acoperire și validare din
+A4 rămân exprimate, nu mascate.
+
+[Instrucțiunile precise pentru telefon și Google Play Console](CE_RAMANE_UTILIZATORULUI_RO.md)
+sunt doar acele verificări care cer dispozitivul sau accesul contului; nu
+schimbă cele șapte criterii de acceptare. Nu semnăm sau publicăm automat.

@@ -109,11 +109,11 @@ enum class SpectralAnomalyType(val displayName: String, val priorityTag: String)
 /**
  * Severity / novelty level of an identified anomaly.
  */
-enum class AnomalyNoveltyLevel(val badgeLabel: String, val minSigma: Double) {
-    BREAKTHROUGH_CANDIDATE("Descoperire Majoră (S/N > 5σ)", 5.0),
-    HIGH_SIGNIFICANCE("Semnificativă (S/N > 3.5σ)", 3.5),
-    MODERATE_DEVIATION("Deviație Moderată (2.5σ - 3.5σ)", 2.5),
-    MARGINAL_OUTLIER("Posibil Zgomot Instrumental (< 2.5σ)", 0.0)
+enum class AnomalyNoveltyLevel(val minSigma: Double) {
+    BREAKTHROUGH_CANDIDATE(5.0),
+    HIGH_SIGNIFICANCE(3.5),
+    MODERATE_DEVIATION(2.5),
+    MARGINAL_OUTLIER(0.0)
 }
 
 /**

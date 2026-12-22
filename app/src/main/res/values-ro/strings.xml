@@ -30,4 +30,8 @@
     <string name="theory_jwst_wasp39_title">Spectroscopie de Transmisie JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Profilul de absorbție atmosferică dezvăluie dioxid de carbon (CO₂ la 4.3 µm), apă (H₂O) și dioxid de sulf (SO₂) format prin procese fotochimice stelare pe gigantul gazos fierbinte.</string>
     <string name="exoplanet_temperature_effective_model">T_eff (model)</string>
+    <string name="jwst_residual_large">Abatere mare față de referință</string>
+    <string name="jwst_residual_above_comparison_threshold">Abatere peste pragul comparației</string>
+    <string name="jwst_residual_moderate">Abatere moderată</string>
+    <string name="jwst_residual_marginal">Abatere marginală</string>
 </resources>

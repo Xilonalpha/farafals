@@ -30,4 +30,8 @@
     <string name="theory_jwst_wasp39_title">Spettroscopia di Trasmissione JWST — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Il profilo di assorbimento atmosferico rivela anidride carbonica (CO₂ a 4.3 µm), vapore acqueo (H₂O) e anidride solforosa (SO₂) generati dalla fotochimica stellare su questo gigante gassoso caldo.</string>
     <string name="exoplanet_temperature_effective_model">T_eff (modello)</string>
+    <string name="jwst_residual_large">Scostamento ampio dal riferimento</string>
+    <string name="jwst_residual_above_comparison_threshold">Scostamento oltre la soglia del confronto</string>
+    <string name="jwst_residual_moderate">Scostamento moderato</string>
+    <string name="jwst_residual_marginal">Scostamento marginale</string>
 </resources>

@@ -30,4 +30,8 @@
     <string name="theory_jwst_wasp39_title">JWST-Transmissionsspektroskopie — WASP-39 b</string>
     <string name="theory_jwst_wasp39_desc">Das atmosphärische Absorptionsprofil zeigt Kohlendioxid (CO₂ bei 4.3 µm), Wasserdampf (H₂O) und Schwefeldioxid (SO₂), entstanden durch stellare Photochemie auf diesem heißen Gasriesen.</string>
     <string name="exoplanet_temperature_effective_model">T_eff (Modell)</string>
+    <string name="jwst_residual_large">Große Abweichung von der Referenz</string>
+    <string name="jwst_residual_above_comparison_threshold">Abweichung über der Vergleichsschwelle</string>
+    <string name="jwst_residual_moderate">Mäßige Abweichung</string>
+    <string name="jwst_residual_marginal">Geringe Abweichung</string>
 </resources>

@@ -1,0 +1,977 @@
+id	source_resolution	triage_subsystem	shared_intake_group	lexical_path_hints_not_verdict	review_state	intake_text
+SCI-001	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-002	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-003	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-004	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-005	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-006	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-007	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-008	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-009	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-010	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-011	GROUP_ONLY	hunter_detection	SCI-001–011	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-001–011
+SCI-012	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-013	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-014	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-015	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-016	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-017	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-018	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-019	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-020	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-021	GROUP_ONLY	hunter_detection	SCI-012–021	repair_audit/lot119/gaia.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-012–021
+SCI-022	GROUP_ONLY	manual_source_route	SCI-022–026	app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt	PENDING_RECONCILIATION	SCI-022–026
+SCI-023	GROUP_ONLY	manual_source_route	SCI-022–026	app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt	PENDING_RECONCILIATION	SCI-022–026
+SCI-024	GROUP_ONLY	manual_source_route	SCI-022–026	app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt	PENDING_RECONCILIATION	SCI-022–026
+SCI-025	GROUP_ONLY	manual_source_route	SCI-022–026	app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt	PENDING_RECONCILIATION	SCI-022–026
+SCI-026	GROUP_ONLY	manual_source_route	SCI-022–026	app/src/main/java/com/synthesis/data/repository/xilon/XilonRepository.kt	PENDING_RECONCILIATION	SCI-022–026
+SCI-027	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-028	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-029	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-030	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-031	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-032	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-033	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-034	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-035	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-036	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-037	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-038	GROUP_ONLY	hunter_detection	SCI-027–038	app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt	PENDING_RECONCILIATION	SCI-027–038
+SCI-039	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-040	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-041	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-042	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-043	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-044	GROUP_ONLY	hunter_detection	SCI-039–044	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-039–044
+SCI-045	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-046	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-047	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-048	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-049	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-050	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-051	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-052	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-053	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-054	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-055	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-056	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-057	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-058	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-059	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-060	GROUP_ONLY	hunter_detection	SCI-045–060	app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt	PENDING_RECONCILIATION	SCI-045–060
+SCI-061	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-062	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-063	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-064	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-065	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-066	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-067	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-068	GROUP_ONLY	science_models_and_ingest	SCI-061–068	app/src/main/java/com/synthesis/engine/exoplanet/MultiSectorHarmonicStitcherEngine.kt	PENDING_RECONCILIATION	SCI-061–068
+SCI-069	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-070	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-071	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-072	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-073	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-074	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-075	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-076	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-077	GROUP_ONLY	hunter_detection	SCI-069–077	app/src/main/java/com/synthesis/engine/exoplanet/MonoTransitHunterEngine.kt	PENDING_RECONCILIATION	SCI-069–077
+SCI-078	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-079	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-080	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-081	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-082	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-083	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-084	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-085	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-086	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-087	GROUP_ONLY	science_models_and_ingest	SCI-078–087	app/src/main/java/com/synthesis/engine/physics/AstrophysicsConstants.kt	PENDING_RECONCILIATION	SCI-078–087
+SCI-088	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-089	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-090	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-091	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-092	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-093	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-094	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-095	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-096	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-097	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-098	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-099	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-100	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-101	GROUP_ONLY	catalog_persistence_transport	SCI-088–101	app/src/main/java/com/synthesis/engine/exoplanet/ExoplanetCandidateFinder.kt	PENDING_RECONCILIATION	SCI-088–101
+SCI-102	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-103	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-104	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-105	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-106	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-107	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-108	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-109	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-110	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-111	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-112	GROUP_ONLY	export_provenance	SCI-102–112		PENDING_RECONCILIATION	SCI-102–112
+SCI-113	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-114	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-115	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-116	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-117	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-118	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-119	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-120	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-121	GROUP_ONLY	hunter_detection	SCI-113–121	app/src/main/java/com/synthesis/service/worker/TessSurveyScannerWorker.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-113–121
+SCI-122	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-123	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-124	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-125	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-126	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-127	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-128	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-129	GROUP_ONLY	hunter_detection	SCI-122–129	app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt	PENDING_RECONCILIATION	SCI-122–129
+SCI-130	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-131	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-132	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-133	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-134	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-135	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-136	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-137	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-138	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-140	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-141	GROUP_ONLY	hunter_detection	SCI-130–141	app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt	PENDING_RECONCILIATION	SCI-130–141
+SCI-142	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-143	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-144	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-145	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-146	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-147	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-148	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-149	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-150	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-151	GROUP_ONLY	hunter_detection	SCI-142–151	app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt;repair_audit/lot119/drift.py	PENDING_RECONCILIATION	SCI-142–151
+SCI-152	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-153	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-154	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-156	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-157	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-158	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-159	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-160	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-161	GROUP_ONLY	hunter_detection	SCI-152–161	app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt;app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt	PENDING_RECONCILIATION	SCI-152–161
+SCI-162	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-163	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-164	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-165	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-166	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-167	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-168	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-169	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-170	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-171	GROUP_ONLY	hunter_detection	SCI-162–171	app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt	PENDING_RECONCILIATION	SCI-162–171
+SCI-172	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-173	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-174	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-175	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-176	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-177	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-178	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-179	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-180	GROUP_ONLY	hunter_detection	SCI-172–180	app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-172–180
+SCI-181	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-182	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-183	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-184	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-185	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-186	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-187	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-188	GROUP_ONLY	hunter_detection	SCI-181–188	app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-181–188
+SCI-189	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-190	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-191	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-192	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-193	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-194	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-195	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-196	GROUP_ONLY	hunter_detection	SCI-189–196	app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt	PENDING_RECONCILIATION	SCI-189–196
+SCI-197	GROUP_ONLY	hunter_detection	SCI-197–200	app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt	PENDING_RECONCILIATION	SCI-197–200
+SCI-198	GROUP_ONLY	hunter_detection	SCI-197–200	app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt	PENDING_RECONCILIATION	SCI-197–200
+SCI-199	GROUP_ONLY	hunter_detection	SCI-197–200	app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt	PENDING_RECONCILIATION	SCI-197–200
+SCI-200	GROUP_ONLY	hunter_detection	SCI-197–200	app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt	PENDING_RECONCILIATION	SCI-197–200
+SCI-201	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-202	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-203	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-204	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-205	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-206	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-207	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-208	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-209	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-210	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-211	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-212	GROUP_ONLY	hunter_detection	SCI-201–212	app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt;repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-201–212
+SCI-213	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-214	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-215	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-216	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-217	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-218	GROUP_ONLY	hunter_detection	SCI-213–218	app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt;app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt	PENDING_RECONCILIATION	SCI-213–218
+SCI-219	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-220	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-221	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-222	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-223	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-224	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-225	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-226	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-227	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-228	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-229	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-230	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-231	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-232	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-234	GROUP_ONLY	catalog_persistence_transport	SCI-219–234	app/src/main/java/com/synthesis/engine/xilon/InternationalCatalogAudit.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-219–234
+SCI-235	GROUP_ONLY	manual_source_route	SCI-235–238	app/src/main/java/com/synthesis/engine/xilon/InternationalPageJournal.kt	PENDING_RECONCILIATION	SCI-235–238
+SCI-236	GROUP_ONLY	manual_source_route	SCI-235–238	app/src/main/java/com/synthesis/engine/xilon/InternationalPageJournal.kt	PENDING_RECONCILIATION	SCI-235–238
+SCI-237	GROUP_ONLY	manual_source_route	SCI-235–238	app/src/main/java/com/synthesis/engine/xilon/InternationalPageJournal.kt	PENDING_RECONCILIATION	SCI-235–238
+SCI-238	GROUP_ONLY	manual_source_route	SCI-235–238	app/src/main/java/com/synthesis/engine/xilon/InternationalPageJournal.kt	PENDING_RECONCILIATION	SCI-235–238
+SCI-239	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-240	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-241	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-242	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-243	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-244	GROUP_ONLY	hunter_detection	SCI-239–244	app/src/main/java/com/synthesis/service/worker/HunterSignalHistory.kt	PENDING_RECONCILIATION	SCI-239–244
+SCI-245	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-246	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-247	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-249	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-250	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-251	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-252	GROUP_ONLY	hunter_detection	SCI-245–252	app/src/main/java/com/synthesis/service/worker/PlanetHunterEvidenceExport.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-245–252
+SCI-253	GROUP_ONLY	hunter_detection	SCI-253–255	app/src/main/java/com/synthesis/service/worker/PlanetHunterRunResume.kt	PENDING_RECONCILIATION	SCI-253–255
+SCI-255	GROUP_ONLY	hunter_detection	SCI-253–255	app/src/main/java/com/synthesis/service/worker/PlanetHunterRunResume.kt	PENDING_RECONCILIATION	SCI-253–255
+SCI-256	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-257	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-258	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-259	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-260	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-261	GROUP_ONLY	hunter_detection	SCI-256–261	app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt	PENDING_RECONCILIATION	SCI-256–261
+SCI-262	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-263	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-264	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-265	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-266	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-267	GROUP_ONLY	hunter_detection	SCI-262–267	app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt;repair_audit/lot95/fix.py	PENDING_RECONCILIATION	SCI-262–267
+SCI-268	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-269	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-270	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-271	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-272	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-273	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-274	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-275	GROUP_ONLY	hunter_detection	SCI-268–275	app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt	PENDING_RECONCILIATION	SCI-268–275
+SCI-276	GROUP_ONLY	hunter_detection	SCI-276–277	app/src/main/java/com/synthesis/service/worker/HunterTransportAcceptance.kt	PENDING_RECONCILIATION	SCI-276–277
+SCI-277	GROUP_ONLY	hunter_detection	SCI-276–277	app/src/main/java/com/synthesis/service/worker/HunterTransportAcceptance.kt	PENDING_RECONCILIATION	SCI-276–277
+SCI-278	GROUP_ONLY	hunter_detection	SCI-278–282	app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt	PENDING_RECONCILIATION	SCI-278–282
+SCI-279	GROUP_ONLY	hunter_detection	SCI-278–282	app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt	PENDING_RECONCILIATION	SCI-278–282
+SCI-280	GROUP_ONLY	hunter_detection	SCI-278–282	app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt	PENDING_RECONCILIATION	SCI-278–282
+SCI-281	GROUP_ONLY	hunter_detection	SCI-278–282	app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt	PENDING_RECONCILIATION	SCI-278–282
+SCI-282	GROUP_ONLY	hunter_detection	SCI-278–282	app/src/main/java/com/synthesis/service/worker/HunterBatchRoster.kt	PENDING_RECONCILIATION	SCI-278–282
+SCI-283	GROUP_ONLY	hunter_detection	SCI-283–286	app/src/main/java/com/synthesis/service/worker/HunterExecution.kt	PENDING_RECONCILIATION	SCI-283–286
+SCI-284	GROUP_ONLY	hunter_detection	SCI-283–286	app/src/main/java/com/synthesis/service/worker/HunterExecution.kt	PENDING_RECONCILIATION	SCI-283–286
+SCI-285	GROUP_ONLY	hunter_detection	SCI-283–286	app/src/main/java/com/synthesis/service/worker/HunterExecution.kt	PENDING_RECONCILIATION	SCI-283–286
+SCI-286	GROUP_ONLY	hunter_detection	SCI-283–286	app/src/main/java/com/synthesis/service/worker/HunterExecution.kt	PENDING_RECONCILIATION	SCI-283–286
+SCI-287	GROUP_ONLY	hunter_detection	SCI-287–290	app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt	PENDING_RECONCILIATION	SCI-287–290
+SCI-288	GROUP_ONLY	hunter_detection	SCI-287–290	app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt	PENDING_RECONCILIATION	SCI-287–290
+SCI-289	GROUP_ONLY	hunter_detection	SCI-287–290	app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt	PENDING_RECONCILIATION	SCI-287–290
+SCI-290	GROUP_ONLY	hunter_detection	SCI-287–290	app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt	PENDING_RECONCILIATION	SCI-287–290
+SCI-291	GROUP_ONLY	hunter_detection	SCI-291–293	app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt	PENDING_RECONCILIATION	SCI-291–293
+SCI-292	GROUP_ONLY	hunter_detection	SCI-291–293	app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt	PENDING_RECONCILIATION	SCI-291–293
+SCI-293	GROUP_ONLY	hunter_detection	SCI-291–293	app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt	PENDING_RECONCILIATION	SCI-291–293
+SCI-294	GROUP_ONLY	catalog_persistence_transport	SCI-294–297	app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt	PENDING_RECONCILIATION	SCI-294–297
+SCI-295	GROUP_ONLY	catalog_persistence_transport	SCI-294–297	app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt	PENDING_RECONCILIATION	SCI-294–297
+SCI-296	GROUP_ONLY	catalog_persistence_transport	SCI-294–297	app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt	PENDING_RECONCILIATION	SCI-294–297
+SCI-297	GROUP_ONLY	catalog_persistence_transport	SCI-294–297	app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt	PENDING_RECONCILIATION	SCI-294–297
+SCI-298	GROUP_ONLY	hunter_detection	SCI-298–300	app/src/main/java/com/synthesis/service/worker/HunterMastIndexCache.kt	PENDING_RECONCILIATION	SCI-298–300
+SCI-299	GROUP_ONLY	hunter_detection	SCI-298–300	app/src/main/java/com/synthesis/service/worker/HunterMastIndexCache.kt	PENDING_RECONCILIATION	SCI-298–300
+SCI-300	GROUP_ONLY	hunter_detection	SCI-298–300	app/src/main/java/com/synthesis/service/worker/HunterMastIndexCache.kt	PENDING_RECONCILIATION	SCI-298–300
+SCI-301	GROUP_ONLY	hunter_detection	SCI-301–302	app/src/main/java/com/synthesis/service/worker/HunterForegroundService.kt	PENDING_RECONCILIATION	SCI-301–302
+SCI-302	GROUP_ONLY	hunter_detection	SCI-301–302	app/src/main/java/com/synthesis/service/worker/HunterForegroundService.kt	PENDING_RECONCILIATION	SCI-301–302
+SCI-303	GROUP_ONLY	hunter_detection	SCI-303–305	app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt	PENDING_RECONCILIATION	SCI-303–305
+SCI-304	GROUP_ONLY	hunter_detection	SCI-303–305	app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt	PENDING_RECONCILIATION	SCI-303–305
+SCI-305	GROUP_ONLY	hunter_detection	SCI-303–305	app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt	PENDING_RECONCILIATION	SCI-303–305
+SCI-347	INDIVIDUAL	hunter_detection		app/src/test/java/com/synthesis/TessSurveyWorkManagerTest.kt	PENDING_RECONCILIATION	TessSurveyWorkManagerTest: testele verifică DTO, formatare și repository cu stub, nu enqueue/cancel/concurență WorkManager efectivă.
+SCI-348	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/domain/model/exoplanet/MastBatchModels.kt	PENDING_RECONCILIATION	MastBatchModels 3–20: etichete romanesti hardcodate; verificati apelantii si localizarea RO/EN/IT/DE.
+SCI-349	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/domain/model/exoplanet/MastBatchModels.kt	PENDING_RECONCILIATION	MastBatchModels 68–76: review orbital fara erori proprii; atasati incertitudini disponibile si provenienta, nu inventati valori.
+SCI-350	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/domain/model/exoplanet/MastSyncModels.kt;repair_audit/lot117/direct.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	MastSyncModels 43–51: rezultatul nu contine direct SHA FITS; verificati lantul de provenienta in apelanti.
+SCI-351	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/exoplanet/PhysicalUncertaintyQuantification.kt	PENDING_RECONCILIATION	PhysicalUncertaintyQuantification 9–42: sigma zero acceptata; distingeti exact, rotunjit si necunoscut, verificati producatorii.
+SCI-352	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/exoplanet/PhysicalUncertaintyQuantification.kt	PENDING_RECONCILIATION	PhysicalUncertaintyQuantification 9–22: lipsesc metoda, covariantele si ipotezele; verificati motorul si exportul, nu presupuneti ca lipsesc global.
+SCI-353	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/exoplanet/PhysicalUncertaintyQuantification.kt	PENDING_RECONCILIATION	PhysicalUncertaintyQuantification 60–69: LaTeX omite perioada, adancimea si gradele de libertate; verificati daca exportul este prezentat drept complet.
+SCI-354	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/exoplanet/RomanMicrolensingModels.kt	PENDING_RECONCILIATION	RomanMicrolensingModels 3–21: discoveryConfidencePercent fara provenienta in model; urmariti producatorii si UI, nu tratati drept probabilitate calibrata fara dovezi.
+SCI-355	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/exoplanet/RomanMicrolensingModels.kt	PENDING_RECONCILIATION	RomanMicrolensingModels 30–44: parametri fizici non-null fara stare necunoscuta; verificati producatorii, nu concluzionati ca valorile sunt fabricate.
+SCI-356	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/domain/model/exoplanet/TessSurveyModels.kt	PENDING_RECONCILIATION	TessSurveyModels 6–16: Tmag<=12, SNR>=7.1, adancime>=400ppm, pitice implicit; limitari de selectie Scout, nu Hunter; justificati si etichetati acoperirea.
+SCI-357	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/domain/model/exoplanet/TessSurveyModels.kt	PENDING_RECONCILIATION	TessSurveyModels 20–24: expectedTransitHours foloseste 27.4 zile nominale, explicit nu acoperire masurata; pastrati distinctia.
+SCI-358	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/domain/model/exoplanet/TessSurveyModels.kt	PENDING_RECONCILIATION	TessSurveyModels 58–74: formatare romana si Locale.US; verificati localizarea la apelanti.
+SCI-359	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/AtmosphereDecoderCatalog.kt	PENDING_RECONCILIATION	AtmosphereDecoderCatalog 5–15: lipseste covarianta spectrala; limitare a modelului, verificati ipotezele testelor de molecule si datele publicate.
+SCI-360	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/repository/exoplanet/PublishedWasp39Transmission.kt	PENDING_RECONCILIATION	PublishedWasp39Transmission 41–52: unitatile adancimii sunt procente, erorile au campuri unitate goale; confirmati conventia sursei primare. Conversia procent-ppm este corecta.
+SCI-361	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/repository/exoplanet/PublicSpectralDatasetRegistry.kt	PENDING_RECONCILIATION	PublicSpectralDatasetRegistry 10–68: temperaturi statice fara referinta individuala; verificati valorile si etichetati provenienta.
+SCI-362	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/repository/exoplanet/PublicSpectralDatasetRegistry.kt	PENDING_RECONCILIATION	PublicSpectralDatasetRegistry 17–67: verifiedMolecules fara evidenta individuala, spectre goale si avertisment bibliografic explicit; nu prezentati drept detectie proprie.
+SCI-363	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/repository/exoplanet/TessToiSurveyPage.kt	PENDING_RECONCILIATION	TessToiSurveyPage 20–31, 45–69: TAP cast float vs BigDecimal local; verificati precizia si ordinea pe serviciul real.
+SCI-364	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/repository/exoplanet/TessToiSurveyPage.kt	PENDING_RECONCILIATION	TessToiSurveyPage 73–95: numararea intervalelor nu garanteaza snapshot stabil; verificati modificari concomitente, identitate si reconciliere.
+SCI-367	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaSqliteMergeIndex.kt	PENDING_RECONCILIATION	NasaSqliteMergeIndex: Gson standard poate refuza NaN/Infinity; verificati maparea tuturor parametrilor lipsa inainte de insert.
+SCI-370	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveSeekIndex.kt	PENDING_RECONCILIATION	NasaArchiveSeekIndex: limita 16 MiB per record si 16 KiB header; verificati limitele paginii la apelant si consumul memoriei.
+SCI-371	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveSeekIndex.kt	PENDING_RECONCILIATION	NasaArchiveSeekIndex: stamp unix foloseste metadate, nu hash integral la fiecare acces; fallback SHA-256 exista. Testati modificari concurente si compatibilitatea Android.
+SCI-372	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveDiskSpool.kt	PENDING_RECONCILIATION	NasaArchiveDiskSpool: materialize nu primeste checkActive; verificati anularea si consumul heap pe liste mari.
+SCI-373	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveDiskSpool.kt	PENDING_RECONCILIATION	NasaArchiveDiskSpool: headroom/8 si bytes*4+16MiB sunt estimari ingineresti, nu garantii; validati low-memory/disk-full.
+SCI-374	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/exoplanet/NasaArchiveDiskSpool.kt	PENDING_RECONCILIATION	NasaArchiveDiskSpool: restore verifica hash si dimensiune, nu renumara randurile; received count este din manifest; verificati coerenta contorului furnizorului.
+SCI-376	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt	PENDING_RECONCILIATION	PhotometricModels: aliasurile periodDays, snr si campurile nullable sunt parametri constructor independenti; copy poate pastra valori vechi. Testati invarianta; flagurile de clasificare au deja verificari.
+SCI-377	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/domain/model/exoplanet/TransitDipModels.kt	PENDING_RECONCILIATION	TransitDipModels: eticheta U-Shape (Planetar) poate sugera origine confirmata; forma U nu distinge singura planeta de binara diluata. Localizati si etichetati candidat.
+SCI-378	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/domain/model/exoplanet/UnvettedHuntModels.kt	PENDING_RECONCILIATION	UnvettedHuntModels: TtvObservedTransit.timingErrorMinutes=1.5 implicit; verificati toti producatorii; nu folositi eroare inventata pentru observatii reale.
+SCI-379	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/domain/model/exoplanet/UnvettedHuntModels.kt	PENDING_RECONCILIATION	UnvettedHuntModels: whyNasaIgnoredIt presupune intentie neprobata; redenumiti ca stare documentata a catalogului.
+SCI-380	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/exoplanet/ExtraterrestrialLifeModels.kt;repair_audit/lot115/nasa.py	PENDING_RECONCILIATION	ExtraterrestrialLifeModels: ColdLevel este o scara locala cu cinci niveluri; daca este prezentata ca NASA CoLD oficiala, verificati si corectati corespondenta si sursa.
+SCI-383	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/exoplanet/PlanetarySpectralAnomalyModels.kt	PENDING_RECONCILIATION	PlanetarySpectralAnomalyModels: BREAKTHROUGH_CANDIDATE la 5 sigma poate confunda abatere locala cu descoperire; verificati testele multiple, sistematicele si semantica UI.
+SCI-384	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/domain/model/exoplanet/PlanetarySpectralAnomalyModels.kt	PENDING_RECONCILIATION	PlanetarySpectralAnomalyModels: PublicArchiveDispositionInfo are archiveQuerySucceeded=false si campuri non-null; apelantii trebuie sa distinga neinterogat de absenta confirmata.
+SCI-385	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/MainActivity.kt	PENDING_RECONCILIATION	MainActivity: scoutTic este StateFlow local, intentul initial este ignorat la restaurarea savedInstanceState; testati recrearea inainte de consumul rutei.
+SCI-386	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/MainActivity.kt	PENDING_RECONCILIATION	MainActivity: tickUsage ruleaza in lifecycleScope pana la destroy, nu doar RESUMED; verificati semantica trial si timpul in fundal.
+SCI-387	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/SynthesisApplication.kt	PENDING_RECONCILIATION	SynthesisApplication: migrare si initializare periodica in onCreate; masurati startup si verificati idempotenta.
+SCI-388	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/dao/CachedExoplanetDao.kt	PENDING_RECONCILIATION	CachedExoplanetDao: trimToMax500 este limita explicita a cache-ului legacy, nu a catalogului complet; verificati etichetarea si traseul modern.
+SCI-389	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/dao/PureTicDao.kt	PENDING_RECONCILIATION	PureTicDao: observeAll/getAll materializeaza populatia; verificati apelantii si folositi paginarea existenta unde e necesar.
+SCI-390	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/dao/PureTicDao.kt	PENDING_RECONCILIATION	PureTicDao: getByTicId selecteaza ultimul semnal al gazdei, nu identitate orbitala; verificati utilizarea.
+SCI-391	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/dao/PureTicDao.kt	PENDING_RECONCILIATION	PureTicDao: deleteOldestLive nu are tie-break la timestamp egal; testati determinismul si limitele count.
+SCI-392	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/dao/DiscoveryDao.kt;app/src/main/java/com/synthesis/data/local/entity/DiscoveryEntity.kt	PENDING_RECONCILIATION	DiscoveryDao/DiscoveryEntity: sortare dupa estimatedValueUsd; scorurile comerciale si de brevetabilitate nu au provenienta dedicata; verificati calculul si etichetarea.
+SCI-393	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/local/entity/AnomalyEntity.kt	PENDING_RECONCILIATION	AnomalyEntity: FK catre investigatie exista, dar nu catre observationId; verificati integritatea referintei.
+SCI-394	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/entity/EvidenceNodeEntity.kt;app/src/main/java/com/synthesis/data/local/entity/HypothesisEntity.kt;app/src/main/java/com/synthesis/data/local/entity/ObservationEntity.kt;app/src/main/java/com/synthesis/data/local/entity/DiscoveryEntity.kt;app/src/main/java/com/synthesis/data/local/dao/InvestigationDao.kt	PENDING_RECONCILIATION	EvidenceNodeEntity/HypothesisEntity/ObservationEntity/DiscoveryEntity: nu declara FK catre investigatie; verificati tranzactiile si prevenirea orfanilor. InvestigationDao protejeaza stergerea daca exista copii.
+SCI-395	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/entity/CachedExoplanetEntity.kt	PENDING_RECONCILIATION	CachedExoplanetEntity: schema legacy pierde provenienta masei (mapper o returneaza null corect); verificati pierderea identitatii si referintelor moderne.
+SCI-396	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/local/entity/CachedExoplanetEntity.kt	PENDING_RECONCILIATION	CachedExoplanetEntity: adancime <=1e6 acceptata, diferit de validatoare strict <1e6; armonizati domeniul.
+SCI-397	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/local/entity/ObservationEntity.kt	PENDING_RECONCILIATION	ObservationEntity: uncertainty Float obligatoriu fara statut explicit necunoscut; verificati producatorii, unitatile si sentinelurile.
+SCI-398	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/local/entity/XilonDiscoveryEntity.kt	PENDING_RECONCILIATION	XilonDiscoveryEntity: epoca fara scala temporala si perioada/adancime/SNR obligatorii; verificati export si semnale incomplete.
+SCI-399	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/local/entity/SynthesizedResearchEntity.kt	PENDING_RECONCILIATION	SynthesizedResearchEntity: isVerified si confidenceScore fara metoda dedicata; verificati criteriile de verificare.
+SCI-402	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/remote/api/HealthPayload.kt	PENDING_RECONCILIATION	HealthPayload: donkiProbe accepta lista goala prin all; poate fi raspuns valid, dar nu demonstreaza schema unui eveniment.
+SCI-404	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	GaiaApi: coneSearch maxRec implicit 5; verificati apelantii, nu presupuneti ca vettingul modern foloseste aceasta limita.
+SCI-405	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/ExoplanetArchiveApi.kt;app/src/main/java/com/synthesis/data/remote/api/NasaArchivePopulationApi.kt	PENDING_RECONCILIATION	ExoplanetArchiveApi/NasaArchivePopulationApi: liste JSON materializate; verificati MAXREC, numarare si overflow in apelanti.
+SCI-406	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/LiveScienceApis.kt	PENDING_RECONCILIATION	LiveScienceApis: endpointuri cu limite implicite EONET25/JPL20/CrossRef10/OpenAlex10; etichetati subseturile, verificati paginarea.
+SCI-407	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/OpenMeteoApi.kt	PENDING_RECONCILIATION	OpenMeteoApi/Dto: timezone auto, DTO nu retine obiectele de unitati; verificati conversia UTC/DST si unitatile efective.
+SCI-408	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/dto/OpenMeteoDto.kt	PENDING_RECONCILIATION	OpenMeteoDto: elementele listelor sunt declarate non-null; JSON poate contine null; testati alinierea seriilor si datele lipsa.
+SCI-409	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/dto/NasaPowerDto.kt	PENDING_RECONCILIATION	NasaPowerDto: header nu retine fill_value; verificati filtrarea valorilor lipsa conform raspunsului.
+SCI-410	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/dto/NcbiVirusDto.kt	PENDING_RECONCILIATION	NcbiVirusDto: nu retine tokenul paginii urmatoare; verificati daca apelantul pretinde acoperire completa.
+SCI-411	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/dto/UsgsDto.kt	PENDING_RECONCILIATION	UsgsDto: coordonate lista fara validare aici; verificati ordine lon/lat/adancime km si count/status.
+SCI-412	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/RomanWfiMetadataCache.kt	PENDING_RECONCILIATION	RomanWfiMetadataCache: SHA acopera corpul, nu metadatele program/offset/limit/utc; testati alterarea headerului.
+SCI-413	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/RomanWfiMetadataCache.kt;repair_audit/lot120/live.py	PENDING_RECONCILIATION	RomanWfiMetadataCache: fara fsync explicit si TTL in clasa; cache etichetat CACHE, nu live; verificati prospetime si recuperare.
+SCI-414	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/remote/api/TapResponseValidation.kt	PENDING_RECONCILIATION	TapResponseValidation: verifica latimea randurilor, nu numele/tipurile coloanelor sau overflow; verificati schema si completitudinea la apelant.
+SCI-415	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/repository/ExoMastTceLabels.kt	PENDING_RECONCILIATION	ExoMastTceLabels: pastreaza toate etichetele, verifica doar string nevid; validarea TIC/span/TCE trebuie facuta ulterior.
+SCI-416	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/repository/InvestigationEonetWindow.kt	PENDING_RECONCILIATION	InvestigationEonetWindow: numai evenimente deschise, ultimul esantion din fereastra; nu reprezinta toate evenimentele sau toate geometriile; poligoanele nu au coordonate punctuale.
+SCI-419	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/repository/InvestigationSesame.kt	PENDING_RECONCILIATION	InvestigationSesame: J2000 fara propagare la epoca curenta; explicit documentat, verificati folosirea in asociere spatiala.
+SCI-420	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/ScholarlyIdentity.kt	PENDING_RECONCILIATION	ScholarlyIdentity: normalizare DOI nu demonstreaza existenta sau peer review; verificati metadatele sursei.
+SCI-421	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/terra/TerraFeedFiles.kt	PENDING_RECONCILIATION	TerraFeedFiles: cache fara TTL in clasa, timestamp <= now si SHA; verificati etichetarea vechimii.
+SCI-422	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/terra/TerraFeedFiles.kt	PENDING_RECONCILIATION	TerraFeedFiles: serializare JSON si hash materializate in RAM, limita 8MiB verificata dupa scriere; testati memorie si concurenta.
+SCI-423	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/repository/xilon/PureTicToiPaging.kt	PENDING_RECONCILIATION	PureTicToiPaging: 150 randuri/pagina, 3 pagini/tick, PC/APC/KP si perioada/adancime pozitive; subset explicit, nu populatie TIC completa; verificati mutatiile intre pagini.
+SCI-424	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/Observation.kt	PENDING_RECONCILIATION	Observation: timestampIsEventTime si uncertaintyKnown implicit true; auditati fiecare constructor si persistenta.
+SCI-425	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/Observation.kt	PENDING_RECONCILIATION	Observation/GeoLocation: WGS84 implicit; verificati coordonatele celeste si unitatea altitudinii.
+SCI-426	INDIVIDUAL	manual_source_route		app/src/main/java/com/synthesis/domain/model/Investigation.kt	PENDING_RECONCILIATION	Investigation: confidence implicit 0.5 pentru ipoteza; PossibleCause.probability fara metoda in model; nu prezentati ca probabilitate calibrata.
+SCI-427	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/Report.kt	PENDING_RECONCILIATION	Report: provenienta nu include hash brut sau versiunea algoritmului explicit; verificati exportul.
+SCI-428	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/cosmology/CosmologyModels.kt	PENDING_RECONCILIATION	CosmologyModels: spin M87 0.9 explicit asumat; verificati ca UI nu il prezinta masurat.
+SCI-429	INDIVIDUAL	manual_source_route		app/src/main/java/com/synthesis/domain/model/spark/SparkModels.kt	PENDING_RECONCILIATION	SparkModels: aliasurile speedupFactor/concurrencyFactor si bestPeriodDays/suppliedFoldingPeriodDays pot diverge prin copy; pastrati semantica de fit la perioada furnizata.
+SCI-430	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/validation/PreReportValidationDossier.kt	PENDING_RECONCILIATION	PreReportValidationDossier: boolean passed nu distinge necunoscut/neexecutat; scoruri redundante; verificati gate ExoFOP.
+SCI-431	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/domain/model/xilon/Tic167418703Report.kt	PENDING_RECONCILIATION	Tic167418703Report: parametri necunoscuti reprezentati prin zero; valorile stelare statice necesita referinta primara si incertitudini. Generatorul nu mai fabrica puncte.
+SCI-432	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/engine/exoplanet/TransitEpochRange.kt	PENDING_RECONCILIATION	TransitEpochRange: extinde intervalul cu un ciclu la fiecare capat; verificati filtrarea fizica si bugetul iterarii in apelant.
+SCI-434	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/engine/roman/RomanCgiVerifiedCache.kt;repair_audit/advanced_jwst/verify.py;repair_audit/advanced_wasp12/verify.py;repair_audit/lot116/verify.py;repair_audit/lot119/verify.py;repair_audit/lot120/verify.py;repair_audit/lot121/verify.py;repair_audit/lot95/verify.py;repair_audit/wasp126/verify.py	PENDING_RECONCILIATION	RomanCgiVerifiedCache: integritatea depinde de callback verify; timestamp neacoperit explicit de hash, fara TTL; verificati apelantul.
+SCI-435	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/engine/terra/TerraHydrostatic.kt	PENDING_RECONCILIATION	TerraHydrostatic: model ocean de referinta, nu presiune observata; fara propagare incertitudine; comparati cu GSW la latitudini/adancimi extreme.
+SCI-436	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt	PENDING_RECONCILIATION	TessPixelCompanion: asociere nume exact SPOC, nu dovada existentei TPF; format limitat, verificati header produs.
+SCI-438	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/service/AavsoExoplanetExporter.kt	PENDING_RECONCILIATION	AavsoExoplanetExporter: rotunjire flux la 6 zecimale respinge erori pozitive foarte mici; validati formatul oficial si cazurile limita.
+SCI-439	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/service/FitsSummaryPdf.kt	PENDING_RECONCILIATION	FitsSummaryPdf: impartire la numar caractere, nu latime reala; verificati clipping si glyph-uri.
+SCI-440	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/ui/components/ScientificDocumentWrite.kt	PENDING_RECONCILIATION	ScientificDocumentWrite: cleanup apelat chiar daca destinatia nu a fost deschisa; verificati ca nu sterge document preexistent; fara garantie atomica provider.
+SCI-441	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/ui/components/ScientificDocumentWrite.kt	PENDING_RECONCILIATION	ScientificDocumentWrite: staging fara plafon disc explicit si fara dispatcher IO propriu; verificati apelantii.
+SCI-442	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/ui/components/terra/TerraPresentation.kt;app/src/main/java/com/synthesis/ui/i18n/ModuleAuditFormat.kt	PENDING_RECONCILIATION	TerraPresentation/ModuleAuditFormat: Locale.US/ROOT si etichete romanesti; verificati 4 limbi si formatarea.
+SCI-443	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/ui/i18n/NeoModuleText.kt	PENDING_RECONCILIATION	NeoModuleText: regex exact, text necunoscut ramane netradus; testati variantele reale.
+SCI-444	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/ui/screens/ArchiveRadiusPresentation.kt	PENDING_RECONCILIATION	ArchiveRadiusPresentation: provenienta necunoscuta estimated=false; nu trebuie interpretata drept masurata.
+SCI-445	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/ui/screens/ArchiveRadiusPresentation.kt	PENDING_RECONCILIATION	ArchiveRadiusPresentation: fallback sqrt(depth)*Rstar, interval 0.2..35 Rearth; ipoteze dilutie/limb darkening si limite explicite.
+SCI-446	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/viewmodel/exoplanet/AdvancedTab.kt	PENDING_RECONCILIATION	AdvancedTab: 27 identificatori, 5 aliasuri excluse, 22 module inclusiv TECHNOSIGNATURES; verificati UI efectiv, nu doar enum.
+SCI-447	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/ui/theme/Type.kt;app/src/main/java/com/synthesis/ui/theme/Theme.kt	PENDING_RECONCILIATION	Type/Theme: font sp corect, etichete 10sp; testati contrast, font 200%, 320dp, peisaj.
+SCI-448	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/viewmodel/xilon/XilonPhotometryFence.kt	PENDING_RECONCILIATION	XilonPhotometryFence: identitate corecta pentru cereri repetate, presupune proprietate main thread; verificati apelantii.
+SCI-449	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/cloud/CloudSyncManager.kt	PENDING_RECONCILIATION	CloudSyncManager: snapshot partial declarat, citiri DAO separate fara tranzactie comuna; posibil snapshot inconsistent.
+SCI-450	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/cloud/CloudSyncManager.kt	PENDING_RECONCILIATION	CloudSyncManager: JSON imbricat si liste complete RAM, NaN depinde de Gson injectat; testati volum si valori necunoscute.
+SCI-451	INDIVIDUAL	manual_source_route		app/src/main/java/com/synthesis/data/cloud/CloudSyncManager.kt;repair_audit/lot117/direct.py	PENDING_RECONCILIATION	CloudSyncManager: writeText direct, runCatching capteaza anularea; folositi staging si propagare CancellationException.
+SCI-452	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/local/entity/PureTicEntity.kt	PENDING_RECONCILIATION	PureTicEntity: fallback candidateKey foloseste name.hashCode, risc coliziune; verificati migrarea identitatii.
+SCI-453	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/local/entity/PureTicEntity.kt	PENDING_RECONCILIATION	PureTicEntity: parametri fizici transferati fara validare uniforma; verificati normalizarea si persistenta NaN.
+SCI-454	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/remote/api/MissingScienceApis.kt	PENDING_RECONCILIATION	MissingScienceApis: limite implicite pentru GBIF/NOAA/USGS/WorldBank etc.; verificati paginare si scope, nu presupuneti defect activ.
+SCI-455	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/data/remote/dto/SentinelDto.kt	PENDING_RECONCILIATION	SentinelDto: poligoane inchise si coordonate valide, dar nu verifica autointersectii, arie nula, gauri sau topologie.
+SCI-457	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/InvestigationArchiveWriter.kt	PENDING_RECONCILIATION	InvestigationArchiveWriter: seal verifica numar, nu identitate randuri; metadate si payload hash, nu autenticitate provider.
+SCI-459	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/InvestigationGaiaCheckpoint.kt	PENDING_RECONCILIATION	InvestigationGaiaCheckpoint: hash numai rows, timestamp si SQL verificate separat; TTL24h, cardinalitate nu detecteaza revizii cu acelasi count.
+SCI-460	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/InvestigationSentinelPaging.kt	PENDING_RECONCILIATION	InvestigationSentinelPaging: max skip10000, materializare completa, recheck count nu identitate; verificati ordine reala si snapshot.
+SCI-461	INDIVIDUAL	export_provenance		app/src/main/java/com/synthesis/data/repository/xilon/PureTicPage.kt	PENDING_RECONCILIATION	PureTicPage: total modificat inainte de commit, rollback poate lasa total inconsistent; verificati recuperarea apelantului.
+SCI-462	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/data/repository/xilon/PureTicPage.kt	PENDING_RECONCILIATION	PureTicPage: filtru tip bazat pe text romanesc, nu enum; verificati clasificarea multilingva.
+SCI-463	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/data/repository/xilon/PureTicRoomRoster.kt	PENDING_RECONCILIATION	PureTicRoomRoster: dedupe candidateKey si suprimare seed TIC+nume; verificati semnale distincte si coliziuni; spool fara quota explicita.
+SCI-465	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/domain/model/ExoplanetCandidate.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	ExoplanetCandidate: radiusProvenance implicit CATALOG, aliasuri copy pot diverge; verificati toti producatorii, inclusiv cache istoric.
+SCI-466	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/domain/model/ArchivePopulationFlags.kt	PENDING_RECONCILIATION	ArchivePopulationFlags: CP/KP confirmate ca dispozitie, nu asociere PSCompPars; HZ si perioada scurta screening, nu descoperire.
+SCI-467	INDIVIDUAL	manual_source_route		app/src/main/java/com/synthesis/domain/model/flight/FlightBenchmarkModels.kt	PENDING_RECONCILIATION	FlightBenchmarkModels: prag 8%, scor conventional nu posterior, campuri TRL/mission certified necesita gate extern; benchmark nu certifica zbor.
+SCI-468	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/domain/model/terra/TerraModels.kt	PENDING_RECONCILIATION	TerraModels: presiuni/temperaturi si estimari geofizice fara incertitudini per parametru in unele modele; verificati sursele si etichetarea.
+SCI-476	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/service/GaiaHost.kt	PENDING_RECONCILIATION	GaiaHost: precesie IAU1976 si miscare tangentiala liniara; fara paralaxa, refractie, acceleratie perspectiva; precizie conditionala.
+SCI-477	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/service/GaiaHost.kt	PENDING_RECONCILIATION	GaiaHost: fallback static fara stare individuala de prospetime.
+SCI-480	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/service/RomanEvidenceExport.kt	PENDING_RECONCILIATION	RomanEvidenceExport: SHA validat sintactic, nu recalculat aici; verificati apelantul.
+SCI-482	INDIVIDUAL	catalog_persistence_transport		app/src/main/java/com/synthesis/service/SkyHorizons.kt	PENDING_RECONCILIATION	SkyHorizons: cache bazat pe ceas civil; testati schimbarea ceasului.
+SCI-483	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/service/VettingEvidence.kt	PENDING_RECONCILIATION	VettingEvidence: export fara incertitudini orbitale estimate; nu inventati valori.
+SCI-524	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-525	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-526	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-527	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-528	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-529	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-530	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-531	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-532	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-533	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-534	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-535	GROUP_ONLY	hunter_detection	SCI-524–535		PENDING_RECONCILIATION	SCI-524–535
+SCI-536	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-537	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-538	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-539	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-540	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-541	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-542	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-543	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-544	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-545	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-546	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-547	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-548	GROUP_ONLY	observatory_safety	SCI-536–548	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	SCI-536–548
+SCI-549	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-550	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-551	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-552	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-553	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-554	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-555	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-556	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-557	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-558	GROUP_ONLY	observatory_safety	SCI-549–558	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-549–558
+SCI-559	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-560	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-561	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-562	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-563	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-564	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-565	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-566	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-567	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-568	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-569	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-570	GROUP_ONLY	hunter_detection	SCI-559–570		PENDING_RECONCILIATION	SCI-559–570
+SCI-571	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-572	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-573	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-574	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-575	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-576	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-577	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-578	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-579	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-580	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-581	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-582	GROUP_ONLY	catalog_persistence_transport	SCI-571–582	repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-571–582
+SCI-583	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-584	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-585	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-586	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-587	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-588	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-589	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-590	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-591	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-592	GROUP_ONLY	hunter_detection	SCI-583–592	repair_audit/lot119/gaia.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-583–592
+SCI-593	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-594	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-595	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-596	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-597	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-598	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-599	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-600	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-601	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-602	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-603	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-604	GROUP_ONLY	hunter_detection	SCI-593–604	repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-593–604
+SCI-605	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-606	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-607	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-608	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-609	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-610	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-611	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-612	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-613	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-614	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-615	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-616	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-617	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-618	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-619	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-620	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-621	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-622	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-623	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-624	GROUP_ONLY	observatory_safety	SCI-605–624	repair_audit/lot119/gaia.py	PENDING_RECONCILIATION	SCI-605–624
+SCI-625	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-626	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-627	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-628	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-629	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-630	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-631	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-632	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-633	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-634	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-635	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-636	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-637	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-638	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-639	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-640	GROUP_ONLY	hunter_detection	SCI-625–640	repair_audit/Fits.kt;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	SCI-625–640
+SCI-641	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-642	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-643	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-644	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-645	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-646	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-647	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-648	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-649	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-650	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-651	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-652	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-653	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-654	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-655	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-656	GROUP_ONLY	hunter_detection	SCI-641–656	app/src/test/java/com/synthesis/viewmodel/exoplanet/MastBatchSignalReviewerTest.kt;app/src/test/java/com/synthesis/NasaArchiveCatalogIngestTest.kt;repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	SCI-641–656
+SCI-657	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-658	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-659	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-660	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-661	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-662	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-663	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-664	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-665	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-666	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-667	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-668	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-669	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-670	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-671	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-672	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-673	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-674	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-675	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-676	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-677	GROUP_ONLY	hunter_detection	SCI-657–677	app/src/test/java/com/synthesis/engine/xilon/CatalogIntegrityTest.kt;app/src/test/java/com/synthesis/TransitDipScannerUtilityTest.kt;app/src/test/java/com/synthesis/TerraFeedContractsTest.kt	PENDING_RECONCILIATION	SCI-657–677
+SCI-678	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-679	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-680	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-681	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-682	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-683	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-684	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-685	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-686	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-687	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-688	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-689	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-690	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-691	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-692	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-693	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-694	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-695	GROUP_ONLY	android_release_ui	SCI-678–695	app/src/test/java/com/synthesis/MultiDomainInvestigationTest.kt;app/src/test/java/com/synthesis/FitsImageAndBillingTest.kt;app/src/test/java/com/synthesis/AavsoEtdReportGeneratorTest.kt	PENDING_RECONCILIATION	SCI-678–695
+SCI-696	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-697	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-698	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-699	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-700	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-701	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-702	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-703	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-704	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-705	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-706	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-707	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-708	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-709	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-710	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-711	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-712	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-713	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-714	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-715	GROUP_ONLY	catalog_persistence_transport	SCI-696–715	app/src/test/java/com/synthesis/ArchivePresentationTest.kt;app/src/test/java/com/synthesis/Year2026AstroEnginesTest.kt;app/src/test/java/com/synthesis/PartialAuditResolutionTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-696–715
+SCI-716	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-717	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-718	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-719	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-720	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-721	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-722	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-723	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-724	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-725	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-726	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-727	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-728	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-729	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-730	GROUP_ONLY	android_release_ui	SCI-716–730	app/src/test/java/com/synthesis/AuditV36Lots49To53Test.kt;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-716–730
+SCI-731	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-732	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-733	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-734	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-735	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-736	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-737	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-738	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-739	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-740	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-741	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-742	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-743	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-744	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-745	GROUP_ONLY	hunter_detection	SCI-731–745	app/src/test/java/com/synthesis/AuditV36Lots41To48Test.kt	PENDING_RECONCILIATION	SCI-731–745
+SCI-746	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-747	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-748	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-749	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-750	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-751	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-752	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-753	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-754	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-755	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-756	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-757	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-758	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-759	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-760	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-761	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-762	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-763	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-764	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-765	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-766	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-767	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-768	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-769	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-770	GROUP_ONLY	android_release_ui	SCI-746–770	app/src/test/java/com/synthesis/NasaArchiveDiskSnapshotTest.kt;app/src/test/java/com/synthesis/TessHeasarcValidationEngineTest.kt;repair_audit/lot97/index.py;repair_audit/Fits.kt	PENDING_RECONCILIATION	SCI-746–770
+SCI-771	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-772	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-773	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-774	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-775	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-776	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-777	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-778	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-779	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-780	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-781	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-782	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-783	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-784	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-785	GROUP_ONLY	hunter_detection	SCI-771–785	app/src/test/java/com/synthesis/PureTicRoomRosterTest.kt;repair_audit/lot97/index.py	PENDING_RECONCILIATION	SCI-771–785
+SCI-786	INDIVIDUAL	catalog_persistence_transport		app/src/test/java/com/synthesis/ScientificIntegrityAuditTest.kt	PENDING_RECONCILIATION	ScientificIntegrityAuditTest: sectoarele91/92 ecliptice excluse din CVZ sudic; coordonatele generate de motor nu sunt verificare MAST independenta.
+SCI-787	INDIVIDUAL	hunter_detection		app/src/main/java/com/synthesis/engine/exoplanet/BayesianUncertaintyEngine.kt;repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	BayesianUncertaintyEngine test SNR7.5 si 5000 trials cere FAP intre 1e-12 si 1e-8; verificare numerica conditionala, nu calibrare empirica. Auditati apelantii si separarea FAP SPOC oficiale.
+SCI-788	INDIVIDUAL	export_provenance		repair_audit/lot95/fix.py	PENDING_RECONCILIATION	perioada mono NaN corect; timingErrorDays identic la 10 si 400 puncte in tranzit cu SNR fix; verificati definitia SNR si ipotezele erorii temporale, nu defect demonstrat.
+SCI-789	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	HZ flux incident are prioritate fata de Teq; ESI 255K etalon, cateva limite, nu validare completa ponderi.
+SCI-790	INDIVIDUAL	manual_source_route		repair_audit/lot118/match.py	PENDING_RECONCILIATION	curba plata sintetica produce confidencePercent=0 si niciun best match; nu demonstreaza calibrarea scorurilor nenule.
+SCI-791	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	comparatie spectrala fara provenienta blocata; novelty NaN. Fixture poate avea lista de referinta goala; adaugati control cu spectru nevid neverificat.
+SCI-792	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	MissionFlightBenchmark refuza Tmag ca J fara Teff, dar jwstFlightHoursRequired=0 reprezinta indisponibil; auditati UI/export pentru N/A, nu zero ore.
+SCI-793	INDIVIDUAL	science_models_and_ingest		repair_audit/lot120/live.py	PENDING_RECONCILIATION	coordonate 11 TIC comparate cu valori statice, toleranta0.05 grade (180 arcsec), nu verificare astrometrica precisa live.
+SCI-794	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	TTV HZ necunoscut produce limite zero in HTML, nu zona solara; verificati eticheta N/A.
+SCI-795	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	KIC/TIC distincte si ID catalog local verificate prin asertiuni statice.
+SCI-796	INDIVIDUAL	hunter_detection		repair_audit/lot115/nasa.py;repair_audit/lot120/live.py	PENDING_RECONCILIATION	TOI1895 Tmag9.7556, raza9.5710516; TOI2459/1338/2404/5171 raze 2.9531/7.661/4.2523478/10.8171259; snapshot local, nu interogare NASA live; HZ circumbinar UNKNOWN.
+SCI-797	INDIVIDUAL	hunter_detection		repair_audit/lot120/live.py	PENDING_RECONCILIATION	TOI2180 epoch1830.7652 BTJD, durata24.096h, depth4766ppm, DOI10.3847/1538-3881/ac415b; SkyRadar coordonate curate statice, nu validare live.
+SCI-798	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	cosmologie JADES z14.18 si MoM-z14 z14.44 asertiuni statice; verificati sursa primara si incertitudinile, nu confirmare independenta aici.
+SCI-799	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	test migrare Room 7–11 pastreaza investigatia si observatia sintetice.
+SCI-800	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	schema v7 reconstruita din entitati; validati cu baza originala instalata.
+SCI-801	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	migrare absenta respinsa fara stergere distructiva.
+SCI-802	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	indexuri observatii/anomalii si metadata legacy verificate.
+SCI-803	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	abort Alpaca esuat pastreaza deplasarea neconfirmata.
+SCI-804	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	ACK abort nu demonstreaza oprire fizica; verificati telemetria ulterioara.
+SCI-805	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	park necesita atpark=true.
+SCI-806	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	tracking necesita ACK.
+SCI-807	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	COMM_ERROR NexStar seteaza isSlewing=false; distingeti monitorizare terminata de stare fizica necunoscuta.
+SCI-808	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	TIMEOUT seteaza isSlewing=false; aceeasi problema de semantica, verificati UI si comenzile ulterioare.
+SCI-809	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	telemetrie corupta produce eroare de orientare NaN.
+SCI-810	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	ACK necesar pentru tracking si halt NexStar.
+SCI-811	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	scriere partiala si raspuns fara terminator respinse.
+SCI-812	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	transport simulat, fara validare hardware fizica.
+SCI-813	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	OpenMeteo archive host si interval 1950 verificate prin raspuns sintetic, nu date istorice reale.
+SCI-814	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	MastObservationTarget TCE, magnitudine, sector, misiune, prioritate si tip spectral necunoscute raman null.
+SCI-815	INDIVIDUAL	manual_source_route		repair_audit/lot120/live.py	PENDING_RECONCILIATION	telemetria JWST nu este live implicit.
+SCI-816	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	unitati, incertitudini si origini publicate/sintetice distincte; valorile introduse manual nu sunt verificate bibliografic aici.
+SCI-817	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	PubMed retstart si total pastrate, nu demonstreaza parcurgerea completa.
+SCI-818	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	CrossRef/OpenAlex preprint etichetat separat; tipul metadata nu certifica peer review pentru restul.
+SCI-819	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	DOI stabil la reordonarea rezultatelor.
+SCI-820	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	JPL ferestre, pas si tip efemerida transmise corect in mock.
+SCI-821	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	timestamp=0 cu EVENT_TIME_UNKNOWN chiar pentru randuri cu date; verificati interpretarea UI/export si traseul streaming separat.
+SCI-822	INDIVIDUAL	export_provenance		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Mandel-Agol test forma ingress si sensibilitate limb darkening, nu comparatie numerica independenta cu model complet.
+SCI-823	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Davenport comparatie formula bi-exponentiala la t=2 si continuitate.
+SCI-824	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	BY Dra si RR Lyrae teste de forma, nu validare clasificare pe observatii reale.
+SCI-825	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Paczynski varf impus 2.5 la u0=0.4; amplificarea fizica standard la u0=0.4 este aproximativ 2.648; verificati daca normalizarea este explicit model descriptiv, nu amplificare fizica absoluta.
+SCI-826	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	template respinge n<2, adancime absorbtie >1e6 ppm, durata zero si NaN; amplificarea are domeniu distinct.
+SCI-827	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	rezolutia spectrala necunoscuta ramane null.
+SCI-828	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	avertisment pentru spectru sintetic de emisie comparat cu transmisie; verificati si blocarea efectiva a scorurilor cantitative.
+SCI-829	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	MastBatchJob nu inventeaza sector14 implicit.
+SCI-830	INDIVIDUAL	android_release_ui		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	UTC verificat cu fus Europe/Rome si timestamp viitor explicit; nu test complet localizare.
+SCI-831	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: chei compuse pastreaza acelasi TOI din cataloage diferite.
+SCI-832	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: migrarea sentinel -999 la null pentru SNR, RA, Dec testate.
+SCI-833	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: acelasi TIC in sectoare diferite si chei CTOI distincte coexistă.
+SCI-834	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: anomaliile orfane sunt carantinate in legacy_orphan_anomalies.
+SCI-835	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	Protectie: DAO refuza stergerea investigatiei cu dovezi.
+SCI-836	INDIVIDUAL	export_provenance		repair_audit/lot117/direct.py	PENDING_RECONCILIATION	Risc conditional: SQL direct declanseaza CASCADE; verificati toate traseele administrative si politica de conservare.
+SCI-837	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: ID model AI necunoscut respins.
+SCI-838	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: failover intre furnizori necesita opt-in.
+SCI-839	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: raspuns HTML HTTP200 respins.
+SCI-840	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: finish_reason=length marcheaza raspuns trunchiat.
+SCI-841	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: promptul declara subsetul si include identificatorii dovezilor.
+SCI-842	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc: delimitarea contextului neautorizat in rol user nu demonstreaza rezistenta la prompt injection; testati iesirile si delimitatori ostili.
+SCI-843	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Test insuficient: anularea verifica CancellationException dar nu aserteaza callCanceled; verificati anularea transportului real.
+SCI-844	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Validare: buget temporal verificat cu ceas simulat; testati deadline real inclusiv apel blocat.
+SCI-845	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	Protectie: migrarea cheilor API elimina plaintext din preferintele testate.
+SCI-846	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Validare: Robolectric nu demonstreaza securitatea Keystore fizic; verificati backup, invalidare cheie si recuperare.
+SCI-849	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: dosar implicit NEEDS_FOLLOW_UP; nu READY_FOR_EXOFOP.
+SCI-850	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Validare: modelul zgomotului TESS testeaza numai ordinea valorilor pentru cadente120/1800s, nu precizia empirica.
+SCI-851	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: FOV utilizeaza dimensiunea senzorului si focala.
+SCI-852	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: crop modifica FOV efectiv.
+SCI-853	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: metadatele hardware absente nu produc calibrare confirmata.
+SCI-854	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: separarea langa zenit este verificata la 7 grade.
+SCI-855	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Validare: roll si proiectie matematica, nu camera fizica; testati portret/peisaj si senzori reali.
+SCI-856	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: radarul diferentiaza tintele sub orizont.
+SCI-857	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Protectie: callback extern blocat sub orizont, preview permis.
+SCI-858	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	Validare: testati prospetimea coordonatelor si limitele fizice ale monturii; nu sunt demonstrate aici.
+SCI-859	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: badge local/sincronizat/expirat/eroare distinct.
+SCI-860	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: axa neuniforma 0,1,10 produce fractii 0,0.1,1.
+SCI-861	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Limitare: schema orbitala testeaza incadrarea si finitudinea, nu fidelitatea la scara.
+SCI-862	INDIVIDUAL	hunter_detection		repair_audit/lot102/transit.py	PENDING_RECONCILIATION	Protectie: referinta mid-transit numai daca zero este in interval.
+SCI-864	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: fazele preplatite/recurente si trial distincte.
+SCI-865	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: achizitia neconfirmata nu activeaza PRO.
+SCI-866	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc conditional: Purchase sintetic cu semnatura sig activeaza PRO in applyPurchasesQueryResult; verificati frontiera de incredere si apelantii, nu presupuneti exploatare reala.
+SCI-867	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: rollback ceas nu prelungeste trial in cazul testat.
+SCI-868	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: reinstalare/restaurare date/reboot nu sunt demonstrate aici.
+SCI-869	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: Scout dezactivat nu se reactiveaza la initializare.
+SCI-870	INDIVIDUAL	science_models_and_ingest		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Test insuficient: restart simulat prin apel de initializare in acelasi context, nu process death.
+SCI-871	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: locale global JVM ramane nemodificat.
+SCI-872	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: identificatori, date, URL si adnotari pastrate in exemple.
+SCI-873	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Validare: patru limbi si cinci generatoare HTML verificate prin tokenuri, nu layout fizic, font 200% si accesibilitate.
+SCI-874	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: presiune zero produce incalzire de sera zero; CO2 peste presiune si albedo invalid respinse.
+SCI-875	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Limitare: etalon Terra accepta 20–45 K, nu valideaza predictii exoplanetare independente.
+SCI-876	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: WASP-12 b sintetic etichetat neobservational in ETD/AAVSO/TFOP/VOTable.
+SCI-877	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: FP/FA excluse din clasamentul planetar.
+SCI-878	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: dispozitia necunoscuta ramane UNKNOWN.
+SCI-879	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: asocierea planetelor multiple independenta de ordinea randurilor.
+SCI-880	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Risc: selectMatchingConfirmedPlanet testat dupa perioada 10.0 vs 10.02 zile, fara epoca/incertitudini; verifica asocierea orbitala completa si apelantii.
+SCI-881	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: curba plata nu valideaza planeta confirmata.
+SCI-882	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: semnalul FP nu este promovat la candidat.
+SCI-883	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	Protectie: exceptia IO produce NETWORK_ERROR, nu absenta din catalog.
+SCI-884	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: minutele relative nu devin BTJD.
+SCI-885	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: DATE-OBS JD_TT testat numai la 2024-01-01, expunere120s, TT-UTC69.184s; verifica alte epoci.
+SCI-886	INDIVIDUAL	export_provenance		repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	Validare: Roemer pentru tinte opuse verifica diferenta >0.005 zile, nu precizia absoluta fata de etalon independent.
+SCI-887	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: sector original pastrat, estimare geometrica separata, GEOMETRIC_FOV_MISMATCH_UNVERIFIED.
+SCI-888	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: dip izolat fara perioada.
+SCI-889	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: outlier singular nu confirma tranzit.
+SCI-890	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: procente convertite in ppm cu factor10000.
+SCI-891	INDIVIDUAL	science_models_and_ingest		repair_audit/lot121/phase.py;repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Protectie: PHASE ore vs faza orbitala explicit, test sintetic.
+SCI-892	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: SKU necunoscut nu devine YEARLY.
+SCI-893	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: QUALITY absent UNKNOWN_NO_QUALITY_COLUMN; cadenta marcata eliminata in fixture sintetic.
+SCI-894	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Risc major conditionat: LiveObservationSession construit manual cu isRealImportedData=true in finding10 si findings15_16; verifica frontiera de provenienta in productie, nu presupune falsificare efectiva.
+SCI-895	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: filtre multicaracter, CSV quoting, flux negativ/NaN respins, filtru absent na.
+SCI-896	INDIVIDUAL	export_provenance		repair_audit/lot95/fix.py	PENDING_RECONCILIATION	Protectie: TSM nu promite numar fix de tranzite JWST.
+SCI-897	INDIVIDUAL	science_models_and_ingest		repair_audit/Fits.kt	PENDING_RECONCILIATION	Protectie: FITS trunchiat, overflow dimensiuni, BITPIX64 peste precizia exacta, Long.MIN_VALUE, SIMPLE/END lipsa si cuburi nesuportate respinse.
+SCI-898	INDIVIDUAL	export_provenance		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Test insuficient: finding14 semnal sintetic P=1.005d, interval1.0..1.01d; assert <=1.01 si verificare conditionala numai daca isPeriodicCandidate; poate trece fara detectie. Adauga test pozitiv obligatoriu si eroare de recuperare justificata.
+SCI-899	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc conditionat: perioada/epoca absente au campuri legacy zero si nullable null; verifica toate UI/exporturile. ETD/TFOP testate N/A.
+SCI-900	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: degenerescenta joviana de la 11.100 raze terestre, masa si intervale necunoscute NaN.
+SCI-901	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: TSM etalon analitic 56.25.
+SCI-902	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: Kopparapu respinge temperaturile in afara domeniului.
+SCI-903	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: legea Kepler verificata pentru Pamant si Kepler-10 b.
+SCI-904	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: Planck verifica ordinea intensitatilor, nu valorile absolute.
+SCI-905	INDIVIDUAL	science_models_and_ingest		repair_audit/lot45_tests/Test.kt;repair_audit/lot46_tests/Test.kt;repair_audit/lot53_tests/Test.kt;repair_audit/lot54_tests/Test.kt;repair_audit/lot55_tests/Test.kt;repair_audit/lot56_tests/Test.kt;repair_audit/lot57_tests/Test.kt;repair_audit/lot58_tests/Test.kt;repair_audit/lot59_tests/Test.kt;repair_audit/lot64_tests/Test.kt;repair_audit/lot66_tests/Test.kt	PENDING_RECONCILIATION	Test insuficient: conditia OR nu demonstreaza diferentierea ambelor epoci cosmologice.
+SCI-906	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Limitare: convergenta climatica nu demonstreaza exactitatea fizica.
+SCI-907	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: un tranzit nu determina perioada.
+SCI-908	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie verificata analitic: sigma_P=0.001*sqrt(3/182), numitorul 3*101-121=182 este corect; nu este defect.
+SCI-909	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: epoci consecutive neverificate nu produc incertitudine orbitala validata.
+SCI-910	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: excentricitatile planetei si lunii distincte in stabilitate.
+SCI-911	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: adancime relativa la fluxul de referinta.
+SCI-912	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: incertitudini absente nu produc chi2 zero.
+SCI-913	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: BITPIX32 pastreaza precizia peste Float32.
+SCI-914	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: propagarea incertitudinilor la conversia temperaturii si presiunii.
+SCI-915	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: importul distinct de timpul evenimentului.
+SCI-916	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: scorurile de prioritate testate prin ordonare, nu calibrare.
+SCI-917	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: acoperire secundara absenta NOT TESTED.
+SCI-918	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Limitare: SHA256 nu certifica validitatea stiintifica sau calificarea spatiala.
+SCI-919	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: agregare grafica fara dublarea frontierelor.
+SCI-920	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: animatie TTV pastreaza perioade ultrascurte.
+SCI-921	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: count comparat cu distinct keys.
+SCI-922	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: limite BigDecimal si longValueExact.
+SCI-923	INDIVIDUAL	manual_source_route		repair_audit/lot115/nasa.py	PENDING_RECONCILIATION	Risc: count nu garanteaza identitatea populatiei la actualizari concurente NASA.
+SCI-924	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: apartenenta la interval si unicitate verificate.
+SCI-925	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc RAM: seenCandidateKeys LinkedHashSet fara buget explicit; verifica populatia si persistenta.
+SCI-926	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc: registrul volatil pierde istoricul la terminarea procesului; verifica deduplicarea persistenta in apelanti.
+SCI-927	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc conditionat: LinkedHashSet nesincronizat, Dispatchers.IO permite concurenta; verifica serializarea apelantilor.
+SCI-928	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Risc identitate: dedupKey TIC+displayName bazat pe Double toi, nu archiveToiKey textual.
+SCI-929	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: nota explicita ca TOI nu reprezinta tinte non-TOI necatalogate.
+SCI-930	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc clasificare: dispozitii necunoscute acceptate cand filtrul PC/APC este dezactivat; verifica UI si export.
+SCI-931	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Limitare declarata: raza derivata sqrt(depth)*Rstar fara dilutie.
+SCI-932	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare declarata: SNR nominal 27.4 zile, nu acoperire reala.
+SCI-933	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: provenienta razei si SNR teoretic in text; verifica metadatele structurale si exporturile.
+SCI-934	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Risc localizare: justificari si nota de scop hardcodate in romana.
+SCI-935	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Risc semantic: timestampMs=System.currentTimeMillis() reprezinta procesarea, nu tranzitul; verifica apelantii.
+SCI-936	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc diagnostic: exceptiile de integritate sunt clasificate NETWORK_ERROR.
+SCI-937	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Limitare DTO: TOI/KOI/K2 nu includ aici epoca si incertitudinile orbitale; verifica alte surse in asocierea orbitala.
+SCI-938	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	Protectie: ConfirmedExoplanetDto pastreaza epoca, sistem temporal, erori, limite si referinte.
+SCI-939	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: physicalMassEarth accepta numai masa pozitiva finita cu provenienta Mass, exclude Msini.
+SCI-940	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: conversie stLum logaritmic in luminozitate solara finita pozitiva.
+SCI-941	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Baterie si temperatura necunoscute initializate zero.
+SCI-942	INDIVIDUAL	observatory_safety			PENDING_RECONCILIATION	isSlewing=false implicit nu distinge oprirea de telemetria absenta.
+SCI-943	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: biosignatureScore explicit euristic.
+SCI-944	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Verifica consumatorii artificialMegastructureProbability, camp legacy necalibrat.
+SCI-945	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	JWST chi2 si sigma implicit zero, nu indisponibil.
+SCI-946	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	hasMeasuredMagnitudes si isThinAtmosphereApproxValid implicit true.
+SCI-947	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: oceanele exolunilor explicit ipotetice.
+SCI-948	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	numPoints fara limita superioara sau buget de memorie.
+SCI-949	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Profil Mandel–Agol aproximativ, nu integrare analitica completa.
+SCI-950	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Paczynski normalizat la amplitudine aleasa, nu amplificare absoluta; clarifica SCI-825.
+SCI-951	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	ID necunoscut genereaza profil rectangular implicit.
+SCI-956	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	readPage valideaza framing complet dar nu identitatile randurilor omise.
+SCI-957	INDIVIDUAL	manual_source_route		repair_audit/lot97/index.py	PENDING_RECONCILIATION	readPage scaneaza intreg snapshotul; browse are index separat.
+SCI-958	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: scriere atomica si fd.sync.
+SCI-959	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	newSpool sterge directoare temporare; verifica izolarea concurenta.
+SCI-960	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	plafon 100 MiB poate impiedica import integral viitor; necesita scalare pe disc.
+SCI-961	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	PLATO etaloane istorice cu adancimi aproximative declarate.
+SCI-962	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	JWST WASP39/TRAPPIST1e modele teoretice.
+SCI-963	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Exoluni neconfirmate cu parametri prestabiliti; provenienta per parametru.
+SCI-964	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Proxima b Msini introdus ca masa in scenariu magnetosferic.
+SCI-965	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	K2-18b CH4/CO2 10000 ppm aproximari declarate.
+SCI-966	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Boyajian durate ilustrative 18.4/6.2h.
+SCI-967	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	220000 ppm amplitudine maxima transmisa drept depthVariancePpm; verifica formula.
+SCI-968	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	scanHarmonicTarget materializeaza perechi O(n^2).
+SCI-969	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	TOI700e perioada 27.810124 vs nota 27.80978; documenteaza referintele distincte si propagarea.
+SCI-970	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	TTV TOI216/Kepler19 esantioane model, nu timpi individuali masurati.
+SCI-971	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Erori TTV 1/1.5 minute introduse manual; nu valida semnificatie observationala.
+SCI-972	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Neglected Jewels vechime hardcodata.
+SCI-973	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	TOI1749 c/d grupate cu un singur set orbital.
+SCI-974	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	SNR necunoscut si ESI indisponibil reprezentate zero.
+SCI-975	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Clasamente TSM subset implicit 40, declarat explicit.
+SCI-976	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	TOP 12 dar maximum doua tinte noi per rulare; lot partial, nu catalog complet. Cursorul avanseaza doar prin randurile parcurse, verifica reluarea si acoperirea.
+SCI-977	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Cursor TOI si chei dedup bazate pe Double, nu cheie textuala exacta.
+SCI-978	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	seenCandidateKeys integral in SharedPreferences, creste fara buget explicit.
+SCI-979	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	TCE unic la nivel TIC nu demonstreaza asocierea orbitala cu TOI; sectorul necesita verificare.
+SCI-980	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	FP/FA nu sunt excluse explicit in worker; verifica clasificarea la consumatori.
+SCI-981	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Durata, masa, raza stelara si distanta necunoscute reprezentate zero.
+SCI-982	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	Salvarea Room si actualizarea cursorului/contorului in prefs nu sunt tranzactie comuna; teste process death.
+SCI-983	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	nextSector incrementat la succes indiferent de provenienta TAP/VizieR; nu reprezinta acoperire TESS verificata.
+SCI-984	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: Mutex serializeaza workerul, CancellationException propagata.
+SCI-985	INDIVIDUAL	science_models_and_ingest		app/src/main/java/com/synthesis/MainActivity.kt	PENDING_RECONCILIATION	Notificarea deschide MainActivity cu CLEAR_TASK fara identificator orbital; verifica navigarea.
+SCI-986	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py;repair_audit/lot115/nasa.py	PENDING_RECONCILIATION	Catalog offline 7 referinte + 3 suplimente; nu reprezinta populatia NASA completa.
+SCI-987	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: scorurile istorice 91–99% sunt neutralizate in offlineReference.
+SCI-988	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: masa fizica offline pastrata numai cu provenienta Mass, nu M-R relationship.
+SCI-989	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	supported = parameterReferences.isNotEmpty() valideaza la nivel obiect, nu fiecare parametru. Verifica referinte individuale.
+SCI-990	INDIVIDUAL	hunter_detection		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py;repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	getCandidatesFlow suprima obiecte pure fara TOI daca TIC gazduieste TOI cunoscut; verifica distinctia intre deduplicare catalog si semnal orbital independent Hunter. Nu exclude planete suplimentare doar dupa TIC.
+SCI-991	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	fetchTable compara count inainte/dupa, nu detecteaza schimbari cu acelasi cardinal.
+SCI-992	INDIVIDUAL	export_provenance		repair_audit/lot115/nasa.py	PENDING_RECONCILIATION	Protectie: readMixedDashboard verifica digestul SHA256 al sursei NASA inainte si dupa construire.
+SCI-993	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: cohorta recuperata pastreaza acquisitionMillis si stale/offline.
+SCI-994	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	getCandidatesFlow legacy materializeaza, deduplica si sorteaza integral populatia; verifica apelantii si memoria.
+SCI-995	INDIVIDUAL	catalog_persistence_transport			PENDING_RECONCILIATION	loadCacheLocked seteaza didLoadCache inainte de citire; esecul temporar poate impiedica relectura pana la reset.
+SCI-996	INDIVIDUAL	android_release_ui		app/src/main/java/com/synthesis/MainActivity.kt	PENDING_RECONCILIATION	Protectie: MainActivity si interactiuni Compose reale, fara ViewModel substituit.
+SCI-997	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	assumeTrue hunterLive=true; verifica workflow efectiv, numar executat si skipped.
+SCI-998	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Hook de acceptanta anuleaza transferul INDEX_A real dupa minimum 1475981 bytes; verifica izolarea hookului de release.
+SCI-999	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: verificare recuperare aceeasi sesiune, progres prefix si tip exceptie.
+SCI-1000	INDIVIDUAL	export_provenance		repair_audit/hunter_lot_6209/independent.py	PENDING_RECONCILIATION	Testul verifica sintaxa SHA256 din receipt, nu recalculeaza independent hashul fisierului descarcat.
+SCI-1001	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Sectoare acceptate 1,2,64,69,97,98; nu acoperire universala TESS.
+SCI-1002	INDIVIDUAL	science_models_and_ingest		repair_audit/Fits.kt	PENDING_RECONCILIATION	Timeout 360s pentru primul FITS, limita testului nu limita obligatorie produs.
+SCI-1003	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: protocol restart verifica PID diferit, token, digest arhive, cursor si contor monoton; executia externa trebuie confirmata.
+SCI-1004	INDIVIDUAL	science_models_and_ingest		repair_audit/lot78_tests/run.sh;repair_audit/residual_replay/run.py	PENDING_RECONCILIATION	verifyProcessRestart apasa manual Run; nu demonstreaza reluare autonoma fara interactiune.
+SCI-1005	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: verifica TIC, sector, PDCSAP_FLUX, QUALITY_ZERO si cadenta 120s.
+SCI-1006	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: sectoare cronologic distincte A/B, predictie inghetata pe B.
+SCI-1007	INDIVIDUAL	hunter_detection		repair_audit/lot123/baseline.py	PENDING_RECONCILIATION	fit() cauta .6–min(8 zile, .9 baseline); limita regresiei, nu dovada limitei generale Hunter.
+SCI-1008	INDIVIDUAL	hunter_detection		repair_audit/Fits.kt	PENDING_RECONCILIATION	positiveToi270 si positiveL9859 folosesc efemeride ExoMAST cunoscute din alte sectoare; recuperare independenta fotometric, nu descoperire oarba. Verifica activele FITS si rezultatele efective.
+SCI-1009	INDIVIDUAL	export_provenance		repair_audit/lot121/phase.py	PENDING_RECONCILIATION	Protectie: injectedControls declara explicit date sintetice, controale pozitiv/null/off-phase.
+SCI-1010	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Controalele deterministe nu calibreaza FAP pe populatie reala independenta; nu extrapola rata de fals pozitiv.
+SCI-1011	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: parseEvent verifica nume-versiune si GPS finit pozitiv.
+SCI-1012	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot105/catalog.py;repair_audit/lot115/catalog.py	PENDING_RECONCILIATION	Protectie: parseProduct verifica detector, catalog, versiune, interval GPS si URL HTTPS oficial.
+SCI-1013	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: parseStrain impune 4096*32 esantioane si verifica antetul.
+SCI-1014	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	valid > 0 permite segment aproape integral NaN; verifica pragurile de acoperire si afisarea, nu declara detectie din segment incomplet.
+SCI-1015	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	gzip, text decomprimat si DoubleArray coexista; limite 5/12 MiB, verifica varful RAM si exportul csv materializat.
+SCI-1016	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	HttpsURLConnection blocant fara anulare explicita; verifica oprirea la schimbarea ecranului.
+SCI-1017	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	JPL CAD limit=20, 30 zile, 0.05 au; nu prezenta drept recensamant complet.
+SCI-1018	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: probabilitatile sunt validate BigDecimal in [0,1].
+SCI-1019	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	ESA mapNotNull omite randuri cu format temporal neasteptat; diferentiaza antetul de randurile corupte si raporteaza incompletitudinea.
+SCI-1020	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Regex pentru date nu valideaza calendarul; verifica date imposibile.
+SCI-1021	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: exportul include textul original decodat, SHA256 UTF8 si timpul receptiei, nu pretinde hash al octetilor HTTP originali.
+SCI-1034	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot120/live.py	PENDING_RECONCILIATION	Protectie: origini LIVE/CACHE/UNAVAILABLE distincte, fallback offline.
+SCI-1039	INDIVIDUAL	catalog_persistence_transport		repair_audit/lot101/fetch.sh;repair_audit/lot103/fetch.sh;repair_audit/lot105/fetch.sh;repair_audit/lot106/fetch.sh;app/src/main/java/com/synthesis/data/repository/terra/TerraFeedFiles.kt	PENDING_RECONCILIATION	Risc conditional: fetch() returneaza store.read fara reaplicarea isFresh; verifica TerraFeedFiles si consumatorii, mentine CACHE si varsta observatiei explicite.
+SCI-1041	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: grupare dupa investigatie, sursa, obiect, tip si unitate.
+SCI-1042	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: scor descriptiv, fara probabilitate calibrata.
+SCI-1043	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: anomaliile generice nu devin exoplanete sau biomarkeri.
+SCI-1044	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: MAD zero omite anomalii izolate; raportare dispersie nedefinita.
+SCI-1045	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: distinctBy(id) ascunde duplicate contradictorii.
+SCI-1046	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: conversie incertitudine absoluta Fahrenheit-Celsius.
+SCI-1047	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: scale seismice distincte.
+SCI-1048	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: distanta sferica, nu geodezica elipsoidala WGS84.
+SCI-1049	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: separare cadre ICRS si WGS84.
+SCI-1050	INDIVIDUAL	export_provenance		repair_audit/lot117/direct.py	PENDING_RECONCILIATION	Risc: investigationId neutilizat direct; verifica SavedStateHandle si navigarea.
+SCI-1051	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc UI: pan deplaseaza nodurile dar nu centrul.
+SCI-1052	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: corelatie distincta de confirmare independenta.
+SCI-1053	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Validare: localizare si accesibilitate etichete Canvas.
+SCI-1054	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: scor euristic 0-100.
+SCI-1055	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare UI: rand scor/dovezi/contradictii la font 200%.
+SCI-1056	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: duplicate contradictorii excluse.
+SCI-1057	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: aceeasi referinta pentru scor si deviatie.
+SCI-1058	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: procent nedefinit la referinta zero.
+SCI-1059	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc: LOO O(n^2), inclusiv cand rezultatul LOO este ignorat; optimizeaza si testeaza populatii mari.
+SCI-1060	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: dispersie reziduala zero produce NaN si omite anomalia izolata; nu inventa semnificatie.
+SCI-1061	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: severitate si scor necalibrate probabilistic.
+SCI-1062	INDIVIDUAL	export_provenance		repair_audit/Check.kt;repair_audit/lot100/check.py;repair_audit/lot101/check.py;repair_audit/lot102/check.py;repair_audit/lot103/check.py;repair_audit/lot104/check.py;repair_audit/lot105/check.py;repair_audit/lot106/check.py;repair_audit/lot107/Check.kt;repair_audit/lot108/check.py;repair_audit/lot91_tests/check.py;repair_audit/lot93_tests/check.py;repair_audit/lot94_tests/check.py;repair_audit/lot96/check.py;repair_audit/lot98/check.py;repair_audit/lot99/check.py	PENDING_RECONCILIATION	Protectie: health check separat de sincronizarea datelor.
+SCI-1063	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: timestamp viitor nu este respins.
+SCI-1064	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc: expirare snapshot doar la incarcare; verifica apelantii.
+SCI-1065	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: GMST IAU1982, UTC aproximand UT1 fara DUT1.
+SCI-1080	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Risc: valori observationale fara unitate fizica in card.
+SCI-1081	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: ponderi euristice afisate procentual; evita confuzia cu probabilitati.
+SCI-1082	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: candidati explicit nevalidati.
+SCI-1083	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: scor necunoscut legacy zero afisat 0/100.
+SCI-1084	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Validare: sortarea declarata nu este efectuata aici; verifica ViewModel.
+SCI-1085	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Validare UI: trei coloane la 320dp si font 200%, patru limbi.
+SCI-1086	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: valori fizice pozitive finite obligatorii.
+SCI-1087	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Limitare: parametri manuali fara provenienta observationala obligatorie; pastreaza eticheta simulare.
+SCI-1088	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc UI: parserul nu accepta virgula zecimala.
+SCI-1089	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc UI: remember fara rememberSaveable; recrearea activitatii pierde formularul.
+SCI-1090	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: flux pozitiv finit si sortare cronologica.
+SCI-1091	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: distinctBy timestamp ascunde conflicte; semnaleaza masuratori incompatibile.
+SCI-1092	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: intrerupe linii peste 3.5 cadente mediane.
+SCI-1093	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	UI: lipsesc gradatii numerice pe axe.
+SCI-1095	INDIVIDUAL	hunter_detection			PENDING_RECONCILIATION	Protectie: TOI fara scala temporala explicita ramane adnotare TIC.
+SCI-1101	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: investigatii separate.
+SCI-1102	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Limitare: corelatiile nu participa la evaluare, doar la verificarea scopului.
+SCI-1103	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: anomalia nu demonstreaza noutate.
+SCI-1104	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: teste propuse explicit neexecutate.
+SCI-1111	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: AES-256-GCM.
+SCI-1116	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: RO EN IT DE implementate.
+SCI-1117	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: worker poate citi limba salvata dupa cold start.
+SCI-1118	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: selector scrollabil.
+SCI-1119	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	UI: lipsa semanticii explicite selected pentru accesibilitate.
+SCI-1124	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	UI: zoom dezactivat.
+SCI-1125	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	UI stiintific: lipsa gradatiilor si unitatii axei fazei.
+SCI-1128	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Limitare: preview 12 randuri declarat, export disponibil.
+SCI-1129	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: refresh sterge rezultatele anterioare inainte de succes.
+SCI-1130	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: surse secventiale cu erori independente.
+SCI-1151	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: minimum sase tranzite cu epoci distincte.
+SCI-1152	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: erori temporale invalide respinse fara noise floor artificial.
+SCI-1153	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Risc: parametrii companionului necunoscut sunt zero, HZ false; foloseste stare indisponibila.
+SCI-1154	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc: reziduurile furnizate nu sunt verificate fata de BJD original si epoci; verifica provenienta si coerenta.
+SCI-1155	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: semnificatie chi-patrat aproximata Wilson-Hilferty.
+SCI-1157	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Limitare: 81 puncte logaritmice pentru superperioada; valideaza rezolutia si aliasurile.
+SCI-1160	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: numai ramura Delta pozitiva a rezonantei 2:1 exterioare; nu exclude alte solutii.
+SCI-1161	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: masa conditionata de excentricitate libera neglijabila; nu este masa masurata.
+SCI-1162	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: degenerescenta masa-excentricitate declarata explicit.
+SCI-1256	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc: candidateKey implicit TIC+hashCode nume, coliziuni posibile.
+SCI-1259	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Validare: verifica etichetele de functionalitate fata de implementarea efectiva.
+SCI-1260	INDIVIDUAL	android_release_ui			PENDING_RECONCILIATION	Risc localizare: badge necunoscut returnat original.
+SCI-1265	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: erori nominale distincte de propagate.
+SCI-1266	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: varsta null afisata indisponibila.
+SCI-1267	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Risc UI: grile trei coloane, verifica 320dp font 200%.
+SCI-1268	INDIVIDUAL	science_models_and_ingest			PENDING_RECONCILIATION	Protectie: nu pretinde detectie GW noua.
+SCI-1269	INDIVIDUAL	export_provenance			PENDING_RECONCILIATION	Protectie: previzualizare min-max, export serie completa disponibila.
+SCI-1270	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Risc UI stiintific: axe fara gradatii numerice.
+SCI-1271	INDIVIDUAL	manual_source_route			PENDING_RECONCILIATION	Limitare: take(16) estimari, take(6) detectoare; declara trunchiere daca exista.

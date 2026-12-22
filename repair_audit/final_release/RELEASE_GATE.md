@@ -329,3 +329,9 @@ No new features or research-only engine rollout, no signing or publication.
 Correct existing active defects and preserve legitimate limits. Completing a
 host build, producing an unsigned artifact or recovering a diagnostic period
 does not clear the Android, independent scientific or physical-device gates.
+
+The accepted freeze follow-up is restricted to the same A1–A7:
+[reconciliation of 976 pending intake IDs and 21 Hunter entries](ACCEPTANCE_FROZEN_RO.md)
+and [physical/account-only instructions](CE_RAMANE_UTILIZATORULUI_RO.md).
+Request the complete ten-workflow matrix on this candidate without changing
+the gates. The reviewed remaining Hunter limits are disclosed, not relaxed.

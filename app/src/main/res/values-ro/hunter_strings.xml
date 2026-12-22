@@ -60,7 +60,7 @@
     <string name="hunter_residual_work_limit">Căutarea reziduală a atins bugetul de calcul. Alte semnale nu sunt excluse.</string>
     <string name="hunter_replay_old_cohort">Ținte din lotul anterior reverificate: %1$d / %2$d</string>
     <string name="hunter_adaptive_pair">Adaptiv (%1$s)</string>
-    <string name="hunter_adaptive_scope">Folosește un index arhivat al sectoarelor 1–100 și selectează cel mult două fișiere FITS pe grup. Sunt analizate numai țintele prezente în ambele sectoare de referință.</string>
+    <string name="hunter_adaptive_scope">Folosește un index arhivat al sectoarelor 1–109 și selectează cel mult două fișiere FITS pe grup. Sunt analizate numai țintele prezente în ambele sectoare de referință.</string>
     <string name="hunter_depth_scope_not_vetted">Vârf în afara intervalului de adâncime al sondajului; neverificat drept candidat.</string>
     <string name="hunter_residual_scope_not_searched">Căutarea reziduală nu a continuat. Observații păstrate: detecție %1$d/%2$d; validare %3$d/%4$d.</string>
     <string name="hunter_vetting_resume">Verificarea se reia de la ultimul punct salvat.</string>
