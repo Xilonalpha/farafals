@@ -1,7 +1,6 @@
 package com.synthesis.service.worker
 
 import android.content.Context
-import com.synthesis.engine.xilon.PlanetHunterPolicy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
@@ -17,10 +16,11 @@ class HunterBatchRoster @Inject constructor(@ApplicationContext private val cont
         val pair = AutonomousPlanetHunterSettings.selected(AutonomousPlanetHunterSettings.prefs(context))
         val cache = HunterMastIndexCache(File(context.noBackupFilesDir, "hunter-index-v1"))
         val loaded = (pair.discovery + pair.validation).map { sector ->
-            val bytes = cache.read(sector, 10 * 1024 * 1024)
+            // The same verified streaming parser as the autonomous worker.
+            // No second 10 MiB cap or complete text copy on the batch route.
+            val parsed = cache.cached(sector) {}
                 ?: throw IllegalStateException("Hunter SPOC index unavailable: S$sector")
-            val digest = HunterResumableTransport.sha(bytes)
-            PlanetHunterPolicy.index(bytes.toString(Charsets.UTF_8), sector).keys to digest
+            parsed.products.keys to parsed.sha
         }
         val digest = (listOf(pair.name) + loaded.map { it.second }).joinToString(":")
         val cursor = if (priorKey == digest) afterTic else 0

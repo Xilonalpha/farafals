@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+date: Tue, 22 Dec 2026 13:06:56 GMT
+
+HTTP/2 200
+content-type: application/octet-stream
+content-length: 1898138
+date: Tue, 22 Dec 2026 13:06:57 GMT
+server: envoy
+access-control-allow-origin: *
+access-control-allow-headers: x-requested-with
+last-modified: Mon, 06 Jun 2022 12:56:47 GMT
+etag: "1cf69a-5e0c7013641c0"
+accept-ranges: bytes
+strict-transport-security: max-age=31536000; includeSubDomains
+x-envoy-upstream-service-time: 575

@@ -367,10 +367,10 @@ internal class HunterSurveyRunner @Inject constructor(
         throw Unavailable(HunterErrorCode.TOO_MANY_REDIRECTS)
     }
 
-    private suspend fun loadIndex(sector: Int, state: State, product: HunterDownloadProduct) = downloadProduct(
-        "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_${sector}_lc.sh",
-        Int.MAX_VALUE, state, product, asFile = true,
-    )
+    private suspend fun loadIndex(sector: Int, state: State, product: HunterDownloadProduct) =
+        HunterMastArchiveRoute.fetchIndex(sector) { url ->
+            downloadProduct(url, Int.MAX_VALUE, state, product, asFile = true)
+        }
 
     private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
     private data class Observed(val data: List<RawFitsCadence>,val digest: String,val rawCadences: Int,
@@ -1353,32 +1353,40 @@ internal class HunterSurveyRunner @Inject constructor(
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
         }
-        suspend fun loadAndReadIndex(sector: Int, product: HunterDownloadProduct): Pair<Map<Long, HunterProduct>, String> {
+        fun indexReceipt(sector: Int, parsed: HunterMastIndexCache.Parsed, cached: Boolean) =
+            JSONObject().put("sector",sector).put("sha256",parsed.sha).put("bytes",parsed.size)
+                .put("resultCount",parsed.products.size).put("delivery",if(cached) "CACHE" else "LIVE")
+                .put("sourceUrl",parsed.sourceUrl ?: JSONObject.NULL)
+                .put("retrievedAtDeviceEpochMillis",parsed.retrievedAtMillis ?: JSONObject.NULL)
+                .put("sourceStatus",if(parsed.sourceUrl == null) "LEGACY_URL_NOT_RECORDED" else "EXACT_ARCHIVE_URL")
+        suspend fun loadAndReadIndex(sector: Int, product: HunterDownloadProduct): Triple<Map<Long, HunterProduct>, String, JSONObject> {
             checkResources()
             val ctx = currentCoroutineContext()
             val active = { ctx.ensureActive(); state.checkActive() }
             indexes.cached(sector,active)?.let { cached ->
                 state.analyze(tic = null, product = product)
                 if (BuildConfig.DEBUG) Log.i("HunterTransport", "VALIDATED_INDEX_CACHE_HIT sector=$sector bytes=${cached.size}")
-                return cached.products to cached.sha
+                return Triple(cached.products,cached.sha,indexReceipt(sector,cached,true))
             }
-            val body = loadIndex(sector,state,product) as? HunterResumableTransport.Result.FileData
+            val delivery = loadIndex(sector,state,product)
+            val body = delivery.value as? HunterResumableTransport.Result.FileData
                 ?: error("Expected file-backed sector index")
             return body.use { owned ->
                 state.analyze(tic = null, product = product)
-                val parsed = indexes.downloaded(sector,owned.file,owned.sha256,active)
+                val parsed = indexes.downloaded(sector,owned.file,owned.sha256,delivery.sourceUrl,active)
                 active()
                 try {
                     indexes.store(sector,owned.file,parsed,active)
                 } catch (e: IOException) {
                     if (BuildConfig.DEBUG) Log.w("HunterTransport", "INDEX_CACHE_WRITE_FAILED type=${diagnostic(e)}")
                 }
-                parsed.products to parsed.sha
+                Triple(parsed.products,parsed.sha,indexReceipt(sector,parsed,false))
             }
         }
         val ixA = pair.discovery.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_A) }
         val ixB = pair.validation.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_B) }
         val indexesAll = ixA + ixB
+        val seedIndexes = org.json.JSONArray(indexesAll.map { it.third })
         val coverageRoster = HunterSurveyCoverage.roster(indexesAll.map { it.first.keys })
         val common = coverageRoster.matchingSeedTics
         val mono = campaign == HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
@@ -1425,6 +1433,7 @@ internal class HunterSurveyRunner @Inject constructor(
             HunterResiduals.replayProgress(eligible, legacyCursor, initialCursor) else HunterResiduals.ReplayProgress(0, 0)
         val snapshot = JSONObject().put("pair", pair.name).put("campaign", campaign.name)
             .put("archivesSha", digest).put("previousCursor", initialCursor)
+            .put("seedIndexReceipts",seedIndexes)
             .put("analysisRevision",if (mono) JSONObject.NULL else HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
             .put("discoverySectors", org.json.JSONArray(pair.discovery)).put("validationSectors", org.json.JSONArray(pair.validation))
             .put("indexIntersection", common.size).put("ebExcluded", withheld.size)
@@ -1457,7 +1466,7 @@ internal class HunterSurveyRunner @Inject constructor(
             fun selectedPlan() = JSONObject()
                 .put("discoveryFiles",org.json.JSONArray((p?.discovery ?: monoProducts).map { it.filename }))
                 .put("validationFiles",org.json.JSONArray(p?.validation.orEmpty().map { it.filename }))
-                .put("cadenceSeconds",120)
+                .put("cadenceSeconds",120).put("seedIndexReceipts",seedIndexes)
             state.startTargetEvidence(tic)
             // Content-addressed records survive last-summary replacement. They
             // are not candidate history and never enter a FAP denominator.
@@ -1662,6 +1671,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .putString(Settings.INDEX, summary.toString()).putString(Settings.STATUS, reason.encode())
                 result.monoScreen?.let { mono ->
                     mono.put("receiptWriterBuild", receiptWriterBuild())
+                        .put("seedIndexReceipts",seedIndexes)
                     if (mono.optJSONArray("candidateDips")?.length() == 1) {
                         val raw = mono.toString()
                         val key = HunterSignalHistory.monoReceiptKey(scope,digest,tic,raw)

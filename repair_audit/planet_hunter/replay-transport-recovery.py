@@ -24,6 +24,7 @@ def main():
         ENGINE.with_name("TransitShape.kt"),
         worker / "HunterResumableTransport.kt",
         worker / "HunterMastIndexCache.kt",
+        worker / "HunterMastArchiveRoute.kt",
     ]
     with TemporaryDirectory() as work:
         path = Path(work)
