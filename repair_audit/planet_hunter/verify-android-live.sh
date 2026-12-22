@@ -20,6 +20,7 @@ adb logcat -c
 # Do not install CA certificates, disable hostname verification, or switch to HTTP.
 adb shell date -u > hunter-device-evidence/device-utc.txt
 adb shell getprop ro.build.version.security_patch > hunter-device-evidence/android-security-patch.txt
+(adb shell ls -l /system/etc/security/cacerts/2c63f966.0 /apex/com.android.conscrypt/cacerts/2c63f966.0 > hunter-device-evidence/device-sslcom-root-presence.txt 2>&1) || true
 (timeout 20 openssl s_client -connect archive.stsci.edu:443 -servername archive.stsci.edu \
     -verify_return_error -showcerts </dev/null > hunter-device-evidence/host-stsci-tls.txt 2>&1) || true
 if [[ "${HUNTER_PROCESS_RESTART:-false}" == "true" ]]; then

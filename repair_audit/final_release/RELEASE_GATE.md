@@ -362,3 +362,10 @@ identity and history-safe updates, in addition to the prior CI repairs.
 All ten workflows must run on the exact candidate; the latest APK and unsigned
 AAB must be built from its clean checkout (not a dirty pre-commit tree).
 See [follow-up acceptance scope](ACCEPTANCE_PRODUCT_20261222.md).
+
+## Exact legacy TLS compatibility follow-up
+Retest all ten workflows. API30 STScI failure is attributed to the old platform
+trust store based on archived chain and image dates. [Scoped compatibility
+evidence and controls](STSCI_TLS_LEGACY_20261222.md): standard TLS and hostname
+checks remain intact; API34+ trusts only updated system roots. No fake catalog
+success, no scientific changes, no release authorization.
