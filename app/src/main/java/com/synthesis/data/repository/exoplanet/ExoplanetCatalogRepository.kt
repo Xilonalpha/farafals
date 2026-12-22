@@ -438,7 +438,7 @@ class ExoplanetCatalogRepository internal constructor(
             fingerprint.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
         }
         val officialSource = officialDigest()
-        encode("SINTESYS|exoplanet-mixed-join-v3|$generation|$officialIsLive|${officialSource.orEmpty()}")
+        encode("SINTESYS|exoplanet-mixed-join-v4|$generation|$officialIsLive|${officialSource.orEmpty()}")
         val gson = com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create()
         encode("bundled:${offlineReference.size}")
         offlineReference.forEach { ctx.ensureActive(); encode(gson.toJson(it)) }

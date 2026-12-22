@@ -376,4 +376,86 @@ class PureTicRoomRosterTest {
         } finally { db.close() }
     }
 
+
+    @Test fun failedReindexKeepsPreviousCountAndOrdering() = runBlocking {
+        val db = database()
+        try {
+            db.pureTicDao().insertAll(List(19) { entity("$it","key$it","Star $it",it.toLong()) })
+            readReplayablePureTicRoster(db,folder.root,emptyList(),4,{ it }) { snapshot ->
+                val reader = snapshot.reader()
+                reader.index(snapshot,TicFilter())
+                val first = reader.page(15)
+                assertEquals(19L,first.total)
+                val broken = object : PureTicRosterReplay {
+                    override fun <T> read(consume: (Iterable<PureTicCandidate>) -> T): T {
+                        snapshot.read { rows -> consume(rows.take(1)) }
+                        throw java.io.IOException("interrupted fixture")
+                    }
+                }
+                try {
+                    reader.index(broken,TicFilter())
+                    fail("Missing failure")
+                } catch (_: java.io.IOException) { }
+                assertEquals(first,reader.page(15))
+            }
+        } finally { db.close() }
+    }
+
+    @Test fun storedMeasurementsAndAnonymousIdentitySurvivePaging() = runBlocking {
+        val db = database()
+        try {
+            val a = entity("42","","Aa",10).copy(estimatedPeriodDays=2.0)
+            val b = a.copy(name="BB")
+            assertEquals(a.name.hashCode(),b.name.hashCode())
+            val toi = a.toDomainModel().copy(name="TOI-123.01",candidateKey="42_TOI_123.01",
+                officialToiId="123.01",toiCatalogRadiusEarth=2.0,toiCatalogTeqK=701.5,
+                toiCatalogInsolation=12.3,toiCatalogRowUpdated="2026-01-03")
+            db.pureTicDao().insertAll(listOf(a,b,PureTicEntity.fromDomainModel(toi)))
+            val rows = readPinnedPureTicRoster(db,folder.root,emptyList(),1,{it}) { it.toList() }
+            assertEquals(3,rows.map { it.candidateKey }.distinct().size)
+            val stored = rows.single { it.officialToiId != null }
+            assertEquals(toi,stored)
+            assertNotEquals(PureTicCandidate("42","Aa","1",periodDays=1.0).candidateKey,
+                PureTicCandidate("42","Aa","1",periodDays=2.0).candidateKey)
+            for (label in listOf("Terestră","Earth","Terra","Erde")) {
+                val row = stored.copy(potentialPlanetaryType=label)
+                assertFalse(TicFilter(type="SUPER_EARTH").accepts(row))
+                assertTrue(TicFilter(type="NEPTUNE").accepts(row))
+                assertTrue(TicFilter(type="JOVIAN").accepts(row.copy(toiCatalogRadiusEarth=4.0)))
+                assertTrue(TicFilter(type="SUPER_EARTH").accepts(row.copy(toiCatalogRadiusEarth=1.99)))
+                assertFalse(TicFilter(type="SUPER_EARTH").accepts(row.copy(toiCatalogRadiusEarth=null,transitDepthPpm=0.0)))
+            }
+            val invalid = PureTicEntity.fromDomainModel(toi.copy(toiCatalogRadiusEarth=Double.NaN,
+                toiCatalogTeqK=Double.POSITIVE_INFINITY,toiCatalogInsolation=-1.0,estimatedPeriodDays=0.0))
+            assertNull(invalid.toiCatalogRadiusEarth)
+            assertNull(invalid.toiCatalogTeqK)
+            assertNull(invalid.toiCatalogInsolation)
+            assertNull(invalid.estimatedPeriodDays)
+        } finally { db.close() }
+    }
+
+    @Test fun streamedSnapshotCrossesPagesAndFailedWriteCannotReplaceGoodExport() = runBlocking {
+        val db = database()
+        try {
+            val gson = com.google.gson.Gson()
+            val manager = com.synthesis.data.cloud.CloudSyncManager(db,gson)
+            val target = folder.root.resolve("snapshot.json")
+            val dao = db.investigationDao()
+            val rows = List(261) { id ->
+                com.synthesis.data.local.entity.InvestigationEntity(id.toString(),"Știință \"$id\"\n<>&","query","READY",1,2,0,0,.5f)
+            }
+            for (row in rows) dao.insert(row)
+            manager.writeExportBackupToFile(target,null).getOrThrow()
+            val original = target.readText()
+            val bundle = gson.fromJson(original,com.synthesis.data.cloud.CloudBackupBundle::class.java)
+            val output = gson.fromJson(bundle.investigationsJson,Array<com.synthesis.data.local.entity.InvestigationEntity>::class.java)
+            assertEquals(rows.sortedBy { it.id },output.toList())
+            assertEquals("[]",bundle.discoveriesJson)
+            assertEquals(261,manager.telemetry.value.pendingRecordsCount)
+            db.openHelper.writableDatabase.execSQL("DROP TABLE investigations")
+            assertTrue(manager.writeExportBackupToFile(target,null).isFailure)
+            assertEquals(original,target.readText())
+            assertEquals(listOf("snapshot.json"),folder.root.list()!!.toList())
+        } finally { if (db.isOpen) db.close() }
+    }
 }

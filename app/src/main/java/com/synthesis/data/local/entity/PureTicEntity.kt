@@ -32,7 +32,12 @@ data class PureTicEntity(
     val profileSymmetryDeltaSigma: Double? = null,
     val raDeg: Double? = null,
     val decDeg: Double? = null,
-    val sourceKey: String = ""
+    val sourceKey: String = "",
+    val officialToiId: String? = null,
+    val toiCatalogRadiusEarth: Double? = null,
+    val toiCatalogTeqK: Double? = null,
+    val toiCatalogInsolation: Double? = null,
+    val toiCatalogRowUpdated: String? = null
 ) {
     fun toDomainModel(): PureTicCandidate {
         val decodedMag = if (!apparentMag.isFinite() || apparentMag <= MISSING_SENTINEL_THRESHOLD) Double.NaN else apparentMag
@@ -46,8 +51,8 @@ data class PureTicEntity(
             sector = sector,
             tmag = decodedMag,
             apparentMag = decodedMag,
-            periodDays = estimatedPeriodDays,
-            estimatedPeriodDays = estimatedPeriodDays,
+            periodDays = estimatedPeriodDays.positive(),
+            estimatedPeriodDays = estimatedPeriodDays.positive(),
             transitDurationHours = transitDurationHours,
             transitDepthPpm = transitDepthPpm,
             snr = decodedSnr,
@@ -68,7 +73,14 @@ data class PureTicEntity(
             isLiveIngested = isLiveIngested,
             ingestionTimestamp = ingestionTimestamp,
             profileSymmetryDeltaSigma = decodedSym,
-            candidateKey = sourceKey.ifBlank { "${ticId}_${sector}_${name.hashCode()}" },
+            candidateKey = sourceKey.ifBlank {
+                com.synthesis.domain.model.xilon.localTicKey(ticId,sector,name,estimatedPeriodDays)
+            },
+            officialToiId = officialToiId,
+            toiCatalogRadiusEarth = toiCatalogRadiusEarth.positive(),
+            toiCatalogTeqK = toiCatalogTeqK.positive(),
+            toiCatalogInsolation = toiCatalogInsolation.positive(),
+            toiCatalogRowUpdated = toiCatalogRowUpdated,
             hasValidCoordinates = decodedRa.isFinite() && decodedDec.isFinite() && decodedRa >= 0.0 && decodedRa < 360.0 && decodedDec in -90.0..90.0,
             tmagAvailable = decodedMag.isFinite(),
             snrMeasured = decodedSnr.isFinite() && decodedSnr > 0.0,
@@ -77,6 +89,7 @@ data class PureTicEntity(
     }
 
     companion object {
+        private fun Double?.positive() = this?.takeIf { it.isFinite() && it > 0.0 }
         const val MISSING_SENTINEL = -999.0
         private const val MISSING_SENTINEL_THRESHOLD = -900.0
 
@@ -86,7 +99,12 @@ data class PureTicEntity(
             name = candidate.name,
             sector = candidate.sector,
             apparentMag = if (candidate.tmagAvailable && candidate.apparentMag.isFinite()) candidate.apparentMag else MISSING_SENTINEL,
-            estimatedPeriodDays = candidate.estimatedPeriodDays,
+            estimatedPeriodDays = candidate.estimatedPeriodDays.positive(),
+            officialToiId = candidate.officialToiId,
+            toiCatalogRadiusEarth = candidate.toiCatalogRadiusEarth.positive(),
+            toiCatalogTeqK = candidate.toiCatalogTeqK.positive(),
+            toiCatalogInsolation = candidate.toiCatalogInsolation.positive(),
+            toiCatalogRowUpdated = candidate.toiCatalogRowUpdated?.takeIf { it.isNotBlank() },
             transitDurationHours = candidate.transitDurationHours,
             transitDepthPpm = candidate.transitDepthPpm,
             stellarTeffK = candidate.stellarTeffK,

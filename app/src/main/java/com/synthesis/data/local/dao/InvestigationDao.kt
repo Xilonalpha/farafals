@@ -21,4 +21,10 @@ interface InvestigationDao {
 
     @Query("DELETE FROM investigations WHERE id = :id AND NOT EXISTS (SELECT 1 FROM observations WHERE investigationId = :id) AND NOT EXISTS (SELECT 1 FROM anomalies WHERE investigationId = :id) AND NOT EXISTS (SELECT 1 FROM hypotheses WHERE investigationId = :id) AND NOT EXISTS (SELECT 1 FROM evidence_nodes WHERE investigationId = :id) AND NOT EXISTS (SELECT 1 FROM discoveries WHERE investigationId = :id)")
     suspend fun deleteById(id: String): Int
+
+    @Query("SELECT * FROM investigations ORDER BY updatedAt DESC, id ASC LIMIT :limit OFFSET :offset")
+    suspend fun exportPage(limit: Int, offset: Long): List<InvestigationEntity>
+
+    @Query("SELECT COUNT(*) FROM investigations")
+    suspend fun exportCount(): Long
 }

@@ -34,4 +34,9 @@
     <string name="jwst_residual_above_comparison_threshold">Deviation above comparison threshold</string>
     <string name="jwst_residual_moderate">Moderate deviation</string>
     <string name="jwst_residual_marginal">Marginal deviation</string>
+    <string name="tic_filter_all">All</string>
+    <string name="tic_filter_live">Imported</string>
+    <string name="tic_filter_hz">Habitable zone</string>
+    <string name="tic_filter_unknown">Unknown period</string>
+    <string name="tic_filter_count">Matches: %1$d · Radius from catalog or estimated from transit depth</string>
 </resources>

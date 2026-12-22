@@ -1105,17 +1105,19 @@ fun XilonDiscoveryScreen(
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val filterItems = listOf(
-                            "ALL" to "Toate (${ticPage.total})",
-                            "LIVE" to "Importate",
-                            "HABITABLE" to "🌱 Zonă Locuibilă",
-                            "SUPER_EARTH" to "🌍 Super-Pământ",
-                            "NEPTUNE" to "🌊 Neptunian",
-                            "JOVIAN" to "🪐 Giganți Gazoși",
-                            "UNKNOWN_PERIOD" to "Perioadă necunoscută"
+                            "ALL" to androidx.compose.ui.res.stringResource(com.synthesis.R.string.tic_filter_all),
+                            "LIVE" to androidx.compose.ui.res.stringResource(com.synthesis.R.string.tic_filter_live),
+                            "HABITABLE" to androidx.compose.ui.res.stringResource(com.synthesis.R.string.tic_filter_hz),
+                            "SUPER_EARTH" to "R < 2 R⊕",
+                            "NEPTUNE" to "2 R⊕ ≤ R < 4 R⊕",
+                            "JOVIAN" to "R ≥ 4 R⊕",
+                            "UNKNOWN_PERIOD" to androidx.compose.ui.res.stringResource(com.synthesis.R.string.tic_filter_unknown)
                         )
+                        Text(androidx.compose.ui.res.stringResource(com.synthesis.R.string.tic_filter_count, ticPage.total),
+                            color = TextSecondary, fontSize = 12.sp)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(filterItems) { (key, label) ->
-                                val isSelected = if (key == "HABITABLE") ticHabitableOnly else (ticTypeFilter == key && !ticHabitableOnly)
+                                val isSelected = if (key == "HABITABLE") ticHabitableOnly else (ticTypeFilter == key && (key != "ALL" || !ticHabitableOnly))
                                 Surface(
                                     modifier = Modifier.clickable {
                                         if (key == "HABITABLE") {

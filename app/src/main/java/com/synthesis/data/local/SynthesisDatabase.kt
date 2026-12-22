@@ -18,7 +18,7 @@ import com.synthesis.data.local.entity.*
         DiscoveryEntity::class,
         PureTicEntity::class
     ],
-    version = 12,
+    version = 13,
     exportSchema = true
 )
 abstract class SynthesisDatabase : RoomDatabase() {
@@ -34,6 +34,18 @@ abstract class SynthesisDatabase : RoomDatabase() {
     abstract fun pureTicDao(): PureTicDao
 
     companion object {
+        // Old rows do not carry the original catalog measurements. Never populate
+        // new fields from display strings or a derived transit-depth estimate.
+        val MIGRATION_12_13 = object : androidx.room.migration.Migration(12, 13) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE pure_tic_candidates ADD COLUMN officialToiId TEXT")
+                db.execSQL("ALTER TABLE pure_tic_candidates ADD COLUMN toiCatalogRadiusEarth REAL")
+                db.execSQL("ALTER TABLE pure_tic_candidates ADD COLUMN toiCatalogTeqK REAL")
+                db.execSQL("ALTER TABLE pure_tic_candidates ADD COLUMN toiCatalogInsolation REAL")
+                db.execSQL("ALTER TABLE pure_tic_candidates ADD COLUMN toiCatalogRowUpdated TEXT")
+            }
+        }
+
         /**
          * SYN-125: Explicit non-destructive Room migration ensuring persisted scientific
          * investigations, observations, and vetted candidates are never silently wiped on upgrade.

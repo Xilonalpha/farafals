@@ -1,4 +1,6 @@
 package com.synthesis.service.worker
+import com.synthesis.engine.xilon.measuredRows
+import com.synthesis.engine.xilon.thirdAliasConflict
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -350,7 +352,7 @@ internal class HunterSurveyRunner @Inject constructor(
     private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
     private data class Observed(val data: List<RawFitsCadence>,val digest: String,val rawCadences: Int,
                                 val nativeSampling: Boolean,val hunterGroupedTrend: Boolean,
-                                val referenceTrend: List<RawFitsCadence>? = null)
+                                val referenceTrend: List<RawFitsCadence>? = null, val excludedErrors: Int = 0)
 
     private suspend fun photometry(p: HunterProduct, state: State, product: HunterDownloadProduct,
                                   nativeSampling: Boolean, hunterGroupedTrend: Boolean = false): Observed {
@@ -361,13 +363,16 @@ internal class HunterSurveyRunner @Inject constructor(
         return file.use { owned ->
             state.analyze(p.tic, product)
             val ctx = currentCoroutineContext()
-            val table = try {
+            val original = try {
                 engine.parseTessFitsLightCurve(owned.file) { ctx.ensureActive(); state.checkActive() }
             } catch (_: TessFitsLightCurveEngine.FitsMemoryBudgetExceeded) {
                 throw Unavailable(HunterErrorCode.MEMORY_LOW)
             } catch (e: IOException) {
                 throw HunterResumableTransport.LocalStorage(e)
             } ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_INVALID))
+            val table = original.measuredRows() ?: throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
+            val excluded = original.times.size - table.times.size
+            if (excluded > 0 && !hunterGroupedTrend) throw UnusableCurve(HunterStatus.of(Kind.FITS_UNVERIFIED))
             if (!(table.sector == p.sector && table.headerTicId?.trim()?.toLongOrNull() == p.tic &&
                 table.fluxColumnName == "PDCSAP_FLUX" && table.qualityFlagStatus == "FILTERED_QUALITY_ZERO" &&
                 matchesTessCadence(table.nativeCadenceSeconds,120) && table.times.size in 1200..50_000 &&
@@ -389,7 +394,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     ctx.ensureActive(); state.checkActive()
                 }
             } else null
-            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference)
+            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded)
         }
     }
 
@@ -403,6 +408,7 @@ internal class HunterSurveyRunner @Inject constructor(
         fun receipt() = org.json.JSONArray(sectors.map {
             JSONObject().put("sector", it.product.sector).put("filename", it.product.filename)
                 .put("url", it.product.url).put("sha256", it.observation.digest)
+                .put("excludedErrorRows",it.observation.excludedErrors)
                 .put("timeReference","BTJD_TDB").put("cadenceSeconds",120).put("fluxColumn","PDCSAP_FLUX")
                 .put("qualityPolicy","QUALITY_ZERO")
                 .put("samplingPolicy",if (it.observation.nativeSampling) "NATIVE_TIMESTAMPS" else "LEGACY_TIME_GROUPED")
@@ -1045,11 +1051,15 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterResiduals.splitHoldout(independent, local, bls.transitDepthPpm / 1e6) else emptyList()
             val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
             val failure = when {
+                a.sectors.any { it.observation.excludedErrors > 0 } || holdout.sectors.any { it.observation.excludedErrors > 0 } -> HunterStatus.of(Kind.FITS_UNVERIFIED)
                 !PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff, af.secondarySnr) -> HunterStatus.of(Kind.A_ECLIPSE_WARNING)
                 !HunterResiduals.passesRepeat(pass, held) ->
                     HunterStatus.repeatFailure(if (held.status == "REPEATED") "NO_COVERAGE" else held.status)
                 pass > 1 && !HunterResiduals.passesSplit(split) -> HunterStatus.of(Kind.RESIDUAL_SPLIT_FAILED)
                 !PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff, bf.secondarySnr) -> HunterStatus.of(Kind.B_ECLIPSE_WARNING)
+                thirdAliasConflict(residualA, independent, local.epochBtjd, local.periodDays,
+                    local.durationHours, bls.transitDepthPpm / 1e6, pass) { state.checkActive() } ->
+                    HunterStatus.of(Kind.HARMONIC_REVIEW)
                 else -> null
             }
             val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
@@ -1096,7 +1106,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("A_driftBoundOverFitDuration",it.maxHalfStepDriftOverDuration)
                     } ?: JSONObject.NULL)
             }
-            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(failure.kind.name)
+            if (!canContinue) return terminal(checkNotNull(failure).kind,unvalidatedAlternatives(if (failure.kind == Kind.HARMONIC_REVIEW) "BOTH_INTERVENING_THIRDS_REPEAT_A_B" else failure.kind.name)
                 .put("transitWindowEvidence",samplingEvidence(includePooled = false)))
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
                 org.json.JSONArray(items.map { (event, m) ->

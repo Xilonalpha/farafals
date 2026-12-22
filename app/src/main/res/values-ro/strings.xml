@@ -34,4 +34,9 @@
     <string name="jwst_residual_above_comparison_threshold">Abatere peste pragul comparației</string>
     <string name="jwst_residual_moderate">Abatere moderată</string>
     <string name="jwst_residual_marginal">Abatere marginală</string>
+    <string name="tic_filter_all">Toate</string>
+    <string name="tic_filter_live">Importate</string>
+    <string name="tic_filter_hz">Zonă locuibilă</string>
+    <string name="tic_filter_unknown">Perioadă necunoscută</string>
+    <string name="tic_filter_count">Rezultate: %1$d · Rază din catalog sau estimată din adâncimea tranzitului</string>
 </resources>

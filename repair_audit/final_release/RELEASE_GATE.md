@@ -335,3 +335,11 @@ The accepted freeze follow-up is restricted to the same A1–A7:
 and [physical/account-only instructions](CE_RAMANE_UTILIZATORULUI_RO.md).
 Request the complete ten-workflow matrix on this candidate without changing
 the gates. The reviewed remaining Hunter limits are disclosed, not relaxed.
+
+## Paired TESS and Room 13 checkpoint, 2026-12-22
+
+Parent ae1a73a. Debug application and instrumentation APKs compiled. 737 JVM tests in 192 suites, zero failures, errors or skips. 63 Python unittest cases passed across residual_replay, limitations, final_release, reference_methods, roman and two TESS index suites. Separate SQLite deletion checks and audit_registry/verify-tic-v13.py passed. No device claim. Re-run the workflow matrix on this tree.
+
+* Room 13 preserves TOI identifier, radius, temperature, insolation and update metadata on new writes. Null historical values stay unknown. Mixed join v4 forces cache refresh. Numeric filters use catalog radius first. The local backup writer streams ordered pages into a same-directory staging file; the String endpoint still requires memory for its return value.
+* See ../planet_hunter/third-paired/README.md and manifests. The third-phase harmonic check is a conservative review route. No additional planet passed on the subsequent cohort. Catalog veto still required. A measurement-only recovery path for partial uncertainty arrays is restricted to native paired review. No FAP or new sensitivity claim.
+* 965 pending and 172 partial audit identifiers. One experimental requirement remains. No release sign-off. Physical camera, purchases, background operation, device performance and visual matrix still require execution.

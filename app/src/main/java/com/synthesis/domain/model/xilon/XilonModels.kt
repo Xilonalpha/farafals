@@ -223,6 +223,12 @@ enum class TicSortOption(val label: String) {
     SNR_HIGHEST("SNR Maxim")
 }
 
+// Length-prefix the identifiers. Distinct names such as Aa and BB can have
+// identical hashCode values. Explicit provider keys always take precedence.
+internal fun localTicKey(tic: String, sector: String, name: String, period: Double?): String =
+    "LOCAL2:${tic.length}:$tic${sector.length}:$sector${name.length}:$name:" +
+        (period?.takeIf { it.isFinite() && it > 0.0 }?.toRawBits()?.toString() ?: "?")
+
 data class PureTicCandidate(
     val ticId: String,
     val name: String,
@@ -252,7 +258,7 @@ data class PureTicCandidate(
     val isLiveIngested: Boolean = false,
     val ingestionTimestamp: Long = 0L,
     val profileSymmetryDeltaSigma: Double = Double.NaN,
-    val candidateKey: String = "${ticId}_${name.hashCode()}",
+    val candidateKey: String = localTicKey(ticId, sector, name, estimatedPeriodDays),
     val hasValidCoordinates: Boolean = raDeg.isFinite() && decDeg.isFinite() && raDeg in 0.0..360.0 && decDeg in -90.0..90.0,
     val tmagAvailable: Boolean = apparentMag.isFinite(),
     val snrMeasured: Boolean = snrSigma.isFinite() && snrSigma > 0.0,

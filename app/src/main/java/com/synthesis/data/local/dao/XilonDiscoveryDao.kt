@@ -27,4 +27,10 @@ interface XilonDiscoveryDao {
 
     @Query("DELETE FROM xilon_discoveries WHERE id = :id")
     suspend fun deleteById(id: Int)
+
+    @Query("SELECT * FROM xilon_discoveries ORDER BY scannedAt DESC, id ASC LIMIT :limit OFFSET :offset")
+    suspend fun exportPage(limit: Int, offset: Long): List<XilonDiscoveryEntity>
+
+    @Query("SELECT COUNT(*) FROM xilon_discoveries")
+    suspend fun exportCount(): Long
 }

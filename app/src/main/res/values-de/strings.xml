@@ -34,4 +34,9 @@
     <string name="jwst_residual_above_comparison_threshold">Abweichung über der Vergleichsschwelle</string>
     <string name="jwst_residual_moderate">Mäßige Abweichung</string>
     <string name="jwst_residual_marginal">Geringe Abweichung</string>
+    <string name="tic_filter_all">Alle</string>
+    <string name="tic_filter_live">Importiert</string>
+    <string name="tic_filter_hz">Habitable Zone</string>
+    <string name="tic_filter_unknown">Unbekannte Periode</string>
+    <string name="tic_filter_count">Treffer: %1$d · Radius aus dem Katalog oder aus der Transittiefe geschätzt</string>
 </resources>

@@ -13,18 +13,24 @@ internal data class TicFilter(
     val type: String = "ALL",
     val sort: TicSortOption = TicSortOption.LIVE_NEWEST
 ) {
+    private companion object { val radiusKeys = setOf("SUPER_EARTH","NEPTUNE","JOVIAN") }
     private val needle = query.trim().lowercase()
 
     fun accepts(c: PureTicCandidate): Boolean {
         if (habitable && !c.isInHabitableZone) return false
         if (needle.isNotEmpty() && !c.ticId.contains(needle) &&
             !c.name.lowercase().contains(needle) && !c.sector.lowercase().contains(needle)) return false
-        val kind = c.potentialPlanetaryType
+        // Numeric display bins used by the archive. They are not composition classes.
+        val radius = if (type in radiusKeys) c.toiCatalogRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }
+            ?: com.synthesis.engine.physics.AstrophysicsConstants.earthRadiusFromTransitDepth(
+                c.stellarRadiusSun,c.transitDepthPpm
+            ).takeIf { it.isFinite() && it > 0.0 && c.transitDepthPpm < 1_000_000.0 }
+        else null
         return when (type) {
             "LIVE" -> c.isLiveIngested
-            "SUPER_EARTH" -> kind.contains("Super-Pământ", true) || kind.contains("Terestră", true)
-            "NEPTUNE" -> kind.contains("Neptun", true)
-            "JOVIAN" -> kind.contains("Jovian", true) || kind.contains("Gigant", true)
+            "SUPER_EARTH" -> radius != null && radius < 2.0
+            "NEPTUNE" -> radius != null && radius >= 2.0 && radius < 4.0
+            "JOVIAN" -> radius != null && radius >= 4.0
             "UNKNOWN_PERIOD" -> c.estimatedPeriodDays?.let { it.isFinite() && it > 0 } != true
             else -> true
         }
@@ -63,7 +69,7 @@ internal class TicPageReader(private val db: SQLiteDatabase, private val gson: G
 
     suspend fun index(roster: PureTicRosterReplay, filter: TicFilter) {
         val context = currentCoroutineContext()
-        total = 0
+        var stagedTotal = 0L
         db.beginTransaction()
         try {
             db.execSQL("DROP TABLE IF EXISTS matches")
@@ -75,7 +81,7 @@ internal class TicPageReader(private val db: SQLiteDatabase, private val gson: G
                         context.ensureActive()
                         if (!filter.accepts(row)) continue
                         val score = filter.rank(row)
-                        insert.bindLong(1, ++total)
+                        insert.bindLong(1, ++stagedTotal)
                         insert.bindLong(2, if (score == null) 1L else 0L)
                         insert.bindDouble(3, score ?: 0.0)
                         insert.bindString(4, row.candidateKey)
@@ -85,6 +91,7 @@ internal class TicPageReader(private val db: SQLiteDatabase, private val gson: G
             }
             db.setTransactionSuccessful()
         } finally { db.endTransaction() }
+        total = stagedTotal
     }
 
     fun page(request: Long): TicPage {
