@@ -97,15 +97,20 @@ internal suspend fun collectTerraUsgsWindow(
     val ids=hashSetOf<String>()
     val all=ArrayList<TerraEarthquake>(expected)
     var pages=0
+    var priorTime=to
     while(all.size<expected) {
         val n=minOf(pageSize,expected-all.size)
         val rows=readPage(all.size+1,n)
         check(rows.size==n) { "USGS page is incomplete" }
         require(rows.all { ids.add(it.id) }) { "USGS returned duplicate ids" }
-        require(rows.all { event ->
+        for(event in rows) {
             val time=event.dateUtc?.let(::utcTime)
-            time != null && time in from..to
-        }) { "USGS event origin time missing, invalid, or outside requested window" }
+            require(time != null && time in from..to) {
+                "USGS event origin time missing, invalid, or outside requested window"
+            }
+            require(time <= priorTime) { "USGS event order changed" }
+            priorTime=time
+        }
         if (requiredMinimumMagnitude != null) {
             require(rows.all { event ->
                 event.eventType == "earthquake" && event.magnitude?.let {
@@ -115,6 +120,19 @@ internal suspend fun collectTerraUsgsWindow(
         }
         all.addAll(rows)
         pages++
+    }
+    // A multiple-page USGS query has no atomic snapshot ID. Equal counts
+    // alone do not prove that the population did not change; verify the
+    // exact ordered rows again before returning the completed window.
+    if(pages>1) {
+        var offset=0
+        while(offset<all.size) {
+            val n=minOf(pageSize,all.size-offset)
+            check(readPage(offset+1,n)==all.subList(offset,offset+n)) {
+                "USGS catalog changed during population verification"
+            }
+            offset+=n
+        }
     }
     return TerraUsgsWindow(from.toString(),to.toString(),all,pages)
 }

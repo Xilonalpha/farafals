@@ -586,6 +586,19 @@ class VisualAuditCaptureTest {
                     capture("$title-metric-grid")
                     recordVisibleErgonomics("$title-metric-grid", metricGrid,
                         *List(3) { "${metricGrid}_$it" }.toTypedArray())
+                    if(module == AdvancedTab.BIG_BANG_COSMOLOGY) {
+                        tag("cosmology_pre_recombination").performScrollTo().assertIsDisplayed()
+                        tap("cosmology_pre_recombination")
+                        ui.waitUntil(timeoutMillis = 30_000) {
+                            ui.onAllNodesWithTag("cosmology_extrapolation_warning", useUnmergedTree = true)
+                                .fetchSemanticsNodes().isNotEmpty()
+                        }
+                        tag("cosmology_validated_domain").assertDoesNotExist()
+                        tag("cosmology_pending_result").assertDoesNotExist()
+                        tag("cosmology_extrapolation_warning").performScrollTo().assertIsDisplayed()
+                        awaitAdvancedPanelFrames()
+                        capture("$title-extrapolation")
+                    }
                 }
                 if (module == AdvancedTab.PLATO_ASTEROSEISMOLOGY) {
                     tag("plato_panel_title").assertIsDisplayed()

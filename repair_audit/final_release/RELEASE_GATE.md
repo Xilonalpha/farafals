@@ -369,3 +369,11 @@ trust store based on archived chain and image dates. [Scoped compatibility
 evidence and controls](STSCI_TLS_LEGACY_20261222.md): standard TLS and hostname
 checks remain intact; API34+ trusts only updated system roots. No fake catalog
 success, no scientific changes, no release authorization.
+
+## Definitive functional closure lot 1 (22 December)
+Run the complete ten-workflow, 60-job release matrix on the exact candidate
+containing [the targeted Roman, Terra, cosmology and archive integrity repairs](definitive-20261222/REPORT.md).
+No test assertion or threshold is relaxed. The residual LHS scientific
+benchmark and SIMBAD provider outage retain their actual failing verdicts
+if repeated by CI; the product is not described as fully scientifically
+validated. This gate still does not sign or publish.

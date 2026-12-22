@@ -40,11 +40,23 @@ class RomanCgiPreviewTest {
             check(load().locality=="LIVE")
             val cached=load()
             check(cached.locality=="CACHE" && downloads==1 && cached.image.pixels.contentEquals(expected.pixels))
-            java.io.RandomAccessFile(root.resolve("roman-verified-test.fits"),"rw").use { file ->
-                file.seek(8L+2880L)
+            val byteReader=RomanCgiVerifiedCache.load(root,"test.fits",raw.size,{ error("verified cache expected") },
+                { bytes -> RomanCgiFitsPreview.parse(bytes).also { require(it.sha256==expected.sha256) } },
+                { java.time.Instant.parse("2026-12-20T01:00:00Z") })
+            check(byteReader.locality=="CACHE" && byteReader.retrievedUtc==cached.retrievedUtc)
+            java.io.RandomAccessFile(root.resolve("roman-verified-v2-test.fits"),"rw").use { file ->
+                file.seek(40L+2880L)
                 file.write(0)
             }
             check(load().locality=="LIVE" && downloads==2)
+            java.io.RandomAccessFile(root.resolve("roman-verified-v2-test.fits"),"rw").use { file ->
+                file.writeLong(java.time.Instant.parse("2026-12-19T01:00:00Z").toEpochMilli())
+            }
+            check(load().locality=="LIVE" && downloads==3)
+            val legacy=root.resolve("roman-verified-test.fits").apply { writeBytes(raw) }
+            val legacyBytes=legacy.readBytes()
+            check(load().locality=="CACHE")
+            check(legacy.readBytes().contentEquals(legacyBytes))
             check(root.listFiles()!!.none { it.name.endsWith(".partial") })
         } finally { root.deleteRecursively() }
     }

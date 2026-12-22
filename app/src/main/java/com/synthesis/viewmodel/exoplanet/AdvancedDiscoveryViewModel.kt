@@ -563,8 +563,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     }
 
     fun saveCurrentModuleToResearchArchive(moduleName: String = "ALL") {
+        saveModuleReferenceToResearchArchive(_selectedTab.value,moduleName)
+    }
+
+    private fun saveModuleReferenceToResearchArchive(activeTab:AdvancedTab,moduleName:String) {
         viewModelScope.launch {
-            val activeTab = _selectedTab.value
             val now = System.currentTimeMillis()
             val summaryText = when (activeTab) {
                 AdvancedTab.LIVE_PHOTOMETRY -> {
@@ -604,13 +607,13 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     }
                 }
                 AdvancedTab.BIG_BANG_COSMOLOGY -> {
-                    "Cosmologie FLRW ΛCDM (Planck 2018): H₀=${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc, vârstă curentă ${String.format(Locale.US, "%.2f", bigBangCosmologyEngine.currentUniverseAgeGyr)} Gyr, ${bigBangCosmologyEngine.epochs.size} epoci de referință."
+                    "Sinteză de referință FLRW ΛCDM (Planck 2018, z=0; nu scenariul selectat): H₀=${BigBangCosmologyEngine.H0_KM_S_MPC} km/s/Mpc, vârstă curentă ${String.format(Locale.US, "%.2f", bigBangCosmologyEngine.currentUniverseAgeGyr)} Gyr, ${bigBangCosmologyEngine.epochs.size} epoci de referință."
                 }
                 AdvancedTab.BLACK_HOLES -> {
                     val bhBenchmarks = blackHoleRelativityEngine.getBenchmarkBlackHoles()
                     val bhCount = bhBenchmarks.size
                     val primaryBh = bhBenchmarks.firstOrNull()?.name ?: "Sgr A* / M87*"
-                    "Relativitate generală găuri negre ($bhCount sisteme de referință, ex. $primaryBh)."
+                    "Sinteză catalog relativitate generală ($bhCount sisteme de referință, ex. $primaryBh; nu ținta selectată)."
                 }
                 AdvancedTab.SPACE_WEATHER -> {
                     val swCount = _spaceWeatherAssessments.value.size
@@ -653,8 +656,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.JWST_SPECTROSCOPY, AdvancedTab.JWST_SPECTRA -> _selectedRetrievedSpectrum.value?.planetName ?: _jwstSpectra.value.firstOrNull()?.planetName ?: moduleName
                 AdvancedTab.PLATO_ASTEROSEISMOLOGY, AdvancedTab.PLATO_SEISMOLOGY -> _platoTargets.value.firstOrNull()?.starName ?: moduleName
                 AdvancedTab.CLIMATE_SIMULATOR -> _climateResult.value?.planetName ?: moduleName
-                AdvancedTab.BIG_BANG_COSMOLOGY -> "FLRW ΛCDM (Planck 2018)"
-                AdvancedTab.BLACK_HOLES -> blackHoleRelativityEngine.getBenchmarkBlackHoles().firstOrNull()?.name ?: moduleName
+                AdvancedTab.BIG_BANG_COSMOLOGY -> "FLRW ΛCDM model reference (z=0)"
+                AdvancedTab.BLACK_HOLES -> "Kerr/Schwarzschild benchmark catalogue"
                 AdvancedTab.SPACE_WEATHER -> _spaceWeatherAssessments.value.firstOrNull()?.planetName ?: "NOAA SWPC / Magnetosphere"
                 AdvancedTab.ROMAN_MICROLENSING -> "OGLE / MOA Microlensing Catalog"
                 AdvancedTab.EXOMOON_OCEANS -> _exomoons.value.firstOrNull()?.moonName ?: moduleName
@@ -790,13 +793,18 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 }
                 AdvancedTab.BIG_BANG_COSMOLOGY -> {
                     payloadMap["h0_km_s_mpc"] = BigBangCosmologyEngine.H0_KM_S_MPC
-                    payloadMap["age_gyr"] = bigBangCosmologyEngine.currentUniverseAgeGyr.takeIf { it.isFinite() }
+                    payloadMap["payload_scope"] = "MODULE_REFERENCE_SUMMARY_NOT_ACTIVE_SCENARIO"
+                    payloadMap["reference_redshift_z"] = 0.0
+                    payloadMap["present_day_model_age_gyr"] = bigBangCosmologyEngine.currentUniverseAgeGyr.takeIf { it.isFinite() }
+                    payloadMap["observational_result"] = false
                     payloadMap["epochs_count"] = bigBangCosmologyEngine.epochs.size
                 }
                 AdvancedTab.BLACK_HOLES -> {
                     val bhBenchmarks = blackHoleRelativityEngine.getBenchmarkBlackHoles()
                     payloadMap["black_hole_presets_count"] = bhBenchmarks.size
-                    payloadMap["primary_system"] = bhBenchmarks.firstOrNull()?.name
+                    payloadMap["payload_scope"] = "MODULE_REFERENCE_SUMMARY_NOT_ACTIVE_SCENARIO"
+                    payloadMap["reference_catalogue_names"] = bhBenchmarks.map { it.name }
+                    payloadMap["observational_result"] = false
                 }
                 AdvancedTab.SPACE_WEATHER -> {
                     payloadMap["scenarios_count"] = _spaceWeatherAssessments.value.size
@@ -864,12 +872,15 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 isVerified = resolvedVerified
             )
             synthesizedResearchRepository.saveResearch(entity)
-            _alertSuccessMessage.value = "Sinteza modulului '$moduleName' a fost salvată real în Baza de Date Room!"
+            _alertSuccessMessage.value = if (activeTab == AdvancedTab.BIG_BANG_COSMOLOGY ||
+                activeTab == AdvancedTab.BLACK_HOLES)
+                "Sinteza de referință a fost salvată în arhivă, nu scenariul activ."
+            else "Sinteza modulului '$moduleName' a fost salvată real în Baza de Date Room!"
         }
     }
 
     fun saveCurrentModuleToResearchArchive(tab: AdvancedTab) {
-        saveCurrentModuleToResearchArchive(tab.title)
+        saveModuleReferenceToResearchArchive(tab,tab.title)
     }
 
     fun triggerLiveNasaAstrobiologySync() {

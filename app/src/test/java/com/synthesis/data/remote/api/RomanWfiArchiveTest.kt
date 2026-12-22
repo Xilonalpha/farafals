@@ -2,6 +2,11 @@ package com.synthesis.data.remote.api
 
 import org.junit.Assert.*
 import org.junit.Test
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 class RomanWfiArchiveTest {
     private val source = checkNotNull(javaClass.getResourceAsStream("/roman/roman-wfi-program-1008.json"))
@@ -34,10 +39,39 @@ class RomanWfiArchiveTest {
             cache.save(live, source)
             assertEquals(live.copy(locality = "CACHE"), cache.read(1008, 0, 2))
             assertNull(cache.read(1008, 0, 10))
+            val changedTime = file.readBytes()
+            val oldTime = retrieved.encodeToByteArray()
+            val at = changedTime.indices.first { idx ->
+                idx+oldTime.size<=changedTime.size && changedTime.copyOfRange(idx,idx+oldTime.size).contentEquals(oldTime)
+            }
+            "2026-12-11T06:25:00Z".encodeToByteArray().copyInto(changedTime,at)
+            file.writeBytes(changedTime)
+            assertNull(cache.read(1008,0,2))
+            cache.save(live,source)
+            assertEquals(live.copy(locality="CACHE"),cache.read(1008,0,2))
             val bytes = file.readBytes()
             bytes[bytes.lastIndex - 10] = (bytes[bytes.lastIndex - 10].toInt() xor 1).toByte()
             file.writeBytes(bytes)
             assertNull(cache.read(1008, 0, 2))
+        } finally { temp.deleteRecursively() }
+    }
+
+    @Test fun invalidSuccessfulHttpResponseUsesOnlyMatchingVerifiedCache() = runBlocking {
+        val temp = java.nio.file.Files.createTempDirectory("roman-schema-fallback").toFile()
+        try {
+            var call = 0
+            val client = OkHttpClient.Builder().addInterceptor { chain ->
+                val raw = if (call++ == 0) source else "{invalid".encodeToByteArray()
+                Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                    .code(200).message("fixture").body(raw.toResponseBody()).build()
+            }.build()
+            val archive = RomanWfiArchive(client,java.io.File(temp,"metadata.bin"))
+            val live = archive.search(1008,0,2)
+            assertEquals("LIVE",live.locality)
+            val cached = archive.search(1008,0,2)
+            assertEquals(live.copy(locality="CACHE"),cached)
+            val wrong = runCatching { archive.search(1008,1,2) }
+            assertTrue(wrong.exceptionOrNull() is java.io.IOException)
         } finally { temp.deleteRecursively() }
     }
 

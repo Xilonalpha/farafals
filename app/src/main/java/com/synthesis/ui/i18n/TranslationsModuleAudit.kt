@@ -3,6 +3,9 @@ package com.synthesis.ui.i18n
 /** Exact, user-facing labels and format templates in existing scientific panels. */
 internal object TranslationsModuleAudit {
     val entries = listOf(
+        QuadText("Reference summary saved in the archive, not the active scenario.", "Sinteza de referință a fost salvată în arhivă, nu scenariul activ.", "Riepilogo di riferimento salvato nell’archivio, non lo scenario attivo.", "Referenzübersicht im Archiv gespeichert, nicht das aktive Szenario."),
+        QuadText("Calculating selected redshift; previous results are not displayed.", "Calcul pentru redshift-ul selectat în curs; rezultatele anterioare nu sunt afișate.", "Calcolo del redshift selezionato in corso; i risultati precedenti non vengono mostrati.", "Ausgewählte Rotverschiebung wird berechnet; vorherige Ergebnisse werden nicht angezeigt."),
+        QuadText("Save reference summary to Room archive", "Salvează sinteza de referință în Arhivă Room", "Salva il riepilogo di riferimento nell’archivio Room", "Referenzübersicht im Room-Archiv speichern"),
         QuadText("Model calculations with preset or edited parameters.", "Calcule de model cu parametri prestabiliți sau editați.", "Calcoli del modello con parametri preimpostati o modificati.", "Modellberechnungen mit voreingestellten oder bearbeiteten Parametern."),
         QuadText("Binning (1x1–4x4)", "Grupare pixeli (1x1–4x4)", "Raggruppamento dei pixel (1x1–4x4)", "Pixel-Binning (1x1–4x4)"),
         QuadText("Antarctica", "Antarctica", "Antartide", "Antarktis"),

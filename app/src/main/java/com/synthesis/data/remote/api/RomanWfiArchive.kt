@@ -81,7 +81,15 @@ class RomanWfiArchive(client: OkHttpClient, cacheFile: File? = null) {
                         }
                     }
                     val raw = bytes.toByteArray()
-                    val live = parse(raw, program, offset, limit, Instant.now().toString())
+                    val live = try {
+                        parse(raw, program, offset, limit, Instant.now().toString())
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (invalid: RuntimeException) {
+                        throw IOException("MAST metadata response failed schema/identity validation",invalid)
+                    } catch (invalid: java.nio.charset.CharacterCodingException) {
+                        throw IOException("MAST metadata response is not valid UTF-8",invalid)
+                    }
                     try { cache?.save(live, raw) } catch (_: IOException) { /* Valid live page remains usable. */ }
                     live
                 }

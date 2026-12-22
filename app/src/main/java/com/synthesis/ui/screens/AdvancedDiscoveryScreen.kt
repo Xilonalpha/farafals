@@ -363,12 +363,14 @@ fun AdvancedDiscoveryScreen(
                     }
                     IconButton(
                         onClick = {
-                            viewModel.saveCurrentModuleToResearchArchive(selectedTab)
+                            viewModel.saveCurrentModuleToResearchArchive(activeTab)
                         }
                     ) {
                         Icon(
                             Icons.Default.Save,
-                            contentDescription = tr("Salvează în Arhivă Room"),
+                            contentDescription = tr(if (activeTab == AdvancedTab.BIG_BANG_COSMOLOGY ||
+                                activeTab == AdvancedTab.BLACK_HOLES) "Salvează sinteza de referință în Arhivă Room"
+                                else "Salvează în Arhivă Room"),
                             tint = AccentCyan
                         )
                     }

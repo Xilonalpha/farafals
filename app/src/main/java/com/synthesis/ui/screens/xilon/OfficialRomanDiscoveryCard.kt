@@ -52,7 +52,7 @@ private fun RomanArchiveDialog(close: () -> Unit) {
     val context = LocalContext.current.applicationContext
     val archive = remember(context) {
         RomanWfiArchive(OkHttpClient.Builder().callTimeout(18, TimeUnit.SECONDS).build(),
-            java.io.File(context.filesDir, "roman/last-wfi-metadata.bin"))
+            java.io.File(context.filesDir, "roman/last-wfi-metadata-v2.bin"))
     }
     val downloader = remember(context) {
         RomanWfiProductDownload(java.io.File(context.filesDir, "roman-verified"))

@@ -66,12 +66,34 @@ class TerraFeedContractsTest {
                     if(i==130) null else if(i==201) 300.0 else 45.0,null,null,null)
             }
         }
-        assertEquals(listOf(1,101,201),offsets)
+        assertEquals(listOf(1,101,201,1,101,201),offsets)
         assertEquals(205,window.events.size)
         assertEquals(3,window.pages)
         assertEquals(1,window.deepCount)
         assertEquals(1,window.missingDepth)
         assertTrue(collectTerraUsgsWindow(now.minusSeconds(1),now,0) { _,_-> error("no page") }.events.isEmpty())
+    }
+
+    @Test fun usgsRejectsSameCountPopulationOrMagnitudeChangesAndTimeDisorder() = runBlocking {
+        fun row(id:String,time:Instant,mag:Double=4.5)=
+            TerraEarthquake(id,null,time.toString(),mag,null,null,null,null,"earthquake")
+        val newest=row("one",now)
+        val second=row("two",now.minusSeconds(1))
+        for(changed in listOf(second.copy(id="replacement"),second.copy(magnitude=5.1))) {
+            var calls=0
+            val result=runCatching {
+                collectTerraUsgsWindow(now.minusSeconds(30),now,2,pageSize=1,requiredMinimumMagnitude=4.5) { _,_ ->
+                    listOf(when(calls++) { 0,2 -> newest; 1 -> second; else -> changed })
+                }
+            }
+            assertTrue(result.exceptionOrNull() is IllegalStateException)
+        }
+        val misordered=runCatching {
+            collectTerraUsgsWindow(now.minusSeconds(30),now,2,pageSize=2) { _,_ ->
+                listOf(second,newest)
+            }
+        }
+        assertTrue(misordered.exceptionOrNull() is IllegalArgumentException)
     }
 
     @Test fun usgsGeojsonUsesLongitudeLatitudeAndDepthKmAndRejectsBadPopulation() {

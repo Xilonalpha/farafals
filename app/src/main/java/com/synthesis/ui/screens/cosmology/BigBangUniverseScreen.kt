@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,6 +67,9 @@ fun BigBangUniverseScreen(
         return
     }
 
+    // produceState retains its last value across key changes. Never show
+    // old physical values or a validity badge as if they match a new z.
+    val snapshotMatchesSelection = snapshot.redshiftZ == currentZ
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -191,6 +195,7 @@ fun BigBangUniverseScreen(
                     val preRecSelected = currentZ > 1100.0
                     FilterChip(
                         selected = preRecSelected,
+                        modifier = Modifier.testTag("cosmology_pre_recombination"),
                         onClick = {
                             logRedshiftU = ln(1.0 + 2000.0).toFloat().coerceIn(0f, maxU)
                         },
@@ -198,115 +203,125 @@ fun BigBangUniverseScreen(
                     )
                 }
 
-                if (!snapshot.isWithinValidatedDomain && snapshot.domainWarning != null) {
-                    Surface(
-                        color = AccentAmber.copy(alpha = 0.14f),
-                        shape = RoundedCornerShape(8.dp),
-                        border = BorderStroke(1.dp, AccentAmber.copy(alpha = 0.65f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                "EXTRAPOLARE ÎN AFARA DOMENIULUI VALIDAT (z > 1100)",
-                                color = AccentAmber,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                snapshot.domainWarning ?: "",
-                                color = Color.White,
-                                fontSize = 11.sp
-                            )
-                        }
+                if (!snapshotMatchesSelection) {
+                    Column(modifier = Modifier.fillMaxWidth().testTag("cosmology_pending_result").padding(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        Text("Calcul pentru redshift-ul selectat în curs; rezultatele anterioare nu sunt afișate.",
+                            color = TextSecondary, style = MaterialTheme.typography.bodySmall)
                     }
                 } else {
-                    Text(
-                        "Domeniu FLRW validat (z ≤ 1100, eră post-recombinare CMB)",
-                        color = AccentGreen,
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                // Active dominant era badge
-                Surface(
-                    color = Color(0xFF0F172A),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    if (!snapshot.isWithinValidatedDomain && snapshot.domainWarning != null) {
+                        Surface(
+                            color = AccentAmber.copy(alpha = 0.14f),
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, AccentAmber.copy(alpha = 0.65f)),
+                            modifier = Modifier.fillMaxWidth().testTag("cosmology_extrapolation_warning")
                         ) {
-                            Text("REGIM DOMINANT", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                            Text(snapshot.dominantEraLabel, color = AccentAmber, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "EXTRAPOLARE ÎN AFARA DOMENIULUI VALIDAT (z > 1100)",
+                                    color = AccentAmber,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    snapshot.domainWarning ?: "",
+                                    color = Color.White,
+                                    fontSize = 11.sp
+                                )
+                            }
                         }
-                        CosmoDensityBar("Materie Ωₘ(z)", snapshot.matterDensityFractionAtZ, AccentCyan)
-                        CosmoDensityBar("Energie Întunecată Ω_Λ(z)", snapshot.darkEnergyFractionAtZ, AccentPurple)
-                        CosmoDensityBar("Radiație Ωᵣ(z)", snapshot.radiationFractionAtZ, AccentAmber)
+                    } else {
+                        Text(
+                            "Domeniu FLRW validat (z ≤ 1100, eră post-recombinare CMB)",
+                            modifier = Modifier.testTag("cosmology_validated_domain"),
+                            color = AccentGreen,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
-                }
 
-                // Live Computed Metrics Grid
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CosmoMetricCard(
-                        label = "VÂRSTA UNIVERSULUI t(z)",
-                        value = formatCosmicAge(snapshot.ageAtZBillionYears),
-                        sub = String.format(Locale.US, "Lookback: %.2f Gyr", snapshot.lookbackTimeBillionYears),
-                        color = AccentGreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                    CosmoMetricCard(
-                        label = "TEMPERATURĂ CMB",
-                        value = String.format(Locale.US, "%.2f K", snapshot.cmbTempKelvin),
-                        sub = String.format(Locale.US, "Factor scară a = %.4f", snapshot.scaleFactorA),
-                        color = AccentAmber,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                    // Active dominant era badge
+                    Surface(
+                        color = Color(0xFF0F172A),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("REGIM DOMINANT", color = TextSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Text(snapshot.dominantEraLabel, color = AccentAmber, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            }
+                            CosmoDensityBar("Materie Ωₘ(z)", snapshot.matterDensityFractionAtZ, AccentCyan)
+                            CosmoDensityBar("Energie Întunecată Ω_Λ(z)", snapshot.darkEnergyFractionAtZ, AccentPurple)
+                            CosmoDensityBar("Radiație Ωᵣ(z)", snapshot.radiationFractionAtZ, AccentAmber)
+                        }
+                    }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CosmoMetricCard(
-                        label = "PARAMETRU HUBBLE H(z)",
-                        value = if (snapshot.hubbleParameterKmSMpc < 10_000.0) {
-                            String.format(Locale.US, "%.1f", snapshot.hubbleParameterKmSMpc)
-                        } else {
-                            String.format(Locale.US, "%.2e", snapshot.hubbleParameterKmSMpc)
-                        },
-                        sub = "km / s / Mpc",
-                        color = AccentCyan,
-                        modifier = Modifier.weight(1f)
-                    )
-                    CosmoMetricCard(
-                        label = "DISTANȚĂ COMOVING D_C",
-                        value = String.format(Locale.US, "%.0f Mpc", snapshot.comovingDistanceMpc),
-                        sub = String.format(Locale.US, "%.2f Gpc (%.2f Gly)", snapshot.comovingDistanceMpc / 1000.0, snapshot.comovingDistanceMpc * 3.26156 / 1000.0),
-                        color = Color.White,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+                    // Live Computed Metrics Grid
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CosmoMetricCard(
+                            label = "VÂRSTA UNIVERSULUI t(z)",
+                            value = formatCosmicAge(snapshot.ageAtZBillionYears),
+                            sub = String.format(Locale.US, "Lookback: %.2f Gyr", snapshot.lookbackTimeBillionYears),
+                            color = AccentGreen,
+                            modifier = Modifier.weight(1f)
+                        )
+                        CosmoMetricCard(
+                            label = "TEMPERATURĂ CMB",
+                            value = String.format(Locale.US, "%.2f K", snapshot.cmbTempKelvin),
+                            sub = String.format(Locale.US, "Factor scară a = %.4f", snapshot.scaleFactorA),
+                            color = AccentAmber,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CosmoMetricCard(
-                        label = "DISTANȚĂ LUMINOZITATE D_L",
-                        value = if (snapshot.luminosityDistanceMpc < 100_000.0) {
-                            String.format(Locale.US, "%.0f Mpc", snapshot.luminosityDistanceMpc)
-                        } else {
-                            String.format(Locale.US, "%.2e Mpc", snapshot.luminosityDistanceMpc)
-                        },
-                        sub = "D_L = (1+z) · D_C",
-                        color = AccentPurple,
-                        modifier = Modifier.weight(1f)
-                    )
-                    CosmoMetricCard(
-                        label = "DISTANȚĂ UNGHIULARĂ D_A",
-                        value = String.format(Locale.US, "%.1f Mpc", snapshot.angularDiameterDistanceMpc),
-                        sub = "D_A = D_C / (1+z)",
-                        color = AccentCyan,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CosmoMetricCard(
+                            label = "PARAMETRU HUBBLE H(z)",
+                            value = if (snapshot.hubbleParameterKmSMpc < 10_000.0) {
+                                String.format(Locale.US, "%.1f", snapshot.hubbleParameterKmSMpc)
+                            } else {
+                                String.format(Locale.US, "%.2e", snapshot.hubbleParameterKmSMpc)
+                            },
+                            sub = "km / s / Mpc",
+                            color = AccentCyan,
+                            modifier = Modifier.weight(1f)
+                        )
+                        CosmoMetricCard(
+                            label = "DISTANȚĂ COMOVING D_C",
+                            value = String.format(Locale.US, "%.0f Mpc", snapshot.comovingDistanceMpc),
+                            sub = String.format(Locale.US, "%.2f Gpc (%.2f Gly)", snapshot.comovingDistanceMpc / 1000.0, snapshot.comovingDistanceMpc * 3.26156 / 1000.0),
+                            color = Color.White,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CosmoMetricCard(
+                            label = "DISTANȚĂ LUMINOZITATE D_L",
+                            value = if (snapshot.luminosityDistanceMpc < 100_000.0) {
+                                String.format(Locale.US, "%.0f Mpc", snapshot.luminosityDistanceMpc)
+                            } else {
+                                String.format(Locale.US, "%.2e Mpc", snapshot.luminosityDistanceMpc)
+                            },
+                            sub = "D_L = (1+z) · D_C",
+                            color = AccentPurple,
+                            modifier = Modifier.weight(1f)
+                        )
+                        CosmoMetricCard(
+                            label = "DISTANȚĂ UNGHIULARĂ D_A",
+                            value = String.format(Locale.US, "%.1f Mpc", snapshot.angularDiameterDistanceMpc),
+                            sub = "D_A = D_C / (1+z)",
+                            color = AccentCyan,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
             }
         }
@@ -375,7 +390,7 @@ fun BigBangUniverseScreen(
                             style = Stroke(width = 4f)
                         )
 
-                        if (snapshot.isWithinValidatedDomain) {
+                        if (snapshotMatchesSelection && snapshot.isWithinValidatedDomain && expansionCurve.isNotEmpty()) {
                             // Highlight selected epoch point
                             val selX = padLeft + (snapshot.ageAtZBillionYears / maxT).toFloat().coerceIn(0f, 1f) * plotW
                             val selY = padTop + (1f - snapshot.scaleFactorA.toFloat().coerceIn(0f, 1f)) * plotH
@@ -395,7 +410,8 @@ fun BigBangUniverseScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text("Originea axei (t = 0)", color = TextSecondary, fontSize = 10.sp)
-                    Text("t(z) = ${formatCosmicAge(snapshot.ageAtZBillionYears)}", color = AccentAmber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    if (snapshotMatchesSelection)
+                        Text("t(z) = ${formatCosmicAge(snapshot.ageAtZBillionYears)}", color = AccentAmber, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("Prezent (a=1)", color = TextSecondary, fontSize = 10.sp)
                 }
             }

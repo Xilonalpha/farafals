@@ -352,8 +352,8 @@ SCI-350	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-350
 SCI-351	PENDING_RECONCILIATION	inspect_code	numerical	SCI-351
 SCI-352	PENDING_RECONCILIATION	inspect_code	export	SCI-352
 SCI-353	PENDING_RECONCILIATION	inspect_code	export,astronomy	SCI-353
-SCI-354	PENDING_RECONCILIATION	inspect_code	android,storage,astronomy	SCI-354
-SCI-355	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-355
+SCI-354	PARTIALLY_VERIFIED	verify_remaining_scope	android,storage,astronomy	Static production callsite scan
+SCI-355	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	Static production callsite scan
 SCI-356	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-356
 SCI-357	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-357
 SCI-358	PENDING_RECONCILIATION	inspect_code	android,astronomy	SCI-358
@@ -361,7 +361,7 @@ SCI-359	PENDING_RECONCILIATION	inspect_code	manual	SCI-359
 SCI-360	PENDING_RECONCILIATION	inspect_code	numerical	SCI-360
 SCI-361	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-361
 SCI-362	PENDING_RECONCILIATION	inspect_code	android	SCI-362
-SCI-363	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-363
+SCI-363	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,numerical	Official NASA TAP GET select top/cast numeric_key
 SCI-364	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-364
 SCI-365	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	NasaArchiveIndexedMergeTest
 SCI-366	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	NasaArchiveDiskIndexedTest
@@ -386,8 +386,8 @@ SCI-384	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	Source tracing; see 
 SCI-385	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-385
 SCI-386	PENDING_RECONCILIATION	inspect_code	purchases,astronomy,temporal	SCI-386
 SCI-387	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-387
-SCI-388	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-388
-SCI-389	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-389
+SCI-388	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	Production callsite tracing; preserve previous disk regression
+SCI-389	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy	Production callsite tracing
 SCI-390	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-390
 SCI-391	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-391
 SCI-392	PENDING_RECONCILIATION	inspect_code	storage,astronomy,numerical	SCI-392
@@ -402,7 +402,7 @@ SCI-400	PARTIALLY_VERIFIED	verify_remaining_scope	storage	SynthesizedResearchRoo
 SCI-401	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy,runtime	SynthesizedResearchRoomTest; repair_audit/final_release/research_archive/SqliteReplay.kt
 SCI-402	PENDING_RECONCILIATION	inspect_code	manual	SCI-402
 SCI-403	VERIFIED_CORRECTION	preserve_regression	android	HealthPayloadTest.mars (official JPL response plus identity, schema, error mutations)
-SCI-404	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-404
+SCI-404	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	Production callsite tracing; prior live Gaia metadata check
 SCI-405	PENDING_RECONCILIATION	inspect_code	export,astronomy,numerical	SCI-405
 SCI-406	PENDING_RECONCILIATION	inspect_code	storage,astronomy	SCI-406
 SCI-407	PENDING_RECONCILIATION	inspect_code	temporal,numerical	SCI-407
@@ -410,8 +410,8 @@ SCI-408	PENDING_RECONCILIATION	inspect_code	export	SCI-408
 SCI-409	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-409
 SCI-410	PENDING_RECONCILIATION	inspect_code	privacy_transport,storage	SCI-410
 SCI-411	PENDING_RECONCILIATION	inspect_code	manual	SCI-411
-SCI-412	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-412
-SCI-413	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-413
+SCI-412	VERIFIED_CORRECTION	preserve_regression	storage,astronomy,temporal	RomanWfiArchiveTest.cachePreservesOriginalUtcAndRejectsChangedBytesOrQuery
+SCI-413	PARTIALLY_VERIFIED	verify_remaining_scope	storage,astronomy,temporal	RomanWfiArchiveTest (cache mutation and malformed HTTP200 fallback)
 SCI-414	PENDING_RECONCILIATION	inspect_code	temporal,numerical	SCI-414
 SCI-415	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-415
 SCI-416	PENDING_RECONCILIATION	inspect_code	manual	SCI-416
@@ -432,7 +432,7 @@ SCI-430	PENDING_RECONCILIATION	inspect_code	manual	SCI-430
 SCI-431	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-431
 SCI-432	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-432
 SCI-433	PARTIALLY_VERIFIED	verify_remaining_scope	export,astronomy	TransitPlannerSnapshotTest; TransitPlannerFilterTest; official NASA TAP responses
-SCI-434	PENDING_RECONCILIATION	inspect_code	storage,astronomy,temporal	SCI-434
+SCI-434	VERIFIED_CORRECTION	preserve_regression	storage,astronomy,temporal	RomanCgiPreviewTest.diskCacheKeepsByteCompatibilityAndRefusesCorruption
 SCI-435	PENDING_RECONCILIATION	inspect_code	astronomy,numerical	SCI-435
 SCI-436	PENDING_RECONCILIATION	inspect_code	astronomy	SCI-436
 SCI-437	VERIFIED_CORRECTION	preserve_regression	export,astronomy	GroundObservationExportTest; TessArchivePhotometryTest; VisualAuditCaptureTest live WASP-12
@@ -965,7 +965,7 @@ SCI-963	PENDING_RECONCILIATION	inspect_code	manual	SCI-963
 SCI-964	PENDING_RECONCILIATION	inspect_code	manual	SCI-964
 SCI-965	PENDING_RECONCILIATION	inspect_code	manual	SCI-965
 SCI-966	PENDING_RECONCILIATION	inspect_code	manual	SCI-966
-SCI-967	PENDING_RECONCILIATION	inspect_code	numerical	SCI-967
+SCI-967	PARTIALLY_VERIFIED	verify_remaining_scope	numerical	Static source and displayed note trace
 SCI-968	PENDING_RECONCILIATION	inspect_code	manual	SCI-968
 SCI-969	PENDING_RECONCILIATION	inspect_code	export,astronomy	SCI-969
 SCI-970	PENDING_RECONCILIATION	inspect_code	astronomy,temporal	SCI-970
@@ -1235,7 +1235,7 @@ SCI-1233	VERIFIED_PROTECTION	preserve_regression	manual	InvestigationCatalogPagi
 SCI-1234	PARTIALLY_VERIFIED	verify_remaining_scope	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
 SCI-1235	VERIFIED_CORRECTION	preserve_regression	astronomy	InvestigationCatalogPagingTest; see SCI-1231-1236.md
 SCI-1236	VERIFIED_CORRECTION	preserve_regression	manual	InvestigationCatalogPagingTest; see SCI-1231-1236.md
-SCI-1237	PARTIALLY_VERIFIED	verify_remaining_scope	manual	InvestigationCatalogPagingTest.sameCountButReplacedUsgsEventDoesNotMakeAVerifiedWindow
+SCI-1237	PARTIALLY_VERIFIED	verify_remaining_scope	manual	InvestigationCatalogPagingTest existing; TerraFeedContractsTest.usgsRejectsSameCountPopulationOrMagnitudeChangesAndTimeDisorder
 SCI-1238	VERIFIED_PROTECTION	preserve_regression	astronomy	InvestigationHorizonsResumeTest
 SCI-1239	VERIFIED_CORRECTION	preserve_regression	astronomy,temporal	InvestigationHorizonsResumeTest
 SCI-1240	VERIFIED_CORRECTION	preserve_regression	storage	InvestigationHorizonsResumeTest
