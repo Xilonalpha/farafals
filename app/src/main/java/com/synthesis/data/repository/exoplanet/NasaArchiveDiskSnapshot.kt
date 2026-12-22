@@ -130,6 +130,47 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
     fun latestGeneration(nowMillis: Long): Long? =
         listOf(file, diskOnly).mapNotNull { generation(it, nowMillis) }.maxOrNull()
 
+    data class GenerationMetadata(val retrievedMillis: Long, val rows: Int, val rawTableCounts: Map<String, Int>)
+
+    /**
+     * File presence only: v1 used numeric TOI identity/older PS timing records, and v2 predates
+     * the imaging-temperature and HZ corrections. Neither is evidence for a v3 population.
+     * Raw JSON stays untouched, even when a fresh v3 generation is published.
+     */
+    fun hasLegacyArchiveOnDisk(): Boolean {
+        if (file.name != "nasa_archive_v3.json") return false
+        return sequenceOf("nasa_archive_v1.json", "nasa_archive_v2.json").any { name ->
+            sequenceOf(name, "$name.diskverified").any { File(file.parentFile, it).isFile }
+        }
+    }
+
+    /** The header alone is not evidence that a complete generation can be reopened. */
+    fun latestVerifiedMetadata(nowMillis: Long, checkActive: () -> Unit = {}): GenerationMetadata? {
+        val pinned = listOf(file, diskOnly).mapNotNull { path -> generation(path,nowMillis)?.let { it to path } }
+            .sortedByDescending { it.first }
+        for ((instant,path) in pinned) {
+            checkActive()
+            verifyPath(path, instant, checkActive)?.let { return it }
+        }
+        return null
+    }
+
+    private fun verifyPath(path: File, instant: Long, checkActive: () -> Unit): GenerationMetadata? =
+        try {
+            visitFrom(path, instant, checkActive, {}, {})
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { null } // Incomplete/corrupt snapshot is not a cache generation.
+
+    // Both mix operations use the same tie-breaker. Preflight competing files without callbacks:
+    // replaying an alternate file after a corrupt file emitted rows would duplicate evidence.
+    private fun resolveMixedPath(instant: Long, checkActive: () -> Unit): File {
+        val now = System.currentTimeMillis()
+        val paths = listOf(file, diskOnly).filter { generation(it, now) == instant }
+        if (paths.size == 1) return paths.single()
+        return paths.firstOrNull { verifyPath(it, instant, checkActive) != null }
+            ?: error("NASA generation is no longer available")
+    }
+
     private fun generation(path: File, nowMillis: Long): Long? {
         if (!path.isFile || path.length() !in 1..maxBytes) return null
         return runCatching {
@@ -145,9 +186,7 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
 
     /** Adds the exact pinned source bytes to the caller's chart scope without retaining rows. */
     fun addMixedSourceDigest(retrievedMillis: Long, digest: java.security.MessageDigest, checkActive: () -> Unit) {
-        val path = listOf(file, diskOnly).firstOrNull {
-            generation(it, System.currentTimeMillis()) == retrievedMillis
-        } ?: error("NASA generation is no longer available")
+        val path = resolveMixedPath(retrievedMillis, checkActive)
         digest.update(java.nio.ByteBuffer.allocate(8).putLong(path.length()).array())
         path.inputStream().use { input ->
             val bytes = ByteArray(64 * 1024)
@@ -165,16 +204,14 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
         retrievedMillis: Long, checkActive: () -> Unit,
         visitRow: (ExoplanetCandidate) -> Unit, visitSourceToi: (String) -> Unit,
     ) {
-        val path = listOf(file, diskOnly).firstOrNull {
-            generation(it, System.currentTimeMillis()) == retrievedMillis
-        } ?: error("NASA generation is no longer available")
+        val path = resolveMixedPath(retrievedMillis, checkActive)
         visitFrom(path,retrievedMillis,checkActive,visitRow,visitSourceToi)
     }
 
     private fun visitFrom(path: File, retrievedMillis: Long, checkActive: () -> Unit,
         visitRow: (ExoplanetCandidate) -> Unit, visitSourceToi: (String) -> Unit,
-    ) {
-        path.bufferedReader(Charsets.UTF_8).use {
+    ): GenerationMetadata {
+        return path.bufferedReader(Charsets.UTF_8).use {
             val r = com.google.gson.stream.JsonReader(it)
             val rowAdapter = gson.getAdapter(ExoplanetCandidate::class.java)
             var seenRows = false
@@ -219,6 +256,8 @@ internal class NasaArchiveDiskSnapshot(private val file: File, private val maxBy
             check(r.peek() == com.google.gson.stream.JsonToken.END_DOCUMENT && seenRows && seenTois &&
                 n.keys == setOf("pscomppars", "toi", "cumulative") && n.values.all { it in 1..Int.MAX_VALUE.toLong() } &&
                 rowCount in 1..n.values.sum() && toiCount <= n.getValue("toi"))
+            check(rowCount <= Int.MAX_VALUE)
+            GenerationMetadata(retrievedMillis,rowCount.toInt(),n.mapValues { it.value.toInt() })
         }
     }
 

@@ -26,6 +26,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -55,6 +58,18 @@ class ExoplanetCatalogRepository internal constructor(
 
     internal suspend fun latestArchiveDiskGeneration(): Long? = withContext(Dispatchers.IO) {
         disk?.latestGeneration(System.currentTimeMillis())
+    }
+
+    /** A cold reopen checks the full persisted document without materializing the archive. */
+    internal suspend fun latestVerifiedArchiveDiskMetadata(): NasaArchiveDiskSnapshot.GenerationMetadata? =
+        withContext(Dispatchers.IO) {
+            val ctx = currentCoroutineContext()
+            disk?.latestVerifiedMetadata(System.currentTimeMillis(), ctx::ensureActive)
+        }
+
+    /** Historic pre-v3 files are preserved, not reclassified or counted as a validated current catalog. */
+    internal suspend fun hasLegacyArchiveOnDisk(): Boolean = withContext(Dispatchers.IO) {
+        disk?.hasLegacyArchiveOnDisk() == true
     }
 
     internal suspend fun browseArchiveDisk(
@@ -283,6 +298,16 @@ class ExoplanetCatalogRepository internal constructor(
         )
     )
 
+    enum class CatalogRefreshPhase { CHECKING_LOCAL_RECOVERY, COUNTING, FETCHING, RECHECKING_COUNT, SEALING, MERGING }
+    data class CatalogRefreshProgress(
+        val phase: CatalogRefreshPhase,
+        val table: String? = null,
+        val fetchedRows: Int? = null,
+        val expectedRows: Int? = null,
+        val completedTables: Int = 0,
+        val totalTables: Int = 3,
+    )
+
     data class CatalogRefreshState(
         val lastFetchedMs: Long? = null,
         val lastError: String? = null,
@@ -291,6 +316,9 @@ class ExoplanetCatalogRepository internal constructor(
         val cachedCount: Int = 0,
         val rawTableCounts: Map<String, Int> = emptyMap(),
         val diskOnlyRawTableCounts: Map<String, Int> = emptyMap(),
+        val progress: CatalogRefreshProgress? = null,
+        val lastFailureProgress: CatalogRefreshProgress? = null,
+        val lastHttpStatus: Int? = null,
     )
 
     private data class Population(val rows: List<ExoplanetCandidate> = emptyList(), val allToiIds: Set<String> = emptySet())
@@ -364,12 +392,20 @@ class ExoplanetCatalogRepository internal constructor(
         didLoadCache = true
         disk?.read(System.currentTimeMillis())?.let {
             remote.value = Population(it.offlineRows(),it.sourceToiIds)
-            state.value = CatalogRefreshState(lastFetchedMs=it.retrievedMillis, cachedCount=it.rows.size, rawTableCounts=it.rawTableCounts)
+            state.update { previous ->
+                if ((previous.lastFetchedMs ?: 0L) >= it.retrievedMillis) previous
+                else previous.copy(lastFetchedMs=it.retrievedMillis, cachedCount=it.rows.size,
+                    liveCount=0,isStale=true,rawTableCounts=it.rawTableCounts)
+            }
         }
     }
 
     internal val mixedSourcesChanged: Flow<Unit> get() {
-        val database = mixedSourceDatabase ?: return combine(pureTicCatalogRepo.dynamicCatalogFlow, refreshState) { _, _ -> Unit }
+        // Progress changes are not data changes; do not rebuild or reopen the chart for every TAP page.
+        val publication = refreshState.map { state ->
+            Triple(state.lastFetchedMs, state.liveCount, state.isStale)
+        }.distinctUntilChanged()
+        val database = mixedSourceDatabase ?: return combine(pureTicCatalogRepo.dynamicCatalogFlow, publication) { _, _ -> Unit }
         val invalidations = callbackFlow {
             val tracker = database.invalidationTracker
             val observer = object : InvalidationTracker.Observer("pure_tic_candidates") {
@@ -379,7 +415,7 @@ class ExoplanetCatalogRepository internal constructor(
             trySend(Unit)
             awaitClose { tracker.removeObserver(observer) }
         }.conflate().flowOn(Dispatchers.IO)
-        return combine(invalidations, refreshState) { _, _ -> Unit }
+        return combine(invalidations, publication) { _, _ -> Unit }
     }
 
     /** Bounded join for the Archive and Dashboard; legacy list access remains explicit. */
@@ -463,6 +499,13 @@ class ExoplanetCatalogRepository internal constructor(
     suspend fun refreshAllData(diskPresentation: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         if (!diskPresentation) cacheLoadLock.withLock { loadCacheLocked() }
         updateLock.withLock {
+            var completedTables = 0
+            fun progress(phase: CatalogRefreshPhase, table: String? = null,
+                         fetched: Int? = null, expected: Int? = null) {
+                state.update { previous -> previous.copy(progress = CatalogRefreshProgress(
+                    phase, table, fetched, expected, completedTables)) }
+            }
+            progress(CatalogRefreshPhase.CHECKING_LOCAL_RECOVERY)
             try {
                 val api = checkNotNull(populationApi) { "NASA TAP population client unavailable" }
                 val now=System.currentTimeMillis()
@@ -473,31 +516,40 @@ class ExoplanetCatalogRepository internal constructor(
                 var restored = false
                 val snapshot = (pending ?: storage.newSpool()).use { spool ->
                     val recovery = if (pending == null) null else
-                        spool.restoreVerifiedCohort(now, storage.latestGeneration(now), refreshContext::ensureActive)
+                        spool.restoreVerifiedCohort(now, storage.latestVerifiedMetadata(now, refreshContext::ensureActive)?.retrievedMillis, refreshContext::ensureActive)
                     val counts = if (recovery != null) {
                         restored = true
                         acquisitionMillis = recovery.retrievedMillis
+                        completedTables = recovery.counts.size
                         recovery.counts
                     } else {
                         val ps = spool.stage("pscomppars") { emit ->
-                            fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed) {
+                            fetchTable(api,"pscomppars","pl_name", PS_FIELDS, { it.plName }, api::confirmed,
+                                onProgress = { phase, fetched, expected -> progress(phase,"pscomppars",fetched,expected) }) {
                                 emit(mapNasaConfirmed(it,now), null)
                             }
                         }
+                        completedTables++
                         val toi = spool.stage("toi") { emit ->
-                            fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi) {
+                            fetchTable(api,"toi","toi", TOI_FIELDS, { it.archiveToiKey }, api::toi,
+                                onProgress = { phase, fetched, expected -> progress(phase,"toi",fetched,expected) }) {
                                 emit(mapNasaToi(it,now), toiArchiveNumber(it)?.let { n -> "TOI-$n" })
                             }
                         }
+                        completedTables++
                         val koi = spool.stage("cumulative") { emit ->
-                            fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler) {
+                            fetchTable(api,"cumulative","kepoi_name", KOI_FIELDS, { it.kepoiName }, api::kepler,
+                                onProgress = { phase, fetched, expected -> progress(phase,"cumulative",fetched,expected) }) {
                                 emit(mapNasaKoi(it,now), null)
                             }
                         }
+                        completedTables++
+                        progress(CatalogRefreshPhase.SEALING)
                         val fetched = mapOf("pscomppars" to ps, "toi" to toi, "cumulative" to koi)
                         if (pending != null) spool.retainVerifiedCohort(now, refreshContext::ensureActive)
                         fetched
                     }
+                    progress(CatalogRefreshPhase.MERGING)
                     val result = try {
                         spool.withMergeIndex(counts, refreshContext::ensureActive) { index ->
                             if (diskPresentation) {
@@ -537,23 +589,43 @@ class ExoplanetCatalogRepository internal constructor(
                 }
                 state.value=previous.copy(lastError=e.message ?: e.javaClass.simpleName,
                     isStale=true,liveCount=0,cachedCount=cachedCount,
-                    diskOnlyRawTableCounts=(e as? NasaArchiveDiskOnlyException)?.rawCounts.orEmpty())
+                    diskOnlyRawTableCounts=(e as? NasaArchiveDiskOnlyException)?.rawCounts.orEmpty(),
+                    lastFailureProgress=previous.progress,lastHttpStatus=generateSequence<Throwable>(e) { it.cause }.take(8)
+                        .filterIsInstance<retrofit2.HttpException>().firstOrNull()?.code(),
+                    progress=null)
                 false
+            } finally {
+                state.update { last -> if (last.progress != null) last.copy(progress = null) else last }
             }
         }
     }
 
     private suspend fun <T> fetchTable(
         api: NasaArchivePopulationApi, table: String, key: String, fields: String,
-        rowKey: (T) -> String?, load: suspend (String, Int) -> List<T>, visit: (T) -> Unit
+        rowKey: (T) -> String?, load: suspend (String, Int) -> List<T>,
+        onProgress: (CatalogRefreshPhase, Int?, Int?) -> Unit,
+        visit: (T) -> Unit
     ): Int {
         val countQuery="select count(*) as total_rows from $table where $key is not null"
-        suspend fun count()=api.count(countQuery).singleOrNull()?.totalRows ?: error("NASA $table count missing")
-        val expected=count()
-        visitVerifiedArchivePages(expected, key=rowKey, visit=visit) { after ->
-            load(archivePageQuery(table,key,fields,after), ARCHIVE_PAGE_SIZE)
+        suspend fun count(phase: CatalogRefreshPhase) = nasaArchiveRequest(table, phase.name) {
+            api.count(countQuery)
+        }.singleOrNull()?.totalRows ?: error("NASA $table count missing")
+        onProgress(CatalogRefreshPhase.COUNTING,null,null)
+        val expected=count(CatalogRefreshPhase.COUNTING)
+        onProgress(CatalogRefreshPhase.FETCHING,0,expected)
+        var verified = 0
+        visitVerifiedArchivePages(expected, key=rowKey, visit={ row ->
+            visit(row)
+            verified++
+            if (verified % ARCHIVE_PAGE_SIZE == 0 || verified == expected)
+                onProgress(CatalogRefreshPhase.FETCHING,verified,expected)
+        }) { after ->
+            nasaArchiveRequest(table, CatalogRefreshPhase.FETCHING.name) {
+                load(archivePageQuery(table,key,fields,after), ARCHIVE_PAGE_SIZE)
+            }
         }
-        check(count()==expected) { "NASA $table changed size during import; retry required" }
+        onProgress(CatalogRefreshPhase.RECHECKING_COUNT,verified,expected)
+        check(count(CatalogRefreshPhase.RECHECKING_COUNT)==expected) { "NASA $table changed size during import; retry required" }
         return expected
     }
 

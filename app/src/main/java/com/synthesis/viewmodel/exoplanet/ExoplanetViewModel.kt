@@ -43,7 +43,9 @@ data class ExoplanetSyncInfo(
     val lastErrorMessage: String? = null,
     val liveCount: Int = 0,
     val cachedCount: Int = 0,
-    val rawTableCounts: Map<String, Int> = emptyMap()
+    val rawTableCounts: Map<String, Int> = emptyMap(),
+    val localCacheUnverified: Boolean = false,
+    val legacyCacheRetained: Boolean = false,
 )
 
 enum class ExoplanetSyncBadgeState(val label: String) {
@@ -111,6 +113,8 @@ class ExoplanetViewModel @Inject constructor(
 
     private val _syncInfo = MutableStateFlow<ExoplanetSyncInfo?>(ExoplanetSyncInfo())
     val syncInfo: StateFlow<ExoplanetSyncInfo?> = _syncInfo.asStateFlow()
+    internal val refreshProgress = repository.refreshState.map { it.progress }.distinctUntilChanged()
+    internal val refreshFailureProgress = repository.refreshState.map { it.lastFailureProgress }.distinctUntilChanged()
 
     private val _uiState = MutableStateFlow<ExoplanetUiState>(ExoplanetUiState.Loading)
     val uiState: StateFlow<ExoplanetUiState> = _uiState.asStateFlow()
@@ -165,22 +169,31 @@ class ExoplanetViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            repository.refreshState.collect { state ->
-                val generation = repository.latestArchiveDiskGeneration()
+            // Streaming row progress must not trigger repeated disk verification.
+            repository.refreshState.map { it.copy(progress = null) }.distinctUntilChanged().collect { state ->
+                val published = state.lastFetchedMs?.takeIf { it > 0L && (state.liveCount > 0 || state.cachedCount > 0) }
+                val headerHint = if (published == null) repository.latestArchiveDiskGeneration() else null
+                val reopened = if (published == null && headerHint != null) {
+                    repository.latestVerifiedArchiveDiskMetadata()
+                } else null
+                val selection = selectArchiveGeneration(published, headerHint, reopened?.retrievedMillis)
+                val generation = selection.generation
                 if (_archiveGeneration.value != generation && _browseOffset.value != null) {
                     _browseOffset.value = 0L
                 }
                 _archiveGeneration.value = generation
                 _archiveGenerationChecked.value = true
-                val time = state.lastFetchedMs ?: generation ?: 0L
+                val time = generation ?: 0L
                 _syncInfo.value = ExoplanetSyncInfo(
                     lastSyncTimeMillis = time,
                     formattedLastSync = formatSyncTimestamp(time),
                     syncSucceeded = if (state.lastError != null) false else true.takeIf { state.liveCount > 0 && !state.isStale },
                     lastErrorMessage = state.lastError,
                     liveCount = state.liveCount,
-                    cachedCount = state.cachedCount,
-                    rawTableCounts = state.rawTableCounts
+                    cachedCount = maxOf(state.cachedCount, reopened?.rows ?: 0),
+                    rawTableCounts = state.rawTableCounts.ifEmpty { reopened?.rawTableCounts.orEmpty() },
+                    localCacheUnverified = selection.localCacheUnverified,
+                    legacyCacheRetained = generation == null && repository.hasLegacyArchiveOnDisk(),
                 )
             }
         }
@@ -301,6 +314,15 @@ class ExoplanetViewModel @Inject constructor(
 
 
 }
+
+internal data class ArchiveGenerationSelection(val generation: Long?, val localCacheUnverified: Boolean)
+
+/** An unverified header must neither replace a valid older generation nor supply a last-success time. */
+internal fun selectArchiveGeneration(published: Long?, headerHint: Long?, reopened: Long?): ArchiveGenerationSelection =
+    ArchiveGenerationSelection(
+        generation = published ?: reopened,
+        localCacheUnverified = published == null && reopened == null && headerHint != null,
+    )
 
 internal const val ARCHIVE_BROWSE_PAGE_SIZE = 30
 

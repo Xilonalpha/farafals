@@ -11,6 +11,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NasaArchiveCatalogIngestTest {
+    @Test fun retriesIdempotentTransientRequestWithSameCursorWithoutRevisitingRows() = runBlocking {
+        var calls=0; val delays=mutableListOf<Long>();val retries=mutableListOf<String>()
+        val data=nasaArchiveRequest("toi","page after 101.01",sleep={delays+=it},onRetry={n,k->retries+="$n:$k"}) {
+            calls++
+            if(calls<3)throw java.net.SocketTimeoutException("not a public error message")
+            listOf("101.02")
+        }
+        assertEquals(listOf("101.02"),data);assertEquals(3,calls)
+        assertEquals(listOf(500L,1000L),delays)
+        assertEquals(listOf("1:SocketTimeoutException","2:SocketTimeoutException"),retries)
+    }
+    @Test fun noRetryOnMalformedOrPermanentHttpAndCancellationPropagates() = runBlocking {
+        var calls=0
+        val error=runCatching { nasaArchiveRequest("cumulative","count",sleep={error("Must not retry")}) {
+            calls++;throw IllegalArgumentException("invalid field")
+        } }.exceptionOrNull()
+        assertEquals(1,calls);assertTrue(error is NasaArchiveRequestFailure)
+        assertTrue(error!!.message!!.contains("cumulative count: IllegalArgumentException"))
+        val cancelled=runCatching { nasaArchiveRequest("pscomppars","page",sleep={error("Must not retry")}) {
+            throw kotlinx.coroutines.CancellationException("cancelled")
+        } }.exceptionOrNull();assertTrue(cancelled is kotlinx.coroutines.CancellationException)
+        var attempts=0
+        val http=runCatching { nasaArchiveRequest("toi","count",sleep={error("Must not retry")}) {
+            attempts++;throw retrofit2.HttpException(retrofit2.Response.error<Any>(400,okhttp3.ResponseBody.create(null,"bad request")))
+        } }.exceptionOrNull();assertEquals(1,attempts);assertTrue(http!!.message!!.contains("HTTP 400"))
+    }
+
     @Test fun boundedPageCollectorForwardsLastKeyAndReturnsOnlyExpectedCompleteSnapshot() =
         runBlocking {
             val cursors = mutableListOf<String?>()

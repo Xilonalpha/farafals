@@ -13,6 +13,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material3.*
 import com.synthesis.ui.i18n.LocalAppLanguage
+import com.synthesis.ui.i18n.localizedAppContext
+import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository.CatalogRefreshPhase
+import com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository.CatalogRefreshProgress
 import com.synthesis.ui.i18n.Text
 import com.synthesis.ui.i18n.tr
 import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
@@ -28,6 +31,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.synthesis.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,6 +68,10 @@ fun ExoplanetScreen(
     val archiveLanguage = LocalAppLanguage.current
     val uiState by viewModel.uiState.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
+    val progress by viewModel.refreshProgress.collectAsState(initial = null)
+    val failureProgress by viewModel.refreshFailureProgress.collectAsState(initial = null)
+    val syncBusy = isRefreshing || progress != null
+    val archiveLocalized = remember(context, archiveLanguage) { localizedAppContext(context) }
     val selectedFilter by viewModel.selectedFilter.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val archiveGeneration by viewModel.archiveGeneration.collectAsState()
@@ -98,8 +108,8 @@ fun ExoplanetScreen(
             viewModel.refreshCandidates()
         }
     }
-    LaunchedEffect(isRefreshing) {
-        if (!isRefreshing) {
+    LaunchedEffect(syncBusy) {
+        if (!syncBusy) {
             pullToRefreshState.endRefresh()
         }
     }
@@ -133,9 +143,11 @@ fun ExoplanetScreen(
                     }
                     IconButton(
                         onClick = { viewModel.refreshCandidates() },
+                        enabled = !syncBusy,
                         modifier = Modifier.testTag("refresh_archive_button")
                     ) {
-                        Icon(Icons.Default.Refresh, contentDescription = tr("Refresh Archive"), tint = TextPrimary)
+                        if (syncBusy) CircularProgressIndicator(Modifier.size(20.dp), color = AccentCyan, strokeWidth = 2.dp)
+                        else Icon(Icons.Default.Refresh, contentDescription = tr("Refresh Archive"), tint = TextPrimary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
@@ -258,9 +270,12 @@ fun ExoplanetScreen(
                             }
                         }
                         val details: @Composable () -> Unit = {
-                            Text(
-                                "${tr("Fetch status")}: $syncStatusText • ${tr("Not a freshness check for every row")}",
-                                color = TextSecondary, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp
+                            ArchiveRefreshStatus(
+                                context = archiveLocalized, busy = syncBusy, progress = progress,
+                                failure = failureProgress, error = syncInfo?.lastErrorMessage,
+                                localCacheUnverified = syncInfo?.localCacheUnverified == true,
+                                legacyCacheRetained = syncInfo?.legacyCacheRetained == true,
+                                idleText = "${tr("Fetch status")}: $syncStatusText • ${tr("Not a freshness check for every row")}",
                             )
                             val sessionRows = syncInfo?.liveCount ?: 0
                             val cachedRows = syncInfo?.cachedCount ?: 0
@@ -290,13 +305,11 @@ fun ExoplanetScreen(
                                     title(Modifier.weight(1f))
                                     IconButton(
                                         onClick = { viewModel.refreshCandidates() },
-                                        enabled = !isRefreshing,
+                                        enabled = !syncBusy,
                                         modifier = Modifier.size(48.dp).testTag("trigger_ephemeris_sync_button")
                                     ) {
-                                        Icon(
-                                            Icons.Default.Sync, contentDescription = tr("Sync"),
-                                            tint = if (isRefreshing) TextSecondary else AccentCyan
-                                        )
+                                        if (syncBusy) CircularProgressIndicator(Modifier.size(20.dp), color = AccentCyan, strokeWidth = 2.dp)
+                                        else Icon(Icons.Default.Sync, contentDescription = tr("Sync"), tint = AccentCyan)
                                     }
                                 }
                                 details()
@@ -314,7 +327,7 @@ fun ExoplanetScreen(
                                 }
                                 FilledTonalButton(
                                     onClick = { viewModel.refreshCandidates() },
-                                    enabled = !isRefreshing,
+                                    enabled = !syncBusy,
                                     shape = RoundedCornerShape(6.dp),
                                     colors = ButtonDefaults.filledTonalButtonColors(
                                         containerColor = AccentCyan.copy(alpha = 0.25f),
@@ -323,9 +336,12 @@ fun ExoplanetScreen(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                     modifier = Modifier.heightIn(min = 48.dp).testTag("trigger_ephemeris_sync_button")
                                 ) {
-                                    Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
+                                    if (syncBusy) CircularProgressIndicator(Modifier.size(14.dp), color = AccentCyan, strokeWidth = 2.dp)
+                                    else Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(12.dp))
                                     Spacer(modifier = Modifier.width(4.dp))
-                                    Text("SYNC", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                    Text(if (syncBusy) archiveLocalized.getString(R.string.archive_sync_running)
+                                        else if (syncInfo?.syncSucceeded == false) archiveLocalized.getString(R.string.archive_sync_retry)
+                                        else tr("Sync"), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -584,7 +600,7 @@ fun ExoplanetScreen(
                 }
             }
 
-            if (pullToRefreshState.isRefreshing || isRefreshing) {
+            if (pullToRefreshState.isRefreshing) {
                 PullToRefreshContainer(
                     state = pullToRefreshState,
                     modifier = Modifier
@@ -596,6 +612,59 @@ fun ExoplanetScreen(
             }
         }
     }
+}
+
+private fun archiveSyncPhaseLabel(context: android.content.Context, phase: CatalogRefreshPhase): String =
+    context.getString(when (phase) {
+        CatalogRefreshPhase.CHECKING_LOCAL_RECOVERY -> R.string.archive_sync_checking
+        CatalogRefreshPhase.COUNTING -> R.string.archive_sync_counting
+        CatalogRefreshPhase.FETCHING -> R.string.archive_sync_fetching
+        CatalogRefreshPhase.RECHECKING_COUNT -> R.string.archive_sync_rechecking
+        CatalogRefreshPhase.SEALING -> R.string.archive_sync_sealing
+        CatalogRefreshPhase.MERGING -> R.string.archive_sync_merging
+    })
+
+@Composable
+internal fun ArchiveRefreshStatus(
+    context: android.content.Context,
+    busy: Boolean,
+    progress: CatalogRefreshProgress?,
+    failure: CatalogRefreshProgress?,
+    error: String?,
+    idleText: String,
+    localCacheUnverified: Boolean = false,
+    legacyCacheRetained: Boolean = false,
+) {
+    val progressStyle = MaterialTheme.typography.labelMedium
+    if (busy) {
+        val phase = progress?.phase?.let { archiveSyncPhaseLabel(context, it) }
+            ?: context.getString(R.string.archive_sync_starting)
+        val stage = listOfNotNull(phase, progress?.table).joinToString(" · ")
+        Text(stage, modifier = Modifier.testTag("archive_refresh_phase")
+            .semantics { liveRegion = LiveRegionMode.Polite }, color = AccentCyan, style = progressStyle)
+        if (progress != null) {
+            val fetched = progress.fetchedRows
+            val expected = progress.expectedRows
+            if (fetched != null && expected != null)
+                Text(context.getString(R.string.archive_sync_rows, fetched, expected),
+                    modifier = Modifier.testTag("archive_refresh_row_counts"), color = TextSecondary, style = progressStyle)
+            Text(context.getString(R.string.archive_sync_tables, progress.completedTables, progress.totalTables),
+                color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+        }
+    } else if (error != null) {
+        Text(idleText, color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+        val stage = failure?.phase?.let { archiveSyncPhaseLabel(context, it) }
+        val detail = listOfNotNull(stage, failure?.table, error.take(260)).joinToString(" · ")
+        Text(context.getString(R.string.archive_sync_failed_detail, detail),
+            modifier = Modifier.testTag("archive_refresh_failure").semantics { liveRegion = LiveRegionMode.Polite }, color = AccentRed, style = progressStyle)
+    } else {
+        Text(idleText, color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+        if (localCacheUnverified) Text(context.getString(R.string.archive_sync_unverified_cache),
+            modifier = Modifier.testTag("archive_refresh_unverified_cache").semantics { liveRegion = LiveRegionMode.Polite },
+            color = AccentAmber, style = progressStyle)
+    }
+    if (legacyCacheRetained && !busy) Text(context.getString(R.string.archive_sync_legacy_retained),
+        modifier = Modifier.testTag("archive_refresh_legacy_cache"), color = AccentAmber, style = progressStyle)
 }
 
 @Composable

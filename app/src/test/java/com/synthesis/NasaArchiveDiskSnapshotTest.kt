@@ -45,6 +45,73 @@ class NasaArchiveDiskSnapshotTest {
         assertEquals(setOf("nasa.json"),path.parentFile.list().orEmpty().toSet())
     }
 
+    @Test fun coldMetadataCountsOnlyCompleteDiskSnapshotWithoutOpeningTheCompatibilityList() {
+        val path = folder.root.resolve("cold/nasa.json")
+        val verified = fixture()
+        NasaArchiveDiskSnapshot(path).write(verified)
+        val reopened = NasaArchiveDiskSnapshot(path, restoreByteAllowance = {
+            error("Metadata must not materialize candidate list")
+        })
+        assertEquals(NasaArchiveDiskSnapshot.GenerationMetadata(observed, 1, verified.rawTableCounts),
+            reopened.latestVerifiedMetadata(current))
+        val corrupt = path.resolveSibling("nasa.json.diskverified")
+        corrupt.writeText("""{"retrievedMillis":${observed + 10},"rows":[""")
+        assertEquals(observed + 10, reopened.latestGeneration(current))
+        assertEquals(observed, reopened.latestVerifiedMetadata(current)?.retrievedMillis)
+        assertThrows(kotlinx.coroutines.CancellationException::class.java) {
+            reopened.latestVerifiedMetadata(current) { throw kotlinx.coroutines.CancellationException() }
+        }
+        path.delete()
+        assertNull(reopened.latestVerifiedMetadata(current))
+    }
+
+    @Test fun corruptEqualTimestampFileNeverShadowsVerifiedMixedSourceOrEmitsDuplicateRows() {
+        val path = folder.root.resolve("collision/nasa.json")
+        val verified = fixture()
+        val disk = NasaArchiveDiskSnapshot(path)
+        disk.write(verified)
+        val good = path.readBytes()
+        path.resolveSibling("nasa.json.diskverified").writeBytes(good)
+        // The competing original can emit a complete row, but has no valid document tail.
+        path.writeText(good.decodeToString().dropLast(1))
+        assertEquals(observed, disk.latestGeneration(current))
+        assertEquals(NasaArchiveDiskSnapshot.GenerationMetadata(observed, 1, verified.rawTableCounts),
+            disk.latestVerifiedMetadata(current))
+        val rows = mutableListOf<com.synthesis.domain.model.ExoplanetCandidate>()
+        val tois = mutableListOf<String>()
+        disk.visitForMix(observed, {}, rows::add, tois::add)
+        assertEquals(verified.rows, rows)
+        assertEquals(verified.sourceToiIds.toList(), tois)
+        fun digest() = java.security.MessageDigest.getInstance("SHA-256")
+        val expected = digest().apply {
+            update(java.nio.ByteBuffer.allocate(8).putLong(good.size.toLong()).array())
+            update(good)
+        }.digest()
+        val actual = digest()
+        disk.addMixedSourceDigest(observed, actual) {}
+        assertArrayEquals(expected, actual.digest())
+    }
+
+    @Test fun legacyGenerationsAreNotPromotedAndOriginalBytesSurviveV3Import() {
+        val files = folder.newFolder("legacy")
+        val v1 = files.resolve("nasa_archive_v1.json")
+        val v2DiskOnly = files.resolve("nasa_archive_v2.json.diskverified")
+        val historical = fixture(observed - 10)
+        NasaArchiveDiskSnapshot(v1).write(historical)
+        NasaArchiveDiskSnapshot(v2DiskOnly).write(historical)
+        val v1Bytes = v1.readBytes()
+        val v2Bytes = v2DiskOnly.readBytes()
+        val v3 = NasaArchiveDiskSnapshot(files.resolve("nasa_archive_v3.json"))
+        assertTrue(v3.hasLegacyArchiveOnDisk())
+        assertNull(v3.latestGeneration(current))
+        assertNull(v3.latestVerifiedMetadata(current))
+        assertNull(v3.browseUnfiltered(historical.retrievedMillis, 0, 1))
+        v3.write(fixture())
+        assertEquals(observed, v3.latestVerifiedMetadata(current)?.retrievedMillis)
+        assertArrayEquals(v1Bytes, v1.readBytes())
+        assertArrayEquals(v2Bytes, v2DiskOnly.readBytes())
+    }
+
     @Test fun incompleteOrInvalidReplacementCannotDestroyLastGoodSnapshot() {
         val path=folder.root.resolve("nasa.json")
         val disk=NasaArchiveDiskSnapshot(path)

@@ -7,11 +7,44 @@ import com.synthesis.domain.model.ExoplanetCandidate
 import com.synthesis.domain.model.ExoplanetCatalogSource
 import com.synthesis.domain.model.TfopwgDisposition
 import com.synthesis.engine.physics.AstrophysicsConstants
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.delay
+import retrofit2.HttpException
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
+
+/** Retry one idempotent TAP request only; never retry an already visited page.
+ * Server/schema/ordering errors that are not transient fail closed. No URL,
+ * query body or server message is copied into the visible error.
+ */
+internal class NasaArchiveRequestFailure(message: String, cause: Throwable) : IOException(message,cause)
+internal suspend fun <T> nasaArchiveRequest(table: String, phase: String,
+    sleep: suspend (Long) -> Unit = { delay(it) },
+    onRetry: (Int,String) -> Unit = { _, _ -> }, request: suspend () -> T): T {
+    for (attempt in 1..3) {
+        currentCoroutineContext().ensureActive()
+        try { return request() }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            val code = (e as? HttpException)?.code()
+            val retryable = if (code != null) code == 408 || code == 429 || code in 500..599
+                else e is IOException
+            val kind = code?.let { "HTTP $it" } ?: e.javaClass.simpleName
+            if (!retryable || attempt == 3) throw NasaArchiveRequestFailure(
+                "NASA $table $phase: $kind (attempt $attempt/3)",e)
+            onRetry(attempt,kind)
+            sleep(500L shl (attempt-1))
+        }
+    }
+    error("Unreachable TAP retry state")
+}
 
 internal const val ARCHIVE_PAGE_SIZE = 500
 internal const val PS_FIELDS = "pl_name,hostname,tic_id,pl_orbper,pl_trandur,pl_trandep,pl_rade,pl_bmasse,pl_bmassprov,pl_insol,pl_eqt,pl_eqterr1,pl_eqterr2,pl_eqtlim,sy_tmag,sy_dist,st_teff,st_rad,discoverymethod,disc_facility,disc_year,disc_refname,cb_flag,pl_orbper_reflink,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur_reflink,pl_trandep_reflink,pl_rade_reflink,pl_bmasse_reflink,pl_insol_reflink,pl_eqt_reflink,sy_tmag_reflink,sy_dist_reflink,st_teff_reflink,st_rad_reflink"

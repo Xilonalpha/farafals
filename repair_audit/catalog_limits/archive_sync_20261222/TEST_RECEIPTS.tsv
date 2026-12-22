@@ -1,0 +1,10 @@
+suite	tests	passed	failed	skipped	seconds
+com.synthesis.ArchiveGenerationSelectionTest	3	3	0	0	0.005
+com.synthesis.ArchiveLivePopulationReplayTest	1	1	0	0	15.6
+com.synthesis.ArchivePresentationTest	7	7	0	0	0.268
+com.synthesis.NasaArchiveCatalogIngestTest	12	12	0	0	0.113
+com.synthesis.NasaArchiveDiskIndexedTest	3	3	0	0	0.132
+com.synthesis.NasaArchiveDiskSnapshotTest	13	13	0	0	0.599
+com.synthesis.NasaArchiveMergeRecoveryTest	2	2	0	0	0.069
+com.synthesis.PureTicRoomRosterTest	6	6	0	0	0.864
+com.synthesis.RoomMigrationAndHardwareTransportTest	12	12	0	0	0.982

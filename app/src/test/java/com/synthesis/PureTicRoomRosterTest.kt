@@ -239,6 +239,64 @@ class PureTicRoomRosterTest {
             assertEquals(41, dao.getCount())
         } finally { db.close() }
     }
+    @Test fun nasaRefreshReportsBoundedPageProgressAndRetainsVerifiedGenerationOnFailure() = runBlocking {
+        val db = database()
+        try {
+            fun <T : Any> offline(type: Class<T>): T = requireNotNull(type.cast(java.lang.reflect.Proxy.newProxyInstance(
+                type.classLoader, arrayOf(type)
+            ) { _, _, _ -> error("Unrelated offline dependency was contacted") }))
+            val astro = com.synthesis.engine.astrometry.AstrometryEngine()
+            val pure = PureTicCatalogRepository(db.pureTicDao(), db.cachedExoplanetDao(), astro,
+                com.synthesis.engine.validation.TessHeasarcValidationEngine(astro),
+                offline(ExoplanetArchiveApi::class.java), offline(SimbadTapApi::class.java),
+                offline(VizieRTapApi::class.java), okhttp3.OkHttpClient())
+            val enterPage = CompletableDeferred<Unit>()
+            val failPage = CompletableDeferred<Unit>()
+            val api = object : NasaArchivePopulationApi {
+                override suspend fun count(query: String) = listOf(com.synthesis.data.remote.dto.NasaArchiveCountDto(1))
+                override suspend fun confirmed(query: String, limit: Int): List<com.synthesis.data.remote.dto.ConfirmedExoplanetDto> {
+                    enterPage.complete(Unit)
+                    failPage.await()
+                    throw retrofit2.HttpException(retrofit2.Response.error<Any>(400, okhttp3.ResponseBody.create(null, "")))
+                }
+                override suspend fun toi(query: String, limit: Int): List<com.synthesis.data.remote.dto.TessObjectOfInterestDto> =
+                    error("TOI attempted before confirmed table completed")
+                override suspend fun kepler(query: String, limit: Int): List<com.synthesis.data.remote.dto.KeplerKoiDto> =
+                    error("KOI attempted before confirmed table completed")
+            }
+            val old = 1_700_000_000_000L
+            val row = requireNotNull(com.synthesis.data.repository.exoplanet.mapNasaConfirmed(
+                com.synthesis.data.remote.dto.ConfirmedExoplanetDto(plName="Pinned b",plOrbPer=4.0),old))
+            val path = folder.root.resolve("pinned-nasa.json")
+            val disk = com.synthesis.data.repository.exoplanet.NasaArchiveDiskSnapshot(path)
+            disk.write(com.synthesis.data.repository.exoplanet.NasaArchiveSnapshot(
+                old,mapOf("pscomppars" to 1, "toi" to 1, "cumulative" to 1),listOf(row)))
+            val bytes = path.readBytes()
+            val repo = com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository(api,pure,disk,
+                mixedSourceDatabase=db)
+            val requested = launch { assertFalse(repo.refreshAllData(diskPresentation = true)) }
+            try {
+                kotlinx.coroutines.withTimeout(5_000) { enterPage.await() }
+                val progress = requireNotNull(repo.refreshState.value.progress)
+                assertEquals(com.synthesis.data.repository.exoplanet.ExoplanetCatalogRepository.CatalogRefreshPhase.FETCHING,
+                    progress.phase)
+                assertEquals("pscomppars",progress.table)
+                assertEquals(0,progress.fetchedRows ?: -1)
+                assertEquals(1,progress.expectedRows ?: -1)
+                assertEquals(0,progress.completedTables)
+                assertEquals(old,repo.latestVerifiedArchiveDiskMetadata()?.retrievedMillis ?: -1L)
+            } finally { failPage.complete(Unit) }
+            requested.join()
+            val failed = repo.refreshState.value
+            assertNull(failed.progress)
+            assertEquals("pscomppars",failed.lastFailureProgress?.table)
+            assertEquals(400,failed.lastHttpStatus ?: 0)
+            assertEquals(0,failed.liveCount)
+            assertArrayEquals(bytes,path.readBytes())
+            assertEquals(1,repo.latestVerifiedArchiveDiskMetadata()?.rows ?: -1)
+        } finally { db.close() }
+    }
+
     @Test fun archiveAndDashboardUseTheSamePinnedRowsWithoutStartingLegacyObserver() = runBlocking {
         val db = database()
         try {

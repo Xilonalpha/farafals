@@ -39,3 +39,6 @@ TOP 500 is a page size, not the former 30-source ceiling. Separate investigation
 and international-catalog routes still have bounded samples; see the registry.
 Cross-provider pagination, a persistent catalog checkpoint and restart tests on
 a complete Android device matrix are not established by this patch.
+
+## Regresii de utilizare raportate pe telefon
+- **ARCHIVE-SYNC-20261222**: 16 rânduri locale, SYNC dezactivat, zero importuri NASA. [Raport, manifest TAP și replay](archive_sync_20261222/README.md). Corecții software verificate pe 24.235 rânduri NASA originale / 15.252 înregistrări reconciliate, 59/59 teste; confirmarea pe telefon rămâne deschisă.
