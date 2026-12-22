@@ -335,9 +335,9 @@ internal class HunterSurveyRunner @Inject constructor(
         throw Unavailable(HunterErrorCode.TOO_MANY_REDIRECTS)
     }
 
-    private suspend fun loadIndex(sector: Int, state: State, product: HunterDownloadProduct) = bytes(
+    private suspend fun loadIndex(sector: Int, state: State, product: HunterDownloadProduct) = downloadProduct(
         "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_${sector}_lc.sh",
-        INDEX_MAX, state, product,
+        Int.MAX_VALUE, state, product, asFile = true,
     )
 
     private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
@@ -1024,26 +1024,26 @@ internal class HunterSurveyRunner @Inject constructor(
         }
         suspend fun loadAndReadIndex(sector: Int, product: HunterDownloadProduct): Pair<Map<Long, HunterProduct>, String> {
             checkResources()
-            indexes.read(sector, INDEX_MAX)?.let { cached ->
-                val parsed = runCatching { PlanetHunterPolicy.index(cached.toString(Charsets.UTF_8), sector) }.getOrNull()
-                if (parsed != null) {
-                    state.analyze(tic = null, product = product)
-                    if (BuildConfig.DEBUG) Log.i("HunterTransport", "VALIDATED_INDEX_CACHE_HIT sector=$sector bytes=${cached.size}")
-                    return parsed to sha(cached)
+            val ctx = currentCoroutineContext()
+            val active = { ctx.ensureActive(); state.checkActive() }
+            indexes.cached(sector,active)?.let { cached ->
+                state.analyze(tic = null, product = product)
+                if (BuildConfig.DEBUG) Log.i("HunterTransport", "VALIDATED_INDEX_CACHE_HIT sector=$sector bytes=${cached.size}")
+                return cached.products to cached.sha
+            }
+            val body = loadIndex(sector,state,product) as? HunterResumableTransport.Result.FileData
+                ?: error("Expected file-backed sector index")
+            return body.use { owned ->
+                state.analyze(tic = null, product = product)
+                val parsed = indexes.downloaded(sector,owned.file,owned.sha256,active)
+                active()
+                try {
+                    indexes.store(sector,owned.file,parsed,active)
+                } catch (e: IOException) {
+                    if (BuildConfig.DEBUG) Log.w("HunterTransport", "INDEX_CACHE_WRITE_FAILED type=${diagnostic(e)}")
                 }
-                indexes.invalidate(sector)
+                parsed.products to parsed.sha
             }
-            val body = loadIndex(sector, state, product)
-            state.analyze(tic = null, product = product)
-            val index = PlanetHunterPolicy.index(body.toString(Charsets.UTF_8), sector)
-            state.checkActive()
-            val hash = sha(body)
-            try {
-                indexes.writeValidated(sector, body, hash)
-            } catch (e: IOException) {
-                if (BuildConfig.DEBUG) Log.w("HunterTransport", "INDEX_CACHE_WRITE_FAILED type=${diagnostic(e)}")
-            }
-            return index to hash
         }
         val ixA = pair.discovery.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_A) }
         val ixB = pair.validation.map { loadAndReadIndex(it, HunterDownloadProduct.INDEX_B) }
@@ -1349,7 +1349,6 @@ internal class HunterSurveyRunner @Inject constructor(
     }
 
     companion object {
-        private const val INDEX_MAX = 10 * 1024 * 1024
         private const val CHANNEL="synthesis_hunter_local_review_v1"
         const val EB_CSV="https://archive.stsci.edu/hlsps/tess-ebs/hlsp_tess-ebs_tess_lcf-ffi_s0001-s0026_tess_v1.0_cat.csv"
     }

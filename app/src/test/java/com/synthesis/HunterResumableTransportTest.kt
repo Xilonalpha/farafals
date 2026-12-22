@@ -323,4 +323,27 @@ class HunterResumableTransportTest {
         java.io.RandomAccessFile(entry, "rw").use { it.seek(entry.length() - 1); it.write(255) }
         assertNull(nextStore.read(97, payload.size))
     }
+
+    @Test fun streamedIndexBeyondOldByteLimitChecksIntegrityAndPreservesPreviousCache() {
+        val store = HunterMastIndexCache(folder.newFolder())
+        val source = folder.newFile()
+        source.bufferedWriter().use { out ->
+            repeat(180) { out.write(" ".repeat(65536)) }
+            for (id in 1..1000) out.write("tess2018206045859-s0097-" + id.toString().padStart(16,'0') + "-0100-s_lc.fits")
+        }
+        val hash = HunterResumableTransport.sha(source.readBytes())
+        val parsed = store.downloaded(97,source,hash) {}
+        assertEquals(1000,parsed.products.size)
+        store.store(97,source,parsed) {}
+        assertEquals(parsed,store.cached(97) {})
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            store.store(97,source,parsed) { throw java.util.concurrent.CancellationException() }
+        }
+        source.appendText(" ")
+        assertThrows(IOException::class.java) { store.store(97,source,parsed) {} }
+        assertEquals(parsed,store.cached(97) {})
+        assertThrows(IllegalArgumentException::class.java) { store.downloaded(97,source,hash) {} }
+        store.writeValidated(97,source.readBytes(),hash)
+        assertNull(store.cached(97) {})
+    }
 }

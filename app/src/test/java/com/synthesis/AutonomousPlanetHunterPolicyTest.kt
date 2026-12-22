@@ -60,4 +60,15 @@ class AutonomousPlanetHunterPolicyTest {
         assertFalse(Policy.passesVeto(1.0,3.0))
         assertTrue(Policy.passesVeto(1.0,0.0))
     }
+
+    @Test fun splitAcrossAnyBoundaryAndLateConflictsNeverResurrectAnAmbiguousTic() {
+        val x=lc(97,42)
+        for (split in 1 until x.length) {
+            val text = " ".repeat(65536 - split) + x + lc(97,9) + lc(97,9,"0101") + lc(97,9)
+            assertEquals(listOf(42L), Policy.index(text.reader(),97,1).keys.toList())
+        }
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            Policy.index(x.reader(),97,1) { throw java.util.concurrent.CancellationException() }
+        }
+    }
 }

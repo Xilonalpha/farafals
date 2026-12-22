@@ -39,19 +39,39 @@ internal object PlanetHunterPolicy {
     const val BATCH_SIZE = 2
     private val lc = Regex("tess[0-9]{13}-s([0-9]{4})-([0-9]{16})-[0-9]{4}-s_lc[.]fits")
 
-    fun index(text: String, sector: Int, minimum: Int = 1000): Map<Long,HunterProduct> {
-        // A single platform matcher avoids reinitializing Android ICU with the
-        // entire multi-MB index for every FITS identifier. Keep the same pattern
-        // and duplicate/ambiguity rules as the original parser.
-        val candidates = sequence {
-            val m = lc.toPattern().matcher(text)
+    fun index(text: String, sector: Int, minimum: Int = 1000): Map<Long,HunterProduct> =
+        index(text.reader(), sector, minimum)
+
+    /** Fixed-size overlap preserves every possible split of a fixed-width SPOC filename,
+     * even if the script contains no line breaks. Never execute commands in the script. */
+    fun index(reader: java.io.Reader, sector: Int, minimum: Int = 1000,
+              active: () -> Unit = {}): Map<Long,HunterProduct> {
+        val overlap = "tess2018206045859-s0001-0000000000000001-0100-s_lc.fits".length - 1
+        val buffer = CharArray(65536 + overlap)
+        val unique = linkedMapOf<Long,HunterProduct>()
+        val ambiguous = hashSetOf<Long>()
+        val pattern = lc.toPattern()
+        var kept = 0
+        while (true) {
+            active()
+            val n = reader.read(buffer, kept, buffer.size - kept)
+            if (n < 0) break
+            val used = kept + n
+            val m = pattern.matcher(String(buffer,0,used))
             while (m.find()) {
-                val s = m.group(1).toInt()
+                if (m.group(1).toInt() != sector) continue
                 val tic = m.group(2).toLong()
-                if (s == sector && tic > 0) yield(HunterProduct(tic, s, m.group()))
+                if (tic <= 0 || tic in ambiguous) continue
+                val prior = unique[tic]
+                if (prior == null) unique[tic] = HunterProduct(tic,sector,m.group())
+                else if (prior.filename != m.group()) {
+                    unique.remove(tic)
+                    ambiguous.add(tic)
+                }
             }
-        }.distinct().groupBy { it.tic }
-        val unique = candidates.mapNotNull { (tic,p) -> p.singleOrNull()?.let { tic to it } }.toMap()
+            kept = minOf(overlap,used)
+            buffer.copyInto(buffer,0,used-kept,used)
+        }
         require(unique.size >= minimum) { "Indexul SPOC pentru sectorul $sector este incomplet." }
         return unique
     }

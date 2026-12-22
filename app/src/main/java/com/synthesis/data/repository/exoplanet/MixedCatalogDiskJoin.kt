@@ -8,9 +8,17 @@ import java.io.File
 import java.nio.file.Files
 import java.util.Locale
 
+// Only anonymous Pure TIC rows with an actual positive period describe a
+// separate timing hypothesis. Preserve exact values, without inferring novelty.
+internal fun ExoplanetCandidate.localSignalPeriod(): Double? =
+    orbitalPeriodDays?.takeIf { officialToiId == null &&
+        catalogSource == com.synthesis.domain.model.ExoplanetCatalogSource.PURE_TIC_CATALOG &&
+        it.isFinite() && it > 0.0 }
+
 internal fun mixedCatalogIdentity(row: ExoplanetCandidate) =
     row.archiveObjectKey ?: row.officialToiId?.let { "TOI:$it" } ?:
-        "LOCAL:${row.ticId.trim().uppercase(Locale.ROOT)}:${row.toiId.trim().uppercase(Locale.ROOT)}"
+        "LOCAL:${row.ticId.trim().uppercase(Locale.ROOT)}:${row.toiId.trim().uppercase(Locale.ROOT)}" +
+            (row.localSignalPeriod()?.let { ":periodBits=${it.toRawBits()}" } ?: "")
 
 /** Ephemeral, exact join for one mixed snapshot, with bounded result cursor. */
 internal class MixedCatalogDiskJoin(root: File) : AutoCloseable {
@@ -55,7 +63,7 @@ internal class MixedCatalogDiskJoin(root: File) : AutoCloseable {
         if (kind == 0) db.execSQL("INSERT INTO official_key VALUES (?)", arrayOf(mixedCatalogIdentity(candidate)))
         if (kind == 0 && toi != null) db.execSQL("INSERT OR IGNORE INTO official_link VALUES (?)", arrayOf(toi))
         if (kind != 1 && toi != null && tic != null) db.execSQL("INSERT OR IGNORE INTO named_host VALUES (?)", arrayOf(tic))
-        val anonymousTic = tic.takeIf { kind == 2 && toi == null }
+        val anonymousTic = tic.takeIf { kind == 2 && toi == null && candidate.localSignalPeriod() == null }
         db.execSQL("INSERT INTO candidates (identity,kind,anonymous_tic,local,sortkey,payload) VALUES (?,?,?,?,?,?)",
             arrayOf(mixedCatalogIdentity(candidate), kind, anonymousTic, if (candidate.isLocalSnapshot) 1 else 0,
                 candidate.candidateName.lowercase(Locale.ROOT), gson.toJson(candidate)))

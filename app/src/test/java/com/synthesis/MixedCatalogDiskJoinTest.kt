@@ -77,4 +77,22 @@ class MixedCatalogDiskJoinTest {
             }
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun localTimingHypothesesSurviveNamedHostAndRemainSeparateByPeriod() {
+        val root = Files.createTempDirectory("mixed-periods").toFile()
+        try {
+            val local = row("Unknown","111",null,local=true,disposition=TfopwgDisposition.UNKNOWN)
+                .copy(catalogSource=ExoplanetCatalogSource.PURE_TIC_CATALOG)
+            MixedCatalogDiskJoin(root).use { join ->
+                join.build {
+                    sourceToi("TOI-111.01")
+                    official(row("A","111","PS:b","TOI-111.01"))
+                    for (period in listOf(2.0,2.0,3.0,null,0.0)) pure(local.copy(orbitalPeriodDays=period))
+                }
+                val rows = join.read { it.toList() }
+                assertEquals(listOf(1.0,2.0,3.0),rows.map { it.orbitalPeriodDays })
+                assertTrue(rows.drop(1).all { it.officialToiId == null && it.disposition == TfopwgDisposition.UNKNOWN })
+            }
+        } finally { root.deleteRecursively() }
+    }
 }

@@ -10,12 +10,19 @@ internal class NasaSqliteMergeIndex(file: File) : NasaArchiveMergeIndex, AutoClo
     private val db = SQLiteDatabase.openOrCreateDatabase(file, null)
     private val gson = Gson()
     init {
-        db.execSQL("CREATE TABLE src(id INTEGER PRIMARY KEY, bucket TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, tic TEXT, name_key TEXT, circumbinary INTEGER NOT NULL, json TEXT NOT NULL)")
-        db.execSQL("CREATE INDEX src_tic ON src(bucket,tic)")
-        db.execSQL("CREATE INDEX src_name ON src(bucket,name_key)")
-        db.execSQL("CREATE TABLE toi_offers(host TEXT NOT NULL, toi TEXT NOT NULL, PRIMARY KEY(host,toi))")
-        db.execSQL("CREATE TABLE used_aliases(alias TEXT NOT NULL PRIMARY KEY)")
-        db.execSQL("CREATE TABLE source_tois(toi TEXT NOT NULL PRIMARY KEY)")
+        try {
+            build {
+                db.execSQL("CREATE TABLE src(id INTEGER PRIMARY KEY, bucket TEXT NOT NULL, object_key TEXT NOT NULL UNIQUE, tic TEXT, name_key TEXT, circumbinary INTEGER NOT NULL, json TEXT NOT NULL)")
+                db.execSQL("CREATE INDEX src_tic ON src(bucket,tic)")
+                db.execSQL("CREATE INDEX src_name ON src(bucket,name_key)")
+                db.execSQL("CREATE TABLE toi_offers(host TEXT NOT NULL, toi TEXT NOT NULL, PRIMARY KEY(host,toi))")
+                db.execSQL("CREATE TABLE used_aliases(alias TEXT NOT NULL PRIMARY KEY)")
+                db.execSQL("CREATE TABLE source_tois(toi TEXT NOT NULL PRIMARY KEY)")
+            }
+        } catch (failure: Throwable) {
+            try { db.close() } catch (close: Throwable) { failure.addSuppressed(close) }
+            throw failure
+        }
     }
     fun build(block: () -> Unit) {
         db.beginTransaction()

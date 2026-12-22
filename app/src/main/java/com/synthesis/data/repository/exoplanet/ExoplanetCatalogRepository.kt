@@ -402,7 +402,7 @@ class ExoplanetCatalogRepository internal constructor(
             fingerprint.digest().joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
         }
         val officialSource = officialDigest()
-        encode("SINTESYS|exoplanet-mixed-join-v2|$generation|$officialIsLive|${officialSource.orEmpty()}")
+        encode("SINTESYS|exoplanet-mixed-join-v3|$generation|$officialIsLive|${officialSource.orEmpty()}")
         val gson = com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create()
         encode("bundled:${offlineReference.size}")
         offlineReference.forEach { ctx.ensureActive(); encode(gson.toJson(it)) }
@@ -455,7 +455,7 @@ class ExoplanetCatalogRepository internal constructor(
             val knownToiHosts = (official.asSequence() + pure.asSequence())
                 .filter { it.officialToiId != null }.mapNotNull { it.ticId.archiveTicDigits() }.toHashSet()
             (official + localReference + pure.filterNot {
-                it.officialToiId == null && it.ticId.archiveTicDigits() in knownToiHosts
+                it.officialToiId == null && it.localSignalPeriod() == null && it.ticId.archiveTicDigits() in knownToiHosts
             }).distinctBy(::mixedCatalogIdentity).sortedWith(compareBy<ExoplanetCandidate> { it.isLocalSnapshot }.thenBy { it.candidateName.lowercase(java.util.Locale.ROOT) })
         }.flowOn(Dispatchers.Default))
     }

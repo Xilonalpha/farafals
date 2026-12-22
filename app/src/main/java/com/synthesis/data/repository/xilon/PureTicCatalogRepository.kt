@@ -944,7 +944,7 @@ class PureTicCatalogRepository @Inject constructor(
         val rpEarth = catalogRadius ?: if (validRadiusSun != null && sanitized.transitDepthPpm > 0.0) {
             AstrophysicsConstants.earthRadiusFromTransitDepth(validRadiusSun, sanitized.transitDepthPpm)
         } else null
-        val periodDays = sanitized.estimatedPeriodDays?.takeIf { it > 0.0 }
+        val periodDays = sanitized.estimatedPeriodDays?.takeIf { it.isFinite() && it > 0.0 }
         val aAu = if (validMassSun != null && periodDays != null) {
             AstrophysicsConstants.semiMajorAxisAu(validMassSun, periodDays)
         } else null
@@ -988,15 +988,15 @@ class PureTicCatalogRepository @Inject constructor(
             disposition = disposition,
             catalogSource = ExoplanetCatalogSource.PURE_TIC_CATALOG,
             orbitalPeriodDays = periodDays,
-            transitDurationHours = sanitized.transitDurationHours.takeIf { it > 0.0 },
-            transitDepthPpm = sanitized.transitDepthPpm.takeIf { it > 0.0 },
+            transitDurationHours = sanitized.transitDurationHours.takeIf { it.isFinite() && it > 0.0 },
+            transitDepthPpm = sanitized.transitDepthPpm.takeIf { it.isFinite() && it > 0.0 },
             planetRadiusEarth = rpEarth?.takeIf { it > 0.0 },
             planetMassEarth = null,
             insolationEarthFlux = insolation,
             equilibriumTempK = teqK,
             // SYN-064: Preserve valid <=0 Tmag for bright stars while returning null when tmagAvailable == false
             stellarTessMagnitude = sanitized.apparentMag.takeIf { sanitized.tmagAvailable && it.isFinite() },
-            stellarDistancePc = sanitized.distancePc.takeIf { it > 0.0 },
+            stellarDistancePc = sanitized.distancePc.takeIf { it.isFinite() && it > 0.0 },
             stellarEffTempK = validTeffK,
             stellarRadiusSun = validRadiusSun,
             createdDate = null,

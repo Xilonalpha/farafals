@@ -85,4 +85,17 @@ class NasaArchiveDiskIndexedTest {
         }
     }
 
+
+    @Test fun failedCreationRollsBackPartialSchemaAndAllowsReopening() {
+        val file = folder.root.resolve("conflict.sqlite")
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file,null).use {
+            it.execSQL("CREATE TABLE toi_offers(id INTEGER PRIMARY KEY)")
+        }
+        assertThrows(android.database.SQLException::class.java) { NasaSqliteMergeIndex(file).close() }
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(file,null).use {
+            it.rawQuery("SELECT name FROM sqlite_master WHERE name='src'",null).use { c -> assertFalse(c.moveToNext()) }
+            it.execSQL("DROP TABLE toi_offers")
+        }
+        NasaSqliteMergeIndex(file).close()
+    }
 }
