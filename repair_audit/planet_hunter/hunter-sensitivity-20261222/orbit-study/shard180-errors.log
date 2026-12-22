@@ -1,1 +1,5 @@
 curl: (22) The requested URL returned error: 503
+curl: (28) Operation timed out after 60267 milliseconds with 1235529 out of 1998720 bytes received
+UNRESOLVED 142963349 A https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019198215352-s0014-0000000142963349-0150-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/252/tess2019198215352-s0014-0000000142963349-0150-s_lc.fits.part'
+UNRESOLVED 293224419 A https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020186164531-s0027-0000000293224419-0189-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/264/tess2020186164531-s0027-0000000293224419-0189-s_lc.fits.part'
+UNRESOLVED 165498524 B https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020020091053-s0021-0000000165498524-0167-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/264/tess2020020091053-s0021-0000000165498524-0167-s_lc.fits.part'

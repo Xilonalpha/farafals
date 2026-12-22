@@ -7,7 +7,19 @@ export KOTLIN_JARS="$(realpath "${3:?Kotlin2.0.21 compiler jars directory}")"
 mkdir -p "$OUT"
 # don't overwrite existing partial output; copy frozen source, roster and receipts.
 cp -n "$EVIDENCE"/{PROTOCOL.md,roster.tsv,bounds.tsv,Engine.kt,HunterErrorSelection.kt,OrbitReplay.kt,run.py,summarize.py} "$OUT/" || true
-if [[ -d "$EVIDENCE/batches" ]]; then cp -rn "$EVIDENCE/batches/" "$OUT/" || true; fi
+if [[ -d "$EVIDENCE/batches" ]]; then
+  if [[ "${REPLAY_ALL:-false}" == "true" ]]; then
+    # Fresh scratch, pin all prior product hashes but re-execute every grid.
+    [[ ! -e "$OUT/batches" ]] || { echo "REPLAY_ALL requires a new scratch output" >&2; exit 1; }
+    for source in "$EVIDENCE"/batches/*; do
+      dest="$OUT/batches/$(basename "$source")"
+      mkdir -p "$dest"
+      cp "$source/products.tsv" "$dest/"
+    done
+  else
+    cp -rn "$EVIDENCE/batches/" "$OUT/" || true
+  fi
+fi
 cd "$REPO"
 sha256sum -c "$EVIDENCE/source-SHA256SUMS.txt"
 CP=$(printf '%s:' "$KOTLIN_JARS"/*.jar)

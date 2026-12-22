@@ -1,3 +1,8 @@
 curl: (22) The requested URL returned error: 503
 curl: (22) The requested URL returned error: 503
 curl: (22) The requested URL returned error: 503
+UNRESOLVED 38608953 B https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019085135100-s0010-0000000038608953-0140-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/240/tess2019085135100-s0010-0000000038608953-0140-s_lc.fits.part'
+curl: (22) The requested URL returned error: 503
+UNRESOLVED 290653987 A https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020186164531-s0027-0000000290653987-0189-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/252/tess2020186164531-s0027-0000000290653987-0189-s_lc.fits.part'
+UNRESOLVED 300603045 B https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018349182500-s0006-0000000300603045-0126-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/252/tess2018349182500-s0006-0000000300603045-0126-s_lc.fits.part'
+UNRESOLVED 391887390 B https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019085135100-s0010-0000000391887390-0140-s_lc.fits [Errno 2] No such file or directory: '/tmp/sint-orbit-study/batches/264/tess2019085135100-s0010-0000000391887390-0140-s_lc.fits.part'

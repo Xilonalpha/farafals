@@ -1,0 +1,17 @@
+# Existing-event cross-check of 3 repeatable original-flux detections
+
+Scope: post hoc evaluation of the three ORIGINAL A+B repeatable signals in the frozen 360-target physical-orbit surrogate challenge. This is not a new planet search or a classification based on catalog membership alone. All three failed the existing morphology criteria. The local values and FITS products are taken from the completed challenge; no ephemeris was supplied to its blind search.
+
+All three targets had independently matching NASA Exoplanet Archive TAP counts (TOI=0; pscomppars=0) and header-only ExoFOP CTOI responses but nonempty Exo.MAST TCE lists. The absence of confirmed/TOI/CTOI rows therefore is not novelty evidence. All 199 official HTTPS requests completed successfully (19 primary catalog responses and 180 TCE headers: 6/6, 155/155, 19/19). Exact requested and effective URLs, HTTP status, UTC receipts, byte sizes and SHA-256 are in receipts.json. The complete search and TPF vetting are not re-executed here.
+
+| TIC | Local period (d) | Local BTJD | Matched official TCE | Official period (d) | Official epoch (BTJD/TDB) | TESS-EBs v1 |
+|---|---:|---:|---|---:|---:|---|
+| 238870367 | 2.121794956983 | 2038.141046424 | S27 TCE_1 | 2.122221231461 | 2038.137797736 | Not listed in first-two-year catalog (S1–26) |
+| 294092966 | 0.901798326666 | 1438.359817687 | S5 TCE_1 | 0.902263934878 | 1438.346991680 | Listed; P=0.902262361699 d |
+| 290032774 | 0.577861317533 | 1683.885054647 | S14 TCE_1 | 0.577866526809 | 1683.884654964 | Listed; P=0.577851427905 d |
+
+For Exo.MAST headers, the event-specific extension is checked for TICID, EXTNAME, SECTORS, SIMDATA=0, TIMESYS=TDB, TIMEUNIT=d, TIMEREF=SOLARSYSTEM and BJDREFI/BJDREFF=2457000/0. For the two EB catalog rows, Prša et al. 2022 Table 2 defines `bjd0` as BJD−2457000 of primary eclipse; no separate TDB scale is assumed in this diagnostic (https://doi.org/10.3847/1538-4365/ac324a; https://archive.stsci.edu/hlsp/tess-ebs). The EB catalog is not complete outside its published scope. Its orbital data agree descriptively: wrapped local epoch differences are 17.73 min (TIC294092966) and 0.860 min (TIC290032774). The sign of timing residual follows local minus catalog. For TIC290032774, S14 TCE_1 maximum span residual is 0.576 min, and S15 TCE_1 is also consistent (2.534 min). Agreement supports existing-event identity; it does not itself prove a physical binary or exclude additional planets.
+
+`matching.json` records actual FITS SHA256 and TSTART/TSTOP, archive event headings/hash, direct 1:1 or simple integer aliases, and a span-only timing geometry comparison mirroring the production HunterTceMatcher formula, not its separate valid-cadence paired coverage check. TCE uncertainty is unreported in these headers. A geometry match may be ambiguous when several archived fits describe a common signal; no unique event identity, FAP import, astrophysical classification, or planet confirmation is asserted. For TIC294092966, S5 TCE_2 has P=.451165216693 d, agreeing at 2:1, consistent with ambiguity of a periodic eclipse waveform. The observed morphology rejects remain unchanged. No promotion and no newly discovered candidate.
+
+Public source references and provenance: `receipts.json`, `matching.json`, `source-receipts` and frozen exact URLs. Raw full EB CSV and FITS files are not included; their original official hashes are recorded. CTOI responses are header-only and no personal contributor data are retained.
