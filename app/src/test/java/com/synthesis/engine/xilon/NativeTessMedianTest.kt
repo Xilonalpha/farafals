@@ -33,6 +33,23 @@ class NativeTessMedianTest {
         assertNotEquals(1000.0 / 1025.55 - 1.0, ramp.first().detrendedFlux, 1e-14)
         assertTrue(ramp.all { it.fluxError == null })
     }
+    @Test fun groupedTrendOnlyNormalizesNativeCadencesAcrossGaps() {
+        // Algorithmic fixture, not an observed transit. Groups must never replace
+        // the original science cadence, and error scaling uses the same trend.
+        val times = DoubleArray(7200) { i -> 2100.0 + i / 720.0 + if(i >= 3600) 2.0 else 0.0 }
+        val flux = DoubleArray(times.size) { i -> if (i < 3600) 1000.0 else 1100.0 }
+        val errors = DoubleArray(times.size) { 2.0 }
+        val rows = engine().detrendLightCurve(times,flux,errors,preserveNativeSampling=true,hunterGroupedTrend=true)
+        assertEquals(times.size,rows.size)
+        for (i in times.indices) {
+            assertEquals(times[i], rows[i].btjd, 0.0)
+            assertEquals(flux[i], rows[i].rawFlux, 0.0)
+            assertEquals(0.0,rows[i].detrendedFlux,1e-14)
+            assertEquals(2.0/flux[i],rows[i].fluxError!!,1e-14)
+        }
+        val small = engine().detrendLightCurve(times.copyOf(100),flux.copyOf(100), errors.copyOf(100),true,true)
+        assertEquals(engine().detrendLightCurve(times.copyOf(100),flux.copyOf(100), errors.copyOf(100),true),small)
+    }
     @Test fun retainsEqualDuplicatesButDoesNotChooseAConflictingExposure() {
         val t = doubleArrayOf(100.0, 100.0, 100.1, 100.1, 100.2)
         val f = doubleArrayOf(1000.0, 1000.0, 1000.0, 1100.0, 1000.0)

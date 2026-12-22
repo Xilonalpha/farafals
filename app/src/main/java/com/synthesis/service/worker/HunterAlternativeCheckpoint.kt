@@ -27,7 +27,7 @@ internal class HunterAlternativeCheckpoint(
         require(gridIdentity.isNotBlank() && pass > 0 && reason.matches(Regex("[A-Z_]+")))
         require(this.periods.all { it.isFinite() && it > 0.0 } && this.periods.distinct().size == this.periods.size)
         val input = buildString {
-            append("HUNTER_SHADOW_REVIEW_V1\n")
+            append("HUNTER_SHADOW_REVIEW_V2\n")
             append(gridIdentity.length).append(':').append(gridIdentity).append('\n')
             append(pass).append('\n').append(reason).append('\n')
             this@HunterAlternativeCheckpoint.periods.forEach { append(it.toRawBits()).append('\n') }

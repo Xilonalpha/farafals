@@ -89,14 +89,24 @@ internal object HunterResiduals {
             if (t.isFinite() && t - epoch >= -half && t - epoch < half) epoch.toLong() else null
         }.groupingBy { it }.eachCount().filterValues { it >= 2 }
 
-    const val MIN_DEPTH_PPM = 100.0
-    const val MAX_DEPTH_PPM = 30_000.0
+    const val MIN_DEPTH_PPM = 0.0
+    const val SHALLOW_SIGNAL_REFERENCE_PPM = 100.0
+    // A positive source flux must remain; align with the review/export domain.
+    const val MAX_DEPTH_PPM = 1_000_000.0
+    const val DEEP_SIGNAL_REFERENCE_PPM = 30_000.0
     enum class DepthGate { WITHIN, BELOW_RANGE, ABOVE_RANGE, INVALID }
     fun depthGate(ppm: Double): DepthGate = when {
-        !ppm.isFinite() -> DepthGate.INVALID
-        ppm < MIN_DEPTH_PPM -> DepthGate.BELOW_RANGE
-        ppm > MAX_DEPTH_PPM -> DepthGate.ABOVE_RANGE
+        !ppm.isFinite() || ppm <= 0.0 -> DepthGate.INVALID
+        ppm >= MAX_DEPTH_PPM -> DepthGate.ABOVE_RANGE
         else -> DepthGate.WITHIN
+    }
+
+    /** Evidence label only: depth does not establish a planet or an eclipsing binary. */
+    fun depthEvidence(ppm: Double): String = when {
+        depthGate(ppm) != DepthGate.WITHIN -> "OUTSIDE_DEPTH_GATE"
+        ppm > DEEP_SIGNAL_REFERENCE_PPM -> "DEEP_FITTED_SIGNAL_NOT_PLANET_CONFIRMATION"
+        ppm < SHALLOW_SIGNAL_REFERENCE_PPM -> "SHALLOW_FITTED_SIGNAL_NOT_PLANET_CONFIRMATION"
+        else -> "WITHIN_DEPTH_GATE_NOT_PLANET_CONFIRMATION"
     }
 
     private const val MIN_RETAINED = 200
@@ -186,7 +196,7 @@ internal object HunterResiduals {
     fun checkpointScope(pair: HunterSectorPair): String = "scope_multiplanet_durable_v3_${pair.name}_"
 
     fun previousCheckpointScopes(pair: HunterSectorPair): List<String> =
-        listOf("scope_${pair.name}_", "scope_multiplanet_wide_v2_${pair.name}_")
+        listOf("scope_${pair.name}_", "scope_multiplanet_wide_v2_${pair.name}_", checkpointScope(pair))
 
     data class ReplayProgress(val cohortSize: Int, val finished: Int)
 

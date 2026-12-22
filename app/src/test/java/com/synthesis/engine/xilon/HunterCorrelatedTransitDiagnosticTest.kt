@@ -10,6 +10,18 @@ class HunterCorrelatedTransitDiagnosticTest {
     private val dt = 120.0 / 86400.0
     private val noise = HunterCorrelatedTransitDiagnostic.Noise(.0004,.02)
 
+    @Test fun fixedPhaseEvidenceIsSignedConditionalAndDoesNotMoveEphemeris() {
+        val t = HunterJointTransitDiagnostic.FixedTransit(1.0,.25,.08)
+        val rows=(0..5000).map { i -> val time=i*dt
+            RawFitsCadence(time,1.0, .003+.002*time-.002*t.exposureProfile(time,dt), .001) }
+        val result=requireNotNull(HunterCorrelatedTransitDiagnostic.fixedPhaseSensitivity(rows,1.0,.25,.08*24,dt))
+        assertEquals(12,result.size)
+        assertTrue(result.filter { it.phase==0.0 }.all { it.coveredWindows>0 &&
+            kotlin.math.abs(it.fit!!.secondaryDepth-.002)<1e-10 && it.fit.secondaryConditionalError>0 })
+        assertTrue(result.filter { it.phase!=0.0 }.all { kotlin.math.abs(it.fit!!.secondaryDepth)<1e-10 })
+        assertNull(HunterCorrelatedTransitDiagnostic.fixedPhaseSensitivity(rows.map { it.copy(fluxError=null) },1.0,.25,.08*24,dt))
+    }
+
     @Test fun noTrendSubtractionLosesAnEmbeddedTemplate() {
         val rows = (0..10000).asSequence().map {
             val t = it * dt

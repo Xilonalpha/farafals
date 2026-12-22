@@ -1,0 +1,6 @@
+suite	tests	failures	errors	skipped
+com.synthesis.engine.xilon.HunterCorrelatedTransitDiagnosticTest	3	0	0	0
+com.synthesis.engine.xilon.HunterResidualsTest	9	0	0	0
+com.synthesis.engine.xilon.NativeTessMedianTest	3	0	0	0
+com.synthesis.service.worker.HunterAlternativeCheckpointTest	2	0	0	0
+com.synthesis.service.worker.HunterDiscoveryCampaignTest	3	0	0	0

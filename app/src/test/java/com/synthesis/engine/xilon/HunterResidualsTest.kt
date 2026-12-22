@@ -4,11 +4,23 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterResidualsTest {
-    @Test fun depthAndResidualPolicyRemainExplicitAndUnchanged() {
-        assertEquals(HunterResiduals.DepthGate.BELOW_RANGE, HunterResiduals.depthGate(99.999))
+    @Test fun depthEvidenceDoesNotVetoDeepSignalsAndResidualPolicyIsUnchanged() {
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(99.999))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(1.0))
+        assertEquals("SHALLOW_FITTED_SIGNAL_NOT_PLANET_CONFIRMATION", HunterResiduals.depthEvidence(75.0))
         assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(100.0))
         assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(30_000.0))
-        assertEquals(HunterResiduals.DepthGate.ABOVE_RANGE, HunterResiduals.depthGate(30_000.1))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(30_000.1))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(37_223.1455706801))
+        assertEquals(HunterResiduals.DepthGate.WITHIN, HunterResiduals.depthGate(Math.nextDown(1_000_000.0)))
+        assertEquals(HunterResiduals.DepthGate.ABOVE_RANGE, HunterResiduals.depthGate(1_000_000.0))
+        assertEquals(HunterResiduals.DepthGate.ABOVE_RANGE, HunterResiduals.depthGate(1_000_000.1))
+        assertEquals(HunterResiduals.DepthGate.INVALID, HunterResiduals.depthGate(0.0))
+        assertEquals(HunterResiduals.DepthGate.INVALID, HunterResiduals.depthGate(-500.0))
+        assertEquals(HunterResiduals.DepthGate.INVALID, HunterResiduals.depthGate(Double.POSITIVE_INFINITY))
+        assertEquals("DEEP_FITTED_SIGNAL_NOT_PLANET_CONFIRMATION", HunterResiduals.depthEvidence(37_223.1455706801))
+        assertEquals("WITHIN_DEPTH_GATE_NOT_PLANET_CONFIRMATION", HunterResiduals.depthEvidence(30_000.0))
+        assertEquals("OUTSIDE_DEPTH_GATE", HunterResiduals.depthEvidence(1_000_000.0))
         assertEquals(HunterResiduals.DepthGate.INVALID, HunterResiduals.depthGate(Double.NaN))
         val rows = List(400) { RawFitsCadence(1000 + it / 60.0, 1.0, .01) }
         assertEquals(HunterResiduals.ResidualGate.LOW_RETENTION,

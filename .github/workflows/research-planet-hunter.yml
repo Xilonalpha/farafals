@@ -33,6 +33,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP"
           python3 repair_audit/planet_hunter/replay.py hunter-evidence --kotlinc "$RUNNER_TEMP/kotlinc/bin/kotlinc"
           python3 repair_audit/planet_hunter/replay-review-coverage.py hunter-evidence/review-coverage --kotlinc "$RUNNER_TEMP/kotlinc/bin/kotlinc"
+          python3 repair_audit/planet_hunter/final-sensitivity/replay.py hunter-evidence/final-sensitivity --kotlinc "$RUNNER_TEMP/kotlinc/bin/kotlinc"
           echo "$GITHUB_SHA" > hunter-evidence/source-commit.txt
           git archive --format=zip --prefix=SINTESYS/ --output=hunter-evidence/SINTESYS-source.zip "$GITHUB_SHA"
           (cd hunter-evidence && find . -type f -print0 | sort -z | xargs -0 sha256sum > /tmp/SINTESYS-HUNTER-MANIFEST && cp /tmp/SINTESYS-HUNTER-MANIFEST SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)

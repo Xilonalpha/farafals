@@ -1228,6 +1228,9 @@ class TessFitsLightCurveEngine @Inject constructor(
         fluxErrors: DoubleArray? = null,
         // Native search retains the original timestamps; legacy grouped callers opt out.
         preserveNativeSampling: Boolean = false,
+        // Hunter's validated 120-s legacy trend used averages before the local median.
+        // Keep those averages only as a trend estimator; never discard native flux/times.
+        hunterGroupedTrend: Boolean = false,
         checkActive: () -> Unit = {},
     ): List<RawFitsCadence> {
         if (times.isEmpty() || times.size != fluxes.size || (fluxErrors != null && fluxErrors.size != times.size)) return emptyList()
@@ -1262,6 +1265,54 @@ class TessFitsLightCurveEngine @Inject constructor(
         }
         val n = sortedTimes.size
         if (n == 0) return emptyList()
+
+        // Preserve historical smoothing before median, not a limit on scientific samples.
+        // Estimate the trend on the same legacy grouping scale, then divide the original
+        // cadences by that trend. The averaged samples never enter BLS or the B check.
+        if (preserveNativeSampling && hunterGroupedTrend && n > 3600) {
+            val stride = ceil(n / 3600.0).toInt().coerceAtLeast(2)
+            val centers = ArrayList<Double>(); val means = ArrayList<Double>()
+            var i = 0
+            while (i < n) {
+                if ((i and 255) == 0) checkActive()
+                var j = i + 1
+                var t = sortedTimes[i]; var f = sortedFluxes[i]
+                while (j < n && j - i < stride && sortedTimes[j] - sortedTimes[j - 1] <= .25) {
+                    t += sortedTimes[j]; f += sortedFluxes[j]; j++
+                }
+                centers.add(t / (j - i)); means.add(f / (j - i)); i = j
+            }
+            val medians = DoubleArray(centers.size)
+            val window = CenteredMedianWindow()
+            var left = 0; var right = 0
+            for (k in centers.indices) {
+                if ((k and 255) == 0) checkActive()
+                while (right < centers.size && centers[right] <= centers[k] + .5) window.add(means[right++])
+                while (left < right && centers[left] < centers[k] - .5) window.remove(means[left++])
+                medians[k] = window.median()
+            }
+            val result = ArrayList<RawFitsCadence>(n)
+            var k = 0
+            for (j in 0 until n) {
+                if ((j and 255) == 0) checkActive()
+                val t = sortedTimes[j]
+                while (k + 1 < centers.size && centers[k + 1] <= t) k++
+                val next = k + 1
+                // No interpolation across an observation gap; use only the nearer
+                // valid local trend estimate. There is no invented observation.
+                val med = if (next < centers.size && centers[next] - centers[k] <= .25 &&
+                    t >= centers[k] && t <= centers[next]) {
+                    val w = (t - centers[k]) / (centers[next] - centers[k])
+                    medians[k] * (1 - w) + medians[next] * w
+                } else if (next < centers.size && abs(centers[next] - t) < abs(centers[k] - t))
+                    medians[next] else medians[k]
+                if (!med.isFinite() || med <= 0.0) continue
+                val norm = sortedFluxes[j] / med - 1.0
+                val err = sortedErrors?.get(j)?.takeIf { it.isFinite() && it > 0.0 }?.div(med)
+                if (norm in -1.0..0.25) result.add(RawFitsCadence(t,sortedFluxes[j],norm,err))
+            }
+            return result
+        }
 
         // SYN-091: Time-aware binning that NEVER bridges observational gaps (> 0.25 days)
         val targetMax = 3600

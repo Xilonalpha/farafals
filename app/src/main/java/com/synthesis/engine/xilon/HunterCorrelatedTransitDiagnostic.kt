@@ -23,6 +23,50 @@ internal object HunterCorrelatedTransitDiagnostic {
         val secondaryDepth: Double, val secondaryConditionalError: Double, val rows: Long,
     )
 
+    /** Conditional model-sensitivity evidence for an A-frozen ephemeris. These
+     * scenarios are reference models, NOT estimated photometric covariance,
+     * independent nulls, or a calibrated acceptance rule. All are reported.
+     * This uses the same weighted, exposure-integrated GLS as the joint fit.
+     */
+    data class FixedPhaseEvidence(val model: String, val noise: Noise, val phase: Double,
+        val coveredWindows: Int, val fit: Fit?)
+
+    fun fixedPhaseSensitivity(rows: List<RawFitsCadence>, period: Double, epoch: Double,
+        durationHours: Double, exposureDays: Double, checkCancelled: () -> Unit = {}): List<FixedPhaseEvidence>? {
+        if (!period.isFinite() || period <= 0.0 || !epoch.isFinite() ||
+            !durationHours.isFinite() || durationHours <= 0.0 || durationHours / 24 >= period / 2 ||
+            !exposureDays.isFinite() || exposureDays <= 0.0 || exposureDays >= period / 2 || rows.size < 5) return null
+        if (rows.indices.any { i -> val row = rows[i]; !row.btjd.isFinite() || !row.detrendedFlux.isFinite() ||
+            row.fluxError?.let { it.isFinite() && it > 0.0 && (1.0 / (it*it)).let { w -> w.isFinite() && w > 0.0 } } != true ||
+            (i > 0 && row.btjd <= rows[i-1].btjd) }) return null
+        val transit = HunterJointTransitDiagnostic.FixedTransit(period,epoch,durationHours / 24)
+        val phases = listOf(0.0,.25,.5,.75)
+        val models = listOf("WHITE_REPORTED_ERRORS" to Noise(0.0,.02),
+            "OU_REFERENCE_400_PPM_0_02_D" to Noise(.0004,.02), "OU_REFERENCE_1000_PPM_0_08_D" to Noise(.001,.08))
+        val samples = rows.asSequence().map { row -> HunterJointTransitDiagnostic.Sample(row.btjd,
+            row.detrendedFlux, 1.0 / (row.fluxError!! * row.fluxError)) }
+        val coverage = phases.associateWith { phase ->
+            val template = transit.copy(epoch=epoch+period*phase)
+            val counts = mutableMapOf<Long,Int>()
+            rows.forEachIndexed { i,r ->
+                if ((i and 255) == 0) checkCancelled()
+                if (template.exposureProfile(r.btjd,exposureDays) > 0) {
+                    val cycle = kotlin.math.round((r.btjd-template.epoch)/period)
+                    if (cycle.isFinite() && kotlin.math.abs(cycle) < 4503599627370496.0)
+                        counts.merge(cycle.toLong(),1,Int::plus)
+                }
+            }
+            counts.values.count { it >= 2 }
+        }
+        return models.flatMap { (model,noise) -> phases.map { phase ->
+            checkCancelled()
+            val nuisance = if (phase == 0.0) transit.copy(epoch=epoch+.5*period) else transit
+            val target = transit.copy(epoch=epoch+phase*period)
+            FixedPhaseEvidence(model,noise,phase,coverage.getValue(phase),
+                fit(samples,nuisance,target,exposureDays,noise,checkCancelled))
+        } }
+    }
+
     fun fit(
         samples: Sequence<HunterJointTransitDiagnostic.Sample>,
         primary: HunterJointTransitDiagnostic.FixedTransit,

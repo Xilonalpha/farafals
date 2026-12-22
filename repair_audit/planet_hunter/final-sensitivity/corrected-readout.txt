@@ -1,0 +1,93 @@
+peak / fit / A-gate / fixed-B / A+B morphology + gate
+
+ initial
+all 19 [5, 5, 2, 4, 2]
+ordinary_not_cb 16 [5, 5, 2, 4, 2]
+period_group:<0.6 6 [0, 0, 0, 0, 0]
+period_group:0.6–8 9 [5, 5, 2, 4, 2]
+period_group:>8 4 [0, 0, 0, 0, 0]
+depth_group:100–30000 9 [2, 2, 1, 2, 1]
+depth_group:>30000 3 [3, 3, 1, 2, 1]
+depth_group:<100 5 [0, 0, 0, 0, 0]
+depth_group:UNKNOWN 2 [0, 0, 0, 0, 0]
+
+ current_common_agg
+all 19 [5, 5, 3, 4, 3]
+ordinary_not_cb 16 [5, 5, 3, 4, 3]
+period_group:<0.6 6 [0, 0, 0, 0, 0]
+period_group:0.6–8 9 [5, 5, 3, 4, 3]
+period_group:>8 4 [0, 0, 0, 0, 0]
+depth_group:100–30000 9 [2, 2, 1, 2, 1]
+depth_group:>30000 3 [3, 3, 2, 2, 2]
+depth_group:<100 5 [0, 0, 0, 0, 0]
+depth_group:UNKNOWN 2 [0, 0, 0, 0, 0]
+
+ current_common_native
+all 19 [5, 5, 3, 4, 3]
+ordinary_not_cb 16 [5, 5, 3, 4, 3]
+period_group:<0.6 6 [0, 0, 0, 0, 0]
+period_group:0.6–8 9 [5, 5, 3, 4, 3]
+period_group:>8 4 [0, 0, 0, 0, 0]
+depth_group:100–30000 9 [2, 2, 1, 2, 1]
+depth_group:>30000 3 [3, 3, 2, 2, 2]
+depth_group:<100 5 [0, 0, 0, 0, 0]
+depth_group:UNKNOWN 2 [0, 0, 0, 0, 0]
+
+ current_standard
+all 19 [5, 5, 3, 4, 3]
+ordinary_not_cb 16 [5, 5, 3, 4, 3]
+period_group:<0.6 6 [0, 0, 0, 0, 0]
+period_group:0.6–8 9 [5, 5, 3, 4, 3]
+period_group:>8 4 [0, 0, 0, 0, 0]
+depth_group:100–30000 9 [2, 2, 1, 2, 1]
+depth_group:>30000 3 [3, 3, 2, 2, 2]
+depth_group:<100 5 [0, 0, 0, 0, 0]
+depth_group:UNKNOWN 2 [0, 0, 0, 0, 0]
+
+ current_review_union
+all 19 [8, 7, 5, 4, 3]
+ordinary_not_cb 16 [8, 7, 5, 4, 3]
+period_group:<0.6 6 [3, 2, 2, 0, 0]
+period_group:0.6–8 9 [5, 5, 3, 4, 3]
+period_group:>8 4 [0, 0, 0, 0, 0]
+depth_group:100–30000 9 [5, 4, 3, 2, 1]
+depth_group:>30000 3 [3, 3, 2, 2, 2]
+depth_group:<100 5 [0, 0, 0, 0, 0]
+depth_group:UNKNOWN 2 [0, 0, 0, 0, 0]
+
+PER PLANET
+K2-183 b 215.20000000000002 0.46928500000 ----- ----- ----- ----- -----
+Kepler-1317 b 378.4 0.56887442700 ----- ----- ----- ----- -----
+Kepler-42 c 1560.0 0.45328509000 ----- ----- ----- ----- -----
+TIC 46432937 b 47151.6469 1.44044527000 YY-Y- YYYYY YYYYY YYYYY YYYYY
+HAT-P-68 b 30832.0537 2.29840551000 YYYYY YYYYY YYYYY YYYYY YYYYY
+Kepler-785 b 30222.4 1.97376092600 YY--- YY--- YY--- YY--- YY---
+Kepler-1031 b 56.1 1.22621732000 ----- ----- ----- ----- -----
+Kepler-524 c 59.0 1.88897906000 ----- ----- ----- ----- -----
+Kepler-1121 b 94.5 13.15141081000 ----- ----- ----- ----- -----
+Kepler-38 b 500.0 105.59900000000 ----- ----- ----- ----- -----
+Kepler-453 b None 240.50300000000 ----- ----- ----- ----- -----
+Kepler-1661 b None 175.06000000000 ----- ----- ----- ----- -----
+TOI-431 b 291.04 .490047 ----- ----- ----- ----- YYY--
+TOI-500 b 248.7 .548177 ----- ----- ----- ----- Y----
+K2-141 b 507.0 .2803244 ----- ----- ----- ----- YYY--
+Kepler-444 b 27.5 3.60011 ----- ----- ----- ----- -----
+Kepler-444 c 44.0 4.54588 ----- ----- ----- ----- -----
+Pi Mensae c 267.59000000000003 6.267823 YY-Y- YY-Y- YY-Y- YY-Y- YY-Y-
+WASP-126 b 7005.724800000001 3.285905 YYYYY YYYYY YYYYY YYYYY YYYYY
+
+EB 20072363
+INITIAL 1.03277358731522 NA 6.537530940014291 false NA NA NA NA NA NA NA false
+CURRENT_COMMON_AGG 1.03277358731522 NA 6.537530940014291 false false NOT_RECOVERED 0 20 0 false false false
+CURRENT_COMMON_NATIVE 1.03277358731522 1.03277358731522 6.433052691759682 true false CONTROL_ALERT 20 20 20 false false false
+STANDARD 1.0327062631587416 1.0327062631587416 6.5160048898120735 true false CONTROL_ALERT 20 20 20 false false false
+SHORT_REVIEW 0.5163907379457155 0.5163907379457155 6.8084184327866195 true false PARTIAL 39 40 0 false false false
+ULTRA_REVIEW 0.25833952072482047 NA 7.573775299412842 false false NOT_RECOVERED 0 80 0 false false false
+
+EB 29706981
+INITIAL 1.046018924710426 1.046018924710426 7.167374460293791 true false CONTROL_ALERT 10 25 10 false false false
+CURRENT_COMMON_AGG 1.046018924710426 1.046018924710426 7.167374460293791 true false CONTROL_ALERT 10 25 10 false false false
+CURRENT_COMMON_NATIVE 1.046018924710426 1.046018924710426 7.135711562976523 true false CONTROL_ALERT 25 25 24 false false false
+STANDARD 1.0460076246651366 1.0460076246651366 7.3236192895628465 true false CONTROL_ALERT 25 25 24 false false false
+SHORT_REVIEW 0.5227376924003645 0.5227376924003645 8.031939915647088 true false CONTROL_ALERT 49 49 1 false false false
+ULTRA_REVIEW 0.2612430069730388 0.2612430069730388 8.053101265768204 true false PARTIAL 49 98 0 false false false

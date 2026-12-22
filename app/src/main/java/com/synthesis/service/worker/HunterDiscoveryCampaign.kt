@@ -5,10 +5,10 @@ internal enum class HunterDiscoveryCampaign {
     INDEX_ROSTER, NO_RECORDED_EVENTS, KNOWN_HOST_RESIDUALS, SINGLE_DIP_REVIEW;
 
     fun checkpoint(base: String): String = when (this) {
-        INDEX_ROSTER -> base
+        INDEX_ROSTER -> base + "physical_depth_v1_"
         SINGLE_DIP_REVIEW -> base + "campaign_" + name + "_"
         // A cursor meaning “standard band checked” cannot imply the short band was reviewed.
-        NO_RECORDED_EVENTS, KNOWN_HOST_RESIDUALS -> base + "campaign_" + name + "_native_review_v3_"
+        NO_RECORDED_EVENTS, KNOWN_HOST_RESIDUALS -> base + "campaign_" + name + "_native_review_v4_"
     }
 
     fun eligibility(membership: HunterCatalogueMembership): CampaignEligibility = when (this) {

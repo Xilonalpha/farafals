@@ -18,7 +18,8 @@ fun main(args:Array<String>) {
  // The external period is used only for the post-search identity assertion.
  check(abs(p - 1.522759) < .002 && fit.isSignificant && fit.sde >= HunterResiduals.minimumSde(1))
  check(HunterResiduals.coveragePass(1, fit.distinctTransitEpochsCount))
- check(HunterResiduals.depthGate(ppm) == HunterResiduals.DepthGate.ABOVE_RANGE)
+ // Reproduce the historical 30,000 ppm policy outcome without reapplying it in production.
+ check(ppm.isFinite() && ppm > 30_000.0)
  check(PlanetHunterPolicy.passesVeto(ab.oddEvenSigmaDiff, ab.secondarySnr))
  check(PlanetHunterPolicy.passesVeto(bb.oddEvenSigmaDiff, bb.secondarySnr))
  check(HunterResiduals.passesRepeat(1, h) && h.control == 0)
