@@ -9,3 +9,6 @@ app/src/main/assets/science/wasp39b-alderson-g395h.tbl -text -diff
 
 # Preserve raw native-SQLite benchmark receipts byte for byte.
 repair_audit/catalog_limits/host-benchmark/receipts/*.log whitespace=-blank-at-eof
+
+# Preserve frozen scientific study byte receipts, including CSV-writer CRLF.
+repair_audit/planet_hunter/scientific-acceptance-20261222/** -text whitespace=cr-at-eol,-blank-at-eof

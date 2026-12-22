@@ -1,0 +1,2 @@
+CP 95% maximum halfwidth <=0.10 all k requires n= 104
+observed rows 60 interval rows 95

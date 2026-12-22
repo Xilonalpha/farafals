@@ -54,3 +54,14 @@ rămas indisponibil (Harvard IO_InterruptedIOException, IDIA timeout,
 Strasbourg HTTP 404). Unul dintre două teste a eșuat exclusiv din această
 cauză; logul selectat este păstrat în CI_74DA4DE_INTERNATIONAL.log.
 Nu eliminăm aserțiunea și nu ocolim TLS.
+
+## Revizuirea criteriului științific (22 decembrie, 12:45 CET)
+
+Mandatul ulterior face obligatorie evaluarea științifică a sensibilității,
+falsurilor pozitive și FAP înainte de publicare. Candidatul tehnic 2a3dc7a
+rămâne conservat. [Dosarul științific în engleză](../planet_hunter/scientific-acceptance-20261222/REPORT.md)
+include protocolul predefinit și rezultatele noilor probe reale Kotlin, precum
+și controlul injecțiilor artificiale etichetate. Verdictul științific rămâne
+NEÎNDEPLINIT; nu activăm FAP, nu semnăm și nu publicăm. Separat, instrumentarea
+API31/32 a reprodus trunchierea etichetei de proveniență a cardului la 320dp;
+remedierea sursei necesită verificarea CI reală.

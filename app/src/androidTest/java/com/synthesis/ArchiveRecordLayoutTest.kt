@@ -114,7 +114,7 @@ class ArchiveRecordLayoutTest {
                 "archive_record_provenance","archive_record_disposition")) {
                 val b = node(tag).getUnclippedBoundsInRoot()
                 val layout = textLayout(tag)
-                assertFalse("$case $tag clipped", layout.hasVisualOverflow)
+                assertFalse("$case $tag clipped: size=${layout.size}, paragraph=${layout.multiParagraph.width}x${layout.multiParagraph.height}, lines=${layout.lineCount}, bounds=$b", layout.hasVisualOverflow)
                 assertTrue("$case $tag extends outside card", b.left >= card.left-1.dp && b.right <= card.right+1.dp)
             }
             assertEquals(case.candidate.toiId, textLayout("archive_record_title").layoutInput.text.text)

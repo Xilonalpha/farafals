@@ -753,50 +753,43 @@ fun ExoplanetCandidateCard(
             }
 
             Spacer(Modifier.height(6.dp))
-            // A single wrapping badge group for both combined and NASA pages.
-            // Source provenance remains visible even when the source enum itself
-            // merely repeats the confirmed disposition.
-            FlowRow(
-                modifier = Modifier.fillMaxWidth().testTag("archive_record_badges"),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                val sourceLabel = archiveCardSourceLabel(candidate)
-                Surface(
-                    color = Color(candidate.catalogSource.badgeColorHex).copy(alpha = 0.2f),
-                    shape = RoundedCornerShape(6.dp)
-                ) {
-                    Text(
-                        listOfNotNull(tr(provenanceLabel), sourceLabel?.let { tr(it) }).joinToString(" • "),
-                        color = Color(candidate.catalogSource.badgeColorHex),
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            .testTag("archive_record_provenance"),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
-
-                DispositionBadge(candidate.disposition, Modifier.testTag("archive_record_disposition"))
-
-                if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
-                    Surface(color = Color(0xFFFF1744).copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                        Text(if (candidate.officialToiId == null) "TIC • TOI status not established" else "TIC with catalog TOI match", color = Color(0xFFFF5252), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+            // Give provenance and disposition definite widths instead of
+            // FlowRow's intrinsic badge constraints (a clipped label was
+            // reproduced by the API 31/32 instrumented 320 dp test).
+            // On narrow layouts or large fonts, each text can use an entire row.
+            val sourceLabel = archiveCardSourceLabel(candidate)
+            val originText = listOfNotNull(tr(provenanceLabel), sourceLabel?.let { tr(it) }).joinToString(" • ")
+            BoxWithConstraints(Modifier.fillMaxWidth().testTag("archive_record_badges")) {
+                val sideBySide = maxWidth / LocalDensity.current.fontScale >= 360.dp
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (sideBySide) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ArchiveStatusLabel(originText, Color(candidate.catalogSource.badgeColorHex),
+                                containerModifier = Modifier.weight(2f), textModifier = Modifier.testTag("archive_record_provenance"))
+                            DispositionBadge(candidate.disposition, Modifier.testTag("archive_record_disposition"),
+                                containerModifier = Modifier.weight(1f), fullWidthText = true)
+                        }
+                    } else {
+                        ArchiveStatusLabel(originText, Color(candidate.catalogSource.badgeColorHex),
+                            containerModifier = Modifier.fillMaxWidth(), textModifier = Modifier.testTag("archive_record_provenance"))
+                        DispositionBadge(candidate.disposition, Modifier.testTag("archive_record_disposition"),
+                            containerModifier = Modifier.fillMaxWidth(), fullWidthText = true)
                     }
-                }
-                if (populationFlags.inHabitableZone) {
-                    Surface(color = AccentCyan.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                        Text("HABITABLE ZONE", color = AccentCyan, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    if (candidate.catalogSource == ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                        ArchiveStatusLabel(if (candidate.officialToiId == null) "TIC • TOI status not established" else "TIC with catalog TOI match",
+                            Color(0xFFFF5252), containerModifier = Modifier.fillMaxWidth(), bold = true)
                     }
-                }
-                similarity?.let { esi ->
-                    if (esi >= 0.70f) {
-                        Surface(color = AccentGreen.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                            Text("${tr("Radius–Teq similarity")}: ${String.format(Locale.US, "%.2f", esi)} / 1", color = AccentGreen, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    if (populationFlags.inHabitableZone) {
+                        ArchiveStatusLabel("HABITABLE ZONE", AccentCyan, containerModifier = Modifier.fillMaxWidth())
+                    }
+                    similarity?.let { esi ->
+                        if (esi >= 0.70f) {
+                            ArchiveStatusLabel("${tr("Radius–Teq similarity")}: ${String.format(Locale.US, "%.2f", esi)} / 1",
+                                AccentGreen, containerModifier = Modifier.fillMaxWidth())
                         }
                     }
-                }
-                if (populationFlags.unvetted && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
-                    Surface(color = AccentAmber.copy(alpha = 0.2f), shape = RoundedCornerShape(4.dp)) {
-                        Text("UNVETTED SIGNAL", color = AccentAmber, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    if (populationFlags.unvetted && candidate.catalogSource != ExoplanetCatalogSource.PURE_TIC_CATALOG) {
+                        ArchiveStatusLabel("UNVETTED SIGNAL", AccentAmber, containerModifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -1004,7 +997,31 @@ internal fun archiveCardSourceLabel(candidate: ExoplanetCandidate): String? {
 }
 
 @Composable
-fun DispositionBadge(disposition: TfopwgDisposition, modifier: Modifier = Modifier) {
+private fun ArchiveStatusLabel(
+    label: String,
+    color: Color,
+    containerModifier: Modifier,
+    textModifier: Modifier = Modifier,
+    bold: Boolean = false
+) {
+    Surface(modifier = containerModifier, color = color.copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
+        Text(
+            label,
+            color = color,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp).then(textModifier),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (bold) FontWeight.Bold else null
+        )
+    }
+}
+
+@Composable
+fun DispositionBadge(
+    disposition: TfopwgDisposition,
+    modifier: Modifier = Modifier,
+    containerModifier: Modifier = Modifier,
+    fullWidthText: Boolean = false
+) {
     val (color, label) = when (disposition) {
         TfopwgDisposition.PC, TfopwgDisposition.CANDIDATE -> AccentCyan to "CANDIDATE"
         TfopwgDisposition.APC -> AccentAmber to "AMBIGUOUS"
@@ -1013,11 +1030,11 @@ fun DispositionBadge(disposition: TfopwgDisposition, modifier: Modifier = Modifi
         TfopwgDisposition.FP, TfopwgDisposition.FA -> AccentRed to "FALSE POSITIVE"
         else -> TextSecondary to disposition.name
     }
-    Surface(color = color.copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
+    Surface(modifier = containerModifier, color = color.copy(alpha = 0.2f), shape = RoundedCornerShape(6.dp)) {
         Text(
             label,
             color = color,
-            modifier = modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = (if (fullWidthText) Modifier.fillMaxWidth() else Modifier).padding(horizontal = 6.dp, vertical = 2.dp).then(modifier),
             style = MaterialTheme.typography.labelSmall
         )
     }

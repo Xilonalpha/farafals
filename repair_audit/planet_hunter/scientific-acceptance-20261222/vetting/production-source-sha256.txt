@@ -1,0 +1,3 @@
+d9cf6a4a1be0e3ed47f7a74fb92631646e56fdc86f5495bb93645b87730939dd  repo/app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
+018f25a93106425876966ae89791d80bddb74f57f2800cfdb859decbb46a95e6  repo/app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt
+9c5e36dd2cd7f92f377317128beffe625f376e6c073c46017bd0f82beb80aa1f  repo/app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
