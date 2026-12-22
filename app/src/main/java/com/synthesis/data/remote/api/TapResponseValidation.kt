@@ -19,6 +19,23 @@ internal fun JsonObject.requireTapRows(): JsonArray {
     return rows.asJsonArray
 }
 
+/** Positional decoders must also bind the names and order of the requested columns. */
+internal fun JsonObject.requireTapRows(expectedColumns: List<String>): JsonArray {
+    val rows = requireTapRows()
+    val names = getAsJsonArray("metadata").map { item ->
+        require(item.isJsonObject) { "Invalid TAP column metadata" }
+        val name = item.asJsonObject.get("name")
+        require(name != null && name.isJsonPrimitive && name.asJsonPrimitive.isString) {
+            "Missing TAP column name"
+        }
+        name.asString.lowercase(java.util.Locale.ROOT)
+    }
+    require(names == expectedColumns.map { it.lowercase(java.util.Locale.ROOT) }) {
+        "Unexpected TAP column names/order"
+    }
+    return rows
+}
+
 internal fun JsonObject.hasTapProbeRow(): Boolean = requireTapRows().any { row ->
     row.asJsonArray.size() == 1 && row.asJsonArray[0].isJsonPrimitive &&
         row.asJsonArray[0].asString.isNotBlank()

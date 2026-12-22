@@ -560,16 +560,26 @@ class VisualAuditCaptureTest {
                     useUnmergedTree = true
                 ).assertExists()
             }
+            val metricGrid = if (stage == "after") when (module) {
+                AdvancedTab.BIG_BANG_COSMOLOGY -> "cosmology_planck_metrics"
+                AdvancedTab.SPACE_WEATHER -> "noaa_solar_metrics"
+                else -> null
+            } else null
+            // The FLRW snapshot is computed by produceState on Dispatchers.Default.
+            // Two submitted frames do not prove that the calculation completed:
+            // a real CI capture showed only the progress indicator. Await the
+            // actual metric node before the capture; missing content still fails.
+            if (metricGrid != null) {
+                ui.waitUntil(timeoutMillis = 30_000) {
+                    ui.onAllNodesWithTag(metricGrid, useUnmergedTree = true)
+                        .fetchSemanticsNodes().isNotEmpty()
+                }
+            }
             awaitAdvancedPanelFrames()
             capture("$title-panel")
             if (stage == "after" && module != AdvancedTab.AR_SKY_CAMERA) {
                 recordErgonomics("$title-panel", "advanced_lab_header")
                 recordVisibleErgonomics("$title-panel", "advanced_access_badge")
-                val metricGrid = when (module) {
-                    AdvancedTab.BIG_BANG_COSMOLOGY -> "cosmology_planck_metrics"
-                    AdvancedTab.SPACE_WEATHER -> "noaa_solar_metrics"
-                    else -> null
-                }
                 if (metricGrid != null) {
                     tag(metricGrid).performScrollTo().assertIsDisplayed()
                     awaitAdvancedPanelFrames()

@@ -1,6 +1,7 @@
 package com.synthesis.engine.xilon
 
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import okhttp3.FormBody
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -57,4 +58,66 @@ class EsoUwsTransportTest {
         assertEquals(listOf("POST /tap_obs/async", "POST /tap_obs/async/test-job",
             "GET /tap_obs/async/test-job/phase", "GET /tap_obs/async/test-job/results/result"),seen)
     } }
+    @Test fun abortsOnlyOwnUnfinishedJobWithoutMaskingFailure() = runBlocking {
+        for (abortCode in listOf(303,503)) {
+            val actions = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val diagnostics = mutableListOf<String>()
+            val client = OkHttpClient.Builder().followRedirects(false).addInterceptor { chain ->
+                val request = chain.request()
+                val path = request.url.encodedPath
+                val response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("transport test")
+                when {
+                    path.endsWith("/async") -> response.code(303).header("Location",job).body("".toResponseBody())
+                    path.endsWith("/test-job") -> {
+                        assertEquals(job,request.url.toString())
+                        val body = request.body as FormBody
+                        assertEquals("PHASE",body.name(0))
+                        actions += body.value(0)
+                        response.code(if (body.value(0) == "RUN") 303 else abortCode)
+                            .header("Location",job).body("".toResponseBody())
+                    }
+                    path.endsWith("/phase") -> response.code(200).body("ERROR".toResponseBody())
+                    else -> error("Unexpected request")
+                }.build()
+            }.build()
+            val failure = runCatching {
+                InternationalCatalogAudit.fetchEsoUws(url,client) { diagnostics += it }
+            }.exceptionOrNull()
+            assertTrue(failure is java.io.IOException)
+            assertEquals("ESO UWS did not complete",failure?.message)
+            assertEquals(listOf("RUN","ABORT"),actions)
+            assertEquals(listOf(if (abortCode == 303) "ESO UWS abort requested"
+                else "ESO UWS abort unconfirmed HTTP_503"),diagnostics)
+        }
+    }
+    @Test fun cancellationAbortsRunningJobAndDoesNotDeleteResult() = runBlocking {
+        val polled = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val actions = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val client = OkHttpClient.Builder().followRedirects(false).addInterceptor { chain ->
+            val request = chain.request()
+            val response = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("transport test")
+            when {
+                request.url.encodedPath.endsWith("/async") ->
+                    response.code(303).header("Location",job).body("".toResponseBody())
+                request.url.encodedPath.endsWith("/test-job") -> {
+                    assertEquals(job,request.url.toString())
+                    val body = request.body as FormBody
+                    assertEquals("PHASE",body.name(0))
+                    actions += body.value(0)
+                    response.code(303).header("Location",job).body("".toResponseBody())
+                }
+                request.url.encodedPath.endsWith("/phase") -> {
+                    polled.complete(Unit)
+                    response.code(200).body("EXECUTING".toResponseBody())
+                }
+                else -> error("Unexpected request")
+            }.build()
+        }.build()
+        val running = launch { InternationalCatalogAudit.fetchEsoUws(url,client) }
+        kotlinx.coroutines.withTimeout(3_000) { polled.await() }
+        running.cancel()
+        running.join()
+        assertTrue(running.isCancelled)
+        assertEquals(listOf("RUN","ABORT"),actions)
+    }
 }

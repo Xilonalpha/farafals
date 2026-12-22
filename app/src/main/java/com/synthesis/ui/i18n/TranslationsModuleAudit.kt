@@ -3,6 +3,7 @@ package com.synthesis.ui.i18n
 /** Exact, user-facing labels and format templates in existing scientific panels. */
 internal object TranslationsModuleAudit {
     val entries = listOf(
+        QuadText("Model calculations with preset or edited parameters.", "Calcule de model cu parametri prestabiliți sau editați.", "Calcoli del modello con parametri preimpostati o modificati.", "Modellberechnungen mit voreingestellten oder bearbeiteten Parametern."),
         QuadText("Binning (1x1–4x4)", "Grupare pixeli (1x1–4x4)", "Raggruppamento dei pixel (1x1–4x4)", "Pixel-Binning (1x1–4x4)"),
         QuadText("Antarctica", "Antarctica", "Antartide", "Antarktis"),
         QuadText("NASA Atmospheres", "Atmosfere planetare NASA", "Atmosfere planetarie NASA", "NASA-Planetenatmosphären"),

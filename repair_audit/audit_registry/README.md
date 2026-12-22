@@ -26,3 +26,5 @@ Lot pe subsisteme: [corecții, surse și limite](lot-subsystems.md).
 Lot Hunter: [FITS, ephemeride și exporturi](lot-hunter-evidence.md).
 
 Reconciliere exactă: [recensământ, probe și testele pe telefon](lot-census-2026-12-21.md).
+
+Lot 2026-12-22: [dovezi pe grupuri SCI-201–234, schema Gaia, actualitatea paginilor și ESO UWS](../planet_hunter/established-methods-20261222/REPORT.md). Trei remedieri testate pe sursele Kotlin reale; nu se atribuie arbitrar identificatori individuali celor descriși grupat. Verificarea integrală a celor 1.276 rămâne deschisă.

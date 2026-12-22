@@ -357,7 +357,8 @@ class RealVettingEngine @Inject constructor(
             val schema = if (release == "DR4") "gaiadr4" else "gaiadr3"
             val region = "FROM $schema.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', $raDeg, $decDeg, $radiusDeg))"
             suspend fun countSources(): Long {
-                val rows = gaiaApi.queryGaiaTap(query = "SELECT COUNT(*) $region").requireTapRows()
+                val rows = gaiaApi.queryGaiaTap(query = "SELECT COUNT(*) AS source_count $region")
+                    .requireTapRows(listOf("source_count"))
                 require(rows.size() == 1 && rows[0].asJsonArray.size() == 1)
                 return rows[0].asJsonArray[0].asString.toLong().also { require(it >= 0L) }
             }
@@ -371,7 +372,8 @@ class RealVettingEngine @Inject constructor(
             while (received < expected) {
                 val page = gaiaApi.queryGaiaTap(query =
                     "SELECT TOP 500 source_id, ra, dec, phot_g_mean_mag, ruwe, parallax " +
-                    "$region AND source_id > $lastId ORDER BY source_id").requireTapRows()
+                    "$region AND source_id > $lastId ORDER BY source_id")
+                    .requireTapRows(listOf("source_id","ra","dec","phot_g_mean_mag","ruwe","parallax"))
                 require(page.size() in 1..500)
                 for (elem in page) {
                     require(elem.isJsonArray)
@@ -430,7 +432,8 @@ class RealVettingEngine @Inject constructor(
             var verified = 0L
             while (true) {
                 val p = gaiaApi.queryGaiaTap(query =
-                    "SELECT TOP 500 source_id $region AND source_id > ${second.lastId} ORDER BY source_id").requireTapRows()
+                    "SELECT TOP 500 source_id $region AND source_id > ${second.lastId} ORDER BY source_id")
+                    .requireTapRows(listOf("source_id"))
                 require(p.size() <= 500)
                 if (p.size() == 0) break
                 for (raw in p) {

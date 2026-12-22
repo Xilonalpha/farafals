@@ -352,6 +352,8 @@ internal object InternationalCatalogAudit {
             var endpoint=base
             var firstTime:Long?=null
             var lastTime:Long?=null
+            var oldestTime:Long?=null
+            var newestTime:Long?=null
             var restarted=false
             var firstRows:List<List<String>>?=null
             var mark:List<String>?=null
@@ -394,6 +396,8 @@ internal object InternationalCatalogAudit {
                 endpoint=receipt.endpoint
                 pages++
                 lastTime=receipt.checkedAt
+                oldestTime=minOf(oldestTime ?: receipt.checkedAt, receipt.checkedAt)
+                newestTime=maxOf(newestTime ?: receipt.checkedAt, receipt.checkedAt)
                 mark=decoded.mark
                 complete=decoded.rows.isEmpty()
                 accepted.addAll(decoded.rows.map { row ->
@@ -403,11 +407,15 @@ internal object InternationalCatalogAudit {
                 })
                 after=decoded.end
             }
+            fun entireSweepFresh(now:Long):Boolean =
+                oldestTime?.let { now-it in 0..COMPLETE_CACHE_AGE_MS } == true &&
+                    newestTime?.let { now-it in 0..COMPLETE_CACHE_AGE_MS } == true
             fun result(reason:String?=null) =
                 evidence(s,accepted,ra,dec,endpoint,pages,complete,if (complete) null else after).copy(
                     checkedAtMillis=lastTime ?: System.currentTimeMillis(), restoredPages=restored,
                     firstPageAtMillis=firstTime, continuationReason=listOfNotNull(
-                        if (restarted) "SOURCE_CHANGED_PREVIOUS_SWEEP_PRESERVED" else null, reason
+                        if (restarted) "SOURCE_CHANGED_PREVIOUS_SWEEP_PRESERVED" else null,
+                        if (complete && !entireSweepFresh(System.currentTimeMillis())) "POPULATION_RECEIPTS_OUTSIDE_FRESHNESS_WINDOW" else null, reason
                     ).takeIf { it.isNotEmpty() }?.joinToString("; "))
             try {
                 journal?.replay(ensureActive = { context.ensureActive() }) { receipt ->
@@ -424,7 +432,7 @@ internal object InternationalCatalogAudit {
                     }
                 }
 
-                if (complete && System.currentTimeMillis() - requireNotNull(lastTime) in 0..COMPLETE_CACHE_AGE_MS)
+                if (complete && entireSweepFresh(System.currentTimeMillis()))
                     return@withLock result()
                 if (complete) {
                     // Start a new sweep only for an expired complete checkpoint.
@@ -436,7 +444,7 @@ internal object InternationalCatalogAudit {
                     context.ensureActive()
                     journal?.preserveSuperseded()
                     journal?.append(receipt)
-                    accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
+                    accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false; oldestTime=null; newestTime=null
                     accept(receipt,fresh)
                     if (complete) return@withLock result()
                 } else if (restored > 0) {
@@ -452,7 +460,7 @@ internal object InternationalCatalogAudit {
                     if (first.rows != firstRows || first.mark != mark) {
                         journal?.preserveSuperseded()
                         journal?.append(receipt)
-                        accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false
+                        accepted.clear(); pages=0; restored=0; after=null; mark=null; complete=false; oldestTime=null; newestTime=null
                         restarted=true
                         accept(receipt,first)
                         if (complete) return@withLock result()
@@ -513,7 +521,8 @@ internal object InternationalCatalogAudit {
     /** ESO's documented UWS flow: create, start on the job URL, poll phase, fetch actual CSV.
      * Each page remains tied to the exact ADQL and cursor; an unfinished job is not an empty page.
      */
-    internal suspend fun fetchEsoUws(queryUrl:String, transport:OkHttpClient=esoUwsClient):Pair<String,String> {
+    internal suspend fun fetchEsoUws(queryUrl:String, transport:OkHttpClient=esoUwsClient,
+                                     diagnostic:(String)->Unit = {}):Pair<String,String> {
         val sync = queryUrl.toHttpUrl()
         require(sync.isHttps && sync.host == ESO_TAP_HOST && sync.port == 443 && sync.encodedPath == "/tap_obs/sync")
         val async = "https://$ESO_TAP_HOST$ESO_UWS_PATH".toHttpUrl()
@@ -525,35 +534,59 @@ internal object InternationalCatalogAudit {
             if (it.code != 303) throw CatalogHttpException(it.code)
             esoJobLocation(async,it.header("Location"))
         }
-        currentCoroutineContext().ensureActive()
-        readCall(transport.newCall(request(job).post(FormBody.Builder().add("PHASE","RUN").build()).build())) {
-            if (it.code != 303) throw CatalogHttpException(it.code)
-            require(esoJobLocation(job,it.header("Location")) == job)
-        }
-        val phaseUrl = job.newBuilder().addPathSegment("phase").build()
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(70)
-        while (System.nanoTime() < deadline) {
+        var completed = false
+        try {
             currentCoroutineContext().ensureActive()
-            val phase = readCall(transport.newCall(request(phaseUrl).build())) {
-                if (!it.isSuccessful) throw CatalogHttpException(it.code)
-                check(it.request.url == phaseUrl)
-                readCompleteUtf8(it,128).trim()
+            readCall(transport.newCall(request(job).post(FormBody.Builder().add("PHASE","RUN").build()).build())) {
+                if (it.code != 303) throw CatalogHttpException(it.code)
+                require(esoJobLocation(job,it.header("Location")) == job)
             }
-            when (phase) {
-                "COMPLETED" -> {
-                    val result = job.newBuilder().addPathSegments("results/result").build()
-                    return readCall(transport.newCall(request(result).build())) {
-                        if (!it.isSuccessful) throw CatalogHttpException(it.code)
-                        check(it.request.url == result)
-                        require(it.body?.contentType()?.let { type -> type.type=="text" && type.subtype=="csv" } == true)
-                        readCompleteUtf8(it,InternationalPageJournal.MAX_BODY_BYTES) to result.toString()
-                    }
+            val phaseUrl = job.newBuilder().addPathSegment("phase").build()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(70)
+            while (System.nanoTime() < deadline) {
+                currentCoroutineContext().ensureActive()
+                val phase = readCall(transport.newCall(request(phaseUrl).build())) {
+                    if (!it.isSuccessful) throw CatalogHttpException(it.code)
+                    check(it.request.url == phaseUrl)
+                    readCompleteUtf8(it,128).trim()
                 }
-                "PENDING","QUEUED","EXECUTING" -> delay(1500)
-                else -> throw java.io.IOException("ESO UWS did not complete")
+                when (phase) {
+                    "COMPLETED" -> {
+                        val result = job.newBuilder().addPathSegments("results/result").build()
+                        val page = readCall(transport.newCall(request(result).build())) {
+                            if (!it.isSuccessful) throw CatalogHttpException(it.code)
+                            check(it.request.url == result)
+                            require(it.body?.contentType()?.let { type -> type.type=="text" && type.subtype=="csv" } == true)
+                            readCompleteUtf8(it,InternationalPageJournal.MAX_BODY_BYTES) to result.toString()
+                        }
+                        completed = true
+                        return page
+                    }
+                    "PENDING","QUEUED","EXECUTING" -> delay(1500)
+                    else -> throw java.io.IOException("ESO UWS did not complete")
+                }
+            }
+            throw java.net.SocketTimeoutException("ESO UWS phase deadline")
+        } finally {
+            // Abort only this application's verified unfinished job, never
+            // delete results or follow an arbitrary redirect. Retain the
+            // original exception/cancellation even if cleanup fails.
+            if (!completed) withContext(NonCancellable) {
+                val outcome = try {
+                    val abort = transport.newCall(request(job).post(
+                        FormBody.Builder().add("PHASE","ABORT").build()).build())
+                    abort.timeout().timeout(5,TimeUnit.SECONDS)
+                    readCall(abort) {
+                        if (it.code != 303) throw CatalogHttpException(it.code)
+                        require(esoJobLocation(job,it.header("Location")) == job)
+                    }
+                    "ESO UWS abort requested"
+                } catch (e:Exception) {
+                    "ESO UWS abort unconfirmed " + failureCode(e)
+                }
+                runCatching { diagnostic(outcome) }
             }
         }
-        throw java.net.SocketTimeoutException("ESO UWS phase deadline")
     }
 
     suspend fun search(ra:Double,dec:Double, checkpointRoot:File?=null, selected:Set<String>?=null,
@@ -608,7 +641,7 @@ internal object InternationalCatalogAudit {
                         try {
                             val result=paged(s,url,ra,dec,checkpointRoot) { query ->
                                 ensureActive()
-                                if (s.cursorColumn == "obs_publisher_did") fetchEsoUws(query) else fetch(query)
+                                if (s.cursorColumn == "obs_publisher_did") fetchEsoUws(query, diagnostic=diagnostic) else fetch(query)
                             }
                             return@async result.copy(providerAttempts=failedAttempts.toList())
                         } catch (e:CancellationException) { throw e }

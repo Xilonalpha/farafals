@@ -18,4 +18,20 @@ class Tap105Test {
             assertTrue(runCatching { json(s).requireTapRows() }.isFailure)
         }
     }
+    @Test fun positionalColumnsMustMatchNamesAndOrder() {
+        val expected = listOf("source_id", "ra", "dec")
+        val valid = json("""{"metadata":[{"name":"SOURCE_ID"},{"name":"ra"},{"name":"DEC"}],"data":[[1,10,20]]}""")
+        assertEquals(1, valid.requireTapRows(expected).size())
+        for (invalid in listOf(
+            """{"metadata":[{"name":"source_id"},{"name":"dec"},{"name":"ra"}],"data":[[1,20,10]]}""",
+            """{"metadata":[{"name":"source_id"},{},{"name":"dec"}],"data":[[1,10,20]]}""",
+            """{"metadata":[{"name":"source_id"},{"name":null},{"name":"dec"}],"data":[[1,10,20]]}""",
+            """{"metadata":[{"name":"source_id"},{"name":123},{"name":"dec"}],"data":[[1,10,20]]}""",
+            """{"metadata":[{"name":"source_id"},{"name":"ra"},{"name":"ra"}],"data":[]}"""
+        )) {
+            assertThrows(IllegalArgumentException::class.java) { json(invalid).requireTapRows(expected) }
+        }
+        assertEquals(0, json("""{"metadata":[{"name":"SOURCE_ID"},{"name":"ra"},{"name":"dec"}],"data":[]}""")
+            .requireTapRows(expected).size())
+    }
 }

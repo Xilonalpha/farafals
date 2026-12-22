@@ -44,6 +44,7 @@ import com.synthesis.engine.xilon.predictSector
 import com.synthesis.engine.xilon.HunterWindowEvidence
 import com.synthesis.engine.xilon.HunterCorrelatedTransitDiagnostic
 import com.synthesis.engine.xilon.HunterReferenceTrend
+import com.synthesis.engine.xilon.HunterWotanReviewInput
 import com.synthesis.engine.xilon.HunterCrossTrendReview
 import com.synthesis.engine.xilon.HunterSecondaryModelShift
 import com.synthesis.engine.xilon.HunterNoiseEstimator
@@ -375,7 +376,8 @@ internal class HunterSurveyRunner @Inject constructor(
     private class UnusableCurve(val status: HunterStatus): Exception(status.encode())
     private data class Observed(val data: List<RawFitsCadence>,val digest: String,val rawCadences: Int,
                                 val nativeSampling: Boolean,val hunterGroupedTrend: Boolean,
-                                val referenceTrend: List<RawFitsCadence>? = null, val excludedErrors: Int = 0)
+                                val referenceTrend: List<RawFitsCadence>? = null, val excludedErrors: Int = 0,
+                                val wotanInput: HunterWotanReviewInput? = null)
 
     private suspend fun photometry(p: HunterProduct, state: State, product: HunterDownloadProduct,
                                   nativeSampling: Boolean, hunterGroupedTrend: Boolean = false): Observed {
@@ -417,7 +419,11 @@ internal class HunterSurveyRunner @Inject constructor(
                     ctx.ensureActive(); state.checkActive()
                 }
             } else null
-            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded)
+            val spareAfterReference = heap.maxMemory() - (heap.totalMemory() - heap.freeMemory())
+            val wotan = if (nativeSampling && hunterGroupedTrend &&
+                spareAfterReference > table.times.size.toLong() * 200L)
+                HunterWotanReviewInput(Triple(table.times,table.fluxes,checkNotNull(table.fluxErrors))) else null
+            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded,wotan)
         }
     }
 
@@ -724,6 +730,46 @@ internal class HunterSurveyRunner @Inject constructor(
                     }
                     receipt.put("individualCovarianceReview",conditional)
                 }
+                val wotan = JSONObject().put("scope","FIXED_A_CROSS_TREND_REVIEW_NO_PROMOTION")
+                    .put("method","WOTAN_2_0_BIWEIGHT")
+                    .put("upstreamCommit","207f4b6ba9224daffeebd4653fc69816836da84f")
+                    .put("windowDays",0.5).put("gapDays",0.25)
+                    .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                // Prefer native data, keep the same A ephemeris and independent
+                // B; this arm cannot choose candidates or override vetoes.
+                class WotanSliceExpired : Exception()
+                fun checkWotan() {
+                    check()
+                    if (sliceExpired()) throw WotanSliceExpired()
+                }
+                var wotanDeferred = false
+                val wotanReview = try {
+                    checkWotan()
+                    val wotanA = a.sectors.mapNotNull { checkWotan(); it.observation.wotanInput?.flatten(::checkWotan) }
+                    val wotanB = holdout.sectors.mapNotNull { checkWotan(); it.observation.wotanInput?.flatten(::checkWotan) }
+                    if (wotanA.size == a.sectors.size && wotanB.size == holdout.sectors.size)
+                        HunterCrossTrendReview.evaluate(residualA,availableB,wotanA.flatten(),wotanB.flatten(),
+                            epoch,period,duration,depth) { points ->
+                            checkWotan()
+                            val v = engine.computeOddEvenAndSecondary(points,period,epoch,duration)
+                            PlanetHunterPolicy.passesVeto(v.oddEvenSigmaDiff,v.secondarySnr)
+                        } else null
+                } catch (_: WotanSliceExpired) {
+                    wotanDeferred = true
+                    null
+                }
+                if (wotanReview == null) wotan.put("status", if (wotanDeferred) "DEFERRED_TIME_SLICE_NOT_EVALUATED"
+                    else "UNAVAILABLE_TREND_OR_CADENCE_ALIGNMENT")
+                else wotan.put("status","EVALUATED")
+                    .put("A_morphologyPass",wotanReview.alternate.aMorphology)
+                    .put("B_morphologyPass",wotanReview.alternate.bMorphology)
+                    .put("B_status",wotanReview.alternate.holdout.status)
+                    .put("B_supported",wotanReview.alternate.holdout.supported)
+                    .put("B_covered",wotanReview.alternate.holdout.covered)
+                    .put("B_controls",wotanReview.alternate.holdout.control)
+                    .put("B_controlCoverage",wotanReview.alternate.holdout.hasControlCoverage)
+                    .put("corroboratedReviewOnly",wotanReview.corroboratedReview)
+                receipt.put("wotanAlternate",wotan)
                 val aAlt = a.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 val bAlt = holdout.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 check()

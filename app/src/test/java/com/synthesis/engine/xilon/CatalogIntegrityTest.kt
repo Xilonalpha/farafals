@@ -182,4 +182,30 @@ class CatalogIntegrityTest {
         assertEquals(false,result.scopeReachedEnd)
         assertEquals("PAUSED_RESPONSE_IllegalArgumentException",result.continuationReason)
     }
+    @Test fun freshTerminalPageCannotRefreshStalePopulationPrefix() = kotlinx.coroutines.runBlocking {
+        val root = java.nio.file.Files.createTempDirectory("catalog-stale-prefix").toFile()
+        val base = source.urls.first()
+        try {
+            val identity = listOf("catalog-pages-v1",source.name,source.table.orEmpty(),
+                source.cursorColumn.orEmpty(),source.numericCursor.toString(),source.fields.joinToString(","),
+                source.query,base).joinToString("\u0000")
+            val journal = InternationalPageJournal(root,identity)
+            val first = audit.pageUrl(source,base,null)
+            val last = audit.pageUrl(source,base,"1")
+            val header = "oid,main_id,otype,ra,dec\n"
+            val now = System.currentTimeMillis()
+            journal.append(InternationalPageJournal.Page(first,first,header+"1,Old,Star,0,0",now-60*60_000L))
+            journal.append(InternationalPageJournal.Page(last,last,header,now))
+            val requests = mutableListOf<String>()
+            val result = audit.paged(source,base,0.0,0.0,root) { url ->
+                requests += url
+                (header + if (requests.size == 1) "2,New,Star,0,0" else "") to url
+            }
+            assertEquals(listOf(first,audit.pageUrl(source,base,"2")),requests)
+            assertEquals(true,result.scopeReachedEnd)
+            assertEquals(1,result.rows.size)
+            assertTrue(result.rows.single().contains("New"))
+            assertTrue(root.listFiles().orEmpty().any { ".superseded-" in it.name })
+        } finally { root.deleteRecursively() }
+    }
 }
