@@ -49,6 +49,11 @@ internal object TranslationsObservatory {
         QuadText("Stop Capture", "Stop Achiziție", "Ferma Acquisizione", "Aufnahme stoppen"),
         QuadText("TELESCOPE LOG", "JURNAL TELESCOP", "REGISTRO TELESCOPIO", "TELESKOP-PROTOKOLL"),
         QuadText("CURRENT TELESCOPE POSITION", "POZIȚIE CURENTĂ TELESCOP", "POSIZIONE ATTUALE TELESCOPIO", "AKTUELLE TELESKOPPOSITION"),
+        QuadText("SIMULATION ONLY", "DOAR SIMULARE", "SOLO SIMULAZIONE", "NUR SIMULATION"),
+        QuadText("SIMULATED POSITION", "POZIȚIE SIMULATĂ", "POSIZIONE SIMULATA", "SIMULIERTE POSITION"),
+        QuadText("PHYSICAL POSITION UNCONFIRMED", "POZIȚIE FIZICĂ NECONFIRMATĂ", "POSIZIONE FISICA NON CONFERMATA", "PHYSISCHE POSITION NICHT BESTÄTIGT"),
+        QuadText("SELECTED TARGET • MECHANICAL STATE UNCONFIRMED", "ȚINTĂ SELECTATĂ • STARE MECANICĂ NECONFIRMATĂ", "BERSAGLIO SELEZIONATO • STATO MECCANICO NON CONFERMATO", "AUSGEWÄHLTES ZIEL • MECHANISCHER ZUSTAND NICHT BESTÄTIGT"),
+        QuadText("SELECTED TARGET", "ȚINTĂ SELECTATĂ", "BERSAGLIO SELEZIONATO", "AUSGEWÄHLTES ZIEL"),
         QuadText("MECHANICAL STATE UNCONFIRMED", "STARE MECANICĂ NECONFIRMATĂ", "STATO MECCANICO NON CONFERMATO", "MECHANISCHER ZUSTAND NICHT BESTÄTIGT"),
         QuadText("⚠️ REQUEST STOP", "⚠️ SOLICITĂ OPRIREA", "⚠️ RICHIEDI L’ARRESTO", "⚠️ STOPP ANFORDERN"),
         QuadText("GoTo • Physical dispatch blocked: mount frame and mechanical limits are not verified.", "GoTo • Comandă fizică blocată: cadrul monturii și limitele mecanice nu sunt verificate.", "GoTo • Comando fisico bloccato: riferimenti e limiti meccanici della montatura non sono verificati.", "GoTo • Physischer Befehl gesperrt: Bezugssystem und mechanische Grenzen der Montierung sind nicht geprüft."),
@@ -72,7 +77,8 @@ internal object TranslationsObservatory {
         QuadText("Target Gaia Mag", "Mag Gaia Țintă", "Mag Gaia Bersaglio", "Ziel Gaia-Mag"),
         QuadText("Neighbor Gaia Mag", "Mag Gaia Vecin", "Mag Gaia Vicino", "Nachbar Gaia-Mag"),
         QuadText("Host Star Radius R* (R☉)", "Rază Stea Gazdă R* (R☉)", "Raggio Stella Ospite R* (R☉)", "Muttersternradius R* (R☉)"),
-        QuadText("RESCUE PLANET", "SALVEAZĂ PLANETA", "RECUPERA PIANETA", "PLANET RETTEN"),
+        QuadText("EVALUATE DILUTION", "EVALUEAZĂ DILUȚIA", "VALUTA LA DILUIZIONE", "VERDÜNNUNG BEWERTEN"),
+        QuadText("Manual dilution scenario", "Scenariu manual de diluție", "Scenario manuale di diluizione", "Manuelles Verdünnungsszenario"),
         QuadText("Target (e.g. TOI-700, WASP-39 b, K2-18 b)", "Țintă (ex: TOI-700, WASP-39 b, K2-18 b)", "Bersaglio (es. TOI-700, WASP-39 b, K2-18 b)", "Ziel (z. B. TOI-700, WASP-39 b, K2-18 b)"),
 
         // AR Sky Camera & Telescope Vision

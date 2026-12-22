@@ -49,6 +49,13 @@ internal fun parseOfficialNeoVectors(json: String, number: String, firstJd: Doub
     require(header("Output type") == "GEOMETRIC cartesian states")
     require(report.substringBefore("\$\$SOE").contains("JDTDB"))
     require(report.contains("\$\$SOE") && report.contains("\$\$EOE"))
+    // This route requests four daily TDB dates at midnight. Check the two
+    // redundant epoch representations agree without assigning UTC to TDB.
+    val epochDay = firstJd - 2440587.5
+    require(epochDay.isFinite() && epochDay == epochDay.toLong().toDouble())
+    val calendarStart = LocalDate.ofEpochDay(epochDay.toLong())
+    require(calendarStart.year >= 1583)
+    val tdbDate = java.time.format.DateTimeFormatter.ofPattern("uuuu-MMM-dd", java.util.Locale.ENGLISH)
     val rows = report.substringAfter("\$\$SOE").substringBefore("\$\$EOE")
         .lineSequence().filter { it.isNotBlank() }.take(5).map { line ->
             line.trim().trimEnd(',').split(',').map(String::trim).also { x ->
@@ -57,7 +64,12 @@ internal fun parseOfficialNeoVectors(json: String, number: String, firstJd: Doub
             }
         }.toList()
     require(rows.size == 4 && rows.withIndex().all { (i, row) ->
-        kotlin.math.abs(row[0].toDouble() - firstJd - i) < 1e-8
+        val dayText = "A.D. ${calendarStart.plusDays(i.toLong()).format(tdbDate)} 00:00:00"
+        val calendarText = row[1]
+        val validCalendar = calendarText == dayText ||
+            (calendarText.startsWith("$dayText.") &&
+                calendarText.substringAfter("$dayText.").let { it.isNotEmpty() && it.all { digit -> digit == '0' } })
+        kotlin.math.abs(row[0].toDouble() - firstJd - i) < 1e-8 && validCalendar
     })
     return OfficialNeoVectors(target, rows)
 }
@@ -111,6 +123,7 @@ internal fun parseOfficialEsaEphemerides(reply: String, date: LocalDate): List<L
         require(f.subList(5, 11).all { it.toDoubleOrNull()?.isFinite() == true })
         require(f[5].toInt() in 0..23 && f[6].toInt() in 0..59 && f[7].toDouble() in 0.0..<60.0)
         require(f[8].toInt() in -90..90 && f[9].toInt() in 0..59 && f[10].toDouble() in 0.0..<60.0)
+        require(kotlin.math.abs(f[8].toInt()) != 90 || (f[9].toInt() == 0 && f[10].toDouble() == 0.0))
         require(f.subList(26, 28).all { it.endsWith('"') && it.dropLast(1).toDoubleOrNull()?.let { n -> n.isFinite() && n >= 0.0 } == true })
         require(f[28].toDoubleOrNull()?.isFinite() == true)
         listOf(day.toString(), f[4], f.subList(5, 8).joinToString(" "), f.subList(8, 11).joinToString(" "), f[26], f[27], f[28])

@@ -16,6 +16,31 @@ class OfficialNeoEphemerisTest {
         assertTrue(runCatching { parseOfficialNeoVectors(json, "433", 2440587.5 + date.toEpochDay()) }.isFailure)
         assertTrue(runCatching { parseOfficialNeoVectors(json.replace("KM-S", "AU-D"), "99942", 2440587.5 + date.toEpochDay()) }.isFailure)
     }
+    @Test fun exactPublicHorizonsSecondDateFixture() {
+        val day = LocalDate.of(2026, 12, 22)
+        val data = parseOfficialNeoVectors(fixture("horizons-2026-12-22.json"), "99942", 2440587.5 + day.toEpochDay())
+        assertEquals(4, data.rows.size)
+        assertTrue(data.rows.first()[1].startsWith("A.D. 2026-Dec-22"))
+    }
+    @Test fun contradictoryTdbCalendarIsRejected() {
+        val json = fixture("horizons.json")
+        val modified = json.replace(
+            "2461393.500000000, A.D. 2026-Dec-19 00:00:00.0000",
+            "2461393.500000000, A.D. 2026-Dec-20 00:00:00.0000"
+        )
+        assertNotEquals(json, modified)
+        assertTrue(runCatching { parseOfficialNeoVectors(modified, "99942", 2440587.5 + date.toEpochDay()) }.isFailure)
+    }
+    @Test fun declinationCannotExceedPoleEvenWithValidComponents() {
+        val body = fixture("esa-ephem.txt")
+        for (invalid in listOf("-90 54 50.39", "+90  0  0.01")) {
+            val modified = body.replaceFirst("-16 54 50.39", invalid)
+            assertNotEquals(body, modified)
+            assertTrue(runCatching { parseOfficialEsaEphemerides(modified, date) }.isFailure)
+        }
+        val pole = body.replaceFirst("-16 54 50.39", "-90 0 0.00")
+        assertTrue(parseOfficialEsaEphemerides(pole, date).first()[3].startsWith("-90"))
+    }
     @Test fun exactPublicEsaFixture() {
         val body = fixture("esa-ephem.txt")
         val rows = parseOfficialEsaEphemerides(body, date)

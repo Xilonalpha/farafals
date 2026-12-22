@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Visibility
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -52,7 +54,7 @@ fun ApiKeysSettingsDialog(
     var saveError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSaving) onDismiss() },
         containerColor = DarkSurface,
         icon = {
             Icon(Icons.Default.Key, contentDescription = null, tint = AccentCyan, modifier = Modifier.size(28.dp))
@@ -111,6 +113,7 @@ fun ApiKeysSettingsDialog(
                     value = groqInput,
                     onValueChange = { groqInput = it },
                     visible = showGroq,
+                    readOnly = isSaving,
                     onToggleVisible = { showGroq = !showGroq },
                     fieldTestTag = "settings_groq_key_input"
                 )
@@ -124,6 +127,7 @@ fun ApiKeysSettingsDialog(
                     value = mistralInput,
                     onValueChange = { mistralInput = it },
                     visible = showMistral,
+                    readOnly = isSaving,
                     onToggleVisible = { showMistral = !showMistral },
                     fieldTestTag = "settings_mistral_key_input"
                 )
@@ -137,6 +141,7 @@ fun ApiKeysSettingsDialog(
                     value = nasaInput,
                     onValueChange = { nasaInput = it },
                     visible = showNasa,
+                    readOnly = isSaving,
                     onToggleVisible = { showNasa = !showNasa },
                     fieldTestTag = "settings_nasa_key_input"
                 )
@@ -218,6 +223,7 @@ private fun ApiKeyFieldSection(
     value: String,
     onValueChange: (String) -> Unit,
     visible: Boolean,
+    readOnly: Boolean,
     onToggleVisible: () -> Unit,
     fieldTestTag: String
 ) {
@@ -246,6 +252,8 @@ private fun ApiKeyFieldSection(
             value = value,
             onValueChange = onValueChange,
             singleLine = true,
+            readOnly = readOnly,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrect = false),
             placeholder = { Text(placeholder, color = TextSecondary.copy(alpha = 0.6f), fontSize = 12.sp) },
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = {

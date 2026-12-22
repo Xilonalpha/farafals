@@ -321,3 +321,11 @@ residual_replay and roman passed. Both host visual shell scripts passed
 `bash -n`. The exact parent matrix exposed 60/60 named jobs on ten
 workflows at 02:06 UTC, all queued without an assigned runner. No Android
 device result or signed artifact is established by these checks.
+
+## Frozen product scope and acceptance
+
+See [the finite release checklist and deduplicated audit census](ACCEPTANCE_FROZEN_RO.md).
+No new features or research-only engine rollout, no signing or publication.
+Correct existing active defects and preserve legitimate limits. Completing a
+host build, producing an unsigned artifact or recovering a diagnostic period
+does not clear the Android, independent scientific or physical-device gates.

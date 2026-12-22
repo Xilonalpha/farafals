@@ -1058,7 +1058,9 @@ private fun TelescopeControlView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("POZIȚIE CURENTĂ TELESCOP", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                            val isSimulation = telemetry.connectionMode == MountConnectionMode.SIMULATION_MODE
+                            Text(if (isSimulation) "SIMULATED POSITION" else "PHYSICAL POSITION UNCONFIRMED",
+                                style = MaterialTheme.typography.labelSmall, color = TextSecondary)
                             Text(
                                 "Țintă: ${telemetry.targetName ?: "Stea / Coordonate Curente"}",
                                 style = MaterialTheme.typography.titleSmall,
@@ -1066,10 +1068,10 @@ private fun TelescopeControlView(
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
-                            Text("RA: ${telemetry.currentRaFormatted}", style = MaterialTheme.typography.titleMedium, color = AccentCyan)
-                            Text("Dec: ${telemetry.currentDecFormatted}", style = MaterialTheme.typography.titleMedium, color = AccentCyan)
-                            val altText = telemetry.currentAltitudeDeg?.let { String.format(java.util.Locale.US, "%.1f°", it) } ?: "N/A (GPS lipsă)"
-                            val azText = telemetry.currentAzimuthDeg?.let { String.format(java.util.Locale.US, "%.1f°", it) } ?: "N/A"
+                            Text("RA: ${if (isSimulation) telemetry.currentRaFormatted else "N/A"}", style = MaterialTheme.typography.titleMedium, color = AccentCyan)
+                            Text("Dec: ${if (isSimulation) telemetry.currentDecFormatted else "N/A"}", style = MaterialTheme.typography.titleMedium, color = AccentCyan)
+                            val altText = telemetry.currentAltitudeDeg?.takeIf { isSimulation }?.let { String.format(java.util.Locale.US, "%.1f°", it) } ?: "N/A"
+                            val azText = telemetry.currentAzimuthDeg?.takeIf { isSimulation }?.let { String.format(java.util.Locale.US, "%.1f°", it) } ?: "N/A"
                             Text(
                                 "Alt: $altText • Az: $azText",
                                 style = MaterialTheme.typography.bodySmall,
@@ -1114,6 +1116,9 @@ private fun TelescopeControlView(
                                 drawLine(Color(0xFF1E293B), Offset(gx, 0f), Offset(gx, h), strokeWidth = 1f)
                                 drawLine(Color(0xFF1E293B), Offset(0f, gy), Offset(w, gy), strokeWidth = 1f)
                             }
+                            // The service only generates positions for the simulator.
+                            // Connection/command state is not measured physical pointing.
+                            if (telemetry.connectionMode != MountConnectionMode.SIMULATION_MODE) return@Canvas
                             // Map RA (0..24h) to X and Dec (-90..+90°) to Y
                             val normX = ((telemetry.currentRaHours.coerceIn(0.0, 24.0) / 24.0) * (w - 32f) + 16f).toFloat()
                             val normY = (((90.0 - telemetry.currentDecDegrees.coerceIn(-90.0, 90.0)) / 180.0) * (h - 32f) + 16f).toFloat()
@@ -1142,10 +1147,9 @@ private fun TelescopeControlView(
                             drawLine(reticleColor, Offset(normX, normY + 8f), Offset(normX, normY + 24f), strokeWidth = 2f)
                         }
                     }
-                    val activeTargetLabel = telemetry.targetName ?: "Stea / Coordonate Curente"
                     Text(
-                        if (telemetry.isSlewing) "⚡ MOTOARE ÎN MIȘCARE SPRE: $activeTargetLabel"
-                        else "🎯 AXA OPTICĂ ALINIATĂ PE: $activeTargetLabel",
+                        if (telemetry.connectionMode == MountConnectionMode.SIMULATION_MODE) "SIMULATION ONLY"
+                        else "SELECTED TARGET • MECHANICAL STATE UNCONFIRMED",
                         color = if (telemetry.isSlewing) AccentAmber else AccentCyan,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
@@ -1301,7 +1305,8 @@ private fun TelescopeControlView(
 
         items(transits) { t ->
             val isCurrentTarget = telemetry.targetName == t.candidateName
-            val isSlewingThis = isCurrentTarget && telemetry.isSlewing
+            val isSimulation = telemetry.connectionMode == MountConnectionMode.SIMULATION_MODE
+            val isSlewingThis = isCurrentTarget && isSimulation && telemetry.isSlewing
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = if (isCurrentTarget) Color(0xFF0A1D37) else DarkSurface
@@ -1335,8 +1340,8 @@ private fun TelescopeControlView(
                         if (isCurrentTarget) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                if (isSlewingThis) "⚡ Montura ${telemetry.protocol.shortLabel} se rotește spre țintă (${telemetry.slewProgressPercent}%)... RA=${telemetry.currentRaFormatted}"
-                                else "✓ Montură centrată pe țintă (${telemetry.protocol.shortLabel}) • Tracking Sideral Activ",
+                                if (isSimulation) "SIMULATION ONLY"
+                                else "SELECTED TARGET • MECHANICAL STATE UNCONFIRMED",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isSlewingThis) AccentAmber else AccentGreen,
                                 fontWeight = FontWeight.Bold
@@ -1353,14 +1358,14 @@ private fun TelescopeControlView(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Icon(
-                            if (isCurrentTarget && !isSlewingThis) Icons.Default.CheckCircle else Icons.Default.Navigation,
+                            Icons.Default.Navigation,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             if (isSlewingThis) "ÎN MIȘCARE (${telemetry.slewProgressPercent}%)"
-                            else if (isCurrentTarget) "CENTRAT"
+                            else if (isCurrentTarget) "SELECTED TARGET"
                             else "ROTEȘTE AICI",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -2129,7 +2134,7 @@ private fun CustomDeblendDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Gaia Dilution De-Blender (Nelimitat)", color = AccentGreen) },
+        title = { Text("DILUTION SCENARIO • TWO-SOURCE MODEL", color = AccentGreen) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2198,11 +2203,11 @@ private fun CustomDeblendDialog(
                     val nm = parsedNeighborMag ?: return@Button
                     val s = parsedSep ?: return@Button
                     val r = parsedRad ?: return@Button
-                    onDeblend(name.trim().ifBlank { "Gaia Candidate" }, tic.trim(), d, tm, nm, s, r)
+                    onDeblend(name.trim().ifBlank { "Manual dilution scenario" }, tic.trim(), d, tm, nm, s, r)
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black)
             ) {
-                Text("RESCUE PLANET")
+                Text("EVALUATE DILUTION")
             }
         },
         dismissButton = {
