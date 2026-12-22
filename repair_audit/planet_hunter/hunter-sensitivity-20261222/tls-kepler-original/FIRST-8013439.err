@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/tmp/sint-kepler-weak/tls-original/run-tls.py", line 20, in <module>
+    f=transitleastsquares(u,1+y,e).power(**opts,backend='fused',transit_template='default',duration_grid_step=1.1,use_threads=1,show_progress_bar=False,verbose=False)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sint-kepler-weak/tls-original/python/transitleastsquares/main.py", line 214, in power
+    self, kwargs = validate_args(self, kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/sint-kepler-weak/tls-original/python/transitleastsquares/validate.py", line 156, in validate_args
+    raise ValueError("M_star_max >= M_star required")
+ValueError: M_star_max >= M_star required

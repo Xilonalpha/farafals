@@ -1,0 +1,1 @@
+https://exoplanetarchive.nexsci.services/TAP/sync?query=select+kepid%2Cmass%2Cmass_err1%2Cmass_err2%2Cradius%2Cradius_err1%2Cradius_err2%2Cst_delivname%2Cprov_sec+from+q1_q17_dr25_ks+where+kepid+in+%286278762%2C6607357%2C8013439%2C10617017%2C11253711%2C11361646%2C8111622%29&format=json

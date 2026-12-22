@@ -68,4 +68,28 @@ class HunterMonoScienceTest {
         assertTrue(csv.contains("\"mono_product_sha256\""))
         assertTrue(csv.contains("\"$sha\""))
     }
+    @Test fun unresolvedMultipleOrZeroScreenOutcomesDoNotDisappearOrBecomeAnOrbit() {
+        // Explicitly synthetic archive-structure regression; no astronomical detection claim.
+        fun trace(n:Int)=JSONObject().put("scope","SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT")
+            .put("tic",1).put("timeReference","BTJD_TDB").put("periodDays",JSONObject.NULL)
+            .put("products",JSONArray().put(JSONObject().put("sector",19)))
+            .put("candidateDips",JSONArray((0 until n).map{JSONObject().put("epochBtjd",1660.0+it*30)}))
+        fun archive(n:Int)=HunterMonoReceipt.unresolvedArchive(trace(n),1,"SINGLE_DIP_REVIEW","PAIR","digest",JSONObject())
+        assertNull(archive(1)) // Existing dedicated single-dip history.
+        for(n in listOf(0,2)) {
+            val r=checkNotNull(archive(n))
+            assertEquals("SINTESYS_HUNTER_UNPROMOTED_V1",r.getString("schema"))
+            val diagnostic=r.getJSONObject("diagnostic")
+            assertEquals(n,diagnostic.getJSONArray("candidateDips").length())
+            assertTrue(diagnostic.isNull("periodDays"))
+            assertEquals("UNAVAILABLE_NOT_ESTIMATED",r.getString("fapStatus"))
+            assertEquals("UNAVAILABLE_NOT_ESTIMATED",r.getString("fppStatus"))
+            assertEquals("UNAVAILABLE_NOT_ESTIMATED",r.getString("nfppStatus"))
+            assertEquals(if(n==0) "NO_ISOLATED_SCREEN_EVENT_NOT_ADJUDICATED_NULL"
+                else "MULTIPLE_ISOLATED_SCREENS_ORBIT_NOT_IDENTIFIED",diagnostic.getString("classification"))
+        }
+        assertThrows(IllegalArgumentException::class.java){
+            HunterMonoReceipt.unresolvedArchive(trace(2).put("periodDays",30.0),1,"SINGLE_DIP_REVIEW","PAIR","digest",JSONObject())
+        }
+    }
 }

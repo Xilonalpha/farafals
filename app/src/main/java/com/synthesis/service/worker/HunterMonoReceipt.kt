@@ -5,6 +5,28 @@ import org.json.JSONObject
 
 /** Provenance and descriptive measurements for a single threshold-screen dip. */
 internal object HunterMonoReceipt {
+    /** Preserve unresolved multi-sector dip measurements (including zero
+     * reported events) without inferring an orbit or a false alarm label.
+     * Single-dip receipts already have their own durable archive. */
+    fun unresolvedArchive(trace: JSONObject, tic: Long, campaign: String, pair: String,
+                          digest: String, build: JSONObject): JSONObject? {
+        val events=trace.optJSONArray("candidateDips") ?: return null
+        if(events.length()==1) return null
+        require(tic>0 && trace.optLong("tic")==tic && trace.optString("timeReference")=="BTJD_TDB")
+        require(trace.optString("scope")=="SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT")
+        require(trace.has("periodDays") && trace.isNull("periodDays") && trace.optJSONArray("products")?.length()?.let{it>0}==true)
+        return JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+            .put("tic",tic).put("campaign",campaign).put("seedPair",pair)
+            .put("inputIdentity",digest).put("inputIdentitySha256",HunterResumableTransport.sha(digest.toByteArray(Charsets.UTF_8)))
+            .put("receiptWriterBuild",build).put("reviewLane","MONO_SCREEN_UNRESOLVED")
+            .put("searchTermination","MONO_SCREEN_UNRESOLVED")
+            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("diagnostic",JSONObject(trace.toString()).put("classification",
+                if(events.length()==0) "NO_ISOLATED_SCREEN_EVENT_NOT_ADJUDICATED_NULL"
+                else "MULTIPLE_ISOLATED_SCREENS_ORBIT_NOT_IDENTIFIED"))
+    }
+
     fun event(sector: Int, filename: String, url: String, sha256: String, dip: IsolatedDipMeasurement): JSONObject =
         JSONObject().put("sector", sector)
             .put("epochBtjd", dip.epochBtjd).put("sha256", sha256)

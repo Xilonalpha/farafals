@@ -1,0 +1,18 @@
+Processing ./GERBLS
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: gerbls
+  Building wheel for gerbls (pyproject.toml): started
+  Building wheel for gerbls (pyproject.toml): finished with status 'done'
+  Created wheel for gerbls: filename=gerbls-0.8.1-cp312-cp312-linux_x86_64.whl size=2552554 sha256=a59075441fb1b2b1074988caf7a62630ee6acc6f5924e5744e58d47810312944
+  Stored in directory: /tmp/pip-ephem-wheel-cache-yn121p0b/wheels/a5/81/14/d945e048e4d951286297b32b21b96c25c3cb019072d30b2f8a
+Successfully built gerbls
+Installing collected packages: gerbls
+Successfully installed gerbls-0.8.1
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip

@@ -1,0 +1,1 @@
+6033521f5167d265991e4e7f3e5be0763a956b5550dd3511d55d11e77fb31bfa  wheels/transitleastsquares-2.0-py3-none-any.whl

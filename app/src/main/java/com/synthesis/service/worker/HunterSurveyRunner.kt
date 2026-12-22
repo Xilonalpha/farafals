@@ -708,6 +708,22 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("A",sweetSides(a)).put("B",sweetSides(holdout)))
                 } else receipt.put("sweetReview",JSONObject().put("scope","RESIDUAL_UNAVAILABLE_OTHER_SIGNALS_NOT_REMOVED"))
                 if (!native || pass != 1) return receipt.put("status","UNAVAILABLE_NON_NATIVE_OR_RESIDUAL")
+                // This discriminator uses the admitted A/B samples, not the
+                // optional reference-trend alignment. Retain its own evidence
+                // even if Wotan, covariance or alternate trend is unavailable.
+                // Reuse the same frozen secondary phase in the conditional
+                // fits rather than scanning the identical grid twice.
+                fun ppm(value: Double): Any = (value*1e6).takeIf { it.isFinite() } ?: JSONObject.NULL
+                fun measure(m: HunterSecondaryModelShift.Measurement?) = m?.let {
+                    JSONObject().put("phase",it.phase).put("depthPpm",ppm(it.depth))
+                        .put("conditionalWhiteErrorPpm",ppm(it.conditionalError))
+                        .put("inside",it.inside).put("outside",it.outside)
+                } ?: JSONObject.NULL
+                val shift = HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)
+                receipt.put("secondaryModelShift",shift?.let {
+                    JSONObject().put("scope","A_ONLY_SECONDARY_PHASE_RANKED_BOX_NOT_DAVE_FAP")
+                        .put("A",measure(it.discovery)).put("B_fixedASecondaryPhase",measure(it.validation))
+                } ?: JSONObject.NULL)
                 // Independent covariance and geometry review uses the original
                 // measured rows, even when the alternate trend cannot be aligned.
                 val exposure = 120.0/86400
@@ -744,7 +760,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("numericalBoundary",estimated.boundary)
                             .put("amplitudeUpper",estimated.amplitudeUpper).put("jitterUpper",estimated.jitterUpper)
                             .put("tauLowerDays",estimated.tauLowerDays).put("tauUpperDays",estimated.tauUpperDays)
-                        val shiftPhase=HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)?.discovery?.phase ?: .5
+                        val shiftPhase=shift?.discovery?.phase ?: .5
                         conditional.put("secondaryPhaseFrozenAOrHalfPhase",shiftPhase)
                         val fitsBySector=holdout.sectors.map { sector ->
                             check()
@@ -831,17 +847,6 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("B_controlCoverage",v.holdout.hasControlCoverage)
                 receipt.put("status","EVALUATED").put("original",vote(review.original))
                     .put("alternate",vote(review.alternate)).put("corroboratedReviewOnly",review.corroboratedReview)
-                fun ppm(value: Double): Any = (value*1e6).takeIf { it.isFinite() } ?: JSONObject.NULL
-                fun measure(m: HunterSecondaryModelShift.Measurement?) = m?.let {
-                    JSONObject().put("phase",it.phase).put("depthPpm",ppm(it.depth))
-                        .put("conditionalWhiteErrorPpm",ppm(it.conditionalError))
-                        .put("inside",it.inside).put("outside",it.outside)
-                } ?: JSONObject.NULL
-                val shift = HunterSecondaryModelShift.evaluate(residualA,availableB,epoch,period,duration,check)
-                receipt.put("secondaryModelShift",shift?.let {
-                    JSONObject().put("scope","A_ONLY_SECONDARY_PHASE_RANKED_BOX_NOT_DAVE_FAP")
-                        .put("A",measure(it.discovery)).put("B_fixedASecondaryPhase",measure(it.validation))
-                } ?: JSONObject.NULL)
                 if (review.corroboratedReview) {
                     fun fit(f: HunterCorrelatedTransitDiagnostic.Fit?) = f?.let {
                         JSONObject().put("firstDepthPpm",ppm(it.primaryDepth))
@@ -1896,7 +1901,24 @@ internal class HunterSurveyRunner @Inject constructor(
                 summary.put("scopeNotEvaluated", evidence)
             }
             result.campaignSelection?.let { summary.put("campaignSelection",it) }
-            result.monoScreen?.let { summary.put("monoScreen",it) }
+            result.monoScreen?.let { monoTrace ->
+                summary.put("monoScreen",monoTrace)
+                // Previously only exactly-one-dip screens entered persistent
+                // history. Zero/multiple screens were overwritten by the next
+                // TIC. Conserve them separately without inferring a period,
+                // or counting them as empirically adjudicated null controls.
+                HunterMonoReceipt.unresolvedArchive(monoTrace,tic,campaign.name,pair.name,digest,
+                    receiptWriterBuild())?.let { archive ->
+                    val payload=archive.toString().toByteArray(Charsets.UTF_8)
+                    checkResources(payload.size)
+                    state.checkActive()
+                    val hash=try {
+                        state.recordUnpromoted(HunterSignalHistory.persistUnpromoted(
+                            File(context.noBackupFilesDir,"hunter-unpromoted-v1"),payload))
+                    } catch(e:IOException) {throw HunterResumableTransport.LocalStorage(e)}
+                    monoTrace.put("unpromotedReceiptSha256",hash)
+                }
+            }
             val catalogAlertEligibleCount = saved.count { row ->
                 HunterExoMast.needsManualReview(Kind.valueOf(row.getString("catalogDisposition")))
             }
