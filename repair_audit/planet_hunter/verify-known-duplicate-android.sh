@@ -17,15 +17,25 @@ if [[ ${HUNTER_DUPLICATE_PREBUILT:-false} != true ]]; then
 fi
 adb shell getprop ro.build.version.sdk > "$evidence/android-api.txt"
 remote=no_backup/hunter-known-duplicate-test
-adb shell run-as com.syntesys.debug mkdir -p "$remote"
+# adb exec-in escapes each argument and does not propagate the remote exit status.
+# Use the shell-v2 raw binary channel; one shell command preserves the intended redirection.
+manifest=repair_audit/planet_hunter/known-duplicate-SHA256SUMS
+adb shell -T "run-as com.syntesys.debug mkdir -p $remote"
+adb shell -T "run-as com.syntesys.debug rm -f $remote/receipt.json"
 while read -r hash file; do
-    adb exec-in run-as com.syntesys.debug sh -c "'cat > $remote/$file'" < "$root/$file"
-done < repair_audit/planet_hunter/known-duplicate-SHA256SUMS
-adb exec-in run-as com.syntesys.debug sh -c "'cat > $remote/SHA256SUMS'" < repair_audit/planet_hunter/known-duplicate-SHA256SUMS
+    [[ "$hash" =~ ^[0-9a-f]{64}$ && "$file" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && "$file" != SHA256SUMS && "$file" != receipt.json ]]
+    adb shell -T "run-as com.syntesys.debug sh -c 'umask 077; cat > $remote/$file'" < "$root/$file"
+done < "$manifest"
+adb shell -T "run-as com.syntesys.debug sh -c 'umask 077; cat > $remote/SHA256SUMS'" < "$manifest"
+manifest_expected=$(sha256sum "$manifest" | awk '{print $1}')
+manifest_actual=$(adb shell -T "run-as com.syntesys.debug sha256sum $remote/SHA256SUMS" | awk '{print $1}')
+test "$manifest_actual" = "$manifest_expected"
+printf '%s\n' "$manifest_actual" > "$evidence/device-manifest.sha256"
+adb shell -T "run-as com.syntesys.debug sh -c 'cd $remote && sha256sum -c SHA256SUMS'" | tee "$evidence/device-fixture-verification.txt"
 adb shell am instrument -w -r -e class com.synthesis.HunterKnownDuplicateDeviceTest -e hunterKnownDuplicate true \
   com.syntesys.debug.test/androidx.test.runner.AndroidJUnitRunner | tee "$evidence/instrumentation.txt"
 grep -Fq 'OK (1 test)' "$evidence/instrumentation.txt"
-adb exec-out run-as com.syntesys.debug cat "$remote/receipt.json" > "$evidence/receipt.json"
+adb shell -T "run-as com.syntesys.debug cat $remote/receipt.json" > "$evidence/receipt.json"
 sha256sum "$evidence/receipt.json" > "$evidence/receipt.sha256"
 python3 - "$evidence/receipt.json" <<'PY'
 import json,sys
