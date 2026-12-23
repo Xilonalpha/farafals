@@ -87,4 +87,28 @@ class PhotometricSemanticImportAndroidTest {
         assertNull(targeted.detectedPeriodDaysNullable)
     }
 
+
+    @Test fun cameraLocalOffsetsAndDeclaredFitsTimeArePreserved() {
+        val utc = AdvancedDiscoveryViewModel.parseIsoDateObsToJdTt("2024-01-02T03:04:05.125Z",60.0)
+        assertNotNull(utc)
+        assertEquals(utc!!,AdvancedDiscoveryViewModel.parseIsoDateObsToJdTt("2024-01-01T20:04:05.125-0700",60.0)!!,0.0)
+        val cards=listOf("SIMPLE  =                    T","BITPIX  =                   16","NAXIS   =                    2",
+            "NAXIS1  =                    1","NAXIS2  =                    1","DATE-OBS= '2024-01-01T00:00:00'",
+            "TIMESYS = 'TT'","EXPTIME =                   60","END")
+        val bytes=cards.joinToString(""){it.padEnd(80)}.padEnd(2880).toByteArray(Charsets.US_ASCII)+ByteArray(2880)
+        val metadata=com.synthesis.service.FitsImageParser().parseFitsHeader(bytes)
+        assertEquals("TT",metadata.timeSystem)
+        assertEquals(2460310.5+30.0/86400,
+            AdvancedDiscoveryViewModel.parseFitsMidExposureJdTt(metadata)!!,1e-9)
+        assertNull(AdvancedDiscoveryViewModel.parseIsoDateObsToJdTt("2024-02-30T00:00:00Z",60.0))
+        assertEquals(2454832.5+66.184/86400,
+            AdvancedDiscoveryViewModel.parseIsoDateObsToJdTt("2009-01-01T00:00:00Z")!!,1e-9)
+        val numeric=metadata.copy(dateObs="",timeSystem="UTC",mjdObsText="60310.0")
+        assertEquals(2460310.5+(30+69.184)/86400,AdvancedDiscoveryViewModel.parseFitsMidExposureJdTt(numeric)!!,1e-9)
+        assertNull(AdvancedDiscoveryViewModel.parseFitsMidExposureJdTt(numeric.copy(mjdObsText="",bjdTdbText="2460310.5",timeSystem="TDB")))
+        val bjd=AdvancedDiscoveryViewModel.parsePhotometricImportLines("# BJD_TDB,Flux,Error\n2460310.5,1.0,0.01",ImportTimeUnit.BJD_TDB)
+        val btjd=AdvancedDiscoveryViewModel.parsePhotometricImportLines("# BTJD,Flux,Error\n3310.5,1.0,0.01",ImportTimeUnit.BTJD)
+        assertEquals(2460310.5,bjd.points.single().bjdTime,0.0)
+        assertEquals(bjd.points.single().bjdTime,btjd.points.single().bjdTime,0.0)
+    }
 }

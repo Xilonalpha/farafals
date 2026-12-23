@@ -11,6 +11,11 @@ internal fun formatFitsSummary(metadata: FitsMetadata): String = buildString {
         String.format(Locale.US, "%.6g", value) + units else "N/A"
     appendLine("OBJECT: ${metadata.targetObject.ifBlank { "N/A" }}")
     appendLine("DATE-OBS: ${metadata.dateObs.ifBlank { "N/A" }}")
+    appendLine("TIMESYS (declared): ${metadata.timeSystem.ifBlank { "N/A" }}")
+    appendLine("TREFPOS: ${metadata.timeReferencePosition.ifBlank { "N/A" }} | TIMEREF: ${metadata.legacyTimeReference.ifBlank { "N/A" }}")
+    appendLine("MJD-OBS: ${metadata.mjdObsText.ifBlank { "N/A" }} | JD-OBS: ${metadata.jdObsText.ifBlank { "N/A" }}")
+    appendLine("JD (raw): ${metadata.jdText.ifBlank { "N/A" }} | BJD_TDB (raw): ${metadata.bjdTdbText.ifBlank { "N/A" }}")
+    if (metadata.timeMetadataConflict) appendLine("Timing metadata is conflicting or invalid; no verified epoch.")
     appendLine("NAXIS: ${metadata.width} x ${metadata.height} (BITPIX=${metadata.bitPix})")
     appendLine("EXPTIME: ${number(metadata.expTimeSeconds, " s")} | FILTER: ${metadata.filter.ifBlank { "N/A" }}")
     appendLine("TELESCOP: ${metadata.telescope.ifBlank { "N/A" }}")

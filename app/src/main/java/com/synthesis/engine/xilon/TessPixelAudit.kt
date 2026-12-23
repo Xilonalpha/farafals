@@ -209,7 +209,7 @@ internal object TessPixelAudit {
             (5..8).all { h["TUNIT$it"] == "e-/s" } &&
             (10..11).all { h["TUNIT$it"] == "pixel" }) { "PIXELS units" }
         for (i in listOf(1,5,9)) require("TSCAL$i" !in h && "TZERO$i" !in h && "TNULL$i" !in h)
-        val clock = requireNotNull(tessClock(h,h.getValue("TUNIT1"))) { "Unsupported TESS time unit: ${h["TUNIT1"]}" }
+        val clock = requireNotNull(tessLightCurveColumnClock(h, 1, h.getValue("TUNIT1"))) { "Unsupported TESS time unit: ${h["TUNIT1"]}" }
         val x = h.getValue("1CRPX5").toDouble()
         val y = h.getValue("2CRPX5").toDouble()
         require(x in 1.0..width.toDouble() && y in 1.0..height.toDouble())

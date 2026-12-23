@@ -1002,7 +1002,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                     if (cols.any { it.name == "RESIDUAL_LC" || it.name.startsWith("SES_CORR_") }) return null
                     val timeNumber = cols.indexOf(timeCol) + 1
                     val timing = if (headerMap["INHERIT"] == "T") {
-                        val globalKeys = setOf("TREFPOS", "TIMEREF", "TIMESYS", "TIMEUNIT", "TIMEZERO", "TIMEOFFS", "TIMEDEL",
+                        val globalKeys = setOf("TREFPOS", "TIMEREF", "TIMESYS", "TIMEUNIT", "TIMEZERO", "TIMEOFFS", "TIMEDEL", "TIMEPIXR",
                             "BJDREFI", "BJDREFF", "BJDREFR", "JDREF", "JDREFI", "JDREFF", "MJDREF", "MJDREFI", "MJDREFF", "DATEREF")
                         primaryHeader.filterKeys { it in globalKeys } + headerMap
                     } else headerMap
@@ -2216,6 +2216,10 @@ internal fun tessClock(h: Map<String, String>, unit: String): TessClock? {
     val fraction = number("BJDREFF", 0.0) ?: return null
     val zero = number("TIMEZERO", 0.0) ?: return null
     if (number("TIMEOFFS", 0.0) != 0.0) return null
+    // TIME is used as the cadence midpoint. SPOC and supported TESS light curves
+    // publish midpoint timestamps; reject an explicit different sample location
+    // unless its exposure/bin geometry receives a validated conversion.
+    if (number("TIMEPIXR", 0.5) != 0.5) return null
     val namedBtjd = unit.lowercase().filterNot { it.isWhitespace() } in
         setOf("bjd-2457000,days", "bjd-2457000,day", "btjd")
     if (namedBtjd && (ref != 2457000.0 || fraction != 0.0)) return null

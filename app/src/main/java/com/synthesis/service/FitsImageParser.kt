@@ -30,7 +30,16 @@ data class FitsMetadata(
     val blankValue: Long? = null,
     val headerGainElectronsPerAdu: Double? = null,
     val headerReadNoiseElectrons: Double? = null,
-    val brightnessUnit: String = ""
+    val brightnessUnit: String = "",
+    val timeSystem: String = "",
+    // Raw FITS timing cards: precision and semantics must not be discarded.
+    val timeReferencePosition: String = "",
+    val legacyTimeReference: String = "",
+    val mjdObsText: String = "",
+    val jdObsText: String = "",
+    val jdText: String = "",
+    val bjdTdbText: String = "",
+    val timeMetadataConflict: Boolean = false
 )
 
 data class FitsImageData(
@@ -115,6 +124,24 @@ class FitsImageParser @Inject constructor() {
         var headerReadNoise: Double? = null
         var brightnessUnit = ""
         var dateObs = ""
+        var timeSystem = ""
+        var timeReferencePosition = ""
+        var legacyTimeReference = ""
+        var mjdObsText = ""
+        var jdObsText = ""
+        var jdText = ""
+        var bjdTdbText = ""
+        var timeMetadataConflict = false
+        val timingCardValues = mutableMapOf<String,String>()
+        fun rememberTiming(key: String, raw: String?): String {
+            if (raw.isNullOrBlank()) {
+                timeMetadataConflict = true
+                return timingCardValues[key].orEmpty()
+            }
+            val previous = timingCardValues.putIfAbsent(key, raw)
+            if (previous != null && previous != raw) timeMetadataConflict = true
+            return previous ?: raw
+        }
         var expTime = Double.NaN
         var objName = ""
         var telescope = ""
@@ -181,8 +208,19 @@ class FitsImageParser @Inject constructor() {
                     headerReadNoise = v
                 }
                 "BUNIT" -> brightnessUnit = extractStringVal(card) ?: ""
-                "DATE-OBS" -> dateObs = extractStringVal(card) ?: dateObs
-                "EXPTIME", "EXPOSURE" -> expTime = extractDoubleVal(card)?.takeIf { it.isFinite() && it >= 0.0 } ?: Double.NaN
+                "DATE-OBS" -> dateObs = rememberTiming(key, extractStringVal(card))
+                "TIMESYS" -> timeSystem = rememberTiming(key, extractStringVal(card))
+                "TREFPOS" -> timeReferencePosition = rememberTiming(key, extractStringVal(card))
+                "TIMEREF" -> legacyTimeReference = rememberTiming(key, extractStringVal(card))
+                "MJD-OBS" -> mjdObsText = rememberTiming(key,card.substringAfter('=', "").substringBefore('/').trim())
+                "JD-OBS" -> jdObsText = rememberTiming(key,card.substringAfter('=', "").substringBefore('/').trim())
+                "JD" -> jdText = card.substringAfter('=').substringBefore('/').trim()
+                "BJD_TDB" -> bjdTdbText = card.substringAfter('=').substringBefore('/').trim()
+                "EXPTIME", "EXPOSURE" -> {
+                    val value = extractDoubleVal(card)?.takeIf { it.isFinite() && it >= 0.0 }
+                    if (value == null || (expTime.isFinite() && expTime != value)) timeMetadataConflict = true
+                    if (!expTime.isFinite() && value != null) expTime = value
+                }
                 "OBJECT" -> objName = extractStringVal(card) ?: objName
                 "TELESCOP" -> telescope = extractStringVal(card) ?: telescope
                 "FILTER" -> filter = extractStringVal(card) ?: filter
@@ -231,7 +269,15 @@ class FitsImageParser @Inject constructor() {
             blankValue = blankValue,
             headerGainElectronsPerAdu = headerGain,
             headerReadNoiseElectrons = headerReadNoise,
-            brightnessUnit = brightnessUnit
+            brightnessUnit = brightnessUnit,
+            timeSystem = timeSystem,
+            timeReferencePosition = timeReferencePosition,
+            legacyTimeReference = legacyTimeReference,
+            mjdObsText = mjdObsText,
+            jdObsText = jdObsText,
+            jdText = jdText,
+            bjdTdbText = bjdTdbText,
+            timeMetadataConflict = timeMetadataConflict
         )
     }
 

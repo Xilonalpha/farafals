@@ -1352,7 +1352,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 } else 0.0
 
                 val nowMs = System.currentTimeMillis()
-                val parsedFitsJdTt = parseIsoDateObsToJdTt(meta.dateObs, meta.expTimeSeconds)
+                val parsedFitsJdTt = parseFitsMidExposureJdTt(meta)
                 val bjdNow = parsedFitsJdTt ?: Double.NaN
                 val computedFluxErrNullable = if (ap.isSnrCalibrated && ap.signalToNoiseRatio.isFinite() && ap.signalToNoiseRatio > 0.0) {
                     ap.netSourceFlux / ap.signalToNoiseRatio
@@ -1487,7 +1487,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         val resolvedTarget = state.activeTargetObjectName?.takeIf { it.isNotBlank() }
             ?: header?.targetObject?.takeIf { it.isNotBlank() }
             ?: "FITS Target"
-        val hasFitsDateObs = header?.dateObs?.let { parseIsoDateObsToJdTt(it, header.expTimeSeconds) != null } == true
+        val hasFitsObservationTime = header?.let { parseFitsMidExposureJdTt(it) != null } == true
         val missingEpochCount = samples.count { !it.hasAbsoluteEpoch || it.bjd <= 2_400_000.0 }
         updateSessionWithPhotometry(
             points = pts,
@@ -1499,14 +1499,14 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             photometricOrigin = if (header?.telescope?.trim()?.equals("TESS", ignoreCase = true) == true)
                 PhotometricOrigin.TESS_MARKED_IMPORT else PhotometricOrigin.UNKNOWN,
             timeOriginNote = when {
-                allHaveAbsoluteEpoch && hasFitsDateObs ->
-                    "Derived from FITS DATE-OBS + EXPTIME/2 for all ${samples.size} frames (JD_TT mid-exposure, no target Roemer BJD correction)"
+                allHaveAbsoluteEpoch && hasFitsObservationTime ->
+                    "Derived from FITS observation-start time + EXPTIME/2 for all ${samples.size} frames (JD_TT mid-exposure, no target Roemer BJD correction)"
                 allHaveAbsoluteEpoch ->
                     "Derived from live frame capture UTC timestamps for all ${samples.size} frames converted to JD_TT (no target Roemer BJD correction)"
                 anyHasAbsoluteEpoch ->
-                    "Mixed epochs: $missingEpochCount of ${samples.size} frames lack valid DATE-OBS; exported on RELATIVE_MINUTES scale so missing-epoch points are never assigned fabricated BJD"
+                    "Mixed epochs: $missingEpochCount of ${samples.size} frames lack usable observation timestamps; exported on RELATIVE_MINUTES scale so missing-epoch points are never assigned fabricated BJD"
                 else ->
-                    "FITS DATE-OBS missing/unparseable; sequential frame indices only (no absolute JD/BJD fabricated)"
+                    "FITS observation time missing/unverified; sequential frame indices only (no absolute JD/BJD fabricated)"
             }
         )
     }
@@ -2355,43 +2355,125 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             }
 
         private val ISO_DATE_OBS_REGEX = Regex(
-            """^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?(?:Z|\+00:?00)?$"""
+            """^(\d{4})-(\d{2})-(\d{2})[Tt\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:?\d{2}|\s+[Uu][Tt][Cc])?$"""
         )
 
-        /**
-         * Parses a FITS DATE-OBS ISO-8601 UTC timestamp and adds EXPTIME/2 + 69.184 s (TT-UTC)
-         * to compute exact mid-exposure JD_TT without relying on wall-clock processing time.
-         */
-        fun parseIsoDateObsToJdTt(dateObs: String, expTimeSeconds: Double = 0.0): Double? {
-            val cleaned = dateObs.trim().trim('\'', '"')
-            val match = ISO_DATE_OBS_REGEX.matchEntire(cleaned) ?: return null
-            val year = match.groupValues[1].toIntOrNull() ?: return null
-            val month = match.groupValues[2].toIntOrNull() ?: return null
-            val day = match.groupValues[3].toIntOrNull() ?: return null
-            if (month !in 1..12 || day !in 1..31) return null
-            val hour = match.groupValues[4].toIntOrNull() ?: 0
-            val minute = match.groupValues[5].toIntOrNull() ?: 0
-            val second = match.groupValues[6].toIntOrNull() ?: 0
-            if (hour !in 0..23 || minute !in 0..59 || second !in 0..60) return null
-            val fracStr = match.groupValues[7]
-            val fracSec = if (fracStr.isNotEmpty()) ("0.$fracStr").toDoubleOrNull() ?: 0.0 else 0.0
+        // Reuse the astrometry engine's historical TAI-UTC table; Bulletin C 72
+        // confirms no leap at the end of 2026. A later unknown UTC step must
+        // not be silently extrapolated beyond the next possible insertion.
+        // https://maia.usno.navy.mil/ser7/tai-utc.dat
+        // https://datacenter.iers.org/data/html/bulletinc-072.html
+        private val utcKnownUntil = java.time.LocalDate.of(2027, 7, 1).toEpochDay() * 86400
+        private val timingAstrometry = com.synthesis.engine.astrometry.AstrometryEngine()
+        private fun knownTtMinusUtc(unix: Long): Double? =
+            if (unix >= utcKnownUntil) null else runCatching { timingAstrometry.ttMinusUtcSeconds(unix * 1000) }.getOrNull()
 
-            // Meeus Gregorian Calendar -> Julian Day at 0h UT
-            var y = year
-            var m = month
-            if (m <= 2) {
-                y -= 1
-                m += 12
+        /**
+         * Convert a declared start time to mid-exposure JD_TT (no target
+         * light-travel or barycentric correction). FITS 4.0 defaults TIMESYS
+         * to UTC. Explicit ISO zone offsets are a compatibility extension
+         * for local-time camera headers, not standard FITS datetime syntax.
+         * Unknown exposure, calendar, time scale or UTC leap history stays unknown.
+         */
+        fun parseIsoDateObsToJdTt(
+            dateObs: String, expTimeSeconds: Double = 0.0, timeSystem: String = ""
+        ): Double? {
+            if (!expTimeSeconds.isFinite() || expTimeSeconds < 0.0) return null
+            val match = ISO_DATE_OBS_REGEX.matchEntire(dateObs.trim().trim('\'', '"')) ?: return null
+            val scale = timeSystem.trim().uppercase(java.util.Locale.ROOT).ifBlank { "UTC" }
+            if (scale !in setOf("UTC", "TAI", "TT")) return null
+            val year = match.groupValues[1].toInt()
+            val month = match.groupValues[2].toInt()
+            val day = match.groupValues[3].toInt()
+            val hour = match.groupValues[4].toInt()
+            val minute = match.groupValues[5].toInt()
+            val second = match.groupValues[6].toInt()
+            val fraction = match.groupValues[7]
+            val subsecond = if (fraction.isEmpty()) 0.0 else ("0." + fraction).toDouble()
+            val zone = match.groupValues[8].trim()
+            if (year == 0 || second > 60 || (scale != "UTC" && (zone.isNotEmpty() || second == 60))) return null
+            // RFC 3339 -00:00 means the local offset is unknown, not UTC.
+            if (zone == "-0000" || zone == "-00:00") return null
+            val offset = try {
+                if (zone.isEmpty() || zone.equals("Z", true) || zone.equals("UTC", true)) java.time.ZoneOffset.UTC
+                else java.time.ZoneOffset.of(zone)
+            } catch (_: java.time.DateTimeException) { return null }
+            val unix = try {
+                java.time.LocalDateTime.of(year, month, day, hour, minute, minOf(second, 59))
+                    .toEpochSecond(offset)
+            } catch (_: java.time.DateTimeException) { return null }
+            var leapExtra = 0.0
+            val ttOffset = when (scale) {
+                "TT" -> 0.0
+                "TAI" -> 32.184
+                else -> {
+                    val halfExposure = expTimeSeconds / 2.0
+                    if (unix.toDouble() + subsecond + halfExposure >= utcKnownUntil) return null
+                    val offsetAtStart = knownTtMinusUtc(unix) ?: return null
+                    // Accept :60 only at a positive leap boundary established by the same table.
+                    if (second == 60) {
+                        val after = knownTtMinusUtc(unix + 1L) ?: return null
+                        if (after - offsetAtStart != 1.0) return null
+                        leapExtra = 1.0
+                    }
+                    offsetAtStart
+                }
             }
-            val a = y / 100
-            val b = 2 - a + (a / 4)
-            val jd0 = kotlin.math.floor(365.25 * (y + 4716)) +
-                kotlin.math.floor(30.6001 * (m + 1)) +
-                day + b - 1524.5
-            val dayFraction = (hour * 3600.0 + minute * 60.0 + second + fracSec) / 86_400.0
-            val halfExpDays = (expTimeSeconds.takeIf { it.isFinite() && it > 0.0 } ?: 0.0) / (2.0 * 86_400.0)
-            val ttMinusUtcDays = 69.184 / 86_400.0
-            return jd0 + dayFraction + halfExpDays + ttMinusUtcDays
+            // Add half exposure in continuous TT, including an exposure crossing a leap.
+            val result = 2440587.5 + (unix.toDouble() + subsecond + leapExtra + ttOffset + expTimeSeconds / 2.0) / 86400.0
+            return result.takeIf { it.isFinite() }
+        }
+
+        /**
+         * Ground-image route only. Numeric JD/MJD-OBS describe observation
+         * start; bare JD and BJD_TDB have no guaranteed start/mid convention.
+         * They remain metadata, never silently relabeled or shifted as JD_TT.
+         */
+        fun parseFitsMidExposureJdTt(meta: com.synthesis.service.FitsMetadata): Double? {
+            if (meta.timeMetadataConflict || !meta.expTimeSeconds.isFinite() || meta.expTimeSeconds < 0.0) return null
+            val allowedReference = setOf("", "LOCAL", "TOPOCENT", "TOPOCENTER", "GEOCENTR", "GEOCENTER")
+            if (listOf(meta.timeReferencePosition, meta.legacyTimeReference).any {
+                    it.trim().uppercase(java.util.Locale.ROOT) !in allowedReference
+                }) return null
+            val scale = meta.timeSystem.trim().uppercase(java.util.Locale.ROOT).ifBlank { "UTC" }
+            fun numericStart(text: String, mjd: Boolean): Pair<Double, Double>? {
+                val value = text.trim().replace('D','E').replace('d','e').toBigDecimalOrNull() ?: return null
+                val jd = if (mjd) value.add(java.math.BigDecimal("2400000.5")) else value
+                val epochSeconds = jd.subtract(java.math.BigDecimal("2440587.5"))
+                    .multiply(java.math.BigDecimal("86400")).toDouble()
+                if (!epochSeconds.isFinite() || jd.toDouble() <= 2400000.0) return null
+                val offset = when (scale) {
+                    "TT" -> 0.0
+                    "TAI" -> 32.184
+                    "UTC" -> {
+                        if (epochSeconds >= utcKnownUntil || epochSeconds < 63072000.0) return null
+                        val day = kotlin.math.floor(epochSeconds / 86400.0).toLong() * 86400
+                        // Numeric UTC JD conventions on leap days require explicit
+                        // quasi-JD semantics; the ISO path can resolve :60 exactly.
+                        val before = knownTtMinusUtc(day) ?: return null
+                        val after = knownTtMinusUtc(day + 86400L) ?: return null
+                        if (before != after || epochSeconds + meta.expTimeSeconds/2 >= utcKnownUntil) return null
+                        before
+                    }
+                    else -> return null
+                }
+                val resolution = value.ulp().abs().toDouble()
+                if (!resolution.isFinite() || resolution <= 0.0) return null
+                val middle = 2440587.5 + (epochSeconds + offset + meta.expTimeSeconds/2) / 86400
+                return middle.takeIf { it.isFinite() }?.let { it to resolution/2 }
+            }
+            val iso = meta.dateObs.takeIf { it.isNotBlank() }?.let {
+                parseIsoDateObsToJdTt(it, meta.expTimeSeconds, meta.timeSystem) ?: return null
+            }
+            val numeric = mutableListOf<Pair<Double,Double>>()
+            if (meta.mjdObsText.isNotBlank()) numeric.add(numericStart(meta.mjdObsText,true) ?: return null)
+            if (meta.jdObsText.isNotBlank()) numeric.add(numericStart(meta.jdObsText,false) ?: return null)
+            val chosen = iso ?: numeric.minByOrNull { it.second }?.first ?: return null
+            val chosenUncertainty = if (iso != null) 0.0 else numeric.minOf { it.second }
+            if (numeric.any { (value, halfUnit) ->
+                    kotlin.math.abs(value-chosen) > halfUnit+chosenUncertainty+4*Math.ulp(chosen)
+                }) return null
+            return chosen
         }
 
         /**
