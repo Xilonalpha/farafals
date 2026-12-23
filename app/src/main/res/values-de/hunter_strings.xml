@@ -66,7 +66,7 @@
     <string name="hunter_residual_scope_not_searched">Restsuche nicht fortgesetzt. Behaltene Beobachtungen: Suche %1$d/%2$d; Validierung %3$d/%4$d.</string>
     <string name="hunter_vetting_resume">Die Prüfung wird am gespeicherten Stand fortgesetzt.</string>
     <string name="hunter_alternate_peaks_review">Die Gitterspitzen stehen im Bericht; alternative Ephemeriden wurden nicht geprüft.</string>
-    <string name="hunter_vetting_scope_receipt">Nur Vorprüfung: Pixelzeilen für %1$d/%2$d Produkte gelesen; %3$d Positionskatalogeinträge. Keine Bestätigung.</string>
+    <string name="hunter_vetting_scope_receipt">Nur Vorprüfung: Pixelzeilen für %1$d/%2$d Produkte gelesen; %3$d Positionskatalogberichte (auch nicht verfügbare Anbieter). Keine Bestätigung.</string>
     <string name="hunter_sweet_amplitude">SWEET: maximale Modulation außerhalb des Transits A/B: %1$s / %2$s ppm. Deskriptiver Wert, keine Wahrscheinlichkeit.</string>
     <string name="hunter_competing_harmonic_review">Konkurrierendes harmonisches Modell in A/B: %1$d alternative Hypothesen geprüft. Keine Aussage über den Ursprung des Signals.</string>
 </resources>

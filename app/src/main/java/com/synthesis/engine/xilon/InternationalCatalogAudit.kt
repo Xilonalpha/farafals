@@ -90,7 +90,18 @@ internal object InternationalCatalogAudit {
             return Source(name,urls,fields.split(","),"ASU $table ($fields) J2000 $ra $dec r=60 arcsec",table,
                 cursorColumn = if (table == "I/355/gaiadr3") "Source" else "recno")
         }
-        val sim = "SELECT TOP $PROVIDER_PREVIEW_LIMIT main_id,otype,ra,dec FROM basic WHERE 1=CONTAINS(POINT('ICRS',ra,dec),$cone)"
+        // Restrict the ordered OID search before evaluating the exact spherical cone.
+        // On the official IDIA mirror the unbounded OID query exceeded 77 s; with
+        // these conservative bounds both the first page and terminal page returned in 10 s.
+        // Pad the rectangle only for rounding; CONTAINS keeps the original radius.
+        val simRadius = radius + 1e-10
+        val simWidth = if (abs(dec)+simRadius >= 90) 180.0
+            else simRadius/cos(Math.toRadians(abs(dec)+simRadius))
+        val simBounds = if (ra-simWidth >= 0 && ra+simWidth < 360)
+            "ra BETWEEN ${ra-simWidth} AND ${ra+simWidth} AND " else ""
+        val sim = "SELECT TOP $PROVIDER_PREVIEW_LIMIT main_id,otype,ra,dec FROM basic WHERE " +
+            "dec BETWEEN ${max(-90.0,dec-simRadius)} AND ${min(90.0,dec+simRadius)} AND " +
+            simBounds+"1=CONTAINS(POINT('ICRS',ra,dec),$cone)"
         val width = if (abs(dec)+radius >= 90) 180.0 else radius/cos(Math.toRadians(abs(dec)+radius))
         val bounds = if (ra-width >= 0 && ra+width < 360)
             "s_ra BETWEEN ${ra-width} AND ${ra+width} AND " else ""

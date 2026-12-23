@@ -10,6 +10,28 @@ class CatalogIntegrityTest {
     private fun parse(csv:String) = audit.parse(source,csv,0.0,0.0,source.urls.first())
     private val header = "main_id,otype,ra,dec\n"
 
+    @Test fun simbadConePrefilterPreservesExactConeAndKeyset() {
+        val ordinary = audit.sources(10.0,20.0).single { it.name == "SIMBAD" }
+        val original = ordinary.query
+        assertTrue(original.contains("ra BETWEEN "))
+        assertTrue(original.contains("dec BETWEEN "))
+        assertTrue(original.contains("1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',10.0,20.0,${1.0/60.0}))"))
+        ordinary.urls.forEach { base ->
+            val initial = audit.pageUrl(ordinary,base,null).toHttpUrl().queryParameter("QUERY").orEmpty()
+            val next = audit.pageUrl(ordinary,base,"21416815").toHttpUrl().queryParameter("QUERY").orEmpty()
+            assertTrue(initial.contains("ra BETWEEN ") && initial.contains("dec BETWEEN "))
+            assertTrue(initial.endsWith("AND oid IS NOT NULL ORDER BY oid ASC"))
+            assertTrue(next.endsWith("AND oid IS NOT NULL AND oid > 21416815 ORDER BY oid ASC"))
+        }
+        // A rectangle crossing longitude zero or a pole must not clip the cone.
+        for ((ra,dec) in listOf(0.001 to 0.0, 359.999 to 0.0, 180.0 to 89.999, 180.0 to -89.999)) {
+            val query = audit.sources(ra,dec).single { it.name == "SIMBAD" }.query
+            assertFalse(query.contains("ra BETWEEN "))
+            assertTrue(query.contains("dec BETWEEN "))
+            assertTrue(query.contains("CIRCLE('ICRS',$ra,$dec,${1.0/60.0})"))
+        }
+    }
+
     @Test fun rejectPartialTransfers() {
         audit.requireCompleteResponse(200,null)
         assertThrows(IllegalArgumentException::class.java) { audit.requireCompleteResponse(206,null) }
