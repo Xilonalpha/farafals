@@ -516,3 +516,30 @@ API36 393dp/200% exact f732260 visual job158613443735: all 36 candidate routes a
 
 
 API35 320dp/200% exact f732260 visual job158613443949: before and after each 36/36 route assertions, no ANR; artifact17668544707 SHA256 34520442871bbb79192f2b6b4b7fa2a8f254c45491114235b3fe7b3ee7c10e9f shows the candidate final screenshot tar cut short (Unexpected EOF, then device offline twice), zero PNGs copied and capture geometry missing. Replace end-only bulk tar in the full matrix with an incremental, SHA-256 verified whole-inventory checkpoint after each route, copying only new or changed files from the exact debuggable app evidence directory. Keep route timeout, actual screenshots, geometry assertions and strict final complete-inventory requirement; an unavailable final receipt fails. No device evidence is deleted, corrupt or partial bytes never replace verified files. Three new host mock contract tests and shell syntax pass, actual emulator transport validation pending.
+
+## 23 December: measured source identity and revalidation of the exact candidate
+
+The previous b64f728 technical candidate completed 10/11 mandatory workflows,
+64/65 jobs, including 35/35 visual configurations, all 294 dedicated method/API
+pairs, 245 general Android instrumentation executions and 832 JVM tests. The
+strict SIMBAD live check alone failed after documented official provider
+unavailability; it remains a failure, and TLS and completeness gates remain
+mandatory.
+
+Commit 85aa27c separates intended FITS OBJECT metadata from an unverified
+measured sky source. The need was established by a reproducible astrometric
+review of a real mispointed field and comparison-star identity drift. Prior
+code could export the intended header object as measured target and host in a
+generic VOTable even when origin was UNKNOWN. Raw flux and timing remain
+available for exploratory measurement; the intended header is retained
+separately, target/host are not asserted, and formal ground exports remain
+blocked pending identity. The added deliberately constructed FITS regression
+and backward-compatible JSON test preserve the old eight tests and pass ten
+standalone exact Kotlin/JVM tests; the amended instrumented PDF test awaits
+Android execution. No private observations are committed, no new astronomical
+algorithm, admission threshold, probability, signing or publication.
+
+This gate update is necessary to run every mandatory workflow on this exact
+resulting commit, not just the four path-specific workflows activated by
+85aa27c. The previous technical candidate remains reproducible; its success is
+not silently inherited as a new candidate's result.
