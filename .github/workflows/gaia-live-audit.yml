@@ -3,55 +3,15 @@ on:
   workflow_dispatch:
   push:
     branches: [integration-rc123]
-    paths: ['.github/workflows/gaia-live-audit.yml']
+    paths: ['.github/workflows/gaia-live-audit.yml', 'repair_audit/gaia_dr4/live_audit.py', 'app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt']
 jobs:
   gaia:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Verify ESA TAP live responses
-        run: |
-          python3 - <<'PY'
-          import json, math, urllib.request, urllib.parse
-          endpoint = 'https://gea.esac.esa.int/tap-server/tap/sync'
-          columns = 'source_id, ra, dec, phot_g_mean_mag, ruwe, parallax'
-          def query(sql):
-              url = endpoint + '?' + urllib.parse.urlencode(dict(REQUEST='doQuery', LANG='ADQL', FORMAT='json', QUERY=sql))
-              with urllib.request.urlopen(url, timeout=45) as response:
-                  data = json.load(response)
-              assert isinstance(data.get('data'), list), 'Missing TAP data'
-              return data['data']
-          results = []
-          for release in ('gaiadr3', 'gaiadr4'):
-              try:
-                  ra, dec = 97.0957165, -65.5786149
-                  region = f"FROM {release}.gaia_source WHERE 1=CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra}, {dec}, {60/3600}))"
-                  count = int(query('SELECT COUNT(*) ' + region)[0][0])
-                  assert count > 0
-                  last, seen, pages = 0, 0, 0
-                  while seen < count:
-                      rows = query(f'SELECT TOP 5 {columns} {region} AND source_id > {last} ORDER BY source_id')
-                      assert 1 <= len(rows) <= 5
-                      pages += 1
-                      for row in rows:
-                          assert len(row) == 6
-                          assert isinstance(row[0], (str, int)) and not isinstance(row[0], bool), 'Source ID must not be a floating-point number'
-                          assert str(row[0]).isdigit()
-                          sid, r, d = int(row[0]), float(row[1]), float(row[2])
-                          assert sid > last and 0 <= r < 360 and -90 <= d <= 90
-                          a,b = map(math.radians,(dec,d))
-                          h = math.sin((b-a)/2)**2 + math.cos(a)*math.cos(b)*math.sin(math.radians(r-ra)/2)**2
-                          assert math.degrees(2*math.asin(math.sqrt(min(1,max(0,h)))))*3600 <= 60.001
-                          last, seen = sid, seen+1
-                          assert seen <= count
-                  assert seen == count == int(query('SELECT COUNT(*) ' + region)[0][0])
-                  results.append(dict(release=release, status='verified', rows=seen, pages=pages))
-              except Exception as exc:
-                  results.append(dict(release=release, status='unverified', error=str(exc)))
-          print(json.dumps(results, indent=2))
-          with open('gaia-live-results.json','w') as f: json.dump(results,f,indent=2)
-          assert any(r['status']=='verified' for r in results), 'Neither release verified'
-          PY
+      - uses: actions/checkout@v4
+      - name: Verify ESA TAP live responses and retry regressions
+        run: python3 repair_audit/gaia_dr4/live_audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

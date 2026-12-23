@@ -451,7 +451,8 @@ class RealVettingEngine @Inject constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            attempts.add("$release: interogare sau validare eșuată (${e.javaClass.simpleName})")
+            val cause = if (e is retrofit2.HttpException) "HTTP_${e.code()}" else e.javaClass.simpleName
+            attempts.add("$release: interogare sau validare eșuată ($cause)")
             null
         }
     }

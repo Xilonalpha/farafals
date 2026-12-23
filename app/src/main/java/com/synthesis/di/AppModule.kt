@@ -171,12 +171,16 @@ object AppModule {
     @Provides
     @Singleton
     fun provideGaiaApi(okHttpClient: OkHttpClient, gson: Gson): GaiaApi {
-        return Retrofit.Builder()
+        return RetryingGaiaApi(Retrofit.Builder()
             .baseUrl("https://gea.esac.esa.int/tap-server/")
-            .client(okHttpClient)
+            .client(okHttpClient.newBuilder()
+                // Ordered ESA cone pages measured over 30 s; retain a bounded wire deadline.
+                .readTimeout(60, TimeUnit.SECONDS)
+                .callTimeout(75, TimeUnit.SECONDS)
+                .build())
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
-            .create(GaiaApi::class.java)
+            .create(GaiaApi::class.java))
     }
 
     @Provides
