@@ -111,4 +111,32 @@ class PhotometricSemanticImportAndroidTest {
         assertEquals(2460310.5,bjd.points.single().bjdTime,0.0)
         assertEquals(bjd.points.single().bjdTime,btjd.points.single().bjdTime,0.0)
     }
+
+    @Test fun exoplanetWatchJsonUsesObservedColumnsAndCannotDeclareArchiveAsOwnGround() {
+        val raw="""[["Model","ERROR","JD_UTC","RNFLUX","BJD_TDB","AIRMASS CORR"],["0.4","0.01",2460000.0,1.0,2460000.1,0.5],["0.4","0.02",2460000.1,0.9,2460000.2,0.7],["0.4","0.02",2460000.1,0.9,2460000.2,0.7]]"""
+        val parsed=AdvancedDiscoveryViewModel.parsePhotometricImportLines(raw,ImportTimeUnit.BJD_TDB)
+        assertEquals(2,parsed.points.size)
+        assertEquals(0.9,parsed.points.last().relativeFlux,1e-12)
+        assertEquals(2460000.2,parsed.points.last().bjdTime,0.0)
+        assertEquals(com.synthesis.domain.model.exoplanet.PhotometricOrigin.UNKNOWN,
+            com.synthesis.domain.model.exoplanet.PhotometryOriginPolicy.fromTabularImport(raw,ImportTimeUnit.BJD_TDB,true))
+        assertTrue(AdvancedDiscoveryViewModel.parsePhotometricImportLines(raw,ImportTimeUnit.BTJD).points.isEmpty())
+    }
+
+    @Test fun visionDifferentialErrorIsInObservedRatioUnitsAndRequiresCalibratedNoise() {
+        val engine=com.synthesis.service.TelescopeVisionPhotometryEngine(PeriodicTransitAnalysisEngine())
+        fun star(id:Int,flux:Double,snr:Double,calibrated:Boolean)=com.synthesis.domain.model.exoplanet.DetectedStar(
+            id,10f+id*20f,20f,100f,2f,flux,0.0,flux,snr,isSnrCalibrated=calibrated)
+        val t=star(1,100.0,10.0,true)
+        val c=star(2,400.0,20.0,true)
+        fun measure(tgt:com.synthesis.domain.model.exoplanet.DetectedStar,cmp:com.synthesis.domain.model.exoplanet.DetectedStar,baseline:Double)=
+            engine.processFramePhotometry(1,0,0.0,2460000.1,tgt,listOf(cmp),baseline,tgt.x,tgt.y,true)
+        val a=measure(t,c,0.5)
+        val b=measure(t,c,1.0)
+        assertEquals(0.25,a.relativeFlux,0.0)
+        assertEquals(0.5,a.normalizedFlux,0.0)
+        assertEquals(0.25*kotlin.math.hypot(0.1,0.05),a.fluxError,1e-12)
+        assertEquals(a.fluxError,b.fluxError,0.0)
+        assertTrue(measure(t,c.copy(isSnrCalibrated=false),1.0).fluxError.isNaN())
+    }
 }

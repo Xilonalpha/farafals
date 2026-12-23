@@ -1241,7 +1241,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             val updated = state.detectedStars.map { star ->
                 when {
                     star.id == nearestStar.id && isTarget -> star.copy(isTarget = true, isComparison = false)
-                    star.id == nearestStar.id && !isTarget -> star.copy(isTarget = false, isComparison = true)
+                    star.id == nearestStar.id && !isTarget -> star.copy(isTarget = false, isComparison = !star.isComparison)
                     isTarget && star.isTarget -> star.copy(isTarget = false)
                     else -> star
                 }
@@ -1297,6 +1297,16 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     height = meta.height,
                     sigmaThreshold = state.snrFilterThreshold
                 )
+                // The selected comparison ensemble is not equivalent to raw
+                // target photometry. Field registration/identity preservation
+                // is not yet validated across FITS frames. Preserve the
+                // existing curve instead of silently appending raw flux.
+                if (state.comparisonStars.isNotEmpty()) {
+                    _telescopeVisionState.update {
+                        it.copy(statusMessage = "Fotometria diferențială FITS necesită aliniere validată; cadrele existente rămân păstrate. Pentru flux brut, deselectați stelele de comparație.")
+                    }
+                    return@withLock
+                }
                 val existingTarget = state.targetStar?.takeIf {
                     it.x.isFinite() && it.y.isFinite() &&
                         it.x >= 0f && it.x < meta.width &&
@@ -1424,6 +1434,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 }
 
                 _telescopeVisionState.update {
+                    if (it.comparisonStars.isNotEmpty() || it.targetStar != state.targetStar ||
+                        it.photometrySamples != state.photometrySamples || it.apertureRadiusPix != state.apertureRadiusPix ||
+                        it.skyInnerRadiusPix != state.skyInnerRadiusPix || it.skyOuterRadiusPix != state.skyOuterRadiusPix) {
+                        return@update it.copy(statusMessage = "Selecția fotometrică s-a modificat; cadrul nu a fost adăugat la seria existentă.")
+                    }
                     it.copy(
                         frameWidth = meta.width,
                         frameHeight = meta.height,
@@ -1517,13 +1532,13 @@ class AdvancedDiscoveryViewModel @Inject constructor(
      */
     internal fun renormalizePhotometrySamples(samples: List<FramePhotometrySample>): List<FramePhotometrySample> {
         val validFluxes = samples
-            .map { it.targetFlux }
+            .map { it.relativeFlux }
             .filter { it.isFinite() && it > 0.0 }
             .sorted()
         val baseline = if (validFluxes.isNotEmpty()) validFluxes[validFluxes.size / 2] / 2.0 + validFluxes[(validFluxes.size - 1) / 2] / 2.0 else Double.NaN
         return samples.map { sample ->
-            val norm = if (sample.targetFlux.isFinite() && sample.targetFlux > 0.0 && baseline.isFinite() && baseline > 0.0) {
-                sample.targetFlux / baseline
+            val norm = if (sample.relativeFlux.isFinite() && sample.relativeFlux > 0.0 && baseline.isFinite() && baseline > 0.0) {
+                sample.relativeFlux / baseline
             } else {
                 Double.NaN
             }
@@ -1738,7 +1753,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     ) {
         val rawText = path.trim()
         if (rawText.isEmpty()) {
-            _alertSuccessMessage.value = "Date fotometrice goale. Lipește coloane BJD/BTJD/Minute și Flux Relativ (CSV/TSV)."
+            _alertSuccessMessage.value = "Date fotometrice goale. Lipește coloane BJD/BTJD/Minute și Flux Relativ (CSV/TSV/JSON)."
             return
         }
         val parsed = parsePhotometricImportLines(rawText, timeUnit)
@@ -2476,6 +2491,83 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             return chosen
         }
 
+        // A public Exoplanet Watch data export is a table-shaped JSON array.
+        // Its own-ground acquisition is not established by its contents.
+        fun isArchivePhotometryJson(text: String): Boolean =
+            PhotometryOriginPolicy.isArchivePhotometryJson(text)
+
+        /**
+         * Accept only the observed BJD_TDB, RNFLUX and ERROR columns of the
+         * Exoplanet Watch JSON table. Extra airmass, model, phase or UTC
+         * columns are not substituted for the declared observations. No
+         * airmass correction is inferred from this JSON's auxiliary columns.
+         * Use the same normalizer, duplicate policy and detector as CSV/AAVSO.
+         */
+        private fun parseArchivePhotometryJson(
+            rawText: String, timeUnit: ImportTimeUnit
+        ): ParsedPhotometricImport {
+            fun failure(reason: String) = ParsedPhotometricImport(emptyList(),
+                PhotometricTimeScale.BJD_TDB, reason)
+            if (timeUnit != ImportTimeUnit.BJD_TDB)
+                return failure("JSON BJD_TDB conflicts with selected time unit")
+            val csv = StringBuilder("BJD_TDB,RNFLUX,ERROR\n")
+            var malformed = 0
+            try {
+                com.google.gson.stream.JsonReader(java.io.StringReader(rawText.trimStart('\uFEFF'))).use { r ->
+                    r.strictness = com.google.gson.Strictness.STRICT
+                    r.beginArray()
+                    if (!r.hasNext() || r.peek() != com.google.gson.stream.JsonToken.BEGIN_ARRAY)
+                        return failure("JSON photometry requires a header row")
+                    r.beginArray()
+                    val header = mutableListOf<String>()
+                    while (r.hasNext()) {
+                        if (r.peek() != com.google.gson.stream.JsonToken.STRING)
+                            return failure("JSON photometry header must contain names")
+                        header.add(r.nextString().trim().lowercase(java.util.Locale.ROOT).replace(Regex("[^a-z0-9]"), ""))
+                    }
+                    r.endArray()
+                    val indices = listOf("bjdtdb", "rnflux", "error").map { name ->
+                        header.indices.filter { header[it] == name }.singleOrNull()
+                            ?: return failure("JSON requires unique BJD_TDB, RNFLUX and ERROR columns")
+                    }
+                    while (r.hasNext()) {
+                        if (r.peek() != com.google.gson.stream.JsonToken.BEGIN_ARRAY) {
+                            r.skipValue(); malformed++; continue
+                        }
+                        r.beginArray()
+                        val selected = arrayOfNulls<String>(3)
+                        var col = 0
+                        var invalid = false
+                        while (r.hasNext()) {
+                            val i = indices.indexOf(col)
+                            if (i < 0) r.skipValue()
+                            else when (r.peek()) {
+                                com.google.gson.stream.JsonToken.STRING, com.google.gson.stream.JsonToken.NUMBER -> {
+                                    val v = r.nextString().trim()
+                                    // Only numeric text or a missing-value marker can enter
+                                    // the existing CSV core; do not allow row/header injection.
+                                    if (v.isEmpty() || v.lowercase(java.util.Locale.ROOT) in setOf("nan","na","null") ||
+                                        v.toDoubleOrNull() != null) selected[i] = v else invalid = true
+                                }
+                                com.google.gson.stream.JsonToken.NULL -> { r.nextNull(); selected[i] = "" }
+                                else -> { r.skipValue(); invalid = true }
+                            }
+                            col++
+                        }
+                        r.endArray()
+                        if (invalid || col != header.size || selected.any { it == null }) malformed++
+                        else csv.appendLine(selected.joinToString(",") { it.orEmpty() })
+                    }
+                    r.endArray()
+                    if (r.peek() != com.google.gson.stream.JsonToken.END_DOCUMENT)
+                        return failure("Trailing content after JSON photometry")
+                }
+            } catch (_: java.io.IOException) { return failure("Malformed JSON photometry") }
+              catch (_: IllegalStateException) { return failure("Malformed JSON photometry") }
+            val parsed = parsePhotometricImportLines(csv.toString(), timeUnit)
+            return parsed.copy(timeOriginNote = "Exoplanet Watch JSON observed RNFLUX/ERROR; auxiliary fields not used; invalid JSON rows=$malformed; " + parsed.timeOriginNote)
+        }
+
         /**
          * Resolve the table schema before reading measurements. Only the documented
          * headerless 2/3-column legacy format and typed AAVSO records may use a
@@ -2485,6 +2577,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             rawText: String,
             timeUnit: ImportTimeUnit
         ): ParsedPhotometricImport {
+            if (isArchivePhotometryJson(rawText)) return parseArchivePhotometryJson(rawText,timeUnit)
             val (timeScale, originNote) = when (timeUnit) {
                 ImportTimeUnit.BJD_TDB -> PhotometricTimeScale.BJD_TDB to "User-supplied BJD_TDB timestamps"
                 ImportTimeUnit.BTJD -> PhotometricTimeScale.BTJD_APPROX to "User-supplied TESS BTJD (BJD - 2457000.0)"
@@ -2665,9 +2758,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     (!missingError && (!error.isFinite() || error <= 0))) { rejectedRows++; continue }
                 rawPoints.add(PhotometricDataPoint(minutes, bjd, flux, error))
             }
-            // Duplicate epochs are ambiguous; discard every member, not only
-            // the first entry. They cannot influence normalization or counts.
-            val unique = rawPoints.groupBy { it.minuteOffset }.values.filter { it.size == 1 }.map { it.single() }
+            // Identical repeated measurements are one observation, not more
+            // evidence. Conflicting measurements at one epoch are ambiguous:
+            // discard the entire group instead of choosing a favorable value.
+            val unique = rawPoints.groupBy { it.minuteOffset }.values.mapNotNull { it.distinct().singleOrNull() }
             rejectedRows += rawPoints.size - unique.size
             if (unique.isEmpty()) return failure("No valid measurements for resolved schema; rejected rows=$rejectedRows")
             val sortedFlux = unique.map { it.relativeFlux }.sorted()

@@ -467,13 +467,15 @@ class TelescopeVisionPhotometryEngine @Inject constructor(
             Double.NaN
         }
 
-        // SYN-455: Invalid or non-positive target SNR yields NaN fluxError (never 0.0)
-        val totalFluxError: Double = if (targetStar.snr.isFinite() && targetStar.snr > 0.0 && normalizedFlux.isFinite()) {
+        // The reported fluxError belongs to relativeFlux (raw ratio), not
+        // normalizedFlux (display baseline). Empirical tracking SNR is not a
+        // calibrated per-point uncertainty. Require calibrated source errors.
+        val totalFluxError: Double = if (targetStar.isSnrCalibrated && targetStar.snr.isFinite() && targetStar.snr > 0.0 && rawRatio.isFinite()) {
             val targetErr = 1.0 / targetStar.snr
             val compErr = if (requireDifferentialMode && compFluxSum > 0.0) {
                 var allCompValid = true
                 val compFluxVar = validComparisons.sumOf { s ->
-                    if (s.snr.isFinite() && s.snr > 0.0) {
+                    if (s.isSnrCalibrated && s.snr.isFinite() && s.snr > 0.0) {
                         val sigmaFi = s.netFlux / s.snr
                         sigmaFi * sigmaFi
                     } else {
@@ -486,7 +488,7 @@ class TelescopeVisionPhotometryEngine @Inject constructor(
                 0.0
             }
             if (compErr.isFinite()) {
-                hypot(targetErr, compErr) * abs(normalizedFlux)
+                hypot(targetErr, compErr) * abs(rawRatio)
             } else {
                 Double.NaN
             }

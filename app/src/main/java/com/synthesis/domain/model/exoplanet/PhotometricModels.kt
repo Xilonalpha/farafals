@@ -59,11 +59,17 @@ object PhotometryOriginPolicy {
 
     fun fromTabularImport(text: String, unit: ImportTimeUnit, declaresOwnGround: Boolean): PhotometricOrigin = when {
         unit == ImportTimeUnit.BTJD || marks.containsMatchIn(text) -> PhotometricOrigin.TESS_MARKED_IMPORT
+        isArchivePhotometryJson(text) -> PhotometricOrigin.UNKNOWN
         declaresOwnGround -> PhotometricOrigin.OBSERVER_DECLARED_OWN_GROUND
         else -> PhotometricOrigin.UNKNOWN
     }
 
     fun hasTessEvidence(text: String): Boolean = marks.containsMatchIn(text)
+
+    // Array-shaped Exoplanet Watch data has no verifiable acquisition
+    // declaration; imported archive rows cannot be exported as own-ground.
+    fun isArchivePhotometryJson(text: String): Boolean =
+        text.trimStart('\uFEFF').trimStart().startsWith("[")
 }
 
 data class LiveObservationSession(

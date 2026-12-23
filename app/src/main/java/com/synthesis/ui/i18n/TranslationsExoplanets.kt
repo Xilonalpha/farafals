@@ -173,7 +173,7 @@ internal object TranslationsExoplanets {
         QuadText("MAST WorkManager sync started!", "Sincronizare MAST WorkManager pornită!", "Sincronizzazione MAST WorkManager avviata!", "MAST WorkManager-Sync gestartet!"),
         QuadText("Selected file is empty.", "Fișierul selectat este gol.", "Il file selezionato è vuoto.", "Die ausgewählte Datei ist leer."),
         QuadText("Host Star", "Stea Gazdă", "Stella Ospite", "Mutterstern"),
-        QuadText("CSV / TSV / AstroImageJ Table", "Tabel CSV / TSV / AstroImageJ", "Tabella CSV / TSV / AstroImageJ", "CSV / TSV / AstroImageJ-Tabelle"),
+        QuadText("CSV / TSV / AAVSO / JSON Table", "Tabel CSV / TSV / AAVSO / JSON", "Tabella CSV / TSV / AAVSO / JSON", "CSV / TSV / AAVSO / JSON-Tabelle"),
         QuadText("Synthetic Model (WASP-12 b)", "Model Sintetic (WASP-12 b)", "Modello Sintetico (WASP-12 b)", "Synthetisches Modell (WASP-12 b)"),
         QuadText("PROCESS", "PROCESEAZĂ", "ELABORA", "VERARBEITEN"),
         QuadText("Observer Name", "Nume Observator", "Nome Osservatore", "Beobachtername"),

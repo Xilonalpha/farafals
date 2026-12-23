@@ -526,6 +526,7 @@ private fun RealDataImportDialog(
     var hostStar by remember { mutableStateOf("WASP-12") }
     var selectedTimeUnit by remember { mutableStateOf(ImportTimeUnit.BJD_TDB) }
     var declaresOwnGround by remember(rawText, selectedTimeUnit) { mutableStateOf(false) }
+    val archiveJson = remember(rawText) { PhotometryOriginPolicy.isArchivePhotometryJson(rawText) }
     val recognizableTess = remember(rawText, selectedTimeUnit) {
         PhotometryOriginPolicy.fromTabularImport(rawText, selectedTimeUnit, false) == PhotometricOrigin.TESS_MARKED_IMPORT
     }
@@ -556,7 +557,7 @@ private fun RealDataImportDialog(
                     Text("TESS S20: WASP-12 b", style = MaterialTheme.typography.labelLarge)
                 }
                 Text(
-                    "Lipește tabelul fotometric din AstroImageJ, Siril, N.I.N.A. sau CSV (coloane: timp, rel_flux, [flux_err]) și selectează explicit unitatea coloanei de timp.",
+                    "Lipește fotometria AstroImageJ, Siril, N.I.N.A., CSV/TSV/AAVSO sau JSON Exoplanet Watch și selectează explicit unitatea timpului.",
                     style = MaterialTheme.typography.bodySmall,
                     color = TextSecondary
                 )
@@ -602,21 +603,21 @@ private fun RealDataImportDialog(
                 OutlinedTextField(
                     value = rawText,
                     onValueChange = { rawText = it },
-                    label = { Text("Tabel CSV / TSV / AstroImageJ") },
+                    label = { Text("Tabel CSV / TSV / AAVSO / JSON") },
                     placeholder = { Text("2460218.320, 1.0002, 0.0008\n2460218.325, 0.9998, 0.0008\n2460218.330, 0.9862, 0.0008...") },
                     modifier = Modifier.fillMaxWidth().height(150.dp),
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                 )
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(declaresOwnGround && !recognizableTess, { declaresOwnGround = it },
-                        enabled = rawText.isNotBlank() && !recognizableTess,
+                    Checkbox(declaresOwnGround && !recognizableTess && !archiveJson, { declaresOwnGround = it },
+                        enabled = rawText.isNotBlank() && !recognizableTess && !archiveJson,
                         modifier = Modifier.testTag("photometry_import_own_ground"))
                     Text("I acquired these data with my own ground telescope; they are not space, archive, third-party or simulated data.",
                         style = MaterialTheme.typography.bodySmall)
                 }
                 Button(
-                    onClick = { onImport(rawText, targetName, hostStar, selectedTimeUnit, declaresOwnGround && !recognizableTess) },
+                    onClick = { onImport(rawText, targetName, hostStar, selectedTimeUnit, declaresOwnGround && !recognizableTess && !archiveJson) },
                     enabled = rawText.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = Color.Black),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
