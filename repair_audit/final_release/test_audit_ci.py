@@ -66,7 +66,7 @@ class AuditCiTest(unittest.TestCase):
         snapshot = self.fixture_successful_release()
         verdict = ci.sintesys_ci_gate(snapshot)
         self.assertTrue(verdict["passed"])
-        self.assertEqual((10, 60), (verdict["expected_workflows"], verdict["expected_jobs"]))
+        self.assertEqual((11, 61), (verdict["expected_workflows"], verdict["expected_jobs"]))
         visual = next(run for run in snapshot["runs"] if run["path"].endswith("/rc123-visual-audit.yml"))
         key = "visual (360, 35, 2.0, landscape, ro)"
         lost = next(job for job in visual["jobs"] if job["name"] == key)
@@ -83,6 +83,15 @@ class AuditCiTest(unittest.TestCase):
         gate = ci.sintesys_ci_gate(snapshot)
         self.assertFalse(gate["passed"])
         self.assertEqual(["audit"], gate["checks"]["research-spoc-dvr-bootstrap.yml"]["missing_jobs"])
+
+    def test_gaia_both_release_live_workflow_is_mandatory(self):
+        snapshot = self.fixture_successful_release()
+        snapshot["runs"] = [
+            run for run in snapshot["runs"] if not run["path"].endswith("/gaia-live-audit.yml")
+        ]
+        gate = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(gate["passed"])
+        self.assertEqual(["gaia"], gate["checks"]["gaia-live-audit.yml"]["missing_jobs"])
 
     def test_queued_rerun_cannot_inherit_success_or_mix_other_branches(self):
         snapshot = self.fixture_successful_release()

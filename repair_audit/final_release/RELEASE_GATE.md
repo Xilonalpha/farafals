@@ -414,3 +414,35 @@ sensitivity failure and false-positive challenge remain in the scientific
 dossier. Reproduced GERBLS correction and validated existing diagnostics
 cannot establish combined-engine superiority or a calibrated conditional
 probability. Do not sign until science and every release gate pass.
+
+
+## Exhaustive Actions audit, 23 December 2026
+
+The [25-workflow inventory](WORKFLOW_MATRIX_20261223.tsv) records the most recent
+observed runs, exact source SHA, job and artifact links and prior evidence when a
+new run is pending. All 25 registry entries are active; the 94 reachable
+integration workflow-path commits and three main workflow-path commits did not
+reveal additional workflow filenames. This is coverage of reachable history,
+not deleted or unreachable branches. Successful historical research runs are
+not proof of current release or calibrated FAP.
+
+The user explicitly requested the Gaia live regression in the **same candidate**.
+Add the existing Gaia live audit (both DR3 and DR4 required) to the exact-commit
+precheck and to this gate's push trigger. There are now **11 mandatory workflows
+and 61 jobs**, not 10/60. Keep the 14 other historical/diagnostic workflows
+inventoried; do not re-run obsolete negative research merely to produce a
+green badge. No test threshold is weakened. Local amended audit-ci unit suite
+passed 10/10, including absent Gaia, missing/duplicate/skipped and mixed-branch
+controls.
+
+Predecessor evidence: e590e8d Android real FITS API30/35/36 passed; the API35
+TOI-4528 archived-event replay actually ran, verified 12 fixture hashes on-device
+and emitted the checked replay receipt (run 51230899474). 8cabaf4 international
+catalogues succeeded (run 51232873895); SIMBAD first mirror timed out, IDIA
+returned 5 positional rows with end verified; no positional row is orbital
+identification. 26e62e6 Gaia live passed (run 51234360295, job 158255169796),
+DR3 23/23, DR4 25/25, no duplicates, two pages and terminal/recount verification
+for each. The 26e62e6 build run51234360260 completed successfully (JVM, debug APK and lint; job158255169696), WASP run51234360249 succeeded. All new Android/visual jobs still need execution at the next exact candidate. The existing RELEASE_GATE path filter requests all relevant
+engineering workflows once this checkpoint is pushed. Neither this note nor
+green workflows establish adequate Hunter sensitivity, local calibrated
+FAP/FPP/NFPP, physical-device acceptance, signing, or publication.

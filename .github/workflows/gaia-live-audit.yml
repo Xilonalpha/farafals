@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [integration-rc123]
-    paths: ['.github/workflows/gaia-live-audit.yml', 'repair_audit/gaia_dr4/live_audit.py', 'app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt']
+    paths: ['repair_audit/final_release/RELEASE_GATE.md', '.github/workflows/gaia-live-audit.yml', 'repair_audit/gaia_dr4/live_audit.py', 'app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt']
 jobs:
   gaia:
     runs-on: ubuntu-latest

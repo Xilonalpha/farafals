@@ -105,6 +105,7 @@ def sintesys_expected_jobs():
         "android.yml": {"build"},
         "wasp126.yml": {"spoc"},
         "international-catalog-probe.yml": {"probe"},
+        "gaia-live-audit.yml": {"gaia"},
         "research-planet-hunter.yml": {"audit"},
         "research-spoc-dvr-bootstrap.yml": {"audit"},
         "rc123-roman.yml": {"roman_jvm"},
