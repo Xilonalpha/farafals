@@ -104,8 +104,12 @@ class AgencyReportProtocolService @Inject constructor(
         sb.appendLine("# EXPORT_SOFTWARE: ${com.synthesis.AppBuildIdentity.current.label()}")
         sb.appendLine("################################################################################")
         sb.appendLine("# REPORT_GENERATED_UTC : $nowIso")
-        sb.appendLine("# TARGET_IDENTIFIER    : ${session.candidateName.ifBlank { "N/A" }}")
-        sb.appendLine("# HOST_STAR_TIC_ID     : ${session.hostStar.ifBlank { "N/A" }}")
+        sb.appendLine("# TARGET_IDENTIFIER    : ${session.reportedCandidateName.ifBlank { "N/A" }}")
+        sb.appendLine("# HOST_STAR_TIC_ID     : ${session.reportedHostStar.ifBlank { "N/A" }}")
+        sb.appendLine("# SOURCE_IDENTITY_STATUS: ${session.sourceIdentity.effectiveStatus.name}")
+        if (session.sourceIdentity.isUnverifiedVision) {
+            sb.appendLine("# FITS_OBJECT_INTENDED  : ${session.sourceIdentity.intendedFitsObject?.replace(Regex("[\\p{Cntrl}]"), " ") ?: "N/A"} (metadata only, not measured source)")
+        }
         sb.appendLine("# OBSERVER_NAME        : ${session.observerName.ifBlank { "N/A" }}")
         sb.appendLine("# AAVSO_OBSERVER_CODE  : ${session.aavsoObserverCode.ifBlank { "UNASSIGNED" }}")
         sb.appendLine("# OBSERVATORY_FACILITY : ${session.observatoryLocation.ifBlank { "N/A" }}")
@@ -191,21 +195,26 @@ class AgencyReportProtocolService @Inject constructor(
         val rpVoValue = session.measuredRadiusEarth?.takeIf { it.isFinite() && it > 0.0 }?.let {
             String.format(Locale.US, "%.2f", it)
         } ?: "NaN"
-        val safeCandidate = escapeXml(session.candidateName)
-        val safeHost = escapeXml(session.hostStar)
+        val safeCandidate = escapeXml(session.reportedCandidateName)
+        val safeHost = escapeXml(session.reportedHostStar)
+        val resourceName = if (session.sourceIdentity.isUnverifiedVision) "UNVERIFIED_VISION_SOURCE" else safeCandidate
         val safeObserver = escapeXml(session.observerName.takeIf { session.isGroundSubmissionEligible }.orEmpty())
         val safeTimeField = escapeXml(session.timeScale.label)
         val timeUnit = if (session.timeScale == com.synthesis.domain.model.exoplanet.PhotometricTimeScale.RELATIVE_MINUTES) "min" else "d"
         sb.appendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
         sb.appendLine("<VOTABLE version=\"1.4\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://www.ivoa.net/xml/VOTable/v1.4\">")
         sb.appendLine("  <DESCRIPTION>SYNTHESIS Exoplanet Photometric Time-Series Protocol - VOTable 1.4 format (schema validation not asserted)</DESCRIPTION>")
-        sb.appendLine("  <RESOURCE name=\"$safeCandidate\">")
+        sb.appendLine("  <RESOURCE name=\"$resourceName\">")
         sb.appendLine("    <TABLE name=\"photometry_series\">")
         com.synthesis.AppBuildIdentity.current.fields().forEach { (k,v) ->
             sb.appendLine("      <PARAM name=\"exporter_$k\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(v ?: "UNKNOWN")}\"/>")
         }
         sb.appendLine("      <PARAM name=\"target\" datatype=\"char\" arraysize=\"*\" value=\"$safeCandidate\"/>")
         sb.appendLine("      <PARAM name=\"host_star\" datatype=\"char\" arraysize=\"*\" value=\"$safeHost\"/>")
+        sb.appendLine("      <PARAM name=\"source_identity_status\" datatype=\"char\" arraysize=\"*\" value=\"${session.sourceIdentity.effectiveStatus.name}\"/>")
+        session.sourceIdentity.intendedFitsObject?.let {
+            sb.appendLine("      <PARAM name=\"fits_object_intended_target\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(it.replace(Regex("[\\p{Cntrl}]"), " "))}\"/>")
+        }
         sb.appendLine("      <PARAM name=\"observer\" datatype=\"char\" arraysize=\"*\" value=\"$safeObserver\"/>")
         session.archiveDataUri?.let {
             sb.appendLine("      <PARAM name=\"archive_data_uri\" datatype=\"char\" arraysize=\"*\" value=\"${escapeXml(it)}\"/>")

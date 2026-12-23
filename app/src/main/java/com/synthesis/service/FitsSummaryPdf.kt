@@ -10,6 +10,7 @@ internal fun formatFitsSummary(metadata: FitsMetadata): String = buildString {
     fun number(value: Double, units: String = "") = if (value.isFinite())
         String.format(Locale.US, "%.6g", value) + units else "N/A"
     appendLine("OBJECT: ${metadata.targetObject.ifBlank { "N/A" }}")
+    appendLine("FITS OBJECT is intended-target metadata; field and measured source identity are unverified.")
     appendLine("DATE-OBS: ${metadata.dateObs.ifBlank { "N/A" }}")
     appendLine("TIMESYS (declared): ${metadata.timeSystem.ifBlank { "N/A" }}")
     appendLine("TREFPOS: ${metadata.timeReferencePosition.ifBlank { "N/A" }} | TIMEREF: ${metadata.legacyTimeReference.ifBlank { "N/A" }}")

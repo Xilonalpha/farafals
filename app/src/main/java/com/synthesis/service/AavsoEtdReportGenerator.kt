@@ -99,8 +99,12 @@ class AavsoEtdReportGenerator @Inject constructor() {
         sb.appendLine("TIME_SCALE             : $timeColLabel${if (session.timeOriginNote.isNotBlank()) " (${session.timeOriginNote})" else ""}")
         // SYN-478: Local file generation timestamp, NOT external submission proof
         sb.appendLine("GENERATED_AT_UTC       : $nowStr")
-        sb.appendLine("TARGET_NAME            : ${session.candidateName.ifBlank { "N/A" }}")
-        sb.appendLine("HOST_STAR_TIC          : ${session.hostStar.ifBlank { "N/A" }}")
+        sb.appendLine("TARGET_NAME            : ${session.reportedCandidateName.ifBlank { "N/A" }}")
+        sb.appendLine("HOST_STAR_TIC          : ${session.reportedHostStar.ifBlank { "N/A" }}")
+        sb.appendLine("SOURCE_IDENTITY_STATUS : ${session.sourceIdentity.effectiveStatus.name}")
+        if (session.sourceIdentity.isUnverifiedVision) {
+            sb.appendLine("FITS_OBJECT_INTENDED   : ${session.sourceIdentity.intendedFitsObject?.replace(Regex("[\\p{Cntrl}]"), " ") ?: "N/A"} (metadata only, not measured source)")
+        }
         sb.appendLine("OBSERVER_NAME          : ${session.observerName.ifBlank { "N/A" }}")
         sb.appendLine("AAVSO_OBS_CODE         : ${session.aavsoObserverCode.ifBlank { "N/A" }}")
         sb.appendLine("OBSERVATORY_COORDS     : ${session.observatoryLocation.ifBlank { "N/A" }}")
@@ -213,6 +217,10 @@ class AavsoEtdReportGenerator @Inject constructor() {
         if (isDiagnosticOnly) {
             sb.appendLine("#DIAGNOSTIC_ONLY=TRUE (DO NOT SUBMIT TO AAVSO WEBOBS)")
             sb.appendLine("#OBSERVATION_ORIGIN=${session.effectivePhotometricOrigin.name}")
+            sb.appendLine("#SOURCE_IDENTITY_STATUS=${session.sourceIdentity.effectiveStatus.name}")
+            if (session.sourceIdentity.isUnverifiedVision) {
+                sb.appendLine("#FITS_OBJECT_INTENDED_TARGET=${session.sourceIdentity.intendedFitsObject?.replace(Regex("[\\p{Cntrl}]"), " ") ?: "N/A"}")
+            }
         }
         // SYN-472: Never fabricate observer code from observerName or truncate explicit OBSCODE
         val obsCode = session.aavsoObserverCode.trim().uppercase(Locale.US).ifBlank { "NA" }
@@ -234,7 +242,9 @@ class AavsoEtdReportGenerator @Inject constructor() {
         val checkNameStr = escapeCsvField(session.checkStarName.trim().ifBlank { "na" })
         // SYN-475: Emit explicit AAVSO chart ID or 'na' (never fabricate CHART from candidateName or USER_CHART)
         val chartId = escapeCsvField(session.aavsoChartId.trim().ifBlank { "na" })
-        val targetField = escapeCsvField(session.candidateName.trim().ifBlank { "TARGET" })
+        val targetField = escapeCsvField(session.reportedCandidateName.trim().ifBlank {
+            if (session.sourceIdentity.isUnverifiedVision) "UNVERIFIED_VISION_SOURCE" else "TARGET"
+        })
         val filterField = escapeCsvField(session.filterBand.trim().ifBlank { "na" })
         val notesField = escapeCsvField(
             when {

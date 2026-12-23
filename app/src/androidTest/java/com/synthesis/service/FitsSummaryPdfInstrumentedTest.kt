@@ -16,6 +16,7 @@ class FitsSummaryPdfInstrumentedTest {
         val summary = formatFitsSummary(metadata)
         assertTrue(summary.contains("GAIN=N/A | RDNOISE=N/A"))
         assertTrue(summary.contains("EXPTIME: N/A"))
+        assertTrue(summary.contains("FITS OBJECT is intended-target metadata; field and measured source identity are unverified."))
         assertFalse(summary.contains("NaN"))
         val cache = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
         val file = File.createTempFile("verified-fits-", ".pdf", cache)

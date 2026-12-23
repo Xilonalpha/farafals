@@ -72,6 +72,30 @@ object PhotometryOriginPolicy {
         text.trimStart('\uFEFF').trimStart().startsWith("[")
 }
 
+enum class PhotometricSourceIdentityStatus {
+    NOT_ASSESSED, VISION_SOURCE_UNVERIFIED
+}
+
+/** A FITS OBJECT identifies the intended field, not the measured astrophysical source. */
+data class PhotometricSourceIdentity(
+    val status: PhotometricSourceIdentityStatus = PhotometricSourceIdentityStatus.NOT_ASSESSED,
+    val intendedFitsObject: String? = null
+) {
+    val isUnverifiedVision: Boolean
+        get() = status == PhotometricSourceIdentityStatus.VISION_SOURCE_UNVERIFIED || intendedFitsObject != null
+
+    val effectiveStatus: PhotometricSourceIdentityStatus
+        get() = if (isUnverifiedVision) PhotometricSourceIdentityStatus.VISION_SOURCE_UNVERIFIED else status
+
+    companion object {
+        fun fromVision(activeObject: String?, headerObject: String?): PhotometricSourceIdentity =
+            PhotometricSourceIdentity(
+                PhotometricSourceIdentityStatus.VISION_SOURCE_UNVERIFIED,
+                activeObject?.takeIf { it.isNotBlank() } ?: headerObject?.takeIf { it.isNotBlank() }
+            )
+    }
+}
+
 data class LiveObservationSession(
     val candidateName: String = "",
     val hostStar: String = "",
@@ -106,8 +130,13 @@ data class LiveObservationSession(
     // SYN-479: Explicit validated detection flag (never inferred from tiny positive SNR=0.1 / depth=1 ppm)
     val isTransitDetected: Boolean = false,
     val archiveDataUri: String? = null,
-    val photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN
+    val photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN,
+    val sourceIdentity: PhotometricSourceIdentity = PhotometricSourceIdentity()
 ) {
+    // Never publish an intended FITS target as a measured source or planet host.
+    val reportedCandidateName: String get() = if (sourceIdentity.isUnverifiedVision) "" else candidateName
+    val reportedHostStar: String get() = if (sourceIdentity.isUnverifiedVision) "" else hostStar
+
     val isTessPhotometry: Boolean
         get() = photometricOrigin == PhotometricOrigin.TESS_ARCHIVE ||
             photometricOrigin == PhotometricOrigin.TESS_MARKED_IMPORT || archiveDataUri != null ||
@@ -125,7 +154,7 @@ data class LiveObservationSession(
 
     /** Positive acquisition declaration and site/instrument metadata are required, not absence of a URI. */
     val isGroundSubmissionEligible: Boolean
-        get() = isRealImportedData && effectivePhotometricOrigin == PhotometricOrigin.OBSERVER_DECLARED_OWN_GROUND &&
+        get() = !sourceIdentity.isUnverifiedVision && isRealImportedData && effectivePhotometricOrigin == PhotometricOrigin.OBSERVER_DECLARED_OWN_GROUND &&
             dataPoints.isNotEmpty() &&
             listOf(observerName, observatoryLocation, telescopeSpecs, cameraModel).all { it.isNotBlank() }
 }

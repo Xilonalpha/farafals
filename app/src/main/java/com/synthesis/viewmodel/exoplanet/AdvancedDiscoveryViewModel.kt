@@ -572,7 +572,10 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             val summaryText = when (activeTab) {
                 AdvancedTab.LIVE_PHOTOMETRY -> {
                     val s = _liveSession.value
-                    "Sesiune fotometrică '${s.candidateName.ifBlank { "Nespecificat" }}': ${s.dataPoints.size} puncte, adâncime ${if (s.measuredDepthPpm > 0.0) "${String.format(Locale.US, "%.1f", s.measuredDepthPpm)} ppm" else "N/A"}, SNR ${if (s.signalToNoiseRatio > 0.0) "${String.format(Locale.US, "%.2f", s.signalToNoiseRatio)}σ" else "N/A"}."
+                    val targetNote = if (s.sourceIdentity.isUnverifiedVision)
+                        "UNVERIFIED_VISION_SOURCE (FITS OBJECT: ${s.sourceIdentity.intendedFitsObject ?: "N/A"}; intended target only)"
+                    else s.reportedCandidateName.ifBlank { "Nespecificat" }
+                    "Sesiune fotometrică '$targetNote': ${s.dataPoints.size} puncte, adâncime ${if (s.measuredDepthPpm > 0.0) "${String.format(Locale.US, "%.1f", s.measuredDepthPpm)} ppm" else "N/A"}, SNR ${if (s.signalToNoiseRatio > 0.0) "${String.format(Locale.US, "%.2f", s.signalToNoiseRatio)}σ" else "N/A"}."
                 }
                 AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR ->
                     "Predicții din efemeride locale: ${_liveTransits.value.size} (următoarea: ${_liveTransits.value.firstOrNull()?.candidateName ?: "N/A"})."
@@ -645,11 +648,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.MAST_BATCH ->
                     "Procesare MAST Batch: ${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs} finalizate, ${_batchSummary.value.signalsForReview} semnale de verificat."
                 AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION ->
-                    "FITS Vision: ${_telescopeVisionState.value.totalFramesProcessed} cadre analizate, țintă ${_telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { "N/A" } ?: "N/A"}."
+                    "FITS Vision: ${_telescopeVisionState.value.totalFramesProcessed} cadre analizate; identitatea sursei nu este verificată. FITS OBJECT (țintă intenționată): ${_telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { "N/A" } ?: "N/A"}."
             }
 
             val resolvedTargetName = when (activeTab) {
-                AdvancedTab.LIVE_PHOTOMETRY -> _liveSession.value.candidateName.ifBlank { moduleName }
+                AdvancedTab.LIVE_PHOTOMETRY -> if (_liveSession.value.sourceIdentity.isUnverifiedVision) "UNVERIFIED_VISION_SOURCE" else _liveSession.value.reportedCandidateName.ifBlank { moduleName }
                 AdvancedTab.SKY_RADAR, AdvancedTab.LIVE_SKY_RADAR -> _liveTransits.value.firstOrNull()?.candidateName ?: moduleName
                 AdvancedTab.FALSE_POSITIVE_RESCUE, AdvancedTab.DILUTION_RESCUE -> _dilutionRescues.value.firstOrNull()?.candidateName ?: moduleName
                 AdvancedTab.HARMONIC_STITCHER, AdvancedTab.HARMONIC_STITCH -> _harmonicStitches.value.firstOrNull()?.candidateName ?: moduleName
@@ -672,7 +675,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.TECHNOSIGNATURES -> _technosignatures.value.firstOrNull()?.candidateName ?: moduleName
                 AdvancedTab.MAST_SYNC -> _lastMastResult.value?.substringBefore(":")?.takeIf { it.isNotBlank() } ?: moduleName
                 AdvancedTab.MAST_BATCH -> "MAST Batch (${_batchSummary.value.completedCount}/${_batchSummary.value.totalJobs})"
-                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION -> _telescopeVisionState.value.lastLoadedFitsHeader?.targetObject?.ifBlank { moduleName } ?: moduleName
+                AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION -> "UNVERIFIED_VISION_SOURCE"
             }
 
             // SYN-236..238: Never conflate SNR, TSM priority metric, or batch completion progress with calibrated confidence
@@ -761,6 +764,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     payloadMap["is_real_imported"] = s.isRealImportedData
                     payloadMap["archive_data_uri"] = s.archiveDataUri
                     payloadMap["observation_origin"] = s.effectivePhotometricOrigin.name
+                    payloadMap["source_identity_status"] = s.sourceIdentity.effectiveStatus.name
+                    payloadMap["fits_object_intended_target"] = s.sourceIdentity.intendedFitsObject
                     payloadMap["time_origin"] = s.timeOriginNote
                     payloadMap["points_count"] = s.dataPoints.size
                     payloadMap["measured_depth_ppm"] = s.measuredDepthPpm.takeIf { s.isTransitDetected && it.isFinite() && it in 0.0..<1_000_000.0 }
@@ -853,6 +858,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 AdvancedTab.FITS_SUMMARY, AdvancedTab.TELESCOPE_VISION -> {
                     val tv = _telescopeVisionState.value
                     payloadMap["frames_processed"] = tv.totalFramesProcessed
+                    payloadMap["source_identity_status"] = PhotometricSourceIdentityStatus.VISION_SOURCE_UNVERIFIED.name
+                    payloadMap["fits_object_intended_target"] = tv.activeTargetObjectName ?: tv.lastLoadedFitsHeader?.targetObject
                     payloadMap["transit_snr_sigma"] = tv.transitSnr.takeIf { it.isFinite() }
                 }
                 else -> Unit
@@ -1499,15 +1506,16 @@ class AdvancedDiscoveryViewModel @Inject constructor(
             )
         }
         val header = state.lastLoadedFitsHeader
-        val resolvedTarget = state.activeTargetObjectName?.takeIf { it.isNotBlank() }
-            ?: header?.targetObject?.takeIf { it.isNotBlank() }
-            ?: "FITS Target"
+        // The selected pixel source is not tied to a verified sky position. Keep the
+        // intended FITS OBJECT as provenance only, never as the measured host.
+        val sourceIdentity = PhotometricSourceIdentity.fromVision(state.activeTargetObjectName, header?.targetObject)
         val hasFitsObservationTime = header?.let { parseFitsMidExposureJdTt(it) != null } == true
         val missingEpochCount = samples.count { !it.hasAbsoluteEpoch || it.bjd <= 2_400_000.0 }
         updateSessionWithPhotometry(
             points = pts,
-            targetName = resolvedTarget,
-            hostStar = resolvedTarget,
+            targetName = "",
+            hostStar = "",
+            sourceIdentity = sourceIdentity,
             isRealData = true,
             timeScale = if (allHaveAbsoluteEpoch) PhotometricTimeScale.JD_TT_APPROX else PhotometricTimeScale.RELATIVE_MINUTES,
             // Last FITS header can establish a TESS marker, never ownership of the complete frame series.
@@ -1826,7 +1834,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         timeScale: PhotometricTimeScale = PhotometricTimeScale.BJD_TDB,
         timeOriginNote: String = "",
         archiveDataUri: String? = null,
-        photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN
+        photometricOrigin: PhotometricOrigin = PhotometricOrigin.UNKNOWN,
+        sourceIdentity: PhotometricSourceIdentity = PhotometricSourceIdentity()
     ) {
         val validPoints = points.filter { it.relativeFlux.isFinite() && it.relativeFlux > 0.0 && it.minuteOffset.isFinite() &&
             (timeScale == PhotometricTimeScale.RELATIVE_MINUTES || timeScale == PhotometricTimeScale.SYNTHETIC_BENCHMARK || (it.bjdTime.isFinite() && it.bjdTime > 2_400_000.0)) }
@@ -1958,8 +1967,9 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _periodicTransitResult.value = null
         _liveSession.update {
             it.copy(
-                candidateName = targetName,
-                hostStar = hostStar,
+                candidateName = if (sourceIdentity.isUnverifiedVision) "" else targetName,
+                hostStar = if (sourceIdentity.isUnverifiedVision) "" else hostStar,
+                sourceIdentity = sourceIdentity,
                 isRealImportedData = isRealData,
                 archiveDataUri = archiveDataUri,
                 photometricOrigin = photometricOrigin,
@@ -2026,9 +2036,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         _exportModalContent.value = null
         val session = _liveSession.value
         if (session.isGroundSubmissionEligible) return session
-        _alertSuccessMessage.value = if (session.isTessPhotometry)
-            "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
-        else "Export blocat: declară la import observația proprie de la sol și completează observatorul, locația, telescopul și camera."
+        _alertSuccessMessage.value = when {
+            session.sourceIdentity.isUnverifiedVision -> "Ground export blocked: measured source identity is unverified."
+            session.isTessPhotometry -> "Arhiva TESS se exportă cu proveniență în VOTable, nu ca observație proprie de la sol."
+            else -> "Export blocat: declară la import observația proprie de la sol și completează observatorul, locația, telescopul și camera."
+        }
         return null
     }
 

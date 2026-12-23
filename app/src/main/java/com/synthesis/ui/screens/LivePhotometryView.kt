@@ -158,8 +158,18 @@ fun LivePhotometryView(
                         }
                     }
 
-                    val target = listOf(session.candidateName, session.hostStar)
+                    val target = listOf(session.reportedCandidateName, session.reportedHostStar)
                         .filter { it.isNotBlank() }.joinToString(" • ")
+                    if (session.sourceIdentity.isUnverifiedVision) {
+                        Spacer(Modifier.height(6.dp))
+                        Text("Vision source identity unverified; raw photometry is exploratory and cannot be attributed to the intended target.",
+                            modifier = Modifier.testTag("live_photometry_source_identity"),
+                            color = AccentAmber, style = MaterialTheme.typography.bodyMedium)
+                        session.sourceIdentity.intendedFitsObject?.let { intended ->
+                            Text("FITS OBJECT (intended target, unverified)", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                            androidx.compose.material3.Text(intended, style = MaterialTheme.typography.bodyMedium, color = TextSecondary)
+                        }
+                    }
                     val observerLabel = tr("Observer Name")
                     val observatoryLabel = tr("Observing site")
                     val opticsLabel = tr("Optics")
@@ -355,7 +365,7 @@ fun LivePhotometryView(
                 border = BorderStroke(1.dp, DarkBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("PARAMETRI PLANETARI MĂSURAȚI DIRECT:",
+                    Text(if (session.sourceIdentity.isUnverifiedVision) "Exploratory photometric diagnostics (source unverified)" else "PARAMETRI PLANETARI MĂSURAȚI DIRECT:",
                         style = MaterialTheme.typography.labelSmall, color = AccentGreen)
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
@@ -406,6 +416,7 @@ fun LivePhotometryView(
                     val canSubmitGround = session.isGroundSubmissionEligible
                     Text(
                         when {
+                            session.sourceIdentity.isUnverifiedVision -> "Ground export blocked: measured source identity is unverified."
                             session.isTessPhotometry ->
                                 "Arhivă TESS: export VOTable cu proveniență. Trimiterea ca observație proprie ETD/AAVSO/TFOP este dezactivată."
                             canSubmitGround ->

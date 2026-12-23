@@ -402,7 +402,7 @@ fun TelescopeCameraVisionView(
                                     fontFamily = FontFamily.Monospace
                                 )
                             } else {
-                                Text("Apasă pe o stea pentru a seta Ținta exoplanetară.", color = AccentAmber, fontSize = 10.sp)
+                                Text("Select a star for exploratory photometry; catalog identity is unverified.", color = AccentAmber, fontSize = 10.sp)
                             }
                             Text(
                                 "Derivă Montură: ΔX=${String.format(Locale.US, "%+.2f", visionState.mountDriftTotalX)}px, ΔY=${String.format(Locale.US, "%+.2f", visionState.mountDriftTotalY)}px",
@@ -414,6 +414,8 @@ fun TelescopeCameraVisionView(
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
+                    Text("Vision source identity unverified; raw photometry is exploratory and cannot be attributed to the intended target.",
+                        color = AccentAmber, style = MaterialTheme.typography.bodySmall)
                     Text(
                         visionState.statusMessage,
                         style = MaterialTheme.typography.bodySmall,
