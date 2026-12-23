@@ -18,6 +18,9 @@ else
 fi
 adb shell settings put system font_scale "$AUDIT_FONT"
 adb shell input keyevent 82
+# Run only before the immutable baseline and candidate app tests.
+bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/test-preflight-emulator-home.sh" > "$out/preflight-host-test.log" 2>&1
+bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/preflight-emulator-home.sh" "$out/preflight"
 { adb shell wm size; adb shell wm density; adb shell settings get system user_rotation; adb shell dumpsys window displays | grep -m 5 -Ei "rotation|displayinfo" || true; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
 
 phase() {

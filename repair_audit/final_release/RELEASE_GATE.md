@@ -446,3 +446,8 @@ for each. The 26e62e6 build run51234360260 completed successfully (JVM, debug AP
 engineering workflows once this checkpoint is pushed. Neither this note nor
 green workflows establish adequate Hunter sensitivity, local calibrated
 FAP/FPP/NFPP, physical-device acceptance, signing, or publication.
+
+## Visual emulator readiness (7c37a06)
+
+Attempt 1 of [visual run 51235713250](https://github.com/Xilonalpha/farafals/actions/runs/51235713250) passed 56/61 release jobs. Attempt 2 passed 60/61 on the same SHA, including the API30 camera preview and Italian 200% portrait/landscape routes. The sole remaining job, [393dp API35 EN 200% portrait](https://github.com/Xilonalpha/farafals/actions/runs/51235713250/job/158397520468), recorded 33/36 candidate routes and a Pixel Launcher input-dispatch ANR at 07:39:21 UTC **before** the app tests. Artifact 17640501331 (SHA-256 `7fc592972e8da18012068215d82fb1cad99bc874a600db9e86daa87a91b62371`) shows the system error modal covering all three failed routes; the investigation fixture was still present. No app assertion is relaxed. The CI-only preflight records the prior ANR, restarts the resolved Pixel HOME before tests, and requires stable actual HOME focus. An unrecovered launcher or any failing app route still fails CI. This change requires real emulator validation on the new exact commit.
+The four mocked host contract cases (healthy HOME, blocking modal, non-emulator, unsuccessful start) passed; these are not Android results. Reference: [ADB activity manager commands](https://developer.android.com/tools/adb).
