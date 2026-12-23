@@ -133,4 +133,25 @@ class SynthesizedResearchRoomTest {
         }
     } }
 
+    @Test fun legacyIdentityReviewDoesNotRewriteRoomRowsOrBreakSearchAndBookmarks() { runBlocking {
+        withDatabase { database ->
+            val repo = SynthesizedResearchRepository(database.synthesizedResearchDao())
+            val legacy = SynthesizedResearchEntity("adv_fits_summary_123", "Historic FITS", "WASP-104",
+                "FITS_SUMMARY", "Legacy recorded target", """{"tab":"FITS_SUMMARY","is_verified":true,"frames_processed":3}""",
+                0.9f, 1, timestamp = 123L, isVerified = true)
+            repo.saveResearch(legacy)
+            val row = repo.readArchivePage("WASP-104", null, false, 0).rows.single()
+            assertEquals(legacy,row)
+            val reviewed = com.synthesis.data.local.entity.researchSourceIdentityReview(row)!!
+            assertEquals("LEGACY_VISION_SOURCE_UNVERIFIED",reviewed.sourceIdentityStatus)
+            val exported = org.json.JSONObject(com.synthesis.ui.screens.buildStructuredResearchExport(row))
+            assertFalse(exported.getBoolean("is_verified"))
+            assertEquals(legacy.synthesizedDataJson,exported.getString("recorded_payload_json_raw"))
+            assertEquals(legacy,repo.getResearchById(legacy.id).first())
+            assertTrue(repo.toggleBookmark(legacy.id))
+            assertEquals(legacy.copy(isBookmarked = true),repo.readArchivePage("WASP-104",null,true,0).rows.single())
+            assertEquals(legacy.copy(isBookmarked = true),repo.getResearchById(legacy.id).first())
+        }
+    } }
+
 }

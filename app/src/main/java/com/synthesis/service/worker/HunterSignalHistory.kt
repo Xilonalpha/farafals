@@ -24,7 +24,8 @@ internal object HunterSignalHistory {
         if (!timingOnly(row))
             return HunterEvidenceIdentity.review(row)
         // Historical analytical/cache-only rows may match ephemerides, but cannot export as reviews.
-        return true
+        // Explicit contradictory file metadata cannot suppress a later real alert.
+        return HunterEvidenceIdentity.legacyFileMetadataConsistent(row, e.tic)
     }
 
     /** Re-evaluation of one mono campaign must retain prior receipts from that input. */

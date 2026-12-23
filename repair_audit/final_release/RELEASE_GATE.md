@@ -543,3 +543,34 @@ This gate update is necessary to run every mandatory workflow on this exact
 resulting commit, not just the four path-specific workflows activated by
 85aa27c. The previous technical candidate remains reproducible; its success is
 not silently inherited as a new candidate's result.
+
+## 23 December: retrospective measured-source identity
+
+The prior correction prevents new ground FITS header labels from becoming
+measured sky identities. This follow-up covers already stored automatic
+research summaries: legacy and ambiguous Vision-derived entries are read
+as source-unverified in the archive and share/export routes. Original
+Room rows, labels, raw JSON, bookmarks, and recorded verification flags
+are retained as historical evidence, not silently rewritten. No schema
+migration is required. Six exact host regressions and five historical
+SQLite schema fixtures passed. Other documented origin routes are not
+blanket-reclassified.
+
+Hunter is a separate archive-identity path, not the ground OBJECT path.
+Five historical signal receipts in private exports matched the declared
+archive TIC and sector across 18 official original FITS and ten orbital
+TCE associations; this is not astrophysical source confirmation.
+Historical review/mono records with explicit contradictory FITS identity
+or chronology are now excluded from trusted export/notification/dedup
+paths, preserving raw evidence and reporting rejected counts. Timing-only
+legacy evidence lacking product metadata remains explicitly limited.
+Exact standalone Hunter identity/export tests pass 23/23, including
+three negative cases failing the unpatched baseline. No discovery gate,
+sensitivity threshold, or local FAP/FPP/NFPP is promoted.
+
+The historical ground-field audit cannot establish retrospectively which
+star was actually measured without aperture evidence, even where a
+plate solution identifies the intended star. No complete old flux series
+is newly certified. Device-local historical row counts remain unknown.
+No private data is committed. Full build, Room, Android and visual
+regressions must run against this exact candidate before acceptance.

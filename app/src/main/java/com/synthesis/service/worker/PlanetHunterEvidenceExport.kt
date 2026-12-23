@@ -26,6 +26,9 @@ internal object PlanetHunterEvidenceExport {
 
     private fun obj(s: String?) = HunterEvidenceIdentity.obj(s)
     private fun review(s: Snapshot): JsonObject? = obj(s.savedReview)?.takeIf(HunterEvidenceIdentity::review)
+    private const val TARGET_IDENTITY_SCOPE = "ARCHIVE_TIC_TARGET_APERTURE_NOT_VERIFIED_ASTROPHYSICAL_ORIGIN"
+    private fun rejectedSelected(s: Snapshot): Int = if (s.savedReview != null && review(s) == null) 1 else 0
+    private fun quarantineKeys(s: Snapshot): Int = s.allStoredSignals.keys.count { it.startsWith("signal_legacy_quarantine_") }
 
     private fun numberOrText(o: JsonObject?,name: String): String =
         o?.get(name)?.takeIf { it.isJsonPrimitive }?.asString.orEmpty()
@@ -139,6 +142,10 @@ internal object PlanetHunterEvidenceExport {
             addProperty("record_scope","Structurally validated retained signal receipts across TICs; previously discarded rows cannot be recovered")
             addProperty("archive_integrity_scope","RAW_RECEIPT_SHA256_KEYS_CHECKED_CANONICAL_JSON_DEDUP; FITS_BYTES_NOT_RECHECKED")
             addProperty("candidate_product_linkage",candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?: "NONE")
+            addProperty("target_identity_scope",TARGET_IDENTITY_SCOPE)
+            addProperty("rejected_selected_review_count",rejectedSelected(s))
+            addProperty("retained_legacy_quarantine_key_count",quarantineKeys(s))
+            addProperty("rejected_review_scope","UNVERIFIED_OR_MALFORMED_STORAGE_EXCLUDED_FROM_TRUSTED_REVIEWS; ORIGINAL_RAW_STORAGE_NOT_REWRITTEN")
             addProperty("exo_mast_tce_source","https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/")
             addProperty("catalog_disposition",candidate?.let { HunterEvidenceIdentity.text(it,"catalogDisposition") } ?: if (candidate != null) "NOT_CHECKED" else "NO_REVIEW_AVAILABLE")
             addProperty("fap_status","UNAVAILABLE_NOT_ESTIMATED")
@@ -271,7 +278,8 @@ internal object PlanetHunterEvidenceExport {
                 "verified_unpromoted_receipt_sha256","unpromoted_signal_record_json",
                 "unpromoted_signal_rejected_count","unpromoted_signal_oversized_count","unpromoted_signal_unreadable_shards",
                 "fpp_status","nfpp_status",
-                "rejected_archive_receipt_count", "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count")
+                "rejected_archive_receipt_count", "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count",
+                "target_identity_scope", "rejected_selected_review_count", "retained_legacy_quarantine_key_count", "rejected_review_scope")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -299,7 +307,8 @@ internal object PlanetHunterEvidenceExport {
                 monoFields.map { numberOrText(measurement, it) } +
                 listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?:
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
-            output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""}).joinToString(",",transform=::csv)+"\r\n")
+            output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""} +
+                    listOf(if (candidate != null || mono != null) TARGET_IDENTITY_SCOPE else "", "", "", "")).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
@@ -322,17 +331,22 @@ internal object PlanetHunterEvidenceExport {
             field("verified_unpromoted_receipt_sha256",hash)
             field("unpromoted_signal_record_json",raw)
             field("fits_bytes_rechecked_on_export","false")
+            field("target_identity_scope",TARGET_IDENTITY_SCOPE)
             buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
             output.write(values.joinToString(",",transform=::csv)+"\r\n")
         }
         if (audit.rejectedEntries != 0L || audit.rejectedLegacyKeys != 0L || audit.rejectedMonoKeys != 0L ||
-            unpromotedAudit.rejected != 0L || unpromotedAudit.oversized != 0L || unpromotedAudit.unreadableShards != 0) {
+            unpromotedAudit.rejected != 0L || unpromotedAudit.oversized != 0L || unpromotedAudit.unreadableShards != 0 ||
+            rejectedSelected(s) != 0 || quarantineKeys(s) != 0) {
             val diagnostic = MutableList(columns.size) { "" }
             diagnostic[0] = "RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"
             buildFields.values.forEachIndexed { index, value -> diagnostic[common.size+index]=value.orEmpty() }
             diagnostic[columns.indexOf("rejected_archive_receipt_count")] = audit.rejectedEntries.toString()
             diagnostic[columns.indexOf("rejected_legacy_storage_key_count")] = audit.rejectedLegacyKeys.toString()
             diagnostic[columns.indexOf("rejected_mono_storage_key_count")] = audit.rejectedMonoKeys.toString()
+            diagnostic[columns.indexOf("rejected_selected_review_count")] = rejectedSelected(s).toString()
+            diagnostic[columns.indexOf("retained_legacy_quarantine_key_count")] = quarantineKeys(s).toString()
+            diagnostic[columns.indexOf("rejected_review_scope")] = "UNVERIFIED_OR_MALFORMED_STORAGE_EXCLUDED_FROM_TRUSTED_REVIEWS; ORIGINAL_RAW_STORAGE_NOT_REWRITTEN"
             diagnostic[columns.indexOf("unpromoted_signal_rejected_count")]=unpromotedAudit.rejected.toString()
             diagnostic[columns.indexOf("unpromoted_signal_oversized_count")]=unpromotedAudit.oversized.toString()
             diagnostic[columns.indexOf("unpromoted_signal_unreadable_shards")]=unpromotedAudit.unreadableShards.toString()

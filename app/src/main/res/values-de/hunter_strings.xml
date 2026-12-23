@@ -48,7 +48,7 @@
     <string name="hunter_counter">Geprüfte Ziele: %1$d · zu prüfende Signale: %2$d</string>
     <string name="hunter_last_signal">Letztes zu prüfendes Signal: TIC %1$d, %2$d → %3$d; Periode (Tage): %4$s. Fenster in B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
-    <string name="hunter_caveat">Dies ist ein Filter zur Nachprüfung, keine Planetenbestätigung oder Fehlalarmwahrscheinlichkeit. Das Veto nutzt NASA TOI, pscomppars und TESS-EBs v1 mit begrenzter Abdeckung.</string>
+    <string name="hunter_caveat">Dies ist ein Filter zur Nachprüfung, keine Planetenbestätigung oder Fehlalarmwahrscheinlichkeit. Das Veto nutzt NASA TOI, pscomppars und TESS-EBs v1 mit begrenzter Abdeckung. Die TIC-Kennung bezeichnet das Archivziel bzw. die Apertur, nicht die verifizierte astrophysikalische Quelle des Signals.</string>
     <string name="hunter_exec_product_exomast">Exo.MAST-TCE-Katalog</string>
     <string name="hunter_tce_redetected">Signal in Exo.MAST wiedergefunden; keine Neuentdeckung und keine Planetenbestätigung.</string>
     <string name="hunter_tce_known_unconfirmed">Stern im TOI-Katalog bekannt; kein passendes Exo.MAST-TCE. Das Signal ist nicht bestätigt.</string>

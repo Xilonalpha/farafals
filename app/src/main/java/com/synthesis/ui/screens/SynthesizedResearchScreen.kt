@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.synthesis.data.local.entity.SynthesizedResearchEntity
+import com.synthesis.data.local.entity.researchSourceIdentityReview
+import com.synthesis.data.local.entity.buildResearchClipboardSummary
 import com.synthesis.ui.theme.*
 import com.synthesis.viewmodel.SynthesizedResearchViewModel
 import java.text.SimpleDateFormat
@@ -412,6 +414,8 @@ fun SynthesizedResearchCard(
     var expandedJson by remember { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    val identityReview = remember(entity) { researchSourceIdentityReview(entity) }
+    val effectivelyVerified = entity.isVerified && identityReview == null
 
     val categoryColor = when (entity.researchCategory.uppercase()) {
         "SPECTROSCOPY" -> AccentMagenta
@@ -453,7 +457,7 @@ fun SynthesizedResearchCard(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = entity.targetName,
+                        text = identityReview?.displayTarget ?: entity.targetName,
                         color = AccentCyan,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
@@ -482,6 +486,10 @@ fun SynthesizedResearchCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            if (identityReview != null) {
+                Text("Original record title and summary are metadata, not verified source identity.",
+                    style = MaterialTheme.typography.bodySmall, color = AccentAmber)
+            }
             // Title
             Text(
                 text = entity.title,
@@ -492,7 +500,16 @@ fun SynthesizedResearchCard(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Summary
+            identityReview?.let { review ->
+                Text("Recorded source identity is unverified; the original target label is not a measured catalog identity.",
+                    style = MaterialTheme.typography.bodySmall, color = AccentAmber,
+                    modifier = Modifier.testTag("research_source_identity_${entity.id}"))
+                if (review.legacy && review.recordedTargetLabel.isNotBlank()) {
+                    Text("Recorded historical target label", style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+                    androidx.compose.material3.Text(review.recordedTargetLabel, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+                }
+            }
+            // Summary (original historical note; source identity warning above is presentation only).
             Text(
                 text = entity.summary,
                 style = MaterialTheme.typography.bodyMedium,
@@ -517,18 +534,21 @@ fun SynthesizedResearchCard(
                     // SYN-238 & SYN-466: Separate validated statistical confidence from unverified subjective scores
                     val isBatchRecord = entity.researchCategory.equals("MAST_BATCH", ignoreCase = true)
                     val confidenceTitle = when {
+                        identityReview != null -> "UNVERIFIED SOURCE IDENTITY"
                         isBatchRecord -> "SCOR BATCH"
-                        entity.isVerified -> "SCOR VALIDAT"
+                        effectivelyVerified -> "SCOR VALIDAT"
                         else -> "EVALUARE SUBIECTIVĂ"
                     }
                     val confidenceLabel = when {
+                        identityReview != null -> "N/A"
                         isBatchRecord -> "N/A (Batch)"
                         entity.confidenceScore.isFinite() && entity.confidenceScore > 0f && entity.confidenceScore <= 1f -> "${(entity.confidenceScore * 100).toInt()}%"
                         else -> "Necunoscut (Necalibrat)"
                     }
                     val confidenceColor = when {
                         isBatchRecord || entity.confidenceScore <= 0f || entity.confidenceScore > 1f || !entity.confidenceScore.isFinite() -> TextSecondary
-                        entity.isVerified && entity.confidenceScore >= 0.9f -> AccentGreen
+                        identityReview != null -> AccentAmber
+                        effectivelyVerified && entity.confidenceScore >= 0.9f -> AccentGreen
                         else -> AccentAmber
                     }
                     Text(confidenceTitle, fontSize = 10.sp, color = TextSecondary, fontWeight = FontWeight.Bold)
@@ -604,7 +624,7 @@ fun SynthesizedResearchCard(
 
                 IconButton(
                     onClick = {
-                        clipboard.setText(AnnotatedString("${entity.title} (${entity.targetName})\n\n${entity.summary}"))
+                        clipboard.setText(AnnotatedString(buildResearchClipboardSummary(entity)))
                         Toast.makeText(context, trNow("Rezumat copiat în clipboard!"), Toast.LENGTH_SHORT).show()
                     }
                 ) {
@@ -640,6 +660,7 @@ fun SynthesizedDetailDialog(
 ) {
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    val identityReview = remember(entity) { researchSourceIdentityReview(entity) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -647,11 +668,13 @@ fun SynthesizedDetailDialog(
         title = {
             Column {
                 Text(
-                    text = entity.targetName,
+                    text = identityReview?.displayTarget ?: entity.targetName,
                     color = AccentCyan,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
+                if (identityReview != null) Text("Original record title and summary are metadata, not verified source identity.",
+                    color = AccentAmber, style = MaterialTheme.typography.bodySmall)
                 Text(
                     text = entity.title,
                     color = TextPrimary,
@@ -668,6 +691,17 @@ fun SynthesizedDetailDialog(
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                identityReview?.let { review ->
+                    Text("Recorded source identity is unverified; the original target label is not a measured catalog identity.",
+                        color = AccentAmber, style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("research_source_identity_detail"))
+                    if (review.legacy && review.recordedTargetLabel.isNotBlank()) {
+                        Text("Recorded historical target label", color = TextSecondary, style = MaterialTheme.typography.labelSmall)
+                        androidx.compose.material3.Text(review.recordedTargetLabel, color = TextSecondary)
+                    }
+                    if (entity.isVerified) Text("Original record had a verification flag; this does not verify its source identity.",
+                        color = AccentAmber, style = MaterialTheme.typography.bodySmall)
+                }
                 Text(
                     text = entity.summary,
                     color = TextSecondary,
@@ -922,11 +956,13 @@ internal fun buildStructuredResearchExport(entity: SynthesizedResearchEntity): S
     }
     val savedAtUtc = isoFormat.format(Date(entity.timestamp))
     val isBatchRecord = entity.researchCategory.equals("MAST_BATCH", ignoreCase = true)
-    val verificationStatus = if (entity.isVerified) "VERIFIED_BY_PIPELINE" else "UNVERIFIED"
+    val identityReview = researchSourceIdentityReview(entity)
+    val effectivelyVerified = entity.isVerified && identityReview == null
+    val verificationStatus = if (effectivelyVerified) "VERIFIED_BY_PIPELINE" else "UNVERIFIED"
     val sanitizedPayload: Any = runCatching {
         val obj = org.json.JSONObject(entity.synthesizedDataJson)
         // Strip any conflicting legacy verified claim when entity itself is unverified
-        if (!entity.isVerified) {
+        if (!effectivelyVerified) {
             obj.remove("status")
             obj.put("verification_status", verificationStatus)
             obj.put("is_verified", false)
@@ -941,19 +977,31 @@ internal fun buildStructuredResearchExport(entity: SynthesizedResearchEntity): S
         })
         put("id", entity.id)
         put("title", entity.title)
-        put("target_name", entity.targetName)
+        put("target_name", if (identityReview == null) entity.targetName else org.json.JSONObject.NULL)
         put("research_category", entity.researchCategory)
-        put("is_verified", entity.isVerified)
+        put("is_verified", effectivelyVerified)
+        identityReview?.let { review ->
+            put("source_identity_status", review.sourceIdentityStatus)
+            if (review.legacy) put("legacy_recorded_target_label", review.recordedTargetLabel)
+            review.intendedFitsObject?.let { put("fits_object_intended_target", it) }
+            put("recorded_is_verified", entity.isVerified)
+            if (entity.confidenceScore.isFinite()) put("recorded_confidence_score", entity.confidenceScore.toDouble())
+            // Preserve exact original historical JSON (not a verified identity). The sanitized
+            // payload remains for compatibility and its verification flag is fail-closed.
+            put("recorded_payload_json_raw", entity.synthesizedDataJson)
+            put("recorded_text_role", "ORIGINAL_TITLE_AND_SUMMARY_NOT_SOURCE_IDENTITY_PROOF")
+        }
         put("verification_status", verificationStatus)
         put("source_count", entity.sourceCount)
         put("saved_at_utc", savedAtUtc)
         put("confidence_type", when {
+            identityReview != null -> "UNASSESSED_SOURCE_IDENTITY"
             isBatchRecord -> "NOT_APPLICABLE_BATCH"
             entity.confidenceScore <= 0f || entity.confidenceScore > 1f || !entity.confidenceScore.isFinite() -> "UNKNOWN_UNASSESSED"
-            entity.isVerified -> "PIPELINE_ASSESSED"
+            effectivelyVerified -> "PIPELINE_ASSESSED"
             else -> "SUBJECTIVE_UNVALIDATED"
         })
-        if (!isBatchRecord && entity.confidenceScore.isFinite() && entity.confidenceScore > 0f && entity.confidenceScore <= 1f) {
+        if (identityReview == null && !isBatchRecord && entity.confidenceScore.isFinite() && entity.confidenceScore > 0f && entity.confidenceScore <= 1f) {
             put("confidence_value", entity.confidenceScore.toDouble())
         } else {
             put("confidence_value", org.json.JSONObject.NULL)

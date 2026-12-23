@@ -168,6 +168,31 @@ internal object HunterEvidenceIdentity {
             both.map(Product::sha).distinct().size == both.size }
     }
 
+    /** A legacy receipt can lack structured product rows, but an explicitly named
+     * file or sector must not contradict its declared TIC or chronology. Missing
+     * metadata is unknown, never reconstructed from another observation. */
+    fun legacyFileMetadataConsistent(o: JsonObject, tic: Long): Boolean {
+        fun present(key: String) = o.get(key)?.isJsonNull == false
+        val sectors = mutableListOf<Int?>()
+        for (side in listOf("A", "B")) {
+            val fileKey = "file$side"
+            val sectorKey = "sector$side"
+            val declared = if (present(sectorKey)) integer(o, sectorKey)
+                ?.takeIf { it in 1..9999 }?.toInt() ?: return false else null
+            val fromFile = if (present(fileKey)) {
+                val name = text(o, fileKey) ?: return false
+                val match = productFile.matchEntire(name) ?: return false
+                if (match.groupValues[2].toLongOrNull() != tic) return false
+                match.groupValues[1].toIntOrNull()?.takeIf { it > 0 } ?: return false
+            } else null
+            if (declared != null && fromFile != null && declared != fromFile) return false
+            sectors.add(declared ?: fromFile)
+        }
+        val first = sectors[0]
+        val second = sectors[1]
+        return first == null || second == null || first < second
+    }
+
     fun review(o: JsonObject): Boolean {
         if (text(o, "review") != REVIEW) return false
         val e = ephemeris(o) ?: return false
@@ -182,7 +207,7 @@ internal object HunterEvidenceIdentity {
         if (a == b) return false
         if (o.has("discoveryProducts") || o.has("validationProducts")) return productLineage(o,e.tic) != null
         // Legacy review with declared distinct A/B SHA values, but no linked structured lineage.
-        return true
+        return legacyFileMetadataConsistent(o, e.tic)
     }
 
     fun reviewProvenance(o: JsonObject): String =
@@ -191,6 +216,7 @@ internal object HunterEvidenceIdentity {
 
     fun sameProductLineage(a: JsonObject, b: JsonObject): Boolean {
         fun signature(o: JsonObject): List<String>? = runCatching {
+            if (!review(o)) return@runCatching null
             val tic = requireNotNull(ephemeris(o)).tic
             productLineage(o,tic)?.map(Product::sha) ?: if (o.has("discoveryProducts") || o.has("validationProducts")) null
             else listOf(requireNotNull(text(o,"shaA")), requireNotNull(text(o,"shaB")))
@@ -201,7 +227,8 @@ internal object HunterEvidenceIdentity {
     }
 
     fun mono(o: JsonObject): Boolean {
-        if (text(o,"scope") != MONO || (integer(o,"tic") ?: 0) <= 0 ||
+        val tic = integer(o,"tic")?.takeIf { it > 0 } ?: return false
+        if (text(o,"scope") != MONO ||
             o.get("periodDays")?.isJsonNull == false ||
             o.has("fapStatus") && text(o, "fapStatus") != "UNAVAILABLE_NOT_ESTIMATED") return false
         val dips = o.get("candidateDips")?.takeIf(JsonElement::isJsonArray)?.asJsonArray ?: return false
@@ -210,11 +237,27 @@ internal object HunterEvidenceIdentity {
         val sector = integer(dip,"sector")?.takeIf { it in 1..9999 } ?: return false
         if (dip.has("epochBtjd") && finite(dip,"epochBtjd") == null) return false
         if (dip.has("sha256") && text(dip, "sha256")?.matches(hashPattern) != true) return false
+        // Timing-only records may omit filename and URL. If supplied, reject
+        // contradictory archive metadata even without linked products or a fit.
+        fun matchingFile(name: String): Boolean = productFile.matchEntire(name)?.let {
+            it.groupValues[1].toLongOrNull() == sector && it.groupValues[2].toLongOrNull() == tic
+        } == true
+        val declaredFile = if (dip.get("filename")?.isJsonNull == false)
+            text(dip,"filename")?.takeIf(::matchingFile) ?: return false else null
+        val declaredUrl = if (dip.get("url")?.isJsonNull == false) text(dip,"url") ?: return false else null
+        if (declaredUrl != null) {
+            val prefix = HunterProduct(tic, sector.toInt(), "").url
+            if (!declaredUrl.startsWith(prefix)) return false
+            val urlFile = declaredUrl.removePrefix(prefix)
+            if (!matchingFile(urlFile) || declaredFile != null && urlFile != declaredFile) return false
+        }
         if (!o.has("products") && !dip.has("measurement")) return true // Historical timing-only rows.
-        val linked = products(o,"products",integer(o,"tic")!!) ?: return false
+        val linked = products(o,"products",tic) ?: return false
         if (text(o,"timeReference") != "BTJD_TDB" || linked.map(Product::sha).distinct().size != linked.size ||
             linked.map(Product::sector).zipWithNext().any { (x,y) -> x >= y }) return false
         val match = linked.singleOrNull { it.sector.toLong() == sector && it.sha == text(dip, "sha256") } ?: return false
+        if (declaredFile != null && declaredFile != match.file || declaredUrl != null &&
+            declaredUrl != HunterProduct(tic, match.sector, match.file).url) return false
         val m = dip.get("measurement")?.takeIf(JsonElement::isJsonObject)?.asJsonObject ?: return !dip.has("measurement")
         val t = (finite(dip,"epochBtjd") ?: return false)
         val before = finite(m,"beforeBtjd") ?: return false
@@ -222,7 +265,7 @@ internal object HunterEvidenceIdentity {
         val last = finite(m,"lastBelowBtjd") ?: return false
         val after = finite(m,"afterBtjd") ?: return false
         if (text(dip,"filename") != match.file ||
-            text(dip,"url") != HunterProduct(integer(o,"tic")!!,match.sector,match.file).url ||
+            text(dip,"url") != HunterProduct(tic,match.sector,match.file).url ||
             !(before < first && first < last && last < after)) return false
         val expectedLow = (last - first) * 24.0
         val expectedHigh = (after - before) * 24.0

@@ -153,4 +153,128 @@ class HunterEvidenceIdentityTest {
         val out = json(PlanetHunterEvidenceExport.json(snapshot(raw)))
         assertEquals("PRODUCT_RECEIPTS_STRUCTURALLY_LINKED_BYTES_NOT_RECHECKED", out.get("candidate_product_linkage").asString)
     }
+
+    @Test fun legacyReviewRejectsExplicitContradictionsButPreservesIncompleteConsistentData() {
+        fun legacy() = row().apply { remove("discoveryProducts"); remove("validationProducts") }
+        val valid = legacy()
+        assertTrue(HunterEvidenceIdentity.review(json(valid.toString())))
+        val incomplete = legacy().apply { remove("fileA"); remove("sectorA"); remove("fileB"); remove("sectorB") }
+        assertTrue(HunterEvidenceIdentity.review(json(incomplete.toString())))
+        val nullable = legacy().put("fileA",JSONObject.NULL).put("sectorA",JSONObject.NULL)
+        assertTrue(HunterEvidenceIdentity.review(json(nullable.toString())))
+        val negatives = listOf(
+            legacy().put("fileA",prod(46,sha,tic+1).getString("filename")),
+            legacy().put("sectorB",48),
+            legacy().put("sectorA",47).put("fileA",prod(47,sha).getString("filename"))
+                .put("sectorB",46).put("fileB",prod(46,shaB).getString("filename")),
+            legacy().put("fileA",prod(47,sha).getString("filename")).apply { remove("sectorA"); remove("sectorB") }
+        )
+        // Negative fixtures are synthetic storage contradictions, not observed photometry.
+        for (negative in negatives) {
+            val raw = negative.toString()
+            assertFalse(HunterEvidenceIdentity.review(json(raw)))
+            assertNull(HunterSignalHistory.latestReview(raw))
+            assertTrue(HunterSignalHistory.read(null,raw,expectedTic=tic).isEmpty())
+            assertFalse(HunterSignalHistory.previouslyAlertable(row(),listOf(negative)))
+            assertFalse(HunterEvidenceIdentity.sameProductLineage(json(raw),json(raw)))
+            val quarantine = HunterSignalHistory.preserveBeforeReplacement(null,raw,raw,tic,emptyMap<String,String>())
+            assertEquals(1,quarantine.size)
+            assertEquals(raw,quarantine.values.single())
+            assertTrue(quarantine.keys.single().startsWith("signal_legacy_quarantine_"))
+            val exported = json(PlanetHunterEvidenceExport.json(snapshot(raw,quarantine)))
+            assertEquals(0,exported.get("exported_signal_count").asInt)
+            assertEquals(1,exported.get("rejected_selected_review_count").asInt)
+            assertEquals(1,exported.get("retained_legacy_quarantine_key_count").asInt)
+            val csv = PlanetHunterEvidenceExport.csv(snapshot(raw,quarantine))
+            assertTrue(csv.contains("RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"))
+            assertTrue(csv.contains("retained_legacy_quarantine_key_count"))
+            assertFalse(csv.contains("LOCAL_REVIEW_NOT_CONFIRMED"))
+        }
+        val out = json(PlanetHunterEvidenceExport.json(snapshot(valid.toString())))
+        assertEquals(1,out.get("exported_signal_count").asInt)
+        assertEquals("LEGACY_DECLARED_DIGESTS_ONLY_BYTES_NOT_RECHECKED",out.get("candidate_product_linkage").asString)
+        assertEquals("ARCHIVE_TIC_TARGET_APERTURE_NOT_VERIFIED_ASTROPHYSICAL_ORIGIN",out.get("target_identity_scope").asString)
+    }
+
+    @Test fun timingOnlyContradictoryTicFilenameCannotSuppressLaterAlert() {
+        val timing = row().apply {
+            for (key in listOf("review","shaA","shaB","discoveryProducts","validationProducts")) remove(key)
+            put("fileA",prod(46,sha,tic+1).getString("filename"))
+        }
+        assertTrue(HunterSignalHistory.read(null,timing.toString(),expectedTic=tic).isEmpty())
+        assertFalse(HunterSignalHistory.previouslyAlertable(row(),listOf(timing)))
+    }
+
+
+    @Test fun csvColumnCountsMatchForAllIdentityAndStorageRowVariants() {
+        fun widths(csv: String): List<Int> {
+            var quoted=false; var count=1; var i=0
+            val widths=mutableListOf<Int>()
+            while (i<csv.length) {
+                val c=csv[i++]
+                when {
+                    c=='"' && quoted && i<csv.length && csv[i]=='"' -> i++
+                    c=='"' -> quoted=!quoted
+                    c==',' && !quoted -> count++
+                    c=='\n' && !quoted -> { widths.add(count); count=1 }
+                }
+            }
+            assertFalse(quoted)
+            return widths
+        }
+        val good = row().toString()
+        val legacy = row().apply { remove("discoveryProducts");remove("validationProducts") }.toString()
+        val invalid=JSONObject(legacy).put("fileA",prod(46,sha,tic+1).getString("filename")).toString()
+        val quarantine=HunterSignalHistory.preserveBeforeReplacement(null,invalid,null,tic,emptyMap<String,String>())
+        val mono="""{"tic":$tic,"scope":"${HunterEvidenceIdentity.MONO}","periodDays":null,"candidateDips":[{"sector":46}]}"""
+        val tmp=java.nio.file.Files.createTempDirectory("identity-csv-test").toFile()
+        try {
+            val unpromoted=JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1").put("tic",tic)
+                .put("diagnostic",JSONObject().put("description","quoted,\" multiline\n note"))
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").toString().toByteArray()
+            HunterSignalHistory.persistUnpromoted(tmp,unpromoted)
+            val variants=listOf(snapshot(),snapshot(good),snapshot(legacy),snapshot(invalid,quarantine),
+                snapshot(all=mapOf("mono_screen_$sha" to mono)),
+                PlanetHunterEvidenceExport.Snapshot(null,null,"A_B","",0,0,1,unpromotedDirectory=tmp),
+                PlanetHunterEvidenceExport.Snapshot(null,"{\"scopeNotEvaluated\":{}}","A_B","",0,0,1))
+            for (s in variants) {
+                val counts=widths(PlanetHunterEvidenceExport.csv(s))
+                assertTrue(counts.size>=2)
+                assertTrue(counts.all { it==counts.first() })
+            }
+        } finally { tmp.deleteRecursively() }
+    }
+
+
+    @Test fun legacyMonoRejectsContradictoryDeclaredProductButRetainsOriginalStorage() {
+        fun receipt(dip: JSONObject) = JSONObject().put("tic",tic).put("scope",HunterEvidenceIdentity.MONO)
+            .put("periodDays",JSONObject.NULL).put("candidateDips",JSONArray().put(dip))
+        val missing = JSONObject().put("sector",46)
+        val correctFile=prod(46,sha).getString("filename")
+        val correctUrl=prod(46,sha).getString("url")
+        val valid=listOf(receipt(missing),receipt(JSONObject(missing.toString()).put("filename",correctFile)),
+            receipt(JSONObject(missing.toString()).put("url",correctUrl)),
+            receipt(JSONObject(missing.toString()).put("filename",JSONObject.NULL).put("url",JSONObject.NULL)))
+        for (r in valid) assertTrue(HunterEvidenceIdentity.mono(json(r.toString())))
+        val invalid=listOf(
+            receipt(JSONObject(missing.toString()).put("filename",prod(46,sha,tic+1).getString("filename"))),
+            receipt(JSONObject(missing.toString()).put("filename",prod(47,sha).getString("filename"))),
+            receipt(JSONObject(missing.toString()).put("url",prod(46,sha,tic+1).getString("url"))),
+            receipt(JSONObject(missing.toString()).put("filename",correctFile).put("url",prod(46,sha,tic+1).getString("url"))),
+            receipt(JSONObject(missing.toString()).put("filename",correctFile.replace("0217","0218")).put("sha256",sha))
+                .put("products",JSONArray().put(prod(46,sha))).put("timeReference","BTJD_TDB")
+        )
+        for (r in invalid) {
+            val raw=r.toString(); val key="mono_screen_$sha"
+            val storage=mapOf(key to raw)
+            assertFalse(HunterEvidenceIdentity.mono(json(raw)))
+            val out=json(PlanetHunterEvidenceExport.json(snapshot(all=storage)))
+            assertEquals(0,out.getAsJsonArray("single_dip_screens").size())
+            assertEquals(1,out.get("rejected_mono_storage_key_count").asInt)
+            assertTrue(PlanetHunterEvidenceExport.csv(snapshot(all=storage)).contains("RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"))
+            // Legacy mono keys are append-only preserved; exporter does not rewrite the raw preference.
+            assertEquals(raw,storage.getValue(key))
+        }
+    }
+
 }

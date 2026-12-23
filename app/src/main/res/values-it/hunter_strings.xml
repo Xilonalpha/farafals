@@ -48,7 +48,7 @@
     <string name="hunter_counter">Obiettivi esaminati: %1$d · segnali da verificare: %2$d</string>
     <string name="hunter_last_signal">Ultimo segnale da verificare: TIC %1$d, %2$d → %3$d; periodo (giorni): %4$s. Finestre in B: %5$d/%6$d.</string>
     <string name="hunter_fits_files">FITS A: %1$s\nFITS B: %2$s</string>
-    <string name="hunter_caveat">È un filtro per la verifica, non una conferma planetaria né una probabilità di falso allarme. Il veto usa NASA TOI, pscomppars e TESS-EBs v1, a copertura limitata.</string>
+    <string name="hunter_caveat">È un filtro per la verifica, non una conferma planetaria né una probabilità di falso allarme. Il veto usa NASA TOI, pscomppars e TESS-EBs v1, a copertura limitata. Il TIC identifica il bersaglio o apertura di archivio, non la sorgente astrofisica verificata del segnale.</string>
     <string name="hunter_exec_product_exomast">Catalogo TCE di Exo.MAST</string>
     <string name="hunter_tce_redetected">Segnale rilevato di nuovo in Exo.MAST; non è una nuova scoperta né una conferma planetaria.</string>
     <string name="hunter_tce_known_unconfirmed">Stella ospite nota nel catalogo TOI; nessun TCE corrispondente in Exo.MAST. Il segnale non è confermato.</string>
