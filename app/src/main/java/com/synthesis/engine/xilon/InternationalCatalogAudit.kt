@@ -69,6 +69,25 @@ internal object InternationalCatalogAudit {
     // The full Exoplanet.eu export can take over one minute even on a healthy connection.
     private val bulkClient = client.newBuilder().callTimeout(150,TimeUnit.SECONDS)
         .readTimeout(75,TimeUnit.SECONDS).build()
+    // A TAP page includes server-side query execution, not just network latency.
+    // SIMBAD's official alternate servers can have a transient database backlog.
+    // A hard 18 s mirror deadline cancels even before the default 25 s read limit.
+    // Keep a finite, cancellable 60 s complete request and 50 s idle-read limit
+    // for SIMBAD only; do not extend every VizieR request or bypass TLS.
+    private val simbadClient = client.newBuilder().callTimeout(60,TimeUnit.SECONDS)
+        .readTimeout(50,TimeUnit.SECONDS).build()
+    internal fun catalogClient(source:Source):OkHttpClient =
+        if (source.bulk) bulkClient
+        else if (source.name == "SIMBAD") simbadClient
+        else client
+
+    internal fun newCatalogCall(s:Source, queryUrl:String):Call {
+        val call=catalogClient(s).newCall(Request.Builder().url(queryUrl)
+            .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
+        if (s.urls.size > 1 && s.name != "SIMBAD") call.timeout().timeout(18,TimeUnit.SECONDS)
+        return call
+    }
+
     private const val radius = 1.0 / 60.0
     private const val PROVIDER_PREVIEW_LIMIT = 51
     internal data class Source(val name:String, val urls:List<String>, val fields:List<String>,
@@ -109,7 +128,7 @@ internal object InternationalCatalogAudit {
             "s_dec BETWEEN ${max(-90.0,dec-radius)} AND ${min(90.0,dec+radius)} AND " +
             bounds+"1=CONTAINS(POINT('ICRS',s_ra,s_dec),$cone)"
         return listOf(
-            Source("SIMBAD",listOf("cfa.harvard.edu","idia.ac.za","cds.unistra.fr").map {
+            Source("SIMBAD",listOf("idia.ac.za","cfa.harvard.edu","cds.unistra.fr").map {
                 tap("https://simbad.$it/simbad/sim-tap/sync",sim)
             },listOf("main_id","otype","ra","dec"),sim,cursorColumn="oid"),
             viz("VizieR Gaia DR3","I/355/gaiadr3","Source,RUWE,RA_ICRS,DE_ICRS"),
@@ -505,9 +524,11 @@ internal object InternationalCatalogAudit {
 
     private class CatalogHttpException(val status: Int) : Exception()
 
-    private fun failureCode(e:Exception):String = when(e) {
+    internal fun failureCode(e:Exception):String = when(e) {
         is CatalogHttpException -> "HTTP_${e.status}"
         is java.net.SocketTimeoutException -> "TRANSPORT_TIMEOUT"
+        is java.io.InterruptedIOException -> if (e.message.equals("timeout", ignoreCase=true))
+            "TRANSPORT_TIMEOUT" else "IO_InterruptedIOException"
         is java.net.UnknownHostException -> "DNS_UNAVAILABLE"
         is javax.net.ssl.SSLException -> "TLS_FAILURE"
         is java.net.ConnectException -> "CONNECTION_FAILED"
@@ -620,9 +641,7 @@ internal object InternationalCatalogAudit {
                 last=url
                 try {
                     suspend fun <T> fetchWith(queryUrl: String, consume: (Response) -> T): T {
-                        val call=(if (s.bulk) bulkClient else client).newCall(Request.Builder().url(queryUrl)
-                            .header("User-Agent","SINTESYS/1.0 (Android astronomy; https://github.com/Xilonalpha/farafals)").build())
-                        if (s.urls.size > 1) call.timeout().timeout(18,TimeUnit.SECONDS)
+                        val call=newCatalogCall(s,queryUrl)
                         return readCall(call) { response ->
                             if (url == s.urls.first() && response.code in listOf(429,502,503,504)) {
                                 val seconds=response.header("Retry-After")?.let { it.toLongOrNull() ?: 61L }
@@ -680,3 +699,4 @@ internal object InternationalCatalogAudit {
         }}.awaitAll()
     }
 }
+

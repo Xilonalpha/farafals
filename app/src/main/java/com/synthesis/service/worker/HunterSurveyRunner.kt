@@ -51,6 +51,7 @@ import com.synthesis.engine.xilon.HunterSecondaryModelShift
 import com.synthesis.engine.xilon.HunterNoiseEstimator
 import com.synthesis.engine.xilon.HunterConditionalReview
 import com.synthesis.engine.xilon.HunterHeldoutStack
+import com.synthesis.engine.xilon.HunterCoherentShadow
 import com.synthesis.engine.xilon.HunterMaskedHoldout
 import com.synthesis.engine.xilon.SectorCheck
 import com.synthesis.engine.xilon.HunterFixedBoxHarmonicReview
@@ -572,6 +573,8 @@ internal class HunterSurveyRunner @Inject constructor(
         }
         return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second)
     }
+
+    private class CoherentReviewSliceExpired : Exception()
 
     private class PendingGrid(val receipt: JSONObject, val completed: List<JSONObject>, val blocked: Boolean = false) : Exception()
 
@@ -1267,6 +1270,82 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterSignalAssessment.INCOMPLETE_CHECKS -> Kind.CAMPAIGN_UNVERIFIED
             }
             val af = engine.computeOddEvenAndSecondary(residualA, local.periodDays, local.epochBtjd, local.durationHours)
+            // Review the same predeclared single-sector A-only refinement recipe on
+            // eligible first-pass seeds, BEFORE testing B. The B span/quality only
+            // defines the baseline eligibility; B flux, catalog ephemerides and B
+            // outcomes are never inputs to the nomination. Do not select this lane
+            // based on baseline B failure, which would add holdout selection bias.
+            if (native && pass == 1 && a.sectors.size == 1 && holdout.sectors.size == 1 &&
+                a.sectors.single().observation.excludedErrors == 0 &&
+                holdout.sectors.single().observation.excludedErrors == 0) {
+                val coherentContext = currentCoroutineContext()
+                fun checkCoherent() {
+                    coherentContext.ensureActive()
+                    state.checkActive()
+                    if (sliceExpired()) throw CoherentReviewSliceExpired()
+                }
+                val nomination = JSONObject()
+                    .put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                    .put("method", "A_ONLY_TWO_TEMPORAL_HALVES_COMMON_DEPTH_V1")
+                    .put("seedPeriodDays", local.periodDays)
+                    .put("seedDurationHours", local.durationHours)
+                    .put("seedUncalibratedSde", bls.uncensoredSde ?: JSONObject.NULL)
+                    .put("parameterUncertaintyStatus", "NOT_ESTIMATED")
+                    .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED")
+                var nominationSha: String? = null
+                try {
+                    checkCoherent()
+                    val shadow = HunterCoherentShadow.searchSingleDiscovery(residualA,
+                        local.periodDays, window.minimum, window.maximum, local.durationHours / 24,
+                        ::checkCoherent)
+                    nomination.put("status", shadow.state).put("trialPeriods", shadow.trialPeriods)
+                    val box = shadow.best
+                    if (box != null) {
+                        val period = box.periodDays
+                        val epoch = box.midTransitBtjd
+                        val hours = box.durationDays * 24
+                        val depth = box.commonDepth
+                        val ac = predictSector(residualA, epoch, period, hours, depth)
+                        val shapeA = engine.computeOddEvenAndSecondary(residualA, period, epoch, hours)
+                        val aVeto = PlanetHunterPolicy.passesVeto(shapeA.oddEvenSigmaDiff, shapeA.secondarySnr)
+                        val aQualified = HunterResiduals.coveragePass(1, ac.supported) && aVeto &&
+                            hours > 0 && hours < 6 * period &&
+                            HunterResiduals.depthGate(depth * 1e6) == HunterResiduals.DepthGate.WITHIN
+                        nomination.put("periodDays", period).put("epochBtjd", epoch)
+                            .put("durationHours", hours).put("depthPpm", (depth * 1e6).takeIf { it.isFinite() } ?: JSONObject.NULL)
+                            .put("conditionalWhiteImprovementNotSde", box.improvement)
+                            .put("A_supported", ac.supported).put("A_covered", ac.covered)
+                            .put("A_morphologyPass", aVeto).put("A_seedQualifiedReview", aQualified)
+                        // Seal the A-only nomination even when B subsequently cannot
+                        // be checked. The linked second receipt may not refit it.
+                        val frozen = retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        nominationSha = frozen
+                        if (aQualified) {
+                            checkCoherent()
+                            val alternate = maskedHoldout(period, epoch, hours, depth, independent, ::checkCoherent)
+                            val altShapeB = engine.computeOddEvenAndSecondary(independent, period, epoch, hours)
+                            val bVeto = PlanetHunterPolicy.passesVeto(altShapeB.oddEvenSigmaDiff, altShapeB.secondarySnr)
+                            val bRepeat = HunterResiduals.passesRepeat(1, alternate.baseline)
+                            val alias = thirdAliasConflict(residualA, independent, epoch, period, hours, depth, 1, ::checkCoherent)
+                            retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                                .put("status", "FIXED_A_REVIEW_COMPLETED")
+                                .put("nominationSha256", frozen)
+                                .put("heldout", maskedReceipt(alternate))
+                                .put("B_repeatPass", bRepeat).put("B_morphologyPass", bVeto)
+                                .put("thirdAliasConflict", alias)
+                                .put("passesNumericalReviewOnly", bRepeat && bVeto && !alias)
+                                .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_FIXED_B_REVIEW")
+                        }
+                    } else retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                } catch (_: CoherentReviewSliceExpired) {
+                    // The optional review must not stall or alter the existing BLS
+                    // search. Explicitly record incomplete diagnostic coverage.
+                    retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                        .put("status", "INCOMPLETE_TIME_SLICE")
+                        .put("nominationSha256", nominationSha ?: JSONObject.NULL)
+                        .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_REVIEW_INCOMPLETE")
+                }
+            }
             val maskContext = currentCoroutineContext()
             val maskedReview = maskedHoldout(local.periodDays,local.epochBtjd,local.durationHours,
                 bls.transitDepthPpm / 1e6,independent) {

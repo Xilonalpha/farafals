@@ -10,7 +10,7 @@ internal data class HunterShadowSearch(val state: String, val trialPeriods: Int 
 internal data class HunterShadowSignedDepth(val inRows: Int, val outRows: Int,
                                            val depth: Double, val weightedContrast: Double)
 
-// Offline shadow-only: this helper can never return a production alert/candidate type.
+// Review-only: this helper can never return a production alert/candidate type.
 internal object HunterCoherentShadow {
     private const val BINS = 512
     private const val MAX_PERIODS = 40_000
@@ -40,6 +40,25 @@ internal object HunterCoherentShadow {
             w[i]=weight
         }
         return Rows(t,y,w)
+    }
+
+    /** Frozen single-sector discovery recipe. Both halves are parts of A, not
+     * independent evidence. The caller must persist the nomination before B review. */
+    fun searchSingleDiscovery(discovery: List<RawFitsCadence>, seedDays: Double,
+                              minimumDays: Double, maximumDays: Double, durationDays: Double,
+                              checkCancelled: () -> Unit = {}): HunterShadowSearch {
+        checkCancelled()
+        if (discovery.size < 60) return HunterShadowSearch("INVALID_DISCOVERY")
+        val first = discovery.first().btjd
+        val last = discovery.last().btjd
+        val midpoint = (first + last) / 2
+        if (!midpoint.isFinite() || first >= last) return HunterShadowSearch("INVALID_DISCOVERY")
+        val split = discovery.indexOfFirst { it.btjd >= midpoint }
+        if (split <= 0) return HunterShadowSearch("INVALID_DISCOVERY")
+        // subList preserves all admitted rows without copying the photometry.
+        // search/prepare explicitly rejects non-monotonic or invalid rows.
+        return search(discovery.subList(0, split), discovery.subList(split, discovery.size),
+            seedDays, minimumDays, maximumDays, doubleArrayOf(durationDays), checkCancelled)
     }
 
     // One common fitted depth; project out a separate constant from each discovery sector.

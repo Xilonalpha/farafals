@@ -23,6 +23,27 @@ class HunterCoherentShadowTest {
         assertEquals(centered.weightedContrast, raised.weightedContrast, 1e-10)
     }
 
+    @Test fun singleDiscoveryUsesExactlyTheFrozenChronologicalSplit() {
+        val data = List(1600) { i ->
+            val t = 1000.0 + i * .004
+            val phase = kotlin.math.abs(Math.IEEEremainder((t - 1000.021) / .95, 1.0))
+            RawFitsCadence(t, 100.0, if (phase < .02) -.003 else 0.0, .001)
+        }
+        val mid = (data.first().btjd + data.last().btjd) / 2
+        val expected = HunterCoherentShadow.search(data.filter { it.btjd < mid },
+            data.filter { it.btjd >= mid }, .95, .6, 2.0, doubleArrayOf(.038))
+        val actual = HunterCoherentShadow.searchSingleDiscovery(data, .95, .6, 2.0, .038)
+        assertEquals("SHADOW_LOCAL_ONLY", actual.state)
+        assertEquals(expected, actual)
+        assertEquals("INVALID_DISCOVERY", HunterCoherentShadow.searchSingleDiscovery(
+            data.take(59), .95, .6, 2.0, .038).state)
+        assertThrows(java.util.concurrent.CancellationException::class.java) {
+            HunterCoherentShadow.searchSingleDiscovery(data, .95, .6, 2.0, .038) {
+                throw java.util.concurrent.CancellationException()
+            }
+        }
+    }
+
     @Test fun invalidScaleAndCancellationDoNotReturnEvidence() {
         val data = List(64) { i -> RawFitsCadence(1000.0+i*.003,100.0,0.0,.002) }
         assertNull(HunterCoherentShadow.signedDepth(data, box.copy(midTransitBtjd=1e20),0.0))

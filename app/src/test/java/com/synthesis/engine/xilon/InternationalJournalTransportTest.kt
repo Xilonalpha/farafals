@@ -23,6 +23,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class InternationalJournalTransportTest {
+    @Test fun simbadHasBoundedTapExecutionTimeWithoutExtendingOtherMirrors() {
+        val source = InternationalCatalogAudit.sources(97.0967865903209,-65.5793115481931).first()
+        assertTrue(source.urls.first().startsWith("https://simbad.idia.ac.za/"))
+        assertEquals(3, source.urls.size)
+        val audit = InternationalCatalogAudit
+        source.urls.forEach { url ->
+            val call = audit.newCatalogCall(source,url)
+            assertEquals(TimeUnit.SECONDS.toNanos(60),call.timeout().timeoutNanos())
+            assertEquals("https", call.request().url.scheme)
+            assertEquals(50_000, audit.catalogClient(source).readTimeoutMillis)
+        }
+        val viz = InternationalCatalogAudit.sources(97.0,-65.0).single { it.name == "VizieR Gaia DR3" }
+        assertEquals(TimeUnit.SECONDS.toNanos(18), audit.newCatalogCall(viz,viz.urls.first()).timeout().timeoutNanos())
+        assertEquals(25_000, audit.catalogClient(viz).readTimeoutMillis)
+        assertEquals("TRANSPORT_TIMEOUT",audit.failureCode(java.io.InterruptedIOException("timeout")))
+        assertEquals("IO_InterruptedIOException",audit.failureCode(java.io.InterruptedIOException("interrupted")))
+    }
+
     private val request = Request.Builder().url("https://archive.eso.org/example").build()
 
     @Test fun fullRecordWithLongModifiedUtfStringsRoundTripsWithoutDroppingPage() {
@@ -143,9 +161,10 @@ class InternationalJournalTransportTest {
         val source = InternationalCatalogAudit.sources(0.0, 0.0).first()
         val result = runCatching {
             InternationalCatalogAudit.paged(source, source.urls.first(), 0.0, 0.0) {
-                "oid,main_id,otype,ra,dec\n1,A,Star,0,0" to "https://simbad.cfa.harvard.edu/different"
+                "oid,main_id,otype,ra,dec\n1,A,Star,0,0" to source.urls.first().substringBefore("/simbad/") + "/different"
             }
         }
         assertTrue(result.isFailure)
     }
 }
+
