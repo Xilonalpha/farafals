@@ -6,6 +6,7 @@ mkdir -p "$out"
 # Provision first at the native viewport, then resize while Settings owns focus.
 adb logcat -d -b events -s am_anr:I am_crash:I > "$out/boot-events.log"
 bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/test-preflight-emulator-home.sh" > "$out/preflight-host-test.log" 2>&1
+python3 "$GITHUB_WORKSPACE/repair_audit/ui_visual/test-pull-visual-evidence.py" > "$out/pull-visual-host-test.log" 2>&1
 bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/preflight-emulator-home.sh" "$out/preflight-native"
 adb shell am start -W -a android.settings.SETTINGS > "$out/resize-owner.txt"
 tr -d '\r' < "$out/resize-owner.txt" | grep -Fxq 'Status: ok'
@@ -62,6 +63,9 @@ phase() {
       expected=37
     fi
     : > "$out/$stage/test-verdicts.tsv"
+    loc="files/visual-audit/$stage"
+    local transfer_ok=0
+    : > "$out/$stage/adb-pull.log"
     while IFS= read -r method; do
       # Real taps and captures are isolated to one Android process per route.
       adb shell -n am force-stop com.syntesys.debug </dev/null
@@ -103,6 +107,16 @@ phase() {
         done
       fi
       printf '%s\t%s\n' "$method" "$rc_one" >> "$out/$stage/test-verdicts.tsv"
+      # Transfer the complete verified inventory incrementally while the device is
+      # alive. A later successful checkpoint may recover earlier transfer errors;
+      # an incomplete last checkpoint must never pass the viewport check.
+      printf 'Screenshot checkpoint after %s\n' "$method" >> "$out/$stage/adb-pull.log"
+      if python3 "$GITHUB_WORKSPACE/repair_audit/ui_visual/pull-visual-evidence.py" \
+          "$loc" "$out/$stage" "$out/$stage/screenshot-sha256.txt" >> "$out/$stage/adb-pull.log" 2>&1; then
+        transfer_ok=1
+      else
+        transfer_ok=0
+      fi
       if [[ "$rc_one" != 0 ]]; then
         # Preserve evidence when a system modal covers the app; do not dismiss it or pass the route.
         { adb shell -n dumpsys activity lastanr; adb shell -n dumpsys window windows |
@@ -125,21 +139,15 @@ phase() {
     if grep -Eq 'am_anr|am_crash' "$out/$stage/events-at-phase-end.log"; then rc=1; fi
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq "$expected" ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
-    # Download only the test artifact directory from the debuggable app.
-    # Android 11 can deny the emulator shell access under /sdcard/Android/data.
-    loc="files/visual-audit/$stage"
-    local attempt transfer_ok=0 archive="$out/$stage/screenshots.tar"
-    : > "$out/$stage/adb-pull.log"
-    for attempt in 1 2 3; do
-      printf 'Screenshot transfer attempt %s\n' "$attempt" >> "$out/$stage/adb-pull.log"
-      if timeout 60s adb exec-out run-as com.syntesys.debug tar -C "$loc" -cf - . > "$archive" 2>> "$out/$stage/adb-pull.log" &&
-          tar -tf "$archive" >/dev/null 2>> "$out/$stage/adb-pull.log" &&
-          tar -xf "$archive" -C "$out/$stage" >> "$out/$stage/adb-pull.log" 2>&1; then
-        rm "$archive"
+    # Only a final complete checkpoint counts; retry once if the last route
+    # encountered a transient transport failure, without rerunning the route.
+    if [[ "$transfer_ok" == 0 ]]; then
+      printf 'Final screenshot checkpoint\n' >> "$out/$stage/adb-pull.log"
+      if python3 "$GITHUB_WORKSPACE/repair_audit/ui_visual/pull-visual-evidence.py" \
+          "$loc" "$out/$stage" "$out/$stage/screenshot-sha256.txt" >> "$out/$stage/adb-pull.log" 2>&1; then
         transfer_ok=1
-        break
       fi
-    done
+    fi
     if [[ "$transfer_ok" == 0 ]]; then
       cat "$out/$stage/adb-pull.log"
       rc=1
@@ -160,7 +168,18 @@ phase() {
 phase before "$RUNNER_TEMP/visual-before" || echo "::warning::Baseline failed one or more instrumented checks; consult the preserved report."
 adb logcat -d -b events -s am_anr:I am_crash:I > "$out/baseline-events-final.log"
 # Preserve the immutable baseline result above, isolate candidate events rather than reattribute them.
+# Default logcat -c does not necessarily include the events buffer. A verified
+# API36 receipt showed the identical baseline GMS ANR in the after phase.
+# Clear events explicitly ONLY at this recorded baseline/candidate boundary;
+# fail closed if an ANR remains or occurs before the candidate starts.
 adb logcat -c
+adb logcat -b events -c
+adb logcat -d -b events -s am_anr:I am_crash:I > "$out/candidate-boundary-events.log"
+boundary_anr=0
+if grep -Eq 'am_anr|am_crash' "$out/candidate-boundary-events.log"; then
+  echo 'System ANR/crash at candidate boundary; job must fail even if routes can run' >&2
+  boundary_anr=1
+fi
 adb uninstall com.syntesys.debug.test || true
 adb uninstall com.syntesys.debug || true
 phase after "$GITHUB_WORKSPACE"
@@ -168,4 +187,4 @@ test -s "$out/after/home-cosmology-before-tap.png"
 test -s "$out/after/home-hit-test.txt"
 
 # Keep all reachable screenshot evidence but never pass a boot/preflight ANR.
-[[ "$preflight_anr" == 0 ]]
+[[ "$preflight_anr" == 0 && "$boundary_anr" == 0 ]]

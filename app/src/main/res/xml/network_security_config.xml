@@ -5,7 +5,7 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <!-- Android 11–13 can have a CA store predating this public AOSP root.
+    <!-- Android 11–14 can have a CA store predating this public AOSP root.
          Keep system trust and ordinary TLS/hostname validation for the exact MAST archive host. -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="false">archive.stsci.edu</domain>

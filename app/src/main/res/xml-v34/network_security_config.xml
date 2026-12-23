@@ -1,9 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Android 14+ uses the platform's updateable CA store; do not extend it. -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <!-- Actual Android 14 API34 emulator patch 2023-09-05 lacks this public AOSP root.
+         Keep system trust and ordinary TLS/hostname validation for the exact MAST archive host. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">archive.stsci.edu</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/stsci_sslcom_rsa_root_2022" overridePins="false" />
+        </trust-anchors>
+    </domain-config>
 </network-security-config>
