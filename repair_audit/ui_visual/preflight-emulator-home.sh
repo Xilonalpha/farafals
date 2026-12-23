@@ -15,8 +15,22 @@ fi
 [[ $(getprop sys.boot_completed) == 1 ]] || { echo 'Emulator boot incomplete' >&2; exit 1; }
 shell dumpsys activity lastanr > "$out/launcher-anr-before.txt"
 shell dumpsys window windows > "$out/launcher-windows-before.txt"
-home=$(shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
-[[ $home =~ ^[A-Za-z0-9_][A-Za-z0-9_.]*/[A-Za-z0-9_.]+$ ]] || { echo "No resolved HOME component: $home" >&2; exit 1; }
+# Boot completed does not imply setup has relinquished HOME.
+home=''
+for setup_attempt in {1..45}; do
+  provisioned=$(shell settings get global device_provisioned | tr -d '\r\n')
+  setup_done=$(shell settings --user current get secure user_setup_complete | tr -d '\r\n')
+  resolved=$(shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tr -d '\r' | tail -n 1)
+  printf '%s\t%s\t%s\t%s\n' "$setup_attempt" "$provisioned" "$setup_done" "$resolved" >> "$out/provisioning.tsv"
+  if [[ $provisioned == 1 && $setup_done == 1 && $resolved =~ ^[A-Za-z0-9_][A-Za-z0-9_.]*/[A-Za-z0-9_.]+$ ]]; then
+    case "${resolved%%/*}" in
+      com.google.android.googlesdksetup|com.google.android.setupwizard|com.android.provision) ;;
+      *) home=$resolved; break;;
+    esac
+  fi
+  sleep 2
+done
+[[ -n $home ]] || { shell dumpsys window displays > "$out/setup-displays.txt"; shell dumpsys activity lastanr > "$out/setup-anr.txt"; echo 'No provisioned, non-setup HOME component within deadline' >&2; exit 1; }
 pkg=${home%%/*}
 printf 'HOME=%s\n' "$home" > "$out/launcher-start.txt"
 # API 35 Pixel Launcher can ANR during initial viewport changes, before

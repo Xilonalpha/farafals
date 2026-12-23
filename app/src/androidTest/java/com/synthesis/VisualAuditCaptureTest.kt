@@ -229,13 +229,31 @@ class VisualAuditCaptureTest {
         if (focused) tag("investigation_title").assertIsFocused()
         tag("investigation_title").performTextInput("Visual audit, not a saved investigation")
         val keyboardOwner = ui.activity
-        ui.waitUntil(timeoutMillis = 8_000) {
-            var visible = false
-            instrumentation.runOnMainSync {
-                visible = ViewCompat.getRootWindowInsets(keyboardOwner.window.decorView)
-                    ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+        try {
+            ui.waitUntil(timeoutMillis = 8_000) {
+                var visible = false
+                instrumentation.runOnMainSync {
+                    visible = ViewCompat.getRootWindowInsets(keyboardOwner.window.decorView)
+                        ?.isVisible(WindowInsetsCompat.Type.ime()) == true
+                }
+                visible
             }
-            visible
+        } catch (failure: Exception) {
+            // Collect the failing live window and IME before instrumentation tears it down.
+            // A capture failure must never replace or clear the original assertion.
+            runCatching {
+                for ((cmd, file) in listOf(
+                    "dumpsys input_method" to "ime-failure-input-method.txt",
+                    "dumpsys window displays" to "ime-failure-displays.txt",
+                    "dumpsys window windows" to "ime-failure-windows.txt",
+                )) {
+                    ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(cmd)).use { input ->
+                        File(root, file).outputStream().use { output -> input.copyTo(output) }
+                    }
+                }
+            }
+            runCatching { capture("new-investigation-keyboard-timeout", waitForComposeIdle = false) }
+            throw failure
         }
         capture("new-investigation-keyboard")
         if (focused) {

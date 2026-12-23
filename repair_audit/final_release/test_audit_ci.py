@@ -66,7 +66,7 @@ class AuditCiTest(unittest.TestCase):
         snapshot = self.fixture_successful_release()
         verdict = ci.sintesys_ci_gate(snapshot)
         self.assertTrue(verdict["passed"])
-        self.assertEqual((11, 61), (verdict["expected_workflows"], verdict["expected_jobs"]))
+        self.assertEqual((11, 65), (verdict["expected_workflows"], verdict["expected_jobs"]))
         visual = next(run for run in snapshot["runs"] if run["path"].endswith("/rc123-visual-audit.yml"))
         key = "visual (360, 35, 2.0, landscape, ro)"
         lost = next(job for job in visual["jobs"] if job["name"] == key)
@@ -74,6 +74,16 @@ class AuditCiTest(unittest.TestCase):
         verdict = ci.sintesys_ci_gate(snapshot)
         self.assertFalse(verdict["passed"])
         self.assertEqual([key], verdict["checks"]["rc123-visual-audit.yml"]["missing_jobs"])
+
+    def test_hunter_real_fits_requires_all_seven_apis(self):
+        expected = ci.sintesys_expected_jobs()["rc123-hunter-device.yml"]
+        self.assertEqual({f"verify ({api})" for api in range(30, 37)}, expected)
+        snapshot = self.fixture_successful_release()
+        hunter = next(run for run in snapshot["runs"] if run["path"].endswith("/rc123-hunter-device.yml"))
+        hunter["jobs"] = [job for job in hunter["jobs"] if job["name"] != "verify (31)"]
+        gate = ci.sintesys_ci_gate(snapshot)
+        self.assertFalse(gate["passed"])
+        self.assertEqual(["verify (31)"], gate["checks"]["rc123-hunter-device.yml"]["missing_jobs"])
 
     def test_official_spoc_archive_workflow_is_mandatory(self):
         snapshot = self.fixture_successful_release()

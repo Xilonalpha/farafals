@@ -3,6 +3,12 @@
 set -euo pipefail
 out="$PWD/repair_audit/ui_visual/evidence"
 mkdir -p "$out"
+# Provision first at the native viewport, then resize while Settings owns focus.
+adb logcat -d -b events -s am_anr:I am_crash:I > "$out/boot-events.log"
+bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/test-preflight-emulator-home.sh" > "$out/preflight-host-test.log" 2>&1
+bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/preflight-emulator-home.sh" "$out/preflight-native"
+adb shell am start -W -a android.settings.SETTINGS > "$out/resize-owner.txt"
+tr -d '\r' < "$out/resize-owner.txt" | grep -Fxq 'Status: ok'
 height=800
 if [[ "$AUDIT_WIDTH" -ge 600 ]]; then height=960; fi
 adb shell wm density 160
@@ -17,10 +23,14 @@ else
   adb shell wm size "${AUDIT_WIDTH}x${height}"
 fi
 adb shell settings put system font_scale "$AUDIT_FONT"
-adb shell input keyevent 82
-# Run only before the immutable baseline and candidate app tests.
-bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/test-preflight-emulator-home.sh" > "$out/preflight-host-test.log" 2>&1
+# Verify actual HOME again at the configured viewport, before either tested APK.
 bash "$GITHUB_WORKSPACE/repair_audit/ui_visual/preflight-emulator-home.sh" "$out/preflight"
+adb logcat -d -b events -s am_anr:I am_crash:I > "$out/preflight-events.log"
+preflight_anr=0
+if grep -Eq 'am_anr|am_crash' "$out/boot-events.log" "$out/preflight-events.log"; then
+  echo 'System ANR/crash during emulator boot or preflight; job must fail even if routes can run' >&2
+  preflight_anr=1
+fi
 { adb shell wm size; adb shell wm density; adb shell settings get system user_rotation; adb shell dumpsys window displays | grep -m 5 -Ei "rotation|displayinfo" || true; adb shell settings get system font_scale; adb shell getprop dalvik.vm.heapgrowthlimit; adb shell getprop dalvik.vm.heapsize; df -h "$HOME"; } > "$out/device.txt"
 
 phase() {
@@ -45,7 +55,9 @@ phase() {
     local emulator_api
     emulator_api="$(adb shell -n getprop ro.build.version.sdk </dev/null | tr -d '\r\n')"
     if [[ "${AUDIT_LOCALE:-en}" == ro && "$AUDIT_FONT" == 2.0 ]] ||
-       [[ "$emulator_api" == 36 && "$AUDIT_WIDTH" == 412 && "$AUDIT_FONT" == 1.0 ]]; then
+       [[ "$emulator_api" == 36 && "$AUDIT_WIDTH" == 412 && "$AUDIT_FONT" == 1.0 ]] ||
+       [[ "$emulator_api" =~ ^(30|31|32|33)$ ]] ||
+       [[ "$emulator_api" == 34 && "$AUDIT_WIDTH" == 320 && "$AUDIT_FONT" == 2.0 && "$AUDIT_LAYOUT" == portrait ]]; then
       photo=1
       expected=37
     fi
@@ -56,7 +68,11 @@ phase() {
       rc_one=0
       route_deadline=100
       if [[ "$method" == livePhotometryOfficialWasp12 ]]; then route_deadline=115; fi
+      adb logcat -d -b events -s am_anr:I am_crash:I > "$out/$stage/events-before-${method}.log" </dev/null
+      # An inter-route system ANR is still a phase failure, even if it cannot be assigned to a route.
+      if grep -Eq 'am_anr|am_crash' "$out/$stage/events-before-${method}.log"; then rc=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
+        # Preserve event evidence before the existing camera-specific log reset.
         adb logcat -c </dev/null
       fi
       timeout --signal=TERM --kill-after=10s "${route_deadline}s" adb shell -n am instrument -w -r -e class "${class}#${method}" -e visualStage "$stage" -e visualLayout "$AUDIT_LAYOUT" -e visualFont "$AUDIT_FONT" -e visualLocale "${AUDIT_LOCALE:-en}" \
@@ -68,6 +84,12 @@ phase() {
         adb shell -n am force-stop com.syntesys.debug </dev/null || true
       fi
       if [[ "$rc_one" == 0 ]] && ! tr -d '\r' < "$out/$stage/route-${method}.log" | grep -Eq '^OK \(1 test\)$'; then rc_one=1; fi
+      adb logcat -d -b events -s am_anr:I am_crash:I > "$out/$stage/events-after-${method}.log" </dev/null
+      # Compare complete event lines (timestamp and process included) so earlier
+      # failed routes remain failed without misattributing them to later routes.
+      LC_ALL=C comm -13 <(LC_ALL=C sort "$out/$stage/events-before-${method}.log") \
+        <(LC_ALL=C sort "$out/$stage/events-after-${method}.log") > "$out/$stage/events-new-${method}.log"
+      if grep -Eq 'am_anr|am_crash' "$out/$stage/events-new-${method}.log"; then rc_one=1; fi
       if [[ "$method" == deepHuntEntry || "$method" == catalog_ar_sky_camera || "$method" == cameraFramesFromEmulator ]]; then
         adb logcat -d -s VisualAuditMemory:I AndroidRuntime:E art:W CameraService:I CameraManagerGlobal:I CameraDevice-JV-0:V Camera3-Device:I CameraProviderManager:I ArSkyCamera2:D \
           > "$out/$stage/diagnostic-${method}.log" 2>&1 </dev/null || true
@@ -99,6 +121,8 @@ phase() {
     done < <(sed -nE 's/^ *(@Test *)?fun ([A-Za-z0-9_]+)\(.*/\2/p' "$test_file" | grep -E '^catalog_|^physicalTapCosmologyFromRawScrollAndCheckBounds$|^terraAndItsNewExplorers$|^huntAndOfficialImport$|^applicationDialogsAndForms$|^supportedLanguagePickerAndHome$|^archives$|^advancedMenuAndJwstEntry$|^deepHuntEntry$|^cameraFramesFromEmulator$|^investigationRoutesWithLocalRoomFixture$|^proPaywallFromHomeWithoutPurchase$|^physicalAdvancedCatalogSelection$|^advancedCatalogPartition[012]$|^deepHuntEveryTab$|^xilonTargetPanes$'
       if [[ "$photo" == 1 ]]; then printf '%s\n' livePhotometryOfficialWasp12; fi
     )
+    adb logcat -d -b events -s am_anr:I am_crash:I > "$out/$stage/events-at-phase-end.log" </dev/null
+    if grep -Eq 'am_anr|am_crash' "$out/$stage/events-at-phase-end.log"; then rc=1; fi
     [[ "$(wc -l < "$out/$stage/test-verdicts.tsv")" -eq "$expected" ]] || rc=1
     awk -F '\t' '$2 == 0 { ok++ } END { print ok+0 " of " NR " real touch screenshot routes passed" }' "$out/$stage/test-verdicts.tsv"
     # Download only the test artifact directory from the debuggable app.
@@ -134,8 +158,14 @@ phase() {
 }
 
 phase before "$RUNNER_TEMP/visual-before" || echo "::warning::Baseline failed one or more instrumented checks; consult the preserved report."
+adb logcat -d -b events -s am_anr:I am_crash:I > "$out/baseline-events-final.log"
+# Preserve the immutable baseline result above, isolate candidate events rather than reattribute them.
+adb logcat -c
 adb uninstall com.syntesys.debug.test || true
 adb uninstall com.syntesys.debug || true
 phase after "$GITHUB_WORKSPACE"
 test -s "$out/after/home-cosmology-before-tap.png"
 test -s "$out/after/home-hit-test.txt"
+
+# Keep all reachable screenshot evidence but never pass a boot/preflight ANR.
+[[ "$preflight_anr" == 0 ]]

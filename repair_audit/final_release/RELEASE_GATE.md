@@ -475,3 +475,35 @@ TESS LC/TPF share validated TDB/BJDREF time-coordinate logic; no second TIMECORR
 The existing photometry input accepts the published tabular JSON schema with explicit BJD_TDB, RNFLUX and ERROR headers. The strict streaming reader selects named observational fields, not auxiliary phase, fit, airmass or UTC fields; it neither applies a model-conditioned trend automatically nor shifts published BJD_TDB. Invalid or conflicting time units fail closed. JSON structure or auxiliary columns cannot move later cells into flux/error positions. Exact repeated measurements contribute once; conflicting measurements at one epoch are excluded. The common CSV/AAVSO normalization and search remain unchanged. Third-party/archive JSON does not establish own-ground provenance or eligibility for official uploads. Standard AAVSO Extended magnitude/JD files and parameter-report JSON are not treated as relative-flux BJD photometry. Existing dialog labels are localized in four languages. The four new synthetic JVM tests and seven existing semantic regressions passed locally; new Android instrumentation must execute on API 30–36. No science gate or statistical threshold was changed. No community observation files or individual derived measurements are distributed in this repository.
 
 Ground FITS comparison selection previously had no active ensemble in the actual ingestion path: it silently recorded target-only aperture flux. Until field registration/association is validated for that path, selected comparisons now prevent raw-only samples being appended; the existing curve is preserved and the comparison can be deselected for explicit raw photometry. A selection/aperture change during image computation invalidates the append rather than mixing sessions. The existing differential engine's conditional error propagation now uses raw observed ratio units rather than display-normalized units and retains unknown error when source SNR is not calibrated; both new JVM cases passed. This is not a calibrated differential light curve or a new tracking algorithm. Never activate an unverified registration policy solely because an example has lower scatter.
+
+
+## 23 December: exact release-matrix follow-up after dcf4b1e
+
+On 7fbd39a the general instrumentation reports filtered 42 dedicated methods on
+each of seven APIs (294 records). Reconciled exact-SHA completed dedicated
+runs cover 273 method/API pairs; the missing 21 are five WASP-12 display cases
+(API30–34), four Hunter live-start cases (API31–34), six autonomous
+prepare/restart cases (API30–34 and 36), and six duplicate-event replay cases
+(the same six APIs). The existing Hunter FITS workflow now requires the strict
+live/restart/duplicate receipt on all seven APIs. The existing visual matrix
+adds the WASP-12 route to one already-present configuration on API30–34,
+retaining the original Romanian and API36 controls. The exact-commit gate
+therefore requires **11 workflows and 65 jobs**; a missing API is not success.
+No test is disabled or counted as passed because of an assumption filter.
+
+The six previous visual failures are distinct: three setup screens held HOME,
+two focused routes passed their instrumented assertion but an emulator launcher
+ANR remained, and one focused form timed out waiting for the real IME. The
+preflight now waits for genuine provisioning and resolves HOME dynamically before
+and after resizing with Settings foreground. It records boot/preflight and route
+ANRs, fails on observed system errors, checks the enabled default IME, and
+captures live-window diagnostics if the unchanged eight-second IME wait fails.
+Host mock preflight tests and shell syntax are not a substitute for passing
+emulator evidence. No IME assertion or system-failure criterion is relaxed.
+
+The preceding dcf4b1e change keeps A-only refinement as review-only with sealed
+A nomination and fixed B evaluation, and adjusts SIMBAD request deadlines
+without changing provider/TLS validation. It did not trigger four path-specific
+workflows by itself. This gate update requests all 11 on the resulting exact
+candidate; neither predecessor CI nor uncalibrated numerical evidence counts as
+publication acceptance. No signing or upload authorized by this document.

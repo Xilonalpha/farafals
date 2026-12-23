@@ -109,7 +109,7 @@ def sintesys_expected_jobs():
         "research-planet-hunter.yml": {"audit"},
         "research-spoc-dvr-bootstrap.yml": {"audit"},
         "rc123-roman.yml": {"roman_jvm"},
-        "rc123-hunter-device.yml": {f"verify ({api})" for api in (30, 35, 36)},
+        "rc123-hunter-device.yml": {f"verify ({api})" for api in api_matrix},
         "rc123-device.yml": {f"emulator ({api})" for api in api_matrix},
         "rc123-hunter-residual.yml": {f"android ({api})" for api in api_matrix} |
                                    {"jvm", "Unsigned Play bundle preflight (no upload)"},

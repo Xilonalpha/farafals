@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 35, 36]
+        api: [30, 31, 32, 33, 34, 35, 36]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,7 +47,6 @@ jobs:
           mkdir -p hunter-device-evidence
           printf '%s\n' "$GITHUB_SHA" > hunter-device-evidence/source-commit.txt
       - name: Fetch verified duplicate-planet replay fixtures
-        if: matrix.api == 35
         run: bash repair_audit/planet_hunter/fetch-known-duplicate-fixture.sh "$RUNNER_TEMP/known-duplicate"
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -57,9 +56,8 @@ jobs:
           target: google_apis
           disable-animations: true
           script: |
-            HUNTER_PROCESS_RESTART=${{ matrix.api == 35 }} bash repair_audit/planet_hunter/verify-android-live.sh && if [ "${{ matrix.api }}" = "35" ]; then HUNTER_DUPLICATE_PREBUILT=true bash repair_audit/planet_hunter/verify-known-duplicate-android.sh "$RUNNER_TEMP/known-duplicate"; fi
-      - name: Require duplicate replay evidence on Android 15
-        if: matrix.api == 35
+            HUNTER_PROCESS_RESTART=true bash repair_audit/planet_hunter/verify-android-live.sh && HUNTER_DUPLICATE_PREBUILT=true bash repair_audit/planet_hunter/verify-known-duplicate-android.sh "$RUNNER_TEMP/known-duplicate"
+      - name: Require duplicate replay evidence
         run: |
           test -s hunter-device-evidence/known-duplicate/receipt.json
           grep -Fq 'OK (1 test)' hunter-device-evidence/known-duplicate/instrumentation.txt
