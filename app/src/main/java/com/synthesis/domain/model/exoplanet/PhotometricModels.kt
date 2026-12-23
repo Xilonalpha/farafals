@@ -20,6 +20,25 @@ enum class TransitDetectionClass {
     PERIODIC_CANDIDATE
 }
 
+/** Contact coverage is distinct from detecting a dip or recovering a period. */
+enum class TransitContactCoverage {
+    UNVERIFIED,
+    OUTSIDE_EXPECTED_WINDOW,
+    PARTIAL_EXPECTED_WINDOW,
+    EXPECTED_WINDOW_SAMPLED
+}
+
+/** An independently specified contact window, not derived from the detected box.
+ * maximumGapDays is a declared sampling requirement, not a significance threshold.
+ * Sampling a predicted window cannot prove the true physical contact times.
+ */
+data class ExpectedTransitWindow(
+    val ingress: Double,
+    val egress: Double,
+    val timeScale: PhotometricTimeScale,
+    val maximumGapDays: Double
+)
+
 data class PhotometricDataPoint(
     val minuteOffset: Double,
     val bjdTime: Double,
@@ -128,8 +147,10 @@ data class PeriodicTransitDetectionResult(
     val timeScaleNote: String = "UNVERIFIED_EPOCH_SCALE",
     val noiseModelNote: String = "EMPIRICAL_MAD",
     val isAstrophysicallyConfirmed: Boolean = false,
-    // Coverage of the single-event search only; no inferred transit or FAP.
-    val singleEventCoverage: String = "NOT_APPLICABLE"
+    // Search geometry only: brighter observed flanks do not establish true out-of-transit flux.
+    val singleEventCoverage: String = "NOT_APPLICABLE",
+    // Blind detection has no independently identified physical contacts.
+    val contactCoverage: TransitContactCoverage = TransitContactCoverage.UNVERIFIED
 ) {
     init {
         require(isSingleEventDetected == (detectionClass == TransitDetectionClass.SINGLE_EVENT_DIP)) {

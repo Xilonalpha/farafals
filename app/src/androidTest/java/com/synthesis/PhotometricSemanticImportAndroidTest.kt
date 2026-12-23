@@ -2,6 +2,9 @@ package com.synthesis
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.synthesis.domain.model.exoplanet.FramePhotometrySample
+import com.synthesis.domain.model.exoplanet.ExpectedTransitWindow
+import com.synthesis.domain.model.exoplanet.PhotometricTimeScale
+import com.synthesis.domain.model.exoplanet.TransitContactCoverage
 import com.synthesis.domain.model.exoplanet.ImportTimeUnit
 import com.synthesis.domain.model.exoplanet.TransitDetectionClass
 import com.synthesis.engine.exoplanet.PeriodicTransitAnalysisEngine
@@ -60,4 +63,28 @@ class PhotometricSemanticImportAndroidTest {
         assertEquals(TransitDetectionClass.NONE,partial.detectionClass)
         assertNull(partial.detectedPeriodDaysNullable)
     }
+    @Test fun physicalContactsRemainUnverifiedUnlessAnIndependentWindowIsSupplied() {
+        // Entirely synthetic ingress already underway at first exposure.
+        val csv=buildString {
+            appendLine("# BJD_TDB,Flux,Uncertainty")
+            repeat(60) { i -> appendLine("${2460000.1+i*2.0/1440},${if(i<=2) .991 else if(i<=29) .974 else 1.0},0.007") }
+        }
+        val parsed=AdvancedDiscoveryViewModel.parsePhotometricImportLines(csv,ImportTimeUnit.BJD_TDB)
+        val samples=parsed.points.mapIndexed { i,p ->
+            FramePhotometrySample(frameIndex=i.toLong(),timestampMs=0L,timeMinutes=p.minuteOffset,bjd=p.bjdTime,
+                targetFlux=p.relativeFlux,comparisonFlux=0.0,relativeFlux=p.relativeFlux,normalizedFlux=p.relativeFlux,
+                fluxError=p.fluxError,targetX=0f,targetY=0f,driftXPix=0f,driftYPix=0f,seeingFwhmPix=0f,skyBackgroundAdu=0.0)
+        }
+        val engine=PeriodicTransitAnalysisEngine()
+        val blind=engine.analyzeSamples(samples,timeScale=parsed.timeScale)
+        assertEquals(TransitDetectionClass.SINGLE_EVENT_DIP,blind.detectionClass)
+        assertEquals(TransitContactCoverage.UNVERIFIED,blind.contactCoverage)
+        val expected=ExpectedTransitWindow(2460000.1-3.0/1440,2460000.1+58.0/1440,
+            PhotometricTimeScale.BJD_TDB,4.0/1440)
+        val targeted=engine.analyzeSamplesWithExpectedWindow(samples,expected,parsed.timeScale)
+        assertEquals(TransitContactCoverage.PARTIAL_EXPECTED_WINDOW,targeted.contactCoverage)
+        assertEquals(blind,targeted.copy(contactCoverage=TransitContactCoverage.UNVERIFIED))
+        assertNull(targeted.detectedPeriodDaysNullable)
+    }
+
 }

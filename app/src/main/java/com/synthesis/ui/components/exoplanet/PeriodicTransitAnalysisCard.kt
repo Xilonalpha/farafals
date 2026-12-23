@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.synthesis.domain.model.exoplanet.PeriodicTransitDetectionResult
+import com.synthesis.domain.model.exoplanet.TransitContactCoverage
 import com.synthesis.ui.theme.DarkSurface
 import com.synthesis.ui.theme.AccentCyan
 import com.synthesis.ui.theme.TextSecondary
@@ -35,13 +36,24 @@ fun PeriodicTransitAnalysisCard(
                 color = TextSecondary
             )
             val coverage = when (result?.singleEventCoverage) {
-                "BRACKETED_SEARCH" -> "Single-event search used observed baseline on both sides; no planetary confirmation."
+                "BRACKETED_SEARCH" -> "Brighter flanks sampled; physical transit contacts are not established."
                 "NO_BRACKETED_WINDOW" -> "No eligible bracketed transit window; coverage or evidence may be insufficient."
                 "INDEX_ONLY" -> "Index-only dip diagnostic; orbital timing unavailable."
                 "UNAVAILABLE" -> "Single-event coverage unavailable."
                 else -> null
             }
             coverage?.let {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            }
+            val contacts = when (result?.contactCoverage) {
+                TransitContactCoverage.OUTSIDE_EXPECTED_WINDOW -> "No observations during the independently expected transit window."
+                TransitContactCoverage.PARTIAL_EXPECTED_WINDOW -> "Independent expected transit window is only partly sampled."
+                TransitContactCoverage.EXPECTED_WINDOW_SAMPLED -> "Independent expected transit window sampled at the declared cadence; physical contacts remain model-dependent."
+                TransitContactCoverage.UNVERIFIED -> "Physical transit duration (T14) and complete contact coverage are unverified."
+                null -> null
+            }
+            contacts?.let {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }

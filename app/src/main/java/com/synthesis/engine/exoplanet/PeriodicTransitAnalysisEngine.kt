@@ -1,6 +1,8 @@
 package com.synthesis.engine.exoplanet
 
 import com.synthesis.domain.model.exoplanet.FramePhotometrySample
+import com.synthesis.domain.model.exoplanet.ExpectedTransitWindow
+import com.synthesis.domain.model.exoplanet.TransitContactCoverage
 import com.synthesis.domain.model.exoplanet.PeriodicTransitDetectionResult
 import com.synthesis.domain.model.exoplanet.PhotometricTimeScale
 import com.synthesis.domain.model.exoplanet.TransitDetectionClass
@@ -93,6 +95,51 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
             noiseModelNote = "EMPIRICAL_MAD",
             isAstrophysicallyConfirmed = false
         )
+    }
+
+    /** The expected window is assessed only AFTER the unchanged blind search.
+     * It never seeds a period, epoch, duration, score, or candidate gate.
+     */
+    fun analyzeSamplesWithExpectedWindow(
+        samples: List<FramePhotometrySample>,
+        expected: ExpectedTransitWindow,
+        timeScale: PhotometricTimeScale,
+        minPeriodDays: Double? = null,
+        maxPeriodDays: Double? = null
+    ): PeriodicTransitDetectionResult = analyzeSamples(samples, minPeriodDays, maxPeriodDays,
+        timeScale = timeScale).copy(contactCoverage = assessExpectedContactCoverage(samples, expected, timeScale))
+
+    /** Sampled coverage is conditional on independently supplied model contacts.
+     * Require observed samples on both sides, inside the expected interval,
+     * and no unsupported gap spanning it. Without a trusted window and
+     * declared cadence requirement, coverage is not identifiable from a box.
+     */
+    fun assessExpectedContactCoverage(
+        samples: List<FramePhotometrySample>,
+        expected: ExpectedTransitWindow,
+        timeScale: PhotometricTimeScale
+    ): TransitContactCoverage {
+        if (timeScale != expected.timeScale || timeScale !in setOf(PhotometricTimeScale.BJD_TDB, PhotometricTimeScale.JD_TT_APPROX) ||
+            !expected.ingress.isFinite() || !expected.egress.isFinite() ||
+            expected.ingress <= 2_400_000.0 || expected.egress <= expected.ingress ||
+            !expected.maximumGapDays.isFinite() || expected.maximumGapDays <= 0.0) return TransitContactCoverage.UNVERIFIED
+        val times = samples.filter { it.hasAbsoluteEpoch && it.bjd.isFinite() && it.bjd > 2_400_000.0 &&
+            it.relativeFlux.isFinite() && it.relativeFlux > 0.0 }.map { it.bjd }.distinct().sorted()
+        if (times.isEmpty()) return TransitContactCoverage.UNVERIFIED
+        if (times.last() < expected.ingress || times.first() > expected.egress)
+            return TransitContactCoverage.OUTSIDE_EXPECTED_WINDOW
+        val firstIn = times.indexOfFirst { it >= expected.ingress && it <= expected.egress }
+        val lastIn = times.indexOfLast { it >= expected.ingress && it <= expected.egress }
+        if (firstIn < 0 || lastIn < firstIn) return TransitContactCoverage.OUTSIDE_EXPECTED_WINDOW
+        if (firstIn < 3 || times.lastIndex-lastIn < 3 || lastIn-firstIn+1 < 3)
+            return TransitContactCoverage.PARTIAL_EXPECTED_WINDOW
+        // The required local flanks and the contact interval must all be sampled;
+        // a gap cannot be bridged by timestamps from a later observing segment.
+        for (i in firstIn-3 until lastIn+3) {
+            if (times[i+1]-times[i] > expected.maximumGapDays + 2.0*Math.ulp(times[i+1]))
+                return TransitContactCoverage.PARTIAL_EXPECTED_WINDOW
+        }
+        return TransitContactCoverage.EXPECTED_WINDOW_SAMPLED
     }
 
     fun analyzeSamples(
@@ -351,8 +398,8 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
     ): SingleDipCandidate? {
         var best: SingleDipCandidate? = null
         val n = fluxes.size
-        // At least three measured samples establish each side of an observed
-        // dip independently. An edge-only drop is not a measured full event.
+        // At least three measured samples on each side permit a local dip contrast.
+        // Brighter flanks are not proof that either lies outside a physical transit.
         val minBaseline = 3
         val weighted = DoubleArray(n + 1)
         val weights = DoubleArray(n + 1)

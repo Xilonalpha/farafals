@@ -2,6 +2,9 @@ package com.synthesis
 
 import com.synthesis.domain.model.exoplanet.FramePhotometrySample
 import com.synthesis.domain.model.exoplanet.TransitDetectionClass
+import com.synthesis.domain.model.exoplanet.ExpectedTransitWindow
+import com.synthesis.domain.model.exoplanet.PhotometricTimeScale
+import com.synthesis.domain.model.exoplanet.TransitContactCoverage
 import com.synthesis.engine.exoplanet.PeriodicTransitAnalysisEngine
 import org.junit.Assert.*
 import org.junit.Test
@@ -61,6 +64,40 @@ class SingleEventCoverageTest {
         assertTrue(r.distinctTransitEpochsCount >= 2)
         assertFalse(r.isAstrophysicallyConfirmed)
         assertTrue(r.transitDepthPpm > 15000.0)
+    }
+
+    @Test fun brighterFlanksDoNotEstablishPhysicalContacts() {
+        // Ingress has already begun before the first sample. Purely synthetic.
+        val v = samples(dip = 3..29, depth = 0.026).mapIndexed { i, p ->
+            if (i <= 2) p.copy(relativeFlux = 0.991, normalizedFlux = 0.991) else p
+        }
+        val blind = engine.analyzeSamples(v, timeScale = PhotometricTimeScale.BJD_TDB)
+        assertEquals(TransitDetectionClass.SINGLE_EVENT_DIP, blind.detectionClass)
+        assertEquals("BRACKETED_SEARCH", blind.singleEventCoverage)
+        assertEquals(TransitContactCoverage.UNVERIFIED, blind.contactCoverage)
+        assertNull(blind.detectedPeriodDaysNullable)
+        val expected = ExpectedTransitWindow(2460000.0-3.0/1440, 2460000.0+58.0/1440,
+            PhotometricTimeScale.BJD_TDB, 4.0/1440)
+        val assessed = engine.analyzeSamplesWithExpectedWindow(v, expected, PhotometricTimeScale.BJD_TDB)
+        assertEquals(TransitContactCoverage.PARTIAL_EXPECTED_WINDOW, assessed.contactCoverage)
+        assertEquals(blind, assessed.copy(contactCoverage = TransitContactCoverage.UNVERIFIED))
+    }
+
+    @Test fun independentlySpecifiedWindowDistinguishesSampledPartialAndAbsent() {
+        val v = samples(dip=15..44)
+        val expected = ExpectedTransitWindow(v[15].bjd, v[44].bjd, PhotometricTimeScale.BJD_TDB, 4.0/1440)
+        fun coverage(points:List<FramePhotometrySample>, w:ExpectedTransitWindow=expected) =
+            engine.assessExpectedContactCoverage(points,w,PhotometricTimeScale.BJD_TDB)
+        assertEquals(TransitContactCoverage.EXPECTED_WINDOW_SAMPLED, coverage(v))
+        assertEquals(TransitContactCoverage.PARTIAL_EXPECTED_WINDOW, coverage(v.drop(16)))
+        assertEquals(TransitContactCoverage.PARTIAL_EXPECTED_WINDOW, coverage(v.filterIndexed { i,_ -> i !in 24..30 }))
+        assertEquals(TransitContactCoverage.OUTSIDE_EXPECTED_WINDOW, coverage(v.filterIndexed { i,_ -> i !in 15..44 }))
+        assertEquals(TransitContactCoverage.OUTSIDE_EXPECTED_WINDOW, coverage(v, expected.copy(ingress=2460001.0,egress=2460001.1)))
+        assertEquals(TransitContactCoverage.UNVERIFIED, coverage(v, expected.copy(timeScale=PhotometricTimeScale.JD_TT_APPROX)))
+        assertEquals(TransitContactCoverage.UNVERIFIED, coverage(v, expected.copy(maximumGapDays=Double.NaN)))
+        val blind = engine.analyzeSamples(v,timeScale=PhotometricTimeScale.BJD_TDB)
+        assertEquals(TransitContactCoverage.UNVERIFIED,blind.contactCoverage)
+        assertNull(blind.detectedPeriodDaysNullable)
     }
 
 }
