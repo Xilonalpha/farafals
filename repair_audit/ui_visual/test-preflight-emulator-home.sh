@@ -16,8 +16,10 @@ case "$*" in
  'dumpsys activity lastanr') echo 'ANR: Pixel Launcher';;
  'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME') echo 'priority=0'; echo 'com.google.android.apps.nexuslauncher/.NexusLauncherActivity';;
  'am start -W -S -a android.intent.action.MAIN -c android.intent.category.HOME -n com.google.android.apps.nexuslauncher/.NexusLauncherActivity') printf '%s\r\n' "Status: ${MOCK_START:-ok}";;
- 'dumpsys window windows')
-   if [[ ${MOCK_BAD:-0} == 1 ]]; then echo 'mCurrentFocus=Window{123 u0 Application Not Responding: com.google.android.apps.nexuslauncher}';
+ 'dumpsys window windows') echo 'Window #7 Window{a587dc5 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:';;
+ 'dumpsys window displays')
+   if [[ ${MOCK_MISSING_FOCUS:-0} == 1 ]]; then echo "Display 0";
+   elif [[ ${MOCK_BAD:-0} == 1 ]]; then echo 'mCurrentFocus=Window{123 u0 Application Not Responding: com.google.android.apps.nexuslauncher}';
    else echo 'mCurrentFocus=Window{123 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}'; fi;;
  *) echo "unhandled: $*" >&2; exit 97;;
 esac
@@ -28,11 +30,12 @@ export PATH="$work/bin:$PATH"
 bash "$here/preflight-emulator-home.sh" "$work/healthy"
 grep -Fxq HOME_READY "$work/healthy/launcher-start.txt"
 [[ $(wc -l < "$work/healthy/launcher-focus.tsv") == 2 ]]
-for scenario in blocked physical launch_failed; do
+for scenario in blocked physical launch_failed missing_focus; do
   case $scenario in
     blocked) var=MOCK_BAD=1;;
     physical) var=MOCK_QEMU=0;;
     launch_failed) var=MOCK_START=timeout;;
+    missing_focus) var=MOCK_MISSING_FOCUS=1;;
   esac
   if env "$var" bash "$here/preflight-emulator-home.sh" "$work/$scenario"; then
     echo "Unexpected pass: $scenario" >&2; exit 1
@@ -40,4 +43,4 @@ for scenario in blocked physical launch_failed; do
   ! grep -Fxq HOME_READY "$work/$scenario/launcher-start.txt" 2>/dev/null
   printf 'PASS: %s rejected\n' "$scenario"
 done
-printf 'PASS: four host preflight contract cases (mock ADB)\n'
+printf 'PASS: five host preflight contract cases (mock ADB)\n'

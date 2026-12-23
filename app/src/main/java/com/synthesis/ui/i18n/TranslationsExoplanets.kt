@@ -2,6 +2,10 @@ package com.synthesis.ui.i18n
 
 internal object TranslationsExoplanets {
     val entries: List<QuadText> = listOf(
+        QuadText("Single-event search used observed baseline on both sides; no planetary confirmation.", "Căutarea evenimentului izolat a utilizat bază observată pe ambele părți; fără confirmare planetară.", "La ricerca dell’evento singolo ha usato una baseline osservata su entrambi i lati; nessuna conferma planetaria.", "Die Einzelereignissuche nutzte beobachtete Basiswerte auf beiden Seiten; keine Planetenbestätigung."),
+        QuadText("No eligible bracketed transit window; coverage or evidence may be insufficient.", "Nicio fereastră de tranzit eligibilă cu bază înainte și după; acoperirea sau dovezile pot fi insuficiente.", "Nessuna finestra di transito idonea con baseline prima e dopo; copertura o evidenze potrebbero essere insufficienti.", "Kein geeignetes Transitfenster mit Basiswerten davor und danach; Abdeckung oder Evidenz können unzureichend sein."),
+        QuadText("Index-only dip diagnostic; orbital timing unavailable.", "Diagnostic al scăderii de flux numai după index; timpi orbitali indisponibili.", "Diagnostica del calo di flusso solo per indice; tempi orbitali non disponibili.", "Einbruchdiagnose nur anhand des Index; Umlaufzeiten nicht verfügbar."),
+        QuadText("Single-event coverage unavailable.", "Acoperirea evenimentului izolat este indisponibilă.", "Copertura dell’evento singolo non disponibile.", "Einzelereignisabdeckung nicht verfügbar."),
         QuadText("Previous TIC page", "Pagina TIC anterioară", "Pagina TIC precedente", "Vorherige TIC-Seite"),
         QuadText("Next TIC page", "Pagina TIC următoare", "Pagina TIC successiva", "Nächste TIC-Seite"),
         QuadText("Reload chart", "Reîncarcă graficul", "Ricarica il grafico", "Diagramm neu laden"),

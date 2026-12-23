@@ -127,7 +127,9 @@ data class PeriodicTransitDetectionResult(
     val chiSquaredNuNullable: Double? = chiSquaredNu.takeIf { it.isFinite() && it > 0.0 },
     val timeScaleNote: String = "UNVERIFIED_EPOCH_SCALE",
     val noiseModelNote: String = "EMPIRICAL_MAD",
-    val isAstrophysicallyConfirmed: Boolean = false
+    val isAstrophysicallyConfirmed: Boolean = false,
+    // Coverage of the single-event search only; no inferred transit or FAP.
+    val singleEventCoverage: String = "NOT_APPLICABLE"
 ) {
     init {
         require(isSingleEventDetected == (detectionClass == TransitDetectionClass.SINGLE_EVENT_DIP)) {

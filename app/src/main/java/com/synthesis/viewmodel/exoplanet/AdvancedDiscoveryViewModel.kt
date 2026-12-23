@@ -1536,12 +1536,20 @@ class AdvancedDiscoveryViewModel @Inject constructor(
 
     fun runPeriodicBlsScanOnVision(pMin: Double = 0.5, pMax: Double = 30.0, rStar: Double? = null, mStar: Double? = null) {
         viewModelScope.launch(Dispatchers.Default) {
-            val res = periodicTransitAnalysisEngine.analyzeSamples(
-                samples = _telescopeVisionState.value.photometrySamples,
+            val samples = _telescopeVisionState.value.photometrySamples
+            val knownScale = calibratedVisionTimeScale(samples)
+            // Missing/uncalibrated frame epochs are not orbital timestamps.
+            // An index-only dip diagnostic preserves observations without creating
+            // a spurious multi-million-day baseline from mixed zero/JD entries.
+            val res = if (knownScale == null) periodicTransitAnalysisEngine.analyzePeriodicity(
+                samples.map { it.relativeFlux }
+            ) else periodicTransitAnalysisEngine.analyzeSamples(
+                samples = samples,
                 minPeriodDays = pMin,
                 maxPeriodDays = pMax,
                 hostStarRadiusSolar = rStar,
-                hostStarMassSolar = mStar
+                hostStarMassSolar = mStar,
+                timeScale = knownScale
             )
             _periodicTransitResult.value = res
             _telescopeVisionState.update {
@@ -1550,7 +1558,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                     measuredTransitDepthPpm = res.transitDepthPpm,
                     transitSnr = res.signalToNoiseRatio,
                     chiSquared = res.chiSquaredNu,
-                    isTransitDetected = res.isPeriodicCandidate || res.isSingleEventDetected
+                    isTransitDetected = knownScale != null && (res.isPeriodicCandidate || res.isSingleEventDetected)
                 )
             }
         }
@@ -1735,7 +1743,7 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         }
         val parsed = parsePhotometricImportLines(rawText, timeUnit)
         if (parsed.points.size < 5) {
-            _alertSuccessMessage.value = "Nu s-au putut extrage cel puțin 5 puncte valide pentru scara ${timeUnit.label} (format: timp, flux [, eroare])."
+            _alertSuccessMessage.value = "Nu s-au putut extrage cel puțin 5 puncte valide pentru scara ${timeUnit.label} (format: timp, flux [, eroare]). ${parsed.timeOriginNote}"
             return
         }
         wasp12ArchiveJob?.cancel()
@@ -2080,7 +2088,8 @@ class AdvancedDiscoveryViewModel @Inject constructor(
                 minPeriodDays = pMin,
                 maxPeriodDays = pMax,
                 hostStarRadiusSolar = rStar,
-                hostStarMassSolar = mStar
+                hostStarMassSolar = mStar,
+                timeScale = session.timeScale
             )
             if (_liveSession.value.dataPoints === pts) _periodicTransitResult.value = result
         }
@@ -2340,6 +2349,11 @@ class AdvancedDiscoveryViewModel @Inject constructor(
     )
 
     companion object {
+        internal fun calibratedVisionTimeScale(samples: List<FramePhotometrySample>): PhotometricTimeScale? =
+            PhotometricTimeScale.JD_TT_APPROX.takeIf {
+                samples.isNotEmpty() && samples.all { sample -> sample.hasAbsoluteEpoch && sample.bjd.isFinite() && sample.bjd > 2_400_000.0 }
+            }
+
         private val ISO_DATE_OBS_REGEX = Regex(
             """^(\d{4})-(\d{2})-(\d{2})(?:[T\s](\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?)?(?:Z|\+00:?00)?$"""
         )
@@ -2381,81 +2395,209 @@ class AdvancedDiscoveryViewModel @Inject constructor(
         }
 
         /**
-         * Parses user-supplied CSV/TSV photometry strictly according to the declared [ImportTimeUnit].
-         * Eliminates numeric range heuristics (such as mistaking 1200..1201 minutes for BTJD days)
-         * and never fabricates absolute BJD timestamps from System.currentTimeMillis().
+         * Resolve the table schema before reading measurements. Only the documented
+         * headerless 2/3-column legacy format and typed AAVSO records may use a
+         * positional schema; a phase/model column must never be treated as flux.
          */
         fun parsePhotometricImportLines(
             rawText: String,
             timeUnit: ImportTimeUnit
         ): ParsedPhotometricImport {
+            val (timeScale, originNote) = when (timeUnit) {
+                ImportTimeUnit.BJD_TDB -> PhotometricTimeScale.BJD_TDB to "User-supplied BJD_TDB timestamps"
+                ImportTimeUnit.BTJD -> PhotometricTimeScale.BTJD_APPROX to "User-supplied TESS BTJD (BJD - 2457000.0)"
+                ImportTimeUnit.RELATIVE_MINUTES -> PhotometricTimeScale.RELATIVE_MINUTES to
+                    "Relative elapsed minutes (no absolute BJD_TDB epoch supplied)"
+            }
+            fun failure(reason: String) = ParsedPhotometricImport(emptyList(), timeScale, reason)
+            fun canonical(s: String) = s.trim().lowercase(Locale.ROOT).replace(Regex("[^a-z0-9]"), "")
+            val lines = rawText.trimStart('\uFEFF').lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+            val metadata = mutableMapOf<String, String>()
+            for (line in lines) {
+                if (!line.startsWith("#") || '=' !in line) continue
+                val key = line.substringBefore('=').drop(1).trim().uppercase(Locale.ROOT)
+                if (key !in setOf("TYPE", "DATE_TYPE", "MEASUREMENT_TYPE", "DELIM", "SOFTWARE", "DETREND_PARAMETERS")) continue
+                val value = line.substringAfter('=').trim()
+                val old = metadata.put(key, value)
+                if (old != null && old != value) return failure("Conflicting metadata: $key")
+            }
+            val aavso = metadata["TYPE"]?.equals("EXOPLANET", ignoreCase = true) == true
+            if (metadata.containsKey("TYPE") && !aavso) return failure("Unsupported observation format")
+            val explicitScale = metadata["DATE_TYPE"]?.let {
+                when (canonical(it)) {
+                    "bjdtdb" -> ImportTimeUnit.BJD_TDB
+                    "btjd" -> ImportTimeUnit.BTJD
+                    "relativeminutes", "relativemin", "minutes" -> ImportTimeUnit.RELATIVE_MINUTES
+                    else -> return failure("Unsupported DATE_TYPE; cannot convert to BJD_TDB")
+                }
+            }
+            if (explicitScale != null && explicitScale != timeUnit) return failure("DATE_TYPE conflicts with selected time unit")
+            if (aavso && explicitScale == null) return failure("AAVSO DATE_TYPE is required")
+            val measurement = metadata["MEASUREMENT_TYPE"]?.let(::canonical)
+            if (measurement != null && measurement !in setOf("rnflux", "rflux")) return failure("Measurement is not relative flux")
+            if (aavso && measurement == null) return failure("AAVSO MEASUREMENT_TYPE is required")
+            val declaredDelimiter = metadata["DELIM"]?.let {
+                when (it.lowercase(Locale.ROOT)) {
+                    "," -> ','
+                    ";" -> ';'
+                    "\t", "tab", "\\t" -> '\t'
+                    "space", "whitespace" -> ' '
+                    else -> return failure("Unsupported delimiter")
+                }
+            }
+            fun delimiter(s: String) = declaredDelimiter ?: when {
+                ',' in s -> ','
+                '\t' in s -> '\t'
+                ';' in s -> ';'
+                else -> ' '
+            }
+            // Delimited formats retain empty fields and quoted commas. Do not
+            // shift later numerical fields into an invalid time/flux/error cell.
+            fun cells(s: String, sep: Char): List<String>? {
+                if (sep == ' ') return s.trim().split(Regex("\\s+"))
+                val fields = mutableListOf<String>()
+                val field = StringBuilder()
+                var quoted = false
+                var i = 0
+                while (i < s.length) {
+                    val c = s[i]
+                    if (c == '"') {
+                        if (quoted && i + 1 < s.length && s[i+1] == '"') {
+                            field.append('"'); i++
+                        } else quoted = !quoted
+                    } else if (c == sep && !quoted) {
+                        fields.add(field.toString().trim()); field.clear()
+                    } else field.append(c)
+                    i++
+                }
+                if (quoted) return null
+                fields.add(field.toString().trim())
+                return fields
+            }
+
+            val timeNames = setOf("bjdtdb", "bjd", "btjd", "time", "timemin", "timeminutes",
+                "relativeminutes", "relativemin", "minutes", "timestamp")
+            val fluxNames = setOf("flux", "relativeflux", "relflux", "relnormflux", "normalizedflux",
+                "rnflux", "rflux", "relfluxt1", "relfluxc1", "pdcsapflux", "sapflux", "kspsapflux", "corrflux", "relativefluxnormalized")
+            val errorNames = setOf("err", "error", "uncertainty", "fluxerr", "fluxerror", "fluxuncertainty",
+                "relativefluxerr", "relativefluxerror", "relfluxerr", "relfluxerrt1", "relfluxerrc1", "relnormfluxerr", "normalizedfluxerr",
+                "pdcsapfluxerr", "sapfluxerr", "kspsapfluxerr", "corrfluxerr")
+            val data = lines.filterNot { it.startsWith("#") }
+            if (data.isEmpty()) return failure("No measurements")
+            val first = data.first()
+            val candidateHeaders = lines.takeWhile { it.startsWith("#") }
+                .filterNot { '=' in it }
+                .map { it.drop(1).trim() }
+                .filter { line -> cells(line, delimiter(line))?.any { canonical(it) in timeNames || canonical(it) in fluxNames } == true }
+            val firstCells = cells(first, delimiter(first)) ?: return failure("Invalid table row")
+            val actualHeader = firstCells.any { canonical(it) in timeNames } ||
+                firstCells.any { canonical(it) in fluxNames }
+            val headerCandidates = candidateHeaders + if (actualHeader) listOf(first) else emptyList()
+            if (headerCandidates.distinct().size > 1) return failure("Ambiguous table headers")
+            val headerLine = headerCandidates.firstOrNull()
+            val sep = delimiter(headerLine ?: first)
+            val header = headerLine?.let { cells(it, sep)?.map(::canonical) }
+            val firstData = if (actualHeader) data.drop(1) else data
+            var timeCol = 0
+            var fluxCol = 1
+            var errorCol: Int? = 2
+            var correctionCol: Int? = null
+            val exoticAavso = aavso && metadata["SOFTWARE"]?.startsWith("EXOTIC", ignoreCase = true) == true &&
+                metadata["DETREND_PARAMETERS"]?.split(',')?.map(::canonical) ==
+                listOf("airmass", "airmasscorrectionfunction")
+            if (header != null) {
+                val times = header.indices.filter { header[it] in timeNames }
+                val fluxes = header.indices.filter { header[it] in fluxNames }
+                if (times.size != 1 || fluxes.size != 1) return failure("Ambiguous or missing time/observational flux columns")
+                timeCol = times.single(); fluxCol = fluxes.single()
+                val namedScale = when (header[timeCol]) {
+                    "bjdtdb" -> ImportTimeUnit.BJD_TDB
+                    "btjd" -> ImportTimeUnit.BTJD
+                    "timemin", "timeminutes", "relativeminutes", "relativemin", "minutes" -> ImportTimeUnit.RELATIVE_MINUTES
+                    else -> null // generic time/BJD uses the explicit user declaration
+                }
+                if (namedScale != null && namedScale != timeUnit) return failure("Header time unit conflicts with selected time unit")
+                val family = header[fluxCol]
+                val errors = header.indices.filter {
+                    header[it] in errorNames && (header[it] !in setOf("pdcsapfluxerr", "sapfluxerr", "kspsapfluxerr", "corrfluxerr") ||
+                        header[it] == family + "err")
+                }
+                if (errors.size > 1) return failure("Ambiguous flux uncertainty columns")
+                errorCol = errors.singleOrNull()
+                // EXOTIC finalized CSV already contains detrended Flux. Apply the
+                // documented airmass factor only for declared EXOTIC AAVSO raw records.
+                if (exoticAavso) {
+                    val corrections = header.indices.filter { header[it] == "airmasscorrectionfunction" }
+                    if (corrections.size != 1) return failure("Missing or ambiguous AAVSO airmass correction")
+                    correctionCol = corrections.single()
+                }
+            } else if (aavso) {
+                if (exoticAavso) correctionCol = 4
+                // AAVSO declares the first three columns; additional declared
+                // detrending columns cannot change their meaning.
+            } else {
+                // A first non-numeric row without a recognized header cannot be
+                // interpreted from positional guesses.
+                if (firstCells.size !in 2..3 || firstCells[0].toDoubleOrNull() == null)
+                    return failure("Unrecognized table schema")
+            }
+
             val rawPoints = mutableListOf<PhotometricDataPoint>()
             var firstTime: Double? = null
-            for (line in rawText.lines()) {
-                val trimmed = line.trim()
-                if (trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.first().isLetter()) continue
-                val cols = trimmed.split(Regex("[,;\\t\\s]+")).mapNotNull { it.toDoubleOrNull() }
-                if (cols.size < 2) continue
-                val tVal = cols[0]
-                val fluxVal = cols[1]
-                val errVal = cols.getOrNull(2)?.takeIf { it.isFinite() && it > 0.0 } ?: Double.NaN
-                if (!tVal.isFinite() || !fluxVal.isFinite() || fluxVal <= 0.0) continue
-
-                when (timeUnit) {
-                    ImportTimeUnit.BJD_TDB -> if (tVal <= 2_400_000.0) continue
-                    ImportTimeUnit.BTJD -> if (tVal !in 0.0..100_000.0) continue
-                    ImportTimeUnit.RELATIVE_MINUTES -> Unit
+            var rejectedRows = 0
+            for (line in firstData) {
+                val cols = cells(line, sep)
+                if (cols == null || (header != null && cols.size != header.size) ||
+                    (!aavso && header == null && cols.size !in 2..3) ||
+                    (header == null && exoticAavso && cols.size != 5)) {
+                    rejectedRows++; continue
                 }
-
+                val tVal = cols.getOrNull(timeCol)?.toDoubleOrNull()
+                val fluxVal = cols.getOrNull(fluxCol)?.toDoubleOrNull()
+                if (tVal == null || fluxVal == null || !tVal.isFinite() || !fluxVal.isFinite() || fluxVal <= 0.0) {
+                    rejectedRows++; continue
+                }
+                val errorText = errorCol?.let { cols.getOrNull(it) }
+                val missingError = errorText == null || errorText.trim().lowercase(Locale.ROOT) in setOf("", "na", "nan", "null")
+                val errVal = if (missingError) Double.NaN else errorText?.toDoubleOrNull()
+                if (!missingError && (errVal == null || !errVal.isFinite() || errVal <= 0.0)) {
+                    rejectedRows++; continue
+                }
+                val correction = correctionCol?.let { cols.getOrNull(it)?.toDoubleOrNull() } ?: if (correctionCol == null) 1.0 else Double.NaN
+                if (!correction.isFinite() || correction <= 0.0) { rejectedRows++; continue }
+                if (when (timeUnit) {
+                    ImportTimeUnit.BJD_TDB -> tVal <= 2_400_000.0
+                    ImportTimeUnit.BTJD -> tVal !in 0.0..100_000.0
+                    ImportTimeUnit.RELATIVE_MINUTES -> false
+                }) { rejectedRows++; continue }
                 if (firstTime == null) firstTime = tVal
                 val t0 = firstTime ?: tVal
                 val (bjd, minutes) = when (timeUnit) {
-                    ImportTimeUnit.BJD_TDB -> Pair(tVal, (tVal - t0) * 1440.0)
-                    ImportTimeUnit.BTJD -> Pair(2457000.0 + tVal, (tVal - t0) * 1440.0)
-                    ImportTimeUnit.RELATIVE_MINUTES -> Pair(0.0, tVal - t0)
+                    ImportTimeUnit.BJD_TDB -> tVal to (tVal - t0) * 1440.0
+                    ImportTimeUnit.BTJD -> (2457000.0 + tVal) to (tVal - t0) * 1440.0
+                    ImportTimeUnit.RELATIVE_MINUTES -> 0.0 to (tVal - t0)
                 }
-                rawPoints.add(PhotometricDataPoint(minutes, bjd, fluxVal, errVal))
+                val flux = fluxVal / correction
+                val error = (errVal ?: Double.NaN) / correction
+                if (!flux.isFinite() || flux <= 0 || !minutes.isFinite() ||
+                    (!missingError && (!error.isFinite() || error <= 0))) { rejectedRows++; continue }
+                rawPoints.add(PhotometricDataPoint(minutes, bjd, flux, error))
             }
-
-            if (rawPoints.isEmpty()) {
-                return ParsedPhotometricImport(
-                    points = emptyList(),
-                    timeScale = when (timeUnit) {
-                        ImportTimeUnit.BJD_TDB -> PhotometricTimeScale.BJD_TDB
-                        ImportTimeUnit.BTJD -> PhotometricTimeScale.BTJD_APPROX
-                        ImportTimeUnit.RELATIVE_MINUTES -> PhotometricTimeScale.RELATIVE_MINUTES
-                    },
-                    timeOriginNote = ""
-                )
-            }
-
-            val sortedFlux = rawPoints.map { it.relativeFlux }.sorted()
+            // Duplicate epochs are ambiguous; discard every member, not only
+            // the first entry. They cannot influence normalization or counts.
+            val unique = rawPoints.groupBy { it.minuteOffset }.values.filter { it.size == 1 }.map { it.single() }
+            rejectedRows += rawPoints.size - unique.size
+            if (unique.isEmpty()) return failure("No valid measurements for resolved schema; rejected rows=$rejectedRows")
+            val sortedFlux = unique.map { it.relativeFlux }.sorted()
             val baseline = sortedFlux[(sortedFlux.size * 0.75).toInt().coerceIn(0, sortedFlux.lastIndex)]
-            val normFluxValues = rawPoints.map { it.relativeFlux / baseline }
-            val sortedNorm = normFluxValues.sorted()
-            val medianNorm = sortedNorm[sortedNorm.size / 2]
-            val absDevs = normFluxValues.map { abs(it - medianNorm) }.sorted()
-            val empiricalScatter = (1.4826 * absDevs[absDevs.size / 2]).takeIf { it.isFinite() && it > 0.0 } ?: 0.0
-            val normalized = rawPoints.mapIndexed { idx, pt ->
-                val normErr = if (pt.fluxError.isFinite() && pt.fluxError > 0.0) pt.fluxError / baseline else empiricalScatter.takeIf { it > 0.0 } ?: Double.NaN
-                pt.copy(relativeFlux = normFluxValues[idx], fluxError = normErr)
-            }
-
-            val (timeScale, originNote) = when (timeUnit) {
-                ImportTimeUnit.BJD_TDB -> Pair(
-                    PhotometricTimeScale.BJD_TDB,
-                    "User-supplied BJD_TDB timestamps"
-                )
-                ImportTimeUnit.BTJD -> Pair(
-                    PhotometricTimeScale.BTJD_APPROX,
-                    "User-supplied TESS BTJD (BJD - 2457000.0)"
-                )
-                ImportTimeUnit.RELATIVE_MINUTES -> Pair(
-                    PhotometricTimeScale.RELATIVE_MINUTES,
-                    "Relative elapsed minutes (no absolute BJD_TDB epoch supplied)"
-                )
-            }
-            return ParsedPhotometricImport(normalized, timeScale, originNote)
+            val normalized = unique.map { pt ->
+                pt.copy(relativeFlux = pt.relativeFlux / baseline, fluxError = pt.fluxError / baseline)
+            }.filter { it.relativeFlux.isFinite() && it.relativeFlux > 0 && (it.fluxError.isNaN() || (it.fluxError.isFinite() && it.fluxError > 0)) }
+            rejectedRows += unique.size - normalized.size
+            val schemaNote = if (header != null) "Named columns" else if (aavso) "AAVSO relative flux" else "Legacy time, flux[, uncertainty]"
+            val correctionNote = if (correctionCol != null) "; EXOTIC AAVSO flux and uncertainty divided by declared airmass correction" else "; no extra detrending"
+            return ParsedPhotometricImport(normalized, timeScale,
+                "$originNote; $schemaNote$correctionNote; rejected rows=$rejectedRows; missing uncertainty remains unknown")
         }
     }
 }

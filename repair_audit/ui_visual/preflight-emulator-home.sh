@@ -35,8 +35,10 @@ full_activity=$activity
 if [[ $activity == .* ]]; then full_activity="$pkg$activity"; fi
 stable=0
 for attempt in {1..15}; do
-  shell dumpsys window windows > "$out/launcher-windows-after.txt"
-  focus=$(grep -m1 'mCurrentFocus=' "$out/launcher-windows-after.txt" || true)
+  # DisplayContent owns mCurrentFocus on modern Android; the windows-only
+  # dump omits it even when HOME is visible. Preserve both kinds of evidence.
+  shell dumpsys window displays > "$out/launcher-displays-after.txt"
+  focus=$(grep -m1 'mCurrentFocus=' "$out/launcher-displays-after.txt" || true)
   printf '%s\t%s\n' "$attempt" "$focus" >> "$out/launcher-focus.tsv"
   if [[ ( $focus == *"$home"* || $focus == *"$pkg/$full_activity"* ) && $focus != *'Application Not Responding'* && $focus != *'Application Error'* ]]; then
     stable=$((stable+1))
@@ -44,12 +46,14 @@ for attempt in {1..15}; do
     stable=0
   fi
   if [[ $stable -eq 2 ]]; then
+    shell dumpsys window windows > "$out/launcher-windows-after.txt"
     shell dumpsys activity lastanr > "$out/launcher-anr-after.txt"
     printf 'HOME_READY\n' >> "$out/launcher-start.txt"
     exit 0
   fi
   sleep 2
 done
+shell dumpsys window windows > "$out/launcher-windows-after.txt"
 shell dumpsys activity lastanr > "$out/launcher-anr-after.txt"
 echo "No stable HOME window: $home" >&2
 exit 1

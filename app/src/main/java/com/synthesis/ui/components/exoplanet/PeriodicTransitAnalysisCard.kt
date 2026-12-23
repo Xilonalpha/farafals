@@ -34,6 +34,17 @@ fun PeriodicTransitAnalysisCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextSecondary
             )
+            val coverage = when (result?.singleEventCoverage) {
+                "BRACKETED_SEARCH" -> "Single-event search used observed baseline on both sides; no planetary confirmation."
+                "NO_BRACKETED_WINDOW" -> "No eligible bracketed transit window; coverage or evidence may be insufficient."
+                "INDEX_ONLY" -> "Index-only dip diagnostic; orbital timing unavailable."
+                "UNAVAILABLE" -> "Single-event coverage unavailable."
+                else -> null
+            }
+            coverage?.let {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+            }
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onRunPeriodicBlsScan) {
                 Text("Rulează Scanare BLS", color = AccentCyan)

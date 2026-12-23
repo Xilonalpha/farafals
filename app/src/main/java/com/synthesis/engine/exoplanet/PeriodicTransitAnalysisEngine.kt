@@ -63,12 +63,15 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
                 chiSquaredNuNullable = flatChi2.takeIf { it.isFinite() },
                 phaseFoldedPointsCount = normalized.size,
                 timeScaleNote = "INDEX_ONLY_NO_TIMESTAMPS",
+                singleEventCoverage = "INDEX_ONLY",
                 noiseModelNote = "EMPIRICAL_MAD",
                 isAstrophysicallyConfirmed = false
             )
         }
 
-        val chi2Nu = computeBoxChiSquaredNu(normalized, sigmas, singleEvent.centerIdx, singleEvent.width, singleEvent.relativeDepth, singleEvent.meanOut)
+        val chi2Nu = computeBoxChiSquaredNu(normalized.subList(singleEvent.segmentStart, singleEvent.segmentEndExclusive),
+            sigmas.subList(singleEvent.segmentStart, singleEvent.segmentEndExclusive),
+            singleEvent.centerIdx - singleEvent.segmentStart, singleEvent.width, singleEvent.relativeDepth, singleEvent.meanOut)
         return PeriodicTransitDetectionResult(
             detectedPeriodDays = 0.0,
             detectedPeriodDaysNullable = null,
@@ -86,6 +89,7 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
             chiSquaredNuNullable = chi2Nu.takeIf { it.isFinite() },
             phaseFoldedPointsCount = normalized.size,
             timeScaleNote = "INDEX_ONLY_NO_TIMESTAMPS",
+            singleEventCoverage = "INDEX_ONLY",
             noiseModelNote = "EMPIRICAL_MAD",
             isAstrophysicallyConfirmed = false
         )
@@ -223,7 +227,7 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
                     }
                     val nOut = valid.size - nIn
                     val wOut = totalWeight - wIn
-                    if (nIn < 4 || nOut < 4 || nIn > valid.size / 3 || wIn <= 0.0 || wOut <= 0.0) continue
+                    if (nIn < 4 || nOut < 4 || wIn <= 0.0 || wOut <= 0.0) continue
 
                     val meanIn = wSumIn / wIn
                     val meanOut = (totalWeightedFlux - wSumIn) / wOut
@@ -335,7 +339,9 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
         val centerIdx: Int,
         val width: Int,
         val epoch: Double,
-        val durationHours: Double
+        val durationHours: Double,
+        val segmentStart: Int,
+        val segmentEndExclusive: Int
     )
 
     private fun detectSingleBoxDip(
@@ -344,80 +350,87 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
         times: List<Double>?
     ): SingleDipCandidate? {
         var best: SingleDipCandidate? = null
-        val weights = sigmas.map { 1.0 / (it * it) }
-        val totalWeightedSum = fluxes.indices.sumOf { weights[it] * fluxes[it] }
-        val totalWeight = weights.sum()
+        val n = fluxes.size
+        // At least three measured samples establish each side of an observed
+        // dip independently. An edge-only drop is not a measured full event.
+        val minBaseline = 3
+        val weighted = DoubleArray(n + 1)
+        val weights = DoubleArray(n + 1)
+        for (i in 0 until n) {
+            val w = 1.0 / (sigmas[i] * sigmas[i])
+            weights[i + 1] = weights[i] + w
+            weighted[i + 1] = weighted[i] + w * fluxes[i]
+        }
 
-        // SYN-210: Compute median cadence to reject index windows that bridge large observational gaps
+        // A gap is relative to observed cadence, not a universal six-hour
+        // bridge; never use disconnected data as either transit or baseline.
         val maxAllowedStepDays: Double? = if (times != null && times.size >= 3) {
-            val diffs = (1 until times.size).map { times[it] - times[it - 1] }.filter { it > 0.0 }.sorted()
-            if (diffs.isNotEmpty()) maxOf(0.25, 10.0 * diffs[diffs.size / 2]) else null
+            val diffs = (1 until times.size).map { times[it] - times[it - 1] }
+                .filter { it > 0.0 }.sorted()
+            diffs.takeIf { it.isNotEmpty() }?.let { 10.0 * it[it.size / 2] }
         } else null
+        val boundaries = mutableListOf(0)
+        if (times != null && maxAllowedStepDays != null) {
+            for (i in 1 until n) {
+                if (times[i] - times[i - 1] > maxAllowedStepDays) boundaries.add(i)
+            }
+        }
+        boundaries.add(n)
 
-        val maxW = (fluxes.size / 3).coerceIn(3, 50)
-        for (w in 3..maxW) {
-            val nOut = fluxes.size - w
-            if (nOut < 3) continue
-            for (start in 0..(fluxes.size - w)) {
-                // SYN-210: Do not allow a single-dip box to span an observational gap
-                if (times != null && maxAllowedStepDays != null) {
-                    var crossesGap = false
-                    for (k in start until start + w - 1) {
-                        if ((times[k + 1] - times[k]) > maxAllowedStepDays) {
-                            crossesGap = true
-                            break
+        for (segment in 0 until boundaries.lastIndex) {
+            val first = boundaries[segment]
+            val last = boundaries[segment + 1] // exclusive
+            if (last - first < 2 * minBaseline + 3) continue
+            val totalWeight = weights[last] - weights[first]
+            val totalWeightedSum = weighted[last] - weighted[first]
+            // Search every observed, bracketed width, using O(1) sufficient
+            // statistics per window; no sample-fraction or cadence-count cap.
+            for (start in first + minBaseline..last - minBaseline - 3) {
+                val wPre = weights[start] - weights[first]
+                val sPre = weighted[start] - weighted[first]
+                if (wPre <= 0.0) continue
+                var minFlux = minOf(fluxes[start], fluxes[start + 1])
+                for (end in start + 3..last - minBaseline) {
+                    minFlux = minOf(minFlux, fluxes[end - 1])
+                    val wIn = weights[end] - weights[start]
+                    val wPost = weights[last] - weights[end]
+                    val wOut = totalWeight - wIn
+                    if (wIn <= 0.0 || wPost <= 0.0 || wOut <= 0.0) continue
+                    val wSumIn = weighted[end] - weighted[start]
+                    val meanIn = wSumIn / wIn
+                    val meanOut = (totalWeightedSum - wSumIn) / wOut
+                    if (meanOut <= 0.0) continue
+                    val rawDrop = meanOut - meanIn
+                    if (rawDrop <= 0.0) continue
+                    val relDepth = rawDrop / meanOut
+                    val snr = rawDrop / sqrt(1.0 / wIn + 1.0 / wOut)
+                    if (!snr.isFinite() || !relDepth.isFinite() || relDepth !in 0.0..1.0 ||
+                        (best != null && snr <= best.snr)) continue
+                    // Both observed flanks must be brighter on average than
+                    // the fitted dip. This is an identifiability condition,
+                    // not an additional significance threshold.
+                    val meanPre = sPre / wPre
+                    val meanPost = (weighted[last] - weighted[end]) / wPost
+                    val roundingTolerance = 16.0 * (last - first) * Math.ulp(maxOf(abs(meanIn), abs(meanPre), abs(meanPost)))
+                    if (meanPre - meanIn <= roundingTolerance || meanPost - meanIn <= roundingTolerance) continue
+                    val maxPointDrop = (meanOut - minFlux).coerceAtLeast(0.0)
+                    var dippedCount = 0
+                    for (k in start until end) {
+                        val dipThreshold = maxOf(2.0 * sigmas[k], 0.25 * maxPointDrop)
+                        if (dipThreshold > 0.0 && meanOut - fluxes[k] >= dipThreshold) {
+                            dippedCount++
+                            if (dippedCount >= 2) break
                         }
                     }
-                    if (crossesGap) continue
-                }
+                    if (dippedCount < 2) continue
 
-                var wSumIn = 0.0
-                var wIn = 0.0
-                for (k in start until start + w) {
-                    wSumIn += weights[k] * fluxes[k]
-                    wIn += weights[k]
+                    val width = end - start
+                    val centerIdx = start + width / 2
+                    val epoch = times?.let { (it[start] + it[end - 1]) / 2.0 } ?: 0.0
+                    val durHours = times?.let { (it[end - 1] - it[start]) * 24.0 } ?: 0.0
+                    best = SingleDipCandidate(snr, relDepth, meanOut, centerIdx, width,
+                        epoch, durHours, first, last)
                 }
-                val wOut = totalWeight - wIn
-                if (wIn <= 0.0 || wOut <= 0.0) continue
-
-                val meanIn = wSumIn / wIn
-                val meanOut = (totalWeightedSum - wSumIn) / wOut
-                if (meanOut <= 0.0) continue
-                val rawDrop = meanOut - meanIn
-                if (rawDrop <= 0.0) continue
-                val relDepth = rawDrop / meanOut
-
-                val snr = rawDrop / sqrt((1.0 / wIn) + (1.0 / wOut))
-                if (!snr.isFinite() || !relDepth.isFinite() || relDepth !in 0.0..1.0 || (best != null && snr <= best.snr)) continue
-
-                var maxPointDrop = 0.0
-                for (k in start until start + w) {
-                    val drop = (meanOut - fluxes[k]).coerceAtLeast(0.0)
-                    if (drop > maxPointDrop) maxPointDrop = drop
-                }
-                var dippedCount = 0
-                for (k in start until start + w) {
-                    val dipThreshold = maxOf(2.0 * sigmas[k], 0.25 * maxPointDrop)
-                    if (dipThreshold > 0.0 && (meanOut - fluxes[k]) >= dipThreshold) dippedCount++
-                }
-                if (dippedCount < 2) continue
-
-                val centerIdx = start + w / 2
-                val epoch = times?.get(centerIdx) ?: 0.0
-                val durHours = if (times != null) {
-                    ((times[start + w - 1] - times[start]) * 24.0).coerceAtLeast(0.05)
-                } else {
-                    0.0
-                }
-                best = SingleDipCandidate(
-                    snr = snr,
-                    relativeDepth = relDepth,
-                    meanOut = meanOut,
-                    centerIdx = centerIdx,
-                    width = w,
-                    epoch = epoch,
-                    durationHours = durHours
-                )
             }
         }
         return best
@@ -433,7 +446,9 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
     ): PeriodicTransitDetectionResult {
         val singleDip = detectSingleBoxDip(fluxes, sigmas, times)
         if (singleDip != null && singleDip.snr >= 7.1 && singleDip.relativeDepth > 0.0) {
-            val chi2Nu = computeBoxChiSquaredNu(fluxes, sigmas, singleDip.centerIdx, singleDip.width, singleDip.relativeDepth, singleDip.meanOut)
+            val chi2Nu = computeBoxChiSquaredNu(fluxes.subList(singleDip.segmentStart, singleDip.segmentEndExclusive),
+                sigmas.subList(singleDip.segmentStart, singleDip.segmentEndExclusive),
+                singleDip.centerIdx - singleDip.segmentStart, singleDip.width, singleDip.relativeDepth, singleDip.meanOut)
             val epochOut = if (singleDip.epoch.isFinite() && singleDip.epoch > 0.0) singleDip.epoch else 0.0
             return PeriodicTransitDetectionResult(
                 detectedPeriodDays = 0.0,
@@ -452,6 +467,7 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
                 chiSquaredNuNullable = chi2Nu.takeIf { it.isFinite() },
                 phaseFoldedPointsCount = nPoints,
                 timeScaleNote = timeScaleNote,
+                singleEventCoverage = "BRACKETED_SEARCH",
                 noiseModelNote = noiseModelNote,
                 isAstrophysicallyConfirmed = false
             )
@@ -476,6 +492,7 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
             chiSquaredNuNullable = flatChi2.takeIf { it.isFinite() },
             phaseFoldedPointsCount = nPoints,
             timeScaleNote = timeScaleNote,
+                singleEventCoverage = if (singleDip == null) "NO_BRACKETED_WINDOW" else "BRACKETED_SEARCH",
             noiseModelNote = noiseModelNote,
             isAstrophysicallyConfirmed = false
         )
@@ -532,6 +549,7 @@ class PeriodicTransitAnalysisEngine @Inject constructor() {
             chiSquaredNuNullable = null,
             phaseFoldedPointsCount = nPoints,
             timeScaleNote = "INSUFFICIENT_DATA",
+            singleEventCoverage = "UNAVAILABLE",
             noiseModelNote = noiseNote,
             isAstrophysicallyConfirmed = false
         )
