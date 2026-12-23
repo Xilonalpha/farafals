@@ -11,8 +11,14 @@ class PlanetHunterEvidenceLifecycleTest {
     private val hashB="b".repeat(64)
     private fun snapshot(review:String?=null,run:String?=null) =
         Export.Snapshot(review,run,"SOUTH_97_98","status cu virgulă, ghilimele \"ok\"",2,if(review==null) 0 else 1,123)
+    // Synthetic serialization fixtures, not observational receipts. The declared
+    // filenames encode the same TIC and sectors as the historical review.
+    private fun productName(tic: Long, sector: Int) =
+        "tess2018206045859-s%04d-%016d-0100-s_lc.fits".format(java.util.Locale.ROOT, sector, tic)
+    private val fileA=productName(42,1)
+    private val fileB=productName(42,2)
     private val candidate="""{"review":"LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET","tic":42,
-        "shaA":"$hash","shaB":"$hashB","period":2.5,"epoch":1600,"duration":2,"fileA":"first.fits","fileB":"second.fits","depth":1234.5,
+        "shaA":"$hash","shaB":"$hashB","period":2.5,"epoch":1600,"duration":2,"fileA":"$fileA","fileB":"$fileB","depth":1234.5,
         "B_covered":4,"B_supported":4,"roster":{"archivesSha":"candidate-index","pair":"SOUTH_1_2"}}""".trimIndent()
 
     @Test fun noResultExportsOnlyProvenanceAndExplicitUnavailableUncertainties() {
@@ -34,12 +40,14 @@ class PlanetHunterEvidenceLifecycleTest {
         assertEquals("SINTESYS-Hunter-TIC-42.csv",Export.filename(frozen,"csv"))
         val csv=Export.csv(frozen)
         assertTrue(csv.contains("\"candidate-index\"")); assertFalse(csv.contains("new-index"))
-        assertTrue(csv.contains("\"1234.5\"")); assertTrue(csv.contains("\"second.fits\""))
+        assertTrue(csv.contains("\"1234.5\"")); assertTrue(csv.contains("\"$fileB\""))
         assertTrue(Export.json(snapshot(candidate.replace(hash,"???"))).contains("NO_REVIEW_AVAILABLE"))
     }
     @Test fun completeExportsCombineArchiveAndLegacyWithoutCollapsingSignals() {
         val older = candidate.replace("1234.5", "104.5")
-        val third = candidate.replace("\"tic\":42", "\"tic\":170").replace("second.fits", "another.fits")
+        val thirdFileB = productName(170,2)
+        val third = candidate.replace("\"tic\":42", "\"tic\":170")
+            .replace(fileA,productName(170,1)).replace(fileB,thirdFileB)
         val invalid = candidate.replace(hash, "bad")
         val s = snapshot(candidate).copy(allStoredSignals = mapOf(
             ("signal_archive_" + java.security.MessageDigest.getInstance("SHA-256")
@@ -59,7 +67,7 @@ class PlanetHunterEvidenceLifecycleTest {
         assertTrue(lines.last().startsWith("\"RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT\""))
         assertEquals(1, json["rejected_legacy_storage_key_count"].asInt)
         assertTrue(csv.contains("full_signal_record_json"))
-        assertTrue(csv.contains("104.5") && csv.contains("another.fits") && csv.contains("candidate-index"))
+        assertTrue(csv.contains("104.5") && csv.contains(thirdFileB) && csv.contains("candidate-index"))
         assertFalse(csv.contains("never export this"))
         assertFalse(Export.json(s).contains("never export this"))
     }
@@ -79,7 +87,32 @@ class PlanetHunterEvidenceLifecycleTest {
         assertEquals(2, json["rejected_legacy_storage_key_count"].asInt)
         assertEquals(1, json["rejected_mono_storage_key_count"].asInt)
         val diagnostic = Export.csv(s).lineSequence().single { it.contains("RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT") }
-        assertTrue(diagnostic.endsWith("\"1\",\"2\",\"1\""))
+        val header = Export.csv(s).lineSequence().first().split(',').map { it.trim('"') }
+        // Diagnostic row contains only empty fields, counts and fixed scope labels;
+        // the embedded candidate JSON and other comma-bearing fields are absent.
+        val diagnosticFields = diagnostic.split(',').map { it.trim('"') }
+        assertEquals(header.size, diagnosticFields.size)
+        fun diagnosticCount(name: String) = diagnosticFields[header.indexOf(name)]
+        assertEquals("1",diagnosticCount("rejected_archive_receipt_count"))
+        assertEquals("2",diagnosticCount("rejected_legacy_storage_key_count"))
+        assertEquals("1",diagnosticCount("rejected_mono_storage_key_count"))
+        assertEquals("1",diagnosticCount("rejected_selected_review_count"))
+        assertEquals("0",diagnosticCount("retained_legacy_quarantine_key_count"))
+    }
+
+    @Test fun malformedOrCrossTargetLegacyFilenameCannotBecomeTrustedExport() {
+        for (invalid in listOf(candidate.replace(fileA,"first.fits"),
+            candidate.replace(fileB,productName(170,2)),
+            candidate.replace(fileB,productName(42,1)))) {
+            val s = snapshot(invalid).copy(allStoredSignals=mapOf("review_42" to invalid))
+            val json = JsonParser.parseString(Export.json(s)).asJsonObject
+            assertTrue(json["candidate"].isJsonNull)
+            assertEquals(0,json["exported_signal_count"].asInt)
+            assertEquals(1,json["rejected_selected_review_count"].asInt)
+            assertEquals(1,json["rejected_legacy_storage_key_count"].asInt)
+            assertEquals(invalid,s.allStoredSignals["review_42"])
+            assertTrue(Export.csv(s).contains("RETAINED_STORAGE_KEYS_REJECTED_FROM_EXPORT"))
+        }
     }
 
     @Test fun exportsHoldoutGridSensitivityWithoutImplyingCovariance() {

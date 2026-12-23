@@ -574,3 +574,23 @@ plate solution identifies the intended star. No complete old flux series
 is newly certified. Device-local historical row counts remain unknown.
 No private data is committed. Full build, Room, Android and visual
 regressions must run against this exact candidate before acceptance.
+
+## 23 December: legacy export regression fixture reconciliation
+
+The exact fb9ccff APK CI verification report (run 51388488558, artifact
+17687393185, SHA-256 803281ba0267da42e9fc1afb65eaba32564253e9664eba3a801911f26de36ff0)
+contained 845 JVM tests, with 840 passed and five failures, all in
+PlanetHunterEvidenceLifecycleTest. New identity tests 13/13, retrospective
+Room 5/5, and research identity 6/6 passed. The old serialization fixture
+used first.fits/second.fits and changed TIC without changing both file identities;
+these were never valid official Hunter product identifiers. Correct the synthetic
+positive fixtures to carry canonical TIC/sector-consistent names and assert
+all export diagnostic counts by named column. Preserve every prior assertion's
+meaning and add a negative test for placeholder, wrong TIC and wrong sector.
+
+Exact standalone reproduction on the unchanged production classes: 25/30
+baseline tests (same five failures), 31/31 after the test-only amendment,
+including lifecycle, identity, mono and history suites. Production guard and
+scientific thresholds remain untouched. Re-run all mandatory workflows on the
+exact resulting SHA. SIMBAD remains separately unavailable in the strict live
+check (fb9ccff job 158776580909); not reclassified or bypassed.
