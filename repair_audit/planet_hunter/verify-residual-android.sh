@@ -10,3 +10,5 @@ bash ./gradlew :app:connectedDebugAndroidTest --stacktrace \
 adb logcat -d -s 'HunterResidualCI:I' '*:S' >"$log"
 grep -q HUNTER_RESIDUAL_DEVICE_TEST_EXECUTED "$log"
 grep -q HUNTER_DURABLE_BLS_REAL_FITS_EXECUTED "$log"
+grep -q 'HUNTER_GRID_DEVICE_COMPARISON resolution=STANDARD ' "$log"
+grep -q 'HUNTER_GRID_DEVICE_COMPARISON resolution=HALF_CELL_REVIEW ' "$log"

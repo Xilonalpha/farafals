@@ -738,7 +738,21 @@ internal class HunterSurveyRunner @Inject constructor(
                                         .put("conditionalErrorPpm",finite(phase.conditionalError*1e6))
                                         .put("primaryMinusControlPpm",finite(phase.primaryMinusControlDepth?.times(1e6)))
                                         .put("differenceConditionalErrorPpm",finite(phase.differenceConditionalError?.times(1e6)))
-                                }))
+                                })).put("cycleConsistency",f.cycleConsistency?.let { consistency ->
+                                    JSONObject().put("scope","A_FROZEN_NEAREST_CYCLE_INNOVATION_BLOCKS_REVIEW_ONLY")
+                                        .put("conditionalPrimaryScore",finite(consistency.conditionalPrimaryScore))
+                                        .put("primaryInformation",finite(consistency.primaryInformation))
+                                        .put("sumObservedScore",finite(consistency.sumObservedScore))
+                                        .put("cycles",org.json.JSONArray(consistency.cycles.map { c ->
+                                            JSONObject().put("cycle",c.cycle).put("rows",c.rows)
+                                                .put("primaryTemplateRows",c.primaryTemplateRows)
+                                                .put("informationFraction",finite(c.informationFraction))
+                                                .put("observedScore",finite(c.observedScore))
+                                                .put("expectedScore",finite(c.expectedScore))
+                                                .put("consistencyResidual",finite(c.consistencyResidual))
+                                                .put("conditionalResidualError",finite(c.conditionalResidualError))
+                                        }))
+                                } ?: JSONObject.NULL)
                             } ?: JSONObject.NULL)
                         }))
                         .put("fixedPhaseStack",org.json.JSONArray(result.phases.map { phase ->

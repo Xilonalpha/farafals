@@ -84,6 +84,12 @@ class HunterCorrelatedTransitDiagnosticTest {
             noise.amplitude*noise.amplitude*exp(-kotlin.math.abs(rows[i].btjd-rows[j].btjd)/noise.correlationDays)+
                 if(i==j) rows[i].fluxError!!*rows[i].fluxError!! else 0.0
         }}
+        val lower=Array(rows.size){DoubleArray(rows.size)}
+        for(i in rows.indices) for(j in 0..i){
+            var v=covariance[i][j]
+            for(k in 0 until j)v-=lower[i][k]*lower[j][k]
+            lower[i][j]=if(i==j)kotlin.math.sqrt(v) else v/lower[j][j]
+        }
         val inv=Array(rows.size){i->DoubleArray(rows.size){j->if(i==j)1.0 else 0.0}}
         eliminate(covariance,inv)
         val x=rows.map{r->doubleArrayOf(1.0,r.btjd)+templates.map{-it.exposureProfile(r.btjd,dt)}.toDoubleArray()}
@@ -110,6 +116,35 @@ class HunterCorrelatedTransitDiagnosticTest {
                 assertEquals(rhs[2][0]-rhs[k][0],p.primaryMinusControlDepth!!,1e-10)
                 assertEquals(kotlin.math.sqrt(rhs[2][3]+rhs[k][k+1]-2*rhs[2][k+1]),p.differenceConditionalError!!,1e-10)
             }
+        }
+        // Independent dense Cholesky whitening of the very same covariance.
+        val whitened=rows.indices.map{i->x[i]+rows[i].detrendedFlux}.toTypedArray()
+        for(i in rows.indices) for(j in 0..ncol){
+            for(k in 0 until i)whitened[i][j]-=lower[i][k]*whitened[k][j]
+            whitened[i][j]/=lower[i][i]
+        }
+        val variance=rhs[2][3]
+        val w=DoubleArray(ncol){rhs[it][3]/variance}
+        val norm=1/kotlin.math.sqrt(variance)
+        val g=whitened.map{z->w.indices.sumOf{w[it]*z[it]}}
+        val residual=whitened.map{z->z[ncol]-rhs.indices.sumOf{rhs[it][0]*z[it]}}
+        val groups=rows.indices.groupBy{kotlin.math.round((rows[it].btjd-.25)/.81).toLong()}
+        val block=requireNotNull(fit.cycleConsistency)
+        assertEquals(1/variance,block.primaryInformation,1e-3)
+        assertEquals(rhs[2][0]*norm,block.conditionalPrimaryScore,1e-9)
+        assertEquals(block.conditionalPrimaryScore,block.sumObservedScore,1e-9)
+        assertEquals(1.0,block.cycles.sumOf{it.informationFraction},1e-11)
+        assertEquals(groups.keys,block.cycles.map{it.cycle}.toSet())
+        for(c in block.cycles){
+            val indices=groups.getValue(c.cycle)
+            val info=indices.sumOf{g[it]*g[it]}
+            val wn=DoubleArray(ncol){m->indices.sumOf{g[it]*whitened[it][m]}}
+            val cost=wn.indices.sumOf{i->wn.indices.sumOf{j->wn[i]*rhs[i][j+1]*wn[j]}}
+            assertEquals(indices.size.toLong(),c.rows)
+            assertEquals(info/(norm*norm),c.informationFraction,1e-11)
+            assertEquals(indices.sumOf{g[it]*residual[it]}/norm,c.consistencyResidual,1e-9)
+            assertEquals(kotlin.math.sqrt(kotlin.math.max(0.0,info-cost))/norm,c.conditionalResidualError!!,1e-10)
+            assertEquals(info*rhs[2][0]/norm,c.expectedScore,1e-9)
         }
         assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.reversed(),.81,.25,.16,dt,noise))
         assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.map{it.copy(fluxError=null)},.81,.25,.16,dt,noise))

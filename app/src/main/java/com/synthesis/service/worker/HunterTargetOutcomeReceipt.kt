@@ -92,13 +92,29 @@ internal object HunterTargetOutcomeReceipt {
             .put("discoveryCadences",discoveryCadences.takeIf { it > 0 } ?: JSONObject.NULL)
     }
 
+    private data class GridLane(val band: String, val statistic: String, val revision: String,
+                                val phaseBins: Int?, val maxWidthBins: Int?)
+    private fun lane(grid: JSONObject) = GridLane(grid.optString("band"),grid.optString("statisticId"),
+        grid.optString("algorithmRevision"),gridCount(grid,"phaseBins"),gridCount(grid,"maxWidthBins"))
+
+    /** Missing legacy geometry remains unknown; declared invalid geometry is
+     * rejected from score summaries, not silently mapped to a legacy lane. */
+    private fun validGridGeometry(grid: JSONObject): Boolean {
+        val phase = gridCount(grid,"phaseBins")
+        val width = gridCount(grid,"maxWidthBins")
+        if (grid.has("phaseBins") || grid.has("maxWidthBins")) {
+            return phase != null && width != null && phase >= 2 && width in 1 until phase
+        }
+        return true
+    }
+
     /** Describe the maxima of only the BLS grids actually represented in this
      * receipt. Do not mix other algorithms' scores, certify search-family
      * completion, count nulls, or calculate a probability. A duplicate input
      * identity is reported explicitly rather than silently double-counted. */
     private fun observedBlsScores(grids: List<JSONObject>, pending: JSONObject?): JSONObject {
         val eligible = grids.filter { grid ->
-            completedGrid(grid) &&
+            completedGrid(grid) && validGridGeometry(grid) &&
                 grid.opt("scoreEvidenceScope") == GRID_SCORE_SCOPE &&
                 grid.opt("scoreEvidenceStatus") == "FINITE_UNCENSORED_GRID_STATISTICS" &&
                 grid.opt("spectrumIdentityScope") == IDENTITY_SCOPE &&
@@ -113,13 +129,18 @@ internal object HunterTargetOutcomeReceipt {
         val byIdentity = eligible.groupBy { it.optString("spectrumIdentitySha256") }
         val duplicates = eligible.size - byIdentity.size
         val conflicts = byIdentity.values.count { group ->
-            group.map { listOf(it.opt("band"),it.opt("statisticId"),it.opt("algorithmRevision"),
+            group.map { listOf(lane(it),it.opt("pass"),it.opt("minimumDays"),it.opt("maximumDays"),
+                it.opt("requestedGridPoints"),it.opt("discoveryCadences"),
+                it.opt("discoverySpanDays"),it.opt("validationSpanDays"),it.opt("gridDriftDays"),
                 measured(it,"uncensoredBlsSde"),measured(it,"maximumBlsSignalResidue")) }.distinct().size > 1
         }
         val usable = if(conflicts == 0) byIdentity.values.map { it.first() } else emptyList()
-        val byLane = usable.groupBy { Triple(it.optString("band"),it.optString("statisticId"),it.optString("algorithmRevision")) }
-            .toList().sortedWith(compareBy({ it.first.first },{ it.first.second },{ it.first.third })).map { (lane,rows) ->
-                JSONObject().put("band",lane.first).put("statisticId",lane.second).put("algorithmRevision",lane.third)
+        val byLane = usable.groupBy(::lane)
+            .toList().sortedWith(compareBy({ it.first.band },{ it.first.statistic },{ it.first.revision },
+                { it.first.phaseBins },{ it.first.maxWidthBins })).map { (lane,rows) ->
+                JSONObject().put("band",lane.band).put("statisticId",lane.statistic).put("algorithmRevision",lane.revision)
+                    .put("phaseBins",lane.phaseBins ?: JSONObject.NULL)
+                    .put("maxWidthBins",lane.maxWidthBins ?: JSONObject.NULL)
                     .put("uncensoredSdeStatisticId","KOTLIN_BLS_GRID_SDE_V1")
                     .put("observedGridCount",rows.size)
                     .put("observedMaxUncensoredBlsSde",rows.mapNotNull { measured(it,"uncensoredBlsSde") }.maxOrNull() ?: JSONObject.NULL)

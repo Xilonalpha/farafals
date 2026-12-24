@@ -1721,6 +1721,11 @@ class TessFitsLightCurveEngine @Inject constructor(
             )
         }
 
+        // Multiplication by the (fixed) cadence weight is independent of the trial
+        // period. Reuse this array after checking centered flux; the same IEEE
+        // multiplication was previously performed for every cadence at every trial.
+        for (i in 0 until n) centered[i] *= weights[i]
+
         // SYN-075: logarithmic spacing limits accumulated timing drift across a sector.
         // The mobile cap can reduce resolution on long or unusually broad searches.
         val nBins = resolution.phaseBins
@@ -1770,11 +1775,15 @@ class TessFitsLightCurveEngine @Inject constructor(
             binCount.fill(0)
 
             for (i in 0 until n) {
-                val ph = (times[i] * freq) % 1.0
-                val b = ((if (ph < 0.0) ph + 1.0 else ph) * nBins).toInt().coerceIn(0, nBins - 1)
-                val w = weights[i]
-                binWeightSum[b] += w
-                binWeightedFluxSum[b] += w * centered[i]
+                // All admitted times are nonnegative offsets from the first
+                // cadence and freq is positive. For finite cycles this is the
+                // exact fractional part, identical to remainder by 1.0; floor
+                // avoids a general floating-point remainder on every cadence.
+                val cycles = times[i] * freq
+                val ph = cycles - floor(cycles)
+                val b = (ph * nBins).toInt().coerceIn(0, nBins - 1)
+                binWeightSum[b] += weights[i]
+                binWeightedFluxSum[b] += centered[i]
                 binCount[b]++
             }
 
@@ -1792,7 +1801,13 @@ class TessFitsLightCurveEngine @Inject constructor(
                     sSum += binWeightedFluxSum[b]
                     rWeight += binWeightSum[b]
                     rCnt += binCount[b]
-                    if (w < minWidthBins || rCnt < 4 || rCnt >= n - 4) continue
+                    // Count is monotone as this box grows. Once the outside
+                    // baseline fails its original minimum count, every larger
+                    // width fails it too. Empty extensions have identical
+                    // membership/score, and strict first-maximum ties retain
+                    // the earlier width. No distinct trial is discarded.
+                    if (rCnt >= n - 4) break
+                    if (binCount[b] == 0 || w < minWidthBins || rCnt < 4) continue
                     if (sSum >= 0.0) continue
                     val rFrac = rWeight / totalWeight
                     if (rFrac <= 1e-6 || rFrac >= 1.0 - 1e-6) continue

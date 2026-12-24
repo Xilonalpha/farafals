@@ -18,6 +18,86 @@ class HunterBlsCheckpointTest {
         return TessFitsLightCurveEngine(api, OkHttpClient())
     }
 
+    @Test fun optimizedBlsRetainsEveryLegacyPeriodScoreAndFirstMaximum() {
+        // Explicit arithmetic fixture, not an observed transit. Sparse bins,
+        // wrapped boxes, exact-score ties, non-uniform errors and both grids.
+        val rows = List(46) { i ->
+            val t = (i + 1) * .787 + (i % 3) * .0001
+            val f = if (i % 8 == 0) -.02 else if (i % 2 == 0) .00005 else -.00005
+            RawFitsCadence(t, 1 + f, f, .0003 + (i % 7) * .0001)
+        }
+        val count = 67
+        val minimum = .6
+        val maximum = 12.0
+        val times = DoubleArray(rows.size) { rows[it].btjd - rows.first().btjd }
+        val weights = DoubleArray(rows.size) { 1.0 / (rows[it].fluxError!! * rows[it].fluxError!!) }
+        val total = weights.sum()
+        val mean = rows.indices.sumOf { weights[it] * rows[it].detrendedFlux } / total
+        val centered = DoubleArray(rows.size) { rows[it].detrendedFlux - mean }
+
+        for (resolution in HunterBlsResolution.entries) {
+            val bins = resolution.phaseBins
+            val grid = DoubleArray(count)
+            var winning = TessFitsLightCurveEngine.BlsPeak(-1, 0.0, 0, 1, 0.0)
+            val logStep = (kotlin.math.ln(maximum) - kotlin.math.ln(minimum)) / (count - 1)
+            for (p in 0 until count) {
+                val period = when (p) {
+                    0 -> maximum
+                    count - 1 -> minimum
+                    else -> maximum * kotlin.math.exp(-p * logStep)
+                }
+                val frequency = 1.0 / period
+                val binWeight = DoubleArray(bins)
+                val binFlux = DoubleArray(bins)
+                val binCount = IntArray(bins)
+                for (i in rows.indices) {
+                    val phase = (times[i] * frequency) % 1.0
+                    val k = ((if (phase < 0.0) phase + 1.0 else phase) * bins).toInt().coerceIn(0, bins - 1)
+                    binWeight[k] += weights[i]
+                    binFlux[k] += weights[i] * centered[i]
+                    binCount[k]++
+                }
+                var best = TessFitsLightCurveEngine.BlsPeak(p, 0.0, 0, 1, 0.0)
+                for (start in 0 until bins) {
+                    var sum = 0.0
+                    var weight = 0.0
+                    var points = 0
+                    for (width in 1..resolution.maxWidthBins) {
+                        val k = (start + width - 1) % bins
+                        sum += binFlux[k]
+                        weight += binWeight[k]
+                        points += binCount[k]
+                        if (points < 4 || points >= rows.size - 4 || sum >= 0.0) continue
+                        val r = weight / total
+                        if (r <= 1e-6 || r >= 1.0 - 1e-6) continue
+                        val normal = sum / total
+                        val score = kotlin.math.sqrt((normal * normal) / (r * (1.0 - r)))
+                        if (score.isFinite() && score > best.score) {
+                            val inMean = sum / weight
+                            val outMean = -sum / (total - weight)
+                            val ref = 1.0 + mean + outMean
+                            val depth = (outMean - inMean) / ref
+                            if (ref <= 0.0 || !depth.isFinite() || depth <= 0.0 || depth >= 1.0) continue
+                            best = TessFitsLightCurveEngine.BlsPeak(p, score, start, width, depth)
+                        }
+                    }
+                }
+                grid[p] = best.score
+                if (best.score > winning.score) winning = best
+            }
+            val key = HunterBlsCheckpoint.identity("exact-arithmetic-fixture", 1, minimum, maximum, count, rows, resolution)
+            val manifest = File(temp.root, "${resolution.name}.exact")
+            HunterFileSpectrum(manifest, key, count, resolution = resolution).use { spectrum ->
+                assertNotNull(engine().scanBoxLeastSquares(rows, minimum, maximum, count, spectrum = spectrum,
+                    resolution = resolution))
+                val actual = mutableListOf<Long>()
+                spectrum.replay { actual += it.toRawBits() }
+                assertEquals(grid.map { it.toRawBits() }, actual)
+                assertEquals(winning, spectrum.peak)
+            }
+        }
+    }
+
     @Test fun halfCellReviewHasNestedGridAndIndependentCheckpointIdentity() {
         val standard = requireNotNull(HunterResiduals.periodWindow(26.0, 27.0, 1))
         val review = requireNotNull(HunterResiduals.halfCellReviewWindow(standard, 26.0))

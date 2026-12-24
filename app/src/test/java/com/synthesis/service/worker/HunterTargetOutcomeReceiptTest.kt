@@ -127,6 +127,32 @@ class HunterTargetOutcomeReceiptTest {
         assertTrue(conflicting.isNull("completeSearchFamilyMaximum"))
     }
 
+    @Test fun resolutionAndRangeConflictsCannotSilentlyShareObservedLane() {
+        val standard=scoreGrid(1,2.4,0.01).put("phaseBins",256).put("maxWidthBins",25)
+        val denseGeometry=scoreGrid(2,7.0,0.02).put("phaseBins",512).put("maxWidthBins",50)
+        val missingGeometry=scoreGrid(3,9.0,0.03)
+        val invalidGeometry=scoreGrid(4,99.0,1.0).put("phaseBins",256).put("maxWidthBins",256)
+        val evidence=gridRecord(listOf(standard,denseGeometry,missingGeometry,invalidGeometry))
+            .getJSONObject("observedBlsGridScoreEvidence")
+        val lanes=evidence.getJSONArray("observedLaneMaxima")
+        assertEquals(3,lanes.length())
+        assertEquals(1,evidence.getInt("missingOrInvalidGridScoreReceiptCount"))
+        val byPhase=(0 until lanes.length()).map(lanes::getJSONObject).associateBy {
+            if(it.isNull("phaseBins")) 0 else it.getInt("phaseBins") }
+        assertEquals(2.4,byPhase.getValue(256).getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(7.0,byPhase.getValue(512).getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(9.0,byPhase.getValue(0).getDouble("observedMaxUncensoredBlsSde"),0.0)
+        val conflicting=scoreGrid(1,2.4,0.01).put("phaseBins",512).put("maxWidthBins",50)
+        val conflict=gridRecord(listOf(standard,conflicting)).getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(1,conflict.getInt("conflictingScoredGridInputCount"))
+        assertEquals(0,conflict.getJSONArray("observedLaneMaxima").length())
+        val rangeConflict=gridRecord(listOf(standard.put("minimumDays",0.6),
+            scoreGrid(1,2.4,0.01).put("phaseBins",256).put("maxWidthBins",25).put("minimumDays",0.35)))
+            .getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(1,rangeConflict.getInt("conflictingScoredGridInputCount"))
+        assertTrue(rangeConflict.isNull("completeSearchFamilyMaximum"))
+    }
+
     @Test fun noSignalIsNotCalibratedNegative() {
         val x=record("WORKER_RETURNED_PRECOMMIT",science="hunter1|A_BELOW_THRESHOLD",cursor="hunter1|A_BELOW_THRESHOLD",candidates=0,saved=0,alerts=0)
         assertEquals(0,x.getInt("workerCandidateCountBeforeHistory"))

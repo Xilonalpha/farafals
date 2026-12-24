@@ -9,6 +9,7 @@ import com.synthesis.engine.xilon.HunterBlindWideRegression
 import com.synthesis.engine.xilon.HunterResiduals
 import com.synthesis.engine.xilon.HunterSectorPair
 import com.synthesis.engine.xilon.TessFitsLightCurveEngine
+import com.synthesis.engine.xilon.measuredRows
 import okhttp3.OkHttpClient
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -87,13 +88,40 @@ class HunterResidualDeviceTest {
             check(full.periodogram.isNotEmpty() &&
                 engine.scanBoxLeastSquares(rows, .6, 8.0, points, prefix, points) == full)
             Log.i("HunterResidualCI", "HUNTER_DURABLE_BLS_REAL_FITS_EXECUTED")
+            // Same admitted native A series, identical physical search interval.
+            // Compare non-promoting nested grid work and process resources, not FAP.
+            // B is not used for selection. This engineering benchmark does not
+            // claim an independent validation, or handset energy measurements.
+            val nativeTable = checkNotNull(table.measuredRows())
+            val native = engine.detrendLightCurve(nativeTable.times, nativeTable.fluxes,
+                nativeTable.fluxErrors, preserveNativeSampling = true, hunterGroupedTrend = true)
+            check(native.size >= 200)
+            val span = native.last().btjd - native.first().btjd
+            val standard = checkNotNull(HunterResiduals.periodWindow(span, span, 1))
+            val dense = checkNotNull(HunterResiduals.halfCellReviewWindow(standard, span))
+            val standardResolution = com.synthesis.engine.xilon.HunterBlsResolution.STANDARD
+            val denseResolution = com.synthesis.engine.xilon.HunterBlsResolution.HALF_CELL_REVIEW
+            // Alternate ordering across API levels; no timing threshold or cross-device
+            // speedup claim. The sample includes process/test-harness overhead.
+            val plans = listOf(standard to standardResolution, dense to denseResolution)
+            val ordered = if (android.os.Build.VERSION.SDK_INT % 2 == 0) plans else plans.reversed()
+            for ((plan, resolution) in ordered) {
+                val fit = measureRealFits("GRID_${resolution.name}_N${native.size}_P${plan.gridPoints}") {
+                    checkNotNull(engine.scanBoxLeastSquares(native, plan.minimum, plan.maximum,
+                        plan.gridPoints, resolution = resolution))
+                }
+                check(fit.diagnosticBox != null && fit.uncensoredSde?.isFinite() == true)
+                Log.i("HunterResidualCI", "HUNTER_GRID_DEVICE_COMPARISON resolution=${resolution.name} " +
+                    "rows=${native.size} periods=${plan.gridPoints} nominalWork=${plan.gridWork(native.size,resolution)} " +
+                    "periodDays=${fit.diagnosticBox?.periodDays} uncalibratedSde=${fit.uncensoredSde}")
+            }
         } finally {
             file.delete()
         }
     }
 
     /** Actual emulator process samples, not physical handset RAM nor global peak RSS. */
-    private fun measureRealFits(label: String, run: () -> Unit) {
+    private fun <T> measureRealFits(label: String, run: () -> T): T {
         val active = java.util.concurrent.atomic.AtomicBoolean(true)
         val maxPss = java.util.concurrent.atomic.AtomicLong(android.os.Debug.getPss())
         val begin = android.os.SystemClock.elapsedRealtime()
@@ -106,7 +134,7 @@ class HunterResidualDeviceTest {
         }
         sampler.start()
         try {
-            run()
+            return run()
         } finally {
             active.set(false)
             sampler.interrupt()

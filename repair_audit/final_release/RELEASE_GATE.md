@@ -604,3 +604,7 @@ promotion. Scientific acceptance is **not** implied by passing these
 engineering regressions. Independent noise-null controls and complete search
 family calibration remain unavailable; do not activate any local FAP/FPP/NFPP.
 No signing or public release. See [science correction scope](../planet_hunter/POST_REFERENCE_CORRECTION_20261224.md).
+
+## Post-cb54fbb endpoint audit
+
+Re-run the exact candidate release matrix after the scoped Hunter evidence corrections. See [the statistical endpoint audit](../planet_hunter/POST_CB54FBB_STATISTICAL_ENDPOINT.md). No grid receipt or zero-promotion sample establishes a noise-only calibrated probability; the validation and protected populations are not opened for these corrections.

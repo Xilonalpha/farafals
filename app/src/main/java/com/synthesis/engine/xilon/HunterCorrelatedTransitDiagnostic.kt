@@ -105,7 +105,15 @@ internal object HunterCorrelatedTransitDiagnostic {
     data class FixedJointPhase(val phase: Double, val coveredWindows: Int, val templateRows: Int,
         val signedDepth: Double, val conditionalError: Double,
         val primaryMinusControlDepth: Double?, val differenceConditionalError: Double?)
-    data class FixedJointFit(val rows: Long, val phases: List<FixedJointPhase>)
+    /** Nearest-cycle innovation partitions, NOT isolated transit fits. The
+     * whitened template and residual can extend outside an observed event. */
+    data class FixedCycleEvidence(val cycle: Long, val rows: Long, val primaryTemplateRows: Int,
+        val informationFraction: Double, val observedScore: Double, val expectedScore: Double,
+        val consistencyResidual: Double, val conditionalResidualError: Double?)
+    data class FixedCycleConsistency(val conditionalPrimaryScore: Double, val primaryInformation: Double,
+        val sumObservedScore: Double, val cycles: List<FixedCycleEvidence>)
+    data class FixedJointFit(val rows: Long, val phases: List<FixedJointPhase>,
+        val cycleConsistency: FixedCycleConsistency? = null)
     private val fixedPhases = listOf(0.0,.125,.25,.5,.75)
 
     fun fitFixedJointPhases(rows: List<RawFitsCadence>, period: Double, epoch: Double,
@@ -145,7 +153,9 @@ internal object HunterCorrelatedTransitDiagnostic {
             HunterJointTransitDiagnostic.Sample(r.btjd,r.detrendedFlux,1/(r.fluxError!!*r.fluxError))
         }
         val profileFns: List<(Double)->Double> = templates.map { t -> { time: Double -> t.exposureProfile(time,exposureDays) } }
-        val solved=solveProfiles(samples,profileFns,noise,checkCancelled)?:return null
+        val solved=solveProfiles(samples,profileFns,noise,checkCancelled) {
+            kotlin.math.round((it-epoch)/period).toLong()
+        }?:return null
         val fitted=templates.indices.map { j ->
             val component=DoubleArray(templates.size).also{it[j]=1.0}
             val err=solved.contrastError(component)
@@ -158,11 +168,85 @@ internal object HunterCorrelatedTransitDiagnostic {
             FixedJointPhase(fixedPhases[j],windows[j].values.count{it>=2},count[j],
                 solved.coeff[j+2],err,delta,differenceError)
         }
-        return FixedJointFit(solved.rows,fitted)
+        return FixedJointFit(solved.rows,fitted, solved.cycleConsistency(windows[0],checkCancelled))
+    }
+
+    private class BlockStats(n: Int) {
+        val normal=Array(n){DoubleArray(n)}
+        val rhs=DoubleArray(n)
+        var rows=0L
+        fun add(z: DoubleArray) {
+            rows++
+            for(i in rhs.indices) {
+                rhs[i]+=z[i]*z[rhs.size]
+                for(j in 0..i) normal[i][j]+=z[i]*z[j]
+            }
+        }
+        fun multiply(x: DoubleArray)=DoubleArray(rhs.size){i ->
+            rhs.indices.sumOf{j -> normal[maxOf(i,j)][minOf(i,j)]*x[j]}
+        }
     }
 
     private data class SolvedProfiles(val coeff: DoubleArray, val q: DoubleArray,
-        val l: Array<DoubleArray>, val rows: Long) {
+        val l: Array<DoubleArray>, val rows: Long, val blocks: Map<Long,BlockStats>) {
+        private fun inverseMultiply(c: DoubleArray): DoubleArray {
+            val x=DoubleArray(c.size){i->c[i]/q[i]}
+            for(i in x.indices){
+                for(j in 0 until i)x[i]-=l[i][j]*x[j]
+                x[i]/=l[i][i]
+            }
+            for(i in x.lastIndex downTo 0){
+                for(j in i+1 until x.size)x[i]-=l[j][i]*x[j]
+                x[i]/=l[i][i]
+            }
+            for(i in x.indices)x[i]/=q[i]
+            return x
+        }
+
+        /** Fixed-model, conditional analogue of a transit-contribution
+         * consistency analysis. Partition ALL whitened innovations by nearest
+         * A-predicted cycle, including baseline/control/OU-tail rows. Therefore
+         * scores sum to the exact joint GLS primary matched-filter score, but
+         * are not independent isolated-transit statistics.
+         *
+         * Let G=X'X, u=G^-1 e_primary, w=u/u_primary, I=1/u_primary,
+         * g=Xw. For a block j, I_j=||g_j||², and R_j=g_j'(y-X beta).
+         * Var(R_j)=I_j-(G_j w)'G^-1(G_j w). The observed contribution to
+         * the normalized matched-filter score is (I_j beta_primary+R_j)/sqrt(I).
+         * No independence assumption, no chi-square threshold, no probability.
+         */
+        fun cycleConsistency(coverage: Map<Long,Int>,checkCancelled: ()->Unit): FixedCycleConsistency? {
+            if(blocks.isEmpty())return null
+            val v=inverseMultiply(DoubleArray(coeff.size).also{it[2]=1.0})
+            val variance=v[2]
+            if(!variance.isFinite()||variance<=0)return null
+            val info=1.0/variance
+            if(!info.isFinite()||info<=0)return null
+            val w=DoubleArray(v.size){v[it]/variance}
+            val norm=sqrt(info)
+            val score=coeff[2]*norm
+            if(!score.isFinite()||w.any{!it.isFinite()})return null
+            val results=blocks.map{(cycle,b)->
+                checkCancelled()
+                val nw=b.multiply(w)
+                val nb=b.multiply(coeff)
+                val rawI=w.indices.sumOf{w[it]*nw[it]}
+                val projected=inverseMultiply(nw)
+                val cost=nw.indices.sumOf{nw[it]*projected[it]}
+                // Suppress roundoff only; a non-PSD conditional covariance
+                // invalidates this diagnostic, not the underlying transit fit.
+                val tol=256*Math.ulp(maxOf(kotlin.math.abs(rawI),kotlin.math.abs(cost),info))
+                if(!rawI.isFinite()||!cost.isFinite()||rawI < -tol || cost < -tol || rawI-cost < -tol)return null
+                val i=maxOf(0.0,rawI)
+                val residual=w.indices.sumOf{w[it]*(b.rhs[it]-nb[it])}/norm
+                val expected=i*coeff[2]/norm
+                val err= sqrt(maxOf(0.0,rawI-cost))/norm
+                if(listOf(residual,expected,err).any{!it.isFinite()})return null
+                FixedCycleEvidence(cycle,b.rows,coverage[cycle]?:0,i/info,expected+residual,
+                    expected,residual,err.takeIf{it>0})
+            }
+            return FixedCycleConsistency(score,info,results.sumOf{it.observedScore},results)
+        }
         // Var(c^T beta)=||L^-1 D^-1 c||², including the off-diagonal covariance.
         fun contrastError(depthWeights: DoubleArray): Double {
             require(depthWeights.size==coeff.size-2)
@@ -179,11 +263,13 @@ internal object HunterCorrelatedTransitDiagnostic {
     /** The existing irregular-time OU innovations solver, generalized over
      * fixed template columns. No new noise model or fitted B hyperparameters. */
     private fun solveProfiles(samples: Sequence<HunterJointTransitDiagnostic.Sample>,
-        profiles: List<(Double)->Double>,noise: Noise,checkCancelled: ()->Unit): SolvedProfiles? {
+        profiles: List<(Double)->Double>,noise: Noise,checkCancelled: ()->Unit,
+        cycleAt: ((Double)->Long)? = null): SolvedProfiles? {
         checkCancelled()
         val ncol=2+profiles.size
         val normal = Array(ncol) { DoubleArray(ncol) }
         val rhs = DoubleArray(ncol)
+        val blocks=linkedMapOf<Long,BlockStats>()
         val state = DoubleArray(ncol + 1)
         val z = DoubleArray(ncol + 1)
         val stationary = noise.amplitude * noise.amplitude
@@ -227,6 +313,7 @@ internal object HunterCorrelatedTransitDiagnostic {
                 rhs[i] += z[i] * z[ncol]
                 for (j in 0..i) normal[i][j] += z[i] * z[j]
             }
+            if(cycleAt!=null)blocks.getOrPut(cycleAt(row.time)){BlockStats(ncol)}.add(z)
             last = row.time
             used++
         }
@@ -260,6 +347,6 @@ internal object HunterCorrelatedTransitDiagnostic {
         }
         for (i in coeff.indices) coeff[i] /= q[i]
         if (coeff.any { !it.isFinite() }) return null
-        return SolvedProfiles(coeff,q,l,used)
+        return SolvedProfiles(coeff,q,l,used,blocks)
     }
 }
