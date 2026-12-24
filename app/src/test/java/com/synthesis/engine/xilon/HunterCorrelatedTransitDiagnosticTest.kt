@@ -145,6 +145,17 @@ class HunterCorrelatedTransitDiagnosticTest {
             assertEquals(indices.sumOf{g[it]*residual[it]}/norm,c.consistencyResidual,1e-9)
             assertEquals(kotlin.math.sqrt(kotlin.math.max(0.0,info-cost))/norm,c.conditionalResidualError!!,1e-10)
             assertEquals(info*rhs[2][0]/norm,c.expectedScore,1e-9)
+            // Directly form normal equations from the retained *whitened*
+            // rows; this is independent of subtracting the block statistics.
+            val remaining=rows.indices.filter{it !in indices}
+            val gg=Array(ncol){i->DoubleArray(ncol){j->
+                remaining.sumOf{whitened[it][i]*whitened[it][j]}}}
+            val bb=Array(ncol){i->DoubleArray(ncol+1){j->
+                if(j==0)remaining.sumOf{whitened[it][i]*whitened[it][ncol]}
+                else if(j==i+1)1.0 else 0.0}}
+            eliminate(gg,bb)
+            assertEquals(bb[2][0],c.leaveOneBlockDepth!!,1e-10)
+            assertEquals(kotlin.math.sqrt(bb[2][3]),c.leaveOneBlockConditionalError!!,1e-10)
         }
         assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.reversed(),.81,.25,.16,dt,noise))
         assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.map{it.copy(fluxError=null)},.81,.25,.16,dt,noise))

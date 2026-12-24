@@ -56,18 +56,20 @@ class HunterTargetOutcomeJsonExportTest {
             val row=HunterTargetOutcomeReceipt.build(123,"CAMPAIGN","PAIR","abc",JSONObject(),JSONObject(),JSONArray(),
                 listOf(grid),null,"WORKER_RETURNED_PRECOMMIT","hunter1|A_BELOW_THRESHOLD",
                 "hunter1|A_BELOW_THRESHOLD",0,0,0,null)
-            val old=JSONObject(row.toString()).apply{remove("fppStatus");remove("nfppStatus");remove("observedBlsGridScoreEvidence")}
+            row.put("analysisLaneTrace",HunterTargetOutcomeReceipt.AnalysisTrace().snapshot())
+            val old=JSONObject(row.toString()).apply{remove("fppStatus");remove("nfppStatus");remove("observedBlsGridScoreEvidence");remove("analysisLaneTrace")}
             val falseFamily=JSONObject(row.toString()).apply {
                 getJSONObject("observedBlsGridScoreEvidence").put("completeSearchFamilyMaximum",3.2)
             }
             val falseFpp=JSONObject(row.toString()).put("fppStatus",0.001)
             fun save(x:JSONObject)=HunterSignalHistory.persistUnpromoted(root,x.toString().toByteArray(Charsets.UTF_8))
             val originals=listOf(row,old).associate { save(it) to it.toString() }
-            val rejected=listOf(save(falseFamily),save(falseFpp))
+            val falseTrace=JSONObject(row.toString()).apply{getJSONObject("analysisLaneTrace").put("completeFamilyMaximum",3.2)}
+            val rejected=listOf(save(falseFamily),save(falseFpp),save(falseTrace))
             val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,targetOutcomeDirectory=root)
             val json=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
             assertEquals(2L,json["target_outcome_receipt_count"].asLong)
-            assertEquals(2L,json["target_outcome_rejected_count"].asLong)
+            assertEquals(3L,json["target_outcome_rejected_count"].asLong)
             val j=json.getAsJsonArray("target_outcome_receipts").associate { e ->
                 val v=e.asJsonObject;v["verified_target_outcome_sha256"].asString to v["raw_receipt_json"].asString }
             assertEquals(originals,j)
@@ -85,9 +87,55 @@ class HunterTargetOutcomeJsonExportTest {
             assertEquals(originals,restored)
             val audit=records.single { it["evidence_status"]=="TARGET_OUTCOME_EXPORT_DIRECTORY_AUDIT" }
             assertEquals("2",audit["target_outcome_receipt_count"])
-            assertEquals("2",audit["target_outcome_rejected_count"])
+            assertEquals("3",audit["target_outcome_rejected_count"])
             for(h in rejected) assertTrue(java.io.File(java.io.File(root,h.take(2)),"$h.json").exists())
             assertFalse(PlanetHunterEvidenceExport.csv(snap).contains("0.001"))
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun actualRosterManifestPersistsAndStreamsExactMembershipAndRejectsTamper() {
+        val root=kotlin.io.path.createTempDirectory("operational-roster-test").toFile()
+        try {
+            val writer=JSONObject().put("source_exact_git_commit","a".repeat(40))
+            val eligible=(1L..5001L).filter{it%2L==1L}
+            val withheld=(1L..5001L).filter{it%2L==0L}
+            val r=HunterTargetOutcomeReceipt.rosterIdentity(eligible,withheld,"archives","campaign","pair","policy","revision",writer,root)
+            val hash=r.getString("identitySha256")
+            assertTrue(r.getBoolean("exactIdListArchivedHere"))
+            val f=java.io.File(root,"rosters/$hash.roster")
+            assertTrue(f.isFile)
+            assertEquals(hash,HunterResumableTransport.sha(f.readBytes()))
+            assertEquals(hash,HunterTargetOutcomeReceipt.rosterIdentity(eligible,withheld,"archives","campaign","pair","policy","revision",writer,root).getString("identitySha256"))
+            assertEquals(1,checkNotNull(f.parentFile.listFiles()).size)
+            val fabricated=java.io.File(root,"rosters/"+"a".repeat(64)+".roster")
+            fabricated.writeBytes(f.readBytes().also{it[it.lastIndex]=(it.last().toInt() xor 1).toByte()})
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,targetOutcomeDirectory=root)
+            val json=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(1L,json["operational_roster_manifest_count"].asLong)
+            assertEquals(1L,json["operational_roster_rejected_count"].asLong)
+            assertEquals(5001L,json["operational_roster_member_count"].asLong)
+            val rows=json.getAsJsonArray("operational_roster_records")
+            assertEquals(5002,rows.size())
+            val header=rows[0].asJsonObject.getAsJsonObject("record")
+            assertEquals("HEADER",header["recordType"].asString)
+            assertEquals(eligible.size,header["eligibleCount"].asInt)
+            for(i in 1 until rows.size()){
+                val row=rows[i].asJsonObject
+                assertEquals(hash,row["verified_roster_manifest_sha256"].asString)
+                val member=row.getAsJsonObject("record")
+                assertEquals(i.toLong(),member["tic"].asLong)
+                assertEquals(i%2==1,member["eligible"].asBoolean)
+            }
+            val csv=PlanetHunterEvidenceExport.csv(snap)
+            assertTrue(csv.contains(hash))
+            assertTrue(csv.contains("OPERATIONAL_ROSTER_NOT_FROZEN_NULL_CONTROL"))
+            assertFalse(csv.contains("a".repeat(64)+".roster"))
+            assertThrows(IllegalStateException::class.java){
+                HunterTargetOutcomeReceipt.rosterIdentity(eligible,withheld,"cancelled","campaign","pair","policy","revision",writer,root){
+                    throw IllegalStateException("cancelled")
+                }
+            }
+            assertFalse(checkNotNull(f.parentFile.listFiles()).any{it.name.endsWith(".part")})
         } finally {root.deleteRecursively()}
     }
 

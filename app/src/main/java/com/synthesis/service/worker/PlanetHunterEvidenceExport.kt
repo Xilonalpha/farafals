@@ -43,6 +43,12 @@ internal object PlanetHunterEvidenceExport {
                     HunterEvidenceIdentity.text(it,"nullAdjudication")=="NOT_PERFORMED" &&
                     listOf("fppStatus","nfppStatus").all { field -> !it.has(field) ||
                         HunterEvidenceIdentity.text(it,field)=="UNAVAILABLE_NOT_ESTIMATED" } &&
+                    (!it.has("analysisLaneTrace") ||
+                        it.get("analysisLaneTrace")?.takeIf{ e -> e.isJsonObject }?.asJsonObject?.let { trace ->
+                            HunterEvidenceIdentity.text(trace,"scope")=="OBSERVED_CURRENT_ATTEMPT_LANES_NOT_FULL_FAMILY" &&
+                                HunterEvidenceIdentity.text(trace,"completeFamilyStatus")=="UNRESOLVED_NOT_FULL_WORKER" &&
+                                trace.has("completeFamilyMaximum") && trace.get("completeFamilyMaximum").isJsonNull
+                        } == true) &&
                     (!it.has("observedBlsGridScoreEvidence") ||
                         it.get("observedBlsGridScoreEvidence")?.takeIf { e -> e.isJsonObject }?.asJsonObject?.let { score ->
                             HunterEvidenceIdentity.text(score,"scope")==TARGET_SCORE_SCOPE &&
@@ -239,7 +245,20 @@ internal object PlanetHunterEvidenceExport {
                 add("receipt",row)
             },output)
         }
-        output.write("\n  ],\n  \"target_outcome_export_scope\": \"LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT\"," +
+        output.write("\n  ],\n  \"operational_roster_records\": [")
+        var rosterRows=0L
+        val rosterAudit=HunterTargetOutcomeReceipt.forEachRoster(s.targetOutcomeDirectory){hash,row->
+            if(rosterRows++>0)output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(JsonObject().apply {
+                addProperty("verified_roster_manifest_sha256",hash)
+                add("record",com.google.gson.JsonParser.parseString(row.toString()))
+            },output)
+        }
+        output.write("\n  ],\n  \"operational_roster_manifest_count\": "+rosterAudit.verified+
+            ",\n  \"operational_roster_rejected_count\": "+rosterAudit.rejected+
+            ",\n  \"operational_roster_member_count\": "+rosterAudit.memberRows)
+        output.write(",\n  \"target_outcome_export_scope\": \"LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT\"," +
             "\n  \"target_outcome_directory_present\": ${outcomeAudit.directoryPresent}," +
             "\n  \"target_outcome_receipt_count\": ${outcomeAudit.verified}," +
             "\n  \"target_outcome_rejected_count\": ${outcomeAudit.rejected}," +
@@ -300,7 +319,9 @@ internal object PlanetHunterEvidenceExport {
                 "target_identity_scope", "rejected_selected_review_count", "retained_legacy_quarantine_key_count", "rejected_review_scope")+
             listOf("verified_target_outcome_sha256","target_outcome_record_json","target_outcome_receipt_event",
                 "target_outcome_export_scope","target_outcome_receipt_count","target_outcome_rejected_count",
-                "target_outcome_oversized_count","target_outcome_unreadable_shards","target_outcome_directory_present")
+                 "target_outcome_oversized_count","target_outcome_unreadable_shards","target_outcome_directory_present",
+                "verified_roster_manifest_sha256","operational_roster_record_json","operational_roster_manifest_count",
+                "operational_roster_rejected_count","operational_roster_member_count")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -330,7 +351,7 @@ internal object PlanetHunterEvidenceExport {
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
             output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""} +
                     listOf(if (candidate != null || mono != null) TARGET_IDENTITY_SCOPE else "", "", "", "") +
-                    List(9){""}).joinToString(",",transform=::csv)+"\r\n")
+                    List(14){""}).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
@@ -376,12 +397,28 @@ internal object PlanetHunterEvidenceExport {
             buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
             output.write(values.joinToString(",",transform=::csv)+"\r\n")
         }
+        val rosterAudit=HunterTargetOutcomeReceipt.forEachRoster(s.targetOutcomeDirectory){hash,record->
+            val values=MutableList(columns.size){""}
+            fun field(k:String,v:String){values[columns.indexOf(k)]=v}
+            field("evidence_status","OPERATIONAL_ROSTER_NOT_FROZEN_NULL_CONTROL")
+            field("source_scope","verified_operational_roster_manifest")
+            field("verified_roster_manifest_sha256",hash)
+            field("operational_roster_record_json",record.toString())
+            field("tic",record.optLong("tic",0L).takeIf{it>0}?.toString().orEmpty())
+            field("fap_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            output.write(values.joinToString(",",transform=::csv)+"\r\n")
+        }
         // Separate directory-level diagnostics, never conflate with a target or null count.
         if (s.targetOutcomeDirectory != null) {
             val values=MutableList(columns.size){""}
             fun field(k:String,v:String){values[columns.indexOf(k)]=v}
             field("evidence_status","TARGET_OUTCOME_EXPORT_DIRECTORY_AUDIT")
             field("target_outcome_export_scope",TARGET_OUTCOME_SCOPE)
+            field("operational_roster_manifest_count",rosterAudit.verified.toString())
+            field("operational_roster_rejected_count",rosterAudit.rejected.toString())
+            field("operational_roster_member_count",rosterAudit.memberRows.toString())
             field("target_outcome_receipt_count",outcomeAudit.verified.toString())
             field("target_outcome_rejected_count",outcomeAudit.rejected.toString())
             field("target_outcome_oversized_count",outcomeAudit.oversized.toString())

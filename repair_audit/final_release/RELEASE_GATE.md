@@ -608,3 +608,7 @@ No signing or public release. See [science correction scope](../planet_hunter/PO
 ## Post-cb54fbb endpoint audit
 
 Re-run the exact candidate release matrix after the scoped Hunter evidence corrections. See [the statistical endpoint audit](../planet_hunter/POST_CB54FBB_STATISTICAL_ENDPOINT.md). No grid receipt or zero-promotion sample establishes a noise-only calibrated probability; the validation and protected populations are not opened for these corrections.
+
+## Post-5e86bf1 scoped evidence and validation protocol
+
+Re-run the same exact-candidate matrices. Review [the independent protocol](../planet_hunter/INDEPENDENT_VALIDATION_PROTOCOL_20261224.md) and [operational receipt/science evidence](../planet_hunter/POST_5E86BF1_EVIDENCE.md). No calibration, signing, or publication is authorized by these tests.

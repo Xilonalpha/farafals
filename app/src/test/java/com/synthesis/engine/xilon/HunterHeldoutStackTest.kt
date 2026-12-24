@@ -20,6 +20,39 @@ class HunterHeldoutStackTest {
         assertNull(HunterHeldoutStack.combine(emptyList()))
     }
 
+    @Test fun pooledCommonDepthContributionsAccountForUnknownCrossSectorCovariance() {
+        fun fit(depth: Double,sigma: Double,cycles: List<HunterCorrelatedTransitDiagnostic.FixedCycleEvidence>) =
+            HunterCorrelatedTransitDiagnostic.FixedJointFit(20,listOf(
+                HunterCorrelatedTransitDiagnostic.FixedJointPhase(0.0,2,10,depth,sigma,null,null)),
+                HunterCorrelatedTransitDiagnostic.FixedCycleConsistency(depth/sigma,1/(sigma*sigma),
+                    cycles.sumOf{it.observedScore},cycles))
+        fun block(cycle:Long,f:Double,obs:Double,expect:Double,error:Double,leaveDepth:Double,leaveError:Double)=
+            HunterCorrelatedTransitDiagnostic.FixedCycleEvidence(cycle,10,5,f,obs,expect,obs-expect,error,leaveDepth,leaveError)
+        val a=HunterHeldoutStack.SectorJointEvidence(2,fit(1.0,1.0,listOf(
+            block(1,.4,.5,.4,.2,1.2,1.1),block(2,.6,.5,.6,.2,.9,1.1))))
+        val b=HunterHeldoutStack.SectorJointEvidence(3,fit(3.0,2.0,listOf(
+            block(8,.5,.8,.75,.15,3.2,2.1),block(9,.5,.7,.75,.15,2.8,2.1))))
+        val pooled=requireNotNull(HunterHeldoutStack.poolCycles(listOf(a,b)))
+        assertEquals(1.4,pooled.primary.depth,1e-14)
+        assertEquals(1.4,pooled.sumObservedDepthContribution,1e-14)
+        assertEquals(1.4/1.2,pooled.conservativeConditionalScore,1e-14)
+        assertEquals(1.4/kotlin.math.sqrt(.8),pooled.independenceOnlyConditionalScore,1e-14)
+        assertEquals(1.0,pooled.cycles.sumOf{it.informationFraction},1e-14)
+        assertEquals(0.0,pooled.cycles.sumOf{it.commonDepthResidual},1e-14)
+        val c=pooled.cycles.first()
+        assertEquals(.4,c.observedDepthContribution,1e-14)
+        assertEquals(.448,c.expectedDepthContribution,1e-14)
+        assertEquals(-.048,c.commonDepthResidual,1e-14)
+        val local=.8*kotlin.math.hypot(.2,.4*.2)
+        assertEquals(local+.8*.4*.2*2,c.residualErrorUpperBoundUnknownSectorCovariance,1e-14)
+        assertEquals(kotlin.math.hypot(local,.8*.4*.2*2),c.independenceOnlyResidualError,1e-14)
+        assertEquals(requireNotNull(HunterHeldoutStack.combine(listOf(
+            HunterHeldoutStack.Measurement(2,1.2,1.1),HunterHeldoutStack.Measurement(3,3.0,2.0)))).depth,
+            c.excludeInnovationBlock!!.depth,1e-14)
+        assertNull(HunterHeldoutStack.poolCycles(listOf(a,a)))
+        assertNull(HunterHeldoutStack.poolCycles(listOf(a,b.copy(fit=b.fit!!.copy(cycleConsistency=null)))))
+    }
+
     @Test fun jointReviewStacksAllSectorsWithoutMovingFixedATiming() {
         val period=1.0;val epoch=.3;val duration=.09;val dt=120.0/86400
         val transit=HunterJointTransitDiagnostic.FixedTransit(period,epoch,duration)
@@ -32,6 +65,10 @@ class HunterHeldoutStackTest {
         val r=HunterHeldoutStack.coherentReview(discovery,b,period,epoch,duration,dt,noise)
         assertTrue(r.allSelectedSectorsFit)
         assertEquals(2,r.sectors.size)
+        val cumulative=requireNotNull(r.pooledCycles)
+        assertEquals(r.phases.first().signedDepth!!.depth,cumulative.sumObservedDepthContribution,1e-10)
+        assertEquals(1.0,cumulative.cycles.sumOf{it.informationFraction},1e-10)
+        assertTrue(cumulative.cycles.all{it.excludeInnovationBlock!=null})
         val primary=requireNotNull(r.phases.first().signedDepth)
         assertTrue(primary.depth in .0001.. .0002)
         assertEquals(2,r.phases.first().leaveOneSectorOut.size)

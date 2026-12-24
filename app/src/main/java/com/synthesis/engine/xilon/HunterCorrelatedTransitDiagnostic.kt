@@ -109,7 +109,10 @@ internal object HunterCorrelatedTransitDiagnostic {
      * whitened template and residual can extend outside an observed event. */
     data class FixedCycleEvidence(val cycle: Long, val rows: Long, val primaryTemplateRows: Int,
         val informationFraction: Double, val observedScore: Double, val expectedScore: Double,
-        val consistencyResidual: Double, val conditionalResidualError: Double?)
+        val consistencyResidual: Double, val conditionalResidualError: Double?,
+        // Removing whitened innovations is not the same as removing original
+        // photometry: the retained innovations keep the original OU transform.
+        val leaveOneBlockDepth: Double? = null, val leaveOneBlockConditionalError: Double? = null)
     data class FixedCycleConsistency(val conditionalPrimaryScore: Double, val primaryInformation: Double,
         val sumObservedScore: Double, val cycles: List<FixedCycleEvidence>)
     data class FixedJointFit(val rows: Long, val phases: List<FixedJointPhase>,
@@ -188,7 +191,8 @@ internal object HunterCorrelatedTransitDiagnostic {
     }
 
     private data class SolvedProfiles(val coeff: DoubleArray, val q: DoubleArray,
-        val l: Array<DoubleArray>, val rows: Long, val blocks: Map<Long,BlockStats>) {
+        val l: Array<DoubleArray>, val rows: Long, val blocks: Map<Long,BlockStats>,
+        val normal: Array<DoubleArray>, val rhs: DoubleArray) {
         private fun inverseMultiply(c: DoubleArray): DoubleArray {
             val x=DoubleArray(c.size){i->c[i]/q[i]}
             for(i in x.indices){
@@ -242,8 +246,18 @@ internal object HunterCorrelatedTransitDiagnostic {
                 val expected=i*coeff[2]/norm
                 val err= sqrt(maxOf(0.0,rawI-cost))/norm
                 if(listOf(residual,expected,err).any{!it.isFinite()})return null
+                // Exact linear fit on the remaining innovation rows, with
+                // all nuisance parameters re-estimated on those rows. This
+                // never changes A's timing or the frozen OU transformation.
+                val remainder=Array(coeff.size){m->DoubleArray(coeff.size){n->
+                    normal[m][n]-b.normal[m][n]}}
+                val remainingRhs=DoubleArray(coeff.size){k->rhs[k]-b.rhs[k]}
+                val reduced=solveNormal(remainder,remainingRhs,rows-b.rows,emptyMap())
+                val reducedError=reduced?.contrastError(DoubleArray(coeff.size-2).also{it[0]=1.0})
+                    ?.takeIf{it.isFinite()&&it>0}
                 FixedCycleEvidence(cycle,b.rows,coverage[cycle]?:0,i/info,expected+residual,
-                    expected,residual,err.takeIf{it>0})
+                    expected,residual,err.takeIf{it>0},reduced?.coeff?.get(2)?.takeIf{reducedError!=null},
+                    reducedError)
             }
             return FixedCycleConsistency(score,info,results.sumOf{it.observedScore},results)
         }
@@ -318,7 +332,13 @@ internal object HunterCorrelatedTransitDiagnostic {
             used++
         }
         checkCancelled()
-        if (used <= ncol) return null
+        return solveNormal(normal,rhs,used,blocks)
+    }
+
+    private fun solveNormal(normal: Array<DoubleArray>,rhs: DoubleArray,used: Long,
+        blocks: Map<Long,BlockStats>): SolvedProfiles? {
+        val ncol=rhs.size
+        if(used<=ncol)return null
         // Standardize before Cholesky so a long time coordinate does not
         // dominate the floating-point condition check. Reject singular fits.
         val q = DoubleArray(ncol) { sqrt(normal[it][it]) }
@@ -347,6 +367,6 @@ internal object HunterCorrelatedTransitDiagnostic {
         }
         for (i in coeff.indices) coeff[i] /= q[i]
         if (coeff.any { !it.isFinite() }) return null
-        return SolvedProfiles(coeff,q,l,used,blocks)
+        return SolvedProfiles(coeff,q,l,used,blocks,normal,rhs)
     }
 }

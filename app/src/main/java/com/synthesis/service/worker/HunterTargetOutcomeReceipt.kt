@@ -158,6 +158,186 @@ internal object HunterTargetOutcomeReceipt {
             .put("completeSearchFamilyMaximum",JSONObject.NULL)
             .put("completeSearchFamilyMaximumStatus","UNAVAILABLE_FULL_FAMILY_NOT_CERTIFIED")
     }
+    /** Exact ordered roster for THIS operational scope, including EB
+     * exclusions. Stream the canonical binary manifest into existing outcome
+     * custody and bind its SHA; no duplicated in-memory TIC array. */
+    fun rosterIdentity(eligible: List<Long>, withheld: List<Long>, input: String,
+                       campaign: String, seedPair: String, policy: String,
+                       analysisRevision: String, writer: JSONObject,
+                       outcomeRoot: File? = null, checkActive: () -> Unit = {}): JSONObject {
+        val md=MessageDigest.getInstance("SHA-256")
+        val dir=outcomeRoot?.toPath()?.resolve("rosters")
+        dir?.let{Files.createDirectories(it)}
+        val tmp=dir?.let{Files.createTempFile(it,"roster-",".part")}
+        val file=tmp?.let{java.io.FileOutputStream(it.toFile())}
+        val sink=file ?: object: java.io.OutputStream(){ override fun write(b:Int)=Unit }
+        try {
+            java.io.DataOutputStream(java.security.DigestOutputStream(java.io.BufferedOutputStream(sink),md)).use { out ->
+                out.writeUTF("SINTESYS_OPERATIONAL_ROSTER_V1")
+                out.writeUTF(input);out.writeUTF(campaign);out.writeUTF(seedPair)
+                out.writeUTF(policy);out.writeUTF(analysisRevision)
+                val buildKeys=writer.keys().asSequence().toList().sorted()
+                require(buildKeys.size<=64){"Roster writer metadata schema"}
+                out.writeInt(buildKeys.size)
+                for(k in buildKeys){out.writeUTF(k);out.writeUTF(writer.opt(k)?.let { if(it==JSONObject.NULL) "NULL" else it.javaClass.simpleName+":"+it.toString() } ?: "ABSENT")}
+                out.writeInt(eligible.size);out.writeInt(withheld.size)
+                var a=0;var b=0;var previous=0L
+                while(a<eligible.size || b<withheld.size){
+                    if((a+b)%4096==0)checkActive()
+                    val admit=b==withheld.size || (a<eligible.size && eligible[a]<withheld[b])
+                    val tic=if(admit) eligible[a++] else withheld[b++]
+                    require(tic>previous){"Roster must be strictly sorted and disjoint"}
+                    out.writeLong(tic);out.writeBoolean(admit);previous=tic
+                }
+                checkActive();out.flush();file?.fd?.sync()
+            }
+            val hash=md.digest().joinToString(""){"%02x".format(it)}
+            if(tmp!=null){
+                val dest=dir.resolve("$hash.roster")
+                if(!Files.exists(dest,LinkOption.NOFOLLOW_LINKS))
+                    Files.move(tmp,dest,java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS) || fileSha(dest,checkActive)!=hash)
+                    throw IOException("Roster evidence integrity")
+            }
+            return JSONObject().put("scope","CURRENT_OPERATIONAL_ROSTER_DIGEST_NOT_FROZEN_VALIDATION_FRAME")
+                .put("identitySha256",hash)
+                .put("eligibleCount",eligible.size).put("withheldByEbPolicyCount",withheld.size)
+                .put("totalRosterCount",eligible.size.toLong()+withheld.size)
+                .put("policy",policy).put("analysisRevision",analysisRevision)
+                .put("serialization","SINTESYS_OPERATIONAL_ROSTER_V1_BIG_ENDIAN_SORTED_TIC_WITH_POLICY_BIT")
+                .put("exactIdListArchivedHere",tmp!=null)
+        }finally{if(tmp!=null)Files.deleteIfExists(tmp)}
+    }
+
+    private fun fileSha(path:java.nio.file.Path,check:()->Unit={}):String {
+        val md=MessageDigest.getInstance("SHA-256")
+        Files.newInputStream(path).use { stream ->
+            val bytes=ByteArray(8192)
+            while(true){check();val n=stream.read(bytes);if(n<0)break;md.update(bytes,0,n)}
+        }
+        return md.digest().joinToString(""){"%02x".format(it)}
+    }
+    data class RosterReadSummary(var verified:Long=0,var rejected:Long=0,var memberRows:Long=0)
+    /** A SHA-authenticated manifest is parsed twice: validate entire structure
+     * before emitting any row, then stream exact header and members. If a
+     * concurrent mutation or writer failure occurs, abort rather than certify
+     * a partial export. No size cap or whole-manifest RAM allocation. */
+    fun forEachRoster(root:File?,consume:(String,JSONObject)->Unit):RosterReadSummary{
+        val stats=RosterReadSummary()
+        val dir=root?.toPath()?.resolve("rosters") ?: return stats
+        if(!Files.exists(dir,LinkOption.NOFOLLOW_LINKS))return stats
+        if(!Files.isDirectory(dir,LinkOption.NOFOLLOW_LINKS)){stats.rejected++;return stats}
+        fun parse(path:java.nio.file.Path,hash:String,emit:Boolean):Long {
+            val md=MessageDigest.getInstance("SHA-256")
+            java.io.DataInputStream(java.security.DigestInputStream(java.io.BufferedInputStream(Files.newInputStream(path)),md)).use { input ->
+                if(input.readUTF()!="SINTESYS_OPERATIONAL_ROSTER_V1")throw IOException("Roster schema")
+                val header=JSONObject().put("recordType","HEADER")
+                    .put("sourceIdentity",input.readUTF()).put("campaign",input.readUTF()).put("seedPair",input.readUTF())
+                    .put("policy",input.readUTF()).put("analysisRevision",input.readUTF())
+                val count=input.readInt()
+                if(count !in 0..64 || count.toLong()>Files.size(path)/4)throw IOException("Roster build fields")
+                val build=JSONArray();var prior=""
+                repeat(count){
+                    val k=input.readUTF();val v=input.readUTF()
+                    if(k.isBlank() || k<=prior)throw IOException("Roster build order")
+                    prior=k;build.put(JSONObject().put("key",k).put("serializedValue",v))
+                }
+                val a=input.readInt();val b=input.readInt()
+                val total=a.toLong()+b
+                if(a<0||b<0||total>Files.size(path)/9)throw IOException("Roster count")
+                header.put("writerFields",build).put("eligibleCount",a).put("withheldCount",b)
+                    .put("scope","OPERATIONAL_NOT_FROZEN_NULL_CONTROL")
+                if(emit)consume(hash,header)
+                var prev=0L;var admitted=0L;var i=0L
+                while(i<total){
+                    val tic=input.readLong();val status=input.readUnsignedByte()
+                    if(tic<=prev||status !in 0..1)throw IOException("Roster member order or status")
+                    val eligible=status==1
+                    if(eligible)admitted++
+                    if(emit)consume(hash,JSONObject().put("recordType","MEMBER").put("tic",tic).put("eligible",eligible))
+                    prev=tic;i++
+                }
+                if(admitted!=a.toLong() || input.read()!=-1)throw IOException("Roster member count")
+                if(md.digest().joinToString(""){"%02x".format(it)}!=hash)throw IOException("Roster digest")
+                return total
+            }
+        }
+        Files.newDirectoryStream(dir,"*.roster").use { files ->
+            for(path in files){
+                val hash=path.fileName.toString().removeSuffix(".roster")
+                if(!hash.matches(identityPattern)||!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)){
+                    stats.rejected++;continue
+                }
+                val n=try{parse(path,hash,false)}catch(_:IOException){stats.rejected++;continue}
+                // Output exceptions and unexpected file changes are not suppressed.
+                if(parse(path,hash,true)!=n)throw IOException("Roster changed during export")
+                stats.verified++;stats.memberRows+=n
+            }
+        }
+        return stats
+    }
+
+    /** Per-attempt operational coverage, NOT a global search-family maximum.
+     * Unvisited conditional paths are never converted into negatives. State
+     * records completed grids before a later exception can discard Search.
+     * Historical outcomes remain compatible and earlier attempt receipts remain
+     * independently content-addressed. */
+    class AnalysisTrace {
+        private data class Lane(val pass:Int,val name:String)
+        private val states=linkedMapOf<Lane,JSONObject>()
+        private val grids=mutableListOf<JSONObject>()
+        private var pass=0
+        private val periodic=listOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY",
+            "DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW",
+            "ASTROPY_REFIT","ALTERNATE_REFIT","STANDARD_FIXED_B_AND_MORPHOLOGY","CATALOG_ASSOCIATION",
+            "SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION")
+        private fun declare(p:Int,lane:String,status:String) {
+            states.putIfAbsent(Lane(p,lane),JSONObject().put("pass",p).put("lane",lane).put("status",status))
+        }
+        init {
+            for(lane in listOf("CAMPAIGN_PREFLIGHT","PHOTOMETRY_A","PHOTOMETRY_B","MONO_SCREEN"))
+                declare(0,lane,"NOT_REACHED_OR_POLICY_UNRESOLVED")
+        }
+        fun beginPass(p:Int,native:Boolean){
+            require(p>0);pass=p
+            for(lane in periodic){
+                val nativeOnly=lane in listOf("SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY",
+                    "DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+                val firstOnly=lane in listOf("DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+                declare(p,lane,if(nativeOnly && !native || firstOnly && p!=1)
+                    "NOT_APPLICABLE_TO_DECLARED_POLICY" else "NOT_REACHED_OR_POLICY_UNRESOLVED")
+            }
+        }
+        fun note(lane:String,status:String,detail:JSONObject?=null,atPass:Int=pass) {
+            require(lane.isNotBlank() && status.isNotBlank() && atPass>=0)
+            val row=JSONObject().put("pass",atPass).put("lane",lane).put("status",status)
+            if(detail!=null)row.put("detail",JSONObject(detail.toString()))
+            states[Lane(atPass,lane)]=row
+        }
+        fun reviewReceipt(lane:String,hash:String,status:Any?) {
+            require(hash.matches(identityPattern))
+            val key=Lane(pass,lane)
+            val prior=states[key]?.optJSONObject("detail")?.optJSONArray("receipts") ?: JSONArray()
+            prior.put(JSONObject().put("sha256",hash).put("reviewStatus",status ?: JSONObject.NULL))
+            note(lane,"REVIEW_RECEIPTS_RETAINED",JSONObject().put("receipts",prior))
+        }
+        fun grid(grid:JSONObject){
+            val p=gridCount(grid,"pass") ?: pass
+            val lane=grid.optString("band")
+            val small=compactGrid(grid)
+            val complete=completedGrid(grid)
+            note(lane,if(complete) "GRID_RETURNED_COMPLETE" else "GRID_RETURNED_INCOMPLETE",small,p)
+            if(complete)grids.add(small)
+        }
+        fun completedGrids():List<JSONObject> = grids.map{JSONObject(it.toString())}
+        fun snapshot():JSONObject=JSONObject()
+            .put("scope","OBSERVED_CURRENT_ATTEMPT_LANES_NOT_FULL_FAMILY")
+            .put("declaredPasses",pass)
+            .put("lanes",JSONArray(states.values.map{JSONObject(it.toString())}))
+            .put("completeFamilyStatus","UNRESOLVED_NOT_FULL_WORKER")
+            .put("completeFamilyMaximum",JSONObject.NULL)
+    }
+
     data class ReadSummary(val directoryPresent: Boolean, var verified: Long = 0, var rejected: Long = 0,
                            var unreadableShards: Int = 0, var oversized: Long = 0)
     /** One immutable receipt at a time; oversized/corrupt records stay on

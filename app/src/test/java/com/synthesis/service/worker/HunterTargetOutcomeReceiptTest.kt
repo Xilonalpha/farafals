@@ -153,6 +153,45 @@ class HunterTargetOutcomeReceiptTest {
         assertTrue(rangeConflict.isNull("completeSearchFamilyMaximum"))
     }
 
+    @Test fun operationalRosterDigestBindsOrderingExclusionsAndBuildWithoutClaimingFrozenNulls() {
+        val writer=JSONObject().put("source_exact_git_commit","a".repeat(40)).put("state","CLEAN")
+        fun roster(a:List<Long> = listOf(1L,5L), b:List<Long> = listOf(3L), rev:String="r1",
+                   build:JSONObject=writer,source:String="sha")=
+            HunterTargetOutcomeReceipt.rosterIdentity(a,b,source,"campaign","pair","policy",rev,build)
+        val r=roster()
+        assertEquals(2,r.getInt("eligibleCount"));assertEquals(1,r.getInt("withheldByEbPolicyCount"))
+        assertEquals(3L,r.getLong("totalRosterCount"))
+        assertFalse(r.getBoolean("exactIdListArchivedHere"))
+        fun h(x:JSONObject)=x.getString("identitySha256")
+        assertEquals(h(r),h(roster(build=JSONObject().put("state","CLEAN").put("source_exact_git_commit","a".repeat(40)))))
+        assertNotEquals(h(r),h(roster(a=listOf(1L,3L),b=listOf(5L))))
+        assertNotEquals(h(r),h(roster(rev="r2")))
+        assertNotEquals(h(r),h(roster(source="new source")))
+        assertNotEquals(h(r),h(roster(build=JSONObject().put("state","DIRTY"))))
+        assertThrows(IllegalArgumentException::class.java){roster(a=listOf(5L,1L))}
+        assertThrows(IllegalArgumentException::class.java){roster(a=listOf(1L,3L))}
+    }
+    @Test fun partialAttemptRetainsCompletedGridsAndExplainsUnvisitedLanesWithoutCertifyingFamily() {
+        val trace=HunterTargetOutcomeReceipt.AnalysisTrace()
+        trace.beginPass(1,true)
+        trace.grid(scoreGrid(1,1.3,0.01))
+        trace.note("DENSE_PHASE_REVIEW_ONLY","PENDING_GRID",JSONObject().put("completedGridPoints",4))
+        trace.reviewReceipt("SHORT_PERIOD","a".repeat(64),"NO_SIGNIFICANT_TRANSIT")
+        trace.reviewReceipt("SHORT_PERIOD","b".repeat(64),"SIGNIFICANT_TRANSIT")
+        trace.beginPass(2,true)
+        val v=trace.snapshot();val lanes=v.getJSONArray("lanes")
+        val rows=(0 until lanes.length()).map(lanes::getJSONObject).associateBy { it.getInt("pass") to it.getString("lane") }
+        assertEquals("GRID_RETURNED_COMPLETE",rows.getValue(1 to "STANDARD").getString("status"))
+        assertEquals("PENDING_GRID",rows.getValue(1 to "DENSE_PHASE_REVIEW_ONLY").getString("status"))
+        assertEquals("NOT_APPLICABLE_TO_DECLARED_POLICY",rows.getValue(2 to "DENSE_PHASE_REVIEW_ONLY").getString("status"))
+        assertEquals("NOT_REACHED_OR_POLICY_UNRESOLVED",rows.getValue(1 to "SPATIAL_AND_EXTERNAL_VETTING").getString("status"))
+        assertEquals(2,rows.getValue(1 to "SHORT_PERIOD").getJSONObject("detail").getJSONArray("receipts").length())
+        assertEquals(1,trace.completedGrids().size)
+        assertTrue(v.isNull("completeFamilyMaximum"))
+        assertEquals("UNRESOLVED_NOT_FULL_WORKER",v.getString("completeFamilyStatus"))
+        assertEquals(0,HunterTargetOutcomeReceipt.AnalysisTrace().completedGrids().size)
+    }
+
     @Test fun noSignalIsNotCalibratedNegative() {
         val x=record("WORKER_RETURNED_PRECOMMIT",science="hunter1|A_BELOW_THRESHOLD",cursor="hunter1|A_BELOW_THRESHOLD",candidates=0,saved=0,alerts=0)
         assertEquals(0,x.getInt("workerCandidateCountBeforeHistory"))

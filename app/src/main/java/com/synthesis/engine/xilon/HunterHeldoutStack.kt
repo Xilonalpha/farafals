@@ -1,6 +1,7 @@
 package com.synthesis.engine.xilon
 
 import kotlin.math.sqrt
+import kotlin.math.hypot
 
 /**
  * Fixed-A sector contrasts with inverse conditional variance weights.
@@ -36,8 +37,82 @@ internal object HunterHeldoutStack {
     data class SectorJointEvidence(val sector: Int, val fit: HunterCorrelatedTransitDiagnostic.FixedJointFit?)
     data class JointContrast(val phase: Double, val coveredSectorWindows: Int, val signedDepth: Evidence?,
                              val primaryMinusControl: Evidence?, val leaveOneSectorOut: List<Evidence>)
+    /** Contributions are in depth units, not independent event detections.
+     * Each block is tagged by sector AND absolute A cycle. */
+    data class PooledCycleEvidence(val sector: Int, val cycle: Long, val rows: Long,
+        val primaryTemplateRows: Int, val informationFraction: Double,
+        val observedDepthContribution: Double, val expectedDepthContribution: Double,
+        val commonDepthResidual: Double, val residualErrorUpperBoundUnknownSectorCovariance: Double,
+        val independenceOnlyResidualError: Double, val excludeInnovationBlock: Evidence?)
+    data class PooledCycleReview(val primary: Evidence, val conservativeConditionalScore: Double,
+        val independenceOnlyConditionalScore: Double, val sumObservedDepthContribution: Double,
+        val cycles: List<PooledCycleEvidence>)
     data class CoherentReview(val status: String, val sectors: List<SectorJointEvidence>,
-                              val allSelectedSectorsFit: Boolean, val phases: List<JointContrast>)
+                              val allSelectedSectorsFit: Boolean, val phases: List<JointContrast>,
+                              val pooledCycles: PooledCycleReview? = null)
+
+    /**
+     * Inverse conditional variance weighted common-depth estimator. Unknown
+     * cross-sector covariance is allowed; its error upper bound uses the
+     * triangle inequality, not an independence assertion. The conditional score
+     * is therefore not a calibrated significance or a probability.
+     *
+     * Let sector s have fitted depth d_s, conditional sigma_s, fixed normalized
+     * weight a_s, and within-sector normalized block residual r_j (orthogonal
+     * to d_s under its fixed covariance). For block information fraction f_j
+     * the contribution to pooled depth D is a_s*(f_j*d_s+sigma_s*r_j).
+     * Its residual against common depth D is a_s*sigma_s*r_j +
+     * a_s*f_j*(d_s-D). Within-sector residual and depth have zero covariance;
+     * other sectors may be arbitrarily correlated. Upper residual SD is:
+     * a_s*[sigma_s*hypot(sd(r_j),f_j*(1-a_s)) +
+     * f_j*sum_{t!=s} a_t sigma_t].
+     * No assumption of independence across either cycles or sectors.
+     */
+    internal fun poolCycles(sectors: List<SectorJointEvidence>,checkCancelled: ()->Unit={}): PooledCycleReview? {
+        if(sectors.isEmpty())return null
+        val measurements=sectors.map{s->
+            val phase=s.fit?.phases?.firstOrNull{it.phase==0.0}?:return null
+            Measurement(s.sector,phase.signedDepth,phase.conditionalError)
+        }
+        val pooled=combine(measurements)?:return null
+        val scale=measurements.minOf{it.conditionalError}
+        val weights=measurements.map{(scale/it.conditionalError).let{q->q*q}}
+        val norm=weights.sum()
+        val a=weights.map{it/norm}
+        val cycles=ArrayList<PooledCycleEvidence>()
+        for((s,sector) in sectors.withIndex()){
+            checkCancelled()
+            val fit=sector.fit?.cycleConsistency?:return null
+            val sigma=measurements[s].conditionalError
+            val d=measurements[s].depth
+            val otherErrors=measurements.indices.filter{it!=s}.map{a[it]*measurements[it].conditionalError}
+            val otherUpper=otherErrors.sum()
+            val otherIndependent=otherErrors.fold(0.0,::hypot)
+            for(c in fit.cycles){
+                checkCancelled()
+                val f=c.informationFraction
+                val residualSigma=c.conditionalResidualError?:0.0 // exact zero in this valid fit
+                if(!f.isFinite()||f<0||!residualSigma.isFinite()||residualSigma<0)return null
+                val contribution=a[s]*sigma*c.observedScore
+                val expected=a[s]*f*pooled.depth
+                val local=a[s]*sigma*hypot(residualSigma,f*(1-a[s]))
+                val upper=local+a[s]*f*otherUpper
+                val independent=hypot(local,a[s]*f*otherIndependent)
+                val residual=a[s]*(sigma*c.consistencyResidual+f*(d-pooled.depth))
+                if(listOf(contribution,expected,upper,independent,residual).any{!it.isFinite()})return null
+                val excluded=if(c.leaveOneBlockDepth==null||c.leaveOneBlockConditionalError==null)null else
+                    combine(measurements.mapIndexed{j,m->if(j==s)m.copy(depth=c.leaveOneBlockDepth,
+                        conditionalError=c.leaveOneBlockConditionalError) else m})
+                cycles+=PooledCycleEvidence(sector.sector,c.cycle,c.rows,c.primaryTemplateRows,
+                    a[s]*f,contribution,expected,residual,upper,independent,excluded)
+            }
+        }
+        val conservative=pooled.depth/pooled.covarianceAgnosticConditionalErrorUpperBound
+        val independent=pooled.depth/pooled.independenceOnlyConditionalError
+        val sum=cycles.sumOf{it.observedDepthContribution}
+        if(listOf(conservative,independent,sum).any{!it.isFinite()})return null
+        return PooledCycleReview(pooled,conservative,independent,sum,cycles)
+    }
 
     /**
      * A-frozen held-out joint-profile analysis. The input A intervals are
@@ -89,6 +164,6 @@ internal object HunterHeldoutStack {
             JointContrast(phase,phaseRows.sumOf{it.second.coveredWindows},
                 combine(depths),combine(differences),loo)
         }
-        return CoherentReview("EVALUATED_FIXED_A_JOINT_CONTROL_STACK_REVIEW_ONLY",sectors,true,phases)
+        return CoherentReview("EVALUATED_FIXED_A_JOINT_CONTROL_STACK_REVIEW_ONLY",sectors,true,phases,poolCycles(sectors,checkCancelled))
     }
 }
