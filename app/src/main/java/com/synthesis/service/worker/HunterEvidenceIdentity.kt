@@ -193,6 +193,33 @@ internal object HunterEvidenceIdentity {
         return first == null || second == null || first < second
     }
 
+    /** Local Hunter has no calibrated FAP, FPP or NFPP. The raw archive
+     * remains intact, but a receipt with an unsupported probability claim is
+     * not trusted evidence or allowed to suppress later observations. Explicit
+     * official mission statistics use their separate event-linked provenance;
+     * generic nested local probability names are not such provenance. */
+    fun localProbabilityScope(o: JsonObject, allowLegacyNullStatus: Boolean = false): Boolean {
+        val unavailable = "UNAVAILABLE_NOT_ESTIMATED"
+        val statuses = setOf("fapstatus", "fppstatus", "nfppstatus")
+        val values = setOf("fap", "fpp", "nfpp", "falsealarmprobability",
+            "falsepositiveprobability", "nearbyfalsepositiveprobability")
+        fun isUnavailable(v: JsonElement) = v.isJsonPrimitive && v.asJsonPrimitive.isString &&
+            v.asString == unavailable
+        fun visit(node: JsonElement): Boolean = when {
+            node.isJsonObject -> node.asJsonObject.entrySet().all { (key, value) ->
+                val name = key.filterNot { it == '_' || it == '-' }.lowercase(java.util.Locale.ROOT)
+                when (name) {
+                    in statuses -> isUnavailable(value) || allowLegacyNullStatus && value.isJsonNull
+                    in values -> value.isJsonNull || isUnavailable(value)
+                    else -> visit(value)
+                }
+            }
+            node.isJsonArray -> node.asJsonArray.all(::visit)
+            else -> true
+        }
+        return visit(o)
+    }
+
     fun review(o: JsonObject): Boolean {
         if (text(o, "review") != REVIEW) return false
         val e = ephemeris(o) ?: return false
@@ -201,7 +228,7 @@ internal object HunterEvidenceIdentity {
         // not a signed contrast, and must be positive and below total extinction.
         if (o.has("depth") && finite(o, "depth")?.let(::depthIsPhysical) != true) return false
         if (o.has("catalogDisposition") && text(o, "catalogDisposition").isNullOrBlank()) return false
-        if (o.has("fapStatus") && text(o, "fapStatus") != "UNAVAILABLE_NOT_ESTIMATED") return false
+        if (!localProbabilityScope(o)) return false
         val a = text(o,"shaA")?.takeIf(hashPattern::matches) ?: return false
         val b = text(o,"shaB")?.takeIf(hashPattern::matches) ?: return false
         if (a == b) return false
@@ -230,7 +257,7 @@ internal object HunterEvidenceIdentity {
         val tic = integer(o,"tic")?.takeIf { it > 0 } ?: return false
         if (text(o,"scope") != MONO ||
             o.get("periodDays")?.isJsonNull == false ||
-            o.has("fapStatus") && text(o, "fapStatus") != "UNAVAILABLE_NOT_ESTIMATED") return false
+            !localProbabilityScope(o)) return false
         val dips = o.get("candidateDips")?.takeIf(JsonElement::isJsonArray)?.asJsonArray ?: return false
         if (dips.size() != 1) return false
         val dip = dips[0].takeIf(JsonElement::isJsonObject)?.asJsonObject ?: return false

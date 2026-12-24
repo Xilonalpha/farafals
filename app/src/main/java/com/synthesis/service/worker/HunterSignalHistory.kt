@@ -20,7 +20,7 @@ internal object HunterSignalHistory {
     private fun usable(row: com.google.gson.JsonObject, expectedTic: Long?): Boolean {
         val e = HunterEvidenceIdentity.ephemeris(row) ?: return false
         if (expectedTic != null && e.tic != expectedTic) return false
-        if (HunterEvidenceIdentity.window(row,e) == null) return false
+        if (HunterEvidenceIdentity.window(row,e) == null || !HunterEvidenceIdentity.localProbabilityScope(row)) return false
         if (!timingOnly(row))
             return HunterEvidenceIdentity.review(row)
         // Historical analytical/cache-only rows may match ephemerides, but cannot export as reviews.

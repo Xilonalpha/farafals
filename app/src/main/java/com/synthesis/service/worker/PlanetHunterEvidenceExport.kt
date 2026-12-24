@@ -1,4 +1,5 @@
 package com.synthesis.service.worker
+import org.json.JSONObject
 
 import java.io.Writer
 import java.io.StringWriter
@@ -26,6 +27,9 @@ internal object PlanetHunterEvidenceExport {
 
     private fun obj(s: String?) = HunterEvidenceIdentity.obj(s)
     private fun review(s: Snapshot): JsonObject? = obj(s.savedReview)?.takeIf(HunterEvidenceIdentity::review)
+    private fun lastRun(s: Snapshot): JsonObject? = obj(s.lastSourceReceipt)?.takeIf {
+        HunterEvidenceIdentity.localProbabilityScope(it, allowLegacyNullStatus = true)
+    }
     private const val TARGET_IDENTITY_SCOPE = "ARCHIVE_TIC_TARGET_APERTURE_NOT_VERIFIED_ASTROPHYSICAL_ORIGIN"
     private const val TARGET_OUTCOME_SCOPE = "LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT"
     private const val TARGET_SCORE_SCOPE = "OBSERVED_COMPLETED_BLS_GRIDS_ONLY_NO_FAMILY_MAXIMUM_OR_FAP"
@@ -41,8 +45,10 @@ internal object PlanetHunterEvidenceExport {
                     HunterEvidenceIdentity.text(it,"calibrationEndpointStatus")=="UNRESOLVED_NOT_FULL_WORKER" &&
                     HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED" &&
                     HunterEvidenceIdentity.text(it,"nullAdjudication")=="NOT_PERFORMED" &&
-                    listOf("fppStatus","nfppStatus").all { field -> !it.has(field) ||
-                        HunterEvidenceIdentity.text(it,field)=="UNAVAILABLE_NOT_ESTIMATED" } &&
+                    HunterEvidenceIdentity.localProbabilityScope(it) &&
+                    (!it.has("terminalFamilyEndpoint") || runCatching {
+                        HunterTargetOutcomeReceipt.validTerminalEndpointForExport(JSONObject(raw))
+                    }.getOrDefault(false)) &&
                     (!it.has("analysisLaneTrace") ||
                         it.get("analysisLaneTrace")?.takeIf{ e -> e.isJsonObject }?.asJsonObject?.let { trace ->
                             HunterEvidenceIdentity.text(trace,"scope")=="OBSERVED_CURRENT_ATTEMPT_LANES_NOT_FULL_FAMILY" &&
@@ -147,8 +153,7 @@ internal object PlanetHunterEvidenceExport {
                 HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_UNPROMOTED_V1" &&
                     (HunterEvidenceIdentity.integer(it,"tic") ?: 0L)>0L &&
                     it.get("diagnostic")?.isJsonObject==true &&
-                    (it.get("fapStatus") == null || it.get("fapStatus").isJsonNull ||
-                        HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED")
+                    HunterEvidenceIdentity.localProbabilityScope(it, allowLegacyNullStatus = true)
             }
             if(row==null) false else {consume(hash,raw,row);true}
         }
@@ -209,7 +214,7 @@ internal object PlanetHunterEvidenceExport {
             if (selectedTic != null) hotRows(s.signalHistory,selectedTic)
                 .distinctBy(HunterEvidenceIdentity::canonicalHash).forEach(hostHistory::add)
             add("same_host_signal_history", hostHistory)
-            add("last_run_receipt",obj(s.lastSourceReceipt) ?: JsonNull.INSTANCE)
+            add("last_run_receipt",lastRun(s) ?: JsonNull.INSTANCE)
         }
         val header = gson.toJson(root).trimEnd()
         output.write(header.dropLast(1))
@@ -343,7 +348,7 @@ internal object PlanetHunterEvidenceExport {
             val source=when {
                 mono != null -> null
                 candidate != null -> candidate.get("roster")?.takeIf { it.isJsonObject }?.asJsonObject
-                else -> obj(s.lastSourceReceipt)
+                else -> lastRun(s)
             }
             val values=listOf(if (mono!=null) "SINGLE_DIP_SCREEN_ONLY"
                 else if (candidate!=null) "LOCAL_REVIEW_NOT_CONFIRMED"
@@ -372,7 +377,7 @@ internal object PlanetHunterEvidenceExport {
         var written = false
         for (candidate in receipts(s, audit)) { row(candidate); written = true }
         for (mono in monoScreens(s, audit)) { row(null,mono); written = true }
-        val lastRun = obj(s.lastSourceReceipt)
+        val lastRun = lastRun(s)
         if (!written || lastRun?.has("scopeNotEvaluated") == true || lastRun?.has("ebWithheld") == true)
             row(null)
         val unpromotedAudit=unpromoted(s){hash,raw,record->

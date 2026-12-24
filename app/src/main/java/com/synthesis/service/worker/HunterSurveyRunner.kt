@@ -680,7 +680,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                 .put("inputIdentity",inputDigest).put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
                 .put("discoveryProducts",a.receipt()).put("validationProducts",holdout.receipt())
-                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("diagnostic",review)
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+                .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED").put("diagnostic",review)
             val payload = receipt.toString().toByteArray(Charsets.UTF_8)
             checkResources(payload.size)
             state.checkActive()
@@ -694,6 +695,7 @@ internal class HunterSurveyRunner @Inject constructor(
         }
         fun retainShortReview(review: JSONObject): String = retainPassReview(review,"SHORT_PERIOD")
         fun terminal(kind: Kind, unvetted: JSONObject? = null): Search {
+            state.analysisTrace.closePass(kind.name)
             val evidence = unvetted ?: shortBandReview?.let { JSONObject() }
             shortBandReview?.let { evidence?.put("shortPeriodReview", it) }
             if (evidence != null) {
@@ -715,7 +717,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 campaignSelection = selection?.second?.put("eligibility", CampaignEligibility.ELIGIBLE.name))
         }
         val limit = if (p.multi) HunterResiduals.MULTI_GRID_WORK else HunterResiduals.MAX_GRID_WORK
-        var spent = 0L
+        val gridWorkChunks = HunterExecutionPolicy.GridWorkChunks(limit)
         var pass = 1
         while (true) {
             currentCoroutineContext().ensureActive()
@@ -1127,7 +1129,11 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("completedGridPoints", completed).put("remainingGridPoints", wanted.gridPoints - completed)
                     .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
                     .put("requiredGridPoints", if (wanted.requiredGridPoints.isFinite()) wanted.requiredGridPoints else JSONObject.NULL)
-                    .put("requestedWork", wanted.gridWork(residualA.size,resolution)).put("spentWork", spent)
+                    .put("requestedWork", wanted.gridWork(residualA.size,resolution))
+                    .put("spentWork",gridWorkChunks.chunkSpent)
+                    .put("attemptWorkSpent",gridWorkChunks.attemptSpent)
+                    .put("workChunkRenewals",gridWorkChunks.renewals)
+                    .put("workLimitScope","DURABLE_COMPUTE_CHUNK_WITH_WALL_TIME_SLICE")
                     .put("limitWork", limit).put("executed", completed == wanted.gridPoints)
                 var spectrumIdentity: ByteArray? = null
                 fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false): PendingGrid {
@@ -1166,22 +1172,40 @@ internal class HunterSurveyRunner @Inject constructor(
                         var output: TessFitsLightCurveEngine.BlsOutput?
                         do {
                             val completed = spectrum.count
-                            if (state.source == HunterRunSource.MANUAL_FOREGROUND && limit - spent < costPerPoint)
-                                spent = 0L
-                            val allowance = ((limit - spent) / costPerPoint).coerceAtLeast(0)
-                            val stop = (completed + allowance).coerceAtMost(wanted.gridPoints.toLong()).toInt()
-                            if (completed < wanted.gridPoints && stop == completed)
-                                throw pendingGrid(completed,"BUDGET")
+                            val previousRenewals=gridWorkChunks.renewals
+                            val stop=gridWorkChunks.nextStop(completed,wanted.gridPoints,costPerPoint,sliceExpired())
+                                ?:run {
+                                    if(BuildConfig.DEBUG)Log.i("HunterTransport",
+                                        "HUNTER_GRID_WALL_SLICE_YIELD band=$band completed=$completed requested=${wanted.gridPoints}")
+                                    throw pendingGrid(completed,"TIME_SLICE")
+                                }
+                            // Renew the existing bounded compute quota locally
+                            // after the preceding durable chunk, not another
+                            // full WorkManager attempt/re-download. The actual
+                            // wall deadline and resource checks stay in force.
+                            if(gridWorkChunks.renewals!=previousRenewals){
+                                checkResources(256 * 8)
+                                resumeContext.ensureActive()
+                                state.checkActive()
+                                if (BuildConfig.DEBUG) Log.i("HunterTransport",
+                                    "HUNTER_GRID_CHUNK_RENEWED band=$band completed=$completed requested=${wanted.gridPoints}")
+                            }
+                            if(completed<wanted.gridPoints)check(stop>completed)
                             state.analyze(p.tic)
                             val context = currentCoroutineContext()
                             var latest = completed
                             output = engine.scanBoxLeastSquares(residualA, wanted.minimum, wanted.maximum,
                                 wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview && !denseReview,
                                 adaptiveRegions = native && !denseReview, resolution=resolution, onCommit = { count ->
-                                    spent += (count - latest) * costPerPoint
-                                    latest = count
+                                    check(count<=stop && count==spectrum.count)
+                                    gridWorkChunks.committed(latest,count,costPerPoint)
+                                    latest=count
                                     if (count < wanted.gridPoints) {
-                                        if (sliceExpired()) throw pendingGrid(count,"TIME_SLICE")
+                                        if (sliceExpired()) {
+                                            if(BuildConfig.DEBUG)Log.i("HunterTransport",
+                                                "HUNTER_GRID_WALL_SLICE_YIELD band=$band completed=$count requested=${wanted.gridPoints}")
+                                            throw pendingGrid(count,"TIME_SLICE")
+                                        }
                                         checkResources(256 * 8)
                                     }
                                 },
@@ -1189,11 +1213,13 @@ internal class HunterSurveyRunner @Inject constructor(
                                 context.ensureActive()
                                 state.checkActive()
                             }
-                            if (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND) spent = 0L
-                        } while (output == null && state.source == HunterRunSource.MANUAL_FOREGROUND)
-                        if (output == null)
-                            throw pendingGrid(spectrum.count,"BUDGET")
-                        output to spectrum.count
+                            if(output==null){
+                                // A partial return is legal only after exact
+                                // durable progress to this chunk's stop.
+                                check(spectrum.count==stop && stop>completed)
+                            }
+                        } while (output == null)
+                        requireNotNull(output) to spectrum.count
                     }
                 } catch (e: IOException) {
                     throw HunterResumableTransport.LocalStorage(e)
@@ -1243,11 +1269,20 @@ internal class HunterSurveyRunner @Inject constructor(
             // Native discovery campaigns cover a separate short band without changing
             // any automatic acceptance rule or deriving a mask from that fit.
             if (native) {
-                val bands = listOfNotNull(
-                    HunterResiduals.periodWindow(baseline, spanB, pass, shortBand = true),
-                    HunterResiduals.ultraWindow(baseline, spanB, pass)
-                )
+                val shortWindow=HunterResiduals.periodWindow(baseline,spanB,pass,shortBand=true)
+                val ultraWindow=HunterResiduals.ultraWindow(baseline,spanB,pass)
+                if(shortWindow==null){
+                    state.analysisTrace.note("SHORT_REVIEW_ONLY","NO_ELIGIBLE_WINDOW")
+                    state.analysisTrace.note("SHORT_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
+                }
+                if(ultraWindow==null){
+                    state.analysisTrace.note("ULTRA_REVIEW_ONLY","NO_ELIGIBLE_WINDOW")
+                    state.analysisTrace.note("ULTRA_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
+                }
+                val bands=listOfNotNull(shortWindow,ultraWindow)
                 for (short in bands) {
+                    val fixedLane=if(short.minimum<HunterResiduals.SHORT_MIN_PERIOD_DAYS)
+                        "ULTRA_FIXED_B_REVIEW" else "SHORT_FIXED_B_REVIEW"
                     val (fit, count) = scanWindow(short, shortReview = true)
                     val box = fit.diagnosticBox
                     val maskContext = currentCoroutineContext()
@@ -1298,8 +1333,14 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                     if (box != null && count == short.gridPoints) {
                         hasReviewBox = true
-                        review.put("unpromotedReceiptSha256",retainShortReview(review))
-                    }
+                        val retained=retainShortReview(review)
+                        review.put("unpromotedReceiptSha256",retained)
+                        state.analysisTrace.note(fixedLane,"FIXED_B_REVIEW_RETURNED",JSONObject()
+                            .put("reviewReceiptSha256",retained).put("holdoutStatus",held?.status?:JSONObject.NULL)
+                            .put("A_morphologyPass",aVeto?:JSONObject.NULL).put("B_morphologyPass",bVeto?:JSONObject.NULL))
+                    } else state.analysisTrace.note(fixedLane,
+                        if(count==short.gridPoints)"NO_ESTIMABLE_NOMINATION" else "GRID_NOT_COMPLETE",
+                        JSONObject().put("completedGridPoints",count).put("requiredGridPoints",short.gridPoints))
                     if (pass == 1 && short.minimum == HunterResiduals.SHORT_MIN_PERIOD_DAYS) {
                         shortBandReview = review
                     } else {
@@ -1456,6 +1497,8 @@ internal class HunterSurveyRunner @Inject constructor(
             if (native && pass == 1) {
                 val denseWindow=HunterResiduals.halfCellReviewWindow(standard,baseline)
                 if (denseWindow == null) {
+                    state.analysisTrace.note("DENSE_PHASE_REVIEW_ONLY","UNREPRESENTABLE_REVIEW_GRID")
+                    state.analysisTrace.note("DENSE_PHASE_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
                     retainPassReview(JSONObject().put("scope","DENSE_PHASE_REVIEW_ONLY")
                         .put("status","UNREPRESENTABLE_REVIEW_GRID").put("promotion",false)
                         .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED"),"DENSE_PHASE_A_ONLY_NOMINATION")
@@ -1484,14 +1527,16 @@ internal class HunterSurveyRunner @Inject constructor(
                         val aVeto=PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr)
                         val bVeto=PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr)
                         val receipt=JSONObject().put("scope","DENSE_PHASE_FIXED_A_REVIEW_ONLY")
-                            .put("nominationSha256",frozen).put("promotion",false)
+                            .put("status","FIXED_A_REVIEW_RETURNED").put("nominationSha256",frozen).put("promotion",false)
                             .put("B_status",h.status).put("B_supported",h.supported).put("B_covered",h.covered)
                             .put("B_controlHits",h.control).put("B_repeatPass",HunterResiduals.passesRepeat(1,h))
                             .put("A_morphologyPass",aVeto).put("B_morphologyPass",bVeto)
                             .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,checked))
                             .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                         retainPassReview(receipt,"DENSE_PHASE_FIXED_B_REVIEW")
-                    }
+                    } else state.analysisTrace.note("DENSE_PHASE_FIXED_B_REVIEW",
+                        if(denseCount==denseWindow.gridPoints)"NO_ESTIMABLE_NOMINATION" else "GRID_NOT_COMPLETE",
+                        JSONObject().put("nominationSha256",frozen))
                 }
             }
 
@@ -1571,8 +1616,12 @@ internal class HunterSurveyRunner @Inject constructor(
                                 .put("thirdAliasConflict", alias)
                                 .put("passesNumericalReviewOnly", aQualified && bRepeat && bVeto && !alias)
                                 .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_FIXED_B_REVIEW")
-                        }
-                    } else retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        } else state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NO_VALID_FIXED_B_GEOMETRY",
+                            JSONObject().put("nominationSha256",frozen))
+                    } else {
+                        retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NO_ESTIMABLE_NOMINATION")
+                    }
                 } catch (_: CoherentReviewSliceExpired) {
                     // The optional review must not stall or alter the existing BLS
                     // search. Explicitly record incomplete diagnostic coverage.
@@ -1581,6 +1630,13 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("nominationSha256", nominationSha ?: JSONObject.NULL)
                         .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_REVIEW_INCOMPLETE")
                 }
+            } else if(native&&pass==1) {
+                val why=JSONObject().put("seedPresent",coherentSeed!=null)
+                    .put("discoverySectors",a.sectors.size).put("validationSectors",holdout.sectors.size)
+                    .put("discoveryExcludedErrorRows",a.sectors.sumOf{it.observation.excludedErrors})
+                    .put("validationExcludedErrorRows",holdout.sectors.sumOf{it.observation.excludedErrors})
+                state.analysisTrace.note("COHERENT_A_ONLY_NOMINATION","NOT_APPLICABLE_TO_NOMINATION_POLICY",why)
+                state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NOT_APPLICABLE_TO_NOMINATION_POLICY",why)
             }
             if (!qualifies(bls, standard))
                 return terminal(Kind.A_BELOW_THRESHOLD,unvalidatedAlternatives("DISCOVERY_GATE"))
@@ -1780,7 +1836,27 @@ internal class HunterSurveyRunner @Inject constructor(
                 state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","STARTED_OUTCOME_UNRESOLVED")
                 return autonomousVetting.review(local, vettingObservations, checkpoints,
                     residualSearch = pass > 1, beforeStage = ::beforeVettingStage, ensureCurrent = state::checkActive).also {
-                    state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","RETURNED_REVIEW",JSONObject().put("reviewStatus",it.opt("status") ?: JSONObject.NULL))
+                    val pix=it.optJSONArray("pixels")
+                    val field=it.optJSONObject("field")
+                    state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","RETURNED_REVIEW",JSONObject()
+                        .put("reviewStatus",it.opt("status") ?: JSONObject.NULL)
+                        .put("identitySha256",it.opt("identitySha256")?:JSONObject.NULL)
+                        .put("reviewBytesSha256",sha(it.toString().toByteArray(Charsets.UTF_8)))
+                        .put("pixelStatusReceipts",pix?.let{entries->org.json.JSONArray((0 until entries.length()).map{i->
+                            val px=entries.getJSONObject(i)
+                            JSONObject().put("sector",px.opt("sector")).put("status",px.opt("status"))
+                                .put("pairedLightCurveSha256",px.opt("pairedLightCurveSha256"))
+                                .put("targetPixelSha256",px.opt("targetPixelSha256"))
+                        })}?:JSONObject.NULL)
+                        .put("fieldStatus",field?.opt("status")?:JSONObject.NULL)
+                        .put("fieldCrowdingStatus",field?.opt("crowdingStatus")?:JSONObject.NULL)
+                        .put("fieldGaiaRosterSha256",field?.opt("gaiaRosterSha256")?:JSONObject.NULL)
+                        .put("fieldCatalogs",field?.optJSONArray("catalogs")?.let{entries->org.json.JSONArray((0 until entries.length()).map{i->
+                            val cat=entries.getJSONObject(i)
+                            JSONObject().put("catalog",cat.opt("catalog")).put("status",cat.opt("status"))
+                                .put("providerScopeReachedEnd",cat.opt("providerScopeReachedEnd"))
+                        })}?:JSONObject.NULL)
+                        .put("astrometricEpochPropagation",it.opt("astrometricEpochPropagation")?:JSONObject.NULL))
                 }
             }
             if (!canContinue) {
@@ -1880,7 +1956,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("catalogDisposition", disposition.name).put("signalAssessment", assessment.name)
                 .put("campaign",campaign.name).put("catalogCoverage",sources.coverage(p.tic))
                 .put("catalogs", "NASA TOI; NASA pscomppars; MAST TESS-EBs v1; Exo.MAST TCE; ExoFOP CTOI (see coverage)")
-                .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED")
+                .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+                .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
                 .put("parameterUncertaintyStatus", "NOT_ESTIMATED")
                 .put("measurement", "BLIND_BLS_A_HELDOUT_FIXED_EPHEMERIS_B")
                 .put("pixelAndExternalVetting", checkNotNull(vettingReceipt))
@@ -1895,7 +1972,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("transitWindowEvidence",samplingEvidence())
                 .put("minRequiredEpochs", window.events)
                 .put("gridWorkSpent", completedGrids.sumOf { it.optLong("requestedWork", 0L) })
-                .put("gridWorkLimit", limit).put("gridWorkLimitScope", "EXECUTION_SLICE")
+                .put("gridWorkLimit", limit).put("gridWorkLimitScope", "DURABLE_COMPUTE_CHUNK_WITH_WALL_TIME_SLICE")
                 .put("gridDriftDaysPerStep", window.gridDriftDays)
                 .put("holdoutEpochAnchoredGridHalfStepDriftMinutes",
                     HunterWindowEvidence.holdoutGridHalfStepDriftMinutes(window, baseline, local.epochBtjd,
@@ -1937,6 +2014,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("requiredFraction", HunterResiduals.MIN_RETAINED_FRACTION)
                     .put("originalA", a.data.size).put("remainingA", nextA.size).put("gateA", gateA.name)
                     .put("originalB", holdout.data.size).put("remainingB", nextB.size).put("gateB", gateB.name))
+            state.analysisTrace.closePass("RESIDUAL_MASK_POLICY_WITHIN",continues=true)
             residualA = nextA
             residualB = nextB
             pass++
@@ -1967,10 +2045,12 @@ internal class HunterSurveyRunner @Inject constructor(
             }?.let { dip ->
                 events.put(HunterMonoReceipt.event(product.sector, product.filename, product.url, one.digest, dip))
             }
+            state.analysisTrace.note("MONO_PRODUCT","SCREEN_PRODUCT_RETURNED",productReceipt,0)
         }
         val trace = JSONObject().put("scope","SINGLE_DIP_SCREEN_ONLY_NOT_A_CONFIRMED_EVENT")
             .put("tic",tic).put("candidateDips",events).put("products",receipts).put("timeReference","BTJD_TDB")
             .put("periodDays",JSONObject.NULL).put("physicalOrbitStatus", "NOT_INFERRED_FROM_ONE_SCREEN_DIP").put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("fppStatus","UNAVAILABLE_NOT_ESTIMATED").put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
             .put("coverage","SELECTED_PRODUCTS_ONLY").put("reviewedAt",System.currentTimeMillis())
         state.analysisTrace.note("MONO_SCREEN","SCREEN_RETURNED",JSONObject().put("returnedProducts",receipts.length()).put("candidateDips",events.length()),0)
         return Search(HunterStatus.of(if (events.length() == 1) Kind.MONO_SCREEN_REVIEW else Kind.MONO_SCREEN_UNRESOLVED),
@@ -2165,14 +2245,34 @@ internal class HunterSurveyRunner @Inject constructor(
             fun outcomeRecord(event: String, result: Search? = null,
                               cursor: HunterStatus? = null, savedCount: Int? = null,
                               alertEligible: Int? = null, pending: PendingGrid? = null,
-                              diagnosticType: String? = null): String {
+                              diagnosticType: String? = null, adaptive: JSONObject? = null): String {
                 val record = HunterTargetOutcomeReceipt.build(tic,campaign.name,pair.name,digest,
                     receiptWriterBuild(),selectedPlan(),state.targetProductEvidence(),
                     result?.completedGrids?.takeIf{it.isNotEmpty()} ?: pending?.completed ?: state.analysisTrace.completedGrids(),pending?.receipt,event,
                     result?.status?.encode(),cursor?.encode(),result?.rows?.size,savedCount,
                     alertEligible,result?.campaignSelection,diagnosticType)
                     .put("unpromotedEvidenceSha256",org.json.JSONArray(state.unpromotedEvidence()))
-                    .put("analysisLaneTrace",state.analysisTrace.snapshot())
+                val trace=state.analysisTrace.snapshot()
+                record.put("analysisLaneTrace",trace)
+                // Measure the actual policy decision before historical dedup
+                // without claiming notification, scientific truth, or rank FAP.
+                val preHistoryEligible=result?.rows?.count{row ->
+                    HunterExoMast.needsManualReview(Kind.valueOf(row.getString("catalogDisposition")))
+                }
+                record.put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                    record,trace,preHistoryEligible,adaptive,File(context.noBackupFilesDir,"hunter-unpromoted-v1"),
+                    state::checkActive,reviewTimeAvailable={
+                        !HunterExecutionPolicy.sliceExpired(SystemClock.elapsedRealtime(),started,sliceMillis)
+                    },reviewResourcesAvailable={size->
+                        try {
+                            checkResources(size)
+                            val runtime=Runtime.getRuntime()
+                            val spare=runtime.maxMemory()-(runtime.totalMemory()-runtime.freeMemory())
+                            // Parser, decoded strings and byte buffers need
+                            // headroom; defer this verification, not science.
+                            spare>=size.toLong()*8+4L*1024*1024
+                        } catch(_:Unavailable){false}
+                    }))
                 val payload = record.toString().toByteArray(Charsets.UTF_8)
                 checkResources(payload.size)
                 return try {
@@ -2256,7 +2356,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("selectedPlan",selectedPlan())
                     .put("completedGrids",org.json.JSONArray(pending.completed))
                     .put("adaptivePlan",describeAdaptiveCoverage(pending.completed.size))
-                pendingSummary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_PENDING_GRID",pending=pending))
+                pendingSummary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_PENDING_GRID",pending=pending,adaptive=describeAdaptiveCoverage(pending.completed.size)))
                 if (!Settings.commitWhileCurrent(prefs, state.session) {
                     it.putString(Settings.STATUS, HunterStatus.of(Kind.RESIDUAL_WORK_LIMIT).encode())
                         .putString(Settings.INDEX, pendingSummary.toString())
@@ -2355,7 +2455,7 @@ internal class HunterSurveyRunner @Inject constructor(
             if (reason.kind == Kind.CAMPAIGN_UNVERIFIED && result.campaignSelection != null &&
                 result.completedGrids.isEmpty()) {
                 summary.put("targetOutcomeSha256",outcomeRecord("UNRESOLVED_CAMPAIGN_PREFLIGHT",
-                    result,reason,saved.size,catalogAlertEligibleCount))
+                    result,reason,saved.size,catalogAlertEligibleCount,adaptive=describeAdaptiveCoverage(result.completedGrids.size)))
                 // It is neither eligible nor excluded. Keep the same target for the
                 // next worker retry, and do not advance the scientific cursor.
                 if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
@@ -2373,7 +2473,7 @@ internal class HunterSurveyRunner @Inject constructor(
             summary.put("campaignTargetsProcessed",considered).put("campaignTargetsScored",searched)
             // Persist scientific terminal outcome before advancing the cursor,
             // including no-signal/invalid-FITS and policy-excluded targets.
-            val targetOutcomeSha = outcomeRecord("WORKER_RETURNED_PRECOMMIT",result,reason,saved.size,catalogAlertEligibleCount)
+            val targetOutcomeSha = outcomeRecord("WORKER_RETURNED_PRECOMMIT",result,reason,saved.size,catalogAlertEligibleCount,adaptive=describeAdaptiveCoverage(result.completedGrids.size))
             summary.put("targetOutcomeSha256",targetOutcomeSha)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)

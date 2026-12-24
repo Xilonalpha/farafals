@@ -123,6 +123,38 @@ class HunterTargetOutcomeJsonExportTest {
         } finally {root.deleteRecursively()}
     }
 
+    @Test fun nestedTerminalEndpointMustNotInventRankableMaxOrScope() {
+        val root=kotlin.io.path.createTempDirectory("terminal-export-test").toFile()
+        try {
+            val r=HunterTargetOutcomeReceipt.build(123,"CAMPAIGN","PAIR","abc",JSONObject(),JSONObject(),JSONArray(),
+                emptyList(),null,"UNRESOLVED_PENDING_GRID",null,null,null,null,null,null)
+                .put("unpromotedEvidenceSha256",JSONArray())
+            val trace=HunterTargetOutcomeReceipt.AnalysisTrace().snapshot()
+            r.put("analysisLaneTrace",trace).put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(r,trace,null,null))
+            fun save(x:JSONObject)=HunterSignalHistory.persistUnpromoted(root,x.toString().toByteArray(Charsets.UTF_8))
+            val valid=save(r)
+            fun changed(k:String,v:Any)=JSONObject(r.toString()).apply{getJSONObject("terminalFamilyEndpoint").put(k,v)}
+            val rejected=listOf(save(changed("completeFamilyMaximum",0.0)),
+                save(changed("rankableStatisticId","STANDARD_BLS_SDE")),
+                save(changed("status","COMPLETE")),
+                save(changed("inputIdentitySha256","a".repeat(64))),
+                save(changed("calibrationEligible",true)),
+                save(changed("operationalAlertEligibleBeforeHistoryCount",Long.MAX_VALUE)))
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,targetOutcomeDirectory=root)
+            val out=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(1L,out["target_outcome_receipt_count"].asLong)
+            assertEquals(6L,out["target_outcome_rejected_count"].asLong)
+            val row=out.getAsJsonArray("target_outcome_receipts")[0].asJsonObject
+            assertEquals(valid,row["verified_target_outcome_sha256"].asString)
+            assertEquals(r.toString(),row["raw_receipt_json"].asString)
+            val csv=PlanetHunterEvidenceExport.csv(snap)
+            assertTrue(csv.contains(valid))
+            for(h in rejected){
+                assertFalse(csv.contains(h));assertTrue(java.io.File(java.io.File(root,h.take(2)),"$h.json").exists())
+            }
+        }finally{root.deleteRecursively()}
+    }
+
     @Test fun actualRosterManifestPersistsAndStreamsExactMembershipAndRejectsTamper() {
         val root=kotlin.io.path.createTempDirectory("operational-roster-test").toFile()
         try {
@@ -217,4 +249,66 @@ class HunterTargetOutcomeJsonExportTest {
             assertTrue(java.io.File(badShard,"0".repeat(64)+".json").exists())
         }finally{root.deleteRecursively()}
     }
+    @Test fun unsupportedAstrophysicalPosteriorsNeverBecomeTrustedReviewOrTimingHistory() {
+        fun review()=JSONObject().put("review",HunterEvidenceIdentity.REVIEW).put("tic",123)
+            .put("period",2.5).put("epoch",2000.0).put("duration",2.0)
+            .put("shaA","a".repeat(64)).put("shaB","b".repeat(64))
+        val valid=review().put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED").put("fpp",JSONObject.NULL)
+        assertNotNull(HunterSignalHistory.latestReview(valid.toString()))
+        assertNotNull(HunterSignalHistory.latestReview(review().toString())) // valid legacy missing statuses
+        val bad=listOf(review().put("fppStatus","CALIBRATED"),review().put("nfpp",0.0),
+            review().put("fpp",0.001),review().put("diagnostic",JSONObject().put("NFPP",0.001)),
+            review().put("nfpp_status","AVAILABLE"),review().put("fppStatus",JSONObject.NULL))
+        for (row in bad) {
+            assertNull(HunterSignalHistory.latestReview(row.toString()))
+            val snapshot=PlanetHunterEvidenceExport.Snapshot(row.toString(),null,"","",0,0,1)
+            assertEquals(0,JsonParser.parseString(PlanetHunterEvidenceExport.json(snapshot)).asJsonObject
+                ["exported_signal_count"].asInt)
+        }
+        val timing=JSONObject().put("tic",123).put("period",2.5).put("epoch",2000.0)
+            .put("duration",2.0).put("fpp",0.001)
+        assertTrue(HunterSignalHistory.read("[${timing}]",null,expectedTic=123).isEmpty())
+        val preserved=HunterSignalHistory.preserveBeforeReplacement(null,timing.toString(),null,123,emptyMap<String,String>())
+        assertEquals(1,preserved.size);assertTrue(preserved.keys.single().startsWith("signal_legacy_quarantine_"))
+        assertEquals(timing.toString(),preserved.values.single())
+        fun mono()=JSONObject().put("tic",123).put("scope",HunterEvidenceIdentity.MONO)
+            .put("periodDays",JSONObject.NULL).put("candidateDips",JSONArray().put(JSONObject().put("sector",1)))
+        assertTrue(HunterEvidenceIdentity.mono(HunterEvidenceIdentity.obj(mono().toString())!!))
+        assertFalse(HunterEvidenceIdentity.mono(HunterEvidenceIdentity.obj(mono().put("nfppStatus","CALIBRATED").toString())!!))
+    }
+
+    @Test fun hashVerifiedProbabilityContradictionsAreRetainedButExcludedFromJsonAndCsv() {
+        val root=kotlin.io.path.createTempDirectory("posterior-scope-export").toFile()
+        try {
+            val targets=java.io.File(root,"targets");val un=java.io.File(root,"unpromoted")
+            fun save(d:java.io.File,r:JSONObject):String=HunterSignalHistory.persistUnpromoted(d,r.toString().toByteArray(Charsets.UTF_8))
+            val target=HunterTargetOutcomeReceipt.build(123,"CAMPAIGN","PAIR","abc",JSONObject(),JSONObject(),
+                JSONArray(),emptyList(),null,"WORKER_RETURNED_PRECOMMIT","hunter1|A_BELOW_THRESHOLD",
+                "hunter1|A_BELOW_THRESHOLD",0,0,0,null)
+            val good=save(targets,target)
+            val badTarget=save(targets,JSONObject(target.toString()).put("fpp",0.001))
+            fun unpromoted(t:Long)=JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                .put("tic",t).put("diagnostic",JSONObject().put("reason","SYNTHETIC_TEST"))
+            val valid=save(un,unpromoted(456).put("fppStatus","UNAVAILABLE_NOT_ESTIMATED").put("nfpp",JSONObject.NULL))
+            val bad1=save(un,unpromoted(777).put("fppStatus","CALIBRATED"))
+            val bad2=save(un,unpromoted(778).apply{getJSONObject("diagnostic").put("nearby_false_positive_probability",0.001)})
+            val bad3=save(un,unpromoted(779).put("nfpp",0.0))
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,JSONObject().put("FPP",0.001).toString(),"","",0,0,1,
+                targetOutcomeDirectory=targets,unpromotedDirectory=un)
+            val j=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(1L,j["target_outcome_receipt_count"].asLong)
+            assertEquals(1L,j["target_outcome_rejected_count"].asLong)
+            assertEquals(1L,j["unpromoted_signal_receipt_count"].asLong)
+            assertEquals(3L,j["unpromoted_signal_rejected_count"].asLong)
+            assertTrue(j["last_run_receipt"].isJsonNull)
+            val csv=PlanetHunterEvidenceExport.csv(snap)
+            assertTrue(csv.contains(good));assertTrue(csv.contains(valid))
+            for ((d,h) in listOf(targets to badTarget,un to bad1,un to bad2,un to bad3)) {
+                assertFalse(csv.contains(h));val f=java.io.File(java.io.File(d,h.take(2)),"$h.json")
+                assertTrue(f.exists());assertEquals(h,HunterResumableTransport.sha(f.readBytes()))
+            }
+        }finally{root.deleteRecursively()}
+    }
+
 }

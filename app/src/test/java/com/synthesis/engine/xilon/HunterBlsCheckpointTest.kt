@@ -18,6 +18,74 @@ class HunterBlsCheckpointTest {
         return TessFitsLightCurveEngine(api, OkHttpClient())
     }
 
+    @Test fun renewableComputeChunksYieldAtDurableWallBoundaryAndResumeExactSpectrum() {
+        // Explicit synthetic numerical fixture, not an observed planet.
+        val rows=List(96){i->
+            val t=i*.143+(i%3)*.0004
+            val f=if(i%9==0)-.018 else .0001*(i%7)
+            RawFitsCadence(t,1+f,f,.0004+(i%5)*.00003)
+        }
+        val grid=617
+        val e=engine()
+        for(resolution in HunterBlsResolution.entries){
+            val pointCost=rows.size.toLong()+resolution.phaseBins*resolution.maxWidthBins
+            val limit=127*pointCost
+            val key=HunterBlsCheckpoint.identity("renew-work-chunk",1,.6,8.0,grid,rows,resolution)
+            val direct=File(temp.root,"${resolution.name}-direct.spectrum")
+            val split=File(temp.root,"${resolution.name}-resumed.spectrum")
+            val expected=HunterFileSpectrum(direct,key,grid,resolution=resolution).use{
+                requireNotNull(e.scanBoxLeastSquares(rows,.6,8.0,grid,spectrum=it,resolution=resolution))
+            }
+            class WallDeadline:RuntimeException()
+            val first=com.synthesis.service.worker.HunterExecutionPolicy.GridWorkChunks(limit)
+            var expired=false
+            HunterFileSpectrum(split,key,grid,resolution=resolution).use{spectrum->
+                assertThrows(WallDeadline::class.java){
+                    do{
+                        val start=spectrum.count
+                        val stop=checkNotNull(first.nextStop(start,grid,pointCost,expired))
+                        var latest=start
+                        val output=e.scanBoxLeastSquares(rows,.6,8.0,grid,stopExclusive=stop,
+                            spectrum=spectrum,resolution=resolution,onCommit={count->
+                                assertEquals(count,spectrum.count)
+                                first.committed(latest,count,pointCost);latest=count
+                                // Real worker yields at an actual durable commit,
+                                // here inside the third chunk, not a budget stop.
+                                if(count>=256){expired=true;throw WallDeadline()}
+                            })
+                        assertNull(output)
+                        assertEquals(stop,spectrum.count)
+                    }while(!expired)
+                }
+                assertEquals(256,spectrum.count)
+                assertEquals(256*pointCost,first.attemptSpent)
+                assertEquals(2L,first.renewals)
+                assertNull(first.nextStop(spectrum.count,grid,pointCost,true))
+            }
+            val second=com.synthesis.service.worker.HunterExecutionPolicy.GridWorkChunks(limit)
+            HunterFileSpectrum(split,key,grid,resolution=resolution).use{spectrum->
+                assertEquals(256,spectrum.count)
+                var output:TessFitsLightCurveEngine.BlsOutput?
+                do{
+                    val start=spectrum.count
+                    val stop=checkNotNull(second.nextStop(start,grid,pointCost,false))
+                    var latest=start
+                    output=e.scanBoxLeastSquares(rows,.6,8.0,grid,stopExclusive=stop,
+                        spectrum=spectrum,resolution=resolution,onCommit={count->
+                            assertEquals(count,spectrum.count)
+                            second.committed(latest,count,pointCost);latest=count
+                        })
+                    if(output==null)assertEquals(stop,spectrum.count)
+                }while(output==null)
+                assertEquals(grid,spectrum.count)
+                assertEquals(expected,output)
+                assertEquals((grid-256)*pointCost,second.attemptSpent)
+            }
+            assertArrayEquals(File(direct.path+".scores").readBytes(),File(split.path+".scores").readBytes())
+            assertArrayEquals(direct.readBytes(),split.readBytes())
+        }
+    }
+
     @Test fun optimizedBlsRetainsEveryLegacyPeriodScoreAndFirstMaximum() {
         // Explicit arithmetic fixture, not an observed transit. Sparse bins,
         // wrapped boxes, exact-score ties, non-uniform errors and both grids.

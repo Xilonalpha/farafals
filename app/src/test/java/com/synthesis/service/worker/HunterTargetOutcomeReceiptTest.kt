@@ -241,6 +241,118 @@ class HunterTargetOutcomeReceiptTest {
         assertEquals(0,HunterTargetOutcomeReceipt.AnalysisTrace().completedGrids().size)
     }
 
+    @Test fun appendOnlyTransitionHistoryRetainsOverwrittenLaneAndBranchSkip() {
+        val trace=HunterTargetOutcomeReceipt.AnalysisTrace()
+        trace.beginPass(1,true)
+        trace.note("ASTROPY_REFIT","STARTED_OUTCOME_UNRESOLVED")
+        trace.note("ASTROPY_REFIT","PENDING_REVIEW",JSONObject().put("completedAlternatives",2))
+        trace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("returned",12))
+        trace.closePass("A_BELOW_THRESHOLD")
+        val snap=trace.snapshot();val log=snap.getJSONArray("transitions")
+        val states=(0 until log.length()).map(log::getJSONObject)
+        assertTrue(states.any{it.getString("status")=="PENDING_REVIEW"})
+        assertTrue(states.any{it.getString("lane")=="SPATIAL_AND_EXTERNAL_VETTING"&&
+            it.getString("status")=="NOT_VISITED_BEFORE_PASS_BRANCH_END"})
+        assertEquals((1L..log.length().toLong()).toList(),states.map{it.getLong("ordinal")})
+        assertTrue(snap.isNull("completeFamilyMaximum"))
+    }
+
+    @Test fun terminalContractOnlyReturnsMaximumForExactCompleteHomogeneousEvidence() {
+        val h="a".repeat(64);val p="b".repeat(64);val input="c".repeat(64)
+        val a="d".repeat(64);val b="e".repeat(64);val gate="f".repeat(64)
+        val score=HunterTargetOutcomeReceipt.RequiredTerminalKind.UNCENSORED_SCORE
+        val action=HunterTargetOutcomeReceipt.RequiredTerminalKind.POLICY_ACTION
+        fun event(id:String,i:String,k:HunterTargetOutcomeReceipt.RequiredTerminalKind)=
+            HunterTargetOutcomeReceipt.RequiredTerminalEvent(id,i,k)
+        val c=HunterTargetOutcomeReceipt.FrozenHomogeneousContract("TEST_ONLY",h,input,p,"r1","EXPLICIT_COMMON_SCORE",
+            listOf(event("A",a,score),event("B",b,score),event("gate",gate,action)))
+        fun evidence(id:String,i:String,v:Double?)=HunterTargetOutcomeReceipt.TerminalEventEvidence(id,i,input,p,"r1",
+            if(v==null)"TERMINAL_PREDECLARED_POLICY_ACTION" else "FINITE_UNCENSORED_SCORE",
+            if(v==null)null else "EXPLICIT_COMMON_SCORE",v,h)
+        val ea=evidence("A",a,0.0);val eb=evidence("B",b,-2.0);val eg=evidence("gate",gate,null)
+        fun check(vararg e:HunterTargetOutcomeReceipt.TerminalEventEvidence)=
+            HunterTargetOutcomeReceipt.frozenHomogeneousMaximum(c,e.toList())
+        val valid=check(ea,eb,eg,eb)
+        assertEquals(0.0,valid.getDouble("maximum"),0.0)
+        assertEquals("COMPUTED_CONTRACT_MAXIMUM_ONLY",valid.getString("status"))
+        assertFalse(valid.getBoolean("calibrationEligible"))
+        assertEquals(1,valid.getInt("duplicateEvidenceEvents"))
+        assertTrue(check(ea,eg).isNull("maximum"))
+        assertTrue(check(ea,eb.copy(statisticId="OTHER_LANE"),eg).isNull("maximum"))
+        assertTrue(check(ea,eb.copy(status="UNAVAILABLE"),eg).isNull("maximum"))
+        assertTrue(check(ea,eb.copy(uncensoredScore=Double.NaN),eg).isNull("maximum"))
+        assertTrue(check(ea,eb,eg.copy(status="INTERRUPTED")).isNull("maximum"))
+        assertTrue(check(ea,eb,eb.copy(uncensoredScore=1.0),eg).isNull("maximum"))
+        assertTrue(check(ea,eb.copy(productBindingSha256=a),eg).isNull("maximum"))
+        assertTrue(check(ea,eb.copy(inputEventIdentitySha256=a),eg).isNull("maximum"))
+    }
+
+    @Test fun realOperationalReturnIsNotAFullFamilyMaximumAndReviewScopeIsVerified() {
+        val root=java.nio.file.Files.createTempDirectory("hunter-terminal").toFile()
+        try {
+            val a="a".repeat(64);val b="b".repeat(64);val commit="c".repeat(40)
+            fun prov()=JSONObject().put("requestedArchiveMission","TESS")
+                .put("fitsMissionIdentityStatus","TESS_PRIMARY_AND_LIGHTCURVE_HEADERS")
+                .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED")
+            fun row(lane:String,file:String,sha:String)=JSONObject().put("lane",lane).put("filename",file)
+                .put("sha256",sha).put("retainedCadences",5000).put("sector",if(lane=="FITS_A")1 else 2)
+                .put("photometricProvenance",prov())
+            val writer=JSONObject().put("source_exact_git_commit",commit)
+            fun outcome(event:String="WORKER_RETURNED_PRECOMMIT", decision:String="hunter1|A_BELOW_THRESHOLD",
+                        products:JSONArray=JSONArray(listOf(row("FITS_A","a.fits",a),row("FITS_B","b.fits",b))))=
+                HunterTargetOutcomeReceipt.build(123,"NO_RECORDED_EVENTS","PAIR","input",writer,
+                    JSONObject().put("discoveryFiles",JSONArray(listOf("a.fits"))).put("validationFiles",JSONArray(listOf("b.fits"))),
+                    products,listOf(scoreGrid(1,0.0,0.0)),null,event,decision,decision,0,0,0,null)
+                    .put("unpromotedEvidenceSha256",JSONArray())
+            val r=outcome()
+            val trace=HunterTargetOutcomeReceipt.AnalysisTrace().also{it.beginPass(1,true);it.grid(scoreGrid(1,0.0,0.0))
+                it.closePass("A_BELOW_THRESHOLD")}.snapshot()
+            val review=JSONObject().put("tic",123).put("campaign","NO_RECORDED_EVENTS").put("inputIdentity","input")
+                .put("inputIdentitySha256",r.getString("inputIdentitySha256")).put("receiptWriterBuild",writer)
+                .put("discoveryProducts",JSONArray(listOf(row("FITS_A","a.fits",a))))
+                .put("validationProducts",JSONArray(listOf(row("FITS_B","b.fits",b))))
+                .put("diagnostic",JSONObject().put("status","NO_SIGNIFICANT_TRANSIT"))
+            fun fileForReview(v:JSONObject):Pair<String,java.io.File>{
+                val bytes=v.toString().toByteArray()
+                val hash=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+                val f=java.io.File(root,"${hash.take(2)}/$hash.json");f.parentFile!!.mkdirs();f.writeBytes(bytes)
+                return hash to f
+            }
+            val (h,f)=fileForReview(review)
+            r.put("unpromotedEvidenceSha256",JSONArray(listOf(h)))
+            val e=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(r,trace,0,null,root)
+            assertEquals("MATCHED_SELECTED_AND_ADMITTED_PRODUCT_RECEIPTS",e.getString("productBindingStatus"))
+            assertEquals("CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS",
+                e.getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            assertEquals("OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE",e.getString("operationalObservationStatus"))
+            assertFalse(e.getBoolean("operationalAlertEligibleBeforeHistory"))
+            assertTrue(e.isNull("completeFamilyMaximum"));assertTrue(e.isNull("rankableStatisticId"))
+            assertFalse(e.getBoolean("calibrationEligible"))
+            val interrupted=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(outcome("UNRESOLVED_PENDING_GRID"),trace,0,null)
+            assertEquals("INCOMPLETE",interrupted.getString("status"));assertTrue(interrupted.isNull("operationalAlertEligibleBeforeHistory"))
+            val excluded=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(outcome(decision="hunter1|CAMPAIGN_OUT_OF_SCOPE"),trace,0,null)
+            assertEquals("OUT_OF_SCOPE",excluded.getString("status"));assertTrue(excluded.isNull("operationalAlertEligibleBeforeHistory"))
+            val dup=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(outcome(products=JSONArray(listOf(
+                row("FITS_A","a.fits",a),row("FITS_B","b.fits",a)))),trace,0,null)
+            assertEquals("INVALID_OR_REUSED_PRODUCT_DIGEST",dup.getString("productBindingStatus"))
+            assertTrue(dup.isNull("completeFamilyMaximum"))
+            val (wrong,_)=fileForReview(JSONObject(review.toString()).put("tic",999))
+            val mismatched=outcome().put("unpromotedEvidenceSha256",JSONArray(listOf(wrong)))
+            assertEquals("REVIEW_TARGET_OR_INPUT_SCOPE_MISMATCH",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                mismatched,trace,0,null,root).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            assertEquals("REVIEW_VERIFICATION_DEFERRED_RESOURCE_PRESSURE",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                r,trace,0,null,root,reviewResourcesAvailable={false}).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            assertEquals("REVIEW_VERIFICATION_DEFERRED_TIME_SLICE",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                r,trace,0,null,root,reviewTimeAvailable={false}).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            f.appendText("corrupted")
+            assertEquals("REVIEW_CONTENT_DIGEST_MISMATCH",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                r,trace,0,null,root).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            f.delete()
+            assertEquals("REVIEW_FILE_MISSING",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                r,trace,0,null,root).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+        }finally{root.deleteRecursively()}
+    }
+
     @Test fun noSignalIsNotCalibratedNegative() {
         val x=record("WORKER_RETURNED_PRECOMMIT",science="hunter1|A_BELOW_THRESHOLD",cursor="hunter1|A_BELOW_THRESHOLD",candidates=0,saved=0,alerts=0)
         assertEquals(0,x.getInt("workerCandidateCountBeforeHistory"))

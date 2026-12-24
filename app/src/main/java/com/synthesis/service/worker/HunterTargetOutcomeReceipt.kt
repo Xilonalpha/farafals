@@ -17,7 +17,8 @@ internal object HunterTargetOutcomeReceipt {
     private val identityPattern = Regex("[0-9a-f]{64}")
     private val gridKeys = listOf("band","pass","minimumDays","maximumDays","requestedGridPoints",
         "completedGridPoints","remainingGridPoints","requiredGridPoints","executed","reason","phase",
-        "scoreStore","requestedWork","spentWork","limitWork","discoverySpanDays","validationSpanDays",
+        "scoreStore","requestedWork","spentWork","attemptWorkSpent","workChunkRenewals","workLimitScope",
+        "limitWork","discoverySpanDays","validationSpanDays",
         "gridDriftDays","discoveryCadences","phaseBins","maxWidthBins","completedAlternatives","requiredAlternatives","blocked",
         "spectrumIdentitySha256","spectrumIdentityScope","scoreEvidenceScope","scoreEvidenceStatus",
         "statisticId","uncensoredSdeStatisticId","algorithmRevision","uncensoredBlsSde","maximumBlsSignalResidue",
@@ -444,13 +445,51 @@ internal object HunterTargetOutcomeReceipt {
         private data class Lane(val pass:Int,val name:String)
         private val states=linkedMapOf<Lane,JSONObject>()
         private val grids=mutableListOf<JSONObject>()
+        // Immutable transition history within this attempt. A later note or
+        // repeated adaptive lane cannot erase the earlier event/receipt.
+        private val transitions=mutableListOf<JSONObject>()
         private var pass=0
         private val periodic=listOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY",
-            "DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW",
+            "DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+            "SHORT_FIXED_B_REVIEW","ULTRA_FIXED_B_REVIEW","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW",
             "ASTROPY_REFIT","ALTERNATE_REFIT","STANDARD_FIXED_B_AND_MORPHOLOGY","CATALOG_ASSOCIATION",
             "SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION")
+        private fun record(p:Int,lane:String,status:String,detail:JSONObject?=null) {
+            val row=JSONObject().put("pass",p).put("lane",lane).put("status",status)
+            if(detail!=null)row.put("detail",JSONObject(detail.toString()))
+            states[Lane(p,lane)]=row
+            // Do not replicate cumulative receipt arrays or scientific
+            // diagnostic payloads on every transition. Current lane detail
+            // and raw content-addressed reviews remain in their normal stores.
+            val transition=JSONObject().put("pass",p).put("lane",lane).put("status",status)
+                .put("ordinal",transitions.size.toLong()+1)
+            if(detail!=null){
+                transition.put("detailSha256",hashText(detail.toString()))
+                val compact=JSONObject()
+                for(key in listOf("reason","reviewStatus","requested","returned","completedAlternatives",
+                    "requiredAlternatives","completedGridPoints","requiredGridPoints","requestedGridPoints",
+                    "spectrumIdentitySha256","reviewReceiptSha256","nominationSha256","identitySha256",
+                    "gateA","gateB","remainingA","remainingB","holdoutStatus")){
+                    if(detail.has(key))compact.put(key,detail.opt(key))
+                }
+                val refs=detail.optJSONArray("receipts")
+                if(refs!=null&&refs.length()>0)compact.put("latestReceipt",refs.optJSONObject(refs.length()-1))
+                if(compact.length()>0)transition.put("compactDetail",compact)
+            }
+            transitions.add(transition)
+        }
         private fun declare(p:Int,lane:String,status:String) {
-            states.putIfAbsent(Lane(p,lane),JSONObject().put("pass",p).put("lane",lane).put("status",status))
+            if(Lane(p,lane) !in states)record(p,lane,status)
+        }
+        /** A branch ended before a declared lane was visited. This is explicit
+         * path evidence, not proof the skipped opportunity was searched. */
+        fun closePass(reason:String, continues:Boolean=false){
+            require(reason.isNotBlank())
+            states.entries.filter{it.key.pass==pass && it.value.optString("status")=="NOT_REACHED_OR_POLICY_UNRESOLVED"}
+                .map{it.key}.forEach{k->record(k.pass,k.name,"NOT_VISITED_BEFORE_PASS_BRANCH_END",
+                    JSONObject().put("reason",reason).put("continuesResidual",continues))}
+            record(pass,"PASS_BRANCH_END",if(continues)"RESIDUAL_CONTINUES" else "WORKER_BRANCH_RETURNED",
+                JSONObject().put("reason",reason))
         }
         init {
             for(lane in listOf("CAMPAIGN_PREFLIGHT","PHOTOMETRY_A","PHOTOMETRY_B","MONO_SCREEN"))
@@ -459,18 +498,18 @@ internal object HunterTargetOutcomeReceipt {
         fun beginPass(p:Int,native:Boolean){
             require(p>0);pass=p
             for(lane in periodic){
-                val nativeOnly=lane in listOf("SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY",
-                    "DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
-                val firstOnly=lane in listOf("DENSE_PHASE_REVIEW_ONLY","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+                val nativeOnly=lane in listOf("SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","SHORT_FIXED_B_REVIEW","ULTRA_FIXED_B_REVIEW",
+                    "DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+                    "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+                val firstOnly=lane in listOf("DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+                    "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
                 declare(p,lane,if(nativeOnly && !native || firstOnly && p!=1)
                     "NOT_APPLICABLE_TO_DECLARED_POLICY" else "NOT_REACHED_OR_POLICY_UNRESOLVED")
             }
         }
         fun note(lane:String,status:String,detail:JSONObject?=null,atPass:Int=pass) {
             require(lane.isNotBlank() && status.isNotBlank() && atPass>=0)
-            val row=JSONObject().put("pass",atPass).put("lane",lane).put("status",status)
-            if(detail!=null)row.put("detail",JSONObject(detail.toString()))
-            states[Lane(atPass,lane)]=row
+            record(atPass,lane,status,detail)
         }
         fun reviewReceipt(lane:String,hash:String,status:Any?) {
             require(hash.matches(identityPattern))
@@ -492,8 +531,330 @@ internal object HunterTargetOutcomeReceipt {
             .put("scope","OBSERVED_CURRENT_ATTEMPT_LANES_NOT_FULL_FAMILY")
             .put("declaredPasses",pass)
             .put("lanes",JSONArray(states.values.map{JSONObject(it.toString())}))
+            .put("transitions",JSONArray(transitions.map{JSONObject(it.toString())}))
+            .put("transitionScope","CURRENT_ATTEMPT_ONLY_NOT_MERGED_WITH_RESTARTS")
             .put("completeFamilyStatus","UNRESOLVED_NOT_FULL_WORKER")
             .put("completeFamilyMaximum",JSONObject.NULL)
+    }
+
+    /**
+     * Executable maximum for an explicitly predeclared *homogeneous* score
+     * contract, not the current heterogeneous worker. Every required terminal
+     * event is fixed in advance, including non-scored policy actions, and
+     * binds exact input/algorithm/provenance. No null or censored trial is
+     * converted to zero. This helper never certifies a calibration family or FAP.
+     */
+    enum class RequiredTerminalKind { UNCENSORED_SCORE, POLICY_ACTION }
+    data class RequiredTerminalEvent(val id:String,val inputEventIdentitySha256:String,val kind:RequiredTerminalKind)
+    data class FrozenHomogeneousContract(val familyId:String,val protocolSha256:String,
+        val targetInputSha256:String,val productBindingSha256:String,val algorithmRevision:String,
+        val statisticId:String,val events:List<RequiredTerminalEvent>)
+    data class TerminalEventEvidence(val id:String,val inputEventIdentitySha256:String,
+        val targetInputSha256:String,val productBindingSha256:String,val algorithmRevision:String,
+        val status:String,val statisticId:String?,val uncensoredScore:Double?,val resultEvidenceSha256:String)
+    fun frozenHomogeneousMaximum(contract:FrozenHomogeneousContract,evidence:List<TerminalEventEvidence>):JSONObject {
+        val reasons=linkedSetOf<String>()
+        val expected=contract.events.associateBy{it.id}
+        if(contract.familyId.isBlank()||contract.algorithmRevision.isBlank()||contract.statisticId.isBlank()||
+            listOf(contract.protocolSha256,contract.targetInputSha256,contract.productBindingSha256).any{!it.matches(identityPattern)}||
+            contract.events.any{it.id.isBlank()||!it.inputEventIdentitySha256.matches(identityPattern)}||
+            expected.size!=contract.events.size||contract.events.none{it.kind==RequiredTerminalKind.UNCENSORED_SCORE})
+            reasons.add("INVALID_FROZEN_CONTRACT")
+        val grouped=evidence.groupBy{it.id}
+        if(grouped.keys!=expected.keys)reasons.add("MISSING_OR_UNEXPECTED_REQUIRED_EVENT")
+        if(grouped.values.any{it.distinct().size!=1})reasons.add("CONFLICTING_DUPLICATE_EVENT")
+        // Exact retry copies are retained but cannot increase the maximum.
+        val result=grouped.values.map{it.first()}
+        val scores=ArrayList<Double>()
+        for(e in result){
+            val want=expected[e.id]?:continue
+            if(e.inputEventIdentitySha256!=want.inputEventIdentitySha256||e.targetInputSha256!=contract.targetInputSha256||
+                e.productBindingSha256!=contract.productBindingSha256||e.algorithmRevision!=contract.algorithmRevision||
+                !e.resultEvidenceSha256.matches(identityPattern))reasons.add("EVENT_PROVENANCE_MISMATCH")
+            when(want.kind){
+                RequiredTerminalKind.UNCENSORED_SCORE -> {
+                    if(e.status!="FINITE_UNCENSORED_SCORE"||e.statisticId!=contract.statisticId||
+                        e.uncensoredScore?.isFinite()!=true)reasons.add("MISSING_CENSORED_OR_INCOMPARABLE_SCORE")
+                    else scores.add(e.uncensoredScore)
+                }
+                RequiredTerminalKind.POLICY_ACTION -> if(e.status!="TERMINAL_PREDECLARED_POLICY_ACTION"||
+                    e.statisticId!=null||e.uncensoredScore!=null)reasons.add("POLICY_ACTION_NOT_TERMINAL")
+            }
+        }
+        val value=if(reasons.isEmpty())scores.maxOrNull() else null
+        return JSONObject().put("scope","EXACT_DECLARED_HOMOGENEOUS_CONTRACT_ONLY_NOT_FULL_WORKER_CERTIFICATION")
+            .put("status",if(value==null)"UNAVAILABLE_INCOMPLETE_OR_INVALID_CONTRACT" else "COMPUTED_CONTRACT_MAXIMUM_ONLY")
+            .put("familyId",contract.familyId).put("protocolSha256",contract.protocolSha256)
+            .put("statisticId",contract.statisticId).put("maximum",value?:JSONObject.NULL)
+            .put("requiredEvents",contract.events.size).put("uniqueEvidenceEvents",result.size)
+            .put("duplicateEvidenceEvents",evidence.size-result.size).put("reasons",JSONArray(reasons.toList()))
+            .put("sourceBytesVerificationRequired",true).put("calibrationEligible",false)
+    }
+
+    private fun exactInt(value:Any?):Int? =
+        (value as? Number)?.toString()?.toBigDecimalOrNull()?.let{
+            try{it.intValueExact()}catch(_:ArithmeticException){null}
+        }
+    private fun arrayObjects(a:JSONArray?):List<JSONObject>? {
+        if(a==null)return null
+        return (0 until a.length()).map{i->a.optJSONObject(i)?:return null}
+    }
+    private fun strings(a:JSONArray?):List<String>? {
+        if(a==null)return null
+        return (0 until a.length()).map{i->a.opt(i) as? String?:return null}
+    }
+    private fun hashText(value:String)=MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
+
+    /** Validate the exact admitted A/B identities against selected products.
+     * Hashes are the previously verified input files, not a new verification
+     * of the sky/source or an assertion of independence. */
+    private fun productBinding(record:JSONObject):Pair<String?,String> {
+        val plan=record.optJSONObject("selectedPlan")?:return null to "MISSING_SELECTED_PLAN"
+        val a=strings(plan.optJSONArray("discoveryFiles"))?:return null to "MISSING_DISCOVERY_PLAN"
+        val b=strings(plan.optJSONArray("validationFiles"))?:return null to "MISSING_VALIDATION_PLAN"
+        val mono=record.optString("campaign")=="SINGLE_DIP_REVIEW"
+        if(a.isEmpty()||(!mono&&b.isEmpty())||(mono&&b.isNotEmpty())||
+            (a+b).any{it.isBlank()}||(a+b).distinct().size!=a.size+b.size)return null to "INVALID_OR_OVERLAPPING_PRODUCT_PLAN"
+        val rows=arrayObjects(record.optJSONArray("verifiedProducts"))?:return null to "MISSING_ADMITTED_PRODUCTS"
+        val expected=(a.map{"FITS_A" to it}+b.map{"FITS_B" to it})
+        val actual=rows.map{it.optString("lane") to it.optString("filename")}
+        if(actual.size!=expected.size||actual.toSet()!=expected.toSet()||actual.distinct().size!=actual.size)
+            return null to "SELECTED_ADMITTED_PRODUCTS_MISSING_EXTRA_OR_DUPLICATED"
+        val byKey=rows.associateBy{it.optString("lane") to it.optString("filename")}
+        val digests=rows.map{it.optString("sha256")}
+        if(digests.any{!it.matches(identityPattern)}||digests.distinct().size!=digests.size)
+            return null to "INVALID_OR_REUSED_PRODUCT_DIGEST"
+        if(rows.any{r->
+            val provenance=r.optJSONObject("photometricProvenance")
+            provenance==null||provenance.optString("requestedArchiveMission")!="TESS"||
+                provenance.optString("missionCalibrationScope")!="TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED"||
+                provenance.optString("fitsMissionIdentityStatus") !in setOf(
+                    "TESS_PRIMARY_AND_LIGHTCURVE_HEADERS","TESS_PRIMARY_HEADER_ONLY","TESS_LIGHTCURVE_HEADER_ONLY")||
+                exactInt(r.opt("retainedCadences"))?.let{it>0}!=true||
+                exactInt(r.opt("sector"))?.let{it>0}!=true
+            })return null to "MISSING_OR_INCOMPATIBLE_PHOTOMETRIC_PROVENANCE"
+        // Canonical list in the exact discovery/validation plan order. Include
+        // provenance JSON as emitted by the worker, not a normalized catalog.
+        val identity=JSONArray(expected.map{key->val r=requireNotNull(byKey[key])
+            JSONObject().put("lane",key.first).put("filename",key.second).put("sha256",r.optString("sha256"))
+                .put("sector",r.opt("sector")).put("retainedCadences",r.opt("retainedCadences"))
+                .put("photometricProvenance",r.optJSONObject("photometricProvenance"))})
+        return hashText(identity.toString()) to "MATCHED_SELECTED_AND_ADMITTED_PRODUCT_RECEIPTS"
+    }
+
+    /** Re-verify the content-addressed review bytes, then compare their
+     * target/source scope and exact product hashes with this attempt. The
+     * retained review may itself be incomplete or unscored. Large records
+     * remain preserved, but are explicitly unavailable to this parser.
+     */
+    private fun linkedReviewChecks(record:JSONObject,root:File?,checkActive:()->Unit,timeAvailable:()->Boolean,
+        resourcesAvailable:(Int)->Boolean):JSONArray {
+        val refs=strings(record.optJSONArray("unpromotedEvidenceSha256"))?:return JSONArray().put(
+            JSONObject().put("status","MISSING_REVIEW_REFERENCE_LIST"))
+        val selected=arrayObjects(record.optJSONArray("verifiedProducts")).orEmpty()
+        val byLane=selected.groupBy{it.optString("lane")}.mapValues{(_,rows)->
+            rows.map{it.optString("filename") to it.optString("sha256")}.toSet()}
+        val out=JSONArray()
+        for(hash in refs){
+            checkActive()
+            fun result(status:String, review:JSONObject?=null)=JSONObject().put("sha256",hash)
+                .put("status",status).put("reviewLane",review?.opt("reviewLane")?:JSONObject.NULL)
+                .put("reviewOutcome",review?.optJSONObject("diagnostic")?.opt("status")?:JSONObject.NULL)
+            if(!timeAvailable()){out.put(result("REVIEW_VERIFICATION_DEFERRED_TIME_SLICE"));continue}
+            val limit=8*1024*1024 // existing outcome reader safety bound; no data deleted
+            if(root==null||!hash.matches(identityPattern)){
+                out.put(result("REVIEW_BYTES_OR_DIGEST_UNAVAILABLE"));continue
+            }
+            val path=root.toPath().resolve(hash.take(2)).resolve("$hash.json")
+            try{
+                if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)){
+                    out.put(result("REVIEW_FILE_MISSING"));continue
+                }
+                val size=Files.size(path)
+                if(size>limit){
+                    out.put(result("REVIEW_FILE_PARSER_RESOURCE_LIMIT_RAW_RETAINED"));continue
+                }
+                if(!resourcesAvailable(size.toInt())){
+                    out.put(result("REVIEW_VERIFICATION_DEFERRED_RESOURCE_PRESSURE"));continue
+                }
+                val bytes=Files.newInputStream(path).use{input->
+                    val sink=ByteArrayOutputStream();val buffer=ByteArray(8192)
+                    var n=input.read(buffer)
+                    while(n>=0 && sink.size()+n<=limit&&timeAvailable()){
+                        checkActive();sink.write(buffer,0,n);n=input.read(buffer)
+                    }
+                    if(n>=0)null else sink.toByteArray()
+                }
+                if(bytes==null){
+                    out.put(result(if(timeAvailable())"REVIEW_FILE_PARSER_RESOURCE_LIMIT_RAW_RETAINED"
+                        else "REVIEW_VERIFICATION_DEFERRED_TIME_SLICE"));continue
+                }
+                val actual=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+                if(actual!=hash){out.put(result("REVIEW_CONTENT_DIGEST_MISMATCH"));continue}
+                val review=JSONObject(Charsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes)).toString())
+                if(review.optLong("tic")!=record.optLong("tic")||review.optString("campaign")!=record.optString("campaign")||
+                    review.optString("inputIdentity")!=record.optString("inputIdentity")||
+                    review.optString("inputIdentitySha256")!=record.optString("inputIdentitySha256")){
+                    out.put(result("REVIEW_TARGET_OR_INPUT_SCOPE_MISMATCH",review));continue
+                }
+                val build=record.optJSONObject("receiptWriterBuild")?.optString("source_exact_git_commit")
+                val reviewBuild=review.optJSONObject("receiptWriterBuild")?.optString("source_exact_git_commit")
+                if(build.isNullOrBlank()||build!=reviewBuild){
+                    out.put(result("REVIEW_SOURCE_BUILD_UNVERIFIED",review));continue
+                }
+                val diagnostic=review.optJSONObject("diagnostic")
+                fun keys(value:JSONArray?):Set<Pair<String,String>>? {
+                    val rows=arrayObjects(value)?:return null
+                    val pairs=rows.map{it.optString("filename") to it.optString("sha256")}
+                    return pairs.toSet().takeIf{it.size==pairs.size&&pairs.all{p->p.first.isNotBlank()&&p.second.matches(identityPattern)}}
+                }
+                val a=keys(review.optJSONArray("discoveryProducts")?:diagnostic?.optJSONArray("discoveryProducts"))
+                val b=keys(review.optJSONArray("validationProducts")?:diagnostic?.optJSONArray("validationProducts"))
+                if(a==null||b==null||a!=byLane["FITS_A"]||b!=byLane["FITS_B"]){
+                    out.put(result("REVIEW_PRODUCT_SCOPE_UNVERIFIED",review));continue
+                }
+                out.put(result("CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS",review))
+            }catch(_:IOException){out.put(result("REVIEW_BYTES_UNREADABLE"))}
+            catch(_:org.json.JSONException){out.put(result("REVIEW_RECORD_INVALID_JSON"))}
+        }
+        return out
+    }
+
+    /** Operational precommit endpoint. Existing science output is never changed.
+     * Current source has no frozen homogeneous statistic across BLS, native
+     * alternative scores, diagnostic reviews, mono, and adaptive branches.
+     * Retain observed uncensored GRID values elsewhere. Do NOT manufacture a
+     * terminal family maximum, or a zero from no promotion / early exit. */
+    fun terminalFamilyEndpoint(record:JSONObject, trace:JSONObject,
+        alertEligibleBeforeHistory:Int?, adaptivePlan:JSONObject?, reviewRoot:File?=null,
+        checkActive:()->Unit={},reviewTimeAvailable:()->Boolean={true},
+        reviewResourcesAvailable:(Int)->Boolean={true}):JSONObject {
+        val reasons=linkedSetOf<String>()
+        val event=record.optString("event")
+        val decision=record.optString("workerScientificDecision")
+        val excluded=decision=="hunter1|CAMPAIGN_OUT_OF_SCOPE"
+        val mono=record.optString("campaign")=="SINGLE_DIP_REVIEW"
+        if(event!="WORKER_RETURNED_PRECOMMIT"&&event!="CURSOR_COMMITTED")reasons.add("WORKER_NOT_TERMINAL")
+        if(!record.isNull("pendingGrid"))reasons.add("PENDING_GRID_OR_REVIEW")
+        if(excluded)reasons.add("CAMPAIGN_POLICY_OUT_OF_SCOPE")
+        if(mono)reasons.add("MONO_SCREEN_NOT_PERIODIC_SCORE_FAMILY")
+        if(record.optString("inputIdentitySha256")!=hashText(record.optString("inputIdentity")))
+            reasons.add("TARGET_INPUT_IDENTITY_DIGEST_MISMATCH")
+        val (binding,bindingStatus)=productBinding(record)
+        if(binding==null)reasons.add(bindingStatus)
+        val gridEvidence=record.optJSONObject("observedBlsGridScoreEvidence")
+        if(gridEvidence==null||(gridEvidence.optInt("missingOrInvalidGridScoreReceiptCount",-1)!=0))
+            reasons.add("MISSING_OR_INVALID_GRID_STATISTIC")
+        if(gridEvidence?.optInt("conflictingScoredGridInputCount",-1)!=0)reasons.add("UNRESOLVED_CONFLICTING_GRID_IDENTITIES")
+        if(gridEvidence?.optInt("uniqueFiniteScoredGridInputCount",0)==0)reasons.add("NO_FINITE_COMPLETED_PERIODIC_GRID")
+        val laneRows=arrayObjects(trace.optJSONArray("lanes"))
+        val transitions=arrayObjects(trace.optJSONArray("transitions"))
+        if(laneRows==null||transitions==null||transitions.isEmpty()||
+            transitions.indices.any{(transitions[it].opt("ordinal") as? Number)?.toLong()!=it+1L})
+            reasons.add("MISSING_OR_INVALID_ATTEMPT_TRANSITION_HISTORY")
+        val unresolved=(laneRows?:emptyList()).filter{row->
+            row.optString("status") in setOf("NOT_REACHED_OR_POLICY_UNRESOLVED","NOT_VISITED_BEFORE_PASS_BRANCH_END",
+                "STARTED_OUTCOME_UNRESOLVED","PENDING_REVIEW","PENDING_GRID","BLOCKED_GRID",
+                "GRID_RETURNED_INCOMPLETE","PREPARATION_UNAVAILABLE","NO_REQUESTED_RANKS",
+                "GRID_NOT_COMPLETE","UNREPRESENTABLE_REVIEW_GRID","NO_ELIGIBLE_WINDOW",
+                "NO_ESTIMABLE_NOMINATION","NO_VALID_FIXED_B_GEOMETRY")
+        }.map{JSONObject(it.toString())}
+        if(unresolved.isNotEmpty())reasons.add("REQUIRED_OR_CONDITIONAL_LANES_UNRESOLVED")
+        val links=linkedReviewChecks(record,reviewRoot,checkActive,reviewTimeAvailable,reviewResourcesAvailable)
+        if((arrayObjects(links)?:emptyList()).any{it.optString("status")!="CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS"})
+            reasons.add("LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED")
+        if((laneRows?:emptyList()).any{it.optString("status")=="REVIEW_RECEIPTS_RETAINED"})
+            reasons.add("LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED")
+        if(adaptivePlan!=null)reasons.add("ADAPTIVE_METADATA_SCOPE_NOT_COMPLETE_SEARCH_FAMILY")
+        if(decision in setOf("hunter1|RESIDUAL_INSUFFICIENT","hunter1|RESIDUAL_SPLIT_FAILED",
+                "hunter1|OVERLAPPING","hunter1|B_NO_COVERAGE","hunter1|B_INVALID_PREDICTION",
+                "hunter1|B_CONTROL_UNCOVERED","hunter1|FITS_INVALID","hunter1|FITS_UNVERIFIED","hunter1|FITS_TOO_FEW",
+                "hunter1|CAMPAIGN_UNVERIFIED")||decision.startsWith("hunter1|FITS_GONE|"))
+            reasons.add("SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE")
+        // A live roster digest is not a frozen independent validation frame,
+        // and no actual full-family common raw statistic is defined.
+        reasons.add("OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME")
+        reasons.add("NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC")
+        val count=exactInt(record.opt("workerCandidateCountBeforeHistory"))
+        val terminal=event=="WORKER_RETURNED_PRECOMMIT"||event=="CURSOR_COMMITTED"
+        val standardTested=arrayObjects(record.optJSONArray("completedGrids")).orEmpty().any{g->
+            g.optString("band")=="STANDARD"&&completedGrid(g)&&
+                g.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS"}
+        val descriptive=alertEligibleBeforeHistory?.takeIf{terminal&&!excluded&&!mono&&binding!=null&&standardTested&&
+            count!=null&&it in 0..count&&decision.startsWith("hunter1|")&&
+            "SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE" !in reasons&&
+            "UNRESOLVED_CONFLICTING_GRID_IDENTITIES" !in reasons}
+        val incompleteLane=unresolved.any{it.optString("status") in setOf("STARTED_OUTCOME_UNRESOLVED","PENDING_REVIEW",
+            "PENDING_GRID","BLOCKED_GRID","GRID_RETURNED_INCOMPLETE","PREPARATION_UNAVAILABLE","GRID_NOT_COMPLETE",
+            "UNREPRESENTABLE_REVIEW_GRID","NO_ELIGIBLE_WINDOW")}
+        val status=when{
+            excluded->"OUT_OF_SCOPE"
+            !terminal||binding==null||incompleteLane||"SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE" in reasons||
+                "PENDING_GRID_OR_REVIEW" in reasons->"INCOMPLETE"
+            else->"UNRESOLVED"
+        }
+        return JSONObject().put("schema","SINTESYS_HUNTER_TERMINAL_FAMILY_ENDPOINT_V1")
+            .put("scope","ACTUAL_OPERATIONAL_ATTEMPT_NOT_CERTIFIED_FROZEN_CALIBRATION_FAMILY")
+            .put("status",status).put("workerScientificDecision",decision.takeIf{it.isNotBlank()}?:JSONObject.NULL)
+            .put("inputIdentitySha256",record.opt("inputIdentitySha256")?:JSONObject.NULL)
+            .put("selectedProductBindingSha256",binding?:JSONObject.NULL).put("productBindingStatus",bindingStatus)
+            .put("adaptivePlan",adaptivePlan?:JSONObject.NULL)
+            .put("linkedReviewVerification",links)
+            .put("unresolvedLanes",JSONArray(unresolved)).put("reasons",JSONArray(reasons.toList()))
+            .put("operationalAlertEligibleBeforeHistoryCount",descriptive?:JSONObject.NULL)
+            .put("operationalAlertEligibleBeforeHistory",descriptive?.let{it>0}?:JSONObject.NULL)
+            .put("operationalObservationStatus",when {
+                descriptive==null -> "UNAVAILABLE_OR_OUT_OF_SCOPE"
+                descriptive>0 -> "WORKER_REVIEW_ALERT_ELIGIBLE_BEFORE_HISTORY"
+                decision=="hunter1|A_BELOW_THRESHOLD" && standardTested ->
+                    "OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE"
+                decision in setOf("hunter1|B_NOT_RECOVERED","hunter1|B_PARTIAL","hunter1|B_ONE_EVENT",
+                    "hunter1|B_ECLIPSE_WARNING","hunter1|B_CONTROL_ALERT") ->
+                    "OBSERVED_FIXED_B_NONPROMOTION_NOT_FULL_FAMILY_NEGATIVE"
+                else -> "OBSERVED_OPERATIONAL_NON_ALERT_NOT_FULL_FAMILY_NEGATIVE"
+            })
+            .put("operationalDecisionScope","DESCRIPTIVE_NOT_NULL_LABEL_OR_UNCENSORED_STATISTIC")
+            .put("rankableStatisticId",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
+            .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+    }
+
+    /** Legacy target records lacking this field remain historical evidence.
+     * Current endpoint records can never export a claimed rankable family
+     * maximum, fabricated calibration status or mismatched scope as trusted. */
+    fun validTerminalEndpointForExport(record:JSONObject):Boolean {
+        if(!record.has("terminalFamilyEndpoint"))return true
+        val e=record.optJSONObject("terminalFamilyEndpoint")?:return false
+        if(e.optString("schema")!="SINTESYS_HUNTER_TERMINAL_FAMILY_ENDPOINT_V1"||
+            e.optString("scope")!="ACTUAL_OPERATIONAL_ATTEMPT_NOT_CERTIFIED_FROZEN_CALIBRATION_FAMILY"||
+            e.optString("status") !in setOf("OUT_OF_SCOPE","INCOMPLETE","UNRESOLVED")||
+            !e.has("rankableStatisticId")||!e.isNull("rankableStatisticId")||
+            !e.has("completeFamilyMaximum")||!e.isNull("completeFamilyMaximum")||
+            e.opt("calibrationEligible")!=false||e.optString("fapStatus")!="UNAVAILABLE_NOT_ESTIMATED"||
+            e.optString("operationalDecisionScope")!="DESCRIPTIVE_NOT_NULL_LABEL_OR_UNCENSORED_STATISTIC"||
+            !e.has("inputIdentitySha256")||e.opt("inputIdentitySha256")!=record.opt("inputIdentitySha256")||
+            record.optString("inputIdentitySha256")!=hashText(record.optString("inputIdentity"))||
+            !e.has("workerScientificDecision")||e.opt("workerScientificDecision")!=record.opt("workerScientificDecision")||
+            e.optString("operationalObservationStatus").isBlank())return false
+        val (productHash,productStatus)=productBinding(record)
+        if(!e.has("selectedProductBindingSha256")||e.opt("selectedProductBindingSha256")!=(productHash?:JSONObject.NULL)||
+            e.optString("productBindingStatus")!=productStatus)return false
+        val outOfScope=record.optString("workerScientificDecision")=="hunter1|CAMPAIGN_OUT_OF_SCOPE"
+        if((e.optString("status")=="OUT_OF_SCOPE")!=outOfScope)return false
+        if(!outOfScope&&(productHash==null||record.optString("event") !in setOf(
+            "WORKER_RETURNED_PRECOMMIT","CURSOR_COMMITTED"))&&e.optString("status")!="INCOMPLETE")return false
+        val why=strings(e.optJSONArray("reasons"))?:return false
+        if("NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC" !in why||
+            "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME" !in why)return false
+        if(arrayObjects(e.optJSONArray("unresolvedLanes"))==null||arrayObjects(e.optJSONArray("linkedReviewVerification"))==null)
+            return false
+        if(!e.has("operationalAlertEligibleBeforeHistoryCount")||!e.has("operationalAlertEligibleBeforeHistory"))return false
+        val count=exactInt(e.opt("operationalAlertEligibleBeforeHistoryCount"))
+        if(e.isNull("operationalAlertEligibleBeforeHistoryCount"))return e.isNull("operationalAlertEligibleBeforeHistory")
+        val n=exactInt(record.opt("workerCandidateCountBeforeHistory"))?:return false
+        return count!=null&&n>=0&&count in 0..n&&e.opt("operationalAlertEligibleBeforeHistory")== (count>0)&&
+            e.optString("status")!="OUT_OF_SCOPE"&&productHash!=null&&
+            record.optString("event") in setOf("WORKER_RETURNED_PRECOMMIT","CURSOR_COMMITTED")
     }
 
     data class ReadSummary(val directoryPresent: Boolean, var verified: Long = 0, var rejected: Long = 0,
