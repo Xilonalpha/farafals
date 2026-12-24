@@ -124,6 +124,7 @@ internal class HunterSurveyRunner @Inject constructor(
         private val prefs: SharedPreferences,
         val session: Session?,
         val source: HunterRunSource,
+        val observationGoal: HunterHeldoutStack.ObservationGoal?,
         private val progress: suspend (HunterExecutionSnapshot) -> Unit,
     ) {
         var current = HunterExecutionSnapshot(HunterRunPhase.STARTING, source = source)
@@ -172,11 +173,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 product = product, bytesDownloaded = if (product == null) 0 else current.bytesDownloaded,
                 bytesTotal = if (product == null) null else current.bytesTotal))
 
-        fun recordVerified(product: HunterProduct, byteCount: Long, sha256: String, fitsTableRows: Int, raw: Int, retained: Int) {
+        fun recordVerified(product: HunterProduct, byteCount: Long, sha256: String, fitsTableRows: Int, raw: Int, retained: Int,
+                           photometricProvenance: JSONObject) {
             val receipt = JSONObject().put("tic", product.tic).put("sector", product.sector)
                 .put("filename", product.filename).put("sha256", sha256)
                 .put("downloadBytes", byteCount).put("fitsTableRows", fitsTableRows)
                 .put("rawCadences", raw).put("retainedCadences", retained)
+                .put("photometricProvenance",photometricProvenance)
                 .put("verifiedAt", System.currentTimeMillis())
                 .put("source", source.name).put("sessionToken", session?.token ?: JSONObject.NULL)
             if (!Settings.commitWhileCurrent(prefs, session) { it.putString(Settings.LAST_VERIFIED_FITS, receipt.toString()) })
@@ -188,6 +191,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("filename",product.filename).put("sha256",sha256)
                     .put("lane",lane ?: JSONObject.NULL).put("downloadBytes",byteCount)
                     .put("fitsTableRows",fitsTableRows).put("rawCadences",raw).put("retainedCadences",retained)
+                    .put("photometricProvenance",photometricProvenance)
             }
         }
 
@@ -220,13 +224,14 @@ internal class HunterSurveyRunner @Inject constructor(
 
     suspend fun run(
         session: Session?, source: HunterRunSource, sliceMillis: Long?, wait: Boolean = false,
+        observationGoal: HunterHeldoutStack.ObservationGoal? = null,
         progress: suspend (HunterExecutionSnapshot) -> Unit = {},
     ): Outcome {
         if (wait) mutex.lock() else if (!mutex.tryLock()) return Outcome.BUSY
         try {
             val prefs = Settings.prefs(context)
             if (!Settings.current(prefs, session)) return Outcome.ABORTED
-            val state = State(prefs, session, source, progress)
+            val state = State(prefs, session, source, observationGoal, progress)
             val started = SystemClock.elapsedRealtime()
             state.publish(state.current)
             return try {
@@ -394,7 +399,7 @@ internal class HunterSurveyRunner @Inject constructor(
     private data class Observed(val data: List<RawFitsCadence>,val digest: String,val rawCadences: Int,
                                 val nativeSampling: Boolean,val hunterGroupedTrend: Boolean,
                                 val referenceTrend: List<RawFitsCadence>? = null, val excludedErrors: Int = 0,
-                                val wotanInput: HunterWotanReviewInput? = null)
+                                val wotanInput: HunterWotanReviewInput? = null, val photometricProvenance: JSONObject? = null)
 
     private suspend fun photometry(p: HunterProduct, state: State, product: HunterDownloadProduct,
                                   nativeSampling: Boolean, hunterGroupedTrend: Boolean = false): Observed {
@@ -424,7 +429,27 @@ internal class HunterSurveyRunner @Inject constructor(
                 checkActive = { ctx.ensureActive(); state.checkActive() })
             if (points.size < 200 || (!nativeSampling && points.size > 3800) || points.first().btjd >= points.last().btjd)
                 throw UnusableCurve(HunterStatus.of(Kind.FITS_TOO_FEW))
-            state.recordVerified(p, owned.length, owned.sha256, table.totalRows, table.times.size, points.size)
+            // Calibration and external review must use the actual admitted
+            // product domain, timing/flux/error policies and grouping—not
+            // infer mission compatibility from shared PDCSAP names.
+            val provenance=JSONObject().put("requestedArchiveMission","TESS")
+                .put("requestedArchiveProductUrl",p.url)
+                .put("fitsMissionIdentityStatus",original.missionIdentityStatus)
+                .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED")
+                .put("headerNominalCadenceSeconds",table.nativeCadenceSeconds ?: JSONObject.NULL)
+                .put("fluxColumn",table.fluxColumnName).put("fluxUnit",table.fluxUnit?.name ?: JSONObject.NULL)
+                .put("timeScaleHeader",table.timeScaleHeader).put("qualityPolicy",table.qualityFlagStatus)
+                .put("originalFluxUncertaintyStatus",original.fluxUncertaintyStatus)
+                .put("admittedFluxUncertaintyStatus",table.fluxUncertaintyStatus)
+                .put("excludedErrorRows",excluded).put("admittedRowsBeforeDetrend",table.times.size)
+                .put("retainedRowsAfterDetrend",points.size)
+                .put("samplingPolicy",if(nativeSampling) "NATIVE_TIMESTAMPS" else "LEGACY_TIME_GROUPED")
+                .put("trendPolicy",when {
+                    hunterGroupedTrend -> "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
+                    nativeSampling -> "NATIVE_EXACT_MEDIAN_V1"
+                    else -> "LEGACY_GROUPED_MEDIAN_V1"
+                })
+            state.recordVerified(p, owned.length, owned.sha256, table.totalRows, table.times.size, points.size,provenance)
             // Alternate trend is optional review evidence, not a prerequisite for
             // the existing detector. Preserve the existing result when the heap
             // cannot accommodate an additional native series.
@@ -439,7 +464,7 @@ internal class HunterSurveyRunner @Inject constructor(
             val spareAfterReference = heap.maxMemory() - (heap.totalMemory() - heap.freeMemory())
             val wotan = if (spareAfterReference > table.times.size.toLong() * 200L)
                 HunterWotanReviewInput(Triple(table.times,table.fluxes,checkNotNull(table.fluxErrors))) else null
-            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded,wotan)
+            Observed(points, owned.sha256, table.times.size, nativeSampling, hunterGroupedTrend, reference, excluded,wotan,provenance)
         }
     }
 
@@ -454,6 +479,7 @@ internal class HunterSurveyRunner @Inject constructor(
             JSONObject().put("sector", it.product.sector).put("filename", it.product.filename)
                 .put("url", it.product.url).put("sha256", it.observation.digest)
                 .put("excludedErrorRows",it.observation.excludedErrors)
+                .put("photometricProvenance",it.observation.photometricProvenance ?: JSONObject.NULL)
                 .put("timeReference","BTJD_TDB").put("cadenceSeconds",120).put("fluxColumn","PDCSAP_FLUX")
                 .put("qualityPolicy","QUALITY_ZERO")
                 .put("samplingPolicy",if (it.observation.nativeSampling) "NATIVE_TIMESTAMPS" else "LEGACY_TIME_GROUPED")
@@ -605,7 +631,33 @@ internal class HunterSurveyRunner @Inject constructor(
         val native = campaign != HunterDiscoveryCampaign.INDEX_ROSTER
         state.analysisTrace.note("PHOTOMETRY_A","STARTED_OUTCOME_UNRESOLVED",atPass=0)
         val a = photometryGroup(p.discovery, state, HunterDownloadProduct.FITS_A, native)
-        state.analysisTrace.note("PHOTOMETRY_A","RETURNED_ADMITTED_SERIES",JSONObject().put("cadences",a.data.size),0)
+        // Quality and conditional contrast evidence are computed exclusively
+        // from admitted A before loading B. They are never promotion filters.
+        val priorityContext=currentCoroutineContext()
+        val priority=HunterWindowEvidence.photometryPriority(a.data) {
+            priorityContext.ensureActive();state.checkActive()
+        }
+        val quality=JSONObject().put("policy",HunterWindowEvidence.PRIORITY_REVISION)
+            .put("scope","DISCOVERY_A_QUALITY_EVIDENCE_ONLY_NOT_SELECTION_GATE")
+            .put("usesValidationPhotometry",false).put("reordersCurrentCursor",false)
+            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("sourceAProducts",org.json.JSONArray(a.sectors.map{sector->JSONObject()
+                .put("filename",sector.product.filename).put("sha256",sector.observation.digest)}))
+            .put("status",if(priority==null)"UNAVAILABLE" else "MEASURED_CONDITIONAL_DESCRIPTIVE_ONLY")
+        if(priority!=null) quality.put("admittedCadences",priority.admittedCadences)
+            .put("spanDays",priority.spanDays).put("weighting",priority.weighting)
+            .put("referenceDurations",org.json.JSONArray(priority.scenarios.map{x->JSONObject()
+                .put("durationHours",x.durationHours).put("timeBaselineBlocks",x.timeBaselineBlocks)
+                .put("blocksWithAnyCadence",x.blocksWithAnyCadence).put("bracketedBlocks",x.bracketedBlocks)
+                .put("bracketedInsideCadences",x.bracketedInsideCadences)
+                .put("bracketedBaselineCadences",x.bracketedBaselineCadences)
+                .put("medianSignedContrastPpm",x.medianSignedContrastPpm?:JSONObject.NULL)
+                .put("empiricalContrastMadPpm",x.empiricalContrastMadPpm?:JSONObject.NULL)
+                .put("medianConditionalWhiteErrorPpm",x.medianConditionalWhiteErrorPpm?:JSONObject.NULL)
+                .put("referenceContrastScalePpm",x.referenceContrastScalePpm?:JSONObject.NULL)
+                .put("illustrative100PpmContrastRatio",x.illustrative100PpmContrastRatio?:JSONObject.NULL)}))
+        state.analysisTrace.note("PHOTOMETRY_A","RETURNED_ADMITTED_SERIES",
+            JSONObject().put("cadences",a.data.size).put("photometricPriorityEvidence",quality),0)
         // A/B geometry constrains the valid test domain for every roster.
         // B supplies its observation span, never any flux to the discovery fit.
         state.analysisTrace.note("PHOTOMETRY_B","STARTED_OUTCOME_UNRESOLVED",atPass=0)
@@ -702,11 +754,12 @@ internal class HunterSurveyRunner @Inject constructor(
             // Joint GLS of the primary and shifted controls with the same A-frozen
             // covariance. B contributes neither to nomination nor to geometry fit.
             // This evidence is not a promotion criterion or an FAP.
-            fun jointControlEvidence(period: Double, epoch: Double, duration: Double,
+            fun jointControlEvidence(period: Double, epoch: Double, duration: Double, aReferenceDepth: Double,
                 check: () -> Unit, estimate: HunterNoiseEstimator.Estimate? = null): JSONObject {
                 val receipt = JSONObject().put("scope","FIXED_A_JOINT_CONTROL_STACK_REVIEW_ONLY")
                     .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("promotion",false)
                     .put("nominationUsesHoldoutFlux",false)
+                receipt.put("detectabilityStatus","UNAVAILABLE_NOT_EVALUATED")
                 if (!native || pass != 1) return receipt.put("status","UNAVAILABLE_NON_NATIVE_OR_RESIDUAL")
                 fun checked() {
                     check()
@@ -740,6 +793,53 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("minSectorDepthPpm",finite(it.minimumDepth*1e6))
                             .put("maxSectorDepthPpm",finite(it.maximumDepth*1e6))
                     } ?: JSONObject.NULL
+                    // No arbitrary observing target or score is imposed by the
+                    // worker. A caller may specify an explicit ObservationGoal
+                    // to the numerical API; in this receipt retain the exact
+                    // information inputs for an idealized planning computation.
+                    val detectability=HunterHeldoutStack.detectability(result,aReferenceDepth,state.observationGoal)
+                    receipt.put("detectabilityStatus",detectability.status)
+                        .put("detectability",JSONObject()
+                            .put("scope","FIXED_A_CONDITIONAL_INFORMATION_NO_PROMOTION_NO_FAP")
+                            .put("status",detectability.status)
+                            .put("referenceDepthPpm",finite(detectability.referenceDepth?.times(1e6)))
+                            .put("referenceDepthOrigin","A_ONLY_BOX_NOMINATION_NOT_CONFIRMED")
+                            .put("informationUnits","inverse_fractional_relative_flux_squared")
+                            .put("coverageMeaning","selected_sector_fit_and_sampled_template_support_not_full_transit_coverage")
+                            .put("sectors",org.json.JSONArray(detectability.sectors.map { ds ->
+                                JSONObject().put("sector",ds.sector).put("rows",ds.rows)
+                                    .put("primaryTemplateRows",ds.primaryTemplateRows)
+                                    .put("coveredPrimarySectorWindows",ds.coveredPrimarySectorWindows)
+                                    .put("conditionalDepthErrorPpm",finite(ds.conditionalDepthError*1e6))
+                                    .put("conditionalDepthInformation",finite(ds.conditionalDepthInformation))
+                                    .put("expectedConditionalScoreAtAReferenceDepth",finite(ds.expectedConditionalScoreAtReferenceDepth))
+                            }))
+                            .put("primary",evidence(detectability.primary))
+                            .put("independenceOnlyDepthInformation",finite(detectability.independenceOnlyDepthInformation))
+                            .put("conservativeDepthInformationLowerBound",finite(detectability.conservativeDepthInformationLowerBound))
+                            .put("independenceOnlyExpectedConditionalScore",finite(detectability.independenceOnlyExpectedConditionalScore))
+                            .put("conservativeExpectedConditionalScore",finite(detectability.conservativeExpectedConditionalScore))
+                            .put("actualWithinSectorConditionalInformation",finite(detectability.actualWithinSectorConditionalInformation))
+                            .put("goal",detectability.requirement.let { requirement ->
+                                JSONObject().put("status",requirement.status)
+                                    .put("requestedMaximumConditionalDepthErrorPpm",
+                                        finite(requirement.requested?.maximumConditionalDepthError?.times(1e6)))
+                                    .put("requestedMinimumExpectedConditionalScore",
+                                        finite(requirement.requested?.minimumExpectedConditionalScore))
+                                    .put("targetConditionalDepthErrorPpm",finite(requirement.targetConditionalDepthError?.times(1e6)))
+                                    .put("targetDepthInformation",finite(requirement.targetDepthInformation))
+                                    .put("conditionalGoalMetUnderErrorUpperBound",
+                                        requirement.conditionalGoalMetUnderErrorUpperBound ?: JSONObject.NULL)
+                                    .put("additionalIndependentDepthInformation",finite(requirement.additionalIndependentDepthInformation))
+                                    .put("equivalentAdditionalCurrentInformationBlocks",finite(requirement.equivalentAdditionalCurrentInformationBlocks))
+                            })
+                            .put("additionalInformationBasis",when {
+                                detectability.primary==null -> "UNAVAILABLE_INCOMPLETE_OR_INVALID_OBSERVATIONS"
+                                detectability.actualWithinSectorConditionalInformation==null ->
+                                    "UNAVAILABLE_UNKNOWN_CROSS_SECTOR_DEPENDENCE"
+                                else -> "SINGLE_SECTOR_IDEALIZED_FUTURE_INDEPENDENCE_ONLY"
+                            })
+                            .put("futureObservationCount","UNAVAILABLE_NO_FUTURE_COVARIANCE_OR_COVERAGE"))
                     receipt.put("status",result.status).put("allSelectedSectorsFit",result.allSelectedSectorsFit)
                         .put("periodDays",period).put("epochBtjd",epoch).put("durationHours",duration)
                         .put("A_noiseAmplitudePpm",finite(estimated.noise.amplitude*1e6))
@@ -886,7 +986,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("tauLowerDays",estimated.tauLowerDays).put("tauUpperDays",estimated.tauUpperDays)
                         val shiftPhase=shift?.discovery?.phase ?: .5
                         conditional.put("secondaryPhaseFrozenAOrHalfPhase",shiftPhase)
-                        conditional.put("jointControlStack",jointControlEvidence(period,epoch,duration,check,estimated))
+                        conditional.put("jointControlStack",jointControlEvidence(period,epoch,duration,depth,check,estimated))
                         val fitsBySector=holdout.sectors.map { sector ->
                             check()
                             val points=availableB.filter{it.btjd>=sector.observation.data.first().btjd && it.btjd<=sector.observation.data.last().btjd}
@@ -1305,7 +1405,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
                     val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
                     trace.put("transitCoverageReview", coverageReview(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
-                    trace.put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
+                    trace.put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,ensureCurrent))
                     trace.put("dominantFixedBReview",JSONObject().put("status",h.status).put("covered",h.covered)
                         .put("supported",h.supported).put("control",h.control)
                         .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
@@ -1388,7 +1488,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("B_status",h.status).put("B_supported",h.supported).put("B_covered",h.covered)
                             .put("B_controlHits",h.control).put("B_repeatPass",HunterResiduals.passesRepeat(1,h))
                             .put("A_morphologyPass",aVeto).put("B_morphologyPass",bVeto)
-                            .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,checked))
+                            .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,checked))
                             .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                         retainPassReview(receipt,"DENSE_PHASE_FIXED_B_REVIEW")
                     }
@@ -1991,6 +2091,14 @@ internal class HunterSurveyRunner @Inject constructor(
                 if(mono) "SINGLE_DIP_SCREEN" else HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION,
                 receiptWriterBuild(),outcomeRoot) { rosterContext.ensureActive();state.checkActive() }
         } catch(e: IOException) { throw HunterResumableTransport.LocalStorage(e) }
+        // A separate frozen analysis-priority plan is observational metadata,
+        // not an ordering change to the monotone durable scientific cursor.
+        val priorityPlan=try {
+            HunterTargetOutcomeReceipt.coveragePriorityPlan(eligible,ixA.map{it.first.keys},
+                digest,campaign.name,pair.name,rosterIdentity.getString("identitySha256"),outcomeRoot) {
+                rosterContext.ensureActive();state.checkActive()
+            }
+        } catch(e:IOException){throw HunterResumableTransport.LocalStorage(e)}
         val queue = eligible.asSequence().filter { it > initialCursor }.chunked(24).flatMap { batch ->
             // The archive scan is by TIC shard; retain metadata for one small batch only.
             val metadata = if (pair.adaptive && !mono) HunterSectorPlanner.snapshotProducts(batch.toSet()) else emptyMap()
@@ -2018,6 +2126,7 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("notInEverySeedIndex",coverageRoster.outsideSeedIntersection)
             .put("seedTargetScope",rosterScope)
             .put("seedTargetCount",roster.size).put("operationalRosterIdentity",rosterIdentity)
+            .put("coveragePriorityPlan",priorityPlan)
             .put("eligibleAfterEbPolicy",eligible.size)
             .put("ebWithheld", JSONObject().put("scope", "NOT_SEARCHED_BY_EB_POLICY")
                 .put("source", EB_CSV).put("sha256", ebSha).put("count", withheld.size)
@@ -2049,7 +2158,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("validationFiles",org.json.JSONArray(p?.validation.orEmpty().map { it.filename }))
                 .put("cadenceSeconds",120).put("seedIndexReceipts",seedIndexes)
                 .put("seedTargetScope",rosterScope).put("seedTargetCount",roster.size)
-                .put("operationalRosterIdentity",rosterIdentity)
+                .put("operationalRosterIdentity",rosterIdentity).put("coveragePriorityPlan",priorityPlan)
             state.startTargetEvidence(tic)
             // Content-addressed records survive last-summary replacement. They
             // are not candidate history and never enter a FAP denominator.

@@ -5,6 +5,36 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 class HunterTargetOutcomeJsonExportTest {
+    @Test fun coveragePriorityPlanExportsRankedMembersSeparatelyFromOperationalRoster(){
+        val root=kotlin.io.path.createTempDirectory("priority-export-test").toFile()
+        try{
+            val ids=listOf(1L,2L,3L,4L)
+            val a=listOf(setOf(1L,3L),setOf(3L,4L))
+            val roster=HunterTargetOutcomeReceipt.rosterIdentity(ids,listOf(5L),"input","campaign","pair",
+                "policy","revision",JSONObject(),root).getString("identitySha256")
+            val plan=HunterTargetOutcomeReceipt.coveragePriorityPlan(ids,a,"input","campaign","pair",roster,root)
+            val hash=plan.getString("identitySha256")
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,targetOutcomeDirectory=root)
+            val json=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(1L,json["coverage_priority_plan_count"].asLong)
+            assertEquals(4L,json["coverage_priority_plan_member_count"].asLong)
+            assertEquals(0L,json["coverage_priority_plan_rejected_count"].asLong)
+            assertEquals(5L,json["operational_roster_member_count"].asLong)
+            val rows=json.getAsJsonArray("coverage_priority_plan_records")
+            assertEquals(5,rows.size())
+            assertEquals(hash,rows[0].asJsonObject["verified_priority_plan_sha256"].asString)
+            assertEquals(listOf(3L,1L,4L,2L),(1 until rows.size()).map{rows[it].asJsonObject.getAsJsonObject("record")["tic"].asLong})
+            val csv=PlanetHunterEvidenceExport.csv(snap).trimEnd().split("\r\n").map(::parseCsvLine)
+            val header=csv.first()
+            assertTrue(csv.drop(1).all{it.size==header.size})
+            val priority=csv.drop(1).filter{it[header.indexOf("source_scope")]=="verified_coverage_priority_plan"}
+            assertEquals(5,priority.size)
+            assertEquals(listOf("3","1","4","2"),priority.drop(1).map{it[header.indexOf("tic")]})
+            assertTrue(priority.all{it[header.indexOf("verified_priority_plan_sha256")]==hash})
+            assertTrue(priority.all{it[header.indexOf("fap_status")]=="UNAVAILABLE_NOT_ESTIMATED"})
+        }finally{root.deleteRecursively()}
+    }
+
     @Test fun exportedRawReceiptHashAndCorruptOversizedAccounting() {
         val root=kotlin.io.path.createTempDirectory("outcome-export-test").toFile()
         try {

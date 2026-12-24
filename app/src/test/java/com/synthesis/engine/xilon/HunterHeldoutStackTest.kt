@@ -20,6 +20,52 @@ class HunterHeldoutStackTest {
         assertNull(HunterHeldoutStack.combine(emptyList()))
     }
 
+    @Test fun conditionalInformationForExplicitPrecisionAndScoreGoalsDoesNotInventDetectionThreshold() {
+        fun sector(id:Int,error:Double)=HunterHeldoutStack.SectorJointEvidence(id,
+            HunterCorrelatedTransitDiagnostic.FixedJointFit(100,listOf(
+                HunterCorrelatedTransitDiagnostic.FixedJointPhase(0.0,2,20,.001,error,null,null))))
+        fun review(vararg s:HunterHeldoutStack.SectorJointEvidence)=HunterHeldoutStack.CoherentReview(
+            "TEST_ONLY",s.toList(),true,emptyList())
+        val d=100e-6
+        val one=review(sector(2,200e-6))
+        val noGoal=HunterHeldoutStack.detectability(one,d)
+        assertEquals("NOT_REQUESTED",noGoal.requirement.status)
+        assertNull(noGoal.requirement.additionalIndependentDepthInformation)
+        assertEquals(.5,noGoal.conservativeExpectedConditionalScore!!,1e-14)
+        assertEquals(25e6,noGoal.actualWithinSectorConditionalInformation!!,1e-5)
+        val precision=HunterHeldoutStack.detectability(one,d,HunterHeldoutStack.ObservationGoal(50e-6))
+        assertEquals("IDEALIZED_IF_FUTURE_INFORMATION_INDEPENDENT",precision.requirement.status)
+        assertEquals(400e6,precision.requirement.targetDepthInformation!!,1e-4)
+        assertEquals(375e6,precision.requirement.additionalIndependentDepthInformation!!,1e-4)
+        assertEquals(15.0,precision.requirement.equivalentAdditionalCurrentInformationBlocks!!,1e-12)
+        val both=HunterHeldoutStack.detectability(one,d,HunterHeldoutStack.ObservationGoal(50e-6,4.0))
+        assertEquals(25e-6,both.requirement.targetConditionalDepthError!!,1e-15)
+        assertEquals(63.0,both.requirement.equivalentAdditionalCurrentInformationBlocks!!,1e-12)
+        val met=HunterHeldoutStack.detectability(one,d,HunterHeldoutStack.ObservationGoal(300e-6))
+        assertEquals(true,met.requirement.conditionalGoalMetUnderErrorUpperBound)
+        assertEquals(0.0,met.requirement.additionalIndependentDepthInformation!!,0.0)
+        val unknown=HunterHeldoutStack.detectability(review(sector(2,100e-6),sector(3,200e-6)),d,
+            HunterHeldoutStack.ObservationGoal(50e-6))
+        assertEquals("UNAVAILABLE_UNKNOWN_CROSS_SECTOR_DEPENDENCE",unknown.requirement.status)
+        assertEquals(125e6,unknown.independenceOnlyDepthInformation!!,1e-4)
+        assertEquals(1/(120e-6*120e-6),unknown.conservativeDepthInformationLowerBound!!,1e-4)
+        assertNull(unknown.actualWithinSectorConditionalInformation)
+        assertNull(unknown.requirement.additionalIndependentDepthInformation)
+        assertNull(unknown.requirement.equivalentAdditionalCurrentInformationBlocks)
+        assertEquals("INCOMPLETE_SELECTED_SECTOR_COVERAGE",HunterHeldoutStack.detectability(
+            one.copy(allSelectedSectorsFit=false),d,HunterHeldoutStack.ObservationGoal(50e-6)).status)
+        assertEquals("INCOMPLETE_SELECTED_SECTOR_COVERAGE",HunterHeldoutStack.detectability(one.copy(
+            sectors=listOf(sector(2,200e-6).copy(fit=null))),d).status)
+        assertEquals("INVALID_REFERENCE_DEPTH",HunterHeldoutStack.detectability(one,Double.NaN).status)
+        assertEquals("INVALID_GOAL",HunterHeldoutStack.detectability(one,d,HunterHeldoutStack.ObservationGoal(
+            minimumExpectedConditionalScore=Double.POSITIVE_INFINITY)).requirement.status)
+        assertEquals("INVALID_GOAL",HunterHeldoutStack.detectability(one,d,HunterHeldoutStack.ObservationGoal()).requirement.status)
+        assertEquals("INVALID_SECTOR_COMBINATION",HunterHeldoutStack.detectability(review(
+            sector(2,100e-6),sector(2,200e-6)),d).status)
+        assertEquals("UNAVAILABLE_CONDITIONAL_INFORMATION",HunterHeldoutStack.detectability(
+            review(sector(2,Double.MIN_VALUE)),d).status)
+    }
+
     @Test fun pooledCommonDepthContributionsAccountForUnknownCrossSectorCovariance() {
         fun fit(depth: Double,sigma: Double,cycles: List<HunterCorrelatedTransitDiagnostic.FixedCycleEvidence>) =
             HunterCorrelatedTransitDiagnostic.FixedJointFit(20,listOf(

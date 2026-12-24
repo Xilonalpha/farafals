@@ -209,6 +209,164 @@ internal object HunterTargetOutcomeReceipt {
         }finally{if(tmp!=null)Files.deleteIfExists(tmp)}
     }
 
+    /** An immutable metadata-only coverage ranking of all currently eligible
+     * TICs. The operational cursor remains strictly ascending TIC. No measured
+     * precision, magnitude, validation data or FAP is imputed from an index.
+     * Store the ranked IDs once, not repeated in each target receipt. */
+    fun coveragePriorityPlan(eligible: List<Long>, discoverySeedIndexes: List<Set<Long>>,
+        input: String, campaign: String, seedPair: String, rosterSha: String,
+        outcomeRoot: File, checkActive: () -> Unit = {}): JSONObject {
+        require(rosterSha.matches(identityPattern) && discoverySeedIndexes.isNotEmpty())
+        val counts=IntArray(eligible.size)
+        var previous=0L
+        for(i in eligible.indices){
+            if((i and 4095)==0)checkActive()
+            val tic=eligible[i]
+            require(tic>previous){"Priority input roster must be strictly sorted"}
+            counts[i]=discoverySeedIndexes.count{tic in it};previous=tic
+        }
+        val dir=outcomeRoot.toPath().resolve("priority-plans")
+        Files.createDirectories(dir)
+        val tmp=Files.createTempFile(dir,"priority-",".part")
+        val md=MessageDigest.getInstance("SHA-256")
+        try{
+            java.io.FileOutputStream(tmp.toFile()).use { file->
+                java.io.DataOutputStream(java.security.DigestOutputStream(java.io.BufferedOutputStream(file),md)).use{out->
+                    out.writeUTF("SINTESYS_A_SEED_COVERAGE_PRIORITY_V1")
+                    out.writeUTF(input);out.writeUTF(campaign);out.writeUTF(seedPair);out.writeUTF(rosterSha)
+                    out.writeInt(discoverySeedIndexes.size);out.writeInt(eligible.size)
+                    // Ranking uses only known A seed coverage, descending
+                    // product count, then the original ascending TIC tie-break.
+                    // Exactly one group per eligible target including count 0.
+                    var written=0
+                    for(n in discoverySeedIndexes.size downTo 0){
+                        for(i in eligible.indices){
+                            if((i and 4095)==0)checkActive()
+                            if(counts[i]==n){out.writeLong(eligible[i]);out.writeInt(n);written++}
+                        }
+                    }
+                    check(written==eligible.size)
+                    out.flush();file.fd.sync()
+                }
+            }
+            val hash=md.digest().joinToString(""){"%02x".format(it)}
+            val dest=dir.resolve("$hash.priority")
+            if(!Files.exists(dest,LinkOption.NOFOLLOW_LINKS))Files.move(tmp,dest,java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+            if(!Files.isRegularFile(dest,LinkOption.NOFOLLOW_LINKS)||fileSha(dest,checkActive)!=hash)
+                throw IOException("Priority plan evidence integrity")
+            return JSONObject().put("scope","FROZEN_METADATA_COVERAGE_PRIORITY_PLAN_NOT_EXECUTION_ORDER")
+                .put("identitySha256",hash).put("operationalRosterSha256",rosterSha)
+                .put("policy","A_SEED_PRODUCT_COUNT_DESCENDING_THEN_ASCENDING_TIC")
+                .put("serialization","SINTESYS_A_SEED_COVERAGE_PRIORITY_V1_BIG_ENDIAN_RANKED_TIC_WITH_A_COUNT")
+                .put("eligibleCount",eligible.size).put("zeroASeedProductCount",counts.count{it==0})
+                .put("maxConfiguredASeedProducts",discoverySeedIndexes.size)
+                .put("photometricPrecisionStatus","UNKNOWN_UNTIL_DISCOVERY_A_FITS_IS_ADMITTED")
+                .put("usesValidationPhotometry",false).put("reordersCurrentCursor",false)
+                .put("targetExclusionsAdded",0).put("exactRankedIdListArchivedHere",true)
+                .put("rankedIdListExportSupported",true)
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+        }finally{Files.deleteIfExists(tmp)}
+    }
+
+    /** Verify the exact eligible-set correspondence to the archived roster,
+     * then emit the priority header and members in rank order. Only one head
+     * per distinct A-product-count group is kept during the merge. */
+    fun forEachPriorityPlan(root:File?,consume:(String,JSONObject)->Unit):RosterReadSummary{
+        val stats=RosterReadSummary()
+        val dir=root?.toPath()?.resolve("priority-plans")?:return stats
+        if(!Files.exists(dir,LinkOption.NOFOLLOW_LINKS))return stats
+        if(!Files.isDirectory(dir,LinkOption.NOFOLLOW_LINKS)){stats.rejected++;return stats}
+        data class Group(val start:Long,val end:Long)
+        data class Head(val tic:Long,val next:Long,val end:Long)
+        fun parse(path:java.nio.file.Path,hash:String,emit:Boolean):Long{
+            if(fileSha(path)!=hash)throw IOException("Priority digest")
+            java.io.RandomAccessFile(path.toFile(),"r").use{plan->
+                if(plan.readUTF()!="SINTESYS_A_SEED_COVERAGE_PRIORITY_V1")throw IOException("Priority schema")
+                val source=plan.readUTF();val campaign=plan.readUTF();val pair=plan.readUTF();val rosterSha=plan.readUTF()
+                val max=plan.readInt();val count=plan.readInt()
+                val start=plan.filePointer
+                if(!rosterSha.matches(identityPattern)||max<1||count<0||
+                    count.toLong()*12!=plan.length()-start)throw IOException("Priority header")
+                val groups=mutableListOf<Group>()
+                var lastCount=max+1L;var lastTic=0L;var groupStart=start
+                repeat(count){
+                    val offset=plan.filePointer;val tic=plan.readLong();val coverage=plan.readInt()
+                    if(tic<=0||coverage !in 0..max||coverage.toLong()>lastCount||
+                        coverage.toLong()==lastCount&&tic<=lastTic)throw IOException("Priority order")
+                    if(coverage.toLong()!=lastCount){
+                        if(offset>start)groups.add(Group(groupStart,offset))
+                        groupStart=offset;lastCount=coverage.toLong()
+                    }
+                    lastTic=tic
+                }
+                if(count>0)groups.add(Group(groupStart,plan.filePointer))
+                if(plan.filePointer!=plan.length())throw IOException("Priority record count")
+                val roster=dir.parent.resolve("rosters").resolve("$rosterSha.roster")
+                if(!Files.isRegularFile(roster,LinkOption.NOFOLLOW_LINKS)||fileSha(roster)!=rosterSha)
+                    throw IOException("Priority roster integrity")
+                val queue=java.util.PriorityQueue<Head>(compareBy{it.tic})
+                fun head(offset:Long,end:Long):Head {
+                    plan.seek(offset);val tic=plan.readLong()
+                    return Head(tic,offset+12,end)
+                }
+                groups.forEach{queue.add(head(it.start,it.end))}
+                java.io.DataInputStream(java.io.BufferedInputStream(Files.newInputStream(roster))).use{rr->
+                    if(rr.readUTF()!="SINTESYS_OPERATIONAL_ROSTER_V1"||rr.readUTF()!=source||
+                        rr.readUTF()!=campaign||rr.readUTF()!=pair)throw IOException("Priority roster source")
+                    rr.readUTF();rr.readUTF()
+                    val fields=rr.readInt()
+                    if(fields !in 0..64)throw IOException("Priority roster writer fields")
+                    repeat(fields){rr.readUTF();rr.readUTF()}
+                    val eligible=rr.readInt();val withheld=rr.readInt()
+                    if(eligible!=count||withheld<0||eligible.toLong()+withheld>Files.size(roster)/9)
+                        throw IOException("Priority roster count")
+                    var prior=0L;var seen=0L;var admitted=0L
+                    while(seen<eligible.toLong()+withheld){
+                        val tic=rr.readLong();val status=rr.readUnsignedByte()
+                        if(tic<=prior||status !in 0..1)throw IOException("Priority roster order")
+                        prior=tic;seen++
+                        if(status==1){
+                            val next=queue.poll()?:throw IOException("Priority omitted eligible TIC")
+                            if(next.tic!=tic)throw IOException("Priority duplicate or changed eligible set")
+                            admitted++
+                            if(next.next<next.end)queue.add(head(next.next,next.end))
+                        }
+                    }
+                    if(admitted!=count.toLong()||queue.isNotEmpty()||rr.read()!=-1)
+                        throw IOException("Priority roster mismatch")
+                }
+                if(fileSha(roster)!=rosterSha||fileSha(path)!=hash)throw IOException("Priority input changed")
+                if(emit){
+                    consume(hash,JSONObject().put("recordType","HEADER").put("sourceIdentity",source)
+                        .put("campaign",campaign).put("seedPair",pair).put("operationalRosterSha256",rosterSha)
+                        .put("eligibleCount",count).put("maxConfiguredASeedProducts",max)
+                        .put("scope","FROZEN_METADATA_COVERAGE_PRIORITY_PLAN_NOT_EXECUTION_ORDER")
+                        .put("photometricPrecisionStatus","UNKNOWN_UNTIL_DISCOVERY_A_FITS_IS_ADMITTED")
+                        .put("reordersCurrentCursor",false))
+                    plan.seek(start)
+                    repeat(count){rank->
+                        consume(hash,JSONObject().put("recordType","MEMBER").put("rank",rank.toLong()+1)
+                            .put("tic",plan.readLong()).put("indexedASeedProductCount",plan.readInt()))
+                    }
+                    if(fileSha(path)!=hash)throw IOException("Priority changed during export")
+                }
+                return count.toLong()
+            }
+        }
+        Files.newDirectoryStream(dir,"*.priority").use{files->
+            for(path in files){
+                val hash=path.fileName.toString().removeSuffix(".priority")
+                if(!hash.matches(identityPattern)||!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)){
+                    stats.rejected++;continue
+                }
+                val n=try{parse(path,hash,false)}catch(_:IOException){stats.rejected++;continue}
+                if(parse(path,hash,true)!=n)throw IOException("Priority changed during export")
+                stats.verified++;stats.memberRows+=n
+            }
+        }
+        return stats
+    }
+
     private fun fileSha(path:java.nio.file.Path,check:()->Unit={}):String {
         val md=MessageDigest.getInstance("SHA-256")
         Files.newInputStream(path).use { stream ->

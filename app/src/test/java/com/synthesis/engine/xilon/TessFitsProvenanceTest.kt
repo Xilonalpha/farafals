@@ -129,6 +129,28 @@ class TessFitsProvenanceTest {
         assertNull(engine.parseTessFitsLightCurve(mutated("TDISP1" to "SECTOR  =                   46")))
     }
 
+    @Test fun missionCardPresenceIsNotInferredFromAnOtherwiseValidLightCurve() {
+        val both=requireNotNull(engine.parseTessFitsLightCurve(official()))
+        assertEquals("TESS_PRIMARY_AND_LIGHTCURVE_HEADERS",both.missionIdentityStatus)
+        val primary=requireNotNull(engine.parseTessFitsLightCurve(mutated("TELESCOP" to "COMMENT missing extension telescope")))
+        assertEquals("TESS_PRIMARY_HEADER_ONLY",primary.missionIdentityStatus)
+        fun removePrimary(bytes:ByteArray):ByteArray {
+            val end=(0 until bytes.size step 80).first{String(bytes,it,8,Charsets.US_ASCII).trim()=="END"}
+            for(key in listOf("TELESCOP","CHECKSUM")){
+                val i=(0 until end step 80).first{String(bytes,it,8,Charsets.US_ASCII).trim()==key}
+                "COMMENT missing primary $key".padEnd(80).toByteArray(Charsets.US_ASCII).copyInto(bytes,i)
+            }
+            return bytes
+        }
+        val extension=requireNotNull(engine.parseTessFitsLightCurve(removePrimary(official())))
+        assertEquals("TESS_LIGHTCURVE_HEADER_ONLY",extension.missionIdentityStatus)
+        val missing=requireNotNull(engine.parseTessFitsLightCurve(removePrimary(mutated("TELESCOP" to "COMMENT missing extension telescope"))))
+        assertEquals("TELESCOPE_UNDECLARED_OR_NOT_RECORDED",missing.missionIdentityStatus)
+        assertEquals(both.times.map(Double::toRawBits),missing.times.map(Double::toRawBits))
+        assertEquals(both.fluxes.map(Double::toRawBits),missing.fluxes.map(Double::toRawBits))
+        assertNull(engine.parseTessFitsLightCurve(mutated("TELESCOP" to "TELESCOP= 'KEPLER'")))
+    }
+
     @Test fun cancellationPropagatesFromParser() {
         var probes = 0
         assertThrows(CancellationException::class.java) {

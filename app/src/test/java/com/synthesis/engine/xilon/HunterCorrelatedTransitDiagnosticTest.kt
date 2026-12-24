@@ -124,6 +124,15 @@ class HunterCorrelatedTransitDiagnosticTest {
             whitened[i][j]/=lower[i][i]
         }
         val variance=rhs[2][3]
+        // The target-specific planning information must be exactly the
+        // nuisance-profiled inverse variance from the independent dense oracle.
+        val reference=75e-6
+        val detectability=HunterHeldoutStack.detectability(HunterHeldoutStack.CoherentReview(
+            "TEST_ONLY",listOf(HunterHeldoutStack.SectorJointEvidence(2,fit)),true,emptyList()), reference,
+            HunterHeldoutStack.ObservationGoal(kotlin.math.sqrt(variance)/2))
+        assertEquals(1/variance,detectability.actualWithinSectorConditionalInformation!!,1e-3)
+        assertEquals(reference/kotlin.math.sqrt(variance),detectability.conservativeExpectedConditionalScore!!,1e-10)
+        assertEquals(3.0,detectability.requirement.equivalentAdditionalCurrentInformationBlocks!!,1e-10)
         val w=DoubleArray(ncol){rhs[it][3]/variance}
         val norm=1/kotlin.math.sqrt(variance)
         val g=whitened.map{z->w.indices.sumOf{w[it]*z[it]}}

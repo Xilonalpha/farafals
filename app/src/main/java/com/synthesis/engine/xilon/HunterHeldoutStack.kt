@@ -52,6 +52,114 @@ internal object HunterHeldoutStack {
                               val pooledCycles: PooledCycleReview? = null)
 
     /**
+     * Caller-specified engineering goal, never a detection or promotion cutoff.
+     * Absolute error and assumed depth use fractional relative flux (not ppm).
+     * If both fields are supplied the stricter conditional precision is used.
+     */
+    data class ObservationGoal(val maximumConditionalDepthError: Double? = null,
+        val minimumExpectedConditionalScore: Double? = null)
+
+    data class SectorDetectability(val sector: Int, val rows: Long, val primaryTemplateRows: Int,
+        val coveredPrimarySectorWindows: Int, val conditionalDepthError: Double,
+        val conditionalDepthInformation: Double, val expectedConditionalScoreAtReferenceDepth: Double)
+
+    data class InformationRequirement(val status: String, val requested: ObservationGoal?,
+        val targetConditionalDepthError: Double? = null, val targetDepthInformation: Double? = null,
+        val conditionalGoalMetUnderErrorUpperBound: Boolean? = null,
+        val additionalIndependentDepthInformation: Double? = null,
+        val equivalentAdditionalCurrentInformationBlocks: Double? = null)
+
+    data class Detectability(val status: String, val referenceDepth: Double?,
+        val sectors: List<SectorDetectability>, val primary: Evidence?,
+        val independenceOnlyDepthInformation: Double?, val conservativeDepthInformationLowerBound: Double?,
+        val independenceOnlyExpectedConditionalScore: Double?, val conservativeExpectedConditionalScore: Double?,
+        val actualWithinSectorConditionalInformation: Double?, val requirement: InformationRequirement)
+
+    private fun information(error: Double): Double? {
+        if(!error.isFinite()||error<=0)return null
+        val inv=1.0/error
+        return (inv*inv).takeIf{it.isFinite()&&it>0}
+    }
+
+    /**
+     * Information of the ALREADY OBSERVED fixed-A primary template, after
+     * profiling all sector nuisance columns and phase controls. The reported
+     * depth error is conditional on A's fixed point geometry and covariance.
+     * Covered-window counts describe template samples, not full transit or
+     * future visibility. Correlated sectors are not independent trials.
+     *
+     * For one usable selected B sector, an engineering precision target e
+     * requires total I*=1/e². For a hypothetical A reference depth d and
+     * conditional-score target q, e=d/q. In either case additional information
+     * max(0,I*-I) is IDEALIZED and requires new, independent information with
+     * the same depth model; no cadence, time or sector-count extrapolation.
+     * If multiple selected sectors have unknown covariance, their precision
+     * bounds are retained but no additional information budget is inferred.
+     * No assumption of future independence is asserted by this function.
+     */
+    fun detectability(review: CoherentReview, referenceDepth: Double,
+        goal: ObservationGoal? = null): Detectability {
+        val depth=referenceDepth.takeIf{it.isFinite()&&it>0&&it<1}
+        fun unavailable(status: String) = Detectability(status,depth,emptyList(),null,null,null,null,null,null,
+            InformationRequirement(status,goal))
+        if(depth==null)return unavailable("INVALID_REFERENCE_DEPTH")
+        if(!review.allSelectedSectorsFit||review.sectors.isEmpty())return unavailable("INCOMPLETE_SELECTED_SECTOR_COVERAGE")
+        val sectors=review.sectors.map{s->
+            val fit=s.fit?:return unavailable("INCOMPLETE_SELECTED_SECTOR_COVERAGE")
+            if(fit.rows<=7||fit.phases.isEmpty()||fit.phases.any{it.coveredWindows<=0})
+                return unavailable("INCOMPLETE_SELECTED_SECTOR_COVERAGE")
+            val p=fit.phases.singleOrNull{it.phase==0.0}?:return unavailable("INVALID_PRIMARY_TEMPLATE")
+            if(p.templateRows<=0||p.templateRows>fit.rows)return unavailable("INVALID_PRIMARY_TEMPLATE")
+            val info=information(p.conditionalError)?:return unavailable("UNAVAILABLE_CONDITIONAL_INFORMATION")
+            val score=depth/p.conditionalError
+            if(!score.isFinite()||score<=0)return unavailable("UNAVAILABLE_CONDITIONAL_INFORMATION")
+            SectorDetectability(s.sector,fit.rows,p.templateRows,p.coveredWindows,p.conditionalError,info,score)
+        }
+        val measurements=review.sectors.map{ s->
+            val p=requireNotNull(s.fit).phases.single{it.phase==0.0}
+            Measurement(s.sector,p.signedDepth,p.conditionalError)
+        }
+        val pooled=combine(measurements)?:return unavailable("INVALID_SECTOR_COMBINATION")
+        val independenceInfo=information(pooled.independenceOnlyConditionalError)
+            ?:return unavailable("UNAVAILABLE_CONDITIONAL_INFORMATION")
+        val boundInfo=information(pooled.covarianceAgnosticConditionalErrorUpperBound)
+            ?:return unavailable("UNAVAILABLE_CONDITIONAL_INFORMATION")
+        val independenceScore=depth/pooled.independenceOnlyConditionalError
+        val boundScore=depth/pooled.covarianceAgnosticConditionalErrorUpperBound
+        if(listOf(independenceScore,boundScore).any{!it.isFinite()||it<=0})
+            return unavailable("UNAVAILABLE_CONDITIONAL_INFORMATION")
+        val actual=sectors.singleOrNull()?.conditionalDepthInformation
+        val req=if(goal==null)InformationRequirement("NOT_REQUESTED",null) else {
+            val precision=goal.maximumConditionalDepthError
+            val score=goal.minimumExpectedConditionalScore
+            if((precision==null&&score==null)||precision?.let{!it.isFinite()||it<=0}==true||
+                score?.let{!it.isFinite()||it<=0}==true)
+                InformationRequirement("INVALID_GOAL",goal)
+            else {
+                val e=minOf(precision?:Double.POSITIVE_INFINITY,
+                    score?.let{depth/it}?:Double.POSITIVE_INFINITY)
+                val targetI=information(e)
+                if(targetI==null)InformationRequirement("UNAVAILABLE_TARGET_INFORMATION",goal)
+                else {
+                    val meets=pooled.covarianceAgnosticConditionalErrorUpperBound<=e
+                    if(actual==null)InformationRequirement("UNAVAILABLE_UNKNOWN_CROSS_SECTOR_DEPENDENCE",
+                        goal,e,targetI,meets)
+                    else {
+                        val missing=maxOf(0.0,targetI-actual)
+                        val equivalent=missing/actual
+                        if(!missing.isFinite()||!equivalent.isFinite())InformationRequirement(
+                            "UNAVAILABLE_ADDITIONAL_INFORMATION_NUMERIC_RANGE",goal,e,targetI,meets)
+                        else InformationRequirement("IDEALIZED_IF_FUTURE_INFORMATION_INDEPENDENT",goal,e,
+                            targetI,meets,missing,equivalent)
+                    }
+                }
+            }
+        }
+        return Detectability("CONDITIONAL_SELECTED_SECTOR_INFORMATION_NOT_CALIBRATED",depth,sectors,
+            pooled,independenceInfo,boundInfo,independenceScore,boundScore,actual,req)
+    }
+
+    /**
      * Inverse conditional variance weighted common-depth estimator. Unknown
      * cross-sector covariance is allowed; its error upper bound uses the
      * triangle inequality, not an independence assertion. The conditional score

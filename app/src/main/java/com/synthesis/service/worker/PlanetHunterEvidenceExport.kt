@@ -258,6 +258,19 @@ internal object PlanetHunterEvidenceExport {
         output.write("\n  ],\n  \"operational_roster_manifest_count\": "+rosterAudit.verified+
             ",\n  \"operational_roster_rejected_count\": "+rosterAudit.rejected+
             ",\n  \"operational_roster_member_count\": "+rosterAudit.memberRows)
+        output.write(",\n  \"coverage_priority_plan_records\": [")
+        var priorityRows=0L
+        val priorityAudit=HunterTargetOutcomeReceipt.forEachPriorityPlan(s.targetOutcomeDirectory){hash,row->
+            if(priorityRows++>0)output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(JsonObject().apply{
+                addProperty("verified_priority_plan_sha256",hash)
+                add("record",com.google.gson.JsonParser.parseString(row.toString()))
+            },output)
+        }
+        output.write("\n  ],\n  \"coverage_priority_plan_count\": "+priorityAudit.verified+
+            ",\n  \"coverage_priority_plan_rejected_count\": "+priorityAudit.rejected+
+            ",\n  \"coverage_priority_plan_member_count\": "+priorityAudit.memberRows)
         output.write(",\n  \"target_outcome_export_scope\": \"LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT\"," +
             "\n  \"target_outcome_directory_present\": ${outcomeAudit.directoryPresent}," +
             "\n  \"target_outcome_receipt_count\": ${outcomeAudit.verified}," +
@@ -321,7 +334,9 @@ internal object PlanetHunterEvidenceExport {
                 "target_outcome_export_scope","target_outcome_receipt_count","target_outcome_rejected_count",
                  "target_outcome_oversized_count","target_outcome_unreadable_shards","target_outcome_directory_present",
                 "verified_roster_manifest_sha256","operational_roster_record_json","operational_roster_manifest_count",
-                "operational_roster_rejected_count","operational_roster_member_count")
+                "operational_roster_rejected_count","operational_roster_member_count",
+                "verified_priority_plan_sha256","coverage_priority_plan_record_json","coverage_priority_plan_count",
+                "coverage_priority_plan_rejected_count","coverage_priority_plan_member_count")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -351,7 +366,7 @@ internal object PlanetHunterEvidenceExport {
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
             output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""} +
                     listOf(if (candidate != null || mono != null) TARGET_IDENTITY_SCOPE else "", "", "", "") +
-                    List(14){""}).joinToString(",",transform=::csv)+"\r\n")
+                    List(19){""}).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
@@ -410,6 +425,19 @@ internal object PlanetHunterEvidenceExport {
             field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
             output.write(values.joinToString(",",transform=::csv)+"\r\n")
         }
+        val priorityAudit=HunterTargetOutcomeReceipt.forEachPriorityPlan(s.targetOutcomeDirectory){hash,record->
+            val values=MutableList(columns.size){""}
+            fun field(k:String,v:String){values[columns.indexOf(k)]=v}
+            field("evidence_status","FROZEN_METADATA_COVERAGE_PRIORITY_PLAN_NOT_EXECUTION_ORDER")
+            field("source_scope","verified_coverage_priority_plan")
+            field("verified_priority_plan_sha256",hash)
+            field("coverage_priority_plan_record_json",record.toString())
+            field("tic",record.optLong("tic",0L).takeIf{it>0}?.toString().orEmpty())
+            field("fap_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            output.write(values.joinToString(",",transform=::csv)+"\r\n")
+        }
         // Separate directory-level diagnostics, never conflate with a target or null count.
         if (s.targetOutcomeDirectory != null) {
             val values=MutableList(columns.size){""}
@@ -419,6 +447,9 @@ internal object PlanetHunterEvidenceExport {
             field("operational_roster_manifest_count",rosterAudit.verified.toString())
             field("operational_roster_rejected_count",rosterAudit.rejected.toString())
             field("operational_roster_member_count",rosterAudit.memberRows.toString())
+            field("coverage_priority_plan_count",priorityAudit.verified.toString())
+            field("coverage_priority_plan_rejected_count",priorityAudit.rejected.toString())
+            field("coverage_priority_plan_member_count",priorityAudit.memberRows.toString())
             field("target_outcome_receipt_count",outcomeAudit.verified.toString())
             field("target_outcome_rejected_count",outcomeAudit.rejected.toString())
             field("target_outcome_oversized_count",outcomeAudit.oversized.toString())

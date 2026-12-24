@@ -612,3 +612,7 @@ Re-run the exact candidate release matrix after the scoped Hunter evidence corre
 ## Post-5e86bf1 scoped evidence and validation protocol
 
 Re-run the same exact-candidate matrices. Review [the independent protocol](../planet_hunter/INDEPENDENT_VALIDATION_PROTOCOL_20261224.md) and [operational receipt/science evidence](../planet_hunter/POST_5E86BF1_EVIDENCE.md). No calibration, signing, or publication is authorized by these tests.
+
+## Post-5d598e7 observed domain and planning evidence
+
+Re-run the same exact-candidate matrices after the scoped provenance, detectability and priority evidence changes. See [the control and mission scope audit](../planet_hunter/POST_5D598E7_CONTROL_AND_MISSION_SCOPE.md). Do not combine mission null populations or claim a calibrated probability.

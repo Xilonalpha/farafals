@@ -821,7 +821,10 @@ class TessFitsLightCurveEngine @Inject constructor(
         val nativeCadenceSeconds: Double? = null,
         val fluxUnit: TessFluxUnit? = null,
         val fluxUncertaintyStatus: String = "UNAVAILABLE",
-        val cadenceNumbers: LongArray? = null
+        val cadenceNumbers: LongArray? = null,
+        // Missing mission cards must not be retroactively inferred from TIME/FLUX
+        // column names, an expected archive route, or a filename.
+        val missionIdentityStatus: String = "TELESCOPE_UNDECLARED_OR_NOT_RECORDED"
     )
 
     /**
@@ -1132,7 +1135,14 @@ class TessFitsLightCurveEngine @Inject constructor(
                                     errList!!.all { it.isFinite() && it > 0.0 } -> "COMPLETE"
                                     else -> "PARTIAL"
                                 },
-                                cadenceNumbers = cadences?.copyOf(timesList.size)
+                                cadenceNumbers = cadences?.copyOf(timesList.size),
+                                missionIdentityStatus = when {
+                                    primaryHeader["TELESCOP"]?.uppercase()=="TESS" && headerMap["TELESCOP"]?.uppercase()=="TESS" ->
+                                        "TESS_PRIMARY_AND_LIGHTCURVE_HEADERS"
+                                    primaryHeader["TELESCOP"]?.uppercase()=="TESS" -> "TESS_PRIMARY_HEADER_ONLY"
+                                    headerMap["TELESCOP"]?.uppercase()=="TESS" -> "TESS_LIGHTCURVE_HEADER_ONLY"
+                                    else -> "TELESCOPE_UNDECLARED_OR_NOT_RECORDED"
+                                }
                             )
                         }
                     }

@@ -4,6 +4,35 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterWindowEvidenceTest {
+    @Test fun priorityMeasuresDisjointAContrastsWithoutImputingMissingNoiseOrCoverage(){
+        // Two brackets separated by an entire missing reference block.
+        // Explicit arithmetic fixture; not a detection or independent controls.
+        val rows=(listOf(0.0,4.0)).flatMapIndexed{index,start->
+            listOf(0.0,.2,.6,.9,1.1,1.3,1.6,1.8).mapIndexed{i,offset->
+                val flux=if(i in 2..5)-(100+200*index)*1e-6 else 0.0
+                RawFitsCadence((start+offset)/24,1+flux,flux,.0001)
+            }
+        }
+        val p=checkNotNull(HunterWindowEvidence.photometryPriority(rows))
+        val one=p.scenarios.first()
+        assertEquals(3L,one.timeBaselineBlocks)
+        assertEquals(2L,one.blocksWithAnyCadence)
+        assertEquals(2L,one.bracketedBlocks)
+        assertEquals(8L,one.bracketedInsideCadences)
+        assertEquals(8L,one.bracketedBaselineCadences)
+        assertEquals(200.0,one.medianSignedContrastPpm!!,1e-9)
+        assertEquals(148.26,one.empiricalContrastMadPpm!!,1e-9)
+        assertEquals(kotlin.math.sqrt(.5)*100,one.medianConditionalWhiteErrorPpm!!,1e-9)
+        assertEquals(100/148.26,one.illustrative100PpmContrastRatio!!,1e-9)
+        val missing=rows.toMutableList().apply{this[0]=this[0].copy(fluxError=null)}
+        val q=checkNotNull(HunterWindowEvidence.photometryPriority(missing))
+        assertEquals("UNWEIGHTED_MISSING_OR_INVALID_ERRORS",q.weighting)
+        assertEquals(148.26,q.scenarios.first().empiricalContrastMadPpm!!,1e-9)
+        assertNull(q.scenarios.first().medianConditionalWhiteErrorPpm)
+        assertNull(q.scenarios.first().illustrative100PpmContrastRatio)
+        assertNull(HunterWindowEvidence.photometryPriority(rows.reversed()))
+    }
+
     @Test fun halfStepLogBoundHasCorrectDimensionsAndDiffersFromFullStep() {
         val window = checkNotNull(HunterResiduals.periodWindow(54.0, 51.0, 2))
         val r = checkNotNull(HunterWindowEvidence.resolution(window,54.0,2.0,0.5,256))

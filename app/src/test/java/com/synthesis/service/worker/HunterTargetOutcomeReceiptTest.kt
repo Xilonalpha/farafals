@@ -24,6 +24,55 @@ class HunterTargetOutcomeReceiptTest {
             grids,pending,if(pending==null) "WORKER_RETURNED_PRECOMMIT" else "UNRESOLVED_PENDING_GRID",
             null,null,null,null,null,null)
 
+    @Test fun priorityPlanRetainsEveryEligibleTicWithUnknownPrecisionAndStableIdentity(){
+        val root=java.nio.file.Files.createTempDirectory("hunter-priority-test").toFile()
+        try{
+            val ids=listOf(1L,2L,3L,4L)
+            val a=listOf(setOf(1L,3L),setOf(3L,4L))
+            val roster=HunterTargetOutcomeReceipt.rosterIdentity(ids,listOf(5L),"input","campaign","pair",
+                "policy","revision",JSONObject(),root).getString("identitySha256")
+            val p=HunterTargetOutcomeReceipt.coveragePriorityPlan(ids,a,"input","campaign","pair",roster,root)
+            assertFalse(p.getBoolean("reordersCurrentCursor"))
+            assertFalse(p.getBoolean("usesValidationPhotometry"))
+            assertEquals(4,p.getInt("eligibleCount"))
+            assertEquals(1,p.getInt("zeroASeedProductCount"))
+            assertEquals("UNKNOWN_UNTIL_DISCOVERY_A_FITS_IS_ADMITTED",p.getString("photometricPrecisionStatus"))
+            val hash=p.getString("identitySha256")
+            val file=java.io.File(root,"priority-plans/$hash.priority")
+            val actual=java.security.MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                .joinToString(""){"%02x".format(it)}
+            assertEquals(hash,actual)
+            java.io.DataInputStream(file.inputStream()).use{input->
+                assertEquals("SINTESYS_A_SEED_COVERAGE_PRIORITY_V1",input.readUTF())
+                assertEquals("input",input.readUTF())
+                assertEquals("campaign",input.readUTF())
+                assertEquals("pair",input.readUTF())
+                assertEquals(roster,input.readUTF())
+                assertEquals(2,input.readInt())
+                assertEquals(4,input.readInt())
+                val ranked=List(4){input.readLong() to input.readInt()}
+                assertEquals(listOf(3L to 2,1L to 1,4L to 1,2L to 0),ranked)
+                assertEquals(ids,ranked.map{it.first}.sorted())
+                assertEquals(-1,input.read())
+            }
+            val again=HunterTargetOutcomeReceipt.coveragePriorityPlan(ids,a.map{it.reversed().toSet()},
+                "input","campaign","pair",roster,root)
+            assertEquals(hash,again.getString("identitySha256"))
+            assertEquals(1,java.io.File(root,"priority-plans").listFiles()!!.size)
+            val exported=mutableListOf<JSONObject>()
+            val verified=HunterTargetOutcomeReceipt.forEachPriorityPlan(root){h,row->
+                assertEquals(hash,h);exported+=row
+            }
+            assertEquals(1L,verified.verified)
+            assertEquals(4L,verified.memberRows)
+            assertEquals(listOf(3L,1L,4L,2L),exported.drop(1).map{it.getLong("tic")})
+            file.appendBytes(byteArrayOf(0))
+            val corrupted=HunterTargetOutcomeReceipt.forEachPriorityPlan(root){_,_->fail("Corrupt priority emitted")}
+            assertEquals(1L,corrupted.rejected)
+            assertEquals(0L,corrupted.verified)
+        }finally{root.deleteRecursively()}
+    }
+
     @Test fun completedGridUsesUncensoredScoresAndNeverCombinesLaneStatistics() {
         val standard=scoreGrid(1,2.4,0.01)
         val residual=scoreGrid(2,7.0,0.005,pass=2)
