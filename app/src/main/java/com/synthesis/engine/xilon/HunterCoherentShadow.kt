@@ -69,7 +69,7 @@ internal object HunterCoherentShadow {
         checkCancelled()
         if (!seedDays.isFinite() || !minimumDays.isFinite() || !maximumDays.isFinite() ||
             minimumDays<=0 || maximumDays<=minimumDays || seedDays !in minimumDays..maximumDays ||
-            durationsDays.size !in 1..8 || durationsDays.any{!it.isFinite() || it<=0 || it>=.2*minimumDays})
+            durationsDays.size !in 1..8 || durationsDays.any{!it.isFinite() || it<=0})
             return HunterShadowSearch("INVALID_SEARCH")
         val a=prepare(discoveryFirst, checkCancelled) ?: return HunterShadowSearch("INVALID_FIRST_DISCOVERY")
         val b=prepare(discoverySecond, checkCancelled) ?: return HunterShadowSearch("INVALID_SECOND_DISCOVERY")
@@ -79,6 +79,10 @@ internal object HunterCoherentShadow {
         val span=b.t.last()-base
         val localMin=max(minimumDays,seedDays*.997)
         val localMax=min(maximumDays,seedDays*1.003)
+        // The duty-cycle guard applies to the actual local frequency search.
+        // Using the unrelated global lower search bound excluded valid longer
+        // seed transits (for example 3 h at P=7 d when minimumDays=0.6 d).
+        if (durationsDays.any { it >= .2*localMin }) return HunterShadowSearch("INVALID_SEARCH")
         val firstF=1/localMax
         val lastF=1/localMin
         if (!span.isFinite() || !lastF.isFinite() || span*lastF >= Math.scalb(1.0,52)/BINS)

@@ -70,6 +70,51 @@ class HunterCorrelatedTransitDiagnosticTest {
         assertEquals(kotlin.math.sqrt(rhs[2][3]+rhs[3][4]-2*rhs[2][4]),fit.depthDifferenceConditionalError,1e-10)
     }
 
+    @Test fun jointOverlappingControlsMatchDenseCovarianceAndSignedContrasts() {
+        val phases=listOf(0.0,.125,.25,.5,.75)
+        val templates=phases.map { HunterJointTransitDiagnostic.FixedTransit(.81,.25+.81*it,.16) }
+        val depths=listOf(75e-6,-30e-6,40e-6,.0001,10e-6)
+        val rows=(0..180).map { i ->
+            val t=i*.027+if(i>95).31 else 0.0
+            RawFitsCadence(t,1.0,.003+.0004*t-templates.indices.sumOf {
+                depths[it]*templates[it].exposureProfile(t,dt)
+            } + .00008*kotlin.math.sin(i*.48),.0001*(1+i%3))
+        }
+        val covariance=Array(rows.size){i->DoubleArray(rows.size){j->
+            noise.amplitude*noise.amplitude*exp(-kotlin.math.abs(rows[i].btjd-rows[j].btjd)/noise.correlationDays)+
+                if(i==j) rows[i].fluxError!!*rows[i].fluxError!! else 0.0
+        }}
+        val inv=Array(rows.size){i->DoubleArray(rows.size){j->if(i==j)1.0 else 0.0}}
+        eliminate(covariance,inv)
+        val x=rows.map{r->doubleArrayOf(1.0,r.btjd)+templates.map{-it.exposureProfile(r.btjd,dt)}.toDoubleArray()}
+        val ncol=7
+        val gram=Array(ncol){DoubleArray(ncol)}
+        val rhs=Array(ncol){DoubleArray(ncol+1)}
+        for(m in 0 until ncol) {
+            for(n in 0 until ncol) gram[m][n]=rows.indices.sumOf{i->
+                rows.indices.sumOf{j->x[i][m]*inv[i][j]*x[j][n]}}
+            rhs[m][0]=rows.indices.sumOf{i->rows.indices.sumOf{j->x[i][m]*inv[i][j]*rows[j].detrendedFlux}}
+            rhs[m][m+1]=1.0
+        }
+        eliminate(gram,rhs)
+        val fit=requireNotNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows,.81,.25,.16,dt,noise))
+        assertEquals(rows.size.toLong(),fit.rows)
+        for(j in phases.indices){
+            val p=fit.phases[j];val k=j+2
+            assertEquals(phases[j],p.phase,0.0)
+            assertEquals(rhs[k][0],p.signedDepth,1e-10)
+            assertEquals(kotlin.math.sqrt(rhs[k][k+1]),p.conditionalError,1e-10)
+            assertTrue(p.coveredWindows>0)
+            if(j==0){assertNull(p.primaryMinusControlDepth);assertNull(p.differenceConditionalError)}
+            else {
+                assertEquals(rhs[2][0]-rhs[k][0],p.primaryMinusControlDepth!!,1e-10)
+                assertEquals(kotlin.math.sqrt(rhs[2][3]+rhs[k][k+1]-2*rhs[2][k+1]),p.differenceConditionalError!!,1e-10)
+            }
+        }
+        assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.reversed(),.81,.25,.16,dt,noise))
+        assertNull(HunterCorrelatedTransitDiagnostic.fitFixedJointPhases(rows.map{it.copy(fluxError=null)},.81,.25,.16,dt,noise))
+    }
+
     private fun eliminate(a: Array<DoubleArray>, x: Array<DoubleArray>) {
         for (k in a.indices) {
             val pivot = a[k][k]

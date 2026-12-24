@@ -33,6 +33,64 @@ class HunterTargetOutcomeJsonExportTest {
             assertEquals("UNRESOLVED_NOT_FULL_WORKER",v["receipt"].asJsonObject["calibrationEndpointStatus"].asString)
         }finally{root.deleteRecursively()}
     }
+    /** Parse one CSV record, preserving escaped quotes. The synthetic and
+     * historical compact JSON records below have no literal newlines. */
+    private fun parseCsvLine(line:String):List<String> {
+        val cells=mutableListOf<String>();val value=StringBuilder();var quoted=false;var i=0
+        while(i<line.length) { val c=line[i]
+            when {
+                c=='"' && quoted && i+1<line.length && line[i+1]=='"' -> {value.append('"');i++}
+                c=='"' -> quoted=!quoted
+                c==',' && !quoted -> {cells.add(value.toString());value.setLength(0)}
+                else -> value.append(c)
+            };i++
+        }
+        assertFalse(quoted);cells.add(value.toString());return cells
+    }
+    @Test fun completeAndPendingOutcomeScoresExportLosslesslyInJsonAndCsv() {
+        val root=kotlin.io.path.createTempDirectory("target-outcome-score-export").toFile()
+        try {
+            val grid=HunterTargetOutcomeReceipt.withCompletedBlsScore(JSONObject().put("band","STANDARD")
+                .put("requestedGridPoints",8).put("completedGridPoints",8).put("remainingGridPoints",0)
+                .put("executed",true),ByteArray(32){7},3.2,0.0001,"WEIGHTED_FLUX_ERR","NO_SIGNIFICANT_TRANSIT",2200)
+            val row=HunterTargetOutcomeReceipt.build(123,"CAMPAIGN","PAIR","abc",JSONObject(),JSONObject(),JSONArray(),
+                listOf(grid),null,"WORKER_RETURNED_PRECOMMIT","hunter1|A_BELOW_THRESHOLD",
+                "hunter1|A_BELOW_THRESHOLD",0,0,0,null)
+            val old=JSONObject(row.toString()).apply{remove("fppStatus");remove("nfppStatus");remove("observedBlsGridScoreEvidence")}
+            val falseFamily=JSONObject(row.toString()).apply {
+                getJSONObject("observedBlsGridScoreEvidence").put("completeSearchFamilyMaximum",3.2)
+            }
+            val falseFpp=JSONObject(row.toString()).put("fppStatus",0.001)
+            fun save(x:JSONObject)=HunterSignalHistory.persistUnpromoted(root,x.toString().toByteArray(Charsets.UTF_8))
+            val originals=listOf(row,old).associate { save(it) to it.toString() }
+            val rejected=listOf(save(falseFamily),save(falseFpp))
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,targetOutcomeDirectory=root)
+            val json=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(2L,json["target_outcome_receipt_count"].asLong)
+            assertEquals(2L,json["target_outcome_rejected_count"].asLong)
+            val j=json.getAsJsonArray("target_outcome_receipts").associate { e ->
+                val v=e.asJsonObject;v["verified_target_outcome_sha256"].asString to v["raw_receipt_json"].asString }
+            assertEquals(originals,j)
+            val lines=PlanetHunterEvidenceExport.csv(snap).trimEnd().split("\r\n").map(::parseCsvLine)
+            val header=lines.first();assertTrue(lines.all { it.size==header.size })
+            val records=lines.drop(1).map { header.zip(it).toMap() }
+            val restored=records.filter { it["source_scope"]=="verified_target_outcome_receipt" }.associate {
+                val hash=it.getValue("verified_target_outcome_sha256");val raw=it.getValue("target_outcome_record_json")
+                assertEquals(hash,HunterResumableTransport.sha(raw.toByteArray(Charsets.UTF_8)))
+                assertEquals("UNAVAILABLE_NOT_ESTIMATED",it["fap_status"])
+                assertEquals("UNAVAILABLE_NOT_ESTIMATED",it["fpp_status"])
+                assertEquals("UNAVAILABLE_NOT_ESTIMATED",it["nfpp_status"])
+                hash to raw
+            }
+            assertEquals(originals,restored)
+            val audit=records.single { it["evidence_status"]=="TARGET_OUTCOME_EXPORT_DIRECTORY_AUDIT" }
+            assertEquals("2",audit["target_outcome_receipt_count"])
+            assertEquals("2",audit["target_outcome_rejected_count"])
+            for(h in rejected) assertTrue(java.io.File(java.io.File(root,h.take(2)),"$h.json").exists())
+            assertFalse(PlanetHunterEvidenceExport.csv(snap).contains("0.001"))
+        } finally {root.deleteRecursively()}
+    }
+
     @Test fun allHistoricalRejectedSignalsExportWithExactHashesAndNoInventedFap() {
         val root=kotlin.io.path.createTempDirectory("unpromoted-export-test").toFile()
         try {

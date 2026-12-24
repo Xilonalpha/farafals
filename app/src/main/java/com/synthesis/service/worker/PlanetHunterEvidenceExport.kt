@@ -27,6 +27,33 @@ internal object PlanetHunterEvidenceExport {
     private fun obj(s: String?) = HunterEvidenceIdentity.obj(s)
     private fun review(s: Snapshot): JsonObject? = obj(s.savedReview)?.takeIf(HunterEvidenceIdentity::review)
     private const val TARGET_IDENTITY_SCOPE = "ARCHIVE_TIC_TARGET_APERTURE_NOT_VERIFIED_ASTROPHYSICAL_ORIGIN"
+    private const val TARGET_OUTCOME_SCOPE = "LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT"
+    private const val TARGET_SCORE_SCOPE = "OBSERVED_COMPLETED_BLS_GRIDS_ONLY_NO_FAMILY_MAXIMUM_OR_FAP"
+
+    /** Use exactly the same raw-byte, structural and probability-scope checks
+     * for JSON and CSV target outcome export. Legacy V1 receipts with no FPP,
+     * NFPP or grid-maximum fields remain valid historical evidence. */
+    private fun targetOutcomes(s: Snapshot, consume: (String,String,JsonObject) -> Unit): HunterTargetOutcomeReceipt.ReadSummary =
+        HunterTargetOutcomeReceipt.forEachVerified(s.targetOutcomeDirectory) { hash,raw ->
+            val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
+                HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_TARGET_OUTCOME_V1" &&
+                    HunterEvidenceIdentity.text(it,"coverageClaim")=="PARTIAL_WORKER_RECEIPT_NOT_COMPLETE_CALIBRATION_ENDPOINT" &&
+                    HunterEvidenceIdentity.text(it,"calibrationEndpointStatus")=="UNRESOLVED_NOT_FULL_WORKER" &&
+                    HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED" &&
+                    HunterEvidenceIdentity.text(it,"nullAdjudication")=="NOT_PERFORMED" &&
+                    listOf("fppStatus","nfppStatus").all { field -> !it.has(field) ||
+                        HunterEvidenceIdentity.text(it,field)=="UNAVAILABLE_NOT_ESTIMATED" } &&
+                    (!it.has("observedBlsGridScoreEvidence") ||
+                        it.get("observedBlsGridScoreEvidence")?.takeIf { e -> e.isJsonObject }?.asJsonObject?.let { score ->
+                            HunterEvidenceIdentity.text(score,"scope")==TARGET_SCORE_SCOPE &&
+                                score.has("completeSearchFamilyMaximum") &&
+                                score.get("completeSearchFamilyMaximum").isJsonNull &&
+                                HunterEvidenceIdentity.text(score,"completeSearchFamilyMaximumStatus")=="UNAVAILABLE_FULL_FAMILY_NOT_CERTIFIED"
+                        } == true)
+            }
+            if (row==null) false else {consume(hash,raw,row);true}
+        }
+
     private fun rejectedSelected(s: Snapshot): Int = if (s.savedReview != null && review(s) == null) 1 else 0
     private fun quarantineKeys(s: Snapshot): Int = s.allStoredSignals.keys.count { it.startsWith("signal_legacy_quarantine_") }
 
@@ -201,25 +228,16 @@ internal object PlanetHunterEvidenceExport {
         output.write("\n  ],\n  \"rejected_legacy_storage_key_count\": ${archiveAudit.rejectedLegacyKeys}," +
             "\n  \"rejected_mono_storage_key_count\": ${archiveAudit.rejectedMonoKeys},\n  \"target_outcome_receipts\": [")
         var outcomes = 0L
-        val outcomeAudit = HunterTargetOutcomeReceipt.forEachVerified(s.targetOutcomeDirectory) { hash,raw ->
-            val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
-                HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_TARGET_OUTCOME_V1" &&
-                    HunterEvidenceIdentity.text(it,"calibrationEndpointStatus")=="UNRESOLVED_NOT_FULL_WORKER" &&
-                    HunterEvidenceIdentity.text(it,"fapStatus")=="UNAVAILABLE_NOT_ESTIMATED" &&
-                    HunterEvidenceIdentity.text(it,"nullAdjudication")=="NOT_PERFORMED"
-            }
-            if (row==null) false else {
-                if(outcomes++>0) output.write(",")
-                output.write("\n    ")
-                rawGson.toJson(JsonObject().apply {
-                    addProperty("verified_target_outcome_sha256",hash)
-                    addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
-                    addProperty("raw_receipt_json",raw)
-                    addProperty("fits_bytes_rechecked_on_export",false)
-                    add("receipt",row)
-                },output)
-                true
-            }
+        val outcomeAudit = targetOutcomes(s) { hash,raw,row ->
+            if(outcomes++>0) output.write(",")
+            output.write("\n    ")
+            rawGson.toJson(JsonObject().apply {
+                addProperty("verified_target_outcome_sha256",hash)
+                addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
+                addProperty("raw_receipt_json",raw)
+                addProperty("fits_bytes_rechecked_on_export",false)
+                add("receipt",row)
+            },output)
         }
         output.write("\n  ],\n  \"target_outcome_export_scope\": \"LIVE_APPEND_ONLY_RECEIPT_SCAN_NOT_COMPLETE_CALIBRATION_ENDPOINT\"," +
             "\n  \"target_outcome_directory_present\": ${outcomeAudit.directoryPresent}," +
@@ -279,7 +297,10 @@ internal object PlanetHunterEvidenceExport {
                 "unpromoted_signal_rejected_count","unpromoted_signal_oversized_count","unpromoted_signal_unreadable_shards",
                 "fpp_status","nfpp_status",
                 "rejected_archive_receipt_count", "rejected_legacy_storage_key_count", "rejected_mono_storage_key_count",
-                "target_identity_scope", "rejected_selected_review_count", "retained_legacy_quarantine_key_count", "rejected_review_scope")
+                "target_identity_scope", "rejected_selected_review_count", "retained_legacy_quarantine_key_count", "rejected_review_scope")+
+            listOf("verified_target_outcome_sha256","target_outcome_record_json","target_outcome_receipt_event",
+                "target_outcome_export_scope","target_outcome_receipt_count","target_outcome_rejected_count",
+                "target_outcome_oversized_count","target_outcome_unreadable_shards","target_outcome_directory_present")
         output.write(columns.joinToString(",",transform=::csv)+"\r\n")
         fun row(candidate: JsonObject?, mono: JsonObject? = null) {
             // Never mix a candidate with a subsequent run's provenance.
@@ -308,7 +329,8 @@ internal object PlanetHunterEvidenceExport {
                 listOf(candidate?.let(HunterEvidenceIdentity::reviewProvenance) ?:
                     mono?.let(HunterEvidenceIdentity::monoProvenance).orEmpty(), "false")
             output.write((payload + List(5){""} + listOf("UNAVAILABLE_NOT_ESTIMATED","UNAVAILABLE_NOT_ESTIMATED") + List(3){""} +
-                    listOf(if (candidate != null || mono != null) TARGET_IDENTITY_SCOPE else "", "", "", "")).joinToString(",",transform=::csv)+"\r\n")
+                    listOf(if (candidate != null || mono != null) TARGET_IDENTITY_SCOPE else "", "", "", "") +
+                    List(9){""}).joinToString(",",transform=::csv)+"\r\n")
         }
         val audit = ArchiveAudit()
         var written = false
@@ -332,6 +354,39 @@ internal object PlanetHunterEvidenceExport {
             field("unpromoted_signal_record_json",raw)
             field("fits_bytes_rechecked_on_export","false")
             field("target_identity_scope",TARGET_IDENTITY_SCOPE)
+            buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
+            output.write(values.joinToString(",",transform=::csv)+"\r\n")
+        }
+        val outcomeAudit=targetOutcomes(s){hash,raw,record->
+            val values=MutableList(columns.size){""}
+            fun field(k:String,v:String){values[columns.indexOf(k)]=v}
+            field("evidence_status","TARGET_OUTCOME_NOT_COMPLETE_CALIBRATION_ENDPOINT")
+            field("fap_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
+            field("source_scope","verified_target_outcome_receipt")
+            field("tic",numberOrText(record,"tic"))
+            field("campaign",numberOrText(record,"campaign"))
+            field("verified_target_outcome_sha256",hash)
+            field("target_outcome_record_json",raw)
+            field("target_outcome_receipt_event",numberOrText(record,"event"))
+            field("target_outcome_export_scope",TARGET_OUTCOME_SCOPE)
+            field("fits_bytes_rechecked_on_export","false")
+            field("target_identity_scope",TARGET_IDENTITY_SCOPE)
+            buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
+            output.write(values.joinToString(",",transform=::csv)+"\r\n")
+        }
+        // Separate directory-level diagnostics, never conflate with a target or null count.
+        if (s.targetOutcomeDirectory != null) {
+            val values=MutableList(columns.size){""}
+            fun field(k:String,v:String){values[columns.indexOf(k)]=v}
+            field("evidence_status","TARGET_OUTCOME_EXPORT_DIRECTORY_AUDIT")
+            field("target_outcome_export_scope",TARGET_OUTCOME_SCOPE)
+            field("target_outcome_receipt_count",outcomeAudit.verified.toString())
+            field("target_outcome_rejected_count",outcomeAudit.rejected.toString())
+            field("target_outcome_oversized_count",outcomeAudit.oversized.toString())
+            field("target_outcome_unreadable_shards",outcomeAudit.unreadableShards.toString())
+            field("target_outcome_directory_present",outcomeAudit.directoryPresent.toString())
             buildFields.values.forEachIndexed{index,value->values[common.size+index]=value.orEmpty()}
             output.write(values.joinToString(",",transform=::csv)+"\r\n")
         }

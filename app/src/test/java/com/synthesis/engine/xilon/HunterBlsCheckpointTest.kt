@@ -18,6 +18,44 @@ class HunterBlsCheckpointTest {
         return TessFitsLightCurveEngine(api, OkHttpClient())
     }
 
+    @Test fun halfCellReviewHasNestedGridAndIndependentCheckpointIdentity() {
+        val standard = requireNotNull(HunterResiduals.periodWindow(26.0, 27.0, 1))
+        val review = requireNotNull(HunterResiduals.halfCellReviewWindow(standard, 26.0))
+        val resolution = HunterBlsResolution.HALF_CELL_REVIEW
+        assertEquals(2 * (standard.gridPoints - 1) + 1, review.gridPoints)
+        assertEquals(standard.minimum, review.minimum, 0.0)
+        assertEquals(standard.maximum, review.maximum, 0.0)
+        assertTrue(review.gridDriftDays < standard.gridDriftDays)
+        assertEquals(25.0 / 256, resolution.maxWidthBins.toDouble() / resolution.phaseBins, 0.0)
+        val rows = List(480) { i ->
+            val t = i * .027 + (i % 3) * .001
+            val f = if (kotlin.math.abs(Math.IEEEremainder(t - .13, 1.87)) < .018) -.009 else 0.0001 * (i % 7)
+            RawFitsCadence(t, 1 + f, f, .001)
+        }
+        val grid = 83
+        val e = engine()
+        val key = HunterBlsCheckpoint.identity("synthetic-control", 1, .6, 8.0, grid, rows,
+            resolution = resolution)
+        val standardKey = HunterBlsCheckpoint.identity("synthetic-control", 1, .6, 8.0, grid, rows)
+        assertFalse(key.contentEquals(standardKey))
+        val manifest = File(temp.root, "review.spectrum")
+        val expected = requireNotNull(e.scanBoxLeastSquares(rows, .6, 8.0, grid, resolution = resolution))
+        HunterFileSpectrum(manifest, key, grid, resolution = resolution).use {
+            assertNull(e.scanBoxLeastSquares(rows, .6, 8.0, grid, stopExclusive = 43, spectrum = it,
+                resolution = resolution))
+            assertEquals(43, it.count)
+        }
+        HunterFileSpectrum(manifest, key, grid, resolution = resolution).use {
+            assertEquals(43, it.count)
+            assertEquals(expected, e.scanBoxLeastSquares(rows, .6, 8.0, grid, spectrum = it,
+                resolution = resolution))
+        }
+        HunterFileSpectrum(manifest, standardKey, grid).use { assertEquals(0, it.count) }
+        val standardOutput = e.runBoxLeastSquares(rows, .6, 8.0, grid)
+        assertEquals(standardOutput, e.scanBoxLeastSquares(rows, .6, 8.0, grid,
+            resolution = HunterBlsResolution.STANDARD))
+    }
+
     @Test fun fileSpectrumResumesPastFormerCapWithoutTruncatingGlobalStatistics() {
         // Explicit synthetic control: validates numerical coverage, not an observed planet.
         val rows = List(48) { i ->

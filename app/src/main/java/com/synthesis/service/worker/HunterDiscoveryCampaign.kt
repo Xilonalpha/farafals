@@ -30,7 +30,7 @@ internal enum class HunterDiscoveryCampaign {
     }
 
     companion object {
-        const val PERIODIC_REVIEW_REVISION = "astropy_covariance_occultation_masked_holdout_v2"
+        const val PERIODIC_REVIEW_REVISION = "dense_phase_coherent_controls_review_v3"
         fun fromStored(raw: String?): HunterDiscoveryCampaign = entries.firstOrNull { it.name == raw } ?: INDEX_ROSTER
     }
 }

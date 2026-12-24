@@ -594,3 +594,13 @@ including lifecycle, identity, mono and history suites. Production guard and
 scientific thresholds remain untouched. Re-run all mandatory workflows on the
 exact resulting SHA. SIMBAD remains separately unavailable in the strict live
 check (fb9ccff job 158776580909); not reclassified or bypassed.
+
+## Post-reference scientific correction (24 December 2026)
+
+Run all mandatory workflows on the exact new candidate, including the debug APK,
+full Android/API and visual checks. New half-cell phase/frequency review and
+joint fixed-A coherence evidence are versioned, separate from automatic
+promotion. Scientific acceptance is **not** implied by passing these
+engineering regressions. Independent noise-null controls and complete search
+family calibration remain unavailable; do not activate any local FAP/FPP/NFPP.
+No signing or public release. See [science correction scope](../planet_hunter/POST_REFERENCE_CORRECTION_20261224.md).

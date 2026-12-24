@@ -18,13 +18,21 @@ internal class HunterBlsCheckpoint(private val file: File) {
         const val VERSION = "hunter-bls-prefix-v1"
         const val MAX_POINTS = 65_536
         fun identity(inputId: String, pass: Int, minimum: Double, maximum: Double,
-                     grid: Int, rows: List<RawFitsCadence>): ByteArray {
+                     grid: Int, rows: List<RawFitsCadence>,
+                     resolution: HunterBlsResolution = HunterBlsResolution.STANDARD): ByteArray {
             val sha = MessageDigest.getInstance("SHA-256")
             DataOutputStream(DigestOutputStream(object : java.io.OutputStream() {
                 override fun write(b: Int) = Unit
                 override fun write(b: ByteArray, off: Int, len: Int) = Unit
             }, sha)).use { out ->
-                out.writeUTF(VERSION)
+                out.writeUTF(if (resolution == HunterBlsResolution.STANDARD) VERSION else "hunter-bls-prefix-half-cell-review-v1")
+                // STANDARD keeps the exact historical identity. Review identity
+                // encodes its distinct score family; legacy prefix files are never mixed.
+                if (resolution != HunterBlsResolution.STANDARD) {
+                    out.writeUTF(resolution.name)
+                    out.writeInt(resolution.phaseBins)
+                    out.writeInt(resolution.maxWidthBins)
+                }
                 out.writeUTF(inputId)
                 out.writeInt(pass)
                 out.writeDouble(minimum)

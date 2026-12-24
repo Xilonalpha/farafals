@@ -11,10 +11,131 @@ import java.nio.file.LinkOption
 
 /** Operational receipt only; no null label, complete-family assertion or FAP. */
 internal object HunterTargetOutcomeReceipt {
+    private const val GRID_SCORE_SCOPE = "EVALUATED_GLOBAL_BLS_GRID_ONLY_NOT_COMPLETE_SEARCH_FAMILY"
+    private const val IDENTITY_SCOPE = "HUNTER_BLS_CHECKPOINT_INPUT_IDENTITY_NOT_SPECTRUM_CONTENT_SHA256"
+    private const val MAXIMA_SCOPE = "OBSERVED_COMPLETED_BLS_GRIDS_ONLY_NO_FAMILY_MAXIMUM_OR_FAP"
+    private val identityPattern = Regex("[0-9a-f]{64}")
     private val gridKeys = listOf("band","pass","minimumDays","maximumDays","requestedGridPoints",
-        "completedGridPoints","remainingGridPoints","requiredGridPoints","executed","reason","phase")
+        "completedGridPoints","remainingGridPoints","requiredGridPoints","executed","reason","phase",
+        "scoreStore","requestedWork","spentWork","limitWork","discoverySpanDays","validationSpanDays",
+        "gridDriftDays","discoveryCadences","phaseBins","maxWidthBins","completedAlternatives","requiredAlternatives","blocked",
+        "spectrumIdentitySha256","spectrumIdentityScope","scoreEvidenceScope","scoreEvidenceStatus",
+        "statisticId","uncensoredSdeStatisticId","algorithmRevision","uncensoredBlsSde","maximumBlsSignalResidue",
+        "weightingMode","detectionStatus","winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm")
     fun compactGrid(value: JSONObject): JSONObject = JSONObject().apply {
         gridKeys.forEach { if (value.has(it)) put(it,value.opt(it) ?: JSONObject.NULL) }
+    }
+
+    private fun gridCount(grid: JSONObject, field: String): Int? {
+        val n = (grid.opt(field) as? Number)?.toDouble() ?: return null
+        return n.takeIf { it.isFinite() && it >= 0.0 && it <= Int.MAX_VALUE && it == it.toInt().toDouble() }?.toInt()
+    }
+    private fun completedGrid(grid: JSONObject): Boolean {
+        val requested = gridCount(grid,"requestedGridPoints") ?: return false
+        return requested >= 2 && grid.opt("executed") == true &&
+            gridCount(grid,"completedGridPoints") == requested && gridCount(grid,"remainingGridPoints") == 0
+    }
+
+    private fun nonnegativeFinite(value: Double?): Double? =
+        value?.takeIf { it.isFinite() && it >= 0.0 }
+    private fun measured(grid: JSONObject, key: String): Double? =
+        nonnegativeFinite((grid.opt(key) as? Number)?.toDouble())
+
+    /** Keep the existing checkpoint's exact input SHA, not another hash of that SHA.
+     * Partial/pending grid receipts can carry this identity without a score. */
+    fun withBlsSpectrumIdentity(grid: JSONObject, checkpointIdentity: ByteArray): JSONObject {
+        require(checkpointIdentity.size == 32)
+        return grid.put("spectrumIdentitySha256", checkpointIdentity.joinToString("") { "%02x".format(it) })
+            .put("spectrumIdentityScope", IDENTITY_SCOPE)
+    }
+
+    /** Preserve both *uncensored* BLS grid statistics prior to promotion/morphology
+     * gates. A finite zero from the actual completed scan is measured; a missing,
+     * nonfinite or incomplete result must not become zero. SDE is not FAP. */
+    fun withCompletedBlsScore(
+        grid: JSONObject, checkpointIdentity: ByteArray, uncensoredSde: Double?,
+        maximumSignalResidue: Double?, weightingMode: String, detectionStatus: String,
+        discoveryCadences: Int, winnerPeriodDays: Double? = null,
+        winnerEpochBtjd: Double? = null, winnerDurationHours: Double? = null, winnerDepthPpm: Double? = null,
+        algorithmRevision: String = "SINTESYS_BLS_256_PHASE_V1",
+    ): JSONObject {
+        require(algorithmRevision.isNotBlank())
+        withBlsSpectrumIdentity(grid,checkpointIdentity)
+        val complete = completedGrid(grid)
+        val statisticId = when(weightingMode) {
+            "WEIGHTED_FLUX_ERR" -> "KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1"
+            "UNWEIGHTED_NO_FLUX_ERR" -> "KOTLIN_UNWEIGHTED_SIGNAL_RESIDUE_V1"
+            else -> null
+        }
+        val sde = if (complete && statisticId != null) nonnegativeFinite(uncensoredSde) else null
+        val sr = if (complete && statisticId != null) nonnegativeFinite(maximumSignalResidue) else null
+        val winner = complete && winnerPeriodDays?.let { it.isFinite() && it > 0.0 } == true &&
+            winnerEpochBtjd?.isFinite() == true && winnerDurationHours?.let { it.isFinite() && it > 0.0 } == true &&
+            winnerDepthPpm?.let { it.isFinite() && it > 0.0 && it < 1e6 } == true
+        return grid.put("scoreEvidenceScope",GRID_SCORE_SCOPE)
+            .put("scoreEvidenceStatus", when {
+                !complete -> "GRID_NOT_COMPLETE"
+                sde == null || sr == null -> "GRID_STATISTIC_UNAVAILABLE"
+                else -> "FINITE_UNCENSORED_GRID_STATISTICS"
+            })
+            .put("statisticId",statisticId ?: JSONObject.NULL)
+            .put("algorithmRevision",algorithmRevision)
+            .put("uncensoredSdeStatisticId",if(statisticId != null) "KOTLIN_BLS_GRID_SDE_V1" else JSONObject.NULL)
+            .put("uncensoredBlsSde",sde ?: JSONObject.NULL)
+            .put("maximumBlsSignalResidue",sr ?: JSONObject.NULL)
+            .put("winnerPeriodDays",if(winner) winnerPeriodDays else JSONObject.NULL)
+            .put("winnerEpochBtjd",if(winner) winnerEpochBtjd else JSONObject.NULL)
+            .put("winnerDurationHours",if(winner) winnerDurationHours else JSONObject.NULL)
+            .put("winnerDepthPpm",if(winner) winnerDepthPpm else JSONObject.NULL)
+            .put("weightingMode",weightingMode)
+            .put("detectionStatus",detectionStatus)
+            .put("discoveryCadences",discoveryCadences.takeIf { it > 0 } ?: JSONObject.NULL)
+    }
+
+    /** Describe the maxima of only the BLS grids actually represented in this
+     * receipt. Do not mix other algorithms' scores, certify search-family
+     * completion, count nulls, or calculate a probability. A duplicate input
+     * identity is reported explicitly rather than silently double-counted. */
+    private fun observedBlsScores(grids: List<JSONObject>, pending: JSONObject?): JSONObject {
+        val eligible = grids.filter { grid ->
+            completedGrid(grid) &&
+                grid.opt("scoreEvidenceScope") == GRID_SCORE_SCOPE &&
+                grid.opt("scoreEvidenceStatus") == "FINITE_UNCENSORED_GRID_STATISTICS" &&
+                grid.opt("spectrumIdentityScope") == IDENTITY_SCOPE &&
+                (grid.opt("spectrumIdentitySha256") as? String)?.matches(identityPattern) == true &&
+                grid.opt("statisticId") in setOf("KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1","KOTLIN_UNWEIGHTED_SIGNAL_RESIDUE_V1") &&
+                grid.opt("uncensoredSdeStatisticId") == "KOTLIN_BLS_GRID_SDE_V1" &&
+                grid.opt("band") in setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","DENSE_PHASE_REVIEW_ONLY") &&
+                (grid.opt("algorithmRevision") as? String)?.isNotBlank() == true &&
+                measured(grid,"uncensoredBlsSde") != null &&
+                measured(grid,"maximumBlsSignalResidue") != null
+        }
+        val byIdentity = eligible.groupBy { it.optString("spectrumIdentitySha256") }
+        val duplicates = eligible.size - byIdentity.size
+        val conflicts = byIdentity.values.count { group ->
+            group.map { listOf(it.opt("band"),it.opt("statisticId"),it.opt("algorithmRevision"),
+                measured(it,"uncensoredBlsSde"),measured(it,"maximumBlsSignalResidue")) }.distinct().size > 1
+        }
+        val usable = if(conflicts == 0) byIdentity.values.map { it.first() } else emptyList()
+        val byLane = usable.groupBy { Triple(it.optString("band"),it.optString("statisticId"),it.optString("algorithmRevision")) }
+            .toList().sortedWith(compareBy({ it.first.first },{ it.first.second },{ it.first.third })).map { (lane,rows) ->
+                JSONObject().put("band",lane.first).put("statisticId",lane.second).put("algorithmRevision",lane.third)
+                    .put("uncensoredSdeStatisticId","KOTLIN_BLS_GRID_SDE_V1")
+                    .put("observedGridCount",rows.size)
+                    .put("observedMaxUncensoredBlsSde",rows.mapNotNull { measured(it,"uncensoredBlsSde") }.maxOrNull() ?: JSONObject.NULL)
+                    .put("observedMaxBlsSignalResidue",rows.mapNotNull { measured(it,"maximumBlsSignalResidue") }.maxOrNull() ?: JSONObject.NULL)
+                    .put("scope","OBSERVED_LANE_MAXIMA_NOT_CALIBRATION_STATISTICS")
+            }
+        return JSONObject().put("scope",MAXIMA_SCOPE)
+            .put("gridReceiptCount",grids.size).put("finiteScoredGridReceiptCount",eligible.size)
+            .put("missingOrInvalidGridScoreReceiptCount",grids.size-eligible.size)
+            .put("uniqueFiniteScoredGridInputCount",byIdentity.size)
+            .put("duplicateScoredGridInputCount",duplicates)
+            .put("conflictingScoredGridInputCount",conflicts)
+            .put("pendingGridOrReviewPresent",pending != null)
+            .put("observedLaneMaxima",JSONArray(byLane))
+            .put("completeSearchFamilyMaximum",JSONObject.NULL)
+            .put("completeSearchFamilyMaximumStatus","UNAVAILABLE_FULL_FAMILY_NOT_CERTIFIED")
     }
     data class ReadSummary(val directoryPresent: Boolean, var verified: Long = 0, var rejected: Long = 0,
                            var unreadableShards: Int = 0, var oversized: Long = 0)
@@ -118,6 +239,7 @@ internal object HunterTargetOutcomeReceipt {
             .put("receiptWriterBuild",writer).put("selectedPlan",selectedPlan)
             .put("verifiedProducts",products).put("completedGrids",JSONArray(gridReceipts.map(::compactGrid)))
             .put("pendingGrid",pendingGrid?.let(::compactGrid) ?: JSONObject.NULL)
+            .put("observedBlsGridScoreEvidence",observedBlsScores(gridReceipts,pendingGrid))
             .put("event",event).put("relatedPrecommitSha256",precommitSha ?: JSONObject.NULL)
             .put("workerScientificDecision",scientificDecision ?: JSONObject.NULL)
             .put("cursorDisposition",cursorDisposition ?: JSONObject.NULL)

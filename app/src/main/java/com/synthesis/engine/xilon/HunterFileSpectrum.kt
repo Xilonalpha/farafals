@@ -15,7 +15,7 @@ import java.security.MessageDigest
 import java.util.zip.CRC32
 
 /** Exact first-maximum summary shared by legacy and disk checkpoints. */
-internal class HunterScorePrefix {
+internal class HunterScorePrefix(private val resolution: HunterBlsResolution = HunterBlsResolution.STANDARD) {
     var count: Int = 0
         private set
     private var bestIndex = -1
@@ -35,7 +35,7 @@ internal class HunterScorePrefix {
     fun agreesWith(peak: TessFitsLightCurveEngine.BlsPeak): Boolean {
         if (peak.index != bestIndex || peak.score.toRawBits() != bestScore.toRawBits()) return false
         return if (bestIndex < 0) peak.start == 0 && peak.width == 1 && peak.depth.toRawBits() == 0L
-        else peak.start in 0..255 && peak.width in 1..25 && peak.depth.isFinite() &&
+        else peak.start in 0 until resolution.phaseBins && peak.width in 1..resolution.maxWidthBins && peak.depth.isFinite() &&
             peak.depth > 0.0 && peak.depth < 1.0
     }
 
@@ -55,12 +55,13 @@ internal class HunterScorePrefix {
 internal class HunterFileSpectrum(
     private val manifest: File, private val key: ByteArray, private val grid: Int,
     legacy: TessFitsLightCurveEngine.BlsPrefix? = null,
+    private val resolution: HunterBlsResolution = HunterBlsResolution.STANDARD,
     private val checkActive: () -> Unit = {},
 ) : TessFitsLightCurveEngine.BlsSpectrum, AutoCloseable {
     private val data = File(manifest.path + ".scores")
     private val crc = CRC32()
     private val pending = ByteBuffer.allocate(256 * 8)
-    private var summary = HunterScorePrefix()
+    private var summary = HunterScorePrefix(resolution)
     override var count = 0
         private set
     override var peak = TessFitsLightCurveEngine.BlsPeak(-1, 0.0, 0, 1, 0.0)
@@ -70,6 +71,7 @@ internal class HunterFileSpectrum(
 
     init {
         require(key.size == 32 && grid >= 2)
+        require(resolution == HunterBlsResolution.STANDARD || legacy == null)
         Files.createDirectories(dir.toPath())
         checkActive()
         val valid = loadCommit()
@@ -113,7 +115,7 @@ internal class HunterFileSpectrum(
         val expectedCrc = input.readLong()
         if (size !in 1..grid || data.length() < size * 8L || expectedCrc !in 0L..0xffffffffL) return false
 
-        val proven = HunterScorePrefix()
+        val proven = HunterScorePrefix(resolution)
         var remaining = size * 8L
         val block = ByteArray(16_384)
         val decoded = ByteBuffer.wrap(block)

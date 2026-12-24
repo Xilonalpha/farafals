@@ -48,6 +48,16 @@ data class ResidualBlsPeak(
 
 internal const val HUNTER_BLS_PHASE_BINS = 256
 
+/**
+ * A separate discovery-only search family with twice the phase resolution.
+ * The maximum physical duty cycle is unchanged (25/256 = 50/512).
+ * Its SDE is not comparable to the standard grid or a calibrated FAP.
+ */
+internal enum class HunterBlsResolution(val phaseBins: Int, val maxWidthBins: Int) {
+    STANDARD(HUNTER_BLS_PHASE_BINS, 25),
+    HALF_CELL_REVIEW(2 * HUNTER_BLS_PHASE_BINS, 50)
+}
+
 data class RealFitsBlsResult(
     val ticId: String,
     val dataUri: String,
@@ -1659,6 +1669,7 @@ class TessFitsLightCurveEngine @Inject constructor(
         fixedTrialOnly: Boolean = false,
         collectShadowRegions: Boolean = false,
         adaptiveRegions: Boolean = false,
+        resolution: HunterBlsResolution = HunterBlsResolution.STANDARD,
         checkActive: () -> Unit = {},
     ): BlsOutput? {
         val n = cadences.size
@@ -1712,9 +1723,9 @@ class TessFitsLightCurveEngine @Inject constructor(
 
         // SYN-075: logarithmic spacing limits accumulated timing drift across a sector.
         // The mobile cap can reduce resolution on long or unusually broad searches.
-        val nBins = HUNTER_BLS_PHASE_BINS
+        val nBins = resolution.phaseBins
         val minWidthBins = 1
-        val maxWidthBins = 25
+        val maxWidthBins = resolution.maxWidthBins
         val logSpan = ln(maxPeriodDays) - ln(minPeriodDays)
         require(!fixedTrialOnly || (exactGridPoints == null && prefix == null && stopExclusive == null && spectrum == null))
         val nPeriods = if (fixedTrialOnly) 1 else exactGridPoints?.also {
@@ -1732,6 +1743,9 @@ class TessFitsLightCurveEngine @Inject constructor(
             else -> maxPeriodDays * kotlin.math.exp(-index * logStep)
         }
         require(spectrum == null || prefix == null)
+        require(resolution == HunterBlsResolution.STANDARD || prefix == null) {
+            "Legacy in-memory BLS prefix is incompatible with review resolution"
+        }
         val start = spectrum?.count ?: prefix?.count ?: 0
         val stop = stopExclusive ?: nPeriods
         require(start in 0..nPeriods && stop in start..nPeriods)
@@ -1774,7 +1788,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                 var rWeight = 0.0
                 var rCnt = 0
                 for (w in 1..maxWidthBins) {
-                    val b = (start + w - 1) % nBins
+                    val b = (start + w - 1) and (nBins - 1)
                     sSum += binWeightedFluxSum[b]
                     rWeight += binWeightSum[b]
                     rCnt += binCount[b]

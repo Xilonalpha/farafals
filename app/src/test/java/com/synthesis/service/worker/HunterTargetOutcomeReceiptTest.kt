@@ -11,6 +11,122 @@ class HunterTargetOutcomeReceiptTest {
             listOf(JSONObject().put("band","STANDARD").put("pass",1).put("requestedGridPoints",10)
                 .put("completedGridPoints",10).put("executed",true).put("largeDiagnostic",JSONArray(listOf(1,2,3)))),
             pending,event,science,cursor,candidates,saved,alerts,null,precommitSha=precommit)
+    private fun completeGrid(band:String="STANDARD",pass:Int=1):JSONObject = JSONObject()
+        .put("band",band).put("pass",pass).put("requestedGridPoints",10)
+        .put("completedGridPoints",10).put("remainingGridPoints",0).put("executed",true)
+        .put("discoverySpanDays",20.0).put("validationSpanDays",21.0).put("gridDriftDays",0.0001)
+    private fun scoreGrid(key:Int,sde:Double?,sr:Double?,band:String="STANDARD",
+                          weighting:String="WEIGHTED_FLUX_ERR",pass:Int=1):JSONObject =
+        HunterTargetOutcomeReceipt.withCompletedBlsScore(completeGrid(band,pass),ByteArray(32){key.toByte()},
+            sde,sr,weighting,"NO_SIGNIFICANT_TRANSIT",2100,1.4,3000.0,2.4,123.0)
+    private fun gridRecord(grids:List<JSONObject>,pending:JSONObject?=null) =
+        HunterTargetOutcomeReceipt.build(123,"CAMPAIGN","PAIR","abc",JSONObject(),JSONObject(),JSONArray(),
+            grids,pending,if(pending==null) "WORKER_RETURNED_PRECOMMIT" else "UNRESOLVED_PENDING_GRID",
+            null,null,null,null,null,null)
+
+    @Test fun completedGridUsesUncensoredScoresAndNeverCombinesLaneStatistics() {
+        val standard=scoreGrid(1,2.4,0.01)
+        val residual=scoreGrid(2,7.0,0.005,pass=2)
+        val short=scoreGrid(3,19.0,0.1,band="SHORT_REVIEW_ONLY")
+        val unweighted=scoreGrid(4,21.0,20.0,weighting="UNWEIGHTED_NO_FLUX_ERR")
+        val legitimateZero=scoreGrid(5,0.0,0.0,band="ULTRA_REVIEW_ONLY")
+        val r=gridRecord(listOf(standard,residual,short,unweighted,legitimateZero,completeGrid()))
+        val g=r.getJSONArray("completedGrids").getJSONObject(0)
+        assertEquals("01".repeat(32),g.getString("spectrumIdentitySha256"))
+        assertEquals("NO_SIGNIFICANT_TRANSIT",g.getString("detectionStatus"))
+        assertEquals(2.4,g.getDouble("uncensoredBlsSde"),0.0)
+        assertEquals(0.01,g.getDouble("maximumBlsSignalResidue"),0.0)
+        assertEquals(123.0,g.getDouble("winnerDepthPpm"),0.0)
+        assertEquals(20.0,g.getDouble("discoverySpanDays"),0.0)
+        assertEquals("KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1",g.getString("statisticId"))
+        val evidence=r.getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(6,evidence.getInt("gridReceiptCount"))
+        assertEquals(5,evidence.getInt("finiteScoredGridReceiptCount"))
+        assertEquals(1,evidence.getInt("missingOrInvalidGridScoreReceiptCount"))
+        val lanes=evidence.getJSONArray("observedLaneMaxima")
+        assertEquals(4,lanes.length())
+        val byLane=(0 until lanes.length()).map(lanes::getJSONObject).associateBy {
+            it.getString("band") to it.getString("statisticId") }
+        val sw=byLane.getValue("STANDARD" to "KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1")
+        assertEquals(2,sw.getInt("observedGridCount"))
+        assertEquals(7.0,sw.getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(0.01,sw.getDouble("observedMaxBlsSignalResidue"),0.0)
+        assertEquals(19.0,byLane.getValue("SHORT_REVIEW_ONLY" to "KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1")
+            .getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(21.0,byLane.getValue("STANDARD" to "KOTLIN_UNWEIGHTED_SIGNAL_RESIDUE_V1")
+            .getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(0.0,byLane.getValue("ULTRA_REVIEW_ONLY" to "KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1")
+            .getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertTrue(evidence.isNull("completeSearchFamilyMaximum"))
+        assertEquals("UNRESOLVED_NOT_FULL_WORKER",r.getString("calibrationEndpointStatus"))
+        for(key in listOf("fapStatus","fppStatus","nfppStatus")) assertEquals("UNAVAILABLE_NOT_ESTIMATED",r.getString(key))
+    }
+
+    @Test fun denseAlternativeIsSeparateEvenWithSameSignalResidueDefinition() {
+        val standard=scoreGrid(1,4.0,0.01)
+        val dense=HunterTargetOutcomeReceipt.withCompletedBlsScore(completeGrid("DENSE_PHASE_REVIEW_ONLY").put("phaseBins",1024).put("maxWidthBins",100),
+            ByteArray(32){2},9.0,0.02,"WEIGHTED_FLUX_ERR","SIGNIFICANT_TRANSIT",2100,
+            algorithmRevision="SINTESYS_BLS_DENSE_PHASE_SHADOW_V1")
+        val receipt=gridRecord(listOf(standard,dense))
+        assertEquals(1024,receipt.getJSONArray("completedGrids").getJSONObject(1).getInt("phaseBins"))
+        assertEquals(100,receipt.getJSONArray("completedGrids").getJSONObject(1).getInt("maxWidthBins"))
+        val evidence=receipt.getJSONObject("observedBlsGridScoreEvidence")
+        val lanes=evidence.getJSONArray("observedLaneMaxima")
+        assertEquals(2,lanes.length())
+        val byBand=(0 until lanes.length()).map(lanes::getJSONObject).associateBy { it.getString("band") }
+        val d=byBand.getValue("DENSE_PHASE_REVIEW_ONLY")
+        assertEquals("SINTESYS_BLS_DENSE_PHASE_SHADOW_V1",d.getString("algorithmRevision"))
+        assertEquals(9.0,d.getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertEquals(4.0,byBand.getValue("STANDARD").getDouble("observedMaxUncensoredBlsSde"),0.0)
+        assertTrue(evidence.isNull("completeSearchFamilyMaximum"))
+    }
+
+    @Test fun missingInvalidAndPartialScoresNeverBecomeZero() {
+        val invalid=scoreGrid(1,Double.NaN,Double.POSITIVE_INFINITY)
+        val nullScore=scoreGrid(2,null,null)
+        val partial=HunterTargetOutcomeReceipt.withCompletedBlsScore(
+            completeGrid().put("completedGridPoints",4).put("remainingGridPoints",6).put("executed",false),
+            ByteArray(32){3},100.0,1.0,"WEIGHTED_FLUX_ERR","NO_SIGNIFICANT_TRANSIT",100)
+        val pending=HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(
+            JSONObject().put("phase","ASTROPY_REFIT").put("reason","TIME_SLICE")
+                .put("completedAlternatives",2).put("requiredAlternatives",12).put("blocked",false),ByteArray(32){4})
+        val r=gridRecord(listOf(invalid,nullScore,partial),pending)
+        val grids=r.getJSONArray("completedGrids")
+        for(i in 0 until grids.length()) {
+            val g=grids.getJSONObject(i)
+            assertTrue(g.isNull("uncensoredBlsSde"))
+            assertTrue(g.isNull("maximumBlsSignalResidue"))
+        }
+        assertEquals("GRID_NOT_COMPLETE",grids.getJSONObject(2).getString("scoreEvidenceStatus"))
+        val p=r.getJSONObject("pendingGrid")
+        assertEquals("04".repeat(32),p.getString("spectrumIdentitySha256"))
+        assertEquals(2,p.getInt("completedAlternatives"))
+        assertEquals(12,p.getInt("requiredAlternatives"))
+        assertFalse(p.getBoolean("blocked"))
+        val e=r.getJSONObject("observedBlsGridScoreEvidence")
+        assertTrue(e.getBoolean("pendingGridOrReviewPresent"))
+        assertEquals(3,e.getInt("missingOrInvalidGridScoreReceiptCount"))
+        assertEquals(0,e.getJSONArray("observedLaneMaxima").length())
+        assertTrue(e.isNull("completeSearchFamilyMaximum"))
+        assertThrows(IllegalArgumentException::class.java){
+            HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(JSONObject(),ByteArray(31))
+        }
+    }
+
+    @Test fun duplicateInputsDoNotInventAdditionalTrialsAndConflictsWithholdLaneSummary() {
+        val a=scoreGrid(1,2.4,0.01);val b=scoreGrid(1,2.4,0.01)
+        val same=gridRecord(listOf(a,b)).getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(1,same.getInt("uniqueFiniteScoredGridInputCount"))
+        assertEquals(1,same.getInt("duplicateScoredGridInputCount"))
+        assertEquals(0,same.getInt("conflictingScoredGridInputCount"))
+        assertEquals(1,same.getJSONArray("observedLaneMaxima").getJSONObject(0).getInt("observedGridCount"))
+        val conflicting=gridRecord(listOf(a,scoreGrid(1,2.5,0.01)))
+            .getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(1,conflicting.getInt("conflictingScoredGridInputCount"))
+        assertEquals(0,conflicting.getJSONArray("observedLaneMaxima").length())
+        assertTrue(conflicting.isNull("completeSearchFamilyMaximum"))
+    }
+
     @Test fun noSignalIsNotCalibratedNegative() {
         val x=record("WORKER_RETURNED_PRECOMMIT",science="hunter1|A_BELOW_THRESHOLD",cursor="hunter1|A_BELOW_THRESHOLD",candidates=0,saved=0,alerts=0)
         assertEquals(0,x.getInt("workerCandidateCountBeforeHistory"))

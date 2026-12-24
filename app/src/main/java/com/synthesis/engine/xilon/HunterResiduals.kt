@@ -22,12 +22,33 @@ internal object HunterResiduals {
 
     data class Window(val minimum: Double, val maximum: Double, val gridPoints: Int,
         val events: Int, val gridDriftDays: Double, val requiredGridPoints: Double = gridPoints.toDouble()) {
-        fun gridWork(rows: Int): Long = gridPoints.toLong() * (rows.toLong() + HUNTER_BLS_PHASE_BINS * 25)
+        fun gridWork(rows: Int, resolution: HunterBlsResolution = HunterBlsResolution.STANDARD): Long =
+            gridPoints.toLong() * (rows.toLong() + resolution.phaseBins * resolution.maxWidthBins)
     }
 
     // Independent review grid. Preserve the existing spectrum and its SDE normalization.
     fun ultraWindow(spanA: Double, spanB: Double, pass: Int): Window? =
         plan(spanA, spanB, pass, .20, SHORT_MIN_PERIOD_DAYS, .005)
+
+    /**
+     * Nested logarithmic grid: every standard trial is retained mathematically,
+     * plus its geometric midpoint. The nearest-grid timing error and phase
+     * bin width are halved, without narrowing the period interval or changing
+     * the duty-cycle envelope. This is a separate A-only review, not another
+     * independent observation or a calibrated extension of the legacy SDE.
+     */
+    fun halfCellReviewWindow(standard: Window, spanA: Double): Window? {
+        if (standard.gridPoints < 2 || !spanA.isFinite() || spanA <= 0 ||
+            !standard.requiredGridPoints.isFinite() ||
+            standard.requiredGridPoints > Int.MAX_VALUE.toDouble()) return null
+        val required = 2L * (standard.gridPoints - 1L) + 1L
+        if (required > Int.MAX_VALUE) return null
+        val spanLog = ln(standard.maximum) - ln(standard.minimum)
+        if (!spanLog.isFinite() || spanLog <= 0) return null
+        return standard.copy(gridPoints = required.toInt(),
+            gridDriftDays = spanA * expm1(spanLog / (required - 1L)),
+            requiredGridPoints = required.toDouble())
+    }
 
     /** At least N centers must fit in each group. Gaps do not count as coverage. */
     fun periodWindow(spanA: Double, spanB: Double, pass: Int, shortBand: Boolean = false): Window? =

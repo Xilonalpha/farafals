@@ -28,7 +28,7 @@ class HunterDiscoveryCampaignTest {
             HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS.eligibility(noEvents.copy(confirmed=1,ctoi=null)))
         assertEquals(CampaignEligibility.OUT_OF_SCOPE,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS.eligibility(noEvents))
         assertEquals("legacy_physical_depth_v1_", HunterDiscoveryCampaign.INDEX_ROSTER.previousCheckpoint("legacy_"))
-        assertEquals("legacy_physical_depth_v1_astropy_covariance_occultation_masked_holdout_v2_", HunterDiscoveryCampaign.INDEX_ROSTER.checkpoint("legacy_"))
+        assertEquals("legacy_physical_depth_v1_dense_phase_coherent_controls_review_v3_", HunterDiscoveryCampaign.INDEX_ROSTER.checkpoint("legacy_"))
         assertEquals(4,HunterDiscoveryCampaign.entries.map { it.checkpoint("legacy_") }.distinct().size)
         assertEquals("legacy_campaign_SINGLE_DIP_REVIEW_", HunterDiscoveryCampaign.SINGLE_DIP_REVIEW.checkpoint("legacy_"))
         for (c in listOf(HunterDiscoveryCampaign.NO_RECORDED_EVENTS,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS)) {
@@ -36,7 +36,7 @@ class HunterDiscoveryCampaignTest {
             assertNotEquals("legacy_campaign_${c.name}_native_review_v2_",c.checkpoint("legacy_"))
             assertNotEquals("legacy_campaign_${c.name}_native_review_v3_",c.checkpoint("legacy_"))
             assertTrue(c.previousCheckpoint("legacy_").endsWith("_native_review_v4_"))
-            assertTrue(c.checkpoint("legacy_").endsWith("_native_review_v4_astropy_covariance_occultation_masked_holdout_v2_"))
+            assertTrue(c.checkpoint("legacy_").endsWith("_native_review_v4_dense_phase_coherent_controls_review_v3_"))
         }
     }
 
@@ -44,7 +44,10 @@ class HunterDiscoveryCampaignTest {
         for (c in HunterDiscoveryCampaign.entries.filter { it != HunterDiscoveryCampaign.SINGLE_DIP_REVIEW }) {
             val old = c.previousCheckpoint("scope_")
             val revised = c.checkpoint("scope_")
-            val stored = mapOf(old + "digest" to "same", old + "cursor" to 2955L)
+            val previousRevision = old + "astropy_covariance_occultation_masked_holdout_v2_"
+            val stored = mapOf(old + "digest" to "same", old + "cursor" to 2955L,
+                previousRevision + "digest" to "same", previousRevision + "cursor" to 2955L)
+            assertNotEquals(previousRevision, revised)
             assertNotEquals(old, revised)
             assertEquals(0L, com.synthesis.engine.xilon.HunterResiduals.resumeCursor(
                 stored[revised + "digest"] as? String, "same", stored[revised + "cursor"] as? Long ?: 0L))

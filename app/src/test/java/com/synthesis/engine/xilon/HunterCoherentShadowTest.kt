@@ -44,6 +44,23 @@ class HunterCoherentShadowTest {
         }
     }
 
+    @Test fun localDutyCycleUsesActualSeedWindowNotUnrelatedGlobalMinimum() {
+        val period=7.0
+        val epoch=1000.14
+        val duration=.16 // 3.84 h, >20% of global 0.6 d but <20% of 7 d
+        val rows=List(2500) { i ->
+            val t=1000.0+i*.02
+            val phase=kotlin.math.abs(Math.IEEEremainder((t-epoch)/period,1.0))
+            RawFitsCadence(t,100.0,if(phase<duration/(2*period)) -.002 else 0.0,.001)
+        }
+        val fit=HunterCoherentShadow.searchSingleDiscovery(rows,period,.6,12.0,duration)
+        assertEquals("SHADOW_LOCAL_ONLY",fit.state)
+        assertNotNull(fit.best)
+        assertTrue(kotlin.math.abs(requireNotNull(fit.best).periodDays-period)<period*.0031)
+        assertEquals("INVALID_SEARCH",HunterCoherentShadow.searchSingleDiscovery(
+            rows,period,.6,12.0,1.5).state)
+    }
+
     @Test fun invalidScaleAndCancellationDoNotReturnEvidence() {
         val data = List(64) { i -> RawFitsCadence(1000.0+i*.003,100.0,0.0,.002) }
         assertNull(HunterCoherentShadow.signedDepth(data, box.copy(midTransitBtjd=1e20),0.0))

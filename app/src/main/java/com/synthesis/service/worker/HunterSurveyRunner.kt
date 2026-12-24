@@ -26,6 +26,7 @@ import com.synthesis.engine.xilon.HunterChronologicalWindows
 import com.synthesis.engine.xilon.HunterChronologicalSpace
 import com.synthesis.engine.xilon.HunterSurveyCoverage
 import com.synthesis.engine.xilon.HunterBlsCheckpoint
+import com.synthesis.engine.xilon.HunterBlsResolution
 import com.synthesis.engine.xilon.HunterFileSpectrum
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.ConfirmedCatalogTiming
@@ -682,6 +683,75 @@ internal class HunterSurveyRunner @Inject constructor(
                 })
                 return result.put("A",sides(a,discovery)).put("B",sides(holdout,validation))
             }
+            // Joint GLS of the primary and shifted controls with the same A-frozen
+            // covariance. B contributes neither to nomination nor to geometry fit.
+            // This evidence is not a promotion criterion or an FAP.
+            fun jointControlEvidence(period: Double, epoch: Double, duration: Double,
+                check: () -> Unit, estimate: HunterNoiseEstimator.Estimate? = null): JSONObject {
+                val receipt = JSONObject().put("scope","FIXED_A_JOINT_CONTROL_STACK_REVIEW_ONLY")
+                    .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("promotion",false)
+                    .put("nominationUsesHoldoutFlux",false)
+                if (!native || pass != 1) return receipt.put("status","UNAVAILABLE_NON_NATIVE_OR_RESIDUAL")
+                fun checked() {
+                    check()
+                    if (sliceExpired()) throw CoherentReviewSliceExpired()
+                }
+                return try {
+                    checked()
+                    val exposure=120.0/86400
+                    val estimated = estimate ?: HunterNoiseEstimator.estimate(
+                        residualA,period,epoch,duration/24,exposure,::checked)
+                        ?: return receipt.put("status","UNAVAILABLE_NO_ESTIMABLE_A_COVARIANCE")
+                    val aIntervals = a.sectors.map { sector ->
+                        val data=sector.observation.data
+                        HunterHeldoutStack.SectorInterval(sector.product.sector,data.first().btjd,data.last().btjd)
+                    }
+                    val bInputs=holdout.sectors.map { sector ->
+                        val data=sector.observation.data
+                        HunterHeldoutStack.SectorInput(sector.product.sector,availableB.filter {
+                            it.btjd>=data.first().btjd && it.btjd<=data.last().btjd
+                        })
+                    }
+                    val result=HunterHeldoutStack.coherentReview(aIntervals,bInputs,period,epoch,duration/24,
+                        exposure,estimated.noise,::checked)
+                    fun finite(x: Double?): Any = x?.takeIf{it.isFinite()} ?: JSONObject.NULL
+                    fun evidence(value: HunterHeldoutStack.Evidence?): Any = value?.let {
+                        JSONObject().put("sectors",org.json.JSONArray(it.sectors))
+                            .put("signedDepthPpm",finite(it.depth*1e6))
+                            .put("conditionalErrorUpperBoundUnknownSectorCovariancePpm",
+                                finite(it.covarianceAgnosticConditionalErrorUpperBound*1e6))
+                            .put("independenceOnlyConditionalErrorPpm",finite(it.independenceOnlyConditionalError*1e6))
+                            .put("minSectorDepthPpm",finite(it.minimumDepth*1e6))
+                            .put("maxSectorDepthPpm",finite(it.maximumDepth*1e6))
+                    } ?: JSONObject.NULL
+                    receipt.put("status",result.status).put("allSelectedSectorsFit",result.allSelectedSectorsFit)
+                        .put("periodDays",period).put("epochBtjd",epoch).put("durationHours",duration)
+                        .put("A_noiseAmplitudePpm",finite(estimated.noise.amplitude*1e6))
+                        .put("A_noiseCorrelationDays",finite(estimated.noise.correlationDays))
+                        .put("A_noiseJitterPpm",finite(estimated.noise.jitter*1e6))
+                        .put("A_covarianceFitAtBoundary",estimated.boundary)
+                        .put("B_sectors",org.json.JSONArray(result.sectors.map { sector ->
+                            JSONObject().put("sector",sector.sector).put("fit",sector.fit?.let { f ->
+                                JSONObject().put("rows",f.rows).put("phases",org.json.JSONArray(f.phases.map { phase ->
+                                    JSONObject().put("phase",phase.phase).put("coveredWindows",phase.coveredWindows)
+                                        .put("templateRows",phase.templateRows).put("signedDepthPpm",finite(phase.signedDepth*1e6))
+                                        .put("conditionalErrorPpm",finite(phase.conditionalError*1e6))
+                                        .put("primaryMinusControlPpm",finite(phase.primaryMinusControlDepth?.times(1e6)))
+                                        .put("differenceConditionalErrorPpm",finite(phase.differenceConditionalError?.times(1e6)))
+                                }))
+                            } ?: JSONObject.NULL)
+                        }))
+                        .put("fixedPhaseStack",org.json.JSONArray(result.phases.map { phase ->
+                            JSONObject().put("phase",phase.phase).put("coveredSectorWindows",phase.coveredSectorWindows)
+                                .put("signedDepth",evidence(phase.signedDepth))
+                                .put("primaryMinusControl",evidence(phase.primaryMinusControl))
+                                .put("leaveOneSectorOut",org.json.JSONArray(phase.leaveOneSectorOut.map(::evidence)))
+                        }))
+                } catch (_: CoherentReviewSliceExpired) {
+                    receipt.put("status","INCOMPLETE_TIME_SLICE")
+                }
+            }
+
             fun referenceEvidence(period: Double, epoch: Double, duration: Double, depth: Double,
                                   check: () -> Unit): JSONObject {
                 val receipt = JSONObject().put("scope","FIXED_A_CROSS_TREND_REVIEW_NO_PROMOTION")
@@ -765,6 +835,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("tauLowerDays",estimated.tauLowerDays).put("tauUpperDays",estimated.tauUpperDays)
                         val shiftPhase=shift?.discovery?.phase ?: .5
                         conditional.put("secondaryPhaseFrozenAOrHalfPhase",shiftPhase)
+                        conditional.put("jointControlStack",jointControlEvidence(period,epoch,duration,check,estimated))
                         val fitsBySector=holdout.sectors.map { sector ->
                             check()
                             val points=availableB.filter{it.btjd>=sector.observation.data.first().btjd && it.btjd<=sector.observation.data.last().btjd}
@@ -884,27 +955,44 @@ internal class HunterSurveyRunner @Inject constructor(
                     fit.bestPeriodDays.isFinite() && fit.bestPeriodDays in inBand.minimum..inBand.maximum &&
                     fit.bestEpochBtjd.isFinite() && fit.transitDurationHours.isFinite() &&
                     fit.transitDurationHours > 0.0 && fit.transitDurationHours < 6 * fit.bestPeriodDays
-            suspend fun scanWindow(wanted: HunterResiduals.Window, shortReview: Boolean): Triple<TessFitsLightCurveEngine.BlsOutput, Int, ByteArray> {
-                fun gridReceipt(completed: Int) = JSONObject().put("band", if (!shortReview) "STANDARD" else if (wanted.minimum < HunterResiduals.SHORT_MIN_PERIOD_DAYS) "ULTRA_REVIEW_ONLY" else "SHORT_REVIEW_ONLY").put("minimumDays", wanted.minimum)
+            suspend fun scanWindow(wanted: HunterResiduals.Window, shortReview: Boolean,
+                resolution: HunterBlsResolution = HunterBlsResolution.STANDARD): Triple<TessFitsLightCurveEngine.BlsOutput, Int, ByteArray> {
+                val denseReview = resolution == HunterBlsResolution.HALF_CELL_REVIEW
+                val band = when {
+                    denseReview -> "DENSE_PHASE_REVIEW_ONLY"
+                    !shortReview -> "STANDARD"
+                    wanted.minimum < HunterResiduals.SHORT_MIN_PERIOD_DAYS -> "ULTRA_REVIEW_ONLY"
+                    else -> "SHORT_REVIEW_ONLY"
+                }
+                val revision = if (denseReview) "SINTESYS_BLS_512_PHASE_HALF_CELL_V1" else "SINTESYS_BLS_256_PHASE_V1"
+                fun gridReceipt(completed: Int) = JSONObject().put("band", band)
+                    .put("algorithmRevision",revision).put("phaseBins",resolution.phaseBins)
+                    .put("maxWidthBins",resolution.maxWidthBins).put("minimumDays", wanted.minimum)
                     .put("maximumDays", wanted.maximum).put("requestedGridPoints", wanted.gridPoints)
                     .put("completedGridPoints", completed).put("remainingGridPoints", wanted.gridPoints - completed)
                     .put("pass", pass).put("scoreStore", "FILE_ORDERED_V1")
                     .put("requiredGridPoints", if (wanted.requiredGridPoints.isFinite()) wanted.requiredGridPoints else JSONObject.NULL)
-                    .put("requestedWork", wanted.gridWork(residualA.size)).put("spentWork", spent)
+                    .put("requestedWork", wanted.gridWork(residualA.size,resolution)).put("spentWork", spent)
                     .put("limitWork", limit).put("executed", completed == wanted.gridPoints)
-                fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false) =
-                    PendingGrid(gridReceipt(completed).put("reason",reason)
-                        .put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),completedGrids.toList(),blocked)
+                var spectrumIdentity: ByteArray? = null
+                fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false): PendingGrid {
+                    val receipt = gridReceipt(completed).put("reason",reason).put("blocked",blocked)
+                        .put("shortPeriodReview",shortBandReview ?: JSONObject.NULL)
+                    val bound = spectrumIdentity?.let { HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(receipt,it) } ?: receipt
+                    return PendingGrid(bound,completedGrids.toList(),blocked)
+                }
                 if (wanted.gridPoints < 2 || wanted.requiredGridPoints > Int.MAX_VALUE.toDouble())
                     throw pendingGrid(0,"UNREPRESENTABLE_GRID",blocked=true)
-                val costPerPoint = wanted.gridWork(residualA.size) / wanted.gridPoints
+                val costPerPoint = wanted.gridWork(residualA.size,resolution) / wanted.gridPoints
                 if (costPerPoint > limit)
                     throw pendingGrid(0,"SINGLE_GRID_POINT_EXCEEDS_BUDGET",blocked=true)
                 val key = HunterBlsCheckpoint.identity(
                     listOf(inputDigest, p.tic, a.hashes.joinToString(","), holdout.hashes.joinToString(",")).joinToString(":"),
-                    pass, wanted.minimum, wanted.maximum, wanted.gridPoints, residualA,
+                    pass, wanted.minimum, wanted.maximum, wanted.gridPoints, residualA,resolution,
                 )
+                spectrumIdentity = key
                 val stem = when {
+                    denseReview -> "${pass}-dense-review-ab"
                     !shortReview -> "${pass}-ab"
                     wanted.minimum < HunterResiduals.SHORT_MIN_PERIOD_DAYS -> "${pass}-ultra-ab"
                     else -> "${pass}-short-ab"
@@ -912,10 +1000,10 @@ internal class HunterSurveyRunner @Inject constructor(
                 val manifest = File(checkpoints, "$stem.spectrum")
                 val (bls, completeCount) = try {
                     checkResources(256 * 8)
-                    val old = if (manifest.isFile) null else
+                    val old = if (denseReview || manifest.isFile) null else
                         HunterBlsCheckpoint(File(checkpoints, "$stem.bin")).load(key, wanted.gridPoints)
                     val resumeContext = currentCoroutineContext()
-                    HunterFileSpectrum(manifest, key, wanted.gridPoints, old) {
+                    HunterFileSpectrum(manifest, key, wanted.gridPoints, old,resolution) {
                         resumeContext.ensureActive()
                         state.checkActive()
                     }.use { spectrum ->
@@ -932,7 +1020,8 @@ internal class HunterSurveyRunner @Inject constructor(
                             val context = currentCoroutineContext()
                             var latest = completed
                             output = engine.scanBoxLeastSquares(residualA, wanted.minimum, wanted.maximum,
-                                wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview, adaptiveRegions = native, onCommit = { count ->
+                                wanted.gridPoints, stopExclusive = stop, spectrum = spectrum, collectShadowRegions = !shortReview && !denseReview,
+                                adaptiveRegions = native && !denseReview, resolution=resolution, onCommit = { count ->
                                     spent += (count - latest) * costPerPoint
                                     latest = count
                                     if (count < wanted.gridPoints) {
@@ -953,9 +1042,14 @@ internal class HunterSurveyRunner @Inject constructor(
                 } catch (e: IOException) {
                     throw HunterResumableTransport.LocalStorage(e)
                 }
-                if (completeCount == wanted.gridPoints)
-                    completedGrids += gridReceipt(wanted.gridPoints).put("discoverySpanDays", baseline)
+                if (completeCount == wanted.gridPoints) {
+                    val receipt = gridReceipt(wanted.gridPoints).put("discoverySpanDays", baseline)
                         .put("validationSpanDays", spanB).put("gridDriftDays", wanted.gridDriftDays)
+                    val winner = bls.diagnosticBox
+                    completedGrids += HunterTargetOutcomeReceipt.withCompletedBlsScore(receipt,key,
+                        bls.uncensoredSde,bls.maximumSignalResidue,bls.weightingMode,bls.detectionStatus,residualA.size,
+                        winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
+                }
                 return Triple(bls, completeCount, key)
             }
             // Use the frozen A timing and original admitted B FITS errors only on
@@ -1066,12 +1160,12 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum).put("pass",pass))
             }
             fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid =
-                PendingGrid(progress.put("band","STANDARD").put("pass",pass)
+                PendingGrid(HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(progress.put("band","STANDARD").put("pass",pass)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum)
                     .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
                     .put("remainingGridPoints",standard.gridPoints-completeCount)
                     .put("executed",completeCount==standard.gridPoints)
-                    .put("reason",reason).put("phase",phase).put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),
+                    .put("reason",reason).put("phase",phase).put("shortPeriodReview",shortBandReview ?: JSONObject.NULL),key),
                     completedGrids.toList(),false)
             suspend fun nativePeriodReview(): JSONObject {
                 // All trials are selected by discovery A, before reading their B scores.
@@ -1146,6 +1240,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
                     val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
                     trace.put("transitCoverageReview", coverageReview(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
+                    trace.put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
                     trace.put("dominantFixedBReview",JSONObject().put("status",h.status).put("covered",h.covered)
                         .put("supported",h.supported).put("control",h.control)
                         .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
@@ -1186,6 +1281,137 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("alternateScope",if (native) "FIRST_THREE_THEN_RAYLEIGH_CELL_WINNERS_A_ONLY" else "AT_MOST_THREE_SEPARATED_A_RANKED_REGIONS_FROM_COMPLETE_GRID")
                     .put("alternatePurpose","EXPLORATORY_NOT_VALIDATION_OR_MASK_INPUT")
                     .put("alternateSliceEnded",false)
+            }
+            // Search the same standard period interval at nested half-cell spacing and
+            // twice the phase resolution. The complete score spectrum is independently
+            // checkpointed, A-only, and never substituted for the calibrated gate.
+            // An unqualified standard seed cannot hide a valid dense-review fit.
+            if (native && pass == 1) {
+                val denseWindow=HunterResiduals.halfCellReviewWindow(standard,baseline)
+                if (denseWindow == null) {
+                    retainPassReview(JSONObject().put("scope","DENSE_PHASE_REVIEW_ONLY")
+                        .put("status","UNREPRESENTABLE_REVIEW_GRID").put("promotion",false)
+                        .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED"),"DENSE_PHASE_A_ONLY_NOMINATION")
+                } else {
+                    val (dense,denseCount,denseKey)=scanWindow(denseWindow,shortReview=false,
+                        resolution=HunterBlsResolution.HALF_CELL_REVIEW)
+                    val review = JSONObject().put("scope","DENSE_PHASE_REVIEW_ONLY")
+                        .put("algorithmRevision","SINTESYS_BLS_512_PHASE_HALF_CELL_V1")
+                        .put("requestedGridPoints",denseWindow.gridPoints).put("completedGridPoints",denseCount)
+                        .put("spectrumIdentitySha256",denseKey.joinToString(""){"%02x".format(it)})
+                        .put("status",if(denseCount==denseWindow.gridPoints) dense.detectionStatus else "INCOMPLETE_GRID")
+                        .put("nominationUsesHoldoutFlux",false).put("promotion",false)
+                        .put("uncalibratedSde",dense.uncensoredSde ?: JSONObject.NULL)
+                        .put("maximumSignalResidue",dense.maximumSignalResidue ?: JSONObject.NULL)
+                        .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                    val box=dense.diagnosticBox
+                    if(box!=null) review.put("periodDays",box.periodDays).put("epochBtjd",box.epochBtjd)
+                        .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
+                    val frozen=retainPassReview(review,"DENSE_PHASE_A_ONLY_NOMINATION")
+                    if(denseCount==denseWindow.gridPoints && box!=null) {
+                        val reviewContext=currentCoroutineContext()
+                        val checked={reviewContext.ensureActive();state.checkActive()}
+                        val h=predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
+                        val av=engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
+                        val bv=engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
+                        val aVeto=PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr)
+                        val bVeto=PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr)
+                        val receipt=JSONObject().put("scope","DENSE_PHASE_FIXED_A_REVIEW_ONLY")
+                            .put("nominationSha256",frozen).put("promotion",false)
+                            .put("B_status",h.status).put("B_supported",h.supported).put("B_covered",h.covered)
+                            .put("B_controlHits",h.control).put("B_repeatPass",HunterResiduals.passesRepeat(1,h))
+                            .put("A_morphologyPass",aVeto).put("B_morphologyPass",bVeto)
+                            .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,checked))
+                            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                        retainPassReview(receipt,"DENSE_PHASE_FIXED_B_REVIEW")
+                    }
+                }
+            }
+
+            // Review the same predeclared single-sector A-only refinement recipe on
+            // eligible first-pass seeds, BEFORE standard A qualification or testing B. The B span/quality only
+            // defines the baseline eligibility; B flux, catalog ephemerides and B
+            // outcomes are never inputs to the nomination. Do not select this lane
+            // based on baseline B failure, which would add holdout selection bias.
+            val coherentSeed = bls.diagnosticBox
+            if (coherentSeed != null && native && pass == 1 && a.sectors.size == 1 && holdout.sectors.size == 1 &&
+                a.sectors.single().observation.excludedErrors == 0 &&
+                holdout.sectors.single().observation.excludedErrors == 0) {
+                val coherentContext = currentCoroutineContext()
+                fun checkCoherent() {
+                    coherentContext.ensureActive()
+                    state.checkActive()
+                    if (sliceExpired()) throw CoherentReviewSliceExpired()
+                }
+                val nomination = JSONObject()
+                    .put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                    .put("method", "A_ONLY_TWO_TEMPORAL_HALVES_COMMON_DEPTH_V2")
+                    .put("seedPeriodDays", coherentSeed.periodDays)
+                    .put("seedDurationHours", coherentSeed.durationHours)
+                    .put("seedUncalibratedSde", bls.uncensoredSde ?: JSONObject.NULL)
+                    .put("seedPassesStandardDiscoveryGate", qualifies(bls, standard))
+                    .put("nominationUsesHoldoutFlux",false)
+                    .put("parameterUncertaintyStatus", "NOT_ESTIMATED")
+                    .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED")
+                var nominationSha: String? = null
+                try {
+                    checkCoherent()
+                    val shadow = HunterCoherentShadow.searchSingleDiscovery(residualA,
+                        coherentSeed.periodDays, standard.minimum, standard.maximum, coherentSeed.durationHours / 24,
+                        ::checkCoherent)
+                    nomination.put("status", shadow.state).put("trialPeriods", shadow.trialPeriods)
+                    val box = shadow.best
+                    if (box != null) {
+                        val period = box.periodDays
+                        val epoch = box.midTransitBtjd
+                        val hours = box.durationDays * 24
+                        val depth = box.commonDepth
+                        val ac = predictSector(residualA, epoch, period, hours, depth)
+                        val shapeA = engine.computeOddEvenAndSecondary(residualA, period, epoch, hours)
+                        val aVeto = PlanetHunterPolicy.passesVeto(shapeA.oddEvenSigmaDiff, shapeA.secondarySnr)
+                        val aQualified = HunterResiduals.coveragePass(1, ac.supported) && aVeto &&
+                            hours > 0 && hours < 6 * period &&
+                            HunterResiduals.depthGate(depth * 1e6) == HunterResiduals.DepthGate.WITHIN
+                        nomination.put("periodDays", period).put("epochBtjd", epoch)
+                            .put("durationHours", hours).put("depthPpm", (depth * 1e6).takeIf { it.isFinite() } ?: JSONObject.NULL)
+                            .put("conditionalWhiteImprovementNotSde", box.improvement)
+                            .put("A_supported", ac.supported).put("A_covered", ac.covered)
+                            .put("A_morphologyPass", aVeto).put("A_seedQualifiedReview", aQualified)
+                        // Seal the A-only nomination even when B subsequently cannot
+                        // be checked. The linked second receipt may not refit it.
+                        val frozen = retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        nominationSha = frozen
+                        // A weak but physically estimable nomination is still evaluated at its fixed
+                        // A ephemeris in B. This is diagnostic only; A qualification remains required
+                        // for the numerical-review flag and there is no promotion path.
+                        if (period.isFinite() && period > 0 && epoch.isFinite() &&
+                            hours.isFinite() && hours > 0 && hours < 6*period &&
+                            HunterResiduals.depthGate(depth * 1e6) == HunterResiduals.DepthGate.WITHIN) {
+                            checkCoherent()
+                            val alternate = maskedHoldout(period, epoch, hours, depth, availableB, ::checkCoherent)
+                            val altShapeB = engine.computeOddEvenAndSecondary(availableB, period, epoch, hours)
+                            val bVeto = PlanetHunterPolicy.passesVeto(altShapeB.oddEvenSigmaDiff, altShapeB.secondarySnr)
+                            val bRepeat = HunterResiduals.passesRepeat(1, alternate.baseline)
+                            val alias = thirdAliasConflict(residualA, availableB, epoch, period, hours, depth, 1, ::checkCoherent)
+                            retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                                .put("status", "FIXED_A_REVIEW_COMPLETED")
+                                .put("nominationSha256", frozen)
+                                .put("heldout", maskedReceipt(alternate))
+                                .put("A_seedQualifiedReview",aQualified)
+                                .put("B_repeatPass", bRepeat).put("B_morphologyPass", bVeto)
+                                .put("thirdAliasConflict", alias)
+                                .put("passesNumericalReviewOnly", aQualified && bRepeat && bVeto && !alias)
+                                .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_FIXED_B_REVIEW")
+                        }
+                    } else retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                } catch (_: CoherentReviewSliceExpired) {
+                    // The optional review must not stall or alter the existing BLS
+                    // search. Explicitly record incomplete diagnostic coverage.
+                    retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
+                        .put("status", "INCOMPLETE_TIME_SLICE")
+                        .put("nominationSha256", nominationSha ?: JSONObject.NULL)
+                        .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_REVIEW_INCOMPLETE")
+                }
             }
             if (!qualifies(bls, standard))
                 return terminal(Kind.A_BELOW_THRESHOLD,unvalidatedAlternatives("DISCOVERY_GATE"))
@@ -1270,82 +1496,6 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterSignalAssessment.INCOMPLETE_CHECKS -> Kind.CAMPAIGN_UNVERIFIED
             }
             val af = engine.computeOddEvenAndSecondary(residualA, local.periodDays, local.epochBtjd, local.durationHours)
-            // Review the same predeclared single-sector A-only refinement recipe on
-            // eligible first-pass seeds, BEFORE testing B. The B span/quality only
-            // defines the baseline eligibility; B flux, catalog ephemerides and B
-            // outcomes are never inputs to the nomination. Do not select this lane
-            // based on baseline B failure, which would add holdout selection bias.
-            if (native && pass == 1 && a.sectors.size == 1 && holdout.sectors.size == 1 &&
-                a.sectors.single().observation.excludedErrors == 0 &&
-                holdout.sectors.single().observation.excludedErrors == 0) {
-                val coherentContext = currentCoroutineContext()
-                fun checkCoherent() {
-                    coherentContext.ensureActive()
-                    state.checkActive()
-                    if (sliceExpired()) throw CoherentReviewSliceExpired()
-                }
-                val nomination = JSONObject()
-                    .put("scope", "SHADOW_ONLY_NO_PROMOTION")
-                    .put("method", "A_ONLY_TWO_TEMPORAL_HALVES_COMMON_DEPTH_V1")
-                    .put("seedPeriodDays", local.periodDays)
-                    .put("seedDurationHours", local.durationHours)
-                    .put("seedUncalibratedSde", bls.uncensoredSde ?: JSONObject.NULL)
-                    .put("parameterUncertaintyStatus", "NOT_ESTIMATED")
-                    .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED")
-                var nominationSha: String? = null
-                try {
-                    checkCoherent()
-                    val shadow = HunterCoherentShadow.searchSingleDiscovery(residualA,
-                        local.periodDays, window.minimum, window.maximum, local.durationHours / 24,
-                        ::checkCoherent)
-                    nomination.put("status", shadow.state).put("trialPeriods", shadow.trialPeriods)
-                    val box = shadow.best
-                    if (box != null) {
-                        val period = box.periodDays
-                        val epoch = box.midTransitBtjd
-                        val hours = box.durationDays * 24
-                        val depth = box.commonDepth
-                        val ac = predictSector(residualA, epoch, period, hours, depth)
-                        val shapeA = engine.computeOddEvenAndSecondary(residualA, period, epoch, hours)
-                        val aVeto = PlanetHunterPolicy.passesVeto(shapeA.oddEvenSigmaDiff, shapeA.secondarySnr)
-                        val aQualified = HunterResiduals.coveragePass(1, ac.supported) && aVeto &&
-                            hours > 0 && hours < 6 * period &&
-                            HunterResiduals.depthGate(depth * 1e6) == HunterResiduals.DepthGate.WITHIN
-                        nomination.put("periodDays", period).put("epochBtjd", epoch)
-                            .put("durationHours", hours).put("depthPpm", (depth * 1e6).takeIf { it.isFinite() } ?: JSONObject.NULL)
-                            .put("conditionalWhiteImprovementNotSde", box.improvement)
-                            .put("A_supported", ac.supported).put("A_covered", ac.covered)
-                            .put("A_morphologyPass", aVeto).put("A_seedQualifiedReview", aQualified)
-                        // Seal the A-only nomination even when B subsequently cannot
-                        // be checked. The linked second receipt may not refit it.
-                        val frozen = retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
-                        nominationSha = frozen
-                        if (aQualified) {
-                            checkCoherent()
-                            val alternate = maskedHoldout(period, epoch, hours, depth, independent, ::checkCoherent)
-                            val altShapeB = engine.computeOddEvenAndSecondary(independent, period, epoch, hours)
-                            val bVeto = PlanetHunterPolicy.passesVeto(altShapeB.oddEvenSigmaDiff, altShapeB.secondarySnr)
-                            val bRepeat = HunterResiduals.passesRepeat(1, alternate.baseline)
-                            val alias = thirdAliasConflict(residualA, independent, epoch, period, hours, depth, 1, ::checkCoherent)
-                            retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
-                                .put("status", "FIXED_A_REVIEW_COMPLETED")
-                                .put("nominationSha256", frozen)
-                                .put("heldout", maskedReceipt(alternate))
-                                .put("B_repeatPass", bRepeat).put("B_morphologyPass", bVeto)
-                                .put("thirdAliasConflict", alias)
-                                .put("passesNumericalReviewOnly", bRepeat && bVeto && !alias)
-                                .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_FIXED_B_REVIEW")
-                        }
-                    } else retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
-                } catch (_: CoherentReviewSliceExpired) {
-                    // The optional review must not stall or alter the existing BLS
-                    // search. Explicitly record incomplete diagnostic coverage.
-                    retainPassReview(JSONObject().put("scope", "SHADOW_ONLY_NO_PROMOTION")
-                        .put("status", "INCOMPLETE_TIME_SLICE")
-                        .put("nominationSha256", nominationSha ?: JSONObject.NULL)
-                        .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED"), "COHERENT_REVIEW_INCOMPLETE")
-                }
-            }
             val maskContext = currentCoroutineContext()
             val maskedReview = maskedHoldout(local.periodDays,local.epochBtjd,local.durationHours,
                 bls.transitDepthPpm / 1e6,independent) {
