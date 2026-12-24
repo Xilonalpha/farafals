@@ -616,3 +616,33 @@ Re-run the same exact-candidate matrices. Review [the independent protocol](../p
 ## Post-5d598e7 observed domain and planning evidence
 
 Re-run the same exact-candidate matrices after the scoped provenance, detectability and priority evidence changes. See [the control and mission scope audit](../planet_hunter/POST_5D598E7_CONTROL_AND_MISSION_SCOPE.md). Do not combine mission null populations or claim a calibrated probability.
+
+## Post-62d102c terminal evidence and resumable search
+
+The implementation commit 4909015e92e673291be5935eb39334e2099c6f61
+preserves actual operational attempt transitions, verified A/B product and
+review bindings, and distinguishes prehistory alert eligibility from a
+scientifically certified complete-family terminal score. The heterogeneous
+production family has no approved common rankable statistic; all local FAP,
+FPP and NFPP remain unavailable. Unsupported probability claims are rejected
+from trusted evidence without deleting the original record. The existing
+bounded numerical chunks renew only while the real worker wall slice is open;
+all scientific thresholds, work checkpoints and acceptance assertions remain.
+
+The scoped integrated JVM regression passed 64/64 tests. A real-FITS
+scheduling replay evaluated the same 15,095 trial periods, with byte-identical
+spectra/manifests/results, five attempts reduced to one and eleven completed
+spectrum replays reduced to zero. This does not yet certify Android API 36
+resume performance. All eleven required workflows must now run on the exact
+commit containing this release-gate update; a path-filtered partial CI matrix
+or a successful JVM/APK result alone is not final acceptance.
+
+The 10,000 reference target audit identified 4,475 metadata-only candidates,
+9,978 complete historical scoped A/B replays, 22 incomplete records and zero
+independently certified complete noise-null family endpoints. Distinct TIC,
+FITS digests, detector group labels, or catalog non-matches do not certify
+independence or null truth. The predeclared 10,000/12,000 independent-unit
+protocol cannot be calibrated from these results. The 12,000 validation and
+290 protected targets remain unopened until the applicable protocol conditions
+and explicit owner authorization are met. Keep the existing standard promotion
+policy; no calibrated FAP/FPP/NFPP, signing or publication is authorized.
