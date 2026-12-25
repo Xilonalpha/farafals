@@ -1,0 +1,88 @@
+name: Research V5B scoped source geometry
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-fpp-v5b.yml'
+      - 'research/calibration-prospective/fpp-v5b/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  checksum-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/calibration-prospective/fpp-v5b
+    env:
+      EXPECTED: '6e7cd472330a090035bdad7d2f867aa4c0774a53b9be3f6040ec52ef1efff75f'
+      PIP_NO_CACHE_DIR: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen protocol and prior raw implementation
+        run: |
+          set -euo pipefail
+          test "$EXPECTED" = "$(sha256sum SHA256SUMS.txt | awk '{print $1}')"
+          sha256sum --status -c SHA256SUMS.txt
+          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+      - name: Install exact synthetic reference wheels
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/sintesys-v5b-venv"
+          "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r requirements-lock.txt
+          "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" -m pip check
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: HEASARC/cfitsio
+          ref: 5961dc87aafd12d8a19ff4859f929c534f6f9300
+          path: _cfitsio-reference
+          persist-credentials: false
+      - name: Build exact official CFITSIO 4.8.0 source
+        run: |
+          set -euo pipefail
+          d="$GITHUB_WORKSPACE/_cfitsio-reference"
+          test "$(git -C "$d" rev-parse HEAD)" = 5961dc87aafd12d8a19ff4859f929c534f6f9300
+          test "$(git -C "$d" hash-object checksum.c)" = 4bc467f4b397667f8f477e044ed80786a7e23c13
+          timeout 45s cmake -S "$d" -B "$RUNNER_TEMP/cfitsio-checksum-build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DUSE_CURL=OFF -DUSE_BZIP2=OFF -DTESTS=OFF -DUTILS=OFF
+          timeout 240s cmake --build "$RUNNER_TEMP/cfitsio-checksum-build" --parallel 4 --target cfitsio
+          test -f "$RUNNER_TEMP/cfitsio-checksum-build/libcfitsio.so"
+      - name: Synthetic-only checksum mechanism and independent reference
+        run: |
+          set -euo pipefail
+          export CFITSIO_REFERENCE_LIB="$RUNNER_TEMP/cfitsio-checksum-build/libcfitsio.so"
+          timeout 30s "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" ../checksum-only-synthetic-v1/test_checksum_only.py -q
+          timeout 30s "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" ../fpp-v5a/test_source_gate_v5a.py -q
+          timeout 30s "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" ../fits-cfitsio-parity-v1/test_parity_gate.py -q
+          timeout 30s "$RUNNER_TEMP/sintesys-v5b-venv/bin/python" -m unittest -q test_source_gate_v5b.py
+
+      - name: One approved immutable scoped geometry and catalog roster
+        if: hashFiles('research/calibration-prospective/fpp-v5b/LIVE-ONCE-V5B.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PY="$RUNNER_TEMP/sintesys-v5b-venv/bin/python"
+          # The guard verifies one-file-only Git delta and exact parent before any source request.
+          "$PY" -c 'import source_gate_v5b as g; g.live_guard()' >/dev/null 2>&1 || { echo 'LIVE_GUARD_FAIL'; exit 1; }
+          ID=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE-V5B.json"))["synthetic_run_id"])')
+          PRIOR=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE-V5B.json"))["synthetic_sha"])')
+          CHECK=$(mktemp "$RUNNER_TEMP/sintesys-v5b-ci.XXXXXXXX")
+          trap 'rm -f "$CHECK"' EXIT
+          timeout 15s gh api --method GET "repos/Xilonalpha/farafals/actions/runs/$ID" >"$CHECK" 2>/dev/null || { echo 'SYNTHETIC_PROOF_UNAVAILABLE'; exit 1; }
+          "$PY" -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["workflow_id"]==json.load(open("LIVE-ONCE-V5B.json"))["synthetic_workflow_id"] and x["path"] in (".github/workflows/research-fpp-v5b.yml",".github/workflows/research-fpp-v5b.yml@refs/heads/research-calibration-prospective")' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo 'SYNTHETIC_PROOF_INVALID'; exit 1; }
+          unset GH_TOKEN
+          export CFITSIO_REFERENCE_LIB="$RUNNER_TEMP/cfitsio-checksum-build/libcfitsio.so"
+          timeout 220s "$PY" source_gate_v5b.py --live
+      # No artifact, cache or raw/per-target science output.
