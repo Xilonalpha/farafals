@@ -1,5 +1,5 @@
 741d6c4ed4462513fbc733099b3c403a19eeabc306c562483d6878174febc8c1  research/mast-gaia-hats-public-row-v1/public_row.py
-a8d707df6f09312d538a3593eacce1f74cab8300d5a65b35413b4a4f0094a131  research/mast-gaia-hats-public-row-v1/test_public_row.py
+fc0cdac7f52ad691a71ee3c76e4592b3f5c3bc684c7b8e161d379ede15807c11  research/mast-gaia-hats-public-row-v1/test_public_row.py
 b640ef8af1d5864ec4400fe506da7b128cbc3d2763305e35925490ede9552027  research/mast-gaia-hats-public-row-v1/one_shot_guard.py
 38bdc4a5fd9ddf9ac8e64077f13ae1da734208771ab8162e047ffc4da3fd7335  research/mast-gaia-hats-public-row-v1/PREREG.md
 8db385aeaca3f1db8128b70d0c6d934dfb4199de728e95a2fa6f2ecac6750816  research/mast-gaia-hats-schema-v1/hats_schema.py

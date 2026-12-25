@@ -6,7 +6,7 @@ h=q.h
 def write(rows,schema,leaf):
     s=pa.BufferOutputStream();pq.write_table(pa.Table.from_pylist(rows,schema=schema),s,row_group_size=1)
     data=s.getvalue().to_pybytes();md=pq.read_metadata(pa.BufferReader(data));md.set_file_path(leaf)
-    out=pa.BufferOutputStream();pq.write_metadata(schema,out,metadata_collector=[md])
+    out=pa.BufferOutputStream();md.write_metadata_file(out)
     return data,out.getvalue().to_pybytes()
 def fixture():
     index_schema=pa.schema([("source_id",pa.int64()),("Norder",pa.int64()),("Npix",pa.int64())])

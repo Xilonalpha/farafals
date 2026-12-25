@@ -24,7 +24,7 @@ jobs:
       - name: Pinned exact code and runtime lock
         run: |
           set -euo pipefail
-          echo '9657319169106b8f808cf59a63bb713ff12e23beaaf9bd9808eb8488c4816484  research/mast-gaia-hats-public-row-v1/SHA256SUMS.txt' | sha256sum -c -
+          echo '3f05b2f6589569f9aa5db32dc4e84ae2e7eb9b3b3a9fc3f5f40dc7563009a28d  research/mast-gaia-hats-public-row-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/mast-gaia-hats-public-row-v1/SHA256SUMS.txt
           python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
       - name: Exact runtime, no LSDB/Dask stack
