@@ -1371,6 +1371,14 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("requestedGridPoints",standard.gridPoints).put("completedGridPoints",completeCount)
                     .put("minimumDays",standard.minimum).put("maximumDays",standard.maximum).put("pass",pass))
             }
+            // Bind the exact residual B series used by the fixed-rank reviews
+            // separately from the already sealed discovery grid identity. This is
+            // custody only; no B flux participates in nomination or rank score.
+            val rankValidationIdentity by lazy(LazyThreadSafetyMode.NONE) {
+                HunterResumableTransport.sha(HunterBlsCheckpoint.identity(
+                    "HUNTER_FIXED_RANK_B_V1:" + key.joinToString("") { "%02x".format(it) },
+                    pass, standard.minimum, standard.maximum, standard.gridPoints, availableB))
+            }
             fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid {
                 val lane=if(phase=="VETTING") "SPATIAL_AND_EXTERNAL_VETTING" else phase
                 state.analysisTrace.note(lane,"PENDING_REVIEW",JSONObject(progress.toString()).put("reason",reason))
@@ -1405,24 +1413,32 @@ internal class HunterSurveyRunner @Inject constructor(
                 val checkpoint = HunterAlternativeCheckpoint(checkpoints, HunterResumableTransport.sha(key),
                     pass,"ASTROPY_NATIVE_REVIEW",periods)
                 val progress = try {
-                    checkpoint.resume(ensureCurrent,sliceExpired) { period ->
-                        checkResources()
-                        // Finish and durably commit a started rank before yielding.
-                        // Cancellation remains cooperative; throwing on the time
-                        // slice after JNI returns would discard the completed fit.
-                        evaluateNativeTrial(prepared,period,residualA,availableB,ensureCurrent) { data, p0, t0, d0 ->
-                            val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
-                            PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
-                        }
-                    }
+                    checkpoint.resumeSealed(rankValidationIdentity, "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+                        ensureCurrent,sliceExpired,
+                        nominateA = { period ->
+                            checkResources()
+                            // Same original JNI call, then durable A-only seal
+                            // before B. Resuming B never refits discovery A.
+                            nativeRankNomination(prepared.fit(period,ensureCurrent))
+                        },
+                        evaluateB = { geometry ->
+                            checkResources()
+                            evaluateSealedNativeTrial(geometry,residualA,availableB,ensureCurrent) { data, p0, t0, d0 ->
+                                val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
+                                PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
+                            }
+                        })
                 } catch (e: IOException) {
                     if (e is Unavailable) throw e
                     throw HunterResumableTransport.LocalStorage(e)
                 }
                 if (!progress.complete) throw reviewPending("ASTROPY_TIME_SLICE","ASTROPY_REFIT",
                     JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
-                return summarizeNativeTrialEvidence(result,progress).also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
-                    .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)}).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)) }
+                val scoreEvidence = progress.discoveryScoreEvidence()
+                return summarizeNativeTrialEvidence(result,progress).put("discoveryScoreEvidence",scoreEvidence)
+                    .also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
+                    .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)})
+                    .put("discoveryScoreEvidence",scoreEvidence).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)) }
             }
             fun coverageReview(period: Double, epoch: Double, hours: Double,
                                checkActive: () -> Unit): JSONObject {
@@ -1469,35 +1485,36 @@ internal class HunterSurveyRunner @Inject constructor(
                 state.analysisTrace.note("ALTERNATE_REFIT","STARTED_OUTCOME_UNRESOLVED",JSONObject().put("requested",periods.size))
                 val review = HunterAlternativeCheckpoint(checkpoints, HunterResumableTransport.sha(key), pass, reason, periods)
                 val results = try {
-                    review.resume(ensureCurrent, sliceExpired) { period ->
-                        checkResources()
-                        val box = engine.refitFixedBoxForReview(residualA, period) {
-                            ensureCurrent()
-                            if (sliceExpired()) throw HunterAlternativeCheckpoint.SliceExpired()
-                        } ?: return@resume null
-                        if (sliceExpired()) throw HunterAlternativeCheckpoint.SliceExpired()
-                        val check = predictSector(availableB, box.epochBtjd, box.periodDays, box.durationHours, box.depthPpm/1e6)
-                        val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
-                        val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
-                        JSONObject().put("trialPeriodDays",period).put("epochBtjd",box.epochBtjd)
-                            .put("durationHours",box.durationHours).put("depthPpm",box.depthPpm)
-                            .put("holdoutControlHits",check.control).put("hasControlCoverage",check.hasControlCoverage)
-                            .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
-                            .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
-                            .put("B_morphologyPass",PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr))
-                            .put("pooledConditionalEvidenceStatus","NOT_EVALUATED_IN_ALTERNATIVE_RANK_RECEIPT")
-                    }
+                    review.resumeSealed(rankValidationIdentity, "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+                        ensureCurrent, sliceExpired,
+                        nominateA = { period ->
+                            checkResources()
+                            fixedRankNomination(engine.refitFixedBoxScoreForReview(residualA, period) {
+                                ensureCurrent()
+                                if (sliceExpired()) throw HunterAlternativeCheckpoint.SliceExpired()
+                            })
+                        },
+                        evaluateB = { geometry ->
+                            checkResources()
+                            evaluateSealedKotlinTrial(geometry,residualA,availableB,ensureCurrent) { data,p0,t0,d0 ->
+                                val morphology=engine.computeOddEvenAndSecondary(data,p0,t0,d0)
+                                PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
+                            }
+                        })
                 } catch (e: IOException) {
                     if (e is Unavailable) throw e
                     throw HunterResumableTransport.LocalStorage(e)
                 }
                 if (!results.complete) throw reviewPending("ALTERNATE_TIME_SLICE","ALTERNATE_REFIT",
                     JSONObject().put("completedAlternatives",results.outcomes.size).put("requiredAlternatives",results.required))
+                val scoreEvidence=results.discoveryScoreEvidence()
                 state.analysisTrace.note("ALTERNATE_REFIT","RANKS_RETURNED",JSONObject().put("requested",results.required).put("returned",results.outcomes.size).put("estimable",results.outcomes.count{it.optJSONObject("box")!=null})
-                    .put("coveredRanks",results.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,false)}))
+                    .put("coveredRanks",results.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,false)})
+                    .put("discoveryScoreEvidence",scoreEvidence))
                 val shadow = org.json.JSONArray(results.outcomes.mapNotNull { it.optJSONObject("box") })
                 return trace.put("alternateBoxTrials",shadow)
                     .put("alternateRankOutcomes",org.json.JSONArray(results.outcomes))
+                    .put("alternateDiscoveryScoreEvidence",scoreEvidence)
                     .put("alternateScope",if (native) "FIRST_THREE_THEN_RAYLEIGH_CELL_WINNERS_A_ONLY" else "AT_MOST_THREE_SEPARATED_A_RANKED_REGIONS_FROM_COMPLETE_GRID")
                     .put("alternatePurpose","EXPLORATORY_NOT_VALIDATION_OR_MASK_INPUT")
                     .put("alternateSliceEnded",false)
@@ -1585,6 +1602,17 @@ internal class HunterSurveyRunner @Inject constructor(
                         coherentSeed.periodDays, standard.minimum, standard.maximum, coherentSeed.durationHours / 24,
                         ::checkCoherent)
                     nomination.put("status", shadow.state).put("trialPeriods", shadow.trialPeriods)
+                        .put("rawScoreLane","COHERENT_TWO_A_HALVES_CONDITIONAL_WHITE_GAIN_V1")
+                        .put("rawMaximumConditionalWhiteGain",shadow.maximumConditionalWhiteGain ?: JSONObject.NULL)
+                        .put("evaluatedFiniteInformationTemplates",shadow.evaluatedFiniteInformationTemplates ?: JSONObject.NULL)
+                        .put("nonrepresentableInformationTemplates",shadow.nonrepresentableInformationTemplates ?: JSONObject.NULL)
+                        .put("rawScoreStatus",when {
+                            shadow.maximumConditionalWhiteGain!=null -> "FINITE_COMPLETED_LOCAL_SEARCH_SCORE"
+                            (shadow.nonrepresentableInformationTemplates ?: 0L)>0L -> "COMPLETED_LOCAL_SEARCH_NONREPRESENTABLE_TEMPLATE"
+                            shadow.evaluatedFiniteInformationTemplates==0L -> "COMPLETED_LOCAL_SEARCH_NO_ESTIMABLE_TEMPLATE"
+                            else -> "UNAVAILABLE_LOCAL_SEARCH_NOT_COMPLETED"
+                        })
+                        .put("rawScoreIsComparableToBlsOrNativeLikelihood",false)
                     val box = shadow.best
                     if (box != null) {
                         val period = box.periodDays
@@ -1753,6 +1781,9 @@ internal class HunterSurveyRunner @Inject constructor(
             val split = if (pass > 1 && HunterResiduals.passesRepeat(pass, held))
                 HunterResiduals.splitHoldout(independent, local, bls.transitDepthPpm / 1e6) else emptyList()
             val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
+            // Preserve whether the existing short-circuit alias gate actually ran.
+            // No extra phase test, no changes to the prior gate order.
+            var aliasEvaluation: Boolean? = null
             val failure = when {
                 a.sectors.any { it.observation.excludedErrors > 0 } || holdout.sectors.any { it.observation.excludedErrors > 0 } -> HunterStatus.of(Kind.FITS_UNVERIFIED)
                 !PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff, af.secondarySnr) -> HunterStatus.of(Kind.A_ECLIPSE_WARNING)
@@ -1761,7 +1792,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 pass > 1 && !HunterResiduals.passesSplit(split) -> HunterStatus.of(Kind.RESIDUAL_SPLIT_FAILED)
                 !PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff, bf.secondarySnr) -> HunterStatus.of(Kind.B_ECLIPSE_WARNING)
                 thirdAliasConflict(residualA, independent, local.epochBtjd, local.periodDays,
-                    local.durationHours, bls.transitDepthPpm / 1e6, pass) { state.checkActive() } ->
+                    local.durationHours, bls.transitDepthPpm / 1e6, pass) { state.checkActive() }
+                    .also { aliasEvaluation = it } ->
                     HunterStatus.of(Kind.HARMONIC_REVIEW)
                 else -> null
             }
@@ -1780,6 +1812,10 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("B_secondaryDepthPpm",bf.secondaryDepthPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
                 .put("B_secondaryConditionalErrorPpm",bf.secondaryErrorPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
                 .put("thirdAliasConflictReached",failure?.kind==Kind.HARMONIC_REVIEW)
+                .put("thirdAliasEvaluationReached",aliasEvaluation != null)
+                .put("thirdAliasConflictResult",aliasEvaluation ?: JSONObject.NULL)
+                .put("thirdAliasScope","SHORT_CIRCUIT_POLICY_RESULT_NOT_ALL_OFFSETS_CERTIFIED")
+                .put("B_phaseControls",fixedRankHoldoutControls(held))
                 .put("gateFailure",failure?.encode() ?: JSONObject.NULL))
             val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
             val maskEligibleMatches = trustedMatches.filter { (event, _) ->

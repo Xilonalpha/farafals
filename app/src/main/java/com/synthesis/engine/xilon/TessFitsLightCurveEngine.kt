@@ -1523,9 +1523,15 @@ class TessFitsLightCurveEngine @Inject constructor(
     internal data class BlsDiagnosticBox(val periodDays: Double, val epochBtjd: Double,
                                          val durationHours: Double, val depthPpm: Double)
 
+    /** Experimental receipt path: retain the actual fixed-period raw residue and
+     * status. One-period SDE is not a ranking statistic. No search/gate changes. */
+    internal fun refitFixedBoxScoreForReview(rows: List<RawFitsCadence>, period: Double,
+                                              checkActive: () -> Unit): BlsOutput? =
+        scanBoxLeastSquares(rows, period, period, fixedTrialOnly = true, checkActive = checkActive)
+
     internal fun refitFixedBoxForReview(rows: List<RawFitsCadence>, period: Double,
                                          checkActive: () -> Unit): BlsDiagnosticBox? =
-        scanBoxLeastSquares(rows, period, period, fixedTrialOnly = true, checkActive = checkActive)?.diagnosticBox
+        refitFixedBoxScoreForReview(rows, period, checkActive)?.diagnosticBox
 
     /** Rank by A-only grid power, representing each A frequency cell once; no promotion. */
     internal fun shadowTrialPeriods(top: List<BlsPeriodogramPoint>, baseline: Double): List<Double> {
@@ -1639,6 +1645,11 @@ class TessFitsLightCurveEngine @Inject constructor(
         val maximumSignalResidue: Double? = null,
         val diagnosticBox: BlsDiagnosticBox? = null,
         val shadowRegionTrials: List<Double> = emptyList(),
+        // Fixed-trial observation only: number of tested finite positive-information
+        // in/out box windows before the sign/depth filter; null on early return
+        // or a normal multi-period scan. Zero distinguishes no estimable window.
+        val fixedTrialEstimableWindows: Int? = null,
+        val fixedTrialNonrepresentableWindows: Int? = null,
     )
 
     /** Powers and the winning box for one contiguous prefix of the exact global grid. */
@@ -1774,6 +1785,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         var bestStartBin = spectrum?.peak?.start ?: prefix?.bestStartBin ?: 0
         var bestWidthBins = spectrum?.peak?.width ?: prefix?.bestWidthBins ?: 1
         var bestDepthFrac = spectrum?.peak?.depth ?: prefix?.bestDepth ?: 0.0
+        var fixedEstimableWindows = 0
+        var fixedNonrepresentableWindows = 0
 
         for (pIdx in start until stop) {
             if ((pIdx and 63) == 0) checkActive()
@@ -1818,6 +1831,17 @@ class TessFitsLightCurveEngine @Inject constructor(
                     // the earlier width. No distinct trial is discarded.
                     if (rCnt >= n - 4) break
                     if (binCount[b] == 0 || w < minWidthBins || rCnt < 4) continue
+                    // Count existing fixed-trial windows for receipt semantics
+                    // before the sign filter. No change to score, tie or gates.
+                    if (fixedTrialOnly) {
+                        val fraction = rWeight / totalWeight
+                        if (fraction.isFinite() && fraction > 1e-6 && fraction < 1.0 - 1e-6) {
+                            val normalized = sSum / totalWeight
+                            val statistic = sqrt((normalized * normalized) / (fraction * (1.0 - fraction)))
+                            if (sSum.isFinite() && statistic.isFinite()) fixedEstimableWindows++
+                            else fixedNonrepresentableWindows++
+                        }
+                    }
                     if (sSum >= 0.0) continue
                     val rFrac = rWeight / totalWeight
                     if (rFrac <= 1e-6 || rFrac >= 1.0 - 1e-6) continue
@@ -1925,6 +1949,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                 if (adaptiveRegions) adaptiveShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay)
                 else fullSpectrumShadowTrials(nPeriods, baseline, bestPeriod, ::periodAt, ::replay)
             else emptyList(),
+            fixedTrialEstimableWindows = if (fixedTrialOnly) fixedEstimableWindows else null,
+            fixedTrialNonrepresentableWindows = if (fixedTrialOnly) fixedNonrepresentableWindows else null,
         )
     }
 

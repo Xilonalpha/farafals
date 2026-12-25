@@ -5,7 +5,12 @@ import kotlin.math.*
 internal data class HunterShadowBox(val periodDays: Double, val midTransitBtjd: Double, val durationDays: Double,
                                     val commonDepth: Double, val improvement: Double)
 internal data class HunterShadowSearch(val state: String, val trialPeriods: Int = 0,
-    val best: HunterShadowBox? = null, val rivalPhaseSeparatedImprovement: Double? = null)
+    val best: HunterShadowBox? = null, val rivalPhaseSeparatedImprovement: Double? = null,
+    // Set only after the actual complete local grid; zero is the measured
+    // maximum of the executed nonnegative per-frequency gain array.
+    val maximumConditionalWhiteGain: Double? = null,
+    val evaluatedFiniteInformationTemplates: Long? = null,
+    val nonrepresentableInformationTemplates: Long? = null)
 
 internal data class HunterShadowSignedDepth(val inRows: Int, val outRows: Int,
                                            val depth: Double, val weightedContrast: Double)
@@ -103,6 +108,8 @@ internal object HunterCoherentShadow {
         val durationBins=IntArray(durationsDays.size)
         val samples=arrayOf(a,b)
         var best:HunterShadowBox?=null
+        var estimableTemplates=0L
+        var nonrepresentableTemplates=0L
         for (i in 0 until n) {
             checkCancelled()
             val f=firstF+i*slope
@@ -140,6 +147,11 @@ internal object HunterCoherentShadow {
                 }
                 if (!valid) continue
                 if (!info.isFinite() || !rhs.isFinite()) return HunterShadowSearch("NUMERICAL_FAILURE")
+                if (info>0) {
+                    val rawContrast=rhs/sqrt(info)
+                    val rawGain=rawContrast*rawContrast
+                    if(rawGain.isFinite()) estimableTemplates++ else nonrepresentableTemplates++
+                }
                 if (info<=0 || rhs<=0) continue
                 val contrast=rhs/sqrt(info)
                 val gain=contrast*contrast
@@ -151,12 +163,15 @@ internal object HunterCoherentShadow {
                 }
             }
         }
-        val fit=best ?: return HunterShadowSearch("NO_POSITIVE_BOX",n)
+        val maximumGain=scoreByF.maxOrNull()?.takeIf { estimableTemplates>0 && nonrepresentableTemplates==0L }
+        val fit=best ?: return HunterShadowSearch("NO_POSITIVE_BOX",n,
+            maximumConditionalWhiteGain=maximumGain,evaluatedFiniteInformationTemplates=estimableTemplates,
+            nonrepresentableInformationTemplates=nonrepresentableTemplates)
         val aliasGap=2*fit.durationDays/fit.periodDays
         val rival=scoreByF.indices.asSequence()
             .filter { abs(firstF+it*slope-1/fit.periodDays)*span>aliasGap }
             .maxOfOrNull { scoreByF[it] }
-        return HunterShadowSearch("SHADOW_LOCAL_ONLY",n,fit,rival)
+        return HunterShadowSearch("SHADOW_LOCAL_ONLY",n,fit,rival,maximumGain,estimableTemplates,nonrepresentableTemplates)
     }
 
     // Freeze candidate shape and timing; this records signed evidence, never standard deviations/FAP.

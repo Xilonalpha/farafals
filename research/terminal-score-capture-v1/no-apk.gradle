@@ -1,0 +1,24 @@
+// Research compile/unit-only task graph guard. Never execute APK/sign/install tasks.
+gradle.taskGraph.whenReady { graph ->
+    graph.allTasks.each { t ->
+        def n = t.name.toLowerCase(java.util.Locale.ROOT)
+        def allowedResourcePackaging = n == 'packagedebugresources'
+        def allowedClassJarBundle = n == 'bundledebugclassestocompilejar' || n == 'bundledebugclassestoruntimejar'
+        if (n.startsWith('assemble') || n.startsWith('install') || n.startsWith('uninstall') ||
+            n.startsWith('connected') || n.contains('signing') || n.startsWith('sign') ||
+            n.startsWith('package') && !allowedResourcePackaging ||
+            n.startsWith('bundle') && !allowedClassJarBundle ||
+            n.contains('apk') || n.contains('aab')) {
+            throw new GradleException("RESEARCH_FORBIDDEN_APK_TASK: " + t.path)
+        }
+        t.outputs.files.files.each { f ->
+            def p = f.absolutePath.replace('\\','/').toLowerCase(java.util.Locale.ROOT)
+            if (p.endsWith('.apk') || p.endsWith('.aab') || p.endsWith('.apks') ||
+                p.contains('/apk_for_local_test/') || p.contains('/outputs/apk/') ||
+                p.contains('/outputs/bundle/')) {
+                throw new GradleException("RESEARCH_FORBIDDEN_APK_OUTPUT_TASK: " + t.path)
+            }
+        }
+    }
+    println('RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS')
+}

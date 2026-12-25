@@ -41,8 +41,54 @@ internal class HunterAlternativeCheckpoint(
 
     class SliceExpired : Exception()
 
-    data class Progress(val outcomes: List<JSONObject>, val required: Int) {
+    data class SealedScope(val journalIdentity: String, val discoveryPlanIdentity: String,
+                           val validationIdentity: String, val lane: String,
+                           val orderedPeriodBitsSha256: String)
+
+    data class Progress(val outcomes: List<JSONObject>, val required: Int,
+                        val sealedScope: SealedScope? = null) {
         val complete get() = outcomes.size == required
+
+        /** Only the explicitly A-selected rank roster. Neither missing/unavailable
+         * outputs nor an empty roster count as a calibrated family maximum. */
+        fun discoveryScoreEvidence(): JSONObject {
+            val scope = sealedScope
+            val scores = outcomes.mapNotNull { it.optJSONObject("discoveryScore") }
+            val finite = scores.filter { it.optString("scoreStatus") == "FINITE_UNCENSORED_SCORE" &&
+                rankNumber(it,"rawScore") != null }
+            val unavailable = scores.count { it.optString("scoreStatus") == "SCORE_UNAVAILABLE" }
+            val zeroWithoutBox = finite.count { rankNumber(it,"rawScore") == 0.0 &&
+                it.optString("boxStatus") == "NO_ESTIMABLE_BOX_WITH_MEASURED_SCORE" }
+            val byWeight = finite.groupBy { it.optString("weightingMode") }.map { (weight, values) ->
+                JSONObject().put("weightingMode",weight).put("finiteScoredRanks",values.size)
+                    .put("observedMaximumRawScore",values.mapNotNull { rankNumber(it,"rawScore") }.maxOrNull() ?: JSONObject.NULL)
+            }
+            return JSONObject().put("scope","SELECTED_A_RANKS_ONLY_NOT_FULL_SEARCH_FAMILY")
+                .put("lane",scope?.lane ?: JSONObject.NULL)
+                .put("rankJournalIdentitySha256",scope?.journalIdentity ?: JSONObject.NULL)
+                .put("discoveryRankPlanIdentitySha256",scope?.discoveryPlanIdentity ?: JSONObject.NULL)
+                .put("validationSeriesIdentitySha256",scope?.validationIdentity ?: JSONObject.NULL)
+                .put("orderedRequestedPeriodBitsSha256",scope?.orderedPeriodBitsSha256 ?: JSONObject.NULL)
+                .put("requestedRanks",required).put("returnedRanks",outcomes.size)
+                .put("retainedASealsInReturnedRanks",scores.size).put("finiteRawScoreRanks",finite.size)
+                .put("unavailableRawScoreRanks",unavailable)
+                .put("measuredZeroWithoutBoxRanks",zeroWithoutBox)
+                .put("noEstimableWindowZeroConventionRanks",scores.count {
+                    it.optString("engineStatus")=="EXECUTED_NO_ESTIMABLE_WINDOW_ZERO_CONVENTION"
+                })
+                .put("nonrepresentableWindowScoreUnavailableRanks",scores.count {
+                    it.optString("engineStatus")=="EXECUTED_NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE"
+                })
+                .put("status",when {
+                    scope == null -> "LEGACY_NO_A_SEAL_SCORE_EVIDENCE"
+                    required == 0 -> "EMPTY_SELECTED_RANK_ROSTER"
+                    !complete -> "SELECTED_RANK_REVIEW_INCOMPLETE"
+                    scores.size != required || finite.size != required -> "SELECTED_RANK_SCORES_UNAVAILABLE_OR_PARTIAL"
+                    else -> "ALL_SELECTED_RANK_RAW_SCORES_RETAINED"
+                })
+                .put("observedWeightingLaneMaxima",org.json.JSONArray(byWeight))
+                .put("completeSearchFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
+        }
     }
 
     @Throws(IOException::class)
@@ -66,6 +112,138 @@ internal class HunterAlternativeCheckpoint(
             evaluated += row
         }
         return Progress(evaluated, periods.size)
+    }
+
+    /**
+     * Experimental V3: independently seal the exact A-only rank before any B
+     * evaluation. The old V2 journal never supplies an A score. The B identity
+     * binds its exact residual series; a changed A/B input or ordered shortlist
+     * uses a different journal. Score families remain separate, not a FAP.
+     */
+    @Throws(IOException::class)
+    fun resumeSealed(
+        validationIdentity: String, lane: String,
+        checkActive: () -> Unit, sliceExpired: () -> Boolean,
+        nominateA: (Double) -> JSONObject,
+        evaluateB: (JSONObject) -> JSONObject?,
+    ): Progress {
+        require(validationIdentity.matches(Regex("[0-9a-f]{64}")))
+        require(lane in setOf("KOTLIN_FIXED_SIGNAL_RESIDUE_V1", "ASTROPY_FIXED_LOGLIKELIHOOD_V1"))
+        val v3 = HunterResumableTransport.sha(
+            "HUNTER_A_SEALED_REVIEW_V3\n$identity\n$validationIdentity\n$lane".toByteArray(Charsets.UTF_8))
+        val root = File(directory.parentFile, "alternatives-v3-$v3")
+        val results = ArrayList<JSONObject>()
+        for ((rank, period) in periods.withIndex()) {
+            checkActive()
+            var a = recoverSealed(root, v3, rank, period, "A") {
+                validARank(it, lane, period)
+            }
+            if (a == null) {
+                if (sliceExpired()) break
+                val nomination = try { nominateA(period) } catch (_: SliceExpired) { break }
+                checkActive()
+                require(validARank(nomination, lane, period)) { "Invalid discovery rank receipt" }
+                a = commitSealed(root, v3, rank, period, "A", nomination) {
+                    validARank(it, lane, period)
+                }
+            }
+            val sealed = checkNotNull(a)
+            fun validB(row: JSONObject): Boolean {
+                if (row.optString("aSealSha256") != sealed.sha ||
+                    row.optString("rankJournalIdentitySha256") != v3 ||
+                    row.optString("aSealPayload") != sealed.payload ||
+                    rankCount(row,"rank") != rank + 1 ||
+                    rankNumber(row,"trialPeriodDays")?.toRawBits() != period.toRawBits() ||
+                    !sameARank(row.optJSONObject("discoveryScore"), sealed.row)) return false
+                val hasBox = sealed.row.optJSONObject("geometry") != null
+                return when (row.optString("outcome")) {
+                    "BOX_TESTED" -> hasBox && row.optJSONObject("box") != null &&
+                        row.optString("holdoutEvaluation") == "RETURNED_FIXED_A_BOX" &&
+                        sameGeometry(row.getJSONObject("box"), sealed.row.getJSONObject("geometry"), lane) &&
+                        validFixedBResult(row.getJSONObject("box"), lane)
+                    "NO_ESTIMABLE_BOX" -> !row.has("box") && !hasBox &&
+                        row.optString("holdoutEvaluation") == "NOT_RUN_NO_ESTIMABLE_A_BOX"
+                    else -> false
+                }
+            }
+            var b = recoverSealed(root, v3, rank, period, "B", ::validB)
+            if (b == null) {
+                if (sliceExpired()) break
+                val geometry = sealed.row.optJSONObject("geometry")
+                val box = if (geometry != null) {
+                    // A is committed and read back before this callback can see B.
+                    try { evaluateB(JSONObject(geometry.toString())) }
+                    catch (_: SliceExpired) { break }
+                } else null
+                checkActive()
+                // A nominated geometry cannot be silently converted into a no-box
+                // result by a missing B callback. Leave the rank unresolved.
+                if (geometry != null && box == null) throw IOException("Fixed-A holdout receipt unavailable")
+                val row = JSONObject().put("rank", rank + 1).put("trialPeriodDays", period)
+                    .put("outcome", if (box == null) "NO_ESTIMABLE_BOX" else "BOX_TESTED")
+                    .put("holdoutEvaluation", if (box == null) "NOT_RUN_NO_ESTIMABLE_A_BOX" else "RETURNED_FIXED_A_BOX")
+                    .put("rankJournalIdentitySha256", v3)
+                    .put("aSealSha256", sealed.sha).put("aSealPayload", sealed.payload)
+                    .put("discoveryScore", sealed.row)
+                if (box != null) row.put("box", box)
+                require(validB(row)) { "Holdout changed sealed discovery geometry" }
+                b = commitSealed(root, v3, rank, period, "B", row, ::validB)
+            }
+            results += checkNotNull(b).row
+        }
+        val periodBitsSha = HunterResumableTransport.sha(
+            periods.joinToString("\n") { it.toRawBits().toString() }.toByteArray(Charsets.UTF_8))
+        return Progress(results, periods.size,
+            SealedScope(v3, identity, validationIdentity, lane, periodBitsSha))
+    }
+
+    private data class SealedRecord(val row: JSONObject, val sha: String, val payload: String)
+
+    private fun recoverSealed(root: File, id: String, rank: Int, period: Double, stage: String,
+                              validate: (JSONObject) -> Boolean): SealedRecord? {
+        val file = File(root, "$rank-$stage.json")
+        if (!Files.isRegularFile(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS) ||
+            file.length() !in 66L..16384L) return null
+        return try {
+            val stored = file.readText(Charsets.UTF_8)
+            val newline = stored.indexOf('\n')
+            if (newline != 64) return null
+            val payload = stored.substring(newline + 1)
+            val sha = HunterResumableTransport.sha(payload.toByteArray(Charsets.UTF_8))
+            if (stored.substring(0, newline) != sha) return null
+            val wrapper = JSONObject(payload)
+            if (wrapper.optString("revision") != "HUNTER_A_SEALED_REVIEW_V3" ||
+                wrapper.optString("identity") != id || wrapper.optString("stage") != stage ||
+                rankCount(wrapper,"rank") != rank + 1 ||
+                wrapper.opt("periodBits") != period.toRawBits().toString()) return null
+            val row = wrapper.getJSONObject("row")
+            if (!validate(row)) return null
+            SealedRecord(row, sha, payload)
+        } catch (_: org.json.JSONException) { null }
+    }
+
+    private fun commitSealed(root: File, id: String, rank: Int, period: Double, stage: String,
+                             row: JSONObject, validate: (JSONObject) -> Boolean): SealedRecord {
+        Files.createDirectories(root.toPath())
+        val dest = root.toPath().resolve("$rank-$stage.json")
+        val payload = JSONObject().put("revision", "HUNTER_A_SEALED_REVIEW_V3")
+            .put("identity", id).put("stage", stage).put("rank", rank + 1)
+            .put("periodBits", period.toRawBits().toString()).put("row", row)
+            .toString().toByteArray(Charsets.UTF_8)
+        val hash = HunterResumableTransport.sha(payload)
+        val envelope = (hash + "\n").toByteArray(Charsets.UTF_8) + payload
+        if (envelope.size > 16384) throw IOException("Sealed rank receipt representation")
+        val temp = Files.createTempFile(root.toPath(), "$rank-$stage-", ".part")
+        try {
+            FileOutputStream(temp.toFile()).use { it.write(envelope); it.fd.sync() }
+            // Only invalid/missing receipts are replaced; the sole survey runner
+            // owns this checkpoint. Exact retries are recovered before evaluation.
+            Files.move(temp, dest, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            if (!Files.readAllBytes(dest).contentEquals(envelope)) throw IOException("Sealed rank byte verification")
+            val checked = recoverSealed(root, id, rank, period, stage, validate)
+            if (checked == null || checked.sha != hash) throw IOException("Sealed rank readback verification")
+            return checked
+        } finally { Files.deleteIfExists(temp) }
     }
 
     private fun recover(rank: Int, period: Double): JSONObject? {
@@ -110,6 +288,247 @@ internal class HunterAlternativeCheckpoint(
             Files.deleteIfExists(temp)
         }
     }
+}
+
+
+/** Explicit lane-separated discovery evidence. The score is raw, never one-period
+ * SDE or a probability. A backend null has no justified numerical zero. */
+internal fun fixedRankNomination(
+    fit: com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsOutput?
+): JSONObject {
+    val lane = "KOTLIN_FIXED_SIGNAL_RESIDUE_V1"
+    val convention = fit?.maximumSignalResidue?.takeIf { it.isFinite() && it >= 0.0 }
+    val estimable = fit?.fixedTrialEstimableWindows
+    val nonrepresentable = fit?.fixedTrialNonrepresentableWindows
+    val raw = convention?.takeIf { estimable != null && estimable > 0 && nonrepresentable == 0 }
+    val box = fit?.diagnosticBox?.let {
+        JSONObject().put("periodDays", it.periodDays).put("epochBtjd", it.epochBtjd)
+            .put("durationHours", it.durationHours).put("depthPpm", it.depthPpm)
+    }
+    return discoveryRank(lane, fit?.weightingMode ?: "UNAVAILABLE",
+        when {
+            nonrepresentable != null && nonrepresentable > 0 -> "EXECUTED_NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE"
+            estimable == 0 -> "EXECUTED_NO_ESTIMABLE_WINDOW_ZERO_CONVENTION"
+            else -> fit?.detectionStatus ?: "FIXED_SCAN_UNAVAILABLE"
+        }, raw, box, estimable, nonrepresentable, convention)
+}
+
+internal fun nativeRankNomination(fit: AstropyBls.Fit?): JSONObject {
+    val lane = "ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+    val geometry = fit?.let {
+        JSONObject().put("periodDays", it.period).put("epochBtjd", it.epoch)
+            .put("durationHours", it.durationDays * 24).put("relativeDepth", it.depth)
+            .put("conditionalDepthError", it.error).put("logLikelihood", it.likelihood)
+            .put("conditionalSnr", it.snr)
+    }
+    return discoveryRank(lane, "WEIGHTED_FLUX_ERR",
+        if (fit == null) "BACKEND_RESULT_UNAVAILABLE" else "BACKEND_RESULT_RETURNED",
+        fit?.likelihood?.takeIf { it.isFinite() }, geometry,
+        null, null, fit?.likelihood?.takeIf { it.isFinite() })
+}
+
+private fun discoveryRank(lane: String, weighting: String, status: String,
+                          score: Double?, geometry: JSONObject?,
+                          estimableWindows: Int?, nonrepresentableWindows: Int?,
+                          engineRawScore: Double?): JSONObject =
+    JSONObject().put("schema", "HUNTER_DISCOVERY_RANK_SCORE_V1").put("lane", lane)
+        .put("weightingMode", weighting).put("engineStatus", status)
+        .put("scoreStatus", if (score == null) "SCORE_UNAVAILABLE" else "FINITE_UNCENSORED_SCORE")
+        .put("rawScore", score ?: JSONObject.NULL)
+        .put("rawScoreBits", score?.toRawBits()?.toString() ?: JSONObject.NULL)
+        .put("estimableTemplateWindows",estimableWindows ?: JSONObject.NULL)
+        .put("nonrepresentableTemplateWindows",nonrepresentableWindows ?: JSONObject.NULL)
+        .put("engineRawScoreConvention",engineRawScore ?: JSONObject.NULL)
+        .put("boxStatus", if (geometry != null) "ESTIMABLE_A_BOX"
+            else if (score != null) "NO_ESTIMABLE_BOX_WITH_MEASURED_SCORE" else "NO_ESTIMABLE_BOX_SCORE_UNAVAILABLE")
+        .put("geometry", geometry ?: JSONObject.NULL)
+        .put("usesHoldoutFlux", false)
+
+private fun rankNumber(o: JSONObject, k: String): Double? =
+    (o.opt(k) as? Number)?.toDouble()?.takeIf { it.isFinite() }
+
+private fun geometryKeys(lane: String): List<String> =
+    if (lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1")
+        listOf("periodDays", "epochBtjd", "durationHours", "depthPpm")
+    else listOf("periodDays", "epochBtjd", "durationHours", "relativeDepth",
+        "conditionalDepthError", "logLikelihood", "conditionalSnr")
+
+private fun validARank(row: JSONObject, lane: String, period: Double): Boolean {
+    val fields=setOf("schema","lane","weightingMode","engineStatus","scoreStatus","rawScore",
+        "rawScoreBits","estimableTemplateWindows","nonrepresentableTemplateWindows","engineRawScoreConvention","boxStatus","geometry","usesHoldoutFlux")
+    if (row.keys().asSequence().toSet()!=fields ||
+        row.opt("schema") != "HUNTER_DISCOVERY_RANK_SCORE_V1" ||
+        row.opt("lane") != lane || row.opt("usesHoldoutFlux") != false ||
+        (row.opt("engineStatus") as? String).isNullOrBlank()) return false
+    val weighting = row.optString("weightingMode")
+    if (lane == "ASTROPY_FIXED_LOGLIKELIHOOD_V1" && weighting != "WEIGHTED_FLUX_ERR") return false
+    if (lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1" &&
+        weighting !in setOf("WEIGHTED_FLUX_ERR","UNWEIGHTED_NO_FLUX_ERR","INVALID","UNAVAILABLE")) return false
+    val score = rankNumber(row, "rawScore")
+    if (score == null) {
+        if (!row.has("rawScore") || !row.isNull("rawScore") ||
+            !row.has("rawScoreBits") || !row.isNull("rawScoreBits") ||
+            row.optString("scoreStatus") != "SCORE_UNAVAILABLE") return false
+    } else if (row.optString("scoreStatus") != "FINITE_UNCENSORED_SCORE" ||
+        row.optString("rawScoreBits") != score.toRawBits().toString() ||
+        lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1" && (score < 0 ||
+            weighting !in setOf("WEIGHTED_FLUX_ERR","UNWEIGHTED_NO_FLUX_ERR"))) return false
+    val engineStatus = row.optString("engineStatus")
+    val convention = rankNumber(row,"engineRawScoreConvention")
+    val estimable = rankCount(row,"estimableTemplateWindows")
+    val nonrepresentable = rankCount(row,"nonrepresentableTemplateWindows")
+    val nonrepresentableRank = lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1" && nonrepresentable != null && nonrepresentable > 0
+    if (lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1") {
+        if (nonrepresentableRank) {
+            if (score != null || convention == null || estimable == null ||
+                engineStatus != "EXECUTED_NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE") return false
+        } else if (estimable == 0) {
+            if (nonrepresentable != 0 || score != null || convention != 0.0 ||
+                engineStatus != "EXECUTED_NO_ESTIMABLE_WINDOW_ZERO_CONVENTION") return false
+        } else if (estimable != null) {
+            if (nonrepresentable != 0 || score == null || convention?.toRawBits()!=score.toRawBits() ||
+                engineStatus != "NO_SIGNIFICANT_TRANSIT") return false
+        } else if (score != null || !row.isNull("engineRawScoreConvention") ||
+            !row.isNull("estimableTemplateWindows") || !row.isNull("nonrepresentableTemplateWindows") ||
+            engineStatus !in setOf("FIXED_SCAN_UNAVAILABLE","NO_SIGNIFICANT_TRANSIT",
+                "INVALID_CADENCES","INVALID_NOISE_WEIGHTS","INVALID_NUMERIC_RANGE")) return false
+    } else if (!row.isNull("estimableTemplateWindows") || !row.isNull("nonrepresentableTemplateWindows") ||
+        (if(score==null) !row.isNull("engineRawScoreConvention") else convention?.toRawBits()!=score.toRawBits()) ||
+        engineStatus != (if (score == null) "BACKEND_RESULT_UNAVAILABLE" else "BACKEND_RESULT_RETURNED")) return false
+    val geometry = row.optJSONObject("geometry")
+    if (geometry == null) return row.has("geometry") && row.isNull("geometry") &&
+        (score == null || lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1" && score == 0.0) &&
+        row.optString("boxStatus") == (if (score == null) "NO_ESTIMABLE_BOX_SCORE_UNAVAILABLE"
+        else "NO_ESTIMABLE_BOX_WITH_MEASURED_SCORE")
+    val keys = geometryKeys(lane)
+    if ((score == null && !nonrepresentableRank) || row.optString("boxStatus") != "ESTIMABLE_A_BOX" ||
+        geometry.length() != keys.size || keys.any { rankNumber(geometry, it) == null } ||
+        rankNumber(geometry, "periodDays")?.toRawBits() != period.toRawBits() ||
+        geometry.getDouble("durationHours") <= 0.0) return false
+    return if(lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1")
+        geometry.getDouble("depthPpm") > 0.0 && (score ?: convention ?: 0.0) > 0.0
+    else geometry.getDouble("relativeDepth") > 0.0 && geometry.getDouble("conditionalDepthError") > 0.0 &&
+        geometry.getDouble("logLikelihood").toRawBits() == score?.toRawBits()
+}
+
+private fun sameGeometry(result: JSONObject, a: JSONObject, lane: String): Boolean =
+    geometryKeys(lane).all { key ->
+        val rk = if (lane == "KOTLIN_FIXED_SIGNAL_RESIDUE_V1" && key == "periodDays") "trialPeriodDays" else key
+        rankNumber(result, rk)?.toRawBits() == rankNumber(a,key)?.toRawBits() && rankNumber(a,key) != null
+    }
+
+private fun sameARank(embedded: JSONObject?, sealed: JSONObject): Boolean {
+    if (embedded == null || embedded.length() != sealed.length()) return false
+    return sealed.keys().asSequence().all { key ->
+        if (!embedded.has(key)) return@all false
+        if (key == "geometry") {
+            val x = sealed.optJSONObject(key); val y = embedded.optJSONObject(key)
+            if (x == null) y == null && embedded.has(key) && embedded.isNull(key)
+            else y != null && x.length() == y.length() && x.keys().asSequence().all { k ->
+                rankNumber(x,k)?.toRawBits() == rankNumber(y,k)?.toRawBits() && rankNumber(x,k) != null
+            }
+        } else if(key == "rawScore" || key == "engineRawScoreConvention") {
+            val x = rankNumber(sealed,key); val y = rankNumber(embedded,key)
+            if(x == null) embedded.has(key) && embedded.isNull(key) else x.toRawBits() == y?.toRawBits()
+        } else sealed.opt(key) == embedded.opt(key)
+    }
+}
+
+
+/** Conserve the actual three frozen phase controls; no additional B search. */
+internal fun fixedRankHoldoutControls(check: com.synthesis.engine.xilon.SectorCheck): org.json.JSONArray =
+    org.json.JSONArray(check.controls.map { ctl ->
+        JSONObject().put("percent",ctl.percent).put("covered",ctl.covered).put("hits",ctl.hits)
+    })
+
+private fun rankCount(o: JSONObject, k: String): Int? =
+    rankNumber(o,k)?.takeIf { it >= 0.0 && it <= Int.MAX_VALUE && it == it.toInt().toDouble() }?.toInt()
+
+private fun validFixedBResult(b: JSONObject, lane: String): Boolean {
+    val native = lane == "ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+    val covered = rankCount(b, if(native) "coveredB" else "holdoutCovered") ?: return false
+    val supported = rankCount(b, if(native) "supportedB" else "holdoutSupported") ?: return false
+    val control = rankCount(b, if(native) "controlB" else "holdoutControlHits") ?: return false
+    if (supported > covered || b.opt("A_morphologyPass") !is Boolean ||
+        b.opt("B_morphologyPass") !is Boolean) return false
+    val controls = b.optJSONArray("B_phaseControls") ?: return false
+    if (controls.length() != 0 && controls.length() != 3) return false
+    var strongest = 0
+    var completeControls = controls.length() == 3
+    for (i in 0 until controls.length()) {
+        val ctl = controls.optJSONObject(i) ?: return false
+        val n = rankCount(ctl,"covered") ?: return false
+        val hits = rankCount(ctl,"hits") ?: return false
+        if (rankCount(ctl,"percent") != (i+1)*25 || hits > n) return false
+        strongest = maxOf(strongest,hits)
+        completeControls = completeControls && n > 0
+    }
+    if (strongest != control ||
+        b.opt(if(native) "B_controlCoverage" else "hasControlCoverage") != completeControls) return false
+    return when(b.optString(if(native) "fixedBStatus" else "holdoutStatus")) {
+        "INVALID_PREDICTION","NO_COVERAGE" -> covered == 0 && supported == 0 &&
+            controls.length() == 0
+        "CONTROL_ALERT" -> covered > 0 && control > 0
+        "CONTROL_UNCOVERED" -> covered > 0 && control == 0 && !completeControls
+        "NOT_RECOVERED" -> covered > 0 && supported == 0 && control == 0 && completeControls
+        "PARTIAL" -> supported > 0 && supported < covered && control == 0 && completeControls
+        "ONE_EVENT" -> supported == 1 && covered == 1 && control == 0 && completeControls
+        "REPEATED" -> supported >= 2 && supported == covered && control == 0 && completeControls
+        else -> false
+    }
+}
+
+
+/** Fixed-A Kotlin alternative review. Geometry comes from the same sealed
+ * result as the native path; A and B morphology predicates are unchanged. */
+internal fun evaluateSealedKotlinTrial(
+    geometry: JSONObject,
+    discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
+    checkActive: () -> Unit,
+    morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
+): JSONObject {
+    val period = geometry.getDouble("periodDays")
+    val epoch = geometry.getDouble("epochBtjd")
+    val hours = geometry.getDouble("durationHours")
+    val depth = geometry.getDouble("depthPpm")
+    val check = predictSector(holdout, epoch, period, hours, depth/1e6)
+    checkActive()
+    val av = morphologyPass(discovery,period,epoch,hours)
+    checkActive()
+    val bv = morphologyPass(holdout,period,epoch,hours)
+    checkActive()
+    return JSONObject().put("trialPeriodDays",period).put("epochBtjd",epoch)
+        .put("durationHours",hours).put("depthPpm",depth)
+        .put("holdoutControlHits",check.control).put("hasControlCoverage",check.hasControlCoverage)
+        .put("B_phaseControls",fixedRankHoldoutControls(check))
+        .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
+        .put("A_morphologyPass",av).put("B_morphologyPass",bv)
+        .put("pooledConditionalEvidenceStatus","NOT_EVALUATED_IN_ALTERNATIVE_RANK_RECEIPT")
+}
+
+/** Fixed-A native review from a sealed JSON geometry; no call to the fitter. */
+internal fun evaluateSealedNativeTrial(
+    geometry: JSONObject,
+    discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
+    check: () -> Unit,
+    morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
+): JSONObject {
+    val period = geometry.getDouble("periodDays")
+    val epoch = geometry.getDouble("epochBtjd")
+    val hours = geometry.getDouble("durationHours")
+    val depth = geometry.getDouble("relativeDepth")
+    val validation = predictSector(holdout, epoch, period, hours, depth)
+    check()
+    val av = morphologyPass(discovery, period, epoch, hours)
+    check()
+    val bv = morphologyPass(holdout, period, epoch, hours)
+    check()
+    return JSONObject(geometry.toString())
+        .put("fixedBStatus",validation.status).put("coveredB",validation.covered)
+        .put("supportedB",validation.supported).put("controlB",validation.control)
+        .put("B_controlCoverage",validation.hasControlCoverage)
+        .put("B_phaseControls",fixedRankHoldoutControls(validation))
+        .put("A_morphologyPass",av).put("B_morphologyPass",bv)
 }
 
 /** The full A-nominated shortlist remains review evidence. B results are recorded,

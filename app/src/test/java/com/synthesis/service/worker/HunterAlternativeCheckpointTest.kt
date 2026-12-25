@@ -103,4 +103,205 @@ class HunterAlternativeCheckpointTest {
             for(i in 0 until 30) assertEquals(i.toDouble()/7,read.getDouble("trial_field_$i"),0.0)
         } finally {root.deleteRecursively()}
     }
+
+    // Actual numerical evaluator on explicitly synthetic cadences; no MAST or JNI.
+    private fun actualEngine(): com.synthesis.engine.xilon.TessFitsLightCurveEngine {
+        val api = java.lang.reflect.Proxy.newProxyInstance(
+            com.synthesis.data.remote.api.MastPortalApi::class.java.classLoader,
+            arrayOf(com.synthesis.data.remote.api.MastPortalApi::class.java)
+        ) { _, _, _ -> error("synthetic test must not access network") } as com.synthesis.data.remote.api.MastPortalApi
+        return com.synthesis.engine.xilon.TessFitsLightCurveEngine(api, okhttp3.OkHttpClient())
+    }
+
+    private fun syntheticRows(start: Double = 0.0): List<com.synthesis.engine.xilon.RawFitsCadence> =
+        List(400) { i ->
+            val t = start + i * .013
+            val f = if (kotlin.math.abs(Math.IEEEremainder(t-.25,1.0)) < .035) -.012 else .0001 * (i%7)
+            com.synthesis.engine.xilon.RawFitsCadence(t,1+f,f,.0003)
+        }
+
+    @Test fun actualFixedRefitExposesMeasuredZeroAndUnavailableSeparately() {
+        val e=actualEngine()
+        val rows=syntheticRows()
+        val positive=checkNotNull(e.refitFixedBoxScoreForReview(rows,1.0) {})
+        assertFalse(positive.isSignificant)
+        assertEquals(0.0,positive.sde,0.0)
+        assertTrue(checkNotNull(positive.maximumSignalResidue)>0.0)
+        assertEquals(positive.diagnosticBox,e.refitFixedBoxForReview(rows,1.0) {})
+        val raw=fixedRankNomination(positive)
+        assertEquals("FINITE_UNCENSORED_SCORE",raw.getString("scoreStatus"))
+        assertEquals(positive.maximumSignalResidue!!,raw.getDouble("rawScore"),0.0)
+        assertEquals("ESTIMABLE_A_BOX",raw.getString("boxStatus"))
+        assertFalse(raw.getBoolean("usesHoldoutFlux"))
+        val samePhase=List(20){i->com.synthesis.engine.xilon.RawFitsCadence(
+            i.toDouble(),1.0+i*.0001,i*.0001,.0003)}
+        val noWindow=checkNotNull(e.refitFixedBoxScoreForReview(samePhase,1.0) {})
+        assertEquals(0.0,checkNotNull(noWindow.maximumSignalResidue),0.0)
+        assertEquals(0,checkNotNull(noWindow.fixedTrialEstimableWindows))
+        val convention=fixedRankNomination(noWindow)
+        assertTrue(convention.isNull("rawScore"))
+        assertEquals(0.0,convention.getDouble("engineRawScoreConvention"),0.0)
+        assertEquals("EXECUTED_NO_ESTIMABLE_WINDOW_ZERO_CONVENTION",convention.getString("engineStatus"))
+        // Nonconstant balanced flux in two occupied phase bins gives a real
+        // evaluated zero contrast, distinct from an unestimable template.
+        val balanced=List(20){i->
+            val phase=if(i%2==0)0.0 else .5
+            val t=(i/2).toDouble()+phase
+            val f=if((i/2)%2==0) .001 else -.001
+            com.synthesis.engine.xilon.RawFitsCadence(t,1.0+f,f,.0003)
+        }
+        val measuredZero=checkNotNull(e.refitFixedBoxScoreForReview(balanced,1.0) {})
+        assertTrue(checkNotNull(measuredZero.fixedTrialEstimableWindows)>0)
+        assertEquals(0.0,checkNotNull(measuredZero.maximumSignalResidue),0.0)
+        assertNull(measuredZero.diagnosticBox)
+        val zero=fixedRankNomination(measuredZero)
+        assertEquals("FINITE_UNCENSORED_SCORE",zero.getString("scoreStatus"))
+        assertEquals("NO_ESTIMABLE_BOX_WITH_MEASURED_SCORE",zero.getString("boxStatus"))
+        assertEquals(0.0,zero.getDouble("rawScore"),0.0)
+        // Finite inputs can still overflow a normalized contrast square.
+        // Such a trial retains the engine convention but no rankable raw value.
+        val extreme=balanced.map {
+            val f=if((it.btjd%1.0)==0.0) 1e200 else -1e200
+            it.copy(rawFlux=1.0+f,detrendedFlux=f,fluxError=1.0)
+        }
+        val overflow=checkNotNull(e.refitFixedBoxScoreForReview(extreme,1.0) {})
+        assertTrue(checkNotNull(overflow.fixedTrialNonrepresentableWindows)>0)
+        val invalidNumeric=fixedRankNomination(overflow)
+        assertTrue(invalidNumeric.isNull("rawScore"))
+        assertEquals("EXECUTED_NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE",invalidNumeric.getString("engineStatus"))
+        val flat=rows.map{it.copy(rawFlux=1.0,detrendedFlux=0.0)}
+        val unavailable=fixedRankNomination(e.refitFixedBoxScoreForReview(flat,1.0) {})
+        assertEquals("SCORE_UNAVAILABLE",unavailable.getString("scoreStatus"))
+        assertTrue(unavailable.isNull("rawScore"))
+        assertTrue(unavailable.isNull("rawScoreBits"))
+        assertTrue(nativeRankNomination(null).isNull("rawScore"))
+    }
+
+    @Test fun actualRankASealPrecedesBAndSurvivesSliceAndCorruption() {
+        val root=Files.createTempDirectory("hunter-sealed-rank").toFile()
+        try {
+            val e=actualEngine();val discovery=syntheticRows();val holdout=syntheticRows(10.0)
+            val lane="KOTLIN_FIXED_SIGNAL_RESIDUE_V1";val bIdentity="a".repeat(64)
+            fun work()=HunterAlternativeCheckpoint(root,"grid",1,"DISCOVERY_GATE",listOf(1.0))
+            var aCalls=0;var bCalls=0;var expire=false
+            fun nominate(period:Double):JSONObject {
+                aCalls++
+                return fixedRankNomination(e.refitFixedBoxScoreForReview(discovery,period) {}).also{expire=true}
+            }
+            fun held(geometry:JSONObject):JSONObject {
+                bCalls++
+                assertTrue(root.walkTopDown().any{it.name=="0-A.json"})
+                return evaluateSealedKotlinTrial(geometry,discovery,holdout,{}) { data,p,t,h ->
+                    val shape=e.computeOddEvenAndSecondary(data,p,t,h)
+                    com.synthesis.engine.xilon.PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
+                }
+            }
+            val partial=work().resumeSealed(bIdentity,lane,{}, {expire},::nominate,::held)
+            assertFalse(partial.complete);assertEquals(1,aCalls);assertEquals(0,bCalls)
+            assertEquals("SELECTED_RANK_REVIEW_INCOMPLETE",partial.discoveryScoreEvidence().getString("status"))
+            expire=false
+            val done=work().resumeSealed(bIdentity,lane,{}, {expire},{error("A must not refit")},::held)
+            assertTrue(done.complete);assertEquals(1,bCalls)
+            val result=done.outcomes.single()
+            val payload=result.getString("aSealPayload")
+            assertEquals(result.getString("aSealSha256"),HunterResumableTransport.sha(payload.toByteArray(Charsets.UTF_8)))
+            val nomination=JSONObject(payload).getJSONObject("row")
+            assertEquals(nomination.getDouble("rawScore"),result.getJSONObject("discoveryScore").getDouble("rawScore"),0.0)
+            assertEquals("ALL_SELECTED_RANK_RAW_SCORES_RETAINED",done.discoveryScoreEvidence().getString("status"))
+            assertTrue(done.discoveryScoreEvidence().isNull("completeSearchFamilyMaximum"))
+            assertTrue(work().resumeSealed(bIdentity,lane,{}, {true},{error("already sealed A")},{error("already sealed B")}).complete)
+            // Damage B while recomputing its envelope hash: semantic checks, not
+            // merely hash mismatch, must reject an impossible returned row.
+            val bFile=root.walkTopDown().single{it.name=="0-B.json"}
+            val bad=JSONObject(bFile.readText().substringAfter('\n'))
+            bad.getJSONObject("row").getJSONObject("box").put("holdoutSupported",Int.MAX_VALUE)
+            val badPayload=bad.toString()
+            bFile.writeText(HunterResumableTransport.sha(badPayload.toByteArray(Charsets.UTF_8))+"\n"+badPayload)
+            assertFalse(work().resumeSealed(bIdentity,lane,{}, {true},{error("A already sealed")},{error("slice expired")}).complete)
+            assertTrue(work().resumeSealed(bIdentity,lane,{}, {false},{error("A already sealed")},::held).complete)
+            assertEquals(2,bCalls)
+            // A payload tampering must not permit recovery of dependent B.
+            val aFile=root.walkTopDown().single{it.name=="0-A.json"}
+            aFile.writeText(aFile.readText()+" ")
+            assertFalse(work().resumeSealed(bIdentity,lane,{}, {true},{error("A invalid but slice expired")},{error("B dependent")}).complete)
+            assertFalse(work().resumeSealed("b".repeat(64),lane,{}, {true},{error("different B identity")},{error("different B identity")}).complete)
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun unavailableRankAndNativeNoBoxDoNotBecomeZeroOrReuseOldJournal() {
+        val root=Files.createTempDirectory("hunter-sealed-scope").toFile()
+        try {
+            fun work()=HunterAlternativeCheckpoint(root,"grid",1,"ASTROPY_NATIVE_REVIEW",listOf(1.0))
+            assertTrue(work().resume({}, {false}) {JSONObject().put("period",it)}.complete)
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1";val b="c".repeat(64)
+            assertFalse(work().resumeSealed(b,lane,{}, {true},{error("V2 not valid V3")},{error("no B")}).complete)
+            val r=work().resumeSealed(b,lane,{}, {false},{nativeRankNomination(null)},{error("unavailable A has no B")})
+            assertTrue(r.complete)
+            assertEquals("NO_ESTIMABLE_BOX",r.outcomes.single().getString("outcome"))
+            assertEquals("NOT_RUN_NO_ESTIMABLE_A_BOX",r.outcomes.single().getString("holdoutEvaluation"))
+            assertTrue(r.outcomes.single().getJSONObject("discoveryScore").isNull("rawScore"))
+            val scores=r.discoveryScoreEvidence()
+            assertEquals(0,scores.getInt("finiteRawScoreRanks"))
+            assertEquals(1,scores.getInt("unavailableRawScoreRanks"))
+            assertEquals("SELECTED_RANK_SCORES_UNAVAILABLE_OR_PARTIAL",scores.getString("status"))
+            assertTrue(root.walkTopDown().any{it.name=="0.json"})
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun invalidBAndCancellationCannotProduceCompletedRank() {
+        val root=Files.createTempDirectory("hunter-sealed-invalid").toFile()
+        try {
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1";val b="d".repeat(64)
+            fun work(periods:List<Double> = listOf(1.0))=HunterAlternativeCheckpoint(root,"grid",1,"ASTROPY_NATIVE_REVIEW",periods)
+            fun nominate(p:Double)=nativeRankNomination(com.synthesis.engine.xilon.AstropyBls.Fit(
+                p,.25,.012,.0003,.07,21.0,10.0))
+            assertThrows(java.util.concurrent.CancellationException::class.java){
+                work().resumeSealed(b,lane,{}, {false},{throw java.util.concurrent.CancellationException()},{error("B before A")})
+            }
+            assertFalse(root.walkTopDown().any{it.name.endsWith("-A.json")})
+            assertThrows(IllegalArgumentException::class.java){
+                work().resumeSealed(b,lane,{}, {false},::nominate){g->
+                    JSONObject(g.toString()).put("fixedBStatus","REPEATED").put("coveredB",2)
+                        .put("supportedB",3).put("controlB",0).put("B_controlCoverage",true)
+                        .put("B_phaseControls",org.json.JSONArray()).put("A_morphologyPass",true)
+                        .put("B_morphologyPass",true)
+                }
+            }
+            assertTrue(root.walkTopDown().any{it.name=="0-A.json"})
+            assertFalse(root.walkTopDown().any{it.name=="0-B.json"})
+            val discovery=syntheticRows();val holdout=syntheticRows(10.0)
+            val done=work().resumeSealed(b,lane,{}, {false},{error("A refitted")}){
+                evaluateSealedNativeTrial(it,discovery,holdout,{}) {_,_,_,_->true}
+            }
+            assertTrue(done.complete)
+            assertEquals(21.0,done.outcomes.single().getJSONObject("discoveryScore").getDouble("rawScore"),0.0)
+            assertThrows(IllegalArgumentException::class.java){work(listOf(1.0,1.0))}
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun coherentRawGainExposedOnlyAfterCompletedLocalSearch() {
+        val rows=syntheticRows()
+        val result=com.synthesis.engine.xilon.HunterCoherentShadow.searchSingleDiscovery(
+            rows,1.0,.6,2.0,.07)
+        assertEquals("SHADOW_LOCAL_ONLY",result.state)
+        assertEquals(checkNotNull(result.best).improvement,checkNotNull(result.maximumConditionalWhiteGain),0.0)
+        assertTrue(checkNotNull(result.evaluatedFiniteInformationTemplates)>0)
+        val flat=rows.map{it.copy(rawFlux=1.0,detrendedFlux=0.0)}
+        val measuredZero=com.synthesis.engine.xilon.HunterCoherentShadow.searchSingleDiscovery(flat,1.0,.6,2.0,.07)
+        assertEquals("NO_POSITIVE_BOX",measuredZero.state)
+        assertTrue(checkNotNull(measuredZero.evaluatedFiniteInformationTemplates)>0)
+        assertEquals(0.0,checkNotNull(measuredZero.maximumConditionalWhiteGain),0.0)
+        fun cluster(start:Double)=List(40){ i ->
+            val t=start+i*1e-8
+            com.synthesis.engine.xilon.RawFitsCadence(t,1.0,0.0,.0003)
+        }
+        val noTemplate=com.synthesis.engine.xilon.HunterCoherentShadow.search(
+            cluster(0.0),cluster(1.2),1.0,.6,2.0,doubleArrayOf(.07))
+        assertEquals("NO_POSITIVE_BOX",noTemplate.state)
+        assertEquals(0L,checkNotNull(noTemplate.evaluatedFiniteInformationTemplates))
+        assertNull(noTemplate.maximumConditionalWhiteGain)
+        val invalid=com.synthesis.engine.xilon.HunterCoherentShadow.searchSingleDiscovery(
+            rows.take(1),1.0,.6,2.0,.07)
+        assertNull(invalid.maximumConditionalWhiteGain)
+    }
 }
