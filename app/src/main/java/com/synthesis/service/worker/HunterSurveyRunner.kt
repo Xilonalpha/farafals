@@ -2656,7 +2656,10 @@ internal class HunterSurveyRunner @Inject constructor(
                         } catch(_:Unavailable){false}
                     }))
                 record.put("preHistoryOperationalAlertEligibleCount",preHistoryEligible?:JSONObject.NULL)
-                record.put("operationalBinaryEndpoint",HunterTargetOutcomeReceipt.operationalBinaryEndpoint(record))
+                val operational=HunterTargetOutcomeReceipt.operationalBinaryEndpoint(record){opportunity->
+                    record.put("conditionalTerminalOpportunity",opportunity)
+                }
+                record.put("operationalBinaryEndpoint",operational)
                 if(event=="WORKER_RETURNED_PRECOMMIT"){
                     record.put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
                         .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")

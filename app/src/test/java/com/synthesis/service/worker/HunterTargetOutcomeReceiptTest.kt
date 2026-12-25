@@ -1900,4 +1900,166 @@ class HunterTargetOutcomeReceiptTest {
             assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,legacy))
         }finally{root.deleteRecursively()}
     }
+
+    @Test fun conditionalOpportunityUsesExactClosedReceiptRouteWithoutInventingFamilyRank() {
+        val root=kotlin.io.path.createTempDirectory("binary-endpoint").toFile()
+        try {
+            val writer=JSONObject().put("source_git_state","CLEAN")
+                .put("source_git_head","c".repeat(40)).put("source_exact_git_commit","c".repeat(40))
+            val roster=HunterTargetOutcomeReceipt.rosterIdentity(listOf(123L),emptyList(),"input","INDEX_ROSTER",
+                "PAIR","policy","revision",writer,root)
+            fun row(lane:String, filename:String, digit:String, sector:Int)=JSONObject()
+                .put("lane",lane).put("filename",filename).put("sha256",digit.repeat(64))
+                .put("retainedCadences",5000).put("sector",sector)
+                .put("photometricProvenance",JSONObject().put("requestedArchiveMission","TESS")
+                    .put("fitsMissionIdentityStatus","TESS_PRIMARY_AND_LIGHTCURVE_HEADERS")
+                    .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED"))
+            val grid=scoreGrid(1,0.0,0.0)
+            val t=HunterTargetOutcomeReceipt.AnalysisTrace()
+            t.note("MONO_SCREEN","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
+            t.note("CAMPAIGN_PREFLIGHT","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
+            for(lane in listOf("PHOTOMETRY_A","PHOTOMETRY_B"))
+                t.note(lane,"RETURNED_ADMITTED_SERIES",JSONObject().put("cadences",5000),0)
+            t.beginPass(1,false)
+            t.grid(grid)
+            for(lane in listOf("ASTROPY_REFIT","ALTERNATE_REFIT")){
+                t.note(lane,"STARTED_OUTCOME_UNRESOLVED")
+                t.note(lane,"RANKS_RETURNED",JSONObject().put("requested",2).put("returned",2).put("estimable",2).put("coveredRanks",2))
+            }
+            t.closePass("A_BELOW_THRESHOLD")
+            val r=HunterTargetOutcomeReceipt.build(123,"INDEX_ROSTER","PAIR","input",writer,
+                JSONObject().put("discoveryFiles",JSONArray(listOf("tess2026001000000-s0001-0000000000000123-0001-s_lc.fits")))
+                    .put("validationFiles",JSONArray(listOf("tess2026002000000-s0002-0000000000000123-0001-s_lc.fits"))).put("operationalRosterIdentity",roster)
+                    .put("eligibleRosterOrdinal",0).put("rosterRecordOrdinal",0L).put("eligibleRosterMemberTic",123L)
+                    .put("adaptiveSelectionEnabled",false),
+                JSONArray(listOf(row("FITS_A","tess2026001000000-s0001-0000000000000123-0001-s_lc.fits","a",1),row("FITS_B","tess2026002000000-s0002-0000000000000123-0001-s_lc.fits","b",2))),
+                listOf(grid),null,"WORKER_RETURNED_PRECOMMIT","hunter1|A_BELOW_THRESHOLD",
+                "hunter1|A_BELOW_THRESHOLD",0,0,0,null)
+                .put("unpromotedEvidenceSha256",JSONArray()).put("analysisLaneTrace",t.snapshot())
+                .put("preHistoryOperationalAlertEligibleCount",0)
+            val ranks=JSONArray((1..2).map{i->JSONObject().put("rank",i).put("trialPeriodDays",i+0.5)
+                .put("outcome","BOX_TESTED").put("box",JSONObject().put("periodDays",i+0.5)
+                    .put("fixedBStatus","NOT_RECOVERED").put("coveredB",3).put("supportedB",0).put("B_controlCoverage",true)
+                    .put("holdoutStatus","NOT_RECOVERED").put("holdoutCovered",3).put("holdoutSupported",0).put("hasControlCoverage",true)
+                    .put("A_morphologyPass",true).put("B_morphologyPass",true))})
+            val review=JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                .put("seedPair","PAIR").put("analysisRevision","revision").put("tic",123)
+                .put("campaign","INDEX_ROSTER").put("inputIdentity","input")
+                .put("inputIdentitySha256",r.getString("inputIdentitySha256")).put("receiptWriterBuild",writer)
+                .put("searchTermination","A_BELOW_THRESHOLD").put("completedGrids",JSONArray(listOf(grid)))
+                .put("diagnostic",JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION").put("pass",1)
+                    .put("reason","DISCOVERY_GATE")
+                    .put("discoveryProducts",JSONArray(listOf(row("FITS_A","tess2026001000000-s0001-0000000000000123-0001-s_lc.fits","a",1))))
+                    .put("validationProducts",JSONArray(listOf(row("FITS_B","tess2026002000000-s0002-0000000000000123-0001-s_lc.fits","b",2))))
+                    .put("alternateRankOutcomes",ranks).put("astropyBls",JSONObject().put("status","COMPLETE")
+                        .put("requested",2).put("completedTrials",2).put("evaluated",2).put("trialOutcomes",ranks)))
+            fun archive(reviewRow:JSONObject):java.io.File {
+                val bytes=reviewRow.toString().toByteArray()
+                val hash=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+                return java.io.File(root,"${hash.take(2)}/$hash.json").also{it.parentFile!!.mkdirs();it.writeBytes(bytes)}
+            }
+            fun attachReview(target:JSONObject,file:java.io.File){
+                target.put("unpromotedEvidenceSha256",JSONArray(listOf(file.nameWithoutExtension)))
+                target.put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                    target,t.snapshot(),0,null,root))
+            }
+            val file=archive(review)
+            attachReview(r,file)
+            fun endpoint(row:JSONObject)=HunterTargetOutcomeReceipt.operationalBinaryEndpoint(row)
+            val oldBinary=endpoint(r)
+            var opportunity:JSONObject?=null
+            val binary=HunterTargetOutcomeReceipt.operationalBinaryEndpoint(r){opportunity=it}
+            val table=checkNotNull(opportunity)
+            assertEquals(oldBinary.toString(),binary.toString())
+            assertEquals(binary.getJSONArray("reasons").toString(),"COMPLETE_FIXED_OPERATIONAL_POLICY",binary.getString("status"))
+            assertTrue(table.getBoolean("operationalReceiptRouteClosed"))
+            fun lane(name:String)= (0 until table.getJSONArray("lanes").length())
+                .map{table.getJSONArray("lanes").getJSONObject(it)}
+                .single{it.optString("lane")==name&&it.optInt("pass")==1}
+            assertEquals("VERIFIED_STRUCTURAL_ABSENCE_ON_CLOSED_RECEIPT_ROUTE",
+                lane("STANDARD_FIXED_B_AND_MORPHOLOGY").getString("category"))
+            assertEquals("NOT_PART_OF_DECLARED_POLICY",lane("SHORT_REVIEW_ONLY").getString("category"))
+            assertEquals("EXECUTED_GRID_RECEIPT_LINKED_NOT_SOURCE_REPLAY",lane("STANDARD").getString("category"))
+            assertEquals("LOCAL_RAW_STATUS_UNAVAILABLE_OR_DECLARATION_INVALID",lane("STANDARD").getString("localRawStatus"))
+            assertTrue(table.isNull("completeFamilyMaximum"))
+            assertTrue(table.isNull("independentRawFitsAndCadencePreimage"))
+            assertTrue(table.isNull("independentSourceSearchReplay"))
+            assertTrue(table.isNull("frozenDevelopmentControlScoreMapping"))
+            assertFalse(table.getBoolean("calibrationEligible"))
+            r.put("operationalBinaryEndpoint",binary).put("conditionalTerminalOpportunity",table)
+            assertTrue(HunterTargetOutcomeReceipt.validOperationalBinaryForExport(JSONObject(r.toString())))
+            val tampered=JSONObject(r.toString())
+            tampered.getJSONObject("conditionalTerminalOpportunity").put("operationalReceiptRouteClosed",false)
+            assertFalse(HunterTargetOutcomeReceipt.validOperationalBinaryForExport(tampered))
+            val needed=JSONObject(r.toString())
+            needed.getJSONObject("analysisLaneTrace").getJSONArray("transitions").remove(0)
+            var partial:JSONObject?=null
+            assertTrue(HunterTargetOutcomeReceipt.operationalBinaryEndpoint(needed){partial=it}.isNull("binaryDecision"))
+            assertFalse(checkNotNull(partial).getBoolean("operationalReceiptRouteClosed"))
+            val partialLanes=checkNotNull(partial).getJSONArray("lanes")
+            val skipped=(0 until partialLanes.length()).map{partialLanes.getJSONObject(it)}
+                .single{it.optInt("pass")==1&&it.optString("lane")=="STANDARD_FIXED_B_AND_MORPHOLOGY"}
+            assertEquals("REQUIRED_OR_CONDITIONAL_LANE_UNAVAILABLE_UNVISITED_OR_UNVERIFIED",skipped.getString("category"))
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun conditionalOpportunitySeparatesAdaptivePassesAndContradictoryBandAbsence() {
+        val (record,trace,adaptive)=metadataPreimageFixture()
+        record.getJSONObject("selectedPlan").put("adaptiveSelectionEnabled",true)
+        record.put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(record,trace,0,adaptive))
+        fun opportunity(r:JSONObject):JSONObject {
+            var value:JSONObject?=null
+            HunterTargetOutcomeReceipt.operationalBinaryEndpoint(r){value=it}
+            return checkNotNull(value)
+        }
+        fun lane(table:JSONObject,pass:Int,name:String):JSONObject {
+            val rows=table.getJSONArray("lanes")
+            return (0 until rows.length()).map{rows.getJSONObject(it)}
+                .single{it.optInt("pass")==pass&&it.optString("lane")==name}
+        }
+        val table=opportunity(record)
+        assertFalse(table.getBoolean("operationalReceiptRouteClosed"))
+        assertEquals("EXECUTED_GRID_RECEIPT_LINKED_NOT_SOURCE_REPLAY",lane(table,1,"STANDARD").getString("category"))
+        assertEquals("EXECUTED_GRID_RECEIPT_LINKED_NOT_SOURCE_REPLAY",lane(table,2,"STANDARD").getString("category"))
+        assertEquals("NOT_PART_OF_DECLARED_POLICY",lane(table,2,"DENSE_PHASE_REVIEW_ONLY").getString("category"))
+        assertEquals("REQUIRED_OR_CONDITIONAL_LANE_UNAVAILABLE_UNVISITED_OR_UNVERIFIED",
+            lane(table,2,"STANDARD_FIXED_B_AND_MORPHOLOGY").getString("category"))
+        val standard=scoreGrid(1,4.0,.01)
+        val nativeTrace=HunterTargetOutcomeReceipt.AnalysisTrace().apply{
+            beginPass(1,true);grid(standard)
+            note("SHORT_REVIEW_ONLY","NO_ELIGIBLE_WINDOW",JSONObject().put("reason","DECLARED_PERIOD_WINDOW_UNAVAILABLE"))
+            note("SHORT_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
+            closePass("A_BELOW_THRESHOLD")
+        }
+        val native=gridRecord(listOf(standard)).put("campaign","NO_RECORDED_EVENTS")
+            .put("workerScientificDecision","hunter1|A_BELOW_THRESHOLD").put("analysisLaneTrace",nativeTrace.snapshot())
+        val contradicted=opportunity(native)
+        assertEquals("REQUIRED_WINDOW_ABSENCE_CONTRADICTS_DECLARED_SPANS",lane(contradicted,1,"SHORT_REVIEW_ONLY").getString("category"))
+        assertTrue(lane(contradicted,1,"SHORT_FIXED_B_REVIEW").getBoolean("bandWindowAvailableFromDeclaredSpans"))
+        assertFalse(contradicted.getBoolean("calibrationEligible"))
+    }
+
+    @Test fun standardWindowGateExplicitlyOmitsOtherwiseAvailableNativeShortBand() {
+        val trace=HunterTargetOutcomeReceipt.AnalysisTrace().apply{
+            beginPass(1,true)
+            note("STANDARD","NO_ELIGIBLE_WINDOW",JSONObject()
+                .put("reason","STANDARD_PERIOD_WINDOW_UNAVAILABLE").put("discoverySpanDays",1.0).put("validationSpanDays",1.0))
+            closePass("RESIDUAL_INSUFFICIENT")
+        }
+        val r=gridRecord(emptyList()).put("campaign","NO_RECORDED_EVENTS")
+            .put("workerScientificDecision","hunter1|RESIDUAL_INSUFFICIENT").put("analysisLaneTrace",trace.snapshot())
+        var value:JSONObject?=null
+        val binary=HunterTargetOutcomeReceipt.operationalBinaryEndpoint(r){value=it}
+        val table=checkNotNull(value)
+        assertTrue(binary.isNull("binaryDecision"));assertFalse(table.getBoolean("calibrationEligible"))
+        val rows=table.getJSONArray("lanes")
+        for(name in listOf("SHORT_REVIEW_ONLY","SHORT_FIXED_B_REVIEW","ULTRA_REVIEW_ONLY","ULTRA_FIXED_B_REVIEW")){
+            val row=(0 until rows.length()).map{rows.getJSONObject(it)}.single{it.optInt("pass")==1&&it.optString("lane")==name}
+            assertEquals("STANDARD_WINDOW_GATE_SKIPPED_AVAILABLE_BAND_FROM_DECLARED_SPANS",row.getString("category"))
+            assertTrue(row.getBoolean("bandWindowAvailableFromDeclaredSpans"))
+            assertFalse(row.getBoolean("predecessorReceiptRouteVerified"))
+            assertTrue(row.isNull("rankableStatistic"))
+        }
+        assertTrue(table.isNull("completeFamilyMaximum"))
+    }
 }

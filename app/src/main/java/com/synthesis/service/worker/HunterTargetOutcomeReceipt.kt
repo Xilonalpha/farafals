@@ -2197,7 +2197,7 @@ internal object HunterTargetOutcomeReceipt {
      * has a closure rule. Other branches fail closed.
      * The roster manifest was content verified at publication; an independent
      * evaluator must also verify the archived manifest and receipt bytes. */
-    fun operationalBinaryEndpoint(record:JSONObject):JSONObject {
+    fun operationalBinaryEndpoint(record:JSONObject,opportunitySink:((JSONObject)->Unit)?=null):JSONObject {
         val why=linkedSetOf<String>()
         val trace=record.optJSONObject("analysisLaneTrace")
         val plan=record.optJSONObject("selectedPlan")
@@ -2811,6 +2811,8 @@ internal object HunterTargetOutcomeReceipt {
         val unit=if(build.matches(Regex("[0-9a-f]{40}"))&&rosterHash.matches(identityPattern)&&
             inputHash.matches(identityPattern)&&tic>0)hashText(JSONArray(listOf(build,rosterHash,inputHash,
                 campaign,record.optString("seedPair"),tic)).toString()) else null
+        opportunitySink?.invoke(conditionalLaneOpportunity(record,expected,keyed,gridLanes,gridsNeeded,
+            why,passes,isNative,campaign))
         return JSONObject().put("schema","SINTESYS_HUNTER_OPERATIONAL_BINARY_ENDPOINT_V1")
             .put("scope","FIXED_OPERATIONAL_POLICY_PRE_HISTORY_NOT_RANKABLE_NOT_CALIBRATION")
             .put("status",when{campaign=="SINGLE_DIP_REVIEW"||decision=="hunter1|CAMPAIGN_OUT_OF_SCOPE"->"OUT_OF_SCOPE"
@@ -2828,6 +2830,145 @@ internal object HunterTargetOutcomeReceipt {
             .put("reasons",JSONArray(why.toList())).put("rankableStatisticId",JSONObject.NULL)
             .put("completeFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
             .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+    }
+
+    /** Project the existing authoritative expected-route verifier, without
+     * replacing its gates or replaying a search. A verified receipt route
+     * is not a calibrated statistic or independently reconstructed input. */
+    private fun conditionalLaneOpportunity(record:JSONObject,
+        expected:Map<Pair<Int,String>,String>,actual:Map<Pair<Int?,String>,JSONObject>,
+        grids:Map<Pair<Int?,String>,JSONObject>,neededGrids:Set<Pair<Int?,String>>,
+        reasons:Set<String>,passes:Int,native:Boolean,campaign:String):JSONObject {
+        val scope="CONDITIONAL_SELECTED_ATTEMPT_RECEIPT_OPPORTUNITIES_NOT_FULL_SEARCH_FAMILY"
+        val routeClosed=reasons.isEmpty()&&passes>0&&campaign in setOf("INDEX_ROSTER","NO_RECORDED_EVENTS","KNOWN_HOST_RESIDUALS")
+        val nativeOnly=setOf("SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","SHORT_FIXED_B_REVIEW","ULTRA_FIXED_B_REVIEW",
+            "DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+            "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+        val firstOnly=setOf("DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+            "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+        val absentConditional=setOf("POLICY_SKIPPED_AFTER_DISCOVERY_GATE","POLICY_SKIPPED_AFTER_DUPLICATE_MASK",
+            "POLICY_SKIPPED_AFTER_KNOWN_CATALOG_MASK","POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+            "NOT_APPLICABLE_TO_NOMINATION_POLICY","NO_ESTIMABLE_NOMINATION")
+        val executedActions=setOf("RETURNED_ADMITTED_SERIES","RETURNED_CATALOG_COVERAGE","FIXED_B_REVIEW_RETURNED",
+            "RANKS_RETURNED","REVIEW_RECEIPTS_RETAINED","NUMERICAL_GATE_RETURNED","RETURNED_REVIEW",
+            "MASK_DATA_POLICY_EVALUATED","RESIDUAL_CONTINUES","WORKER_BRANCH_RETURNED",
+            "MATCHED_PREVIOUS_MASK","VERIFIED_PRIOR_CATALOG_MASK_SELECTED","LOCAL_B_GATE_STOP_NO_MASK",
+            "POLICY_STOPPED_HARMONIC_ONLY","FIXED_A_MODEL_REVIEW_RETURNED","REVIEW_RETURNED","CANDIDATE_RETURNED")
+        val gridNames=setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","DENSE_PHASE_REVIEW_ONLY")
+        val windowAbsence=setOf("NO_ELIGIBLE_WINDOW","NOT_RUN_NO_ELIGIBLE_WINDOW")
+        fun declaredOutside(pass:Int?,lane:String)=pass!=null&&(
+            pass==0&&(lane=="MONO_SCREEN"&&campaign!="SINGLE_DIP_REVIEW"||
+                lane=="CAMPAIGN_PREFLIGHT"&&campaign=="INDEX_ROSTER")||
+            pass in 1..passes&&(lane in nativeOnly&&campaign=="INDEX_ROSTER"||
+                lane in firstOnly&&native&&pass>1))
+        fun standardGateSpans(pass:Int?):Pair<Double,Double>? {
+            if(pass==null||pass!=passes||record.optString("workerScientificDecision")!="hunter1|RESIDUAL_INSUFFICIENT"||
+                grids.containsKey(pass to "STANDARD"))return null
+            val standard=actual[pass to "STANDARD"]?:return null
+            val detail=standard.optJSONObject("detail")?:return null
+            val end=actual[pass to "PASS_BRANCH_END"]?:return null
+            if(standard.optString("status")!="NO_ELIGIBLE_WINDOW"||detail.optString("reason")!="STANDARD_PERIOD_WINDOW_UNAVAILABLE"||
+                end.optString("status")!="WORKER_BRANCH_RETURNED"||end.optJSONObject("detail")?.optString("reason")!="RESIDUAL_INSUFFICIENT")return null
+            val a=measured(detail,"discoverySpanDays")?.takeIf{it>0}?:return null
+            val b=measured(detail,"validationSpanDays")?.takeIf{it>0}?:return null
+            return (a to b).takeIf{com.synthesis.engine.xilon.HunterResiduals.periodWindow(a,b,pass)==null}
+        }
+        fun windowAvailable(pass:Int?,lane:String):Boolean? {
+            if(pass==null||pass<=0||lane !in setOf("SHORT_REVIEW_ONLY","SHORT_FIXED_B_REVIEW","ULTRA_REVIEW_ONLY","ULTRA_FIXED_B_REVIEW"))return null
+            val standard=grids[pass to "STANDARD"]
+            val spans=if(standard==null)standardGateSpans(pass) else {
+                if(!completedGrid(standard))return null
+                val a=measured(standard,"discoverySpanDays")?.takeIf{it>0}?:return null
+                val b=measured(standard,"validationSpanDays")?.takeIf{it>0}?:return null
+                (a to b).takeIf{com.synthesis.engine.xilon.HunterResiduals.periodWindow(a,b,pass)!=null}
+            }?:return null
+            val (a,b)=spans
+            return if(lane.startsWith("SHORT"))com.synthesis.engine.xilon.HunterResiduals.periodWindow(a,b,pass,shortBand=true)!=null
+                else com.synthesis.engine.xilon.HunterResiduals.ultraWindow(a,b,pass)!=null
+        }
+        fun predecessor(lane:String,pass:Int?)=when(lane){
+            "CAMPAIGN_PREFLIGHT","PHOTOMETRY_A","PHOTOMETRY_B","MONO_SCREEN"->"CAMPAIGN_PREFLIGHT_AND_SELECTED_OBSERVATION_POLICY"
+            "STANDARD"->if(pass==1)"ADMITTED_A_AND_B_GEOMETRY" else "PRIOR_WITHIN_MASK_AND_CONTINUED_PASS"
+            "SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY"->"NATIVE_STANDARD_SPANS_AND_PASS_WINDOW_POLICY"
+            "SHORT_FIXED_B_REVIEW","ULTRA_FIXED_B_REVIEW"->"CORRESPONDING_A_GRID_OR_PROVEN_WINDOW_ABSENCE"
+            "DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW"->"NATIVE_FIRST_PASS_STANDARD_AND_DENSE_A_NOMINATION"
+            "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW"->"NATIVE_FIRST_PASS_STANDARD_SEED_AND_DISCOVERY_ONLY_NOMINATION"
+            "ASTROPY_REFIT","ALTERNATE_REFIT"->"SELECTED_STANDARD_A_RANKS_AND_BRANCH_OR_HARMONIC_POLICY"
+            "DUPLICATE_MASK_POLICY","KNOWN_MASK_POLICY","CATALOG_ALIAS_MASK_APPLIED","REJECTED_RESIDUAL_PASS"->"EXACT_PRIOR_MASK_OR_TRUSTED_CATALOG_EVENT_RECEIPT"
+            "STANDARD_FIXED_B_AND_MORPHOLOGY","TERMINAL_LOCAL_GATE"->"STANDARD_A_QUALIFICATION_AND_FIXED_B_OBSERVATIONS"
+            "CATALOG_ASSOCIATION"->"STANDARD_A_QUALIFICATION_AND_CATALOG_PROVIDER_COVERAGE"
+            "HARMONIC_MODEL_REVIEW","ECLIPSE_PHYSICS_POLICY","SPATIAL_AND_EXTERNAL_VETTING","PREHISTORY_CANDIDATE"->"FIXED_A_LOCAL_GATE_AND_CONDITIONAL_MODEL_PROVIDER_OR_CANDIDATE_PROOF"
+            "RESIDUAL_CONTINUATION","PASS_BRANCH_END"->"LOCAL_GATE_CANDIDATE_OR_TRUSTED_MASK_AND_EXPLICIT_BRANCH_END"
+            else->"LINKED_REVIEW_SCOPE_OR_UNRESOLVED_PREDECESSOR"
+        }
+        val union=linkedSetOf<Pair<Int?,String>>()
+        expected.keys.forEach{union.add(it.first to it.second)}
+        union.addAll(actual.keys);union.addAll(grids.keys);union.addAll(neededGrids)
+        val rows=JSONArray()
+        for((pass,lane) in union.sortedWith(compareBy<Pair<Int?,String>>{it.first ?: -1}.thenBy{it.second})){
+            val row=actual[pass to lane]
+            val observed=row?.optString("status")?.takeIf{it.isNotBlank()}
+            val predicted=pass?.let{expected[it to lane]}
+            val grid=grids[pass to lane]
+            val same=observed!=null&&observed==predicted
+            val linkedGrid=grid!=null&&row?.optJSONObject("detail")?.let{sameGridEvidenceFields(grid,it)}==true&&
+                observed=="GRID_RETURNED_COMPLETE"&&completedGrid(grid)
+            val outside=observed=="NOT_APPLICABLE_TO_DECLARED_POLICY"&&declaredOutside(pass,lane)
+            val bandScope=lane in setOf("SHORT_REVIEW_ONLY","SHORT_FIXED_B_REVIEW","ULTRA_REVIEW_ONLY","ULTRA_FIXED_B_REVIEW")
+            val blockedByStandard=native&&bandScope&&observed=="NOT_VISITED_BEFORE_PASS_BRANCH_END"&&standardGateSpans(pass)!=null
+            val availability=if(observed in windowAbsence||blockedByStandard)windowAvailable(pass,lane) else null
+            val category=when {
+                outside->"NOT_PART_OF_DECLARED_POLICY"
+                blockedByStandard&&availability==true->"STANDARD_WINDOW_GATE_SKIPPED_AVAILABLE_BAND_FROM_DECLARED_SPANS"
+                blockedByStandard&&availability==false->"STANDARD_WINDOW_GATE_SKIPPED_UNAVAILABLE_BAND_FROM_DECLARED_SPANS"
+                observed in windowAbsence && availability==true->"REQUIRED_WINDOW_ABSENCE_CONTRADICTS_DECLARED_SPANS"
+                observed in windowAbsence && availability==false&&routeClosed&&same->"VERIFIED_CONDITIONAL_WINDOW_ABSENCE"
+                observed in windowAbsence->"CONDITIONAL_WINDOW_ABSENCE_UNVERIFIED"
+                observed in absentConditional && routeClosed&&same->"VERIFIED_STRUCTURAL_ABSENCE_ON_CLOSED_RECEIPT_ROUTE"
+                observed=="NOT_APPLICABLE_TO_DECLARED_POLICY"&&routeClosed&&same->"VERIFIED_POLICY_ACTION_NOT_APPLICABLE"
+                linkedGrid->"EXECUTED_GRID_RECEIPT_LINKED_NOT_SOURCE_REPLAY"
+                observed in executedActions&&routeClosed&&same->"EXECUTED_POLICY_ACTION_ON_CLOSED_RECEIPT_ROUTE"
+                observed in executedActions->"RETURNED_ACTION_BUT_REQUIRED_ROUTE_UNVERIFIED"
+                else->"REQUIRED_OR_CONDITIONAL_LANE_UNAVAILABLE_UNVISITED_OR_UNVERIFIED"
+            }
+            val raw=if(lane in gridNames&&linkedGrid) {
+                val status=grid!!.optJSONObject("windowCountCheckpointEvidence")
+                val count=gridCount(grid,"requestedGridPoints")
+                val measured=exactInt(status?.opt("positiveFiniteOrdinals"))
+                val zero=exactInt(status?.opt("estimableZeroOrdinals"))
+                val noWindow=exactInt(status?.opt("noEstimableWindowOrdinals"))
+                val invalid=exactInt(status?.opt("untrustworthyOrdinals"))
+                val unknown=exactInt(status?.opt("unknownOrdinals"))
+                if(!recordedOrderedGrid(grid)||grid.optJSONObject("orderedScoreReadback")?.optString("sourceBytesRetention")!=
+                    "INDEPENDENT_CONTENT_ADDRESSED_RAW_ARCHIVE_V1"||
+                    status==null||status.optString("schema")!="HUNTER_WINDOW_COUNT_RETAINED_SUMMARY_V2"||
+                    status.optString("status")!="INDEPENDENT_RAW_STATUS_ARCHIVE_VERIFIED"||
+                    status.optJSONObject("rawStatusArchive")?.optString("scoreArchiveIdentitySha256")!=
+                        grid.optJSONObject("orderedScoreReadback")?.optJSONObject("rawArchive")?.optString("identitySha256")||
+                    count==null||exactInt(status.opt("evaluatedOrdinals"))!=count||
+                    listOf(measured,zero,noWindow,invalid,unknown).any{it==null||it<0}||
+                    listOf(measured,zero,noWindow,invalid,unknown).sumOf{it?.toLong()?:-1L}!=count.toLong())
+                    "LOCAL_RAW_STATUS_UNAVAILABLE_OR_DECLARATION_INVALID"
+                else if(invalid!=0||unknown!=0||status.opt("allOrdinalsStatusKnownAndArithmeticValid")!=true)
+                    "LOCAL_RAW_STATUS_DECLARED_UNTRUSTWORTHY_OR_UNKNOWN_ORDINALS"
+                else if(measured==0&&zero==0)"LOCAL_RAW_STATUS_DECLARED_NO_ESTIMABLE_ORDINAL"
+                else "LOCAL_RAW_MEASURABLE_ORDINALS_DECLARED_REQUIRE_ARCHIVE_READBACK_NOT_FAMILY_RANK"
+            }else if(lane in gridNames)"LOCAL_RAW_STATUS_UNAVAILABLE_OR_NOT_APPLICABLE" else "NOT_A_GLOBAL_GRID_STATISTIC"
+            rows.put(JSONObject().put("pass",pass?:JSONObject.NULL).put("lane",lane)
+                .put("expectedReceiptStatus",predicted?:JSONObject.NULL).put("observedReceiptStatus",observed?:JSONObject.NULL)
+                .put("category",category).put("predecessorPolicy",predecessor(lane,pass))
+                .put("predecessorReceiptRouteVerified",routeClosed&&same)
+                .put("bandWindowAvailableFromDeclaredSpans",availability?:JSONObject.NULL)
+                .put("localRawStatus",raw).put("requiresIndependentRawInputAndArchiveReadback",true)
+                .put("rawInputReplayVerified",false).put("rankableStatistic",JSONObject.NULL))
+        }
+        return JSONObject().put("schema","HUNTER_CONDITIONAL_TERMINAL_OPPORTUNITIES_V1").put("scope",scope)
+            .put("campaign",campaign).put("selectedPlanOnly",true).put("currentAttemptOnly",true)
+            .put("operationalReceiptRouteClosed",routeClosed).put("routeReasons",JSONArray(reasons.toList()))
+            .put("lanes",rows).put("independentRawFitsAndCadencePreimage",JSONObject.NULL)
+            .put("independentSourceSearchReplay",JSONObject.NULL).put("frozenDevelopmentControlScoreMapping",JSONObject.NULL)
+            .put("rankableStatisticId",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
+            .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
     }
 
     /** Export-time independent local byte re-verification. Manifests are
@@ -2911,9 +3052,13 @@ internal object HunterTargetOutcomeReceipt {
 
     /** Do not export caller-supplied operational scores as trusted. */
     fun validOperationalBinaryForExport(record:JSONObject,verifier:OperationalExportVerifier?=null):Boolean {
-        if(!record.has("operationalBinaryEndpoint"))return true
+        if(!record.has("operationalBinaryEndpoint"))return !record.has("conditionalTerminalOpportunity")
         val saved=record.optJSONObject("operationalBinaryEndpoint")?:return false
-        val computed=operationalBinaryEndpoint(record)
+        var opportunity:JSONObject?=null
+        val sink:((JSONObject)->Unit)?=if(record.has("conditionalTerminalOpportunity")) { value->opportunity=value } else null
+        val computed=operationalBinaryEndpoint(record,sink)
+        if(record.has("conditionalTerminalOpportunity")&&
+            !sameGridValue(record.optJSONObject("conditionalTerminalOpportunity"),opportunity))return false
         val same=saved.keys().asSequence().toSet()==computed.keys().asSequence().toSet() &&
             computed.keys().asSequence().all { key ->
                 if(key=="reasons")strings(saved.optJSONArray(key))==strings(computed.optJSONArray(key))
