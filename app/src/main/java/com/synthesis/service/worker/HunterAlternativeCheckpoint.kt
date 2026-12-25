@@ -306,6 +306,25 @@ internal fun fixedRankNomination(
         }, raw, box, estimable, nonrepresentable, convention)
 }
 
+/** Separate research status ABI evidence; never upgrades the historical V1
+ * nomination or changes operational selection, fixed B or promotion. */
+internal fun nativeRankStatusEvidenceV1(period:Double,measurement:AstropyBls.FixedRankStatus):JSONObject {
+    val counts=measurement.counts?.let{c->JSONObject().put("opportunities",c.opportunities)
+        .put("noInformation",c.noInformation).put("nonrepresentable",c.nonrepresentable)
+        .put("finiteInformation",c.finiteInformation).put("brightOnly",c.brightOnly)
+        .put("eligibleDip",c.eligibleDip).put("exactZeroDip",c.exactZeroDip)}
+    return JSONObject().put("schema","HUNTER_ASTROPY_FIXED_RANK_STATUS_RESEARCH_V1")
+        .put("scope",measurement.scope).put("lane","ASTROPY_FIXED_LOGLIKELIHOOD_V1")
+        .put("periodBits",period.takeIf{it.isFinite()&&it>0}?.toRawBits()?.toString()?:JSONObject.NULL)
+        .put("measurementStatus",measurement.status).put("windowCounts",counts?:JSONObject.NULL)
+        .put("rawScore",measurement.rawScore?:JSONObject.NULL)
+        .put("rawScoreBits",measurement.rawScore?.toRawBits()?.toString()?:JSONObject.NULL)
+        .put("observedMaximum",measurement.observedMaximum?:JSONObject.NULL)
+        .put("legacyBoxAvailable",measurement.legacyFit!=null)
+        .put("usesHoldoutFlux",false).put("completeFamilyMaximum",JSONObject.NULL)
+        .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+}
+
 internal fun nativeRankNomination(fit: AstropyBls.Fit?): JSONObject {
     val lane = "ASTROPY_FIXED_LOGLIKELIHOOD_V1"
     val geometry = fit?.let {

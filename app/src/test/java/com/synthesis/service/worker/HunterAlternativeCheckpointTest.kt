@@ -6,6 +6,95 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterAlternativeCheckpointTest {
+    @Test fun actualNativeWindowStatusRetainsLegacyBitsAndDistinguishesZero(){
+        val mode=System.getProperty("sintesys.research.nativeStatusMode")
+        val astropy=com.synthesis.engine.xilon.AstropyBls
+        fun row(t:Double,flux:Double)=com.synthesis.engine.xilon.RawFitsCadence(t,1.0,flux,.5)
+        val period=2.0
+        val flat=List(96){i->row(i*.125,0.0)}
+        val flatPrepared=astropy.prepare(flat)
+        if(mode==null){
+            // Ordinary Android/JVM suite: host status ABI is not required.
+            // If legacy JNI is available, the missing status symbol is explicit.
+            flatPrepared?.let{
+                assertEquals("UNAVAILABLE_NATIVE_STATUS_ABI",it.measureFixedRankStatusV1(period).status)
+            }
+            return
+        }
+        val prepared=checkNotNull(flatPrepared){"Exact original JNI backend unavailable"}
+        if(mode=="legacy-only"){
+            assertNotNull(prepared.legacyRawWordsForStatusParityV1(period))
+            val status=prepared.measureFixedRankStatusV1(period)
+            assertEquals("UNAVAILABLE_NATIVE_STATUS_ABI",status.status)
+            assertNull(status.counts);assertNull(status.rawScore)
+            assertTrue(nativeRankStatusEvidenceV1(period,status).isNull("windowCounts"))
+            println("ORIGINAL_JNI_MISSING_STATUS_ABI_FAIL_CLOSED_PASS")
+            return
+        }
+        assertEquals("status-v1",mode)
+        val deadline=System.nanoTime()+15_000_000_000L
+        fun checkBudget(){if(System.nanoTime()-deadline>=0L)
+            throw java.util.concurrent.CancellationException("Native status synthetic budget")}
+        // Independent expected opportunity count (vendor phase bin domain,
+        // not an assumption about data coverage/estimability).
+        val bin=(period/256.0)/10.0
+        val bins=kotlin.math.ceil(period/bin).toInt()+10
+        val expected=(1..25).sumOf{k->bins-kotlin.math.round((period*k/256.0)/bin).toInt()+1}.toLong()
+        fun verify(rows:List<com.synthesis.engine.xilon.RawFitsCadence>,status:String):
+            com.synthesis.engine.xilon.AstropyBls.FixedRankStatus{
+            checkBudget()
+            val p=checkNotNull(astropy.prepare(rows,::checkBudget))
+            val m=p.measureFixedRankStatusV1(period,::checkBudget)
+            assertEquals(status,m.status)
+            val counts=checkNotNull(m.counts)
+            assertEquals(expected,counts.opportunities)
+            assertEquals(counts.opportunities,counts.noInformation+counts.nonrepresentable+counts.finiteInformation)
+            assertEquals(counts.finiteInformation,counts.brightOnly+counts.eligibleDip)
+            assertTrue(counts.exactZeroDip in 0..counts.eligibleDip)
+            // Compare all seven original returned IEEE-754 words, including
+            // null (original JNI result unavailable), and original Kotlin Fit.
+            assertEquals(p.legacyRawWordsForStatusParityV1(period),m.legacyRawWords)
+            fun fitBits(f:com.synthesis.engine.xilon.AstropyBls.Fit?)=f?.let{
+                listOf(it.period,it.epoch,it.depth,it.error,it.durationDays,it.likelihood,it.snr).map{v->v.toRawBits()}
+            }
+            assertEquals(fitBits(p.fit(period,::checkBudget)),fitBits(m.legacyFit))
+            val evidence=nativeRankStatusEvidenceV1(period,m)
+            assertEquals("HUNTER_ASTROPY_FIXED_RANK_STATUS_RESEARCH_V1",evidence.getString("schema"))
+            assertEquals(m.status,evidence.getString("measurementStatus"))
+            assertFalse(evidence.getBoolean("usesHoldoutFlux"))
+            assertFalse(evidence.getBoolean("calibrationEligible"))
+            assertTrue(evidence.isNull("completeFamilyMaximum"))
+            assertEquals(expected,evidence.getJSONObject("windowCounts").getLong("opportunities"))
+            if(m.rawScore==null)assertTrue(evidence.isNull("rawScore"))
+            else assertEquals(m.rawScore.toRawBits(),evidence.getDouble("rawScore").toRawBits())
+            return m
+        }
+        val zero=verify(flat,"MEASURED_FINITE_ZERO")
+        assertEquals(0.0,checkNotNull(zero.rawScore),0.0)
+        assertTrue(checkNotNull(zero.counts).exactZeroDip>0L)
+        assertEquals(0L,checkNotNull(zero.counts).brightOnly)
+        assertNull(zero.legacyFit) // legacy positive-depth filter unchanged
+        val positive=verify(List(96){i->row(i*.125,if(i%16==3||i%16==4)-.03125 else 0.0)},
+            "MEASURED_FINITE_POSITIVE")
+        assertTrue(checkNotNull(positive.rawScore)>0.0)
+        assertNotNull(positive.legacyFit)
+        assertTrue(checkNotNull(positive.counts).brightOnly>0L)
+        val uncovered=verify(List(3){row(0.0,0.0)},"NO_ESTIMABLE_WINDOW")
+        assertEquals(expected,checkNotNull(uncovered.counts).noInformation)
+        assertNull(uncovered.rawScore)
+        val overflow=verify(List(11){i->row(i*.125,if(i==3)Double.MAX_VALUE/2 else 0.0)},
+            "NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE")
+        assertTrue(checkNotNull(overflow.counts).nonrepresentable>0L)
+        assertNull(overflow.rawScore)
+        val invalid=prepared.measureFixedRankStatusV1(1e-20,::checkBudget)
+        assertEquals("INVALID_NATIVE_INPUT",invalid.status)
+        assertNull(invalid.counts);assertNull(invalid.rawScore)
+        assertNull(prepared.legacyRawWordsForStatusParityV1(1e-20))
+        assertEquals("INVALID_PERIOD",prepared.measureFixedRankStatusV1(Double.NaN,::checkBudget).status)
+        assertNull(astropy.prepare(listOf(flat.first(),com.synthesis.engine.xilon.RawFitsCadence(1.0,1.0,0.0,null))))
+        println("ACTUAL_VENDOR_STATUS_AND_LEGACY_RAW_PARITY_PASS_NO_WORKER_NO_FAP")
+    }
+
     @Test fun resumesExactRankRosterAcrossTimeSlicesAndScopeChanges() {
         val root = Files.createTempDirectory("hunter-alternatives").toFile()
         try {
