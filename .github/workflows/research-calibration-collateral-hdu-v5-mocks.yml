@@ -1,0 +1,30 @@
+name: Prospective collateral V5 standard HDU chain mocks
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-collateral-hdu-v5-mocks.yml'
+      - 'research/calibration-collateral-hdu-v5/diagnose_hdus.py'
+      - 'research/calibration-collateral-hdu-v5/test_diagnose_hdus.py'
+      - 'research/calibration-collateral-hdu-v5/guard_live.py'
+      - 'research/calibration-collateral-hdu-v5/test_guard_live.py'
+      - 'research/calibration-collateral-hdu-v5/run_hermetic_mocks.py'
+      - 'research/calibration-collateral-hdu-v5/SOURCE-SHA256SUMS.txt'
+      - 'research/calibration-collateral-hdu-v5/PREREG-HDU-V5.md'
+jobs:
+  mocks:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen source bytes and run mock-only suite
+        working-directory: research/calibration-collateral-hdu-v5
+        run: |
+          printf '%s  %s\n' 'ce08080f98ca95edc6cd148f15e1a5bdf5ee209114cdc6bf4029d1a418505b0b' SOURCE-SHA256SUMS.txt '6682f5d12245707425ff986577887cd69a63b2c6fc813fd5fd4a414f462346a5' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py | sha256sum -c -
+          sha256sum -c SOURCE-SHA256SUMS.txt
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 run_hermetic_mocks.py

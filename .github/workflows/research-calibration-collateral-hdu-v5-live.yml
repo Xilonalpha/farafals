@@ -1,0 +1,47 @@
+name: Prospective collateral V5 approved HDU metadata only
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/calibration-collateral-hdu-v5/LIVE-METADATA-APPROVAL.txt'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  approved-mocks:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact approval and repeat frozen mock suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/calibration-collateral-hdu-v5
+        run: |
+          printf '%s  %s\n' 'ce08080f98ca95edc6cd148f15e1a5bdf5ee209114cdc6bf4029d1a418505b0b' SOURCE-SHA256SUMS.txt '6682f5d12245707425ff986577887cd69a63b2c6fc813fd5fd4a414f462346a5' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py | sha256sum -c -
+          sha256sum -c SOURCE-SHA256SUMS.txt
+          (cd ../.. && python3 research/calibration-collateral-hdu-v5/guard_live.py)
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 run_hermetic_mocks.py
+  metadata-only:
+    needs: approved-mocks
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify frozen scope and inspect only the exact headers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/calibration-collateral-hdu-v5
+        run: |
+          printf '%s  %s\n' 'ce08080f98ca95edc6cd148f15e1a5bdf5ee209114cdc6bf4029d1a418505b0b' SOURCE-SHA256SUMS.txt '6682f5d12245707425ff986577887cd69a63b2c6fc813fd5fd4a414f462346a5' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py | sha256sum -c -
+          sha256sum -c SOURCE-SHA256SUMS.txt
+          (cd ../.. && python3 research/calibration-collateral-hdu-v5/guard_live.py)
+          env -u GH_TOKEN python3 diagnose_hdus.py --metadata-only-live
