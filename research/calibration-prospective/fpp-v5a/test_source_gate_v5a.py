@@ -107,18 +107,32 @@ class TestGate(unittest.TestCase):
             p="a"*40;h="b"*40;ref="refs/heads/research-calibration-prospective"
             (base/"SHA256SUMS.txt").write_text("fixture")
             z={"synthetic_sha":p,"synthetic_run_id":1234,"manifest_sha256":g.sha(base/"SHA256SUMS.txt")}
-            (base/"LIVE-ONCE.json").write_text(json.dumps(z))
-            trigger="research/calibration-prospective/fpp-v5a/LIVE-ONCE.json"
-            e={"before":p,"after":h,"ref":ref,"forced":False,"commits":[{"id":h,"added":[trigger],"removed":[],"modified":[]}]}
+            (base/"LIVE-ONCE-V2.json").write_text(json.dumps(z))
+            trigger="research/calibration-prospective/fpp-v5a/LIVE-ONCE-V2.json"
+            # Representative GitHub Actions event: no added/removed/modified keys.
+            e={"before":p,"after":h,"ref":ref,"forced":False,"commits":[{"id":h}]}
             ev=root/"event.json";ev.write_text(json.dumps(e))
             env={"GITHUB_REF":ref,"GITHUB_REPOSITORY":"Xilonalpha/farafals","GITHUB_RUN_ATTEMPT":"1","GITHUB_EVENT_NAME":"push","GITHUB_SHA":h,"GITHUB_EVENT_PATH":str(ev)}
+            def reply(stdout):return type("X",(),{"returncode":0,"stdout":stdout.encode()})()
+            def git_results(parents=(p,),delta="A\t"+trigger+"\n",head=h):
+                hdr="tree "+"c"*40+"\n"+"".join("parent "+v+"\n" for v in parents)+"\ncommit fixture\n"
+                return [reply(head+"\n"),reply(hdr),reply(delta)]
             with patch.dict(os.environ,env,clear=True),patch.object(g,"BASE",base),patch.object(g.subprocess,"run") as m:
-                m.return_value=type("X",(),{"returncode":0,"stdout":("A\t"+trigger+"\n").encode()})()
-                self.assertEqual(g.live_guard(),z)
-                e["commits"][0]["modified"]=["source_gate_v5a.py"];ev.write_text(json.dumps(e))
+                m.side_effect=git_results();self.assertEqual(g.live_guard(),z)
+                self.assertEqual(m.call_args_list[0].args[0],["git","rev-parse","HEAD"])
+                self.assertEqual(m.call_args_list[1].args[0],["git","cat-file","-p",h])
+                self.assertEqual(m.call_args_list[2].args[0],["git","diff","--name-status","--no-renames",p,h,"--"])
+                # A changed trigger, extra change, merge, wrong parent, wrong HEAD,
+                # wrong pushed commit or multi-commit event must all stop.
+                for options in ({"delta":"M\t"+trigger+"\n"},
+                                {"delta":"A\t"+trigger+"\nM\tsource_gate_v5a.py\n"},
+                                {"parents":(p,"d"*40)},{"parents":("d"*40,)},{"head":"d"*40}):
+                    m.side_effect=git_results(**options)
+                    with self.assertRaises(g.Gate):g.live_guard()
+                m.side_effect=git_results()
+                e["commits"][0]["id"]="d"*40;ev.write_text(json.dumps(e))
                 with self.assertRaises(g.Gate):g.live_guard()
-                e["commits"][0]["modified"]=[];ev.write_text(json.dumps(e))
-                m.return_value=type("X",(),{"returncode":0,"stdout":("M\t"+trigger+"\n").encode()})()
+                e["commits"]=[{"id":h},{"id":"d"*40}];ev.write_text(json.dumps(e))
                 with self.assertRaises(g.Gate):g.live_guard()
     def test_cleanup_and_aggregation(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{"RUNNER_TEMP":d}),patch.object(g,"live_guard"):

@@ -240,7 +240,7 @@ def live_guard():
     need(os.environ.get("GITHUB_REF")=="refs/heads/research-calibration-prospective" and
          os.environ.get("GITHUB_REPOSITORY")=="Xilonalpha/farafals" and
          os.environ.get("GITHUB_RUN_ATTEMPT")=="1" and os.environ.get("GITHUB_EVENT_NAME")=="push","LOCAL_FAIL")
-    t=BASE/"LIVE-ONCE.json"
+    t=BASE/"LIVE-ONCE-V2.json"
     need(t.is_file() and not t.is_symlink(),"LOCAL_FAIL")
     z=json.loads(t.read_text())
     need(set(z)=={"synthetic_sha","synthetic_run_id","manifest_sha256"},"LOCAL_FAIL")
@@ -253,9 +253,18 @@ def live_guard():
     need(event["before"]==p and event["after"]==h and event["ref"]==os.environ["GITHUB_REF"] and
          not event.get("forced",True) and len(event["commits"])==1,"LOCAL_FAIL")
     commit=event["commits"][0]
-    need(commit["id"]==h and commit["added"]==[trigger] and not commit["removed"] and not commit["modified"],"LOCAL_FAIL")
-    # Verify actual Git object delta, not just event JSON (depth=2).
-    proc=subprocess.run(["git","diff","--name-status",p,h,"--"],cwd=BASE,capture_output=True,timeout=10)
+    # GitHub Actions push event commit objects omit added/removed/modified.
+    # Require the immutable single-commit identity, actual sole parent and actual
+    # delta; never trust an unavailable file-list field or reconstructed payload.
+    need(commit["id"]==h,"LOCAL_FAIL")
+    head=subprocess.run(["git","rev-parse","HEAD"],cwd=BASE,capture_output=True,timeout=10)
+    need(head.returncode==0 and head.stdout.decode().strip()==h,"LOCAL_FAIL")
+    obj=subprocess.run(["git","cat-file","-p",h],cwd=BASE,capture_output=True,timeout=10)
+    need(obj.returncode==0,"LOCAL_FAIL")
+    headers=obj.stdout.split(b"\n\n",1)[0]
+    parents=[line[7:] for line in headers.splitlines() if line.startswith(b"parent ")]
+    need(parents==[p.encode("ascii")],"LOCAL_FAIL")
+    proc=subprocess.run(["git","diff","--name-status","--no-renames",p,h,"--"],cwd=BASE,capture_output=True,timeout=10)
     need(proc.returncode==0 and proc.stdout.decode().splitlines()==["A\t"+trigger],"LOCAL_FAIL")
     return z
 

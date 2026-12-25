@@ -18,7 +18,7 @@ jobs:
         shell: bash
         working-directory: research/calibration-prospective/fpp-v5a
     env:
-      EXPECTED: '641b7a8bdda77b1a10fd16f7e41e96539b7486d45f94e9e647615eb26d7462c2'
+      EXPECTED: 'f8b77770ae92608df9f52abd44f3ab86351a65c334c9555879a8eeb329dd5970'
       PIP_NO_CACHE_DIR: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       PIP_DEFAULT_TIMEOUT: '20'
@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/sintesys-v5a-venv/bin/python" -m unittest -q test_source_gate_v5a.py
       - name: One approved immutable live source identity attempt
-        if: hashFiles('research/calibration-prospective/fpp-v5a/LIVE-ONCE.json') != ''
+        if: hashFiles('research/calibration-prospective/fpp-v5a/LIVE-ONCE-V2.json') != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -57,12 +57,12 @@ jobs:
           PY="$RUNNER_TEMP/sintesys-v5a-venv/bin/python"
           # The guard verifies one-file-only Git delta and exact parent before any source request.
           "$PY" -c 'import source_gate_v5a as g; g.live_guard()' >/dev/null 2>&1 || { echo 'LIVE_GUARD_FAIL'; exit 1; }
-          ID=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_run_id"])')
-          PRIOR=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_sha"])')
+          ID=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE-V2.json"))["synthetic_run_id"])')
+          PRIOR=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE-V2.json"))["synthetic_sha"])')
           CHECK=$(mktemp "$RUNNER_TEMP/sintesys-v5a-ci.XXXXXXXX")
           trap 'rm -f "$CHECK"' EXIT
           timeout 15s gh api --method GET "repos/Xilonalpha/farafals/actions/runs/$ID" >"$CHECK" 2>/dev/null || { echo 'SYNTHETIC_PROOF_UNAVAILABLE'; exit 1; }
-          "$PY" -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["path"]==".github/workflows/research-fpp-v5a.yml"' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo 'SYNTHETIC_PROOF_INVALID'; exit 1; }
+          "$PY" -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["workflow_id"]==467640186 and x["path"] in (".github/workflows/research-fpp-v5a.yml",".github/workflows/research-fpp-v5a.yml@refs/heads/research-calibration-prospective")' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo 'SYNTHETIC_PROOF_INVALID'; exit 1; }
           unset GH_TOKEN
           "$PY" source_gate_v5a.py --live
       # no artifact, cache or result-summary output.
