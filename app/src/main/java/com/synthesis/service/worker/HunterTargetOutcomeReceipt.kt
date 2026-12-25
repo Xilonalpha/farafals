@@ -5,6 +5,8 @@ import org.json.JSONObject
 import com.synthesis.engine.xilon.HunterOccultationPhysics
 import com.synthesis.engine.xilon.InternationalCatalogAudit
 import com.synthesis.engine.xilon.tessPairedTargetPixelUri
+import com.synthesis.engine.xilon.measuredRows
+import com.synthesis.engine.xilon.matchesTessCadence
 import java.security.MessageDigest
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -1634,6 +1636,282 @@ internal object HunterTargetOutcomeReceipt {
             .put("status",if(matched==grids.size&&adaptiveOk)"OUTER_METADATA_PREIMAGES_MATCHED_NOT_PHOTOMETRIC_PREIMAGE"
                 else "OUTER_METADATA_PREIMAGES_PARTIAL_OR_MISMATCH")
             .put("matchedGridMetadataCount",matched).put("completedGridCount",grids.size).put("grids",rows)
+    }
+
+    private class SuppliedFitsReplayRejected(val reason:String):Exception(reason)
+
+    /** Separate research verifier of supplied immutable originals. Uses the
+     * actual file parser, measured-row filter, detrending/grouper, residual
+     * mask functions and grid identity implementation. The admission checks
+     * mirror HunterSurveyRunner.photometry for periodic 120-s products.
+     * This is independent access to provided source bytes, NOT an independent
+     * mathematical algorithm, a rerun of BLS, or proof of campaign selection.
+     * It never changes the receipt, retains FITS, downloads, or promotes. */
+    fun verifySuppliedFitsGridInput(record:JSONObject,supplied:Map<String,File>,
+        engine:com.synthesis.engine.xilon.TessFitsLightCurveEngine,adaptivePlan:JSONObject?=null,
+        checkActive:()->Unit={}):JSONObject {
+        var verifiedProducts=0
+        var verifiedGrids=0
+        var verifiedMasks=0
+        val result=JSONObject().put("scope","SUPPLIED_ORIGINAL_FITS_SAME_KOTLIN_SOURCE_REPLAY_NOT_INDEPENDENT_ALGORITHM")
+            .put("recordedInputIdentityScope","RECEIPT_INPUT_IDENTITY_STRING_NOT_INDEPENDENT_ROSTER_OR_CATALOGUE_RECONSTRUCTION")
+            .put("boundGridInputFields","BTJD_DETRENDED_FLUX_OPTIONAL_FLUX_ERROR_IN_EXACT_ORDER")
+            .put("originalFitsRowOrdinalPreimage",JSONObject.NULL)
+            .put("historicalRawFluxPreimage",JSONObject.NULL)
+            .put("rankableStatistic",JSONObject.NULL).put("completeSearchFamilyMaximum",JSONObject.NULL)
+            .put("calibrationEligible",false)
+        fun finish(status:String,reason:String?=null)=result.put("status",status).put("reason",reason?:JSONObject.NULL)
+            .put("verifiedOriginalProductCount",verifiedProducts).put("matchedGridInputCount",verifiedGrids)
+            .put("replayedResidualMaskCount",verifiedMasks)
+        fun reject(reason:String):Nothing=throw SuppliedFitsReplayRejected(reason)
+        fun digest(channel:java.nio.channels.FileChannel):Pair<String,Long> {
+            checkActive()
+            val length=channel.size()
+            val md=MessageDigest.getInstance("SHA-256")
+            var offset=0L
+            val block=java.nio.ByteBuffer.allocate(16_384)
+            while(offset<length){
+                checkActive()
+                block.clear();block.limit(minOf(block.capacity().toLong(),length-offset).toInt())
+                val n=channel.read(block,offset)
+                if(n<=0)throw IOException("Supplied FITS read made no progress")
+                md.update(block.array(),0,n);offset+=n
+            }
+            if(channel.size()!=length||channel.read(java.nio.ByteBuffer.allocate(1),length)!=-1)
+                throw IOException("Supplied FITS changed during digest")
+            return md.digest().joinToString(""){"%02x".format(it)} to offset
+        }
+        try {
+            val tic=exactLong(record.opt("tic"))?.takeIf{it>0}?:reject("TARGET_IDENTITY_UNAVAILABLE")
+            val campaign=HunterDiscoveryCampaign.entries.singleOrNull{it.name==record.optString("campaign")}
+                ?:reject("CAMPAIGN_POLICY_UNAVAILABLE")
+            if(campaign==HunterDiscoveryCampaign.SINGLE_DIP_REVIEW)reject("MONO_POLICY_NOT_COVERED")
+            val native=campaign!=HunterDiscoveryCampaign.INDEX_ROSTER
+            val trace=record.optJSONObject("analysisLaneTrace")?:reject("ANALYSIS_TRACE_UNAVAILABLE")
+            val plan=record.optJSONObject("selectedPlan")?:reject("SELECTED_PLAN_UNAVAILABLE")
+            val namesA=strings(plan.optJSONArray("discoveryFiles"))?:reject("SELECTED_PLAN_UNAVAILABLE")
+            val namesB=strings(plan.optJSONArray("validationFiles"))?:reject("SELECTED_PLAN_UNAVAILABLE")
+            val grids=arrayObjects(record.optJSONArray("completedGrids"))?.takeIf{it.isNotEmpty()}
+                ?:reject("COMPLETED_GRID_SCOPE_UNAVAILABLE")
+            val lanesAndPasses=grids.map{(gridCount(it,"pass")?:reject("GRID_PASS_UNAVAILABLE")) to it.optString("band")}
+            val spectrumKeys=grids.map{it.optString("spectrumIdentitySha256")}
+            if(lanesAndPasses.distinct().size!=grids.size||spectrumKeys.distinct().size!=grids.size||
+                spectrumKeys.any{!it.matches(identityPattern)})reject("DUPLICATE_OR_INVALID_GRID_INPUT_IDENTITY")
+            if(supplied.keys!=(namesA+namesB).toSet())reject("SUPPLIED_PRODUCT_SET_MISMATCH")
+            val metadata=gridInputMetadataPreimage(record,trace,adaptivePlan)
+            val adaptiveStatus=metadata.optJSONObject("adaptiveMetadataPreimage")?.optString("status").orEmpty()
+            result.put("outerMetadataReplayStatus",metadata.optString("status"))
+                .put("adaptiveMetadataReplayStatus",adaptiveStatus)
+            // Missing outer metadata is explicitly partial; a supplied
+            // contradictory/invalid plan must not acquire a matched status.
+            if(adaptiveStatus !in setOf("NOT_APPLICABLE_FIXED_PLAN","ADAPTIVE_SELECTED_METADATA_ORDINAL_RECONSTRUCTED",
+                "ADAPTIVE_METADATA_PREIMAGE_UNAVAILABLE","ADAPTIVE_FILENAME_PREIMAGE_NOT_RETAINED",
+                "ADAPTIVE_SELECTED_ORDINAL_UNAVAILABLE"))reject("OUTER_ADAPTIVE_METADATA_CONTRADICTION")
+            if(metadata.optInt("matchedGridMetadataCount",-1)!=grids.size||
+                productBinding(record).first==null)reject("OUTER_PRODUCT_MASK_OR_GRID_METADATA_MISMATCH")
+            if(grids.any{!recordedOrderedGrid(it)})reject("ORDERED_GRID_RECEIPT_UNAVAILABLE")
+            val products=arrayObjects(record.optJSONArray("verifiedProducts"))?:reject("ADMITTED_PRODUCT_SCOPE_UNAVAILABLE")
+            val rowsByKey=products.associateBy{it.optString("lane") to it.optString("filename")}
+            fun checkProduct(name:String,lane:String):List<com.synthesis.engine.xilon.RawFitsCadence>{
+                checkActive()
+                val product=rowsByKey[lane to name]?:reject("SELECTED_ADMITTED_PRODUCT_MISMATCH")
+                val provenance=product.optJSONObject("photometricProvenance")?:reject("PHOTOMETRIC_PROVENANCE_UNAVAILABLE")
+                if(provenance.optString("requestedArchiveProductUrl").isBlank())
+                    reject("PHOTOMETRIC_PROVENANCE_UNAVAILABLE")
+                val sector=exactInt(product.opt("sector"))?:reject("PRODUCT_SECTOR_UNAVAILABLE")
+                val file=supplied[name]?:reject("SUPPLIED_PRODUCT_SET_MISMATCH")
+                if(!Files.isRegularFile(file.toPath(),LinkOption.NOFOLLOW_LINKS))reject("SUPPLIED_ORIGINAL_NOT_REGULAR_FILE")
+                // Same NOFOLLOW descriptor for both exact digests and actual
+                // parser; no path reopen or second potentially different source.
+                val original=java.nio.channels.FileChannel.open(file.toPath(),java.nio.file.StandardOpenOption.READ,
+                    LinkOption.NOFOLLOW_LINKS).use{channel->
+                    val expectedBytes=exactLong(product.opt("downloadBytes"))?:reject("SUPPLIED_ORIGINAL_LENGTH_UNAVAILABLE")
+                    if(expectedBytes !in 1L..Int.MAX_VALUE.toLong()||channel.size()!=expectedBytes)
+                        reject("SUPPLIED_ORIGINAL_SHA_OR_LENGTH_MISMATCH")
+                    val before=digest(channel)
+                    if(before.first!=product.optString("sha256")||
+                        before.second!=expectedBytes)reject("SUPPLIED_ORIGINAL_SHA_OR_LENGTH_MISMATCH")
+                    val parsed=engine.parseTessFitsLightCurve(channel,checkActive)?:reject("SUPPLIED_FITS_PARSE_OR_INTEGRITY_REJECTED")
+                    if(digest(channel)!=before)reject("SUPPLIED_ORIGINAL_CHANGED_DURING_REPLAY")
+                    parsed
+                }
+                val table=original.measuredRows()?:reject("MEASURED_PHOTOMETRY_UNAVAILABLE")
+                val excluded=original.times.size-table.times.size
+                if(excluded<0||(excluded>0&&!native)||
+                    table.sector!=sector||table.headerTicId?.trim()?.toLongOrNull()!=tic||
+                    table.fluxColumnName!="PDCSAP_FLUX"||table.qualityFlagStatus!="FILTERED_QUALITY_ZERO"||
+                    table.fluxUnit==null||!matchesTessCadence(table.nativeCadenceSeconds,120)||table.times.size !in 1200..50_000||
+                    table.fluxErrors==null||!table.fluxErrors.all{it.isFinite()&&it>0.0})
+                    reject("SUPPLIED_PHOTOMETRY_ADMISSION_REJECTED")
+                val points=engine.detrendLightCurve(table.times,table.fluxes,table.fluxErrors,
+                    preserveNativeSampling=native,hunterGroupedTrend=native,checkActive=checkActive)
+                if(points.size<200||(!native&&points.size>3800)||points.first().btjd>=points.last().btjd||
+                    points.any{!it.btjd.isFinite()||!it.rawFlux.isFinite()||!it.detrendedFlux.isFinite()})
+                    reject("SUPPLIED_DETRENDED_ROWS_INVALID")
+                if(exactInt(product.opt("fitsTableRows"))!=table.totalRows||
+                    exactInt(product.opt("rawCadences"))!=table.times.size||
+                    exactInt(product.opt("retainedCadences"))!=points.size)reject("SUPPLIED_PRODUCT_ROW_COUNTS_MISMATCH")
+                val expected=JSONObject().put("requestedArchiveMission","TESS")
+                    .put("fitsMissionIdentityStatus",original.missionIdentityStatus)
+                    .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED")
+                    .put("headerNominalCadenceSeconds",table.nativeCadenceSeconds?:JSONObject.NULL)
+                    .put("fluxColumn",table.fluxColumnName).put("fluxUnit",table.fluxUnit?.name?:JSONObject.NULL)
+                    .put("timeScaleHeader",table.timeScaleHeader).put("qualityPolicy",table.qualityFlagStatus)
+                    .put("originalFluxUncertaintyStatus",original.fluxUncertaintyStatus)
+                    .put("admittedFluxUncertaintyStatus",table.fluxUncertaintyStatus)
+                    .put("excludedErrorRows",excluded).put("admittedRowsBeforeDetrend",table.times.size)
+                    .put("retainedRowsAfterDetrend",points.size)
+                    .put("samplingPolicy",if(native)"NATIVE_TIMESTAMPS" else "LEGACY_TIME_GROUPED")
+                    .put("trendPolicy",if(native)"NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1" else "LEGACY_GROUPED_MEDIAN_V1")
+                if(expected.keys().asSequence().any{k->!provenance.has(k)||!sameGridValue(expected.opt(k),provenance.opt(k))})
+                    reject("SUPPLIED_PHOTOMETRIC_PROVENANCE_MISMATCH")
+                val order=provenance.optJSONObject("cadenceIdentityEvidence")?:reject("ORIGINAL_CADENCE_IDENTITY_UNAVAILABLE")
+                val actualOrder=JSONObject().put("schema","HUNTER_CADENCE_IDENTITY_PRODUCER_DIGESTS_V1")
+                    .put("scope","PARSER_SURVIVORS_MEASURED_ROWS_AND_RETAINED_TIME_ORDER_NOT_RAW_FITS_ROW_MASK")
+                    .put("parserSurvivorCount",original.times.size)
+                    .put("parserCadenceNumbersPresent",original.cadenceNumbers!=null)
+                    .put("parserSurvivorOrderSha256",cadenceOrderSha256(original.times,original.cadenceNumbers,checkActive))
+                    .put("measuredAdmittedCount",table.times.size)
+                    .put("measuredCadenceNumbersPresent",table.cadenceNumbers!=null)
+                    .put("measuredAdmittedOrderSha256",cadenceOrderSha256(table.times,table.cadenceNumbers,checkActive))
+                    .put("retainedDetrendedCount",points.size)
+                    .put("retainedDetrendedTimeOrderSha256",cadenceOrderSha256(points,checkActive))
+                    .put("originalFitsRowOrdinalPreimage",JSONObject.NULL)
+                if(actualOrder.keys().asSequence().any{k->!order.has(k)||!sameGridValue(actualOrder.opt(k),order.opt(k))})
+                    reject("SUPPLIED_CADENCE_ORDER_PREIMAGE_MISMATCH")
+                verifiedProducts++
+                return points
+            }
+            fun group(names:List<String>,lane:String):List<com.synthesis.engine.xilon.RawFitsCadence>{
+                val combined=ArrayList<com.synthesis.engine.xilon.RawFitsCadence>()
+                for(name in names){
+                    val points=checkProduct(name,lane)
+                    if(combined.isNotEmpty()&&combined.last().btjd>=points.first().btjd)
+                        reject("SUPPLIED_GROUP_OBSERVATIONS_OVERLAP")
+                    // Rows themselves already exist; reserve for old/new
+                    // reference arrays when adding to the aggregate. Use
+                    // the existing parser heap policy, not a row-count cap.
+                    checkActive()
+                    engine.requireSuppliedReplayHeap(16L*(combined.size.toLong()+points.size))
+                    combined.addAll(points)
+                    checkActive()
+                }
+                return combined
+            }
+            val originalA=group(namesA,"FITS_A");val originalB=group(namesB,"FITS_B")
+            if(originalA.isEmpty()||originalB.isEmpty()||originalB.first().btjd<=originalA.last().btjd)
+                reject("SUPPLIED_GROUP_OBSERVATIONS_OVERLAP")
+            val aHashes=namesA.map{rowsByKey["FITS_A" to it]!!.optString("sha256")}
+            val bHashes=namesB.map{rowsByKey["FITS_B" to it]!!.optString("sha256")}
+            val input=record.optString("inputIdentity").takeIf{it.isNotBlank()}?:reject("RECORDED_INPUT_IDENTITY_UNAVAILABLE")
+            val identityInput=listOf(input,tic,aHashes.joinToString(","),bHashes.joinToString(",")).joinToString(":")
+            var a:List<com.synthesis.engine.xilon.RawFitsCadence> = originalA
+            var b:List<com.synthesis.engine.xilon.RawFitsCadence> = originalB
+            val masks=mutableListOf<com.synthesis.engine.xilon.HunterEphemeris>()
+            val lanes=arrayObjects(trace.optJSONArray("lanes"))?:reject("MASK_TRACE_UNAVAILABLE")
+            val maxPass=grids.map{gridCount(it,"pass")?:reject("GRID_PASS_UNAVAILABLE")}.maxOrNull()!!
+            if(maxPass !in 1..lanes.size)reject("GRID_PASS_TRACE_MISMATCH")
+            for(pass in 1..maxPass){
+                checkActive()
+                val spanA=a.last().btjd-a.first().btjd
+                val spanB=b.last().btjd-b.first().btjd
+                val standard=com.synthesis.engine.xilon.HunterResiduals.periodWindow(spanA,spanB,pass)
+                    ?:reject("REPLAY_STANDARD_WINDOW_UNAVAILABLE")
+                for(grid in grids.filter{gridCount(it,"pass")==pass}){
+                    checkActive()
+                    val band=grid.optString("band")
+                    val resolution=if(band=="DENSE_PHASE_REVIEW_ONLY")com.synthesis.engine.xilon.HunterBlsResolution.HALF_CELL_REVIEW
+                        else com.synthesis.engine.xilon.HunterBlsResolution.STANDARD
+                    val window=when(band){
+                        "STANDARD"->standard
+                        "SHORT_REVIEW_ONLY"->if(native)com.synthesis.engine.xilon.HunterResiduals.periodWindow(spanA,spanB,pass,true) else null
+                        "ULTRA_REVIEW_ONLY"->if(native)com.synthesis.engine.xilon.HunterResiduals.ultraWindow(spanA,spanB,pass) else null
+                        "DENSE_PHASE_REVIEW_ONLY"->if(native&&pass==1)com.synthesis.engine.xilon.HunterResiduals.halfCellReviewWindow(standard,spanA) else null
+                        else->null
+                    }?:reject("REPLAY_GRID_WINDOW_POLICY_MISMATCH")
+                    if(gridCount(grid,"requestedGridPoints")!=window.gridPoints||
+                        measured(grid,"minimumDays")?.toRawBits()!=window.minimum.toRawBits()||
+                        measured(grid,"maximumDays")?.toRawBits()!=window.maximum.toRawBits()||
+                        gridCount(grid,"phaseBins")!=resolution.phaseBins||gridCount(grid,"maxWidthBins")!=resolution.maxWidthBins||
+                        grid.optString("algorithmRevision")!=(if(resolution==com.synthesis.engine.xilon.HunterBlsResolution.STANDARD)
+                            "SINTESYS_BLS_256_PHASE_V1" else "SINTESYS_BLS_512_PHASE_HALF_CELL_V1"))
+                        reject("REPLAY_GRID_WINDOW_OR_RESOLUTION_MISMATCH")
+                    // Historical omissions stay unknown; a present value must
+                    // exactly match the actual replayed spans/window/work.
+                    fun declaredDouble(name:String,value:Double)=!grid.has(name)||
+                        (grid.opt(name) as? Number)?.toDouble()?.toRawBits()==value.toRawBits()
+                    if(!declaredDouble("discoverySpanDays",spanA)||!declaredDouble("validationSpanDays",spanB)||
+                        !declaredDouble("gridDriftDays",window.gridDriftDays)||
+                        !declaredDouble("requiredGridPoints",window.requiredGridPoints)||
+                        grid.has("requestedWork")&&exactLong(grid.opt("requestedWork"))!=window.gridWork(a.size,resolution))
+                        reject("REPLAY_GRID_SPAN_REQUIRED_POINTS_OR_WORK_MISMATCH")
+                    val scope=grid.optJSONObject("gridExecutionScope")?:reject("GRID_EXECUTION_SCOPE_UNAVAILABLE")
+                    val key=com.synthesis.engine.xilon.HunterBlsCheckpoint.identity(identityInput,pass,
+                        window.minimum,window.maximum,window.gridPoints,a,resolution,checkActive)
+                    val keyHex=key.joinToString(""){"%02x".format(it)}
+                    if(keyHex!=grid.optString("spectrumIdentitySha256")||
+                        keyHex!=scope.optString("discoveryGridInputSha256"))
+                        reject("REPLAY_DISCOVERY_GRID_INPUT_IDENTITY_MISMATCH")
+                    // The worker deliberately uses STANDARD identity encoding
+                    // for the fixed B residual series even with dense A review.
+                    val bKey=com.synthesis.engine.xilon.HunterBlsCheckpoint.identity("HUNTER_FIXED_RANK_B_V1:"+keyHex,
+                        pass,window.minimum,window.maximum,window.gridPoints,b,checkActive=checkActive)
+                    val bHash=MessageDigest.getInstance("SHA-256").digest(bKey).joinToString(""){"%02x".format(it)}
+                    if(bHash!=scope.optString("validationSeriesIdentitySha256")||
+                        cadenceOrderSha256(a,checkActive)!=scope.optString("residualDiscoveryCadenceOrderSha256")||
+                        cadenceOrderSha256(b,checkActive)!=scope.optString("residualValidationCadenceOrderSha256")||
+                        exactInt(scope.opt("residualDiscoveryCadences"))!=a.size||
+                        exactInt(scope.opt("residualValidationCadences"))!=b.size)
+                        reject("REPLAY_VALIDATION_OR_RESIDUAL_CADENCE_IDENTITY_MISMATCH")
+                    val hasWeights=a.all{it.fluxError!=null&&it.fluxError.isFinite()&&it.fluxError>0.0}
+                    if(grid.optString("weightingMode")!=(if(hasWeights)"WEIGHTED_FLUX_ERR" else "UNWEIGHTED_NO_FLUX_ERR"))
+                        reject("REPLAY_WEIGHTING_MODE_MISMATCH")
+                    if(hasWeights){
+                        var sum=0.0
+                        for(row in a){val error=checkNotNull(row.fluxError);val weight=1.0/(error*error)
+                            if(!weight.isFinite()||weight<=0.0)reject("REPLAY_WEIGHTING_NUMERIC_INVALID")
+                            sum+=weight
+                        }
+                        if(!sum.isFinite()||sum<=0.0)reject("REPLAY_WEIGHTING_NUMERIC_INVALID")
+                    }
+                    verifiedGrids++
+                }
+                if(pass<maxPass){
+                    val detail=lanes.singleOrNull{exactInt(it.opt("pass"))==pass&&it.optString("lane")=="RESIDUAL_CONTINUATION"}
+                        ?.optJSONObject("detail")?:reject("REPLAY_RESIDUAL_MASK_UNAVAILABLE")
+                    val mask=detail.optJSONObject("mask")?:reject("REPLAY_RESIDUAL_MASK_UNAVAILABLE")
+                    val period=measured(mask,"periodDays")?:reject("REPLAY_RESIDUAL_MASK_INVALID")
+                    val epoch=(mask.opt("epochBtjd") as? Number)?.toDouble()?.takeIf{it.isFinite()}
+                        ?:reject("REPLAY_RESIDUAL_MASK_INVALID")
+                    val duration=measured(mask,"durationHours")?:reject("REPLAY_RESIDUAL_MASK_INVALID")
+                    if(period<=0||duration<=0||duration>=24*period)reject("REPLAY_RESIDUAL_MASK_INVALID")
+                    masks.add(com.synthesis.engine.xilon.HunterEphemeris(tic,period,epoch,duration))
+                    checkActive()
+                    engine.requireSuppliedReplayHeap(16L*(originalA.size.toLong()+originalB.size))
+                    val nextA=com.synthesis.engine.xilon.HunterResiduals.apply(originalA,masks,checkActive)
+                    val nextB=com.synthesis.engine.xilon.HunterResiduals.apply(originalB,masks,checkActive)
+                    checkActive()
+                    val gateA=com.synthesis.engine.xilon.HunterResiduals.residualGate(nextA,a,originalA.size)
+                    val gateB=com.synthesis.engine.xilon.HunterResiduals.residualGate(nextB,b,originalB.size)
+                    if(gateA!=com.synthesis.engine.xilon.HunterResiduals.ResidualGate.WITHIN||
+                        gateB!=com.synthesis.engine.xilon.HunterResiduals.ResidualGate.WITHIN||
+                        gateA.name!=detail.optString("gateA")||gateB.name!=detail.optString("gateB")||
+                        nextA.size!=exactInt(detail.opt("remainingA"))||nextB.size!=exactInt(detail.opt("remainingB")))
+                        reject("REPLAY_RESIDUAL_MASK_DATA_POLICY_MISMATCH")
+                    a=nextA;b=nextB;verifiedMasks++
+                }
+            }
+            checkActive()
+            if(verifiedGrids!=grids.size)reject("REPLAY_COMPLETED_GRID_ROSTER_MISMATCH")
+            return finish("SUPPLIED_FITS_GRID_INPUTS_MATCHED_SCOPED_PARTIAL",
+                "OUTER_ROSTER_ORIGINAL_ROW_ORDINALS_HISTORICAL_RAW_FLUX_AND_SCORE_SEARCH_NOT_INDEPENDENTLY_RECONSTRUCTED")
+        }catch(e:SuppliedFitsReplayRejected){
+            return finish("SUPPLIED_FITS_GRID_INPUT_REPLAY_UNRESOLVED",e.reason)
+        }catch(_:IOException){
+            return finish("SUPPLIED_FITS_GRID_INPUT_REPLAY_UNRESOLVED","SOURCE_READ_OR_RESOURCE_UNAVAILABLE")
+        }catch(_:IllegalArgumentException){
+            return finish("SUPPLIED_FITS_GRID_INPUT_REPLAY_UNRESOLVED","INVALID_RECEIPT_OR_NUMERIC_PREIMAGE")
+        }
     }
 
     /** Re-verify the content-addressed review bytes, then compare their

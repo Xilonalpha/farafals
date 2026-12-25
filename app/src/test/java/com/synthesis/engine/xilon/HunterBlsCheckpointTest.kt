@@ -691,7 +691,9 @@ class HunterBlsCheckpointTest {
                     .put("originalFitsRowOrdinalPreimage",org.json.JSONObject.NULL)
                     .put("independentRawFitsVerificationStatus","UNAVAILABLE_ORIGINAL_FITS_NOT_RETAINED_BY_THIS_RECEIPT"))
             return rows to org.json.JSONObject().put("lane",lane).put("filename",name).put("sector",sector)
-                .put("sha256",expectedSha).put("retainedCadences",rows.size).put("photometricProvenance",provenance)
+                .put("sha256",expectedSha).put("downloadBytes",file.length())
+                .put("fitsTableRows",table.totalRows).put("rawCadences",table.times.size)
+                .put("retainedCadences",rows.size).put("photometricProvenance",provenance)
         }
         val (a,pa)=read(aFile,aName,1,"FITS_A",aSha,18279,1325.2954950150029)
         val (b,pb)=read(bFile,bName,3,"FITS_B",bSha,12370,1385.9481910522495)
@@ -757,6 +759,9 @@ class HunterBlsCheckpointTest {
             .put("discoveryGridInputSha256",keyHex).put("validationSeriesIdentitySha256",validationHash)
         val box=result.diagnosticBox
         val scored=receipts.withCompletedBlsScore(org.json.JSONObject().put("band","STANDARD").put("pass",1)
+            .put("discoverySpanDays",spanA).put("validationSpanDays",spanB)
+            .put("gridDriftDays",window.gridDriftDays).put("requiredGridPoints",window.requiredGridPoints)
+            .put("requestedWork",window.gridWork(a.size))
             .put("minimumDays",window.minimum).put("maximumDays",window.maximum)
             .put("phaseBins",256).put("maxWidthBins",25)
             .put("requestedGridPoints",grid).put("completedGridPoints",grid).put("remainingGridPoints",0)
@@ -810,6 +815,72 @@ class HunterBlsCheckpointTest {
         changed.put("spectrumIdentitySha256","2".repeat(64))
             .put("gridExecutionScopeSha256",receipts.canonicalEvidenceSha256(changedScope))
         assertThrows(java.io.IOException::class.java){receipts.verifyDurableGridCustody(archiveRoot,wrongGrid)}
+        // Additional source-preimage proof reuses the already computed
+        // actual grid receipt. No new BLS search or scientific gate.
+        val supplied=mapOf(aName to aFile,bName to bFile)
+        val beforeReplay=committed.toString()
+        val replay=receipts.verifySuppliedFitsGridInput(committed,supplied,e)
+        assertEquals("SUPPLIED_FITS_GRID_INPUTS_MATCHED_SCOPED_PARTIAL",replay.getString("status"))
+        assertEquals(2,replay.getInt("verifiedOriginalProductCount"))
+        assertEquals(1,replay.getInt("matchedGridInputCount"))
+        assertEquals(0,replay.getInt("replayedResidualMaskCount"))
+        assertEquals("NOT_APPLICABLE_FIXED_PLAN",replay.getString("adaptiveMetadataReplayStatus"))
+        assertTrue(replay.isNull("originalFitsRowOrdinalPreimage"))
+        assertTrue(replay.isNull("historicalRawFluxPreimage"))
+        assertTrue(replay.isNull("rankableStatistic"))
+        assertTrue(replay.isNull("completeSearchFamilyMaximum"))
+        assertFalse(replay.getBoolean("calibrationEligible"))
+        assertEquals(beforeReplay,committed.toString())
+        fun unresolved(r:org.json.JSONObject=committed,inputs:Map<String,File> =supplied,reason:String,
+                       adaptive:org.json.JSONObject?=null){
+            val proof=receipts.verifySuppliedFitsGridInput(r,inputs,e,adaptive)
+            assertEquals("SUPPLIED_FITS_GRID_INPUT_REPLAY_UNRESOLVED",proof.getString("status"))
+            assertEquals(reason,proof.getString("reason"))
+            assertTrue(proof.isNull("completeSearchFamilyMaximum"))
+            assertFalse(proof.getBoolean("calibrationEligible"))
+        }
+        unresolved(inputs=mapOf(aName to aFile),reason="SUPPLIED_PRODUCT_SET_MISMATCH")
+        unresolved(inputs=mapOf(aName to bFile,bName to bFile),reason="SUPPLIED_ORIGINAL_SHA_OR_LENGTH_MISMATCH")
+        val symlink=File(temp.root,"supplied-original-link.fits")
+        java.nio.file.Files.createSymbolicLink(symlink.toPath(),aFile.toPath().toAbsolutePath())
+        unresolved(inputs=mapOf(aName to symlink,bName to bFile),reason="SUPPLIED_ORIGINAL_NOT_REGULAR_FILE")
+        val unknownProvenance=org.json.JSONObject(committed.toString())
+        unknownProvenance.getJSONArray("verifiedProducts").getJSONObject(0)
+            .getJSONObject("photometricProvenance").remove("fluxUnit")
+        unresolved(r=unknownProvenance,reason="SUPPLIED_PHOTOMETRIC_PROVENANCE_MISMATCH")
+        unresolved(r=wrongGrid,reason="REPLAY_DISCOVERY_GRID_INPUT_IDENTITY_MISMATCH")
+        fun copyRecord()=org.json.JSONObject(committed.toString())
+        fun completedGrids(r:org.json.JSONObject)=r.getJSONArray("completedGrids")
+        val duplicate=copyRecord()
+        completedGrids(duplicate).put(org.json.JSONObject(completedGrids(duplicate).getJSONObject(0).toString()))
+        unresolved(r=duplicate,reason="DUPLICATE_OR_INVALID_GRID_INPUT_IDENTITY")
+        val duplicateKey=copyRecord()
+        completedGrids(duplicateKey).put(org.json.JSONObject(completedGrids(duplicateKey).getJSONObject(0).toString())
+            .put("band","SHORT_REVIEW_ONLY"))
+        unresolved(r=duplicateKey,reason="DUPLICATE_OR_INVALID_GRID_INPUT_IDENTITY")
+        val badSpan=copyRecord()
+        completedGrids(badSpan).getJSONObject(0).put("discoverySpanDays",spanA+.1)
+        unresolved(r=badSpan,reason="REPLAY_GRID_SPAN_REQUIRED_POINTS_OR_WORK_MISMATCH")
+        val badRequired=copyRecord()
+        completedGrids(badRequired).getJSONObject(0).put("requiredGridPoints",window.requiredGridPoints+1)
+        unresolved(r=badRequired,reason="REPLAY_GRID_SPAN_REQUIRED_POINTS_OR_WORK_MISMATCH")
+        unresolved(reason="OUTER_ADAPTIVE_METADATA_CONTRADICTION",adaptive=org.json.JSONObject())
+        val missingAdaptive=copyRecord()
+        missingAdaptive.getJSONObject("selectedPlan").put("adaptiveSelectionEnabled",true)
+        val partial=receipts.verifySuppliedFitsGridInput(missingAdaptive,supplied,e)
+        assertEquals("SUPPLIED_FITS_GRID_INPUTS_MATCHED_SCOPED_PARTIAL",partial.getString("status"))
+        assertEquals("ADAPTIVE_METADATA_PREIMAGE_UNAVAILABLE",partial.getString("adaptiveMetadataReplayStatus"))
+        assertFalse(partial.getBoolean("calibrationEligible"))
+        // Technical cancellation/heap-reserve checks only. This declared
+        // synthetic mask over existing rows is NOT a recovered planet/pass.
+        val syntheticMask=listOf(HunterEphemeris(tic,2.0,a.first().btjd,1.0))
+        assertEquals(HunterResiduals.apply(a,syntheticMask),HunterResiduals.apply(a,syntheticMask,{}))
+        assertThrows(java.util.concurrent.CancellationException::class.java){
+            HunterResiduals.apply(a,syntheticMask){throw java.util.concurrent.CancellationException()}
+        }
+        assertThrows(TessFitsLightCurveEngine.FitsMemoryBudgetExceeded::class.java){
+            e.requireSuppliedReplayHeap(Long.MAX_VALUE)
+        }
         assertEquals(aSha,fileHash(aFile));assertEquals(bSha,fileHash(bFile))
     }
 

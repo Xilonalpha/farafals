@@ -177,6 +177,10 @@ class TessFitsLightCurveEngine @Inject constructor(
             throw FitsMemoryBudgetExceeded()
     }
 
+    /** Apply the same existing heap reserve to reference-array growth in
+     * independent replay; not a new photometric or search-size limit. */
+    internal fun requireSuppliedReplayHeap(workingBytes:Long)=requireFitsHeap(workingBytes)
+
     private class RosterCoverage(var complete: Boolean = true)
     private data class VerifiedCurve(val product: MastProductRef, val table: ParsedFitsTable,
                                      val rows: List<RawFitsCadence>, val bytes: Int, val sha256: String)
@@ -883,6 +887,17 @@ class TessFitsLightCurveEngine @Inject constructor(
                 if (channel.size() != length) throw java.io.EOFException("FITS staging length changed")
             }
         }
+
+    /** Research replay of a caller-owned already opened file descriptor.
+     * Same bounded FITS parser; caller supplies NOFOLLOW/opened-byte custody
+     * and keeps the channel alive for pre/post digest. No app caller changed. */
+    internal fun parseTessFitsLightCurve(channel:java.nio.channels.FileChannel,
+        checkActive:()->Unit={}):ParsedFitsTable? {
+        val length=channel.size().takeIf{it in 1..Int.MAX_VALUE.toLong()}?:return null
+        return parseLightCurve(LightCurveFitsInput(channel,length.toInt()),checkActive).also{
+            if(channel.size()!=length)throw java.io.EOFException("FITS staging length changed")
+        }
+    }
 
     private fun parseLightCurve(input: LightCurveFitsInput, checkActive: () -> Unit): ParsedFitsTable? {
         var offset = 0L

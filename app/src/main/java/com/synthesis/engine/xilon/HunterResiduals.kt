@@ -152,10 +152,17 @@ internal object HunterResiduals {
      * Full duration as half-width provides a margin around ingress and egress.
      */
     fun apply(rows: List<RawFitsCadence>, masks: List<HunterEphemeris>): List<RawFitsCadence> =
-        rows.filter { row -> masks.none { e ->
-            val t = row.btjd - e.epochBtjd
-            abs(t - round(t / e.periodDays) * e.periodDays) <= minOf(e.durationHours / 24, e.periodDays / 8)
-        } }
+        apply(rows,masks,{})
+
+    /** Same exact masking predicate/order, with cancellation for source replay. */
+    fun apply(rows:List<RawFitsCadence>,masks:List<HunterEphemeris>,checkActive:()->Unit):List<RawFitsCadence> =
+        rows.filterIndexed { index,row ->
+            if((index and 2047)==0)checkActive()
+            masks.none { e ->
+                val t = row.btjd - e.epochBtjd
+                abs(t - round(t / e.periodDays) * e.periodDays) <= minOf(e.durationHours / 24, e.periodDays / 8)
+            }
+        }.also{checkActive()}
 
     fun usable(residual: List<RawFitsCadence>, originalSize: Int): Boolean =
         residual.size >= MIN_RETAINED && residual.size >= MIN_RETAINED_FRACTION * originalSize &&
