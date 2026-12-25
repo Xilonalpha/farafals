@@ -1,0 +1,6 @@
+51ad0fe5c268bc87d600bffcdee1dbca8d93d12322c31b2b36595e3b22450303  research/mast-gaia-hats-unit-forensic-v1/forensic.py
+05a1ab7587fcf398da6b35f97f67166ba8e037d8ac1da473d4157521fbdd3553  research/mast-gaia-hats-unit-forensic-v1/test_forensic.py
+17a40694881c95a59f6c8b483c9c7e5c74a2ba1cb8b9fb2f012a33873f68d234  research/mast-gaia-hats-unit-forensic-v1/one_shot_guard.py
+ce3588852bf3bc38a3f8444a231bf6f0839f59c0eab89c6837d96b507c973d48  research/mast-gaia-hats-unit-forensic-v1/PREREG.md
+8db385aeaca3f1db8128b70d0c6d934dfb4199de728e95a2fa6f2ecac6750816  research/mast-gaia-hats-schema-v1/hats_schema.py
+df0d7d1a79052c7db11693b145fa72533f800685bc9c4a5d98e125ec28132d77  research/mast-gaia-hats-schema-v1/requirements-lock.txt
