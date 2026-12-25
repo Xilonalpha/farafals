@@ -1757,6 +1757,154 @@ class HunterTargetOutcomeReceiptTest {
 
 
 
+    @Test fun researchCaptureRetainsOriginalBytesAndFailsClosedOnMissingOrCorruptCustody(){
+        val tmp=kotlin.io.path.createTempDirectory("research-capture").toFile()
+        try {
+            val source=java.io.File(tmp,"input.fits")
+            val payload=ByteArray(97){it.toByte()}
+            source.writeBytes(payload)
+            val sha=java.security.MessageDigest.getInstance("SHA-256").digest(payload)
+                .joinToString(""){"%02x".format(it)}
+            fun capture(name:String,cap:Long=4096)=HunterResearchCustodyCapture(42L,java.io.File(tmp,name),cap)
+            val ignored=capture("ignored")
+            ignored.requireAppPrivateRoot(tmp)
+            assertTrue(ignored.acceptsOnlyRemainingFrame(listOf(10L,42L),10L))
+            assertFalse(ignored.acceptsOnlyRemainingFrame(listOf(41L,42L),10L))
+            assertFalse(ignored.acceptsOnlyRemainingFrame(listOf(42L,43L),10L))
+            assertFalse(ignored.acceptsOnlyRemainingFrame(listOf(42L),42L))
+            assertThrows(IllegalArgumentException::class.java){ignored.requireAppPrivateRoot(java.io.File(tmp,"other"))}
+            ignored.captureFits(43L,"target.fits",sha,payload.size.toLong(),source)
+            assertFalse(java.io.File(tmp,"ignored/fits").exists())
+            val good=capture("good")
+            good.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            good.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            val retained=java.io.File(tmp,"good/fits/$sha.fits")
+            assertArrayEquals(payload,retained.readBytes())
+            assertNull(good.failure)
+            assertTrue(source.delete())
+            assertArrayEquals(payload,retained.readBytes())
+            val missing=capture("missing")
+            missing.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            assertEquals("FITS_CUSTODY_FAILED",missing.failure)
+            assertFalse(java.io.File(tmp,"missing/manifest.json").exists())
+            source.writeBytes(payload)
+            val cap=capture("cap",96)
+            cap.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            assertEquals("FITS_CUSTODY_FAILED",cap.failure)
+            assertFalse(java.io.File(tmp,"cap/manifest.json").exists())
+            retained.writeBytes(ByteArray(97))
+            good.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            assertEquals("FITS_CUSTODY_FAILED",good.failure)
+            assertFalse(java.io.File(tmp,"good/manifest.json").exists())
+            val conflict=capture("conflict")
+            conflict.captureFits(42L,"target.fits",sha,payload.size.toLong(),source)
+            conflict.captureFits(42L,"target.fits","a".repeat(64),payload.size.toLong(),source)
+            assertEquals("FITS_CUSTODY_FAILED",conflict.failure)
+            val partial=capture("partial")
+            partial.captureTerminal(JSONObject().put("tic",42L).put("event","WORKER_RETURNED_PRECOMMIT")
+                .toString().toByteArray(),tmp,tmp)
+            assertEquals("TERMINAL_CUSTODY_FAILED",partial.failure)
+            assertFalse(java.io.File(tmp,"partial/manifest.json").exists())
+            val noGrid=capture("no-grid")
+            noGrid.captureTerminal(JSONObject().put("tic",42L).put("event","CURSOR_COMMITTED")
+                .put("pendingGrid",JSONObject.NULL).toString().toByteArray(),tmp,tmp)
+            assertEquals("TERMINAL_CUSTODY_FAILED",noGrid.failure)
+            assertFalse(java.io.File(tmp,"no-grid/manifest.json").exists())
+        } finally { tmp.deleteRecursively() }
+    }
+
+    @Test fun researchCapturePublishesOnlyExactLinkedSyntheticByteCustody(){
+        val tmp=kotlin.io.path.createTempDirectory("research-capture-complete").toFile()
+        try {
+            val outcomes=java.io.File(tmp,"outcomes").apply{mkdirs()}
+            val checkpoint=java.io.File(tmp,"checkpoint").apply{mkdirs()}
+            val key=ByteArray(32){7}
+            fun sha(bytes:ByteArray)=java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString(""){"%02x".format(it)}
+            val keyHex=key.joinToString(""){"%02x".format(it)}
+            val (seal,archive,status)=com.synthesis.engine.xilon.HunterFileSpectrum(
+                java.io.File(checkpoint,"score.spectrum"),key,10).use{spectrum->
+                spectrum.enableWindowCountJournal()
+                repeat(10){i->spectrum.appendWindowCounts(if(i==2).03 else 0.0,2,0,false)}
+                spectrum.commit(10,com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsPeak(2,.03,0,1,.01))
+                val ordered=checkNotNull(spectrum.completedOrderEvidence())
+                val status=checkNotNull(spectrum.completedWindowCountEvidence())
+                val stored=spectrum.archiveCompletedOrder(outcomes,ordered)
+                spectrum.archiveCompletedWindowCounts(outcomes,ordered,stored,status)
+                Triple(ordered,stored,status)
+            }
+            val grid=completeGrid("STANDARD",1).put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumDays",.6).put("maximumDays",8.0)
+            val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                .put("discoveryGridInputSha256",keyHex).put("validationSeriesIdentitySha256","a".repeat(64))
+                .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",0)
+                .put("requestedGridPoints",10).put("band","STANDARD")
+                .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                .put("residualDiscoveryCadences",2100).put("residualValidationCadences",2100)
+            grid.put("gridExecutionScope",scope).put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+            HunterTargetOutcomeReceipt.withCompletedBlsScore(grid,key,2.0,.03,"WEIGHTED_FLUX_ERR","NO_SIGNIFICANT_TRANSIT",2100)
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(grid,seal,archive)
+            val desc=com.synthesis.engine.xilon.HunterFileSpectrum.windowStatusArchiveDescriptor(seal,status)
+            HunterTargetOutcomeReceipt.withRetainedWindowStatus(grid,status,desc)
+
+            // Synthetic bytes only: validates custody, not FITS parser, astronomy or worker parity.
+            val original=byteArrayOf(1,2,3,4)
+            val source=java.io.File(tmp,"synthetic.fits").apply{writeBytes(original)}
+            val originalSha=sha(original)
+            val rosterBytes="synthetic roster bytes".toByteArray()
+            val rosterSha=sha(rosterBytes)
+            java.io.File(outcomes,"rosters").mkdir()
+            java.io.File(outcomes,"rosters/$rosterSha.roster").writeBytes(rosterBytes)
+            val reviews=java.io.File(tmp,"reviews").apply{mkdirs()}
+            val reviewBytes="synthetic review".toByteArray()
+            val reviewSha=sha(reviewBytes)
+            java.io.File(reviews,reviewSha.take(2)).mkdir()
+            java.io.File(reviews,"${reviewSha.take(2)}/$reviewSha.json").writeBytes(reviewBytes)
+            val rec=gridRecord(listOf(grid)).put("tic",42L).put("event","CURSOR_COMMITTED")
+                .put("pendingGrid",JSONObject.NULL).put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+                .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+                .put("verifiedProducts",JSONArray().put(JSONObject().put("filename","synthetic.fits")
+                    .put("lane","DISCOVERY").put("sha256",originalSha).put("downloadBytes",original.size)))
+                .put("unpromotedEvidenceSha256",JSONArray().put(reviewSha))
+                .put("selectedPlan",JSONObject().put("operationalRosterIdentity",JSONObject().put("identitySha256",rosterSha)))
+            val receipt=rec.toString().toByteArray()
+            val receiptSha=sha(receipt)
+            java.io.File(outcomes,receiptSha.take(2)).mkdir()
+            java.io.File(outcomes,"${receiptSha.take(2)}/$receiptSha.json").writeBytes(receipt)
+            val destination=java.io.File(tmp,"capture")
+            val capture=HunterResearchCustodyCapture(42L,destination,1_000_000L)
+            capture.captureFits(42L,"synthetic.fits",originalSha,original.size.toLong(),source)
+            assertTrue(source.delete())
+            capture.captureTerminal(receipt,outcomes,reviews)
+            assertNull(capture.failure)
+            val manifest=JSONObject(java.io.File(destination,"manifest.json").readText())
+            assertEquals(6,manifest.getJSONArray("files").length())
+            assertEquals(receiptSha,manifest.getString("terminalReceiptSha256"))
+            assertEquals(1,manifest.getInt("verifiedGridCount"))
+            assertFalse(manifest.getBoolean("originalInputReplayVerified"))
+            assertFalse(manifest.getBoolean("calibrationEligible"))
+            assertTrue(manifest.isNull("completeFamilyMaximum"))
+            for(i in 0 until manifest.getJSONArray("files").length()){
+                val row=manifest.getJSONArray("files").getJSONObject(i)
+                val bytes=java.io.File(destination,row.getString("path")).readBytes()
+                assertEquals(row.getString("sha256"),sha(bytes))
+                assertEquals(row.getLong("bytes"),bytes.size.toLong())
+            }
+            val missing=HunterResearchCustodyCapture(42L,java.io.File(tmp,"missing-linked"),1_000_000L)
+            source.writeBytes(original)
+            missing.captureFits(42L,"synthetic.fits",originalSha,original.size.toLong(),source)
+            val statusId=desc.identitySha256
+            assertTrue(java.io.File(outcomes,"ordered-window-counts-v1/${statusId.take(2)}/$statusId.bin").delete())
+            missing.captureTerminal(receipt,outcomes,reviews)
+            assertEquals("TERMINAL_CUSTODY_FAILED",missing.failure)
+            assertFalse(java.io.File(tmp,"missing-linked/manifest.json").exists())
+        } finally { tmp.deleteRecursively() }
+    }
+
     @Test fun independentlyRetainedGridWordsExposeTypedLocalMaximaNoFamilyRank(){
         val root=kotlin.io.path.createTempDirectory("typed-local-grid-readback").toFile()
         try {

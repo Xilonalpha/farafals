@@ -1,0 +1,64 @@
+name: Research private terminal custody actual JVM no APK V1
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-terminal-private-custody-capture-v1.yml'
+      - 'research/terminal-private-custody-capture-v1/**'
+permissions:
+  contents: read
+jobs:
+  compiled-private-custody-no-apk:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Confirm exact new immutable source and existing guards
+        run: |
+          set -euo pipefail
+          BASE=a5a99bb
+          git merge-base --is-ancestor "$BASE" HEAD
+          git diff --name-only "$BASE" HEAD -- app repair_audit gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs .env.example research/terminal-score-capture-v1 research/terminal-score-standalone-v1 research/terminal-score-adaptive-receipt-v1 .github/workflows/research-terminal-score-capture-v1.yml .github/workflows/research-terminal-score-standalone-v1.yml .github/workflows/research-terminal-score-adaptive-receipt-v1.yml | LC_ALL=C sort > "$RUNNER_TEMP/typed-changed.txt"
+          printf '%s\n' 'app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt' 'app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt' 'app/src/test/java/com/synthesis/service/worker/HunterTargetOutcomeReceiptTest.kt' | LC_ALL=C sort > "$RUNNER_TEMP/typed-expected.txt"
+          diff -u "$RUNNER_TEMP/typed-expected.txt" "$RUNNER_TEMP/typed-changed.txt"
+          echo '881090e5599035a469a5ce21798594bf01663813124858cacc12c85999845ea2  research/terminal-private-custody-capture-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/terminal-private-custody-capture-v1/SHA256SUMS.txt
+          echo EXACT_PRIVATE_CUSTODY_SOURCE_TEST_BUILD_INPUTS_AND_EXISTING_GUARD_PASS
+      - name: Execute only safe compile and actual compiled JVM JUnit
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME_21_X64:-}" && export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version 2>&1 | grep -Eq 'version "21([.]|")'
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files || { echo PREEXISTING_OR_UNREADABLE_APK_SCAN; exit 1; }
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle')
+          # Never request testDebugUnitTest; only its independently verified compilation.
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || {
+            grep -E 'RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):' "$RUNNER_TEMP/standalone-graph.log" | head -5 || true
+            echo STANDALONE_COMPILE_GRAPH_BLOCKED_NO_APK; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          if grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"; then echo AGP_TEST_EXECUTION_FORBIDDEN; exit 1; fi
+          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || {
+            grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):|RESEARCH_COMPILED_CLASSPATH_UNAVAILABLE' "$RUNNER_TEMP/standalone-compile.log" | head -20 || true
+            echo STANDALONE_ACTUAL_COMPILE_OR_METADATA_FAILED; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-compile.log"
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files || { echo UNEXPECTED_APK_FILE_BEFORE_JUNIT; exit 1; }
+          echo ACTUAL_APP_AND_UNIT_BYTECODE_READY_NO_APK
+          python3 'research/terminal-private-custody-capture-v1/run-standalone.py'
+          no_apk_files || { echo UNEXPECTED_APK_FILE_AFTER_JUNIT; exit 1; }

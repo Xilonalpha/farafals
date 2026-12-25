@@ -126,6 +126,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val session: Session?,
         val source: HunterRunSource,
         val observationGoal: HunterHeldoutStack.ObservationGoal?,
+        val researchCapture: HunterResearchCustodyCapture?,
         private val progress: suspend (HunterExecutionSnapshot) -> Unit,
     ) {
         var current = HunterExecutionSnapshot(HunterRunPhase.STARTING, source = source)
@@ -227,12 +228,28 @@ internal class HunterSurveyRunner @Inject constructor(
         session: Session?, source: HunterRunSource, sliceMillis: Long?, wait: Boolean = false,
         observationGoal: HunterHeldoutStack.ObservationGoal? = null,
         progress: suspend (HunterExecutionSnapshot) -> Unit = {},
+    ): Outcome = runInternal(session,source,sliceMillis,wait,observationGoal,null,progress)
+
+    /** Explicit experiment-only entry point; normal worker never opts in. */
+    suspend fun runResearchCapture(
+        session: Session?, source: HunterRunSource, sliceMillis: Long?, capture: HunterResearchCustodyCapture,
+        observationGoal: HunterHeldoutStack.ObservationGoal? = null,
+        progress: suspend (HunterExecutionSnapshot) -> Unit = {},
+    ): Outcome {
+        capture.requireAppPrivateRoot(context.noBackupFilesDir)
+        return runInternal(session,source,sliceMillis,false,observationGoal,capture,progress)
+    }
+
+    private suspend fun runInternal(
+        session: Session?, source: HunterRunSource, sliceMillis: Long?, wait: Boolean,
+        observationGoal: HunterHeldoutStack.ObservationGoal?, researchCapture: HunterResearchCustodyCapture?,
+        progress: suspend (HunterExecutionSnapshot) -> Unit,
     ): Outcome {
         if (wait) mutex.lock() else if (!mutex.tryLock()) return Outcome.BUSY
         try {
             val prefs = Settings.prefs(context)
             if (!Settings.current(prefs, session)) return Outcome.ABORTED
-            val state = State(prefs, session, source, observationGoal, progress)
+            val state = State(prefs, session, source, observationGoal, researchCapture, progress)
             val started = SystemClock.elapsedRealtime()
             state.publish(state.current)
             return try {
@@ -472,6 +489,9 @@ internal class HunterSurveyRunner @Inject constructor(
                     else -> "LEGACY_GROUPED_MEDIAN_V1"
                 })
             state.recordVerified(p, owned.length, owned.sha256, table.totalRows, table.times.size, points.size,provenance)
+            state.researchCapture?.captureFits(p.tic,p.filename,owned.sha256,owned.length,owned.file) {
+                ctx.ensureActive(); state.checkActive()
+            }
             // Alternate trend is optional review evidence, not a prerequisite for
             // the existing detector. Preserve the existing result when the heap
             // cannot accommodate an additional native series.
@@ -2460,11 +2480,17 @@ internal class HunterSurveyRunner @Inject constructor(
                     campaign.name, pair.name, prefs.getString(scope + "digest", null).orEmpty(),custodyVerificationCheck())
                 checkResources(payload.size)
                 HunterSignalHistory.persistUnpromoted(outcomeRoot, payload)
+                state.researchCapture?.captureTerminal(payload,outcomeRoot,
+                    File(context.noBackupFilesDir,"hunter-unpromoted-v1")) {
+                    custodyContext.ensureActive();state.checkActive()
+                }
             } catch (e: IOException) {
                 throw HunterResumableTransport.LocalStorage(e)
             }
             return Settings.commitWhileCurrent(prefs, state.session) { it.remove(pendingOutcomeKey) }
         }
+        // A research capture never opens an unrelated pending historical receipt.
+        if (state.researchCapture != null && prefs.contains(pendingOutcomeKey)) return Outcome.ABORTED
         if (!finishPendingOutcome()) return Outcome.ABORTED
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
@@ -2540,6 +2566,10 @@ internal class HunterSurveyRunner @Inject constructor(
             prefs.getLong(scope + "cursor", 0))
         // Build the deterministic ordered list once. No number-of-targets limit for a session.
         val (withheld, eligible) = roster.sorted().partition { it in bad }
+        // Do not change the normal cursor, roster, or target ordering. Refuse
+        // capture before target-specific metadata, photometry, or catalog calls.
+        if (state.researchCapture?.acceptsOnlyRemainingFrame(eligible,initialCursor) == false)
+            return Outcome.ABORTED
         checkResources()
         val rosterContext=currentCoroutineContext()
         val rosterIdentity=try {
