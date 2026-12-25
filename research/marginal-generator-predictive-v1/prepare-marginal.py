@@ -1,0 +1,13 @@
+import hashlib,pathlib,sys
+src=pathlib.Path("research/calibration-prospective/ExperimentalTerminal.kt").read_bytes()
+sha=lambda b:hashlib.sha256(b).hexdigest()
+if sha(src)!="ff611b6d56ded68fcc8b5c2714050467e69c2d850e261ba7f132c4bc5b36f072":raise ValueError("ORIGINAL_GENERATOR_PIN")
+s=src.decode("utf-8")
+a="    fun generate(d:Design,seed:Long):Generated? {\n        if(!valid(d)||seed !in 2026122501L..2026122512L)return null\n        val rng=Random(seed)"
+b="    fun generate(d:Design,seed:Long):Generated? {\n        if(!valid(d)||seed !in 2026122501L..2026122512L)return null\n        return generateVerified(d,seed)\n    }\n    // Separate bounded, public-development marginal diagnostic. This\n    // neither expands the original synthetic domain nor certifies nulls.\n    const val MARGINAL_DOMAIN=\"PUBLIC_DEVELOPMENT_MARGINAL_CONDITIONAL_POINT_FIT_V1\"\n    const val MARGINAL_ROLE=\"A_ONLY_POINT_ESTIMATE_UNMASKED_GROUPED_NO_SHARED_FACTOR\"\n    private fun validMarginal(d:Design):Boolean {\n        if(d.domain!=MARGINAL_DOMAIN||d.modelRole!=MARGINAL_ROLE||d.stars.size!=1||d.detectors.size!=1)return false\n        val s=d.stars.single();val detector=d.detectors.single()\n        return s.id.isNotBlank()&&s.detector==detector.id&&detector.id.isNotBlank()&&positive(s.tau)&&\n            positive(detector.tau)&&s.samples.size in 400..7600&&\n            s.samples.count{it.group==\"A\"} in 200..3800&&s.samples.count{it.group==\"B\"} in 200..3800&&\n            s.samples.zipWithNext().all{(a,b)->a.t<b.t&&!(a.group==\"B\"&&b.group==\"A\")}&&\n            s.samples.all{r->r.t.isFinite()&&r.group in setOf(\"A\",\"B\")&&r.quality==0&&r.admitted&&\n                positive(r.error)&&r.mean==0.0&&r.loading==0.0&&r.detectorScale==0.0&&\n                nonnegative(r.starScale)&&r.starScale.toRawBits()==s.samples.first().starScale.toRawBits()}\n    }\n    fun generateMarginalDevelopmentV1(d:Design,seed:Long):Generated? {\n        if(!validMarginal(d)||seed !in 202612260001L..202612260199L)return null\n        return generateVerified(d,seed)\n    }\n    // Exact original generator recurrence and RNG ordering, shared without\n    // editing arithmetic. Both wrappers validate their own declared domain.\n    private fun generateVerified(d:Design,seed:Long):Generated? {\n        val rng=Random(seed)"
+if s.count(a)!=1:raise ValueError("GENERATOR_ANCHOR")
+out=s.replace(a,b,1).encode("utf-8")
+if sha(out)!="9e1b1fc1744e20fb91796877f549d51534430032173d34a239f210699755e006":raise ValueError("DERIVED_GENERATOR_PIN")
+p=pathlib.Path(sys.argv[1])
+with p.open("xb") as f:f.write(out)
+print("EXACT_GENERATOR_RECURRENCE_VERSION_PIN_PASS")
