@@ -1997,6 +1997,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("A_secondaryMeasured",af.secondarySnr?.takeIf{it.isFinite()}?:JSONObject.NULL)
                 .put("B_oddEvenMeasured",bf.oddEvenSigmaDiff?.takeIf{it.isFinite()}?:JSONObject.NULL)
                 .put("B_secondaryMeasured",bf.secondarySnr?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("A_morphologyEvidenceStatus",PlanetHunterPolicy.morphologyEvidenceStatus(af.oddEvenSigmaDiff,af.secondarySnr))
+                .put("B_morphologyEvidenceStatus",PlanetHunterPolicy.morphologyEvidenceStatus(bf.oddEvenSigmaDiff,bf.secondarySnr))
                 .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff,af.secondarySnr))
                 .put("B_morphologyPass",PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff,bf.secondarySnr))
                 .put("primaryDepthPpm",bls.transitDepthPpm.takeIf{it.isFinite()}?:JSONObject.NULL)

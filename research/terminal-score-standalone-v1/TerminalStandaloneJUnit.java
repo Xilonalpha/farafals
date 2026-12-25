@@ -6,17 +6,12 @@ import org.junit.runner.notification.*;
 
 public final class TerminalStandaloneJUnit {
     private static final Set<String> EXPECTED = Set.of(
-        "resumesExactRankRosterAcrossTimeSlicesAndScopeChanges",
-        "corruptRankMustBeRecomputedBeforeCompletion",
-        "nativeEvidenceRetainsLowerRankRepeatWithoutSelectingOnB",
-        "exactByteCommitDoesNotRequireJsonPropertyOrder",
-        "actualFixedRefitExposesMeasuredZeroAndUnavailableSeparately",
-        "actualRankASealPrecedesBAndSurvivesSliceAndCorruption",
-        "unavailableRankAndNativeNoBoxDoNotBecomeZeroOrReuseOldJournal",
-        "invalidBAndCancellationCannotProduceCompletedRank",
-        "coherentRawGainExposedOnlyAfterCompletedLocalSearch"
+        "projectedCovarianceIncludesSignedCrossTermAndBothCycleDirections",
+        "incompleteAndInvalidDeletionSetsHaveNoCovarianceOrPrediction",
+        "actualAOnlyRefinementUsesFrozenSeedAndCancellationAbstains",
+        "morphologyReasonDoesNotReplaceAnyVetoOrConfirmBinary"
     );
-    private static final String TEST = "com.synthesis.service.worker.HunterAlternativeCheckpointTest";
+    private static final String TEST = "com.synthesis.engine.xilon.HunterTimingStabilityTest";
     private static void origin(String name, Path expected) throws Exception {
         Class<?> c = Class.forName(name, false, TerminalStandaloneJUnit.class.getClassLoader());
         Path actual = Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
@@ -30,6 +25,7 @@ public final class TerminalStandaloneJUnit {
             "com.synthesis.engine.xilon.RawFitsCadence",
             "com.synthesis.engine.xilon.TessFitsLightCurveEngine",
             "com.synthesis.engine.xilon.HunterCoherentShadow",
+            "com.synthesis.engine.xilon.HunterTimingStability",
             "com.synthesis.engine.xilon.AstropyBls",
             "com.synthesis.engine.xilon.PlanetHunterPolicy",
             "com.synthesis.service.worker.HunterAlternativeCheckpoint",
@@ -40,7 +36,7 @@ public final class TerminalStandaloneJUnit {
         Class<?> tc=Class.forName(TEST);
         Set<String> declared=new HashSet<>();
         for(var m:tc.getDeclaredMethods()) if(m.isAnnotationPresent(Test.class)) declared.add(m.getName());
-        if(!declared.equals(EXPECTED)) throw new IllegalStateException("EXACT_NINE_METHODS_MISMATCH");
+        if(!declared.equals(EXPECTED)) throw new IllegalStateException("EXACT_TIMING_METHODS_MISMATCH");
         System.out.println("ACTUAL_JVM_CLASS_ORIGINS_AND_EXACT_METHODS_PASS");
         Set<String> started=new HashSet<>(), finished=new HashSet<>(), failed=new HashSet<>();
         List<String> problems=new ArrayList<>();
@@ -74,12 +70,12 @@ public final class TerminalStandaloneJUnit {
         Result result=core.run(Request.aClass(tc));
         for(String m:new TreeSet<>(EXPECTED))
             System.out.println("SYNTHETIC_METHOD "+m+" "+(finished.contains(m)&&!failed.contains(m)?"PASS":"FAIL_OR_NOT_EXECUTED"));
-        if(!result.wasSuccessful()||result.getRunCount()!=9||result.getIgnoreCount()!=0||
+        if(!result.wasSuccessful()||result.getRunCount()!=4||result.getIgnoreCount()!=0||
             !started.equals(EXPECTED)||!finished.equals(EXPECTED)||!failed.isEmpty()||!problems.isEmpty()){
             for(String p:problems) System.out.println(p);
-            throw new IllegalStateException("EXACT_NINE_NOT_ALL_PASSED");
+            throw new IllegalStateException("EXACT_TIMING_METHODS_NOT_ALL_PASSED");
         }
-        System.out.println("ACTUAL_COMPILED_JVM_UNIT_9_OF_9_PASS_NO_APK");
+        System.out.println("ACTUAL_COMPILED_TIMING_JVM_UNIT_4_OF_4_PASS_NO_APK");
         System.out.println("NOT_ROBOLECTRIC_NOT_ANDROID_WORKER_NOT_FAP");
     }
 }

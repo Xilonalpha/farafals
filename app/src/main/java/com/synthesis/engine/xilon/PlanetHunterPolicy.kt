@@ -110,6 +110,15 @@ internal object PlanetHunterPolicy {
         oddEven != null && oddEven.isFinite() && oddEven in 0.0..3.0 &&
             secondary != null && secondary.isFinite() && secondary < 3.0
 
+
+    // Reason only: no alteration to passesVeto or any threshold.
+    fun morphologyEvidenceStatus(oddEven: Double?, secondary: Double?): String = when {
+        passesVeto(oddEven,secondary) -> "PASS"
+        oddEven != null && oddEven.isFinite() && oddEven>3.0 ||
+            secondary != null && secondary.isFinite() && secondary>=3.0 -> "MEASURED_THRESHOLD_BREACH_NOT_EB_CONFIRMATION"
+        else -> "MORPHOLOGY_UNAVAILABLE_OR_INVALID"
+    }
+
     fun repeatPass(status: String, covered: Int, supported: Int, controlsCovered: Boolean, control: Int): Boolean =
         status == "REPEATED" && covered >= 3 && supported == covered && controlsCovered && control == 0
 }

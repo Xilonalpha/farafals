@@ -1,10 +1,11 @@
-name: Research terminal score standalone actual JVM unit no APK
+name: Research A-only timing stability actual JVM unit no APK
 on:
   push:
     branches: [research-calibration-prospective]
     paths:
       - '.github/workflows/research-terminal-score-standalone-v1.yml'
       - 'research/terminal-score-standalone-v1/**'
+      - 'research/weak-multisector-minimax-v1/**'
 permissions:
   contents: read
 jobs:
@@ -20,18 +21,25 @@ jobs:
       - name: Confirm exact prior source and pinned standalone launcher
         run: |
           set -euo pipefail
-          BASE=d120b32a4cda1f1bcdceafc144c564fbd763ea46
+          BASE=43c26979f82a631e4d055ecbca94acd6fa53f3f9
           git merge-base --is-ancestor "$BASE" HEAD
-          git diff --exit-code "$BASE" HEAD -- app repair_audit gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs .env.example research/terminal-score-capture-v1/no-apk.gradle
+          git diff --name-only "$BASE" HEAD -- app repair_audit gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs .env.example research/terminal-score-capture-v1/no-apk.gradle | LC_ALL=C sort > "$RUNNER_TEMP/timing-changed.txt"
+          printf '%s\n' 'app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt' 'app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt' 'app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt' 'app/src/test/java/com/synthesis/engine/xilon/HunterTimingStabilityTest.kt' | LC_ALL=C sort > "$RUNNER_TEMP/timing-expected.txt"
+          diff -u "$RUNNER_TEMP/timing-expected.txt" "$RUNNER_TEMP/timing-changed.txt"
           cat >"$RUNNER_TEMP/standalone-pins.txt" <<'PINS'
           6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
-          7a1c04d8847c5642ad105644a63c728e3d1881b790e06dc47cc2f3569c891baf  research/terminal-score-standalone-v1/TerminalStandaloneJUnit.java
+          9f9b6884820de1b0e8e56a96db1152f541fdad3e3d326b823ddc0845600d2e68  research/terminal-score-standalone-v1/TerminalStandaloneJUnit.java
+          5e8cd0556be5a3d47064c2b756bb16a0ce66d3250d70e6ceea0897d158194e1d  app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt
+          b19ec47893541522ac2d6e658648d559d7723b7f4a30e2311f04bb9f8c67bb80  app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt
+          2137d9b30597a7a17255c0c4d585241727c3a2dd4935a469ddf24c1dd2f2ba7a  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          9fa8f6ba96c7a774d8a6f8e3116f662dd37ea93c76f8cd53f0ae6613ca8b8fd6  app/src/test/java/com/synthesis/engine/xilon/HunterTimingStabilityTest.kt
+          ff7987afea8e422b5bf58cc5299db373dbf25bfe52d62295e2de4bed9668f856  research/terminal-score-standalone-v1/PREREG-TIMING.md
           4debaaae9907e6ac4c12de3d3f5371040547b405e9a4af304deeea53ff766bd0  research/terminal-score-standalone-v1/run-standalone.py
           0067b26c88e67918bc61c3e9a76c0f1f5cd78f11e09ed7f10dd0069bebb67961  research/terminal-score-standalone-v1/PREREG.md
           12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
           PINS
           sha256sum --status -c "$RUNNER_TEMP/standalone-pins.txt"
-          echo EXACT_D120B32_APPLICATION_TEST_BUILD_INPUTS_AND_LAUNCHER_PASS
+          echo EXACT_TIMING_SOURCE_TEST_BUILD_INPUTS_AND_LAUNCHER_PASS
       - name: Execute only safe compile and actual compiled JVM JUnit
         run: |
           set -euo pipefail
@@ -66,3 +74,25 @@ jobs:
           echo ACTUAL_APP_AND_UNIT_BYTECODE_READY_NO_APK
           python3 'research/terminal-score-standalone-v1/run-standalone.py'
           no_apk_files || { echo UNEXPECTED_APK_FILE_AFTER_JUNIT; exit 1; }
+  minimax-design-oracle:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pinned experimental arithmetic only; no observations
+        run: |
+          set -euo pipefail
+          cat >"$RUNNER_TEMP/minimax-pins.txt" <<'PINS'
+          5dacf1a1b3f684eef414994feeabf211c329acb07e1fef3a016f07f408b5b81c  research/weak-multisector-minimax-v1/TwoSectorConditionalMinimax.kt
+          4038210fbec424c5bf01294646bc89f66741c3f0693af6902728455cece1e322  research/weak-multisector-minimax-v1/TwoSectorConditionalMinimaxOracleMain.kt
+          955bd8754f20eea15a99190ac4a52ad97366f17ea40bc6557681d0d1a21813d3  research/weak-multisector-minimax-v1/PREREG.md
+          PINS
+          sha256sum --status -c "$RUNNER_TEMP/minimax-pins.txt"
+          command -v kotlinc >/dev/null
+          kotlinc -version
+          timeout 90s kotlinc research/weak-multisector-minimax-v1/TwoSectorConditionalMinimax.kt research/weak-multisector-minimax-v1/TwoSectorConditionalMinimaxOracleMain.kt -include-runtime -d "$RUNNER_TEMP/minimax-oracle.jar"
+          timeout 15s java -jar "$RUNNER_TEMP/minimax-oracle.jar" >"$RUNNER_TEMP/minimax-oracle.log"
+          grep -Fx TWO_SECTOR_CONDITIONAL_MINIMAX_SYNTHETIC_ORACLE_PASS "$RUNNER_TEMP/minimax-oracle.log"

@@ -15,6 +15,94 @@ internal data class HunterShadowSearch(val state: String, val trialPeriods: Int 
 internal data class HunterShadowSignedDepth(val inRows: Int, val outRows: Int,
                                            val depth: Double, val weightedContrast: Double)
 
+
+// A-only conditional stability diagnostic. It is not a calibrated uncertainty interval.
+internal data class HunterTimingStabilityPoint(
+    val periodDays: Double, val epochBtjd: Double, val anchorBtjd: Double,
+    val anchorCycle: Double, val gridHalfPeriodDays: Double, val phaseHalfDays: Double,
+    val trialPeriods: Int
+) {
+    fun isValid(): Boolean = periodDays.isFinite() && periodDays>0 &&
+        epochBtjd.isFinite() && anchorBtjd.isFinite() &&
+        anchorCycle.isFinite() && abs(anchorCycle)<Math.scalb(1.0,52) &&
+        anchorCycle==round(anchorCycle) && gridHalfPeriodDays.isFinite() &&
+        gridHalfPeriodDays>=0 && phaseHalfDays.isFinite() && phaseHalfDays>=0 &&
+        trialPeriods>=2
+}
+internal data class HunterTimingProjection(
+    val cycle: Double, val minOffsetMinutes: Double, val maxOffsetMinutes: Double,
+    val conditionalScaleMinutes: Double
+)
+internal class HunterTimingStability private constructor(
+    val state: String, val full: HunterTimingStabilityPoint?,
+    val deletions: List<HunterTimingStabilityPoint>, val deletionStates: List<String>,
+    val variancePeriod: Double?=null, val varianceAnchor: Double?=null,
+    val covariancePeriodAnchor: Double?=null
+) {
+    companion object {
+        fun unavailable(state: String, full: HunterTimingStabilityPoint?=null,
+                        deletions: List<HunterTimingStabilityPoint> = emptyList(),
+                        states: List<String> = emptyList()) =
+            HunterTimingStability(state,full,deletions.toList(),states.toList())
+
+        // Covariance is constructed as a Gram matrix, not independently supplied.
+        // Four complete finite refits on A are required; the samples may be dependent.
+        fun fromDeletions(full: HunterTimingStabilityPoint,
+                          reps: List<HunterTimingStabilityPoint>,
+                          states: List<String>): HunterTimingStability {
+            if(!full.isValid() || reps.size!=4 || states.size!=4 ||
+                states.any{it!="SHADOW_LOCAL_ONLY"} || reps.any{!it.isValid()})
+                return unavailable("PARTIAL_DELETE_STABILITY",full,reps,states)
+            val mp=reps.map{it.periodDays}.average()
+            val mt=reps.map{it.anchorBtjd}.average()
+            val vp=.75*reps.sumOf{(it.periodDays-mp).pow(2)}
+            val vt=.75*reps.sumOf{(it.anchorBtjd-mt).pow(2)}
+            val cov=.75*reps.sumOf{(it.periodDays-mp)*(it.anchorBtjd-mt)}
+            if(!vp.isFinite() || !vt.isFinite() || !cov.isFinite())
+                return unavailable("NONREPRESENTABLE_COVARIANCE",full,reps,states)
+            // Cauchy-Schwarz, tested without overflowing vp*vt. Roundoff tolerance
+            // is numerical only, not a significance threshold.
+            val scale=sqrt(vp)*sqrt(vt)
+            if(!scale.isFinite() || abs(cov)>scale+8*Math.ulp(max(scale,abs(cov))))
+                return unavailable("NONREPRESENTABLE_COVARIANCE",full,reps,states)
+            return HunterTimingStability("A_BLOCK_STABILITY_DESCRIPTIVE_NOT_CI",
+                full,reps.toList(),states.toList(),vp,vt,cov)
+        }
+    }
+
+    // Only a B timestamp enters here. No B flux, noise estimate or fitted phase.
+    fun project(geometryBtjd: Double): HunterTimingProjection? {
+        val x=full ?: return null
+        if(state!="A_BLOCK_STABILITY_DESCRIPTIVE_NOT_CI" || deletions.size!=4 ||
+            variancePeriod==null || varianceAnchor==null || covariancePeriodAnchor==null ||
+            !geometryBtjd.isFinite()) return null
+        val k=round((geometryBtjd-x.anchorBtjd)/x.periodDays)
+        if(!k.isFinite() || abs(k)>=Math.scalb(1.0,52)) return null
+        val ref=x.anchorBtjd+k*x.periodDays
+        if(!ref.isFinite()) return null
+        val bounds=(listOf(x)+deletions).map {
+            val center=it.anchorBtjd+k*it.periodDays-ref
+            val pad=(abs(it.anchorCycle+k)+1)*it.gridHalfPeriodDays+it.phaseHalfDays
+            (center-pad) to (center+pad)
+        }
+        // Equivalent to V(T0)+k²V(P)+2kCov(T0,P), avoids cancellation
+        // in near perfectly anticorrelated centered replicates.
+        val mp=deletions.map{it.periodDays}.average()
+        val mt=deletions.map{it.anchorBtjd}.average()
+        val variance=.75*deletions.sumOf {
+            val delta=(it.anchorBtjd-mt)+k*(it.periodDays-mp)
+            delta*delta
+        }
+        if(!variance.isFinite() ||
+            bounds.any{!it.first.isFinite() || !it.second.isFinite()}) return null
+        val low=bounds.minOf{it.first}*1440
+        val high=bounds.maxOf{it.second}*1440
+        val scale=sqrt(variance)*1440
+        if(!low.isFinite() || !high.isFinite() || !scale.isFinite()) return null
+        return HunterTimingProjection(k,low,high,scale)
+    }
+}
+
 // Review-only: this helper can never return a production alert/candidate type.
 internal object HunterCoherentShadow {
     private const val BINS = 512
@@ -172,6 +260,64 @@ internal object HunterCoherentShadow {
             .filter { abs(firstF+it*slope-1/fit.periodDays)*span>aliasGap }
             .maxOfOrNull { scoreByF[it] }
         return HunterShadowSearch("SHADOW_LOCAL_ONLY",n,fit,rival,maximumGain,estimableTemplates,nonrepresentableTemplates)
+    }
+
+
+    /** Experimental standalone-only diagnostic: never invoked by a discovery worker.
+     * Four temporal-quarter A deletions, same original seed, midpoint and duration.
+     * Existing per-search budget and caller cancellation apply to every refit. */
+    fun timingStability(discovery: List<RawFitsCadence>, seedDays: Double,
+                        minimumDays: Double, maximumDays: Double, durationDays: Double,
+                        fullSearch: HunterShadowSearch,
+                        checkCancelled: () -> Unit = {}): HunterTimingStability {
+        checkCancelled()
+        if(fullSearch.state!="SHADOW_LOCAL_ONLY" || fullSearch.best==null)
+            return HunterTimingStability.unavailable("NO_FULL_A_FIT")
+        if(discovery.size<60 || !seedDays.isFinite() || !minimumDays.isFinite() ||
+            !maximumDays.isFinite() || !durationDays.isFinite() || durationDays<=0 ||
+            minimumDays<=0 || maximumDays<=minimumDays || seedDays !in minimumDays..maximumDays)
+            return HunterTimingStability.unavailable("INVALID_DISCOVERY")
+        val first=discovery.first().btjd; val last=discovery.last().btjd
+        val mid=(first+last)/2; val span=last-first
+        if(!mid.isFinite() || !span.isFinite() || span<=0)
+            return HunterTimingStability.unavailable("INVALID_DISCOVERY")
+        for(i in discovery.indices) {
+            if(i%1024==0) checkCancelled()
+            if(!discovery[i].btjd.isFinite() || (i>0 && discovery[i].btjd<=discovery[i-1].btjd))
+                return HunterTimingStability.unavailable("INVALID_DISCOVERY")
+        }
+        val f0=1/min(maximumDays,seedDays*1.003)
+        val f1=1/max(minimumDays,seedDays*.997)
+        fun point(s: HunterShadowSearch, anchor: Double): HunterTimingStabilityPoint? {
+            val p=s.best ?: return null
+            if(s.state!="SHADOW_LOCAL_ONLY" || s.trialPeriods<2 ||
+                !p.periodDays.isFinite() || p.periodDays<=0) return null
+            val half=(f1-f0)/(s.trialPeriods-1)/2
+            val f=1/p.periodDays
+            if(!half.isFinite() || half<=0 || f<=half) return null
+            val grid=max(abs(1/(f-half)-p.periodDays),abs(1/(f+half)-p.periodDays))
+            val cycle=round((anchor-p.midTransitBtjd)/p.periodDays)
+            return HunterTimingStabilityPoint(p.periodDays,p.midTransitBtjd,
+                p.midTransitBtjd+cycle*p.periodDays,cycle,grid,p.periodDays/(2*BINS),s.trialPeriods)
+                .takeIf{it.isValid()}
+        }
+        val full=point(fullSearch,mid)
+            ?: return HunterTimingStability.unavailable("NO_ESTIMABLE_FULL_GRID")
+        val reps=mutableListOf<HunterTimingStabilityPoint>()
+        val states=mutableListOf<String>()
+        for(k in 0..3) {
+            checkCancelled()
+            val retained=discovery.filterIndexed { i,x ->
+                if(i%1024==0) checkCancelled()
+                min(3,floor(4*(x.btjd-first)/span).toInt())!=k
+            }
+            if(retained.size==discovery.size) { states+="EMPTY_BLOCK"; continue }
+            val s=search(retained.filter{it.btjd<mid},retained.filter{it.btjd>=mid},
+                seedDays,minimumDays,maximumDays,doubleArrayOf(durationDays),checkCancelled)
+            states+=s.state
+            point(s,full.anchorBtjd)?.let{reps+=it}
+        }
+        return HunterTimingStability.fromDeletions(full,reps,states)
     }
 
     // Freeze candidate shape and timing; this records signed evidence, never standard deviations/FAP.
