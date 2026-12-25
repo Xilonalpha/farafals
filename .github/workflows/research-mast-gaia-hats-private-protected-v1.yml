@@ -8,6 +8,8 @@ on:
 permissions:
   contents: read
   actions: read
+env:
+  HATS_MANIFEST_SHA256: 704988d1f0b1037b14aeaeaa4f2f70256dbfed4b1e5862db2db7d8c1fae1749f
 jobs:
   prepare:
     if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
@@ -24,22 +26,13 @@ jobs:
         with:
           python-version: '3.12.12'
       - name: Pinned source and runtime
-        run: |
-          set -euo pipefail
-          echo '03db55182e0b7c233935aac595569b35d56253b273b6f54dcf28076567b8230f  research/mast-gaia-hats-private-protected-v1/SHA256SUMS.txt' | sha256sum -c -
-          sha256sum --status -c research/mast-gaia-hats-private-protected-v1/SHA256SUMS.txt
-          sha256sum --status -c research/mast-gaia-hats-private-bulk-v1/SHA256SUMS.txt
-          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
-          case "$(/usr/bin/openssl version)" in 'OpenSSL 3.'*) ;; *) exit 1 ;; esac
-          python -m venv "$RUNNER_TEMP/hats-protected-venv"
-          "$RUNNER_TEMP/hats-protected-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r research/mast-gaia-hats-schema-v1/requirements-lock.txt
-          "$RUNNER_TEMP/hats-protected-venv/bin/python" -m pip check
-          echo "HATS_PY=$RUNNER_TEMP/hats-protected-venv/bin/python" >> "$GITHUB_ENV"
+        run: bash research/mast-gaia-hats-private-protected-v1/preflight.sh
       - name: Hermetic encryption and isolation synthetic tests
         if: hashFiles('research/mast-gaia-hats-private-protected-v1/LIVE-ONCE.json') == ''
         run: |
           set -euo pipefail
           timeout 120s "$HATS_PY" -B research/mast-gaia-hats-private-protected-v1/test_protected.py
+          timeout 30s "$HATS_PY" -B research/mast-gaia-hats-private-protected-v1/test_workflow.py
       - name: Verify exact prior synthetic proof
         id: guard
         if: hashFiles('research/mast-gaia-hats-private-protected-v1/LIVE-ONCE.json') != ''
@@ -69,17 +62,7 @@ jobs:
         with:
           python-version: '3.12.12'
       - name: Pinned source and runtime
-        run: |
-          set -euo pipefail
-          echo '8fb5e9c0e584605793bb5515d9032524b45f7e7755a88b95172d491222e18a87  research/mast-gaia-hats-private-protected-v1/SHA256SUMS.txt' | sha256sum -c -
-          sha256sum --status -c research/mast-gaia-hats-private-protected-v1/SHA256SUMS.txt
-          sha256sum --status -c research/mast-gaia-hats-private-bulk-v1/SHA256SUMS.txt
-          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
-          case "$(/usr/bin/openssl version)" in 'OpenSSL 3.'*) ;; *) exit 1 ;; esac
-          python -m venv "$RUNNER_TEMP/hats-protected-venv"
-          "$RUNNER_TEMP/hats-protected-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r research/mast-gaia-hats-schema-v1/requirements-lock.txt
-          "$RUNNER_TEMP/hats-protected-venv/bin/python" -m pip check
-          echo "HATS_PY=$RUNNER_TEMP/hats-protected-venv/bin/python" >> "$GITHUB_ENV"
+        run: bash research/mast-gaia-hats-private-protected-v1/preflight.sh
       - name: One approved confidential roster run
         timeout-minutes: 330
         env:

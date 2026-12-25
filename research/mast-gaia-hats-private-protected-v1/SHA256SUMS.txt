@@ -1,6 +1,8 @@
 f9814b12b407c17d148facb51301f56310c9254f03c0c731c88882f3957e4aaf  research/mast-gaia-hats-private-protected-v1/protected.py
 c67ed0c325bf1ecfc265e8b53cc11ba23484ec7bbaf23018a9fc044e0f1146a3  research/mast-gaia-hats-private-protected-v1/one_shot_guard.py
 ada8533554bdba84b6013a0f952eecf4965b70a537f5692332fe5123bae2499c  research/mast-gaia-hats-private-protected-v1/test_protected.py
-7b846b36b462f09d6a2b3439ee561db43368a9549de5c00105214edfcaf59920  research/mast-gaia-hats-private-protected-v1/README.md
+ab94709d45e6eba428ef0020109d7a78e9c5436cf276804451486ad19bca4ad0  research/mast-gaia-hats-private-protected-v1/README.md
 3a28a5dec6771f5ef06e3508123da5ae7240b751375aecdb6bb8ac044a068d3d  research/mast-gaia-hats-private-bulk-v1/SHA256SUMS.txt
 35228c3fb4451ddbbcec432c685e9f40064bc95b8053d114b4e148205d1ac38a  research/mast-gaia-hats-private-bulk-v1/bulk.py
+478c13e568b64ffd3177c684ea44ccca34075bd5240a397de46e3dd2881a9046  research/mast-gaia-hats-private-protected-v1/preflight.sh
+d7bb791bee9794d117c74721644c76e39ce2779b2c885594624619ebc62dbbb4  research/mast-gaia-hats-private-protected-v1/test_workflow.py
