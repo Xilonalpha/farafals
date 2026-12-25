@@ -1,0 +1,4 @@
+ab4df8c2968b0667b96d34c19f3258a3616d25909af7a1c7a867d157df906489  research/fpp-evidence-convergence-v1/PREREG.md
+947d730406b20e4638ec9d2620a8b03e0cd05c1fb86d1c46f43026184886000e  research/fpp-evidence-convergence-v1/run_convergence.py
+4d39abed46ed0ea6710273d8f759eb26a9a4f52181ee72e49701843bd9b9e1cf  research/fpp-evidence-convergence-v1/test_convergence.py
+c8e11301b757f9a9ae81d36f728223a2336f4cd4137bafa2afe9ffdc0437ec88  research/fpp-evidence-convergence-v1/weight_diagnostics.py
