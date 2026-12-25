@@ -18,7 +18,7 @@ jobs:
         shell: bash
         working-directory: research/calibration-prospective/prf-model-v1
     env:
-      EXPECTED: 'b17c69e800de8ef228be6f34a766fbcf778a4cc3d40a3f285727310aede4870a'
+      EXPECTED: 'b8cbbff2259ddf0fd5410a0ff93c7157292a7fb91103d10e4bfa2c3daa261bc8'
       PIP_NO_CACHE_DIR: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       PIP_DEFAULT_TIMEOUT: '20'

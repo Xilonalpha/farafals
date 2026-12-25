@@ -141,7 +141,14 @@ def validate_grid_header(h,r):
         if k in h:need(number(h,k)==v,"HEADER_IDENTITY")
     for j,key in ((1,"col"),(2,"row")):
         pix=declared_interval(h,f"CRPIX{j}P");val=declared_interval(h,f"CRVAL{j}P");step=declared_interval(h,f"CDELT{j}P")
-        need(step[0]>0 and step[0]<=Fraction(1,9)<=step[1],"HEADER_IDENTITY")
+        nominal=Fraction(1,9)
+        need(step[0]>0 and step[0]<=nominal<=step[1],"HEADER_IDENTITY")
+        # Each of 117 centers is at most 58 steps from index 59.
+        # The entire decimal step interval must uniquely identify the nominal
+        # lattice at that span, not merely contain 1/9. Half a nominal
+        # subpixel is the nearest-grid ambiguity boundary, not a physical
+        # uncertainty or a fitted tolerance.
+        need(58*max(abs(d-nominal) for d in step)<nominal/2,"HEADER_IDENTITY")
         center=[v+(59-p)*d for v in val for p in pix for d in step]
         need(min(center)<=Fraction(r[key])<=max(center),"HEADER_IDENTITY")
 def phases(arr):

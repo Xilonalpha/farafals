@@ -34,10 +34,13 @@ class Fixture(unittest.TestCase):
         self.assertEqual(r["check_pass"],0);self.assertEqual(r["check_missing"],2)
         self.assertEqual(r["data_pass"],0);self.assertEqual(r["data_missing"],2)
     def test_grid_identity_and_competing_matrix(self):
-        for k,v in (("CAMERA",3),("CCD",2),("CRVAL1P",1581.0),("CDELT2P",.1),("PC1_2P",.1),("CTYPE1P","RA---TAN")):
-            self.reject(lambda p,u:p.header.__setitem__(k,v),"HEADER_IDENTITY")
+        for k,v in (("CAMERA",3),("CCD",2),("CRVAL1P",1581.0),("CDELT2P",.1),("CDELT2P",.11),("PC1_2P",.1),("CTYPE1P","RA---TAN")):
+            with self.subTest(hdu="primary",key=k,value=v):
+                self.reject(lambda p,u:p.header.__setitem__(k,v),"HEADER_IDENTITY")
+        self.assertEqual(self.call(lambda p,u:p.header.__setitem__("CDELT2P",.111))["check_pass"],2)
         for k,v in (("CRVAL1P",1581.0),("CDELT2P",.1),("CTYPE1P","RAWX"),("WCSAXESP",2)):
-            self.reject(lambda p,u:u.header.__setitem__(k,v),"HEADER_IDENTITY")
+            with self.subTest(hdu="uncertainty",key=k,value=v):
+                self.reject(lambda p,u:u.header.__setitem__(k,v),"HEADER_IDENTITY")
         def full_uncertainty(p,u):
             for k in g.PHYSICAL_KEYS:
                 if k in p.header:u.header[k]=p.header[k]
