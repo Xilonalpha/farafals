@@ -55,6 +55,8 @@ data class InternationalCatalogEvidence(
                     if (scopeReachedEnd == true) "provider returned an empty continuation; not a persistent catalogue snapshot or source exclusion."
                     else "continuation incomplete" + (continuationAfter?.let { key -> " after $key" } ?: "") + "."
             },
+            if(catalog=="Exoplanet.eu"&&scopeReachedEnd==true&&pagesReceived==null)
+                "Complete bulk response transferred and CSV parser reached EOF; not a persistent catalogue snapshot or source exclusion." else null,
             restoredPages?.takeIf { it > 0 }?.let { "$it pages restored from the device checkpoint; original retrieval times retained." },
             continuationReason?.let { "Continuation status: $it." },
             providerAttempts.takeIf { it.isNotEmpty() }?.let { "Provider attempts: ${it.joinToString("; ")}." },
@@ -233,7 +235,10 @@ internal object InternationalCatalogAudit {
                         names.map { record.get(it).trim() }
                     }, ra, dec, response.request.url.toString())
                     require((result.responseRows ?: 0) > 0) { "Empty bulk CSV export" }
-                    result
+                    // Only this successful post-exhaustion branch marks the
+                    // complete response scope, not an HTTP response or null.
+                    // Invalid positional rows still retain INCOMPLETE status.
+                    result.copy(scopeReachedEnd=true)
                 }
             }
         } finally {

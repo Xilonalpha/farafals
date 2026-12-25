@@ -5,6 +5,40 @@ import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 class HunterTargetOutcomeJsonExportTest {
+    @Test fun immutablePrehistoryCandidateProofIsSeparatelyClassifiedAndRawBytesRetained(){
+        val root=kotlin.io.path.createTempDirectory("prehistory-export-test").toFile()
+        try {
+            fun product(file:String,sha:String,sector:Int)=JSONObject().put("filename",file).put("sha256",sha).put("sector",sector)
+            val a=JSONArray(listOf(product("a.fits","a".repeat(64),1)))
+            val b=JSONArray(listOf(product("b.fits","b".repeat(64),2)))
+            val row=JSONObject().put("tic",123).put("campaign","INDEX_ROSTER").put("searchPass",1)
+                .put("measurement","BLIND_BLS_A_HELDOUT_FIXED_EPHEMERIS_B").put("period",1.4)
+                .put("epoch",3000).put("duration",2.4).put("catalogDisposition","NO_CATALOG_MATCH")
+                .put("catalogCoverage",JSONObject()).put("B_supported",3).put("B_covered",3)
+                .put("pixelAndExternalVetting",JSONObject().put("identitySha256","c".repeat(64))
+                    .put("pixels",JSONArray()).put("field",JSONObject().put("catalogs",JSONArray())))
+                .put("discoveryProducts",a).put("validationProducts",b)
+                .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+                .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            fun proof(raw:String)=HunterTargetOutcomeReceipt.prehistoryCandidateEvidence(123,"INDEX_ROSTER","PAIR","input",
+                "revision",JSONObject(),1,raw,true,a,b)
+            val good=proof(row.toString()).toString()
+            val hash=HunterSignalHistory.persistUnpromoted(root,good.toByteArray(Charsets.UTF_8))
+            val invalid=proof(row.put("fap",0.001).toString()).toString()
+            HunterSignalHistory.persistUnpromoted(root,invalid.toByteArray(Charsets.UTF_8))
+            val snap=PlanetHunterEvidenceExport.Snapshot(null,null,"","",0,0,1,unpromotedDirectory=root)
+            val out=JsonParser.parseString(PlanetHunterEvidenceExport.json(snap)).asJsonObject
+            assertEquals(1L,out["unpromoted_signal_receipt_count"].asLong)
+            assertEquals(1L,out["unpromoted_signal_rejected_count"].asLong)
+            val item=out.getAsJsonArray("unpromoted_signal_receipts").single().asJsonObject
+            assertEquals(hash,item["verified_unpromoted_receipt_sha256"].asString)
+            assertEquals(good,item["raw_receipt_json"].asString)
+            assertEquals("PREHISTORY_CANDIDATE_RAW_EVIDENCE_NOT_A_CONFIRMED_PLANET",item["export_classification"].asString)
+            assertTrue(PlanetHunterEvidenceExport.csv(snap).contains("verified_prehistory_candidate_receipt"))
+            assertFalse(PlanetHunterEvidenceExport.csv(snap).contains("0.001"))
+        } finally {root.deleteRecursively()}
+    }
+
     @Test fun coveragePriorityPlanExportsRankedMembersSeparatelyFromOperationalRoster(){
         val root=kotlin.io.path.createTempDirectory("priority-export-test").toFile()
         try{

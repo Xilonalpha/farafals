@@ -37,8 +37,9 @@ internal object PlanetHunterEvidenceExport {
     /** Use exactly the same raw-byte, structural and probability-scope checks
      * for JSON and CSV target outcome export. Legacy V1 receipts with no FPP,
      * NFPP or grid-maximum fields remain valid historical evidence. */
-    private fun targetOutcomes(s: Snapshot, consume: (String,String,JsonObject) -> Unit): HunterTargetOutcomeReceipt.ReadSummary =
-        HunterTargetOutcomeReceipt.forEachVerified(s.targetOutcomeDirectory) { hash,raw ->
+    private fun targetOutcomes(s: Snapshot, consume: (String,String,JsonObject) -> Unit): HunterTargetOutcomeReceipt.ReadSummary {
+        val verifier=HunterTargetOutcomeReceipt.OperationalExportVerifier(s.targetOutcomeDirectory,s.unpromotedDirectory)
+        return HunterTargetOutcomeReceipt.forEachVerified(s.targetOutcomeDirectory) { hash,raw ->
             val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
                 HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_TARGET_OUTCOME_V1" &&
                     HunterEvidenceIdentity.text(it,"coverageClaim")=="PARTIAL_WORKER_RECEIPT_NOT_COMPLETE_CALIBRATION_ENDPOINT" &&
@@ -48,6 +49,9 @@ internal object PlanetHunterEvidenceExport {
                     HunterEvidenceIdentity.localProbabilityScope(it) &&
                     (!it.has("terminalFamilyEndpoint") || runCatching {
                         HunterTargetOutcomeReceipt.validTerminalEndpointForExport(JSONObject(raw))
+                    }.getOrDefault(false)) &&
+                    (!it.has("operationalBinaryEndpoint") || runCatching {
+                        HunterTargetOutcomeReceipt.validOperationalBinaryForExport(JSONObject(raw),verifier)
                     }.getOrDefault(false)) &&
                     (!it.has("analysisLaneTrace") ||
                         it.get("analysisLaneTrace")?.takeIf{ e -> e.isJsonObject }?.asJsonObject?.let { trace ->
@@ -65,6 +69,7 @@ internal object PlanetHunterEvidenceExport {
             }
             if (row==null) false else {consume(hash,raw,row);true}
         }
+    }
 
     private fun rejectedSelected(s: Snapshot): Int = if (s.savedReview != null && review(s) == null) 1 else 0
     private fun quarantineKeys(s: Snapshot): Int = s.allStoredSignals.keys.count { it.startsWith("signal_legacy_quarantine_") }
@@ -150,7 +155,9 @@ internal object PlanetHunterEvidenceExport {
     private fun unpromoted(s: Snapshot, consume: (String,String,JsonObject)->Unit) =
         HunterTargetOutcomeReceipt.forEachVerified(s.unpromotedDirectory){hash,raw->
             val row=HunterEvidenceIdentity.obj(raw)?.takeIf {
-                HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_UNPROMOTED_V1" &&
+                (HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_UNPROMOTED_V1" ||
+                    HunterEvidenceIdentity.text(it,"schema")=="SINTESYS_HUNTER_PREHISTORY_CANDIDATE_V1" &&
+                    runCatching { HunterTargetOutcomeReceipt.validPrehistoryCandidateEvidenceForExport(JSONObject(raw)) }.getOrDefault(false)) &&
                     (HunterEvidenceIdentity.integer(it,"tic") ?: 0L)>0L &&
                     it.get("diagnostic")?.isJsonObject==true &&
                     HunterEvidenceIdentity.localProbabilityScope(it, allowLegacyNullStatus = true)
@@ -291,7 +298,8 @@ internal object PlanetHunterEvidenceExport {
                 addProperty("sha_scope","UTF8_ORIGINAL_RECEIPT_FILE_BYTES")
                 addProperty("raw_receipt_json",raw)
                 addProperty("fits_bytes_rechecked_on_export",false)
-                addProperty("export_classification","UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
+                addProperty("export_classification",if(HunterEvidenceIdentity.text(row,"schema")=="SINTESYS_HUNTER_PREHISTORY_CANDIDATE_V1")
+                    "PREHISTORY_CANDIDATE_RAW_EVIDENCE_NOT_A_CONFIRMED_PLANET" else "UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
                 add("receipt",row)
             },output)
         }
@@ -383,11 +391,12 @@ internal object PlanetHunterEvidenceExport {
         val unpromotedAudit=unpromoted(s){hash,raw,record->
             val values=MutableList(columns.size){""}
             fun field(k:String,v:String){values[columns.indexOf(k)]=v}
-            field("evidence_status","UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
+            val prehistory=HunterEvidenceIdentity.text(record,"schema")=="SINTESYS_HUNTER_PREHISTORY_CANDIDATE_V1"
+            field("evidence_status",if(prehistory)"PREHISTORY_CANDIDATE_RAW_EVIDENCE_NOT_A_CONFIRMED_PLANET" else "UNPROMOTED_SIGNAL_REVIEW_NOT_A_CONFIRMED_PLANET")
             field("fap_status","UNAVAILABLE_NOT_ESTIMATED")
             field("fpp_status","UNAVAILABLE_NOT_ESTIMATED")
             field("nfpp_status","UNAVAILABLE_NOT_ESTIMATED")
-            field("source_scope","verified_unpromoted_receipt")
+            field("source_scope",if(prehistory)"verified_prehistory_candidate_receipt" else "verified_unpromoted_receipt")
             field("tic",numberOrText(record,"tic"))
             field("campaign",numberOrText(record,"campaign"))
             field("analysisRevision",numberOrText(record,"analysisRevision"))

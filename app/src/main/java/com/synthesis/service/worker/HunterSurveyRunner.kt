@@ -610,9 +610,10 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private suspend fun classify(
         p: HunterPair, state: State, checkpoints: File, inputDigest: String,
-        campaign: HunterDiscoveryCampaign, sliceExpired: () -> Boolean,
+        campaign: HunterDiscoveryCampaign, seedPair:String, sliceExpired: () -> Boolean,
     ): Search {
         require(campaign != HunterDiscoveryCampaign.SINGLE_DIP_REVIEW)
+        state.analysisTrace.note("MONO_SCREEN","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
         val preflight = if (campaign != HunterDiscoveryCampaign.INDEX_ROSTER) {
             state.analysisTrace.note("CAMPAIGN_PREFLIGHT","STARTED_OUTCOME_UNRESOLVED",atPass=0)
             catalogue(p, state).also { state.analysisTrace.note("CAMPAIGN_PREFLIGHT","RETURNED_CATALOG_COVERAGE",it.coverage(p.tic),0) }
@@ -677,6 +678,7 @@ internal class HunterSurveyRunner @Inject constructor(
             val receipt = JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
                         .put("receiptWriterBuild", receiptWriterBuild())
                 .put("tic",p.tic).put("campaign",campaign.name).put("reviewLane",lane)
+                .put("seedPair",seedPair).put("reviewPass",state.analysisTrace.activePass())
                 .put("analysisRevision",HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION)
                 .put("inputIdentity",inputDigest).put("inputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
                 .put("discoveryProducts",a.receipt()).put("validationProducts",holdout.receipt())
@@ -726,7 +728,12 @@ internal class HunterSurveyRunner @Inject constructor(
             val availableB = residualB ?: holdout.data
             val spanB = availableB.last().btjd - availableB.first().btjd
             val standard = HunterResiduals.periodWindow(baseline, spanB, pass)
-                ?: return terminal(Kind.RESIDUAL_INSUFFICIENT)
+                ?: run {
+                    state.analysisTrace.note("STANDARD","NO_ELIGIBLE_WINDOW",JSONObject()
+                        .put("reason","STANDARD_PERIOD_WINDOW_UNAVAILABLE").put("discoverySpanDays",baseline)
+                        .put("validationSpanDays",spanB))
+                    return terminal(Kind.RESIDUAL_INSUFFICIENT)
+                }
             // Fixed A ephemeris; per-sector model sensitivity only. These conditional
             // errors are not calibrated and do not change repeatPass or promotion.
             fun pooledEvidence(period: Double, epoch: Double, duration: Double,
@@ -1272,18 +1279,20 @@ internal class HunterSurveyRunner @Inject constructor(
                 val shortWindow=HunterResiduals.periodWindow(baseline,spanB,pass,shortBand=true)
                 val ultraWindow=HunterResiduals.ultraWindow(baseline,spanB,pass)
                 if(shortWindow==null){
-                    state.analysisTrace.note("SHORT_REVIEW_ONLY","NO_ELIGIBLE_WINDOW")
+                    state.analysisTrace.note("SHORT_REVIEW_ONLY","NO_ELIGIBLE_WINDOW",JSONObject()
+                        .put("reason","DECLARED_PERIOD_WINDOW_UNAVAILABLE"))
                     state.analysisTrace.note("SHORT_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
                 }
                 if(ultraWindow==null){
-                    state.analysisTrace.note("ULTRA_REVIEW_ONLY","NO_ELIGIBLE_WINDOW")
+                    state.analysisTrace.note("ULTRA_REVIEW_ONLY","NO_ELIGIBLE_WINDOW",JSONObject()
+                        .put("reason","DECLARED_PERIOD_WINDOW_UNAVAILABLE"))
                     state.analysisTrace.note("ULTRA_FIXED_B_REVIEW","NOT_RUN_NO_ELIGIBLE_WINDOW")
                 }
                 val bands=listOfNotNull(shortWindow,ultraWindow)
                 for (short in bands) {
                     val fixedLane=if(short.minimum<HunterResiduals.SHORT_MIN_PERIOD_DAYS)
                         "ULTRA_FIXED_B_REVIEW" else "SHORT_FIXED_B_REVIEW"
-                    val (fit, count) = scanWindow(short, shortReview = true)
+                    val (fit, count, shortKey) = scanWindow(short, shortReview = true)
                     val box = fit.diagnosticBox
                     val maskContext = currentCoroutineContext()
                     val maskedReview = box?.let {
@@ -1307,6 +1316,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
                         .put("status",fit.detectionStatus).put("minimumDays",short.minimum).put("maximumDays",short.maximum)
                         .put("requestedGridPoints",short.gridPoints).put("completedGridPoints",count)
+                        .put("spectrumIdentitySha256",shortKey.joinToString(""){"%02x".format(it)})
                         .put("dominantTrial",box?.let {
                             JSONObject().put("trialPeriodDays",it.periodDays).put("epochBtjd",it.epochBtjd)
                                 .put("durationHours",it.durationHours).put("depthPpm",it.depthPpm)
@@ -1411,7 +1421,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 if (!progress.complete) throw reviewPending("ASTROPY_TIME_SLICE","ASTROPY_REFIT",
                     JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
-                return summarizeNativeTrialEvidence(result,progress).also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)) }
+                return summarizeNativeTrialEvidence(result,progress).also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
+                    .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)}).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)) }
             }
             fun coverageReview(period: Double, epoch: Double, hours: Double,
                                checkActive: () -> Unit): JSONObject {
@@ -1482,7 +1493,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 if (!results.complete) throw reviewPending("ALTERNATE_TIME_SLICE","ALTERNATE_REFIT",
                     JSONObject().put("completedAlternatives",results.outcomes.size).put("requiredAlternatives",results.required))
-                state.analysisTrace.note("ALTERNATE_REFIT","RANKS_RETURNED",JSONObject().put("requested",results.required).put("returned",results.outcomes.size))
+                state.analysisTrace.note("ALTERNATE_REFIT","RANKS_RETURNED",JSONObject().put("requested",results.required).put("returned",results.outcomes.size).put("estimable",results.outcomes.count{it.optJSONObject("box")!=null})
+                    .put("coveredRanks",results.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,false)}))
                 val shadow = org.json.JSONArray(results.outcomes.mapNotNull { it.optJSONObject("box") })
                 return trace.put("alternateBoxTrials",shadow)
                     .put("alternateRankOutcomes",org.json.JSONArray(results.outcomes))
@@ -1665,16 +1677,21 @@ internal class HunterSurveyRunner @Inject constructor(
             fun dominantTrialEvidence() = JSONObject().put("trialPeriodDays",local.periodDays)
                 .put("epochBtjd",local.epochBtjd).put("durationHours",local.durationHours)
                 .put("depthPpm",bls.transitDepthPpm).put("uncalibratedSde",bls.uncensoredSde ?: JSONObject.NULL)
-            if(previousMaskMatches.isNotEmpty()) return terminal(Kind.DUPLICATE_REVIEW,
-                JSONObject().put("scope","DUPLICATE_RESIDUAL_ORBITAL_REVIEW_NOT_PROMOTED")
-                    .put("reason","MATCHES_PREVIOUS_MASK").put("pass",pass)
-                    .put("dominantTrial",dominantTrialEvidence())
-                    .put("matchedMasks",org.json.JSONArray(previousMaskMatches.map{(prior,m)->
-                        JSONObject().put("periodDays",prior.periodDays).put("epochBtjd",prior.epochBtjd)
-                            .put("durationHours",prior.durationHours).put("multiplier",m.multiplier)
-                            .put("relativePeriodError",m.relativePeriodError)
-                            .put("phaseErrorDays",m.maximumPhaseErrorDays)
-                    })).put("alternativeStatus","NOT_EVALUATED_AFTER_DUPLICATE_MASK"))
+            if(previousMaskMatches.isNotEmpty()){
+                val matchedMasks=org.json.JSONArray(previousMaskMatches.map{(prior,m)->
+                    JSONObject().put("periodDays",prior.periodDays).put("epochBtjd",prior.epochBtjd)
+                        .put("durationHours",prior.durationHours).put("multiplier",m.multiplier)
+                        .put("relativePeriodError",m.relativePeriodError)
+                        .put("phaseErrorDays",m.maximumPhaseErrorDays)
+                })
+                state.analysisTrace.note("DUPLICATE_MASK_POLICY","MATCHED_PREVIOUS_MASK",
+                    JSONObject().put("matchedMasks",matchedMasks).put("dominantTrial",dominantTrialEvidence()))
+                return terminal(Kind.DUPLICATE_REVIEW,
+                    JSONObject().put("scope","DUPLICATE_RESIDUAL_ORBITAL_REVIEW_NOT_PROMOTED")
+                        .put("reason","MATCHES_PREVIOUS_MASK").put("pass",pass)
+                        .put("dominantTrial",dominantTrialEvidence()).put("matchedMasks",matchedMasks)
+                        .put("alternativeStatus","NOT_EVALUATED_AFTER_DUPLICATE_MASK"))
+            }
 
             state.analysisTrace.note("CATALOG_ASSOCIATION","STARTED_OUTCOME_UNRESOLVED")
             val sources = catalog ?: catalogue(p, state).also { catalog = it }
@@ -1748,7 +1765,22 @@ internal class HunterSurveyRunner @Inject constructor(
                     HunterStatus.of(Kind.HARMONIC_REVIEW)
                 else -> null
             }
-            state.analysisTrace.note("STANDARD_FIXED_B_AND_MORPHOLOGY","NUMERICAL_GATE_RETURNED",JSONObject().put("B_status",held.status).put("B_covered",held.covered).put("B_supported",held.supported).put("gateFailure",failure?.encode() ?: JSONObject.NULL))
+            state.analysisTrace.note("STANDARD_FIXED_B_AND_MORPHOLOGY","NUMERICAL_GATE_RETURNED",JSONObject().put("B_status",held.status).put("B_covered",held.covered).put("B_supported",held.supported)
+                .put("B_controlCoverage",held.hasControlCoverage).put("B_controlHits",held.control)
+                .put("requiredEvents",HunterResiduals.requiredEvents(pass))
+                .put("A_oddEvenMeasured",af.oddEvenSigmaDiff?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("A_secondaryMeasured",af.secondarySnr?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("B_oddEvenMeasured",bf.oddEvenSigmaDiff?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("B_secondaryMeasured",bf.secondarySnr?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(af.oddEvenSigmaDiff,af.secondarySnr))
+                .put("B_morphologyPass",PlanetHunterPolicy.passesVeto(bf.oddEvenSigmaDiff,bf.secondarySnr))
+                .put("primaryDepthPpm",bls.transitDepthPpm.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("A_secondaryDepthPpm",af.secondaryDepthPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("A_secondaryConditionalErrorPpm",af.secondaryErrorPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("B_secondaryDepthPpm",bf.secondaryDepthPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("B_secondaryConditionalErrorPpm",bf.secondaryErrorPpm?.takeIf{it.isFinite()}?:JSONObject.NULL)
+                .put("thirdAliasConflictReached",failure?.kind==Kind.HARMONIC_REVIEW)
+                .put("gateFailure",failure?.encode() ?: JSONObject.NULL))
             val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
             val maskEligibleMatches = trustedMatches.filter { (event, _) ->
                 HunterWindowEvidence.catalogFitPredatesHoldout(event.fitLastSector, firstHoldoutSector)
@@ -1842,6 +1874,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("reviewStatus",it.opt("status") ?: JSONObject.NULL)
                         .put("identitySha256",it.opt("identitySha256")?:JSONObject.NULL)
                         .put("reviewBytesSha256",sha(it.toString().toByteArray(Charsets.UTF_8)))
+                        .put("canonicalReviewSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(it))
                         .put("pixelStatusReceipts",pix?.let{entries->org.json.JSONArray((0 until entries.length()).map{i->
                             val px=entries.getJSONObject(i)
                             JSONObject().put("sector",px.opt("sector")).put("status",px.opt("status"))
@@ -1890,6 +1923,26 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("fap","UNAVAILABLE_NOT_ESTIMATED"))
                     state.checkActive()
                 }
+                if(reason in setOf(Kind.A_ECLIPSE_WARNING,Kind.B_ECLIPSE_WARNING)){
+                    val physics=evidence.optJSONObject("occultationPhysicsReview")
+                    state.analysisTrace.note("ECLIPSE_PHYSICS_POLICY",
+                        if(reviewScope==HunterEclipseReviewScope.NOT_APPLICABLE)"NOT_APPLICABLE_TO_DECLARED_POLICY" else "REVIEW_RETURNED",
+                        JSONObject().put("scope",reviewScope.name).put("status",physics?.opt("status")?:JSONObject.NULL)
+                            .put("responseSha256",physics?.opt("responseSha256")?:JSONObject.NULL)
+                            .put("rawReviewSha256",physics?.let{sha(it.toString().toByteArray(Charsets.UTF_8))}?:JSONObject.NULL)
+                            .put("canonicalReviewSha256",physics?.let(HunterTargetOutcomeReceipt::canonicalEvidenceSha256)?:JSONObject.NULL))
+                }
+                if(reason in setOf(Kind.B_NOT_RECOVERED,Kind.B_PARTIAL,Kind.B_CONTROL_ALERT,
+                    Kind.A_ECLIPSE_WARNING,Kind.B_ECLIPSE_WARNING,Kind.HARMONIC_REVIEW)){
+                    state.analysisTrace.note("TERMINAL_LOCAL_GATE","LOCAL_B_GATE_STOP_NO_MASK",
+                        JSONObject().put("gateFailure",reason.name).put("canContinue",false)
+                            .put("eclipseReviewScope",reviewScope.name))
+                    state.analysisTrace.note("RESIDUAL_CONTINUATION","POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+                        JSONObject().put("reason",reason.name))
+                    if(reviewScope!=HunterEclipseReviewScope.PHYSICS_AND_SPATIAL_REVIEW_ONLY)
+                        state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+                            JSONObject().put("reason",reason.name).put("eclipseReviewScope",reviewScope.name))
+                }
                 return terminal(reason,evidence)
             }
             fun matchRecords(items: List<Pair<CatalogueEvent, com.synthesis.engine.xilon.HunterTceMatch>>) =
@@ -1900,6 +1953,9 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("phaseErrorDays", m.maximumPhaseErrorDays).put("phaseToleranceDays", m.allowedPhaseErrorDays)
                         .put("predictedLongEvents", m.predictedLongEvents)
                         .put("atLeastTwoLongCyclesWithPairedTimingCoverage", event in coveredEvents)
+                        .put("fitLastSector",event.fitLastSector?:JSONObject.NULL)
+                        .put("firstHoldoutSector",firstHoldoutSector)
+                        .put("catalogFitPredatesHoldout",HunterWindowEvidence.catalogFitPredatesHoldout(event.fitLastSector,firstHoldoutSector))
                         .put("timingBasis", when {
                             event.timing == null && event in coveredEvents -> "EXOMAST_POINT_EPHEMERIS_REDETECTION_HEURISTIC"
                             event.timing == null -> "EXOMAST_TIMING_COVERAGE_UNRESOLVED"
@@ -1926,8 +1982,8 @@ internal class HunterSurveyRunner @Inject constructor(
             // A trusted prior event can supply a historical mask despite a local
             // failure. Preserve that failed pass before it can disappear from
             // the next residual iteration; this does not promote or alert it.
-            if(failure!=null) retainPassReview(retainedMaskDecision("LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY"),
-                "REJECTED_RESIDUAL_PASS")
+            val rejectedPassProof=if(failure!=null) retainPassReview(retainedMaskDecision("LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY"),
+                "REJECTED_RESIDUAL_PASS") else null
             // Even a numerical pass can be a periodic variable. If ALL fixed-A
             // sector model comparisons prefer a sinusoid, perform the same
             // resumable A-ranked alternative search otherwise used after a failed
@@ -1935,7 +1991,32 @@ internal class HunterSurveyRunner @Inject constructor(
             if (failure == null && harmonicGroup == HunterFixedBoxHarmonicReview.GroupReview.ALL_FAVOR_HARMONIC) {
                 harmonicEvidence.put("alternativeSearchTriggered",true)
                     .put("alternativeEvidence",unvalidatedAlternatives("COMPETING_HARMONIC_BOTH_GROUPS"))
-            } else harmonicEvidence.put("alternativeSearchTriggered",false)
+            } else {
+                harmonicEvidence.put("alternativeSearchTriggered",false)
+                if(failure==null){
+                    val why=when{
+                        !native->"NON_NATIVE_HARMONIC_REVIEW_DISABLED"
+                        pass>1->"FIRST_PASS_ONLY_HARMONIC_REVIEW"
+                        harmonicGroup==HunterFixedBoxHarmonicReview.GroupReview.NOT_ALL_FAVOR_HARMONIC->"HARMONIC_NOT_ALL_FAVOR"
+                        else->null
+                    }
+                    if(why!=null)state.analysisTrace.note("ALTERNATE_REFIT",
+                        "NOT_APPLICABLE_TO_NOMINATION_POLICY",JSONObject().put("reason",why))
+                    else state.analysisTrace.note("ALTERNATE_REFIT","HARMONIC_MODEL_UNRESOLVED")
+                }
+            }
+            if(native&&failure==null){
+                if(pass==1){
+                    val sectors=org.json.JSONArray((a.sectors.zip(harmonicA)+holdout.sectors.zip(harmonicB)).map{(sector,fit)->
+                        JSONObject().put("sector",sector.product.sector).put("fitsSha256",sector.observation.digest)
+                            .put("harmonicMinusBoxWhiteLogLikelihood",fit?.harmonicMinusBoxWhiteLogLikelihood?:JSONObject.NULL)
+                    })
+                    state.analysisTrace.note("HARMONIC_MODEL_REVIEW","FIXED_A_MODEL_REVIEW_RETURNED",JSONObject()
+                        .put("groupReview",harmonicGroup.name).put("sectors",sectors)
+                        .put("alternativeSearchTriggered",harmonicEvidence.getBoolean("alternativeSearchTriggered")))
+                }else state.analysisTrace.note("HARMONIC_MODEL_REVIEW","NOT_APPLICABLE_TO_DECLARED_POLICY",
+                    JSONObject().put("reason","FIRST_PASS_ONLY_HARMONIC_REVIEW"))
+            }
             val vettingReceipt = if (failure == null) spatialReview() else null
             if (failure == null) rows += JSONObject()
                     .put("astropyBls",nativePeriodReview())
@@ -1984,6 +2065,35 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
                 .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt", System.currentTimeMillis())
 
+            if(failure==null){
+                val candidate=rows.last()
+                val raw=candidate.toString()
+                val alertEligible=HunterExoMast.needsManualReview(disposition)
+                val evidence=HunterTargetOutcomeReceipt.prehistoryCandidateEvidence(p.tic,campaign.name,seedPair,inputDigest,
+                    HunterDiscoveryCampaign.PERIODIC_REVIEW_REVISION,receiptWriterBuild(),pass,raw,alertEligible,
+                    a.receipt(),holdout.receipt())
+                val bytes=evidence.toString().toByteArray(Charsets.UTF_8)
+                checkResources(bytes.size)
+                state.checkActive()
+                val proof=try {
+                    state.recordUnpromoted(HunterSignalHistory.persistUnpromoted(File(context.noBackupFilesDir,"hunter-unpromoted-v1"),bytes))
+                }catch(e:IOException){throw HunterResumableTransport.LocalStorage(e)}
+                state.analysisTrace.note("PREHISTORY_CANDIDATE","CANDIDATE_RETURNED",JSONObject()
+                    .put("tic",p.tic).put("pass",pass).put("period",local.periodDays)
+                    .put("epoch",local.epochBtjd).put("duration",local.durationHours)
+                    .put("catalogDisposition",disposition.name).put("alertEligible",alertEligible)
+                    .put("candidateBytesSha256",sha(raw.toByteArray(Charsets.UTF_8))).put("candidateProofSha256",proof))
+            }
+
+            fun stopHarmonicMask():Search {
+                val evidence=retainedMaskDecision("HARMONIC_ONLY_NO_RESIDUAL_MASK")
+                state.analysisTrace.note("RESIDUAL_CONTINUATION","POLICY_STOPPED_HARMONIC_ONLY",JSONObject()
+                    .put("reason","HARMONIC_ONLY_NO_RESIDUAL_MASK")
+                    .put("trustedCatalogMatches",evidence.optJSONArray("trustedCatalogMatches"))
+                    .put("dominantTrial",dominantTrialEvidence()))
+                return terminal(Kind.HARMONIC_REVIEW,evidence)
+            }
+
             // Externally identified signals may be masked even if the local held-out test
             // cannot confirm them. They are not saved as independently recovered in that case.
             // An unmatched signal supplies a mask only after passing its own held-out check.
@@ -1991,15 +2101,30 @@ internal class HunterSurveyRunner @Inject constructor(
                 // In the blind campaigns the residual series is defined solely by the
                 // fit in A, not by catalogue ephemerides or by flux from B.
                 if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
-                    return terminal(Kind.HARMONIC_REVIEW,retainedMaskDecision("HARMONIC_ONLY_NO_RESIDUAL_MASK"))
+                    return stopHarmonicMask()
                 local
             } else if (uniqueEarlierAlias == null) {
                 if (trustedMatches.any { it.second.multiplier > 1 } && trustedMatches.none { it.second.multiplier == 1 })
-                    return terminal(Kind.HARMONIC_REVIEW,retainedMaskDecision("HARMONIC_ONLY_NO_RESIDUAL_MASK"))
+                    return stopHarmonicMask()
                 local
             } else {
                 val (event, match) = uniqueEarlierAlias
                 HunterResiduals.knownTransitMask(local, event.ephemeris, match)
+            }
+            val maskBasis=if(campaign!=HunterDiscoveryCampaign.INDEX_ROSTER||uniqueEarlierAlias==null)
+                "LOCAL_A_EPHEMERIS" else "PRIOR_CATALOG_ALIAS"
+            if(campaign==HunterDiscoveryCampaign.INDEX_ROSTER&&(failure!=null||uniqueEarlierAlias!=null)){
+                val proof=if(failure!=null)checkNotNull(rejectedPassProof) else
+                    retainPassReview(retainedMaskDecision("PRIOR_CATALOG_ALIAS_MASK_POLICY"),"CATALOG_ALIAS_MASK_APPLIED")
+                state.analysisTrace.note("KNOWN_MASK_POLICY","VERIFIED_PRIOR_CATALOG_MASK_SELECTED",JSONObject()
+                    .put("proofSha256",proof).put("localNumericalDecision",failure?.encode()?:JSONObject.NULL)
+                    .put("firstHoldoutSector",firstHoldoutSector).put("maskBasis",maskBasis)
+                    .put("maskEligibleMatches",matchRecords(maskEligibleMatches))
+                    .put("trustedCatalogMatches",matchRecords(trustedMatches))
+                    .put("dominantTrial",dominantTrialEvidence()))
+                if(failure!=null)for(lane in listOf("ASTROPY_REFIT","ALTERNATE_REFIT","SPATIAL_AND_EXTERNAL_VETTING"))
+                    state.analysisTrace.note(lane,"POLICY_SKIPPED_AFTER_KNOWN_CATALOG_MASK",
+                        JSONObject().put("reason","LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY"))
             }
             state.analysisTrace.note("RESIDUAL_CONTINUATION","STARTED_OUTCOME_UNRESOLVED")
             masks += mask
@@ -2007,7 +2132,10 @@ internal class HunterSurveyRunner @Inject constructor(
             val nextB = HunterResiduals.apply(holdout.data, masks)
             val gateA = HunterResiduals.residualGate(nextA, residualA, a.data.size)
             val gateB = HunterResiduals.residualGate(nextB, independent, holdout.data.size)
-            state.analysisTrace.note("RESIDUAL_CONTINUATION","MASK_DATA_POLICY_EVALUATED",JSONObject().put("gateA",gateA.name).put("gateB",gateB.name).put("remainingA",nextA.size).put("remainingB",nextB.size))
+            state.analysisTrace.note("RESIDUAL_CONTINUATION","MASK_DATA_POLICY_EVALUATED",JSONObject().put("gateA",gateA.name).put("gateB",gateB.name).put("remainingA",nextA.size).put("remainingB",nextB.size)
+                .put("maskBasis",maskBasis)
+                .put("mask",JSONObject().put("periodDays",mask.periodDays).put("epochBtjd",mask.epochBtjd)
+                    .put("durationHours",mask.durationHours)))
             if (gateA != HunterResiduals.ResidualGate.WITHIN || gateB != HunterResiduals.ResidualGate.WITHIN)
                 return terminal(Kind.RESIDUAL_INSUFFICIENT, JSONObject().put("scope", "RESIDUAL_NOT_SEARCHED")
                     .put("reason", "MASK_DATA_POLICY").put("nextPass", pass + 1)
@@ -2239,6 +2367,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("cadenceSeconds",120).put("seedIndexReceipts",seedIndexes)
                 .put("seedTargetScope",rosterScope).put("seedTargetCount",roster.size)
                 .put("operationalRosterIdentity",rosterIdentity).put("coveragePriorityPlan",priorityPlan)
+                .put("eligibleRosterOrdinal",eligible.binarySearch(tic).takeIf{it>=0}?:JSONObject.NULL)
+                .put("rosterRecordOrdinal",eligible.binarySearch(tic).takeIf{it>=0}?.let{rank->
+                    val blocked=withheld.binarySearch(tic)
+                    if(blocked<0)rank.toLong()+(-blocked.toLong()-1L) else null
+                }?:JSONObject.NULL)
+                .put("eligibleRosterMemberTic",eligible.binarySearch(tic).takeIf{it>=0}?.let{eligible[it]}?:JSONObject.NULL)
+                .put("adaptiveSelectionEnabled",pair.adaptive)
             state.startTargetEvidence(tic)
             // Content-addressed records survive last-summary replacement. They
             // are not candidate history and never enter a FAP denominator.
@@ -2273,6 +2408,8 @@ internal class HunterSurveyRunner @Inject constructor(
                             spare>=size.toLong()*8+4L*1024*1024
                         } catch(_:Unavailable){false}
                     }))
+                record.put("preHistoryOperationalAlertEligibleCount",preHistoryEligible?:JSONObject.NULL)
+                record.put("operationalBinaryEndpoint",HunterTargetOutcomeReceipt.operationalBinaryEndpoint(record))
                 val payload = record.toString().toByteArray(Charsets.UTF_8)
                 checkResources(payload.size)
                 return try {
@@ -2347,7 +2484,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 ?.forEach { it.deleteRecursively() }
             val result = try {
                 if (mono) screenMono(tic, monoProducts, state)
-                else classify(requireNotNull(p), state, targetCheckpoints, digest, campaign) {
+                else classify(requireNotNull(p), state, targetCheckpoints, digest, campaign, pair.name) {
                     HunterExecutionPolicy.sliceExpired(SystemClock.elapsedRealtime(), started, sliceMillis)
                 }
             } catch (pending: PendingGrid) {

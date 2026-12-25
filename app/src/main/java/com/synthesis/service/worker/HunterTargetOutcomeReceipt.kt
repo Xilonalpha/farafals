@@ -2,6 +2,9 @@ package com.synthesis.service.worker
 
 import org.json.JSONArray
 import org.json.JSONObject
+import com.synthesis.engine.xilon.HunterOccultationPhysics
+import com.synthesis.engine.xilon.InternationalCatalogAudit
+import com.synthesis.engine.xilon.tessPairedTargetPixelUri
 import java.security.MessageDigest
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -486,7 +489,14 @@ internal object HunterTargetOutcomeReceipt {
         fun closePass(reason:String, continues:Boolean=false){
             require(reason.isNotBlank())
             states.entries.filter{it.key.pass==pass && it.value.optString("status")=="NOT_REACHED_OR_POLICY_UNRESOLVED"}
-                .map{it.key}.forEach{k->record(k.pass,k.name,"NOT_VISITED_BEFORE_PASS_BRANCH_END",
+                .map{it.key}.forEach{k->record(k.pass,k.name,
+                    if(reason=="A_BELOW_THRESHOLD"&&!continues&&k.name in setOf("STANDARD_FIXED_B_AND_MORPHOLOGY",
+                        "CATALOG_ASSOCIATION","SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION"))
+                        "POLICY_SKIPPED_AFTER_DISCOVERY_GATE"
+                    else if(reason=="DUPLICATE_REVIEW"&&!continues&&k.name in setOf("ASTROPY_REFIT","ALTERNATE_REFIT",
+                        "STANDARD_FIXED_B_AND_MORPHOLOGY","CATALOG_ASSOCIATION","SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION")&&
+                        states[Lane(pass,"DUPLICATE_MASK_POLICY")]?.optString("status")=="MATCHED_PREVIOUS_MASK")
+                        "POLICY_SKIPPED_AFTER_DUPLICATE_MASK" else "NOT_VISITED_BEFORE_PASS_BRANCH_END",
                     JSONObject().put("reason",reason).put("continuesResidual",continues))}
             record(pass,"PASS_BRANCH_END",if(continues)"RESIDUAL_CONTINUES" else "WORKER_BRANCH_RETURNED",
                 JSONObject().put("reason",reason))
@@ -526,6 +536,7 @@ internal object HunterTargetOutcomeReceipt {
             note(lane,if(complete) "GRID_RETURNED_COMPLETE" else "GRID_RETURNED_INCOMPLETE",small,p)
             if(complete)grids.add(small)
         }
+        fun activePass():Int=pass
         fun completedGrids():List<JSONObject> = grids.map{JSONObject(it.toString())}
         fun snapshot():JSONObject=JSONObject()
             .put("scope","OBSERVED_CURRENT_ATTEMPT_LANES_NOT_FULL_FAMILY")
@@ -591,6 +602,10 @@ internal object HunterTargetOutcomeReceipt {
             .put("sourceBytesVerificationRequired",true).put("calibrationEligible",false)
     }
 
+    private fun exactLong(value:Any?):Long? =
+        (value as? Number)?.toString()?.toBigDecimalOrNull()?.let{
+            try{it.longValueExact()}catch(_:ArithmeticException){null}
+        }
     private fun exactInt(value:Any?):Int? =
         (value as? Number)?.toString()?.toBigDecimalOrNull()?.let{
             try{it.intValueExact()}catch(_:ArithmeticException){null}
@@ -603,6 +618,416 @@ internal object HunterTargetOutcomeReceipt {
         if(a==null)return null
         return (0 until a.length()).map{i->a.opt(i) as? String?:return null}
     }
+    private fun orbitalSignature(row:JSONObject?,periodKey:String="periodDays"):String? {
+        if(row==null)return null
+        val values=listOf(periodKey,"epochBtjd","durationHours").map{key->
+            (row.opt(key) as? Number)?.toString()?.toBigDecimalOrNull()
+                ?.takeIf{it.toDouble().isFinite()}?:return null
+        }
+        if(values[0].signum()<=0||values[2].signum()<=0||
+            values[2].toDouble()>=24.0*values[0].toDouble())return null
+        return hashText(values.joinToString(":"){it.stripTrailingZeros().toPlainString()})
+    }
+    private fun duplicateMaskSignatures(rows:JSONArray?):List<String>? =
+        arrayObjects(rows)?.map{r->
+            if(exactInt(r.opt("multiplier"))?.let{it>=1}!=true||
+                listOf("relativePeriodError","phaseErrorDays").any{(r.opt(it) as? Number)?.toDouble()?.let{v->v.isFinite()&&v>=0}!=true})
+                return null
+            orbitalSignature(r)?:return null
+        }?.takeIf{it.isNotEmpty()&&it.distinct().size==it.size}
+
+    private fun trustedHarmonicSignatures(rows:JSONArray?):List<String>? =
+        arrayObjects(rows)?.map{r->
+            val source=r.optString("source");val event=r.optString("event");val sha=r.optString("sha256")
+            val ratio=exactInt(r.opt("multiple"))
+            val orbit=orbitalSignature(r)
+            if(source!="EXOMAST_TCE"||event.isBlank()||!sha.matches(identityPattern)||ratio==null||ratio<=1||
+                orbit==null||r.opt("atLeastTwoLongCyclesWithPairedTimingCoverage")!=true||
+                exactInt(r.opt("predictedLongEvents"))?.let{it>=2}!=true||
+                r.opt("localPeriodIsLonger") !is Boolean||
+                listOf("relativePeriodError","phaseErrorDays","phaseToleranceDays").any{
+                    (r.opt(it) as? Number)?.toDouble()?.let{v->v.isFinite()&&v>=0}!=true
+                })return null
+            hashText(JSONArray(listOf(source,event,sha,ratio,orbit,r.opt("localPeriodIsLonger"))).toString())
+        }?.takeIf{it.isNotEmpty()&&it.distinct().size==it.size}
+
+    /** A diagnostic rank must actually have fixed-B observations and
+     * covered controls to count as complete receipt evidence. This does
+     * not make its score significant or promote its candidate. */
+    fun rankHasObservationalCoverage(row:JSONObject,astropy:Boolean):Boolean {
+        val box=row.optJSONObject("box")?:return false
+        if(row.optString("outcome")!="BOX_TESTED")return false
+        val status=box.optString(if(astropy)"fixedBStatus" else "holdoutStatus")
+        val covered=exactInt(box.opt(if(astropy)"coveredB" else "holdoutCovered"))?:return false
+        val supported=exactInt(box.opt(if(astropy)"supportedB" else "holdoutSupported"))?:return false
+        return status in setOf("REPEATED","PARTIAL","ONE_EVENT","NOT_RECOVERED","CONTROL_ALERT")&&
+            covered>0&&supported in 0..covered&&
+            box.opt(if(astropy)"B_controlCoverage" else "hasControlCoverage")==true&&
+            box.opt("A_morphologyPass") is Boolean&&box.opt("B_morphologyPass") is Boolean
+    }
+
+    private fun priorMaskMatches(rows:JSONArray?,firstHoldout:Int):List<JSONObject>? =
+        arrayObjects(rows)?.map{r->
+            val source=r.optString("source");val sha=r.optString("sha256");val event=r.optString("event")
+            val ratio=exactInt(r.opt("multiple"));val last=exactInt(r.opt("fitLastSector"))
+            val orbit=orbitalSignature(r)
+            if(source!="EXOMAST_TCE"||!sha.matches(identityPattern)||event.isBlank()||orbit==null||
+                ratio==null||ratio<1||last==null||last<=0||last>=firstHoldout||
+                exactInt(r.opt("firstHoldoutSector"))!=firstHoldout||r.opt("catalogFitPredatesHoldout")!=true||
+                r.opt("atLeastTwoLongCyclesWithPairedTimingCoverage")!=true||
+                exactInt(r.opt("predictedLongEvents"))?.let{it>=2}!=true||
+                listOf("relativePeriodError","phaseErrorDays","phaseToleranceDays").any{
+                    (r.opt(it) as? Number)?.toDouble()?.let{v->v.isFinite()&&v>=0}!=true
+                })return null
+            JSONObject().put("identity",hashText(JSONArray(listOf(source,event,sha,ratio,last,firstHoldout,orbit)).toString()))
+                .put("orbitSignature",orbit).put("ratio",ratio)
+        }?.takeIf{it.isNotEmpty()&&it.map{x->x.optString("identity")}.distinct().size==it.size}
+
+    private fun observedRejectedGate(gate:JSONObject?,decision:String,allowAWarningNonrepeat:Boolean=false):Boolean {
+        if(gate==null)return false
+        val kind=decision.removePrefix("hunter1|")
+        if(kind !in setOf("B_NOT_RECOVERED","B_PARTIAL","B_CONTROL_ALERT","A_ECLIPSE_WARNING","B_ECLIPSE_WARNING","HARMONIC_REVIEW"))return false
+        val covered=exactInt(gate.opt("B_covered"))?:return false
+        val supported=exactInt(gate.opt("B_supported"))?:return false
+        val required=exactInt(gate.opt("requiredEvents"))?:return false
+        val controls=exactInt(gate.opt("B_controlHits"))?:return false
+        if(gate.optString("gateFailure")!=decision||gate.opt("B_controlCoverage")!=true||
+            required<=0||covered<required||supported !in 0..covered||controls<0)return false
+        if(kind in setOf("A_ECLIPSE_WARNING","B_ECLIPSE_WARNING","HARMONIC_REVIEW")){
+            // Unknown morphology is never a measured warning. These Booleans
+            // are the actual existing numerical gates from the worker.
+            if(listOf("A_oddEvenMeasured","A_secondaryMeasured","B_oddEvenMeasured","B_secondaryMeasured")
+                .any{(gate.opt(it) as? Number)?.toDouble()?.isFinite()!=true})return false
+            if(allowAWarningNonrepeat&&kind=="A_ECLIPSE_WARNING"){
+                val validStop=when(gate.optString("B_status")){
+                    "NOT_RECOVERED"->supported==0&&controls==0
+                    "PARTIAL"->supported in 1 until covered&&controls==0
+                    "CONTROL_ALERT"->controls>0
+                    else->false
+                }
+                return validStop&&gate.opt("A_morphologyPass")==false
+            }
+            if(gate.optString("B_status")!="REPEATED"||supported!=covered||controls!=0)return false
+            return when(kind){
+                "A_ECLIPSE_WARNING"->gate.opt("A_morphologyPass")==false
+                "B_ECLIPSE_WARNING"->gate.opt("A_morphologyPass")==true&&gate.opt("B_morphologyPass")==false
+                else->gate.opt("A_morphologyPass")==true&&gate.opt("B_morphologyPass")==true&&gate.opt("thirdAliasConflictReached")==true
+            }
+        }
+        return gate.optString("B_status")==kind.removePrefix("B_")&&
+            (kind!="B_NOT_RECOVERED"||supported==0)&&(kind!="B_PARTIAL"||supported in 1 until covered)&&
+            (kind!="B_CONTROL_ALERT"||controls>0)
+    }
+
+    private fun sameJsonScalar(a:Any?,b:Any?):Boolean {
+        if(a is Number&&b is Number)
+            return a.toString().toBigDecimalOrNull()?.compareTo(b.toString().toBigDecimalOrNull()?:return false)==0
+        return a==b
+    }
+
+    /** Streaming, typed canonical evidence hash. Stable across JSONObject
+     * insertion order and numerically identical JSON round trips. The raw
+     * containing receipt retains its separate byte SHA-256. */
+    fun canonicalEvidenceSha256(value:Any?):String {
+        val md=MessageDigest.getInstance("SHA-256")
+        val sink=object:java.io.OutputStream(){override fun write(b:Int)=Unit}
+        java.io.DataOutputStream(java.security.DigestOutputStream(sink,md)).use{out->
+            fun text(v:String){val b=v.toByteArray(Charsets.UTF_8);out.writeInt(b.size);out.write(b)}
+            fun visit(v:Any?){
+                when(v){
+                    null,JSONObject.NULL->out.writeByte(0)
+                    is JSONObject->{out.writeByte(1);val keys=v.keys().asSequence().toList().sorted()
+                        out.writeInt(keys.size);for(k in keys){text(k);visit(v.opt(k))}}
+                    is JSONArray->{out.writeByte(2);out.writeInt(v.length());for(i in 0 until v.length())visit(v.opt(i))}
+                    is Number->{out.writeByte(3);text(v.toString().toBigDecimal().stripTrailingZeros().toString())}
+                    is Boolean->{out.writeByte(4);out.writeBoolean(v)}
+                    is String->{out.writeByte(5);text(v)}
+                    else->throw IllegalArgumentException("Unrecognized evidence scalar")
+                }
+            }
+            visit(value)
+        }
+        return md.digest().joinToString(""){"%02x".format(it)}
+    }
+
+    private data class VettingBinding(val identity:String,val period:Double,val primary:Double,
+        val products:List<JSONObject>)
+    private fun vettingBinding(record:JSONObject,proof:JSONObject,pass:Int):VettingBinding? {
+        val plan=record.optJSONObject("selectedPlan")?:return null
+        val admitted=arrayObjects(record.optJSONArray("verifiedProducts"))?:return null
+        val byFile=admitted.associateBy{it.optString("filename")}
+        if(byFile.size!=admitted.size)return null
+        val a=strings(plan.optJSONArray("discoveryFiles"))?:return null
+        val b=strings(plan.optJSONArray("validationFiles"))?:return null
+        val expected=a.map{"A" to it}+b.map{"B" to it}
+        if(a.isEmpty()||b.isEmpty()||expected.size!=admitted.size)return null
+        val products=arrayObjects(proof.optJSONArray("selectedProducts"))?:return null
+        if(products.size!=expected.size)return null
+        val tic=record.optLong("tic")
+        val fixed=proof.optJSONObject("fixedEphemeris")?:return null
+        val grid=arrayObjects(record.optJSONArray("completedGrids"))?.singleOrNull{
+            it.optString("band")=="STANDARD"&&exactInt(it.opt("pass"))==pass
+        }?:return null
+        fun num(o:JSONObject,k:String)=(o.opt(k) as? Number)?.toDouble()?.takeIf{it.isFinite()}
+        val period=num(fixed,"periodDays")?:return null
+        val epoch=num(fixed,"epochBtjd")?:return null
+        val hours=num(fixed,"durationHours")?:return null
+        val primary=num(grid,"winnerDepthPpm")?:return null
+        if(tic<=0||fixed.optLong("tic")!=tic||period<=0||hours<=0||hours>=24*period||primary<=0||primary>=1e6||
+            !sameJsonScalar(fixed.opt("periodDays"),grid.opt("winnerPeriodDays"))||
+            !sameJsonScalar(fixed.opt("epochBtjd"),grid.opt("winnerEpochBtjd"))||
+            !sameJsonScalar(fixed.opt("durationHours"),grid.opt("winnerDurationHours")))return null
+        for(i in products.indices){
+            val p=products[i];val (group,name)=expected[i];val row=byFile[name]?:return null
+            if(p.optLong("tic")!=tic||p.optString("group")!=group||p.optString("filename")!=name||
+                row.optString("lane")!="FITS_$group"||exactInt(p.opt("sector"))!=exactInt(row.opt("sector"))||
+                !p.optString("sha256").matches(identityPattern)||p.optString("sha256")!=row.optString("sha256"))return null
+        }
+        val id=hashText(buildString{
+            append("hunter-vetting-v4-rectangular|$tic|$period|$epoch|$hours")
+            for(p in products)append("|${p.optString("group")}:${exactInt(p.opt("sector"))}:${p.optString("filename")}:${p.optString("sha256")}")
+        })
+        return VettingBinding(id,period,primary,products)
+    }
+
+    private fun providerNumber(row:JSONObject,key:String):Double? =
+        when(val v=row.opt(key)){
+            is Number->v.toDouble()
+            is String->v.toDoubleOrNull()
+            else->null
+        }?.takeIf{it.isFinite()}
+
+    /** Actual producer of the conditional physics/provider receipt. Kept in
+     * the pure Kotlin evidence path so its real Android caller and JVM
+     * regressions exercise the same serialization and physical model. */
+    fun occultationModelEvidence(scope:JSONObject,tic:Long,period:Double,primaryPpm:Double,
+        secondaryA:Double?,errorA:Double?,secondaryB:Double?,errorB:Double?,
+        queryJson:String,providerJson:String,passbandBytes:()->ByteArray):JSONObject {
+        scope.put("providerScope","DECODED_MAST_TIC_JSON_NOT_HTTP_BODY")
+            .put("ticQueryJson",queryJson).put("ticProviderResponseJson",providerJson)
+            .put("ticProviderResponseSha256",hashText(providerJson))
+        val response=JSONObject(providerJson)
+        val rows=arrayObjects(response.optJSONArray("data"))
+        if(response.optString("status")!="COMPLETE"||rows?.size!=1)
+            return scope.put("status","TIC_QUERY_INCOMPLETE")
+        val row=rows.single()
+        if(row.optString("ID").toLongOrNull()!=tic)return scope.put("status","TIC_IDENTITY_MISMATCH")
+        fun n(k:String)=providerNumber(row,k)
+        fun finite(v:Double?):Any=v?.takeIf{it.isFinite()}?:JSONObject.NULL
+        val m=n("mass");val rad=n("rad");val teff=n("Teff")
+        val em=n("e_mass")?.takeIf{it>=0};val er=n("e_rad")?.takeIf{it>=0};val et=n("e_Teff")?.takeIf{it>=0}
+        scope.put("ticSource","MAST Mast.Catalogs.Filtered.Tic")
+            .put("ticVersion",row.opt("version")?.takeUnless{it==JSONObject.NULL}?.toString()?:JSONObject.NULL)
+            .put("massSolar",finite(m)).put("massReportedErrorSolar",finite(em))
+            .put("radiusSolar",finite(rad)).put("radiusReportedErrorSolar",finite(er))
+            .put("temperatureK",finite(teff)).put("temperatureReportedErrorK",finite(et))
+            .put("ticContaminationRatio",finite(n("contratio")))
+        if(m==null||rad==null||teff==null)return scope.put("status","TIC_PHYSICS_UNAVAILABLE")
+        val star=HunterOccultationPhysics.Star(m,rad,teff)
+        if(!HunterOccultationPhysics.validStar(star))return scope.put("status","TIC_PHYSICS_INVALID")
+        val responseBytes=passbandBytes()
+        val digest=MessageDigest.getInstance("SHA-256").digest(responseBytes).joinToString(""){"%02x".format(it)}
+        if(digest!="f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050")
+            return scope.put("status","PASSBAND_INTEGRITY_FAILED")
+        val csv=responseBytes.toString(Charsets.UTF_8)
+        val band=csv.lineSequence().map{it.trim()}.filter{it.isNotBlank()&&!it.startsWith("#")}.map{
+            val f=it.split(',');require(f.size==2);HunterOccultationPhysics.PassbandPoint(f[0].toDouble(),f[1].toDouble())
+        }.toList()
+        scope.put("responseSha256",digest).put("responseSource","NASA HEASARC TESS response v2.0")
+            .put("passbandScope","EXACT_BUNDLED_RESPONSE_BYTES").put("responseCsvUtf8",csv)
+        fun diagnostic(sec:Double?,error:Double?):Any {
+            if(sec==null)return JSONObject.NULL
+            val p=primaryPpm/1e6;val d=sec/1e6
+            val fit=HunterOccultationPhysics.evaluate(period,p,d,star,band)?:return JSONObject.NULL
+            val range=HunterOccultationPhysics.albedoRange(period,p,d,error?.div(1e6),star,em,er)
+            return JSONObject().put("aOverRConditional",fit.aOverR)
+                .put("boxRadiusEarthConditional",fit.radiusEarth)
+                .put("reflectionOnlyAlbedoProxy",fit.reflectionOnlyAlbedo)
+                .put("albedoConditionalReportedErrorBoxLower",finite(range?.lower))
+                .put("albedoConditionalReportedErrorBoxUpper",finite(range?.upper))
+                .put("bolometricTemperatureProxyNotTessBrightnessK",fit.bolometricTemperatureProxy)
+                .put("equilibriumKAssumingBondAlbedo03Redistributed",fit.equilibriumT03)
+                .put("tessBlackbodyBrightnessTemperatureK",finite(fit.tessBlackbodyBrightnessTemperature))
+                .put("illustrativeThermalPlusReflectionEnvelopePpm",finite(fit.illustrativeTessOccultationEnvelope?.times(1e6)))
+                .put("dr25ThreeScalarSubcriteriaOnly",fit.reflectionOnlyAlbedo>0&&fit.reflectionOnlyAlbedo<1&&fit.radiusEarth<30&&sec<.1*primaryPpm)
+                .put("dr25FullCriterion","NOT_EVALUABLE_IMPACT_PARAMETER_NOT_FITTED")
+        }
+        val a=diagnostic(secondaryA,errorA);val b=diagnostic(secondaryB,errorB)
+        return scope.put("status",if(a===JSONObject.NULL&&b===JSONObject.NULL)"NO_ESTIMABLE_CONDITIONAL_MODEL"
+            else "CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION").put("A",a).put("B",b)
+    }
+
+    /** Recompute the conditional model from the exact declared passband and
+     * decoded provider snapshot using the production physical implementation.
+     * A 1e-10 relative numerical comparison tolerates platform math rounding;
+     * it is not a detection criterion or a probability. */
+    private fun verifyOccultationProof(record:JSONObject,physics:JSONObject?,gate:JSONObject?,pass:Int):JSONObject? {
+        if(physics==null||gate==null||physics.optString("receiptSchema")!="HUNTER_OCCULTATION_SOURCE_PROOF_V2"||
+            physics.optString("scope")!="CONDITIONAL_OCCULTATION_PHYSICS_NO_VETO_OVERRIDE"||
+            physics.optString("fap")!="UNAVAILABLE_NOT_ESTIMATED"||physics.optString("impactParameterStatus")!="NOT_FITTED")return null
+        val binding=vettingBinding(record,physics,pass)?:return null
+        fun num(o:JSONObject,k:String)=(o.opt(k) as? Number)?.toDouble()?.takeIf{it.isFinite()}
+        val keys=listOf("primaryBoxDepthPpm","A_secondaryDepthPpm","A_secondaryConditionalErrorPpm",
+            "B_secondaryDepthPpm","B_secondaryConditionalErrorPpm")
+        val values=keys.map{num(physics,it)?:return null}
+        if(!sameJsonScalar(physics.opt(keys[0]),gate.opt("primaryDepthPpm"))||values[0]!=binding.primary||
+            values[2]<=0||values[4]<=0||keys.drop(1).any{!sameJsonScalar(physics.opt(it),gate.opt(it))})return null
+        val identity=hashText(buildString{
+            append("hunter-occultation-v1|").append(binding.identity)
+            for(v in values)append('|').append(v.toBits().toString(16))
+        })
+        if(physics.optString("identitySha256")!=identity||
+            physics.optString("checkpointKey")!="$identity-occultation-proof-v2")return null
+        val status=physics.optString("status")
+        if(values[1]<=0&&values[3]<=0){
+            if(status!="NO_POSITIVE_SECONDARY_MEASURED"||
+                physics.optString("providerScope")!="NOT_REQUESTED_NO_POSITIVE_SECONDARY"||
+                physics.optString("passbandScope")!="NOT_APPLICABLE_NO_POSITIVE_SECONDARY"||
+                physics.has("ticProviderResponseJson")||physics.has("responseCsvUtf8"))return null
+            return JSONObject().put("status","COMPLETE_CONDITIONAL_NO_POSITIVE_SECONDARY")
+                .put("identitySha256",identity).put("canonicalReviewSha256",canonicalEvidenceSha256(physics))
+        }
+        if(status!="CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION"||
+            physics.optString("providerScope")!="DECODED_MAST_TIC_JSON_NOT_HTTP_BODY"||
+            physics.optString("passbandScope")!="EXACT_BUNDLED_RESPONSE_BYTES"||
+            physics.optString("responseSource")!="NASA HEASARC TESS response v2.0")return null
+        val rawProvider=physics.opt("ticProviderResponseJson") as? String?:return null
+        val rawQuery=physics.opt("ticQueryJson") as? String?:return null
+        if(hashText(rawProvider)!=physics.optString("ticProviderResponseSha256"))return null
+        val response=try{JSONObject(rawProvider)}catch(_:org.json.JSONException){return null}
+        val query=try{JSONObject(rawQuery)}catch(_:org.json.JSONException){return null}
+        val params=query.optJSONObject("params")?:return null
+        val filter=arrayObjects(params.optJSONArray("filters"))?.singleOrNull()?:return null
+        val starRow=arrayObjects(response.optJSONArray("data"))?.singleOrNull()?:return null
+        val tic=record.optLong("tic").toString()
+        if(query.optString("service")!="Mast.Catalogs.Filtered.Tic"||query.optString("format")!="json"||
+            params.optString("columns")!="ID,version,mass,e_mass,rad,e_rad,Teff,e_Teff,contratio"||
+            filter.optString("paramName")!="ID"||strings(filter.optJSONArray("values"))!=listOf(tic)||
+            response.optString("status")!="COMPLETE"||starRow.optString("ID")!=tic||
+            starRow.isNull("version")||starRow.optString("version").isBlank()||
+            starRow.optString("version")!=physics.optString("ticVersion")||
+            physics.optString("ticSource")!="MAST Mast.Catalogs.Filtered.Tic")return null
+        val m=providerNumber(starRow,"mass")?:return null
+        val radius=providerNumber(starRow,"rad")?:return null
+        val temp=providerNumber(starRow,"Teff")?:return null
+        val em=providerNumber(starRow,"e_mass")?.takeIf{it>=0};val er=providerNumber(starRow,"e_rad")?.takeIf{it>=0}
+        val et=providerNumber(starRow,"e_Teff")?.takeIf{it>=0}
+        val expected=listOf("massSolar" to m,"radiusSolar" to radius,"temperatureK" to temp,
+            "massReportedErrorSolar" to em,"radiusReportedErrorSolar" to er,"temperatureReportedErrorK" to et,
+            "ticContaminationRatio" to providerNumber(starRow,"contratio"))
+        if(expected.any{(k,v)->if(v==null)!physics.has(k)||!physics.isNull(k) else num(physics,k)!=v})return null
+        val star=HunterOccultationPhysics.Star(m,radius,temp)
+        if(!HunterOccultationPhysics.validStar(star))return null
+        val csv=physics.opt("responseCsvUtf8") as? String?:return null
+        val digest=hashText(csv)
+        if(digest!="f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050"||
+            physics.optString("responseSha256")!=digest)return null
+        val band=try{csv.lineSequence().map{it.trim()}.filter{it.isNotBlank()&&!it.startsWith("#")}.map{
+            val f=it.split(',');require(f.size==2);HunterOccultationPhysics.PassbandPoint(f[0].toDouble(),f[1].toDouble())
+        }.toList()}catch(_:IllegalArgumentException){return null}
+        if(HunterOccultationPhysics.photonFlux(temp,band)?.let{it>0}!=true)return null
+        fun close(a:Double,b:Double)=kotlin.math.abs(a-b)<=1e-10*maxOf(kotlin.math.abs(a),kotlin.math.abs(b),1e-12)
+        for((side,j) in listOf("A" to 1,"B" to 3)){
+            if(values[j]<=0){if(!physics.has(side)||!physics.isNull(side))return null;continue}
+            val model=physics.optJSONObject(side)?:return null
+            val p=values[0]/1e6;val d=values[j]/1e6
+            val fit=HunterOccultationPhysics.evaluate(binding.period,p,d,star,band)?:return null
+            val range=HunterOccultationPhysics.albedoRange(binding.period,p,d,values[j+1]/1e6,star,em,er)
+            val want=listOf("aOverRConditional" to fit.aOverR,"boxRadiusEarthConditional" to fit.radiusEarth,
+                "reflectionOnlyAlbedoProxy" to fit.reflectionOnlyAlbedo,
+                "albedoConditionalReportedErrorBoxLower" to range?.lower,"albedoConditionalReportedErrorBoxUpper" to range?.upper,
+                "bolometricTemperatureProxyNotTessBrightnessK" to fit.bolometricTemperatureProxy,
+                "equilibriumKAssumingBondAlbedo03Redistributed" to fit.equilibriumT03,
+                "tessBlackbodyBrightnessTemperatureK" to fit.tessBlackbodyBrightnessTemperature,
+                "illustrativeThermalPlusReflectionEnvelopePpm" to fit.illustrativeTessOccultationEnvelope?.times(1e6))
+            if(want.any{(k,v)->if(v==null)!model.has(k)||!model.isNull(k) else num(model,k)?.let{close(it,v)}!=true}||
+                model.opt("dr25ThreeScalarSubcriteriaOnly")!=(fit.reflectionOnlyAlbedo>0&&fit.reflectionOnlyAlbedo<1&&fit.radiusEarth<30&&values[j]<.1*values[0])||
+                model.optString("dr25FullCriterion")!="NOT_EVALUABLE_IMPACT_PARAMETER_NOT_FITTED")return null
+        }
+        return JSONObject().put("status","COMPLETE_CONDITIONAL_MODEL_RECOMPUTED_NOT_CONFIRMATION")
+            .put("identitySha256",identity).put("canonicalReviewSha256",canonicalEvidenceSha256(physics))
+            .put("responseSha256",digest).put("ticProviderResponseSha256",hashText(rawProvider))
+    }
+
+    /** Verify the actual measured positional diagnostics and archived parsed
+     * provider receipts. An inconclusive spatial result never becomes an
+     * exclusion: missing rows, source pairing, bounds or providers return null. */
+    private fun verifyNativeSpatialProof(record:JSONObject,spatial:JSONObject?,pass:Int):JSONObject? {
+        if(spatial==null||spatial.optString("schema")!="HUNTER_SPATIAL_AND_FIELD_REVIEW_V2"||
+            spatial.optString("status")!="REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED"||
+            spatial.optString("fixedEphemerisSource")!="DISCOVERY_GROUP_A_ONLY"||
+            spatial.optString("fieldEvidenceScope")!="PARSED_POSITIONAL_PROVIDER_ROWS_NOT_ORBITAL_ASSOCIATION"||
+            spatial.optString("fap")!="UNAVAILABLE_NOT_ESTIMATED")return null
+        val binding=vettingBinding(record,spatial,pass)?:return null
+        if(spatial.optString("identitySha256")!=binding.identity)return null
+        val pix=arrayObjects(spatial.optJSONArray("pixels"))?:return null
+        if(pix.size!=binding.products.size)return null
+        fun num(o:JSONObject,k:String)=(o.opt(k) as? Number)?.toDouble()?.takeIf{it.isFinite()}
+        for(i in pix.indices){
+            val p=pix[i];val source=binding.products[i];val sector=exactInt(source.opt("sector"))?:return null
+            val expected=tessPairedTargetPixelUri(record.optLong("tic").toString(),sector,
+                "mast:TESS/product/${source.optString("filename")}")?:return null
+            val total=exactInt(p.opt("rows"))?:return null;val usable=exactInt(p.opt("usableRows"))?:return null
+            val collected=exactInt(p.opt("collectedPixels"))?:return null
+            val aperture=exactInt(p.opt("optimalAperturePixels"))?:return null
+            val offset=num(p,"centroidOffsetPixels")?:return null
+            val control=num(p,"controlCentroidOffsetPixels")
+            val state=p.optString("status")
+            if(exactInt(p.opt("sector"))!=sector||p.optString("group")!=source.optString("group")||
+                p.optString("pairedLightCurveSha256")!=source.optString("sha256")||
+                p.optString("targetPixelUri")!=expected||!p.optString("targetPixelSha256").matches(identityPattern)||
+                state !in setOf("NEAR_TARGET","OFFSET_ALERT","CONTROL_ALERT")||
+                total<=0||usable !in 1..total||collected<3||aperture !in 1..collected||
+                exactInt(p.opt("transitWindows"))?.let{it>=3}!=true||exactInt(p.opt("controlWindows"))?.let{it>=3}!=true||
+                offset<0||(state=="CONTROL_ALERT"&&(control==null||control<0))||
+                (state=="NEAR_TARGET"&&offset>=1.0)||(state=="OFFSET_ALERT"&&offset<1.0))return null
+        }
+        val field=spatial.optJSONObject("field")?:return null
+        val ids=strings(field.optJSONArray("gaiaSourceIds"))?:return null
+        if(field.optString("status")!="POSITIONAL_SCREENING_ONLY"||field.optString("tic")!=record.optLong("tic").toString()||
+            field.optString("positionSource")!="MAST TIC ID EXACT"||
+            num(field,"raDeg")?.let{it>=0.0&&it<360.0}!=true||num(field,"decDeg")?.let{it in -90.0..90.0}!=true||
+            field.optString("gaiaRosterScope")!="EXACT_ORDERED_SOURCE_IDS_NOT_SOURCE_PHOTOMETRIC_VALUES"||
+            field.optString("gaiaRelease") !in setOf("DR3","DR4")||ids.isEmpty()||
+            exactInt(field.opt("gaiaNeighbours"))!=ids.size||field.optString("gaiaTargetSourceId") !in ids||
+            field.optString("crowdingStatus") !in setOf("PASS","WARN","FAIL")||num(field,"crowdingRatio")?.let{it>=0}!=true||
+            field.optString("ruweStatus") !in setOf("PASS","WARN","FAIL")||num(field,"ruwe")?.let{it>0}!=true)return null
+        val md=MessageDigest.getInstance("SHA-256");val buf=java.nio.ByteBuffer.allocate(8);var previous=0L
+        for(id in ids){
+            val n=id.toLongOrNull()?:return null
+            if(id!=n.toString()||n<=previous)return null
+            md.update(buf.putLong(0,n).array());previous=n
+        }
+        if(md.digest().joinToString(""){"%02x".format(it)}!=field.optString("gaiaRosterSha256"))return null
+        val catalogs=arrayObjects(field.optJSONArray("catalogs"))?:return null
+        val expected=InternationalCatalogAudit.sources(num(field,"raDeg")?:return null,num(field,"decDeg")?:return null).associateBy{it.name}
+        if(catalogs.size!=expected.size||catalogs.map{it.optString("catalog")}.toSet()!=expected.keys)return null
+        for(cat in catalogs){
+            val source=expected[cat.optString("catalog")]?:return null
+            val endpoint=try{java.net.URI(cat.optString("endpoint"))}catch(_:java.net.URISyntaxException){return null}
+            val endpointAllowed=source.urls.any{url->
+                val u=java.net.URI(url)
+                endpoint.scheme=="https"&&endpoint.host==u.host&&endpoint.port==u.port&&
+                    endpoint.userInfo==null&&endpoint.fragment==null&&
+                    (endpoint.path==u.path||source.name=="ESO ObsCore pointings"&&endpoint.path.startsWith("/tap_obs/"))
+            }
+            if(!endpointAllowed||cat.optString("query")!=source.query)return null
+            val rows=strings(cat.optJSONArray("retainedRowJson"))?:return null
+            val returned=exactInt(cat.opt("returnedRows"))?:return null
+            if(cat.optString("status") !in setOf("NO_ROWS_RETURNED_NOT_EXCLUSION","POSITIONAL_RESULTS_UNVERIFIED")||
+                cat.opt("providerScopeReachedEnd")!=true||cat.optString("providerRowsScope")!="PARSED_RETAINED_POSITIONAL_ROWS_NOT_RAW_HTTP_BODY"||
+                !cat.optString("endpoint").startsWith("https://")||cat.optString("query").isBlank()||
+                exactLong(cat.opt("checkedAtMillis"))?.let{it>0}!=true||returned<rows.size||
+                exactInt(cat.opt("retainedRows"))!=rows.size||exactInt(cat.opt("unusableRows"))!=0||
+                (cat.optString("status")=="NO_ROWS_RETURNED_NOT_EXCLUSION")!=rows.isEmpty()||
+                canonicalEvidenceSha256(cat.optJSONArray("retainedRowJson"))!=cat.optString("retainedRowsSha256"))return null
+            if(rows.any{try{JSONArray(it).length()==0}catch(_:org.json.JSONException){true}})return null
+        }
+        return JSONObject().put("status","COMPLETE_POSITIONAL_DIAGNOSTICS_NOT_EXCLUSION")
+            .put("identitySha256",binding.identity).put("canonicalReviewSha256",canonicalEvidenceSha256(spatial))
+            .put("gaiaRosterSha256",field.optString("gaiaRosterSha256")).put("providerCount",catalogs.size)
+    }
+
     private fun hashText(value:String)=MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8)).joinToString(""){"%02x".format(it)}
 
@@ -648,6 +1073,105 @@ internal object HunterTargetOutcomeReceipt {
      * retained review may itself be incomplete or unscored. Large records
      * remain preserved, but are explicitly unavailable to this parser.
      */
+    private const val PREHISTORY_PROOF_SCHEMA="SINTESYS_HUNTER_PREHISTORY_CANDIDATE_V1"
+    /** Archive the exact candidate bytes before history mutation/dedup. The
+     * surrounding evidence record is separate from candidate history, not a
+     * second candidate or an assertion of astrophysical confirmation. */
+    fun prehistoryCandidateEvidence(tic:Long,campaign:String,seedPair:String,input:String,
+        revision:String,writer:JSONObject,pass:Int,rawCandidate:String,alertEligible:Boolean,
+        discovery:JSONArray,validation:JSONArray):JSONObject =
+        JSONObject().put("schema",PREHISTORY_PROOF_SCHEMA).put("tic",tic).put("campaign",campaign)
+            .put("seedPair",seedPair).put("inputIdentity",input).put("inputIdentitySha256",hashText(input))
+            .put("analysisRevision",revision).put("receiptWriterBuild",writer)
+            .put("reviewLane","PREHISTORY_CANDIDATE_RAW").put("reviewPass",pass)
+            .put("discoveryProducts",discovery).put("validationProducts",validation)
+            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
+            .put("diagnostic",JSONObject().put("scope","PREHISTORY_CANDIDATE_EVIDENCE_NOT_CALIBRATION")
+                .put("status","CANDIDATE_RETURNED").put("candidateRawJson",rawCandidate)
+                .put("candidateBytesSha256",hashText(rawCandidate)).put("alertEligible",alertEligible))
+
+    /** Re-parse and hash the nested original bytes, compare target, signal,
+     * product groups, actual classification and locally recorded raw review.
+     * This checks immutable receipt identity; physical FITS and external
+     * provider bytes still require separately authorized independent checks. */
+    private fun prehistorySummary(review:JSONObject):JSONObject? {
+        if(review.optString("schema")!=PREHISTORY_PROOF_SCHEMA||
+            review.optString("reviewLane")!="PREHISTORY_CANDIDATE_RAW"||
+            review.optLong("tic")<=0||review.optString("campaign").isBlank()||
+            review.optString("seedPair").isBlank()||review.optString("analysisRevision").isBlank()||
+            review.optString("inputIdentitySha256")!=hashText(review.optString("inputIdentity")))return null
+        val d=review.optJSONObject("diagnostic")?:return null
+        if(d.optString("scope")!="PREHISTORY_CANDIDATE_EVIDENCE_NOT_CALIBRATION"||
+            d.optString("status")!="CANDIDATE_RETURNED")return null
+        val raw=d.opt("candidateRawJson") as? String?:return null
+        val digest=hashText(raw)
+        if(d.optString("candidateBytesSha256")!=digest)return null
+        val row=try{JSONObject(raw)}catch(_:org.json.JSONException){return null}
+        fun probabilityScope(value:Any?):Boolean = when(value){
+            is JSONObject -> value.keys().asSequence().all { key->
+                val name=key.filterNot{it=='_'||it=='-'}.lowercase(java.util.Locale.ROOT)
+                val v=value.opt(key)
+                when(name){
+                    "fapstatus","fppstatus","nfppstatus" -> v=="UNAVAILABLE_NOT_ESTIMATED"
+                    "fap","fpp","nfpp","falsealarmprobability","falsepositiveprobability","nearbyfalsepositiveprobability" ->
+                        v==JSONObject.NULL||v=="UNAVAILABLE_NOT_ESTIMATED"
+                    else -> probabilityScope(v)
+                }
+            }
+            is JSONArray -> (0 until value.length()).all{probabilityScope(value.opt(it))}
+            else -> true
+        }
+        if(!probabilityScope(row))return null
+        val pass=exactInt(review.opt("reviewPass"))?:return null
+        if(pass<1||exactInt(row.opt("searchPass"))!=pass||row.optLong("tic")!=review.optLong("tic")||
+            row.optString("campaign")!=review.optString("campaign")||
+            row.optString("measurement")!="BLIND_BLS_A_HELDOUT_FIXED_EPHEMERIS_B"||
+            listOf("fapStatus","fppStatus","nfppStatus").any{row.optString(it)!="UNAVAILABLE_NOT_ESTIMATED"||
+                review.optString(it)!="UNAVAILABLE_NOT_ESTIMATED"})return null
+        fun products(value:JSONArray?):List<Triple<String,String,Int>>? {
+            val rows=arrayObjects(value)?:return null
+            return rows.map{
+                val name=it.optString("filename");val sha=it.optString("sha256")
+                val sector=exactInt(it.opt("sector"))?:return null
+                if(name.isBlank()||!sha.matches(identityPattern)||sector<=0)return null
+                Triple(name,sha,sector)
+            }.takeIf{it.isNotEmpty()&&it.distinct().size==it.size}
+        }
+        for(lane in listOf("discoveryProducts","validationProducts")){
+            val expected=products(review.optJSONArray(lane))?:return null
+            if(expected!=products(row.optJSONArray(lane)))return null
+        }
+        val disposition=row.optString("catalogDisposition")
+        val eligible=disposition in setOf("KNOWN_UNCONFIRMED","CATALOGUED_HOST","NO_CATALOG_MATCH")
+        if(disposition !in setOf("KNOWN_UNCONFIRMED","CATALOGUED_HOST","NO_CATALOG_MATCH","ARCHIVE_REDETECTED",
+                "TCE_REDETECTED","HARMONIC_REVIEW","CATALOG_EVENT_UNRESOLVED")||d.opt("alertEligible")!=eligible)return null
+        val orbit=orbitalSignature(JSONObject().put("periodDays",row.opt("period"))
+            .put("epochBtjd",row.opt("epoch")).put("durationHours",row.opt("duration")))?:return null
+        val spatial=row.optJSONObject("pixelAndExternalVetting")?:return null
+        val catalog=row.optJSONObject("catalogCoverage")?:return null
+        val field=spatial.optJSONObject("field")?:return null
+        val geometry=JSONObject().put("orbitSignature",orbit).put("period",row.opt("period"))
+            .put("epoch",row.opt("epoch")).put("duration",row.opt("duration"))
+        val catalogSummary=JSONObject()
+        for(key in listOf("toi","confirmed","exoMastTce","exofopCtoiCount","exofopCtoiStatus"))
+            catalogSummary.put(key,catalog.opt(key)?:JSONObject.NULL)
+        val pixels=arrayObjects(spatial.optJSONArray("pixels"))?:return null
+        val fields=arrayObjects(field.optJSONArray("catalogs"))?:return null
+        return JSONObject().put("candidateBytesSha256",digest).put("catalogDisposition",disposition)
+            .put("alertEligible",eligible).put("geometry",geometry).put("B_supported",row.opt("B_supported"))
+            .put("B_covered",row.opt("B_covered")).put("catalogCoverage",catalogSummary)
+            .put("spatialIdentitySha256",spatial.opt("identitySha256")).put("spatialStatus",spatial.opt("status"))
+            .put("fieldStatus",field.opt("status")).put("fieldCrowdingStatus",field.opt("crowdingStatus"))
+            .put("fieldGaiaRosterSha256",field.opt("gaiaRosterSha256"))
+            .put("pixelStatusReceipts",JSONArray(pixels.map{p->JSONObject().put("sector",p.opt("sector"))
+                .put("status",p.opt("status")).put("pairedLightCurveSha256",p.opt("pairedLightCurveSha256"))
+                .put("targetPixelSha256",p.opt("targetPixelSha256"))}))
+            .put("fieldCatalogs",JSONArray(fields.map{f->JSONObject().put("catalog",f.opt("catalog"))
+                .put("status",f.opt("status")).put("providerScopeReachedEnd",f.opt("providerScopeReachedEnd"))}))
+    }
+    fun validPrehistoryCandidateEvidenceForExport(review:JSONObject):Boolean = prehistorySummary(review)!=null
+
     private fun linkedReviewChecks(record:JSONObject,root:File?,checkActive:()->Unit,timeAvailable:()->Boolean,
         resourcesAvailable:(Int)->Boolean):JSONArray {
         val refs=strings(record.optJSONArray("unpromotedEvidenceSha256"))?:return JSONArray().put(
@@ -714,7 +1238,144 @@ internal object HunterTargetOutcomeReceipt {
                 if(a==null||b==null||a!=byLane["FITS_A"]||b!=byLane["FITS_B"]){
                     out.put(result("REVIEW_PRODUCT_SCOPE_UNVERIFIED",review));continue
                 }
-                out.put(result("CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS",review))
+                val verified=result("CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS",review)
+                if(review.optString("schema")==PREHISTORY_PROOF_SCHEMA){
+                    val candidate=prehistorySummary(review)
+                    if(candidate==null||review.optString("analysisRevision")!=record.optJSONObject("selectedPlan")
+                            ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")||
+                        review.optString("seedPair")!=record.optString("seedPair")){
+                        out.put(result("PREHISTORY_CANDIDATE_RAW_SCOPE_UNVERIFIED",review));continue
+                    }
+                    verified.put("explicitReviewPass",review.opt("reviewPass"))
+                        .put("candidateProofStatus","RAW_CANDIDATE_BYTES_AND_OPERATING_SCOPE_VERIFIED")
+                        .put("candidateSummary",candidate)
+                    out.put(verified);continue
+                }
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("analysisRevision")==record.optJSONObject("selectedPlan")
+                        ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")&&
+                    review.optString("seedPair")==record.optString("seedPair")&&
+                    exactInt(review.opt("reviewPass"))?.let{it>0}==true){
+                    verified.put("explicitReviewPass",review.opt("reviewPass"))
+                        .put("reviewScope",diagnostic?.opt("scope")?:JSONObject.NULL)
+                        .put("nominationSha256",diagnostic?.opt("nominationSha256")?:JSONObject.NULL)
+                        .put("nominationUsesHoldoutFlux",diagnostic?.opt("nominationUsesHoldoutFlux")?:JSONObject.NULL)
+                        .put("trialPeriods",diagnostic?.opt("trialPeriods")?:JSONObject.NULL)
+                        .put("spectrumIdentitySha256",diagnostic?.opt("spectrumIdentitySha256")?:JSONObject.NULL)
+                        .put("requestedGridPoints",diagnostic?.opt("requestedGridPoints")?:JSONObject.NULL)
+                        .put("completedGridPoints",diagnostic?.opt("completedGridPoints")?:JSONObject.NULL)
+                        .put("holdoutStatus",diagnostic?.opt("holdoutStatus")?:diagnostic?.opt("B_status")
+                            ?:diagnostic?.optJSONObject("heldout")?.optJSONObject("baseline")?.opt("status")?:JSONObject.NULL)
+                }
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("reviewLane") in setOf("REJECTED_RESIDUAL_PASS","CATALOG_ALIAS_MASK_APPLIED")&&
+                    verified.has("explicitReviewPass")&&diagnostic?.optString("scope")=="RESIDUAL_MASK_DECISION_NOT_A_NEW_PLANET"&&
+                    exactInt(diagnostic.opt("pass"))==exactInt(review.opt("reviewPass"))){
+                    val lane=review.optString("reviewLane")
+                    val reason=if(lane=="REJECTED_RESIDUAL_PASS")"LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY" else "PRIOR_CATALOG_ALIAS_MASK_POLICY"
+                    val first=selected.filter{it.optString("lane")=="FITS_B"}.mapNotNull{exactInt(it.opt("sector"))}.minOrNull()
+                    val matches=first?.let{priorMaskMatches(diagnostic.optJSONArray("maskEligibleMatches"),it)}
+                    val trial=orbitalSignature(diagnostic.optJSONObject("dominantTrial"),"trialPeriodDays")
+                    if(diagnostic.optString("reason")==reason&&diagnostic.has("localNumericalDecision")&&matches!=null&&trial!=null)
+                        verified.put("priorMaskProofStatus","MATCHED_PRIOR_CATALOG_EVENT_RECEIPT")
+                            .put("priorMaskMatches",JSONArray(matches)).put("dominantTrialSignature",trial)
+                            .put("localNumericalDecision",diagnostic.opt("localNumericalDecision"))
+                            .put("B_status",diagnostic.opt("B_status")).put("B_covered",diagnostic.opt("B_covered"))
+                            .put("B_supported",diagnostic.opt("B_supported"))
+                            .put("trustedCatalogHasDirect",arrayObjects(diagnostic.optJSONArray("trustedCatalogMatches"))
+                                ?.any{exactInt(it.opt("multiple"))==1}?:JSONObject.NULL)
+                }
+                // Terminal search evidence has a different schema role from lane
+                // receipts. Only certify the actual terminal A gate when its
+                // archived raw payload contains all requested review ranks.
+                val d=diagnostic
+                val nativeRefit=d?.optJSONObject("astropyBls")
+                val altRanks=arrayObjects(d?.optJSONArray("alternateRankOutcomes"))
+                val astroRanks=arrayObjects(nativeRefit?.optJSONArray("trialOutcomes"))
+                val reviewGrids=arrayObjects(review.optJSONArray("completedGrids"))
+                val recordGrids=arrayObjects(record.optJSONArray("completedGrids"))
+                fun validRanks(ranks:List<JSONObject>?,astropy:Boolean):Boolean =
+                    ranks!=null&&ranks.isNotEmpty()&&ranks.all{rankHasObservationalCoverage(it,astropy)}&&ranks.indices.all{i->exactInt(ranks[i].opt("rank"))==i+1}&&
+                        ranks.all{(it.opt("trialPeriodDays") as? Number)?.toDouble()?.let{v->v.isFinite()&&v>0}==true}&&
+                        ranks.map{(it.opt("trialPeriodDays") as Number).toDouble()}.distinct().size==ranks.size
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("seedPair")==record.optString("seedPair")&&
+                    review.optString("analysisRevision")==record.optJSONObject("selectedPlan")
+                        ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")&&
+                    review.optString("searchTermination") in setOf("A_BELOW_THRESHOLD","B_NOT_RECOVERED","B_PARTIAL","B_CONTROL_ALERT",
+                        "A_ECLIPSE_WARNING","B_ECLIPSE_WARNING","HARMONIC_REVIEW")&&
+                    d?.optString("scope")=="SHADOW_ALTERNATES_NO_PROMOTION"&&
+                    exactInt(d.opt("pass"))?.let{it>0&&it==exactInt(record.optJSONObject("analysisLaneTrace")?.opt("declaredPasses"))}==true&&
+                    (if(review.optString("searchTermination")=="A_BELOW_THRESHOLD")
+                        d.optString("reason")=="DISCOVERY_GATE"||d.optString("reason").startsWith("DEPTH_")
+                    else if(review.optString("searchTermination")=="HARMONIC_REVIEW")d.optString("reason")=="BOTH_INTERVENING_THIRDS_REPEAT_A_B"
+                    else d.optString("reason")==review.optString("searchTermination"))&&
+                    nativeRefit?.optString("status")=="COMPLETE"&&validRanks(astroRanks,true)&&validRanks(altRanks,false)&&
+                    exactInt(nativeRefit.opt("requested"))==astroRanks!!.size&&
+                    exactInt(nativeRefit.opt("completedTrials"))==astroRanks.size&&
+                    exactInt(nativeRefit.opt("evaluated"))==astroRanks.size&&
+                    reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
+                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}&&
+                    reviewGrids.count{it.optString("band")=="STANDARD"&&exactInt(it.opt("pass"))==exactInt(d.opt("pass"))}==1){
+                    verified.put("terminalBranch",if(review.optString("searchTermination")=="A_BELOW_THRESHOLD")"A_BELOW_THRESHOLD" else "LOCAL_B_GATE")
+                        .put("terminalGateStatus",review.optString("searchTermination"))
+                        .put("terminalB",d.optJSONObject("maskedHoldoutEvidence")?.optJSONObject("baseline")?:JSONObject.NULL)
+                        .put("terminalPass",exactInt(d.opt("pass"))).put("astropyEstimableRanks",astroRanks.size)
+                        .put("alternateEstimableRanks",altRanks!!.size)
+                        .put("standardGridIdentitySha256",reviewGrids.single{it.optString("band")=="STANDARD"&&
+                            exactInt(it.opt("pass"))==exactInt(d.opt("pass"))}.optString("spectrumIdentitySha256"))
+                    if(review.optString("searchTermination") in setOf("A_ECLIPSE_WARNING","B_ECLIPSE_WARNING")&&
+                        d.opt("eclipseWarningRetained")==true){
+                        val pass=exactInt(d.opt("pass"))?:0
+                        val gate=arrayObjects(record.optJSONObject("analysisLaneTrace")?.optJSONArray("lanes"))
+                            ?.singleOrNull{exactInt(it.opt("pass"))==pass&&it.optString("lane")=="STANDARD_FIXED_B_AND_MORPHOLOGY"}
+                            ?.optJSONObject("detail")
+                        val scope=d.optString("eclipseWarningReviewScope")
+                        val physics=verifyOccultationProof(record,d.optJSONObject("occultationPhysicsReview"),gate,pass)
+                        if(physics!=null){
+                            verified.put("occultationProof",physics).put("eclipseRawScope",scope)
+                            if(scope=="PHYSICS_AND_SPATIAL_REVIEW_ONLY")
+                                verifyNativeSpatialProof(record,d.optJSONObject("pixelAndExternalVetting"),pass)?.let{
+                                    verified.put("eclipseSpatialProof",it)}
+                            else if(scope=="PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED"&&
+                                d.optJSONObject("pixelAndExternalVetting")?.optString("status")=="NOT_RUN_FIXED_A_HOLDOUT_NOT_REPEATED")
+                                verified.put("eclipseSpatialPolicySkipVerified",true)
+                        }
+                    }
+                }
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("seedPair")==record.optString("seedPair")&&
+                    review.optString("analysisRevision")==record.optJSONObject("selectedPlan")
+                        ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")&&
+                    review.optString("searchTermination")=="DUPLICATE_REVIEW"&&
+                    d?.optString("scope")=="DUPLICATE_RESIDUAL_ORBITAL_REVIEW_NOT_PROMOTED"&&
+                    d.optString("reason")=="MATCHES_PREVIOUS_MASK"&&d.optString("alternativeStatus")=="NOT_EVALUATED_AFTER_DUPLICATE_MASK"&&
+                    exactInt(d.opt("pass"))?.let{it>1&&it==exactInt(record.optJSONObject("analysisLaneTrace")?.opt("declaredPasses"))}==true&&
+                    reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
+                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}){
+                    val matches=duplicateMaskSignatures(d.optJSONArray("matchedMasks"))
+                    val trial=orbitalSignature(d.optJSONObject("dominantTrial"),"trialPeriodDays")
+                    if(matches!=null&&trial!=null)
+                        verified.put("terminalBranch","DUPLICATE_REVIEW").put("terminalPass",exactInt(d.opt("pass")))
+                            .put("duplicateMaskSignatures",JSONArray(matches)).put("dominantTrialSignature",trial)
+                }
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("seedPair")==record.optString("seedPair")&&
+                    review.optString("analysisRevision")==record.optJSONObject("selectedPlan")
+                        ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")&&
+                    review.optString("searchTermination")=="HARMONIC_REVIEW"&&
+                    d?.optString("scope")=="RESIDUAL_MASK_DECISION_NOT_A_NEW_PLANET"&&
+                    d.optString("reason")=="HARMONIC_ONLY_NO_RESIDUAL_MASK"&&d.has("localNumericalDecision")&&d.isNull("localNumericalDecision")&&
+                    exactInt(d.opt("pass"))?.let{it>0&&it==exactInt(record.optJSONObject("analysisLaneTrace")?.opt("declaredPasses"))}==true&&
+                    reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
+                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}){
+                    val harmonics=trustedHarmonicSignatures(d.optJSONArray("trustedCatalogMatches"))
+                    val trial=orbitalSignature(d.optJSONObject("dominantTrial"),"trialPeriodDays")
+                    if(harmonics!=null&&trial!=null)
+                        verified.put("terminalBranch","HARMONIC_MASK_ONLY").put("terminalPass",exactInt(d.opt("pass")))
+                            .put("trustedHarmonicSignatures",JSONArray(harmonics)).put("dominantTrialSignature",trial)
+                }
+                out.put(verified)
             }catch(_:IOException){out.put(result("REVIEW_BYTES_UNREADABLE"))}
             catch(_:org.json.JSONException){out.put(result("REVIEW_RECORD_INVALID_JSON"))}
         }
@@ -817,6 +1478,734 @@ internal object HunterTargetOutcomeReceipt {
             .put("operationalDecisionScope","DESCRIPTIVE_NOT_NULL_LABEL_OR_UNCENSORED_STATISTIC")
             .put("rankableStatisticId",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
             .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+    }
+
+    /** A deliberately narrow operational decision certificate. This does not
+     * replace the frozen maximum-based calibration contract. Only the exact
+     * periodic A-gate branch with zero or more fully accepted continued passes
+     * has a closure rule. Other branches fail closed.
+     * The roster manifest was content verified at publication; an independent
+     * evaluator must also verify the archived manifest and receipt bytes. */
+    fun operationalBinaryEndpoint(record:JSONObject):JSONObject {
+        val why=linkedSetOf<String>()
+        val trace=record.optJSONObject("analysisLaneTrace")
+        val plan=record.optJSONObject("selectedPlan")
+        val roster=plan?.optJSONObject("operationalRosterIdentity")
+        val writer=record.optJSONObject("receiptWriterBuild")
+        val build=writer?.optString("source_exact_git_commit").orEmpty()
+        val tic=record.optLong("tic")
+        val rosterHash=roster?.optString("identitySha256").orEmpty()
+        val inputHash=record.optString("inputIdentitySha256")
+        val (products,productStatus)=productBinding(record)
+        val campaign=record.optString("campaign")
+        val event=record.optString("event")
+        val decision=record.optString("workerScientificDecision")
+        val count=exactInt(record.opt("workerCandidateCountBeforeHistory"))
+        val alertCount=exactInt(record.opt("preHistoryOperationalAlertEligibleCount"))
+        val isNative=campaign in setOf("NO_RECORDED_EVENTS","KNOWN_HOST_RESIDUALS")
+        if(campaign!="INDEX_ROSTER"&&!isNative)why.add("CAMPAIGN_CLOSURE_NOT_CERTIFIED")
+        if(event !in setOf("WORKER_RETURNED_PRECOMMIT","CURSOR_COMMITTED")||!record.isNull("pendingGrid"))
+            why.add("ATTEMPT_NOT_TERMINAL")
+        if(writer?.optString("source_git_state")!="CLEAN"||!build.matches(Regex("[0-9a-f]{40}"))||
+            writer.optString("source_git_head")!=build)why.add("EXACT_CLEAN_BUILD_REQUIRED")
+        if(inputHash!=hashText(record.optString("inputIdentity")))why.add("INPUT_DIGEST_MISMATCH")
+        if(products==null)why.add(productStatus)
+        val ordinal=exactInt(plan?.opt("eligibleRosterOrdinal"))
+        val members=exactInt(roster?.opt("eligibleCount"))
+        val recordOrdinal=exactLong(plan?.opt("rosterRecordOrdinal"))
+        val withheld=exactInt(roster?.opt("withheldByEbPolicyCount"))
+        if(tic<=0||!rosterHash.matches(identityPattern)||roster?.opt("exactIdListArchivedHere")!=true||
+            ordinal==null||members==null||ordinal !in 0 until members||withheld==null||withheld<0||
+            recordOrdinal==null||recordOrdinal<ordinal.toLong()||recordOrdinal-ordinal>withheld.toLong()||
+            recordOrdinal>=members.toLong()+withheld||
+            plan.optLong("eligibleRosterMemberTic",-1)!=tic)
+            why.add("ARCHIVED_ROSTER_MEMBER_UNVERIFIED")
+        val adaptiveEnabled=plan?.opt("adaptiveSelectionEnabled")
+        val adaptive=record.optJSONObject("terminalFamilyEndpoint")?.optJSONObject("adaptivePlan")
+        var adaptiveBinding:String?=null
+        if(adaptiveEnabled==true){
+            // The production planner selects precisely one metadata plan before
+            // any photometry; a complete operational attempt does not claim
+            // that the other combinatorial windows or 20s metadata were scored.
+            val metadata=adaptive?.optJSONObject("chronologicalMetadataSpace")
+            val total=metadata?.optString("plansDecimal").orEmpty()
+            val selected=metadata?.optString("currentProductionPlanOrdinalDecimal").orEmpty()
+            fun decimal(value:String)=value.matches(Regex("0|[1-9][0-9]*"))
+            fun less(a:String,b:String)=a.length<b.length||a.length==b.length&&a<b
+            fun ints(rows:JSONArray?):List<Int>? {
+                if(rows==null)return null
+                return (0 until rows.length()).map{i->exactInt(rows.opt(i))?.takeIf{it>0}?:return null}
+            }
+            val a=strings(adaptive?.optJSONArray("discoveryFiles"))
+            val b=strings(adaptive?.optJSONArray("validationFiles"))
+            val sa=ints(adaptive?.optJSONArray("discoverySectors"))
+            val sb=ints(adaptive?.optJSONArray("validationSectors"))
+            val indexed=ints(adaptive?.optJSONArray("indexedSectors"))
+            val unprocessed=ints(adaptive?.optJSONArray("unprocessedIndexed120sSectors"))
+            val admitted=arrayObjects(record.optJSONArray("verifiedProducts"))
+            val byFile=admitted.orEmpty().associateBy{it.optString("filename")}
+            val max=exactInt(adaptive?.opt("maximumFits"))
+            if(adaptive==null||metadata==null||adaptive.optString("policy")!="chronological-nearest-anchor-v1"||
+                adaptive.optString("source").isBlank()||
+                !adaptive.optString("manifestSha256").matches(identityPattern)||
+                !adaptive.optString("cadenceSupplementSha256").matches(identityPattern)||
+                adaptive.optString("alternateCutStatus")!="RESEARCH_NOT_EVALUATED"||
+                metadata.optString("policy")!="chronological-native-cadence-subsets-v1"||
+                metadata.optString("scope")!="METADATA_ONLY_NOT_OBSERVED_OR_SCORED"||
+                !metadata.optString("identitySha256").matches(identityPattern)||
+                !decimal(total)||!decimal(selected)||!less(selected,total)||
+                exactInt(metadata.opt("plansWithAtLeastOneCompletedGridInThisAttempt"))!=1||
+                a.isNullOrEmpty()||b.isNullOrEmpty()||sa==null||sb==null||
+                a!=strings(plan?.optJSONArray("discoveryFiles"))||b!=strings(plan?.optJSONArray("validationFiles"))||
+                a.map{exactInt(byFile[it]?.opt("sector"))}!=sa||b.map{exactInt(byFile[it]?.opt("sector"))}!=sb||
+                (sa+sb).distinct().size!=sa.size+sb.size||sa.maxOrNull()!!>=sb.minOrNull()!!||
+                indexed==null||unprocessed==null||indexed.distinct().size!=indexed.size||
+                unprocessed!=(indexed.filter{it !in sa&&it !in sb})||
+                max==null||a.size+b.size>max||
+                exactInt(adaptive.opt("selectedPlanCompletedGridCount"))!=arrayObjects(record.optJSONArray("completedGrids"))?.size)
+                why.add("ADAPTIVE_SELECTED_PLAN_PROVENANCE_UNVERIFIED")
+            else adaptiveBinding=hashText(JSONArray(listOf(adaptive.optString("policy"),adaptive.optString("source"),
+                adaptive.optString("manifestSha256"),adaptive.optString("cadenceSupplementSha256"),
+                metadata.optString("identitySha256"),total,selected,products)).toString())
+        }else if(adaptiveEnabled!=false||adaptive!=null)why.add("ADAPTIVE_PLAN_NOT_CERTIFIED")
+        val passes=exactInt(trace?.opt("declaredPasses"))?:0
+        val duplicateTerminal=decision=="hunter1|DUPLICATE_REVIEW"
+        val terminalLaneRows=arrayObjects(trace?.optJSONArray("lanes")).orEmpty()
+        val explicitLocalGate=terminalLaneRows.any{it.optString("lane")=="TERMINAL_LOCAL_GATE"&&
+            exactInt(it.opt("pass"))==passes&&it.optString("status")=="LOCAL_B_GATE_STOP_NO_MASK"}
+        val harmonicTerminal=decision=="hunter1|HARMONIC_REVIEW"&&!explicitLocalGate
+        val eclipseTerminal=decision in setOf("hunter1|A_ECLIPSE_WARNING","hunter1|B_ECLIPSE_WARNING")
+        val terminalEclipseScope=terminalLaneRows.singleOrNull{it.optString("lane")=="TERMINAL_LOCAL_GATE"&&
+            exactInt(it.opt("pass"))==passes}?.optJSONObject("detail")?.optString("eclipseReviewScope").orEmpty()
+        val nativeEclipsePhysics=eclipseTerminal&&terminalEclipseScope in setOf("PHYSICS_AND_SPATIAL_REVIEW_ONLY",
+            "PHYSICS_ONLY_FIXED_HOLDOUT_NOT_REPEATED")
+        val nativeEclipseSpatial=nativeEclipsePhysics&&terminalEclipseScope=="PHYSICS_AND_SPATIAL_REVIEW_ONLY"
+        val gateTerminal=decision in setOf("hunter1|B_NOT_RECOVERED","hunter1|B_PARTIAL","hunter1|B_CONTROL_ALERT")||
+            explicitLocalGate&&(eclipseTerminal||decision=="hunter1|HARMONIC_REVIEW")
+        if(eclipseTerminal&&!explicitLocalGate)why.add("ECLIPSE_OCCULTATION_OR_SPATIAL_EVIDENCE_NOT_CERTIFIED")
+        if(decision=="hunter1|RESIDUAL_INSUFFICIENT")why.add("RESIDUAL_COVERAGE_INCOMPLETE_NOT_A_BINARY_NEGATIVE")
+        if(decision !in setOf("hunter1|A_BELOW_THRESHOLD","hunter1|DUPLICATE_REVIEW","hunter1|HARMONIC_REVIEW","hunter1|B_NOT_RECOVERED","hunter1|B_PARTIAL","hunter1|B_CONTROL_ALERT","hunter1|A_ECLIPSE_WARNING","hunter1|B_ECLIPSE_WARNING")||count==null||count<0||
+            alertCount==null||alertCount !in 0..count||passes<1)
+            why.add("BRANCH_CLOSURE_NOT_CERTIFIED")
+        val grids=arrayObjects(record.optJSONArray("completedGrids"))
+        val gridLanes=grids.orEmpty().associateBy{exactInt(it.opt("pass")) to it.optString("band")}
+        val gridPasses=grids.orEmpty().filter{it.optString("band")=="STANDARD"}.associateBy{exactInt(it.opt("pass"))}
+        if(grids==null||gridLanes.size!=grids.size||gridPasses.size!=passes||
+            (!isNative&&grids.size!=passes)||
+            observedBlsScores(grids,null).optInt("uniqueFiniteScoredGridInputCount")!=grids.size||
+            gridPasses.keys.any{it==null||it !in 1..passes})
+            why.add("REQUIRED_STANDARD_GRID_UNVERIFIED")
+        val lanes=arrayObjects(trace?.optJSONArray("lanes"))
+        val transitions=arrayObjects(trace?.optJSONArray("transitions"))
+        val keyed=lanes.orEmpty().associateBy{exactInt(it.opt("pass")) to it.optString("lane")}
+        val last=transitions.orEmpty().groupBy{exactInt(it.opt("pass")) to it.optString("lane")}
+            .mapValues{it.value.last().optString("status")}
+        if(lanes==null||transitions.isNullOrEmpty()||keyed.size!=lanes.size||
+            transitions.indices.any{(transitions[it].opt("ordinal") as? Number)?.toString()!=(it+1).toString()}||
+            last.keys!=keyed.keys||keyed.any{(k,v)->last[k]!=v.optString("status")})
+            why.add("ATTEMPT_TRANSITION_HISTORY_UNVERIFIED")
+        val expected0=mapOf("CAMPAIGN_PREFLIGHT" to if(isNative)"RETURNED_CATALOG_COVERAGE" else "NOT_APPLICABLE_TO_DECLARED_POLICY",
+            "PHOTOMETRY_A" to "RETURNED_ADMITTED_SERIES","PHOTOMETRY_B" to "RETURNED_ADMITTED_SERIES",
+            "MONO_SCREEN" to "NOT_APPLICABLE_TO_DECLARED_POLICY")
+        val native=listOf("SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","DENSE_PHASE_REVIEW_ONLY",
+            "DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW","SHORT_FIXED_B_REVIEW",
+            "ULTRA_FIXED_B_REVIEW","COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW")
+        val conditional=listOf("STANDARD_FIXED_B_AND_MORPHOLOGY","CATALOG_ASSOCIATION",
+            "SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION")
+        val expected=expected0.mapKeys{0 to it.key}.toMutableMap()
+        val linkedReviews=arrayObjects(record.optJSONObject("terminalFamilyEndpoint")?.optJSONArray("linkedReviewVerification"))
+        val refsNeeded=linkedSetOf<String>()
+        val gridsNeeded=linkedSetOf<Pair<Int?,String>>()
+        fun safeBStatus(status:String)=status in setOf("REPEATED","PARTIAL","ONE_EVENT","NOT_RECOVERED","CONTROL_ALERT")
+        fun namedLink(hash:String,lane:String,pass:Int):JSONObject? {
+            val item=linkedReviews.orEmpty().singleOrNull{it.optString("sha256")==hash}?:return null
+            return item.takeIf{hash.matches(identityPattern)&&it.optString("status")=="CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS"&&
+                it.optString("reviewLane")==lane&&exactInt(it.opt("explicitReviewPass"))==pass}
+        }
+        if(isNative){
+            val d=keyed[0 to "CAMPAIGN_PREFLIGHT"]?.optJSONObject("detail")
+            val nums=listOf("toi","confirmed","exoMastTce","exofopCtoiCount").map{exactInt(d?.opt(it))}
+            if(d?.optString("exofopCtoiStatus")!="CHECKED_HOST_ROWS"||
+                nums.any{it==null||it<0}||
+                (campaign=="NO_RECORDED_EVENTS"&&nums.any{it!=0})||
+                (campaign=="KNOWN_HOST_RESIDUALS"&&(nums[1]?:0)<=0))
+                why.add("NATIVE_PREFLIGHT_CLOSURE_UNVERIFIED")
+        }
+        val requiredCatalogs=setOf("SIMBAD","VizieR Gaia DR3","AAVSO VSX via VizieR","ASAS-SN via VizieR",
+            "Exoplanet.eu","ESO ObsCore pointings")
+        var accepted=0
+        var alerts=0
+        val previousMasks=linkedSetOf<String>()
+        var duplicateSignatures:List<String>?=null
+        var duplicateTrial:String?=null
+        var harmonicSignatures:List<String>?=null
+        var harmonicTrial:String?=null
+        var terminalGateDetail:JSONObject?=null
+        // Every continuing pass is certified only for a fully vetted, accepted
+        // candidate and an actual WITHIN/WITHIN residual continuation. A prior
+        // known mask applied despite failed local validation remains uncertified.
+        if(passes>lanes.orEmpty().size)why.add("PASS_COUNT_EXCEEDS_RETAINED_LANES")
+        else for(pass in 1..passes){
+            val final=pass==passes
+            val finalDuplicate=final&&duplicateTerminal
+            val finalHarmonic=final&&harmonicTerminal
+            val finalGate=final&&gateTerminal
+            val knownMask=keyed[pass to "KNOWN_MASK_POLICY"]?.optJSONObject("detail")
+            val failedKnownMask=!final&&!isNative&&knownMask!=null&&
+                knownMask.has("localNumericalDecision")&&!knownMask.isNull("localNumericalDecision")
+            val acceptedAliasMask=!final&&!isNative&&knownMask!=null&&!failedKnownMask
+            val acceptedPass=(!final&&!failedKnownMask)||finalHarmonic
+            val perPass=mapOf("STANDARD" to "GRID_RETURNED_COMPLETE",
+                "ASTROPY_REFIT" to if(failedKnownMask)"POLICY_SKIPPED_AFTER_KNOWN_CATALOG_MASK" else if(finalDuplicate)"POLICY_SKIPPED_AFTER_DUPLICATE_MASK" else "RANKS_RETURNED",
+                "ALTERNATE_REFIT" to if(failedKnownMask)"POLICY_SKIPPED_AFTER_KNOWN_CATALOG_MASK" else if(finalDuplicate)"POLICY_SKIPPED_AFTER_DUPLICATE_MASK" else if(final&&!finalHarmonic)"RANKS_RETURNED" else "NOT_APPLICABLE_TO_NOMINATION_POLICY",
+                "PASS_BRANCH_END" to if(final)"WORKER_BRANCH_RETURNED" else "RESIDUAL_CONTINUES")+
+                (if(isNative)emptyMap() else native.associateWith{"NOT_APPLICABLE_TO_DECLARED_POLICY"})+
+                if(finalDuplicate)conditional.associateWith{"POLICY_SKIPPED_AFTER_DUPLICATE_MASK"}+
+                    mapOf("DUPLICATE_MASK_POLICY" to "MATCHED_PREVIOUS_MASK")
+                else if(failedKnownMask)mapOf("STANDARD_FIXED_B_AND_MORPHOLOGY" to "NUMERICAL_GATE_RETURNED",
+                    "CATALOG_ASSOCIATION" to "RETURNED_CATALOG_COVERAGE",
+                    "SPATIAL_AND_EXTERNAL_VETTING" to "POLICY_SKIPPED_AFTER_KNOWN_CATALOG_MASK",
+                    "RESIDUAL_CONTINUATION" to "MASK_DATA_POLICY_EVALUATED",
+                    "REJECTED_RESIDUAL_PASS" to "REVIEW_RECEIPTS_RETAINED",
+                    "KNOWN_MASK_POLICY" to "VERIFIED_PRIOR_CATALOG_MASK_SELECTED")
+                else if(finalGate)mapOf("STANDARD_FIXED_B_AND_MORPHOLOGY" to "NUMERICAL_GATE_RETURNED",
+                    "CATALOG_ASSOCIATION" to "RETURNED_CATALOG_COVERAGE",
+                    "SPATIAL_AND_EXTERNAL_VETTING" to "POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+                    "RESIDUAL_CONTINUATION" to "POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+                    "TERMINAL_LOCAL_GATE" to "LOCAL_B_GATE_STOP_NO_MASK")
+                else if(final&&!finalHarmonic)conditional.associateWith{"POLICY_SKIPPED_AFTER_DISCOVERY_GATE"}
+                else mapOf("STANDARD_FIXED_B_AND_MORPHOLOGY" to "NUMERICAL_GATE_RETURNED",
+                    "CATALOG_ASSOCIATION" to "RETURNED_CATALOG_COVERAGE",
+                    "SPATIAL_AND_EXTERNAL_VETTING" to "RETURNED_REVIEW",
+                    "RESIDUAL_CONTINUATION" to if(finalHarmonic)"POLICY_STOPPED_HARMONIC_ONLY" else "MASK_DATA_POLICY_EVALUATED",
+                    "PREHISTORY_CANDIDATE" to "CANDIDATE_RETURNED")
+            expected.putAll(perPass.mapKeys{pass to it.key})
+            if(finalGate&&eclipseTerminal){
+                expected[pass to "ECLIPSE_PHYSICS_POLICY"]=if(nativeEclipsePhysics)"REVIEW_RETURNED" else "NOT_APPLICABLE_TO_DECLARED_POLICY"
+                if(nativeEclipseSpatial)expected[pass to "SPATIAL_AND_EXTERNAL_VETTING"]="RETURNED_REVIEW"
+            }
+            if(acceptedAliasMask){
+                expected[pass to "KNOWN_MASK_POLICY"]="VERIFIED_PRIOR_CATALOG_MASK_SELECTED"
+                expected[pass to "CATALOG_ALIAS_MASK_APPLIED"]="REVIEW_RECEIPTS_RETAINED"
+            }
+            fun detail(lane:String)=keyed[pass to lane]?.optJSONObject("detail")
+            gridsNeeded.add(pass to "STANDARD")
+            if(isNative){
+                fun status(lane:String)=keyed[pass to lane]?.optString("status").orEmpty()
+                fun expect(lane:String,value:String){expected[pass to lane]=value}
+                fun verifyGrid(lane:String){
+                    gridsNeeded.add(pass to lane);expect(lane,"GRID_RETURNED_COMPLETE")
+                    val raw=gridLanes[pass to lane];val observed=detail(lane)
+                    if(raw==null||observed==null||gridKeys.any{!sameJsonScalar(raw.opt(it),observed.opt(it))})
+                        why.add("NATIVE_GRID_TRACE_MISMATCH")
+                }
+                for((lane,fixed) in listOf("SHORT_REVIEW_ONLY" to "SHORT_FIXED_B_REVIEW",
+                    "ULTRA_REVIEW_ONLY" to "ULTRA_FIXED_B_REVIEW")){
+                    when(status(lane)){
+                        "NO_ELIGIBLE_WINDOW"->{
+                            expect(lane,"NO_ELIGIBLE_WINDOW");expect(fixed,"NOT_RUN_NO_ELIGIBLE_WINDOW")
+                            if(detail(lane)?.optString("reason")!="DECLARED_PERIOD_WINDOW_UNAVAILABLE")
+                                why.add("NATIVE_WINDOW_POLICY_UNVERIFIED")
+                        }
+                        "GRID_RETURNED_COMPLETE"->{
+                            verifyGrid(lane)
+                            val d=detail(fixed)
+                            when(status(fixed)){
+                                "NO_ESTIMABLE_NOMINATION"->{
+                                    expect(fixed,"NO_ESTIMABLE_NOMINATION")
+                                    if(exactInt(d?.opt("completedGridPoints"))!=exactInt(gridLanes[pass to lane]?.opt("requestedGridPoints"))||
+                                        exactInt(d?.opt("requiredGridPoints"))!=exactInt(d?.opt("completedGridPoints"))||
+                                        gridLanes[pass to lane]?.isNull("winnerPeriodDays")!=true)
+                                        why.add("NATIVE_FIXED_B_SKIP_UNVERIFIED")
+                                }
+                                "FIXED_B_REVIEW_RETURNED"->{
+                                    expect(fixed,"FIXED_B_REVIEW_RETURNED")
+                                    val ref=d?.optString("reviewReceiptSha256").orEmpty()
+                                    val linked=namedLink(ref,"SHORT_PERIOD",pass)
+                                    if(linked==null||!safeBStatus(linked.optString("holdoutStatus"))||
+                                        linked.optString("holdoutStatus")!=d?.optString("holdoutStatus")||
+                                        linked.optString("spectrumIdentitySha256")!=gridLanes[pass to lane]?.optString("spectrumIdentitySha256")||
+                                        exactInt(linked.opt("requestedGridPoints"))!=exactInt(gridLanes[pass to lane]?.opt("requestedGridPoints"))||
+                                        exactInt(linked.opt("completedGridPoints"))!=exactInt(linked.opt("requestedGridPoints")))
+                                        why.add("SHORT_FIXED_B_REVIEW_UNVERIFIED")
+                                    else refsNeeded.add(ref)
+                                }
+                                else->why.add("NATIVE_FIXED_B_LANE_UNRESOLVED")
+                            }
+                        }
+                        else->why.add("NATIVE_PERIOD_GRID_UNRESOLVED")
+                    }
+                }
+                fun laneRefs(lane:String,expectedOutcomes:Set<String>):List<JSONObject>{
+                    expect(lane,"REVIEW_RECEIPTS_RETAINED")
+                    val links=arrayObjects(detail(lane)?.optJSONArray("receipts")).orEmpty()
+                    if(links.isEmpty()||links.any{it.optString("reviewStatus") !in expectedOutcomes})
+                        why.add("NATIVE_LINKED_LANE_UNRESOLVED")
+                    val verified=links.mapNotNull{item->
+                        val sha=item.optString("sha256")
+                        val ref=namedLink(sha,lane,pass)
+                        if(ref==null||ref.opt("reviewOutcome")!=item.opt("reviewStatus")){
+                            why.add("NATIVE_LINKED_LANE_SCOPE_MISMATCH");null
+                        }else {refsNeeded.add(sha);ref}
+                    }
+                    return verified
+                }
+                if(status("SHORT_PERIOD")=="REVIEW_RECEIPTS_RETAINED"){
+                    val links=laneRefs("SHORT_PERIOD",setOf("SIGNIFICANT_TRANSIT","NO_SIGNIFICANT_TRANSIT"))
+                    if(links.any{!safeBStatus(it.optString("holdoutStatus"))})
+                        why.add("SHORT_LINKED_HOLDOUT_UNVERIFIED")
+                }
+                if(pass>1){
+                    for(lane in listOf("DENSE_PHASE_REVIEW_ONLY","DENSE_PHASE_A_ONLY_NOMINATION","DENSE_PHASE_FIXED_B_REVIEW",
+                        "COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW"))
+                        expect(lane,"NOT_APPLICABLE_TO_DECLARED_POLICY")
+                }else {
+                verifyGrid("DENSE_PHASE_REVIEW_ONLY")
+                val dense=laneRefs("DENSE_PHASE_A_ONLY_NOMINATION",setOf("SIGNIFICANT_TRANSIT","NO_SIGNIFICANT_TRANSIT")).singleOrNull()
+                if(dense==null||dense.opt("nominationUsesHoldoutFlux")!=false||dense.optString("spectrumIdentitySha256")!=gridLanes[pass to "DENSE_PHASE_REVIEW_ONLY"]?.optString("spectrumIdentitySha256")||
+                    exactInt(dense.opt("requestedGridPoints"))!=exactInt(gridLanes[pass to "DENSE_PHASE_REVIEW_ONLY"]?.opt("requestedGridPoints"))||
+                    exactInt(dense.opt("completedGridPoints"))!=exactInt(dense.opt("requestedGridPoints")))
+                    why.add("DENSE_NOMINATION_UNVERIFIED")
+                if(status("DENSE_PHASE_FIXED_B_REVIEW")=="NO_ESTIMABLE_NOMINATION"){
+                    expect("DENSE_PHASE_FIXED_B_REVIEW","NO_ESTIMABLE_NOMINATION")
+                    if(dense==null||detail("DENSE_PHASE_FIXED_B_REVIEW")?.optString("nominationSha256")!=dense.optString("sha256")||
+                        gridLanes[pass to "DENSE_PHASE_REVIEW_ONLY"]?.isNull("winnerPeriodDays")!=true)
+                        why.add("DENSE_FIXED_B_SKIP_UNVERIFIED")
+                }else {
+                    val fixed=laneRefs("DENSE_PHASE_FIXED_B_REVIEW",setOf("FIXED_A_REVIEW_RETURNED")).singleOrNull()
+                    if(fixed==null||dense==null||fixed.optString("nominationSha256")!=dense.optString("sha256")||
+                        !safeBStatus(fixed.optString("holdoutStatus")))why.add("DENSE_FIXED_B_REVIEW_UNVERIFIED")
+                }
+                if(status("COHERENT_A_ONLY_NOMINATION")=="NOT_APPLICABLE_TO_NOMINATION_POLICY"){
+                    for(lane in listOf("COHERENT_A_ONLY_NOMINATION","COHERENT_FIXED_B_REVIEW"))
+                        expect(lane,"NOT_APPLICABLE_TO_NOMINATION_POLICY")
+                    val eligibility=detail("COHERENT_A_ONLY_NOMINATION")
+                    if(eligibility==null||eligibility.opt("seedPresent") !is Boolean||
+                        (eligibility.opt("seedPresent")==false&&gridPasses[pass]?.isNull("winnerPeriodDays")!=true)||
+                        (eligibility.opt("seedPresent")==true&&exactInt(eligibility.opt("discoverySectors"))==1&&
+                            exactInt(eligibility.opt("validationSectors"))==1&&
+                            exactInt(eligibility.opt("discoveryExcludedErrorRows"))==0&&
+                            exactInt(eligibility.opt("validationExcludedErrorRows"))==0))
+                        why.add("COHERENT_POLICY_SKIP_UNVERIFIED")
+                }else{
+                    val nomination=laneRefs("COHERENT_A_ONLY_NOMINATION",setOf("SHADOW_LOCAL_ONLY","NO_POSITIVE_BOX")).singleOrNull()
+                    if(nomination==null||nomination.opt("nominationUsesHoldoutFlux")!=false||
+                        exactInt(nomination.opt("trialPeriods"))?.let{it>0}!=true)
+                        why.add("COHERENT_NOMINATION_SCOPE_UNVERIFIED")
+                    if(nomination?.optString("reviewOutcome")=="NO_POSITIVE_BOX"){
+                        expect("COHERENT_FIXED_B_REVIEW","NO_ESTIMABLE_NOMINATION")
+                    }else{
+                        val fixed=laneRefs("COHERENT_FIXED_B_REVIEW",setOf("FIXED_A_REVIEW_COMPLETED")).singleOrNull()
+                        if(nomination==null||fixed==null||fixed.optString("nominationSha256")!=nomination.optString("sha256")||
+                            !safeBStatus(fixed.optString("holdoutStatus")))why.add("COHERENT_FIXED_B_REVIEW_UNVERIFIED")
+                    }
+                }
+                }
+            }
+            val harmonic=detail("HARMONIC_MODEL_REVIEW")
+            val harmonicAlternative=acceptedPass&&isNative&&pass==1&&harmonic?.optString("groupReview")=="ALL_FAVOR_HARMONIC"
+            if(acceptedPass&&isNative){
+                if(pass==1){
+                    expected[pass to "HARMONIC_MODEL_REVIEW"]="FIXED_A_MODEL_REVIEW_RETURNED"
+                    val rows=arrayObjects(harmonic?.optJSONArray("sectors"))
+                    val admitted=arrayObjects(record.optJSONArray("verifiedProducts"))
+                    val validRows=rows!=null&&admitted!=null&&rows.size==admitted.size&&
+                        rows.map{it.optString("fitsSha256") to exactInt(it.opt("sector"))}.toSet()==
+                            admitted.map{it.optString("sha256") to exactInt(it.opt("sector"))}.toSet()&&
+                        rows.all{(it.opt("harmonicMinusBoxWhiteLogLikelihood") as? Number)?.toDouble()?.isFinite()==true}
+                    val allFavor=validRows&&rows!!.all{it.getDouble("harmonicMinusBoxWhiteLogLikelihood")>0.0}
+                    if(!validRows||harmonic?.optString("groupReview")!=
+                        if(allFavor)"ALL_FAVOR_HARMONIC" else "NOT_ALL_FAVOR_HARMONIC")
+                        why.add("HARMONIC_MODEL_SCOPE_UNVERIFIED")
+                    if(harmonic?.opt("alternativeSearchTriggered")!=allFavor)
+                        why.add("HARMONIC_ALTERNATE_POLICY_UNVERIFIED")
+                    if(harmonicAlternative)expected[pass to "ALTERNATE_REFIT"]="RANKS_RETURNED"
+                }else {
+                    expected[pass to "HARMONIC_MODEL_REVIEW"]="NOT_APPLICABLE_TO_DECLARED_POLICY"
+                    if(harmonic?.optString("reason")!="FIRST_PASS_ONLY_HARMONIC_REVIEW")
+                        why.add("HARMONIC_PASS_POLICY_UNVERIFIED")
+                }
+            }
+            for(lane in if(finalDuplicate||failedKnownMask)emptyList() else if((final&&!finalHarmonic)||harmonicAlternative)listOf("ASTROPY_REFIT","ALTERNATE_REFIT") else listOf("ASTROPY_REFIT")){
+                val d=detail(lane);val requested=exactInt(d?.opt("requested"))
+                if(requested==null||requested<1||exactInt(d?.opt("returned"))!=requested||
+                    exactInt(d?.opt("estimable"))!=requested||exactInt(d?.opt("coveredRanks"))!=requested)
+                    why.add("REFIT_RANKS_NOT_ALL_OBSERVATIONALLY_COMPLETE")
+            }
+            val standardReceipt=detail("STANDARD");val grid=gridPasses[pass]
+            if(standardReceipt==null||grid==null||gridKeys.any{!sameJsonScalar(standardReceipt.opt(it),grid.opt(it))})
+                why.add("GRID_TRACE_MISMATCH")
+            fun verifyKnownMask(mask:JSONObject?,localTrial:String?):String? {
+                val k=knownMask?:return null
+                val lane=if(failedKnownMask)"REJECTED_RESIDUAL_PASS" else "CATALOG_ALIAS_MASK_APPLIED"
+                val ref=k.optString("proofSha256")
+                val linked=namedLink(ref,lane,pass)?:return null
+                val laneReceipts=arrayObjects(detail(lane)?.optJSONArray("receipts"))
+                if(laneReceipts?.size!=1||laneReceipts.single().optString("sha256")!=ref||
+                    linked.optString("priorMaskProofStatus")!="MATCHED_PRIOR_CATALOG_EVENT_RECEIPT"||
+                    !sameJsonScalar(linked.opt("localNumericalDecision"),k.opt("localNumericalDecision"))||
+                    listOf("B_status","B_covered","B_supported").any{
+                        !sameJsonScalar(linked.opt(it),detail("STANDARD_FIXED_B_AND_MORPHOLOGY")?.opt(it))
+                    })return null
+                val first=exactInt(k.opt("firstHoldoutSector"))?:return null
+                val actualFirst=arrayObjects(record.optJSONArray("verifiedProducts")).orEmpty()
+                    .filter{it.optString("lane")=="FITS_B"}.mapNotNull{exactInt(it.opt("sector"))}.minOrNull()
+                if(first!=actualFirst)return null
+                val matches=priorMaskMatches(k.optJSONArray("maskEligibleMatches"),first)?:return null
+                val raw=arrayObjects(linked.optJSONArray("priorMaskMatches"))?:return null
+                if(matches.map{it.optString("identity")}!=raw.map{it.optString("identity")}||
+                    localTrial==null||linked.optString("dominantTrialSignature")!=localTrial||
+                    orbitalSignature(k.optJSONObject("dominantTrial"),"trialPeriodDays")!=localTrial)return null
+                val selected=orbitalSignature(mask?.optJSONObject("mask"))?:return null
+                val basis=k.optString("maskBasis")
+                if(mask?.optString("maskBasis")!=basis)return null
+                if(basis=="LOCAL_A_EPHEMERIS"){
+                    if(matches.none{exactInt(it.opt("ratio"))==1}||selected!=localTrial)return null
+                }else if(basis=="PRIOR_CATALOG_ALIAS"){
+                    val alias=matches.singleOrNull{(exactInt(it.opt("ratio"))?:0)>1}
+                    if(linked.opt("trustedCatalogHasDirect")!=false||alias==null||
+                        matches.any{exactInt(it.opt("ratio"))==1}||alias.optString("orbitSignature")!=selected)return null
+                }else return null
+                refsNeeded.add(ref)
+                return selected
+            }
+            if(failedKnownMask){
+                val gate=detail("STANDARD_FIXED_B_AND_MORPHOLOGY")
+                val failure=knownMask?.optString("localNumericalDecision").orEmpty()
+                if(!observedRejectedGate(gate,failure))why.add("KNOWN_MASK_LOCAL_GATE_UNAVAILABLE")
+                val cat=detail("CATALOG_ASSOCIATION")
+                if(cat?.optString("exofopCtoiStatus")!="CHECKED_HOST_ROWS"||
+                    listOf("toi","confirmed","exoMastTce","exofopCtoiCount").any{exactInt(cat.opt(it))?.let{n->n>=0}!=true})
+                    why.add("KNOWN_MASK_CATALOG_PROVIDER_UNVERIFIED")
+                val mask=detail("RESIDUAL_CONTINUATION")
+                val winner=grid?.let{JSONObject().put("periodDays",it.opt("winnerPeriodDays"))
+                    .put("epochBtjd",it.opt("winnerEpochBtjd")).put("durationHours",it.opt("winnerDurationHours"))}
+                val signature=verifyKnownMask(mask,orbitalSignature(winner))
+                if(signature==null||mask?.optString("gateA")!="WITHIN"||mask.optString("gateB")!="WITHIN"||
+                    exactInt(mask.opt("remainingA"))?.let{it>0}!=true||exactInt(mask.opt("remainingB"))?.let{it>0}!=true||
+                    detail("PASS_BRANCH_END")?.optString("reason")!="RESIDUAL_MASK_POLICY_WITHIN"||
+                    listOf("ASTROPY_REFIT","ALTERNATE_REFIT","SPATIAL_AND_EXTERNAL_VETTING").any{
+                        detail(it)?.optString("reason")!="LOCAL_GATE_FAILED_PRIOR_EVENT_MASK_POLICY"})
+                    why.add("KNOWN_CATALOG_MASK_CONTINUATION_UNVERIFIED")
+                else previousMasks.add(signature)
+            }else if(finalGate){
+                val kind=decision.removePrefix("hunter1|")
+                val gate=detail("STANDARD_FIXED_B_AND_MORPHOLOGY")
+                if(!observedRejectedGate(gate,decision,nativeEclipsePhysics&&!nativeEclipseSpatial))
+                    why.add("LOCAL_B_GATE_OBSERVATIONAL_SCOPE_UNVERIFIED")
+                if(eclipseTerminal){
+                    val physics=detail("ECLIPSE_PHYSICS_POLICY")
+                    if(nativeEclipsePhysics){
+                        if(!isNative||pass!=1||physics?.optString("scope")!=terminalEclipseScope||
+                            physics.optString("status") !in setOf("NO_POSITIVE_SECONDARY_MEASURED","CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION")||
+                            !physics.optString("canonicalReviewSha256").matches(identityPattern)||
+                            (!nativeEclipseSpatial&&kind!="A_ECLIPSE_WARNING"))
+                            why.add("ECLIPSE_OCCULTATION_POLICY_UNVERIFIED")
+                    }else if(physics?.optString("scope")!="NOT_APPLICABLE"||!physics.isNull("status")||
+                        isNative&&pass==1)why.add("ECLIPSE_OCCULTATION_POLICY_UNVERIFIED")
+                }
+                terminalGateDetail=gate
+                val cat=detail("CATALOG_ASSOCIATION")
+                if(cat?.optString("exofopCtoiStatus")!="CHECKED_HOST_ROWS"||
+                    listOf("toi","confirmed","exoMastTce","exofopCtoiCount").any{exactInt(cat.opt(it))?.let{n->n>=0}!=true})
+                    why.add("CATALOG_PROVIDER_SCOPE_UNVERIFIED")
+                val stop=detail("TERMINAL_LOCAL_GATE")
+                val requiredSkip=if(nativeEclipseSpatial)listOf("RESIDUAL_CONTINUATION") else
+                    listOf("SPATIAL_AND_EXTERNAL_VETTING","RESIDUAL_CONTINUATION")
+                if(stop?.optString("gateFailure")!=kind||stop.opt("canContinue")!=false||
+                    stop.optString("eclipseReviewScope")!=(if(nativeEclipsePhysics)terminalEclipseScope else "NOT_APPLICABLE")||
+                    detail("PASS_BRANCH_END")?.optString("reason")!=kind||
+                    requiredSkip.any{detail(it)?.optString("reason")!=kind})
+                    why.add("LOCAL_B_GATE_POLICY_STOP_UNVERIFIED")
+            }else if(final&&!finalHarmonic){
+                val branch=if(finalDuplicate)"DUPLICATE_REVIEW" else "A_BELOW_THRESHOLD"
+                val skipped=if(finalDuplicate)conditional+listOf("ASTROPY_REFIT","ALTERNATE_REFIT") else conditional
+                if(skipped.any{
+                    val d=detail(it)
+                    d?.optString("reason")!=branch||d.opt("continuesResidual")!=false
+                })why.add("CONDITIONAL_SKIP_REASON_UNVERIFIED")
+                if(detail("PASS_BRANCH_END")?.optString("reason")!=branch)
+                    why.add("TERMINAL_REASON_MISMATCH")
+                if(finalDuplicate){
+                    val d=detail("DUPLICATE_MASK_POLICY")
+                    duplicateSignatures=duplicateMaskSignatures(d?.optJSONArray("matchedMasks"))
+                    duplicateTrial=orbitalSignature(d?.optJSONObject("dominantTrial"),"trialPeriodDays")
+                    val winner=grid?.let{JSONObject().put("periodDays",it.opt("winnerPeriodDays"))
+                        .put("epochBtjd",it.opt("winnerEpochBtjd")).put("durationHours",it.opt("winnerDurationHours"))}
+                    if(pass<=1||duplicateSignatures==null||!previousMasks.containsAll(duplicateSignatures)||
+                        duplicateTrial==null||duplicateTrial!=orbitalSignature(winner))
+                        why.add("DUPLICATE_PREVIOUS_MASK_SCOPE_UNVERIFIED")
+                }
+            }else{
+                val gate=detail("STANDARD_FIXED_B_AND_MORPHOLOGY")
+                val covered=exactInt(gate?.opt("B_covered"))
+                if(gate?.optString("B_status")!="REPEATED"||!gate.has("gateFailure")||!gate.isNull("gateFailure")||
+                    covered==null||covered<1||exactInt(gate.opt("B_supported"))!=covered)
+                    why.add("PRIOR_NUMERICAL_GATE_UNVERIFIED")
+                val cat=detail("CATALOG_ASSOCIATION")
+                if(cat?.optString("exofopCtoiStatus")!="CHECKED_HOST_ROWS"||
+                    listOf("toi","confirmed","exoMastTce","exofopCtoiCount").any{exactInt(cat.opt(it))?.let{n->n>=0}!=true})
+                    why.add("CATALOG_PROVIDER_SCOPE_UNVERIFIED")
+                val spatial=detail("SPATIAL_AND_EXTERNAL_VETTING")
+                val pix=arrayObjects(spatial?.optJSONArray("pixelStatusReceipts"))
+                val catalogRows=arrayObjects(spatial?.optJSONArray("fieldCatalogs"))
+                val productRows=arrayObjects(record.optJSONArray("verifiedProducts"))
+                if(spatial?.optString("reviewStatus")!="REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED"||
+                    !spatial.optString("identitySha256").matches(identityPattern)||
+                    !spatial.optString("reviewBytesSha256").matches(identityPattern)||
+                    spatial.optString("fieldStatus")!="POSITIONAL_SCREENING_ONLY"||
+                    spatial.optString("fieldCrowdingStatus") !in setOf("PASS","WARN","FAIL")||
+                    !spatial.optString("fieldGaiaRosterSha256").matches(identityPattern)||
+                    pix==null||productRows==null||pix.size!=productRows.size||
+                    pix.map{it.optString("pairedLightCurveSha256") to exactInt(it.opt("sector"))}.toSet()!=
+                        productRows.map{it.optString("sha256") to exactInt(it.opt("sector"))}.toSet()||
+                    pix.any{it.optString("status") !in setOf("NEAR_TARGET","OFFSET_ALERT","CONTROL_ALERT")||
+                        !it.optString("targetPixelSha256").matches(identityPattern)}||
+                    catalogRows==null||catalogRows.size!=requiredCatalogs.size||
+                    catalogRows.map{it.optString("catalog")}.toSet()!=requiredCatalogs||
+                    catalogRows.any{it.opt("providerScopeReachedEnd")!=true||
+                        it.optString("status") !in setOf("NO_ROWS_RETURNED_NOT_EXCLUSION","POSITIONAL_RESULTS_UNVERIFIED")})
+                    why.add("SPATIAL_OR_EXTERNAL_PROVIDER_SCOPE_UNVERIFIED")
+                val candidate=detail("PREHISTORY_CANDIDATE")
+                val disposition=candidate?.optString("catalogDisposition").orEmpty()
+                val eligible=disposition in setOf("KNOWN_UNCONFIRMED","CATALOGUED_HOST","NO_CATALOG_MATCH")
+                val proofRef=candidate?.optString("candidateProofSha256").orEmpty()
+                val proof=namedLink(proofRef,"PREHISTORY_CANDIDATE_RAW",pass)
+                val raw=proof?.optJSONObject("candidateSummary")
+                fun sameObjects(a:JSONObject?,b:JSONObject?,keys:List<String>) =
+                    a!=null&&b!=null&&keys.all{sameJsonScalar(a.opt(it),b.opt(it))}
+                fun sameRows(a:JSONArray?,b:JSONArray?,keys:List<String>):Boolean {
+                    val left=arrayObjects(a);val right=arrayObjects(b)
+                    return left!=null&&right!=null&&left.size==right.size&&left.indices.all{
+                        sameObjects(left[it],right[it],keys)}
+                }
+                if(proof?.optString("candidateProofStatus")!="RAW_CANDIDATE_BYTES_AND_OPERATING_SCOPE_VERIFIED"||
+                    raw==null||raw.optString("candidateBytesSha256")!=candidate?.optString("candidateBytesSha256")||
+                    raw.optString("catalogDisposition")!=disposition||raw.opt("alertEligible")!=eligible||
+                    !sameObjects(raw.optJSONObject("geometry"),candidate,listOf("period","epoch","duration"))||
+                    !sameObjects(raw,gate,listOf("B_supported","B_covered"))||
+                    !sameObjects(raw.optJSONObject("catalogCoverage"),cat,listOf("toi","confirmed","exoMastTce","exofopCtoiCount","exofopCtoiStatus"))||
+                    raw.optString("spatialIdentitySha256")!=spatial?.optString("identitySha256")||
+                    raw.optString("spatialStatus")!=spatial?.optString("reviewStatus")||
+                    !sameObjects(raw,spatial,listOf("fieldStatus","fieldCrowdingStatus","fieldGaiaRosterSha256"))||
+                    !sameRows(raw.optJSONArray("pixelStatusReceipts"),spatial?.optJSONArray("pixelStatusReceipts"),
+                        listOf("sector","status","pairedLightCurveSha256","targetPixelSha256"))||
+                    !sameRows(raw.optJSONArray("fieldCatalogs"),spatial?.optJSONArray("fieldCatalogs"),
+                        listOf("catalog","status","providerScopeReachedEnd")))
+                    why.add("PREHISTORY_RAW_CANDIDATE_VERIFICATION_UNAVAILABLE")
+                else refsNeeded.add(proofRef)
+                if(candidate==null||candidate.optLong("tic")!=tic||exactInt(candidate.opt("pass"))!=pass||
+                    candidate.opt("alertEligible")!=eligible||
+                    disposition !in setOf("KNOWN_UNCONFIRMED","CATALOGUED_HOST","NO_CATALOG_MATCH",
+                        "ARCHIVE_REDETECTED","TCE_REDETECTED","HARMONIC_REVIEW","CATALOG_EVENT_UNRESOLVED")||
+                    !candidate.optString("candidateBytesSha256").matches(identityPattern)||
+                    !sameJsonScalar(candidate.opt("period"),grid?.opt("winnerPeriodDays"))||
+                    !sameJsonScalar(candidate.opt("epoch"),grid?.opt("winnerEpochBtjd"))||
+                    !sameJsonScalar(candidate.opt("duration"),grid?.opt("winnerDurationHours"))||
+                    listOf("period","epoch","duration").any{(candidate.opt(it) as? Number)?.toDouble()?.isFinite()!=true})
+                    why.add("PREHISTORY_CANDIDATE_UNVERIFIED")
+                else {accepted++;if(eligible)alerts++}
+                val mask=detail("RESIDUAL_CONTINUATION")
+                val localMask=candidate?.let{JSONObject().put("periodDays",it.opt("period"))
+                    .put("epochBtjd",it.opt("epoch")).put("durationHours",it.opt("duration"))}
+                if(finalHarmonic){
+                    harmonicSignatures=trustedHarmonicSignatures(mask?.optJSONArray("trustedCatalogMatches"))
+                    harmonicTrial=orbitalSignature(mask?.optJSONObject("dominantTrial"),"trialPeriodDays")
+                    if(mask?.optString("reason")!="HARMONIC_ONLY_NO_RESIDUAL_MASK"||harmonicSignatures==null||
+                        harmonicTrial==null||harmonicTrial!=orbitalSignature(localMask)||
+                        disposition!="HARMONIC_REVIEW"||eligible||
+                        detail("PASS_BRANCH_END")?.optString("reason")!="HARMONIC_REVIEW")
+                        why.add("HARMONIC_ONLY_MASK_STOP_UNVERIFIED")
+                }else {
+                    val maskSignature=if(acceptedAliasMask)verifyKnownMask(mask,orbitalSignature(localMask))
+                        else orbitalSignature(mask?.optJSONObject("mask"))
+                    if(maskSignature==null||mask==null||
+                        (!acceptedAliasMask&&(mask.optString("maskBasis")!="LOCAL_A_EPHEMERIS"||
+                            maskSignature!=orbitalSignature(localMask)))||
+                        exactInt(mask.opt("remainingA"))?.let{it>0}!=true||exactInt(mask.opt("remainingB"))?.let{it>0}!=true)
+                        why.add("RESIDUAL_MASK_PROVENANCE_UNVERIFIED")
+                    else previousMasks.add(maskSignature)
+                    if(mask?.optString("gateA")!="WITHIN"||mask.optString("gateB")!="WITHIN"||
+                        detail("PASS_BRANCH_END")?.optString("reason")!="RESIDUAL_MASK_POLICY_WITHIN")
+                        why.add("RESIDUAL_CONTINUATION_UNVERIFIED")
+                }
+                val alternatePolicy=when{
+                    !isNative->"NON_NATIVE_HARMONIC_REVIEW_DISABLED"
+                    pass>1->"FIRST_PASS_ONLY_HARMONIC_REVIEW"
+                    else->"HARMONIC_NOT_ALL_FAVOR"
+                }
+                if(!harmonicAlternative&&detail("ALTERNATE_REFIT")?.optString("reason")!=alternatePolicy)
+                    why.add("ALTERNATE_REFIT_POLICY_UNVERIFIED")
+            }
+        }
+        if(gridLanes.keys!=gridsNeeded)why.add("DECLARED_GRID_LANE_CLOSURE_UNVERIFIED")
+        if(keyed.keys!=expected.keys||expected.any{(k,v)->keyed[k]?.optString("status")!=v})
+            why.add("DECLARED_LANE_CLOSURE_UNVERIFIED")
+        if(count!=accepted||alertCount!=alerts)why.add("PREHISTORY_DECISION_COUNT_MISMATCH")
+        val refs=strings(record.optJSONArray("unpromotedEvidenceSha256"))
+        val terminalBranch=when{duplicateTerminal->"DUPLICATE_REVIEW";harmonicTerminal->"HARMONIC_MASK_ONLY";gateTerminal->"LOCAL_B_GATE";else->"A_BELOW_THRESHOLD"}
+        val linked=linkedReviews.orEmpty().singleOrNull{it.optString("terminalBranch")==terminalBranch}
+        if(linked!=null)refsNeeded.add(linked.optString("sha256"))
+        if(refs==null||refs.size!=refsNeeded.size||refs.toSet()!=refsNeeded||
+            linkedReviews?.size!=refs.size||linkedReviews.map{it.optString("sha256")}.toSet()!=refsNeeded||
+            linked==null||
+            linked.optString("status")!="CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS"||
+            linked.optString("terminalBranch")!=terminalBranch||exactInt(linked.opt("terminalPass"))!=passes||
+            if(duplicateTerminal)strings(linked.optJSONArray("duplicateMaskSignatures"))!=duplicateSignatures||
+                linked.optString("dominantTrialSignature")!=duplicateTrial
+            else if(harmonicTerminal)strings(linked.optJSONArray("trustedHarmonicSignatures"))!=harmonicSignatures||
+                linked.optString("dominantTrialSignature")!=harmonicTrial
+            else linked.optString("standardGridIdentitySha256")!=gridPasses[passes]?.optString("spectrumIdentitySha256")||
+                exactInt(linked.opt("astropyEstimableRanks"))!=exactInt(keyed[passes to "ASTROPY_REFIT"]?.optJSONObject("detail")?.opt("requested"))||
+                exactInt(linked.opt("alternateEstimableRanks"))!=exactInt(keyed[passes to "ALTERNATE_REFIT"]?.optJSONObject("detail")?.opt("requested")))
+            why.add("LINKED_REVIEW_CLOSURE_NOT_CERTIFIED")
+        if(gateTerminal){
+            val rb=linked?.optJSONObject("terminalB")
+            val g=terminalGateDetail
+            if(linked?.optString("terminalGateStatus")!=decision.removePrefix("hunter1|")||
+                rb==null||g==null||rb.optString("status")!=g.optString("B_status")||
+                exactInt(rb.opt("covered"))!=exactInt(g.opt("B_covered"))||
+                exactInt(rb.opt("supported"))!=exactInt(g.opt("B_supported"))||
+                exactInt(rb.opt("control"))!=exactInt(g.opt("B_controlHits")))
+                why.add("LOCAL_B_GATE_RAW_RECEIPT_MISMATCH")
+        }
+        if(nativeEclipsePhysics){
+            val physics=keyed[passes to "ECLIPSE_PHYSICS_POLICY"]?.optJSONObject("detail")
+            val proof=linked?.optJSONObject("occultationProof")
+            val expectedStatus=when(physics?.optString("status")){
+                "NO_POSITIVE_SECONDARY_MEASURED"->"COMPLETE_CONDITIONAL_NO_POSITIVE_SECONDARY"
+                "CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION"->"COMPLETE_CONDITIONAL_MODEL_RECOMPUTED_NOT_CONFIRMATION"
+                else->null
+            }
+            if(proof==null||expectedStatus==null||proof.optString("status")!=expectedStatus||
+                linked.optString("eclipseRawScope")!=terminalEclipseScope||
+                proof.optString("canonicalReviewSha256")!=physics?.optString("canonicalReviewSha256")||
+                (expectedStatus=="COMPLETE_CONDITIONAL_MODEL_RECOMPUTED_NOT_CONFIRMATION"&&
+                    proof.optString("responseSha256")!=physics?.optString("responseSha256")))
+                why.add("ECLIPSE_OCCULTATION_RAW_MODEL_OR_PROVIDER_UNVERIFIED")
+            if(nativeEclipseSpatial){
+                val spatial=keyed[passes to "SPATIAL_AND_EXTERNAL_VETTING"]?.optJSONObject("detail")
+                val source=linked?.optJSONObject("eclipseSpatialProof")
+                if(source?.optString("status")!="COMPLETE_POSITIONAL_DIAGNOSTICS_NOT_EXCLUSION"||
+                    source.optString("identitySha256")!=spatial?.optString("identitySha256")||
+                    source.optString("canonicalReviewSha256")!=spatial.optString("canonicalReviewSha256")||
+                    source.optString("gaiaRosterSha256")!=spatial.optString("fieldGaiaRosterSha256"))
+                    why.add("ECLIPSE_SPATIAL_RAW_PROVIDER_OR_MEASUREMENT_UNVERIFIED")
+            }else if(linked?.opt("eclipseSpatialPolicySkipVerified")!=true)
+                why.add("ECLIPSE_SPATIAL_POLICY_SKIP_UNVERIFIED")
+        }
+        val unit=if(build.matches(Regex("[0-9a-f]{40}"))&&rosterHash.matches(identityPattern)&&
+            inputHash.matches(identityPattern)&&tic>0)hashText(JSONArray(listOf(build,rosterHash,inputHash,
+                campaign,record.optString("seedPair"),tic)).toString()) else null
+        return JSONObject().put("schema","SINTESYS_HUNTER_OPERATIONAL_BINARY_ENDPOINT_V1")
+            .put("scope","FIXED_OPERATIONAL_POLICY_PRE_HISTORY_NOT_RANKABLE_NOT_CALIBRATION")
+            .put("status",when{campaign=="SINGLE_DIP_REVIEW"||decision=="hunter1|CAMPAIGN_OUT_OF_SCOPE"->"OUT_OF_SCOPE"
+                why.isEmpty()->"COMPLETE_FIXED_OPERATIONAL_POLICY"
+                else->"INCOMPLETE"})
+            .put("binaryDecision",if(why.isEmpty())if(alerts>0)1 else 0 else JSONObject.NULL)
+            .put("preHistoryOperationalAlertEligibleCount",alertCount?:JSONObject.NULL)
+            .put("unitIdentitySha256",unit?:JSONObject.NULL)
+            .put("attemptPlanIdentitySha256",if(unit!=null&&products!=null&&
+                (adaptiveEnabled==false||adaptiveBinding!=null))hashText("$unit:$products:${adaptiveBinding?:"FIXED_SEED"}") else JSONObject.NULL)
+            .put("adaptiveSelectedPlanBindingSha256",adaptiveBinding?:JSONObject.NULL)
+            .put("adaptiveScope",if(adaptiveEnabled==true)"SELECTED_PRODUCTION_PLAN_ONLY_OTHER_METADATA_NOT_SEARCHED" else "FIXED_SEED_PLAN_ONLY")
+            .put("sourceManifestVerificationRequired",true)
+            .put("linkedReviewBytesVerificationRequired",true)
+            .put("reasons",JSONArray(why.toList())).put("rankableStatisticId",JSONObject.NULL)
+            .put("completeFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
+            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+    }
+
+    /** Export-time independent local byte re-verification. Manifests are
+     * streamed once per digest; exact member lookup uses fixed-width records.
+     * No FITS/astronomical truth, null adjudication, or independence claimed. */
+    class OperationalExportVerifier(private val outcomeRoot:File?, private val reviewRoot:File?) {
+        private data class Manifest(val path:java.nio.file.Path,val size:Long,val modified:Long,val start:Long,
+            val input:String,val campaign:String,val pair:String,val policy:String,val revision:String,
+            val writer:Map<String,String>,val eligible:Int,val withheld:Int)
+        private val manifests=mutableMapOf<String,Manifest?>()
+        private fun manifest(hash:String):Manifest? {
+            if(outcomeRoot==null||!hash.matches(identityPattern))return null
+            return manifests.getOrPut(hash){
+                val path=outcomeRoot.toPath().resolve("rosters").resolve("$hash.roster")
+                try {
+                    if(!Files.isRegularFile(path,LinkOption.NOFOLLOW_LINKS)||fileSha(path)!=hash)return@getOrPut null
+                    val size=Files.size(path);val modified=Files.getLastModifiedTime(path).toMillis()
+                    java.io.RandomAccessFile(path.toFile(),"r").use{r->
+                        if(r.readUTF()!="SINTESYS_OPERATIONAL_ROSTER_V1")return@getOrPut null
+                        val input=r.readUTF();val campaign=r.readUTF();val pair=r.readUTF()
+                        val policy=r.readUTF();val revision=r.readUTF()
+                        val buildCount=r.readInt()
+                        if(buildCount !in 0..64)return@getOrPut null
+                        val writer=linkedMapOf<String,String>();var previousKey=""
+                        repeat(buildCount){
+                            val k=r.readUTF();val v=r.readUTF()
+                            if(k.isBlank()||k<=previousKey)return@getOrPut null
+                            writer[k]=v;previousKey=k
+                        }
+                        val a=r.readInt();val b=r.readInt();val start=r.filePointer
+                        val total=a.toLong()+b
+                        if(a<0||b<0||total*9!=size-start)return@getOrPut null
+                        var previous=0L;var admitted=0L;var n=0L
+                        while(n<total){
+                            val tic=r.readLong();val status=r.readUnsignedByte()
+                            if(tic<=previous||status !in 0..1)return@getOrPut null
+                            if(status==1)admitted++
+                            previous=tic;n++
+                        }
+                        if(admitted!=a.toLong()||r.filePointer!=size||Files.size(path)!=size||
+                            Files.getLastModifiedTime(path).toMillis()!=modified)return@getOrPut null
+                        Manifest(path,size,modified,start,input,campaign,pair,policy,revision,writer.toMap(),a,b)
+                    }
+                }catch(_:IOException){null}
+            }
+        }
+        fun verify(record:JSONObject):Boolean {
+            val plan=record.optJSONObject("selectedPlan")?:return false
+            val roster=plan.optJSONObject("operationalRosterIdentity")?:return false
+            val m=manifest(roster.optString("identitySha256"))?:return false
+            val writer=record.optJSONObject("receiptWriterBuild")?:return false
+            val fields=writer.keys().asSequence().associateWith{k->writer.opt(k)?.let{
+                if(it==JSONObject.NULL)"NULL" else it.javaClass.simpleName+":"+it.toString()
+            }?:"ABSENT"}
+            val position=exactLong(plan.opt("rosterRecordOrdinal"))?:return false
+            if(m.input!=record.optString("inputIdentity")||m.campaign!=record.optString("campaign")||
+                m.pair!=record.optString("seedPair")||m.policy!=roster.optString("policy")||
+                m.revision!=roster.optString("analysisRevision")||m.writer!=fields||
+                m.eligible!=exactInt(roster.opt("eligibleCount"))||m.withheld!=exactInt(roster.opt("withheldByEbPolicyCount"))||
+                position<0||position>=m.eligible.toLong()+m.withheld)return false
+            try {
+                if(!Files.isRegularFile(m.path,LinkOption.NOFOLLOW_LINKS)||Files.size(m.path)!=m.size||
+                    Files.getLastModifiedTime(m.path).toMillis()!=m.modified)return false
+                java.io.RandomAccessFile(m.path.toFile(),"r").use{r->
+                    r.seek(m.start+position*9)
+                    if(r.readLong()!=record.optLong("tic")||r.readUnsignedByte()!=1)return false
+                }
+            }catch(_:IOException){return false}
+            // Recompute closure from the actual current linked bytes, not a
+            // stored summary. Under memory pressure defer trust; raw stays.
+            val links=linkedReviewChecks(record,reviewRoot,{}, {true}) {size->
+                val runtime=Runtime.getRuntime()
+                val spare=runtime.maxMemory()-(runtime.totalMemory()-runtime.freeMemory())
+                spare>=size.toLong()*8+4L*1024*1024
+            }
+            val copied=JSONObject(record.toString())
+            copied.optJSONObject("terminalFamilyEndpoint")?.put("linkedReviewVerification",links)?:return false
+            return validOperationalBinaryForExport(copied)
+        }
+    }
+
+    /** Do not export caller-supplied operational scores as trusted. */
+    fun validOperationalBinaryForExport(record:JSONObject,verifier:OperationalExportVerifier?=null):Boolean {
+        if(!record.has("operationalBinaryEndpoint"))return true
+        val saved=record.optJSONObject("operationalBinaryEndpoint")?:return false
+        val computed=operationalBinaryEndpoint(record)
+        val same=saved.keys().asSequence().toSet()==computed.keys().asSequence().toSet() &&
+            computed.keys().asSequence().all { key ->
+                if(key=="reasons")strings(saved.optJSONArray(key))==strings(computed.optJSONArray(key))
+                else saved.opt(key)==computed.opt(key)
+            }
+        return same&&(saved.optString("status")!="COMPLETE_FIXED_OPERATIONAL_POLICY"||verifier==null||verifier.verify(record))
     }
 
     /** Legacy target records lacking this field remain historical evidence.

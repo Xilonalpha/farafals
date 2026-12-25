@@ -4,8 +4,6 @@ import android.util.AtomicFile
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.synthesis.data.remote.api.MastPortalApi
-import com.synthesis.engine.xilon.HunterOccultationPhysics
-import java.security.MessageDigest
 import com.synthesis.data.repository.xilon.XilonRepository
 import com.synthesis.engine.xilon.HunterEphemeris
 import com.synthesis.engine.xilon.HunterProduct
@@ -46,8 +44,12 @@ internal class HunterAutonomousVetting @Inject constructor(
             primaryPpm, secondaryA, errorA, secondaryB, errorB)
         currentCoroutineContext().ensureActive()
         ensureCurrent()
-        return cached(checkpoints, "$key-occultation", beforeStage) {
+        return cached(checkpoints, "$key-occultation-proof-v2", beforeStage) {
             occultationReview(fixed, primaryPpm, secondaryA, errorA, secondaryB, errorB)
+                .put("receiptSchema","HUNTER_OCCULTATION_SOURCE_PROOF_V2")
+                .put("identitySha256",key)
+                .put("fixedEphemeris",fixedReceipt(fixed))
+                .put("selectedProducts",vettingProductReceipts(products))
         }.also { ensureCurrent() }
     }
 
@@ -64,6 +66,8 @@ internal class HunterAutonomousVetting @Inject constructor(
             .put("B_secondaryDepthPpm",finite(secondaryB)).put("B_secondaryConditionalErrorPpm",finite(errorB))
         if (listOfNotNull(secondaryA,secondaryB).none{it.isFinite()&&it>0})
             return scope.put("status","NO_POSITIVE_SECONDARY_MEASURED")
+                .put("providerScope","NOT_REQUESTED_NO_POSITIVE_SECONDARY")
+                .put("passbandScope","NOT_APPLICABLE_NO_POSITIVE_SECONDARY")
         return try {
             withTimeoutOrNull(30_000L) {
                 val query=JSONObject().put("service","Mast.Catalogs.Filtered.Tic").put("format","json")
@@ -71,57 +75,10 @@ internal class HunterAutonomousVetting @Inject constructor(
                         .put("filters",JSONArray().put(JSONObject().put("paramName","ID")
                             .put("values",JSONArray().put(fixed.tic.toString())))))
                 val result=mast.invokePortalQuery(query.toString())
-                val data=result.getAsJsonArray("data")
-                if(result.get("status")?.asString!="COMPLETE"||data==null||data.size()!=1)
-                    return@withTimeoutOrNull scope.put("status","TIC_QUERY_INCOMPLETE")
-                val r=data[0].asJsonObject
-                if(r.get("ID")?.asString?.toLongOrNull()!=fixed.tic)
-                    return@withTimeoutOrNull scope.put("status","TIC_IDENTITY_MISMATCH")
-                fun number(k:String)=r.get(k)?.takeUnless{it.isJsonNull}?.asDouble?.takeIf{it.isFinite()}
-                val m=number("mass");val rad=number("rad");val teff=number("Teff")
-                val em=number("e_mass")?.takeIf{it>=0};val er=number("e_rad")?.takeIf{it>=0};val et=number("e_Teff")?.takeIf{it>=0}
-                scope.put("ticSource","MAST Mast.Catalogs.Filtered.Tic")
-                    .put("ticVersion",r.get("version")?.takeUnless{it.isJsonNull}?.asString ?: JSONObject.NULL)
-                    .put("massSolar",finite(m)).put("massReportedErrorSolar",finite(em))
-                    .put("radiusSolar",finite(rad)).put("radiusReportedErrorSolar",finite(er))
-                    .put("temperatureK",finite(teff)).put("temperatureReportedErrorK",finite(et))
-                    .put("ticContaminationRatio",finite(number("contratio")))
-                if(m==null||rad==null||teff==null)
-                    return@withTimeoutOrNull scope.put("status","TIC_PHYSICS_UNAVAILABLE")
-                val star=HunterOccultationPhysics.Star(m,rad,teff)
-                if(!HunterOccultationPhysics.validStar(star))
-                    return@withTimeoutOrNull scope.put("status","TIC_PHYSICS_INVALID")
-                val response=context.assets.open("science/tess-response-function-v2.0.csv").use{it.readBytes()}
-                val digest=MessageDigest.getInstance("SHA-256").digest(response).joinToString(""){"%02x".format(it)}
-                if(digest!="f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050")
-                    return@withTimeoutOrNull scope.put("status","PASSBAND_INTEGRITY_FAILED")
-                val band=response.toString(Charsets.UTF_8).lineSequence().map{it.trim()}
-                    .filter{it.isNotBlank()&&!it.startsWith("#")}.map{
-                        val f=it.split(',');require(f.size==2)
-                        HunterOccultationPhysics.PassbandPoint(f[0].toDouble(),f[1].toDouble())
-                    }.toList()
-                scope.put("responseSha256",digest).put("responseSource","NASA HEASARC TESS response v2.0")
-                fun diagnostic(sec:Double?,error:Double?):Any {
-                    if(sec==null)return JSONObject.NULL
-                    val p=primaryPpm/1e6;val d=sec/1e6
-                    val fit=HunterOccultationPhysics.evaluate(fixed.periodDays,p,d,star,band)?:return JSONObject.NULL
-                    val range=HunterOccultationPhysics.albedoRange(fixed.periodDays,p,d,error?.div(1e6),star,em,er)
-                    return JSONObject().put("aOverRConditional",fit.aOverR)
-                        .put("boxRadiusEarthConditional",fit.radiusEarth)
-                        .put("reflectionOnlyAlbedoProxy",fit.reflectionOnlyAlbedo)
-                        .put("albedoConditionalReportedErrorBoxLower",finite(range?.lower))
-                        .put("albedoConditionalReportedErrorBoxUpper",finite(range?.upper))
-                        .put("bolometricTemperatureProxyNotTessBrightnessK",fit.bolometricTemperatureProxy)
-                        .put("equilibriumKAssumingBondAlbedo03Redistributed",fit.equilibriumT03)
-                        .put("tessBlackbodyBrightnessTemperatureK",finite(fit.tessBlackbodyBrightnessTemperature))
-                        .put("illustrativeThermalPlusReflectionEnvelopePpm",finite(fit.illustrativeTessOccultationEnvelope?.times(1e6)))
-                        .put("dr25ThreeScalarSubcriteriaOnly",fit.reflectionOnlyAlbedo>0&&fit.reflectionOnlyAlbedo<1&&fit.radiusEarth<30&&sec<.1*primaryPpm)
-                        .put("dr25FullCriterion","NOT_EVALUABLE_IMPACT_PARAMETER_NOT_FITTED")
+                HunterTargetOutcomeReceipt.occultationModelEvidence(scope,fixed.tic,fixed.periodDays,primaryPpm,
+                    secondaryA,errorA,secondaryB,errorB,query.toString(),result.toString()){
+                    context.assets.open("science/tess-response-function-v2.0.csv").use{it.readBytes()}
                 }
-                val a=diagnostic(secondaryA,errorA);val b=diagnostic(secondaryB,errorB)
-                scope.put("status",if(a===JSONObject.NULL&&b===JSONObject.NULL) "NO_ESTIMABLE_CONDITIONAL_MODEL"
-                    else "CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION")
-                    .put("A",a).put("B",b)
             } ?: scope.put("status","TIC_QUERY_TIMEOUT")
         } catch(e: CancellationException){throw e}
         catch(_:Exception){scope.put("status","OCCULTATION_PHYSICS_UNAVAILABLE")}
@@ -143,7 +100,7 @@ internal class HunterAutonomousVetting @Inject constructor(
             currentCoroutineContext().ensureActive()
             ensureCurrent()
             val p = input.product
-            val row = cached(checkpoints, "$signal-pixels-${p.sector}", beforeStage) {
+            val row = cached(checkpoints, "$signal-pixels-proof-v2-${p.sector}", beforeStage) {
                 val status = photometry.auditPixelEvent(p.tic.toString(), p.sector,
                     "mast:TESS/product/${p.filename}", fixed.epochBtjd, fixed.periodDays,
                     fixed.durationHours, timeoutSeconds = 100L, checkActive = ensureCurrent)
@@ -151,7 +108,7 @@ internal class HunterAutonomousVetting @Inject constructor(
             }
             pix.put(row)
         }
-        val field = cached(checkpoints, "$signal-field", beforeStage) {
+        val field = cached(checkpoints, "$signal-field-proof-v2", beforeStage) {
             try {
                 withTimeoutOrNull(120_000L) {
                     val star = xilon.fetchStarProperties(fixed.tic.toString()).getOrNull()
@@ -171,6 +128,8 @@ internal class HunterAutonomousVetting @Inject constructor(
         return JSONObject().put("schema","HUNTER_SPATIAL_AND_FIELD_REVIEW_V2")
             .put("status","REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED")
             .put("identitySha256",signal)
+            .put("fixedEphemeris",fixedReceipt(fixed)).put("selectedProducts",vettingProductReceipts(products))
+            .put("fieldEvidenceScope","PARSED_POSITIONAL_PROVIDER_ROWS_NOT_ORBITAL_ASSOCIATION")
             .put("fixedEphemerisSource","DISCOVERY_GROUP_A_ONLY")
             .put("pixelCoverage","SELECTED_SPOC_PRODUCTS_ONLY")
             .put("overlapTreatment",if (residualSearch) "TPF_NOT_MASKED_FOR_EARLIER_SIGNALS_OVERLAP_POSSIBLE"
@@ -215,6 +174,9 @@ internal class HunterAutonomousVetting @Inject constructor(
             .put("gaiaMatch","POSITIONAL_ONLY")
             .put("gaiaNeighbours",report.neighborsWithin60Arcsec.size)
             .put("gaiaRosterSha256",report.gaiaRosterSha256 ?: JSONObject.NULL)
+            .put("gaiaRosterScope","EXACT_ORDERED_SOURCE_IDS_NOT_SOURCE_PHOTOMETRIC_VALUES")
+            .put("gaiaSourceIds",JSONArray(report.neighborsWithin60Arcsec.map{it.sourceId}.sortedBy{it.toLong()}))
+            .put("gaiaRelease",report.neighborsWithin60Arcsec.map{it.gaiaRelease}.distinct().singleOrNull()?:JSONObject.NULL)
             .put("crowdingStatus",report.crowdingStatus.name)
             .put("crowdingRatio", report.aperture42ContaminationRatio.takeIf { it.isFinite() } ?: JSONObject.NULL)
             .put("crowdingScope","GAIA_G_42_ARCSEC_GEOMETRIC_PROXY_NOT_TESS_PRF")
@@ -225,7 +187,10 @@ internal class HunterAutonomousVetting @Inject constructor(
                     .put("meaning","POSITIONAL_ONLY_NOT_A_SIGNAL_ABSENCE_TEST")
                     .put("endpoint",entry.endpoint).put("query",entry.query)
                     .put("returnedRows",entry.responseRows ?: JSONObject.NULL)
-                    .put("retainedRows",entry.rows.size)
+                    .put("retainedRows",entry.rows.size).put("unusableRows",entry.unusableRows?:JSONObject.NULL)
+                    .put("providerRowsScope","PARSED_RETAINED_POSITIONAL_ROWS_NOT_RAW_HTTP_BODY")
+                    .put("retainedRowJson",JSONArray(entry.rows))
+                    .put("retainedRowsSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(JSONArray(entry.rows)))
                     .put("providerScopeReachedEnd",entry.scopeReachedEnd ?: JSONObject.NULL)
                     .put("coverage",entry.coverageNote ?: JSONObject.NULL)
                     .put("checkedAtMillis",entry.checkedAtMillis)
@@ -235,6 +200,15 @@ internal class HunterAutonomousVetting @Inject constructor(
         val digest = Regex("[0-9a-f]{64}")
     }
 }
+
+private fun fixedReceipt(fixed:HunterEphemeris):JSONObject = JSONObject()
+    .put("tic",fixed.tic).put("periodDays",fixed.periodDays).put("epochBtjd",fixed.epochBtjd)
+    .put("durationHours",fixed.durationHours)
+
+private fun vettingProductReceipts(products:List<HunterVettingProduct>):JSONArray = JSONArray(products.map{p->
+    JSONObject().put("tic",p.product.tic).put("sector",p.product.sector).put("filename",p.product.filename)
+        .put("sha256",p.sha).put("group",p.group)
+})
 
 internal fun hunterVettingIdentity(fixed: HunterEphemeris, products: List<HunterVettingProduct>): String =
     HunterResumableTransport.sha(buildString {
@@ -254,6 +228,7 @@ internal fun hunterPixelReceipt(sector: Int, lcSha: String, group: String, p: Pi
         .put("optimalAperturePixels",p.photometricAperturePixels ?: JSONObject.NULL)
         .put("controlPhase",p.controlPhase?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         .put("centroidOffsetPixels",p.offset?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        .put("controlCentroidOffsetPixels",p.controlOffset?.takeIf{it.isFinite()}?:JSONObject.NULL)
         .put("centroidUncertaintyPixels",p.offsetUncertaintyPixels?.takeIf { it.isFinite() && it >= 0.0 } ?: JSONObject.NULL)
         .put("gaussianTargetCaptureFraction",p.gaussianTargetCaptureFraction?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         .put("apertureCaptureModel","GAUSSIAN_SIGMA_0_75_PIXEL_NOMINAL_TARGET_NOT_DILUTION")

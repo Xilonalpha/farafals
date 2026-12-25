@@ -46,6 +46,8 @@ class InternationalBulkCatalogueTest {
             assertEquals(12_001, result.responseRows)
             assertEquals(0, result.unusableRows)
             assertEquals("POSITIONAL_RESULTS_UNVERIFIED", result.status)
+            assertEquals(true,result.scopeReachedEnd)
+            assertTrue(result.coverageNote.orEmpty().contains("CSV parser reached EOF"))
             assertEquals(listOf("[\"A, B\",\"Candidate\",\"10\",\"0\"]"), result.rows)
             assertTrue(stage.listFiles().orEmpty().isEmpty())
         } finally { temp.deleteRecursively() }
