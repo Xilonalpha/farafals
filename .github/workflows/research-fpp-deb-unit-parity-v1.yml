@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
-          echo 'ae83f9cd10083dcfd505d7864b5b6261629c013973da0b01b1a6901c0e8d9b1f  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
+          echo '14a7309c3d345857ab43e1a65e28f617840d499d36437701cf749221009bfe45  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
           echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
