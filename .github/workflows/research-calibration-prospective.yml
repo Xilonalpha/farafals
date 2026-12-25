@@ -1,0 +1,21 @@
+name: Prospective calibration synthetic Kotlin mechanics
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-prospective.yml'
+      - 'research/calibration-prospective/**'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Run pinned synthetic Kotlin mechanics only
+        run: bash research/calibration-prospective/run_synthetic.sh
