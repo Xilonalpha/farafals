@@ -1756,6 +1756,116 @@ class HunterTargetOutcomeReceiptTest {
     }
 
 
+
+    @Test fun independentlyRetainedGridWordsExposeTypedLocalMaximaNoFamilyRank(){
+        val root=kotlin.io.path.createTempDirectory("typed-local-grid-readback").toFile()
+        try {
+            val archiveRoot=java.io.File(root,"outcomes")
+            val checkpoint=java.io.File(root,"checkpoint").apply{mkdirs()}
+            fun makeGrid(pass:Int,mode:String):JSONObject {
+                val key=ByteArray(32){pass.toByte()}
+                val peakScore=if(mode=="POSITIVE"||mode=="UNTRUSTWORTHY") .03 else 0.0
+                val manifest=java.io.File(checkpoint,"score-$pass.spectrum")
+                val (seal,archive,status)=com.synthesis.engine.xilon.HunterFileSpectrum(manifest,key,10).use{spectrum->
+                    spectrum.enableWindowCountJournal()
+                    repeat(10){i->
+                        when {
+                            peakScore>0.0&&i in 2..3 -> spectrum.appendWindowCounts(peakScore,2,0,false)
+                            mode=="UNTRUSTWORTHY"&&i==4 -> spectrum.append(0.0)
+                            mode=="UNTRUSTWORTHY"&&i==5 -> spectrum.appendWindowCounts(0.0,0,1,true)
+                            mode=="ABSENT" -> spectrum.appendWindowCounts(0.0,0,0,false)
+                            else -> spectrum.appendWindowCounts(0.0,1,0,false)
+                        }
+                    }
+                    val peak=if(peakScore>0.0)com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsPeak(2,.03,0,1,.01)
+                    else com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsPeak(-1,0.0,0,1,0.0)
+                    spectrum.commit(10,peak)
+                    val ordered=checkNotNull(spectrum.completedOrderEvidence())
+                    val status=checkNotNull(spectrum.completedWindowCountEvidence())
+                    val stored=spectrum.archiveCompletedOrder(archiveRoot,ordered)
+                    spectrum.archiveCompletedWindowCounts(archiveRoot,ordered,stored,status)
+                    Triple(ordered,stored,status)
+                }
+                val desc=com.synthesis.engine.xilon.HunterFileSpectrum.windowStatusArchiveDescriptor(seal,status)
+                val grid=completeGrid("STANDARD",pass).put("phaseBins",256).put("maxWidthBins",25)
+                    .put("minimumDays",.6).put("maximumDays",8.0)
+                val keyHex=key.joinToString(""){"%02x".format(it)}
+                val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                    .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                    .put("discoveryGridInputSha256",keyHex).put("validationSeriesIdentitySha256","a".repeat(64))
+                    .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                    .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",pass-1)
+                    .put("requestedGridPoints",10).put("band","STANDARD")
+                    .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",pass)
+                    .put("phaseBins",256).put("maxWidthBins",25)
+                    .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                    .put("residualDiscoveryCadences",2100).put("residualValidationCadences",2100)
+                grid.put("gridExecutionScope",scope).put("gridExecutionScopeSha256",
+                    HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+                HunterTargetOutcomeReceipt.withCompletedBlsScore(grid,key,2.0,peakScore,
+                    "WEIGHTED_FLUX_ERR","NO_SIGNIFICANT_TRANSIT",2100)
+                HunterTargetOutcomeReceipt.withOrderedGridReadback(grid,seal,archive)
+                HunterTargetOutcomeReceipt.withRetainedWindowStatus(grid,status,desc)
+                return grid
+            }
+            val positive=makeGrid(1,"POSITIVE")
+            val zero=makeGrid(2,"ZERO")
+            val absent=makeGrid(3,"ABSENT")
+            val bad=makeGrid(4,"UNTRUSTWORTHY")
+            fun record(grids:List<JSONObject>)=gridRecord(grids)
+                .put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+                .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+            val all=record(listOf(positive,zero,absent,bad))
+            val saved=all.toString()
+            assertTrue(checkpoint.deleteRecursively())
+            val read=HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(archiveRoot,all)
+            assertEquals(saved,all.toString())
+            assertEquals(4,read.getInt("verifiedGridCount"))
+            assertEquals(2,read.getInt("measuredLocalMaximumCount"))
+            assertEquals(1,read.getInt("structuralNoWindowCount"))
+            assertEquals(1,read.getInt("unavailableLocalMaximumCount"))
+            assertEquals("LOCAL_GRID_READBACK_UNAVAILABLE_OR_PARTIAL",read.getString("status"))
+            val rows=read.getJSONArray("grids")
+            assertEquals("MEASURED_POSITIVE_RAW_MAXIMUM",rows.getJSONObject(0).getString("localScoreStatus"))
+            assertEquals(.03,rows.getJSONObject(0).getDouble("localRawMaximum"),0.0)
+            assertEquals(2,rows.getJSONObject(0).getInt("firstPositiveMaximumOrdinal"))
+            assertEquals("MEASURED_ESTIMABLE_ZERO_RAW_MAXIMUM",rows.getJSONObject(1).getString("localScoreStatus"))
+            assertEquals(0.0,rows.getJSONObject(1).getDouble("localRawMaximum"),0.0)
+            assertTrue(rows.getJSONObject(1).isNull("firstPositiveMaximumOrdinal"))
+            assertEquals("NO_ESTIMABLE_WINDOW_STRUCTURAL_BOTTOM",rows.getJSONObject(2).getString("localScoreStatus"))
+            assertTrue(rows.getJSONObject(2).isNull("localRawMaximum"))
+            assertEquals("UNAVAILABLE_UNTRUSTWORTHY_OR_UNKNOWN_ORDINAL",rows.getJSONObject(3).getString("localScoreStatus"))
+            assertTrue(rows.getJSONObject(3).isNull("localRawMaximum"))
+            assertTrue(read.isNull("completeFamilyMaximum"))
+            assertTrue(read.isNull("rankableStatisticId"))
+            assertFalse(read.getBoolean("calibrationEligible"))
+            assertEquals("UNAVAILABLE_NOT_ESTIMATED",read.getString("fapStatus"))
+            for(i in 0 until rows.length()){
+                assertTrue(rows.getJSONObject(i).isNull("rankableStatistic"))
+                assertFalse(rows.getJSONObject(i).getBoolean("independentRawInputReplayVerified"))
+            }
+            assertEquals("LOCAL_GRID_READBACK_COMPLETE_NOT_FAMILY",
+                HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(archiveRoot,record(listOf(positive,zero,absent))).getString("status"))
+            // Legacy score-only custody cannot become an estimable local maximum.
+            val old=JSONObject(positive.toString()).apply{remove("windowCountCheckpointEvidence")}
+            val legacy=record(listOf(old)).apply{remove("rawWindowStatusCustodyProtocol")}
+            val legacyRead=HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(archiveRoot,legacy)
+            assertEquals("UNAVAILABLE_WINDOW_STATUS",legacyRead.getJSONArray("grids").getJSONObject(0).getString("localScoreStatus"))
+            assertTrue(legacyRead.getJSONArray("grids").getJSONObject(0).isNull("localRawMaximum"))
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(archiveRoot,record(listOf(positive,positive)))
+            }
+            // Missing published status bytes must not expose even a positive raw maximum.
+            val hash=positive.getJSONObject("windowCountCheckpointEvidence").getJSONObject("rawStatusArchive").getString("identitySha256")
+            val statusFile=java.io.File(archiveRoot,"ordered-window-counts-v1/${hash.take(2)}/$hash.bin")
+            assertTrue(statusFile.delete())
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(archiveRoot,all)
+            }
+        }finally{root.deleteRecursively()}
+    }
+
+
     @Test fun terminalRetainedStatusProtocolRejectsFalseLabelsAndMissingLinkedArchive(){
         val root=kotlin.io.path.createTempDirectory("terminal-status-custody").toFile()
         try {

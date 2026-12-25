@@ -451,6 +451,98 @@ internal object HunterTargetOutcomeReceipt {
         return verified
     }
 
+
+    /**
+     * Research-only projection of the independently retained score/status
+     * archives of the grids actually present in this receipt. Reuses all
+     * existing streaming byte-custody checks. Nothing here reconstructs the
+     * input FITS, certifies a whole adaptive family, or calibrates a rank.
+     * A proven estimable zero is distinct from a wholly no-window grid;
+     * unknown or untrustworthy ordinals invalidate the local maximum.
+     */
+    @Throws(IOException::class)
+    fun verifiedLocalGridScoreReadback(root:File,record:JSONObject,checkActive:()->Unit={}):JSONObject {
+        // Use the same immutable snapshot for custody validation and projection.
+        val frozen=JSONObject(record.toString())
+        val grids=frozen.optJSONArray("completedGrids")?:throw IOException("Missing completed grid roster")
+        val identities=mutableSetOf<String>()
+        val laneKeys=mutableSetOf<Pair<Int,String>>()
+        for(i in 0 until grids.length()){
+            checkActive()
+            val grid=grids.optJSONObject(i)?:throw IOException("Invalid completed grid roster")
+            val pass=exactInt(grid.opt("pass"))?.takeIf{it>0}?:throw IOException("Missing local grid pass")
+            val band=grid.optString("band")
+            val identity=grid.optString("spectrumIdentitySha256")
+            if(band.isBlank()||!identity.matches(identityPattern)||!identities.add(identity)||!laneKeys.add(pass to band))
+                throw IOException("Duplicate or invalid local grid identity")
+        }
+        val count=verifyDurableGridCustody(root,frozen,checkActive)
+        val rows=JSONArray()
+        var measuredCount=0
+        var bottom=0
+        var unavailable=0
+        for(i in 0 until grids.length()){
+            checkActive()
+            val grid=grids.getJSONObject(i)
+            val proof=grid.getJSONObject("orderedScoreReadback")
+            val w=grid.optJSONObject("windowCountCheckpointEvidence")
+            val raw=measured(proof,"engineRawMaximumConvention")?:throw IOException("Missing verified raw maximum")
+            val n=gridCount(grid,"requestedGridPoints")?:throw IOException("Missing verified ordinal count")
+            val statistic=when(grid.optString("weightingMode")){
+                "WEIGHTED_FLUX_ERR"->"KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1"
+                "UNWEIGHTED_NO_FLUX_ERR"->"KOTLIN_UNWEIGHTED_SIGNAL_RESIDUE_V1"
+                else->throw IOException("Unknown local grid score weighting")
+            }
+            if(grid.optString("statisticId")!=statistic)throw IOException("Contradictory local statistic metadata")
+            var local:Double?=null
+            val state=if(w==null||w.optString("status")!="INDEPENDENT_RAW_STATUS_ARCHIVE_VERIFIED")
+                "UNAVAILABLE_WINDOW_STATUS"
+            else {
+                // All fields were checked against raw bytes by verifyDurableGridCustody.
+                val pos=exactInt(w.opt("positiveFiniteOrdinals"))?:throw IOException("Missing verified positive count")
+                val zero=exactInt(w.opt("estimableZeroOrdinals"))?:throw IOException("Missing verified zero count")
+                val absent=exactInt(w.opt("noEstimableWindowOrdinals"))?:throw IOException("Missing verified no-window count")
+                val bad=exactInt(w.opt("untrustworthyOrdinals"))?:throw IOException("Missing verified untrustworthy count")
+                val unknown=exactInt(w.opt("unknownOrdinals"))?:throw IOException("Missing verified unknown count")
+                if(bad!=0||unknown!=0||w.opt("allOrdinalsStatusKnownAndArithmeticValid")!=true)
+                    "UNAVAILABLE_UNTRUSTWORTHY_OR_UNKNOWN_ORDINAL"
+                else if(pos>0&&raw>0.0){local=raw;"MEASURED_POSITIVE_RAW_MAXIMUM"}
+                else if(pos==0&&zero>0&&raw==0.0){local=0.0;"MEASURED_ESTIMABLE_ZERO_RAW_MAXIMUM"}
+                else if(pos==0&&zero==0&&absent==n&&raw==0.0)
+                    "NO_ESTIMABLE_WINDOW_STRUCTURAL_BOTTOM"
+                else throw IOException("Contradictory verified local maximum and ordinal categories")
+            }
+            when(state){
+                "MEASURED_POSITIVE_RAW_MAXIMUM","MEASURED_ESTIMABLE_ZERO_RAW_MAXIMUM"->measuredCount++
+                "NO_ESTIMABLE_WINDOW_STRUCTURAL_BOTTOM"->bottom++
+                else->unavailable++
+            }
+            rows.put(JSONObject().put("pass",grid.getInt("pass")).put("band",grid.getString("band"))
+                .put("statisticId",statistic)
+                .put("scoreMetadataScope","PRODUCER_GRID_SCOPE_NOT_INDEPENDENT_INPUT_REPLAY")
+                .put("algorithmRevision",grid.getString("algorithmRevision"))
+                .put("phaseBins",grid.getInt("phaseBins")).put("maxWidthBins",grid.getInt("maxWidthBins"))
+                .put("spectrumIdentitySha256",grid.getString("spectrumIdentitySha256"))
+                .put("scoreArchiveIdentitySha256",proof.getJSONObject("rawArchive").getString("identitySha256"))
+                .put("statusArchiveIdentitySha256",w?.optJSONObject("rawStatusArchive")?.optString("identitySha256")
+                    ?.takeIf{it.matches(identityPattern)}?:JSONObject.NULL)
+                .put("verifiedOrdinalCount",n).put("localScoreStatus",state)
+                .put("localRawMaximum",local?:JSONObject.NULL)
+                .put("firstPositiveMaximumOrdinal",if(state=="MEASURED_POSITIVE_RAW_MAXIMUM")
+                    proof.getInt("firstMaximumOrdinal") else JSONObject.NULL)
+                .put("rankableStatistic",JSONObject.NULL).put("independentRawInputReplayVerified",false))
+        }
+        checkActive()
+        return JSONObject().put("scope","INDEPENDENT_RETAINED_GRID_BYTES_ONLY_NOT_SEARCH_RECONSTRUCTION")
+            .put("status",if(count>0&&unavailable==0) "LOCAL_GRID_READBACK_COMPLETE_NOT_FAMILY"
+                else "LOCAL_GRID_READBACK_UNAVAILABLE_OR_PARTIAL")
+            .put("verifiedGridCount",count).put("measuredLocalMaximumCount",measuredCount)
+            .put("structuralNoWindowCount",bottom).put("unavailableLocalMaximumCount",unavailable)
+            .put("grids",rows).put("rankableStatisticId",JSONObject.NULL)
+            .put("completeFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
+            .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+    }
+
     /** A complete A grid can be tested by its unchanged operational gate
      * despite an all-zero word convention whose rank estimability is unknown. */
     private fun operationalZeroGrid(grid:JSONObject):Boolean =
