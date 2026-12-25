@@ -1,0 +1,52 @@
+name: Research ESA Gaia count-first sentinel source proof V1
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/gaia-count-proof-v1/**'
+      - '.github/workflows/research-gaia-count-proof-v1.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  count-source-proof:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Pinned original source and fixture bytes
+        run: |
+          set -euo pipefail
+          echo 'e96b64bafcbc8db9c81cd804c88110d02f3d39735af2a7d437d1262fb4de787e  research/gaia-count-proof-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/gaia-count-proof-v1/SHA256SUMS.txt
+          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+      - name: Hermetic synthetic-only tests
+        if: hashFiles('research/gaia-count-proof-v1/LIVE-ONCE-COUNT.json') == ''
+        run: |
+          set -euo pipefail
+          PYTHONPATH=research/public-gaia-source-proof-v1 timeout 100s python -B research/gaia-count-proof-v1/run_synthetic.py
+      - name: One approved fixed public count-first source proof
+        if: hashFiles('research/gaia-count-proof-v1/LIVE-ONCE-COUNT.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/gaia-count-proof-v1
+        run: |
+          set -euo pipefail
+          umask 077
+          export PYTHONPATH=../public-gaia-source-proof-v1
+          python -c 'import gaia_count_proof as d; d.live_guard()' >/dev/null 2>&1 || { echo LIVE_GUARD_FAIL; exit 1; }
+          ID=$(python -c 'import json; print(json.load(open("LIVE-ONCE-COUNT.json"))["synthetic_run_id"])')
+          PRIOR=$(python -c 'import json; print(json.load(open("LIVE-ONCE-COUNT.json"))["synthetic_sha"])')
+          CHECK=$(mktemp "$RUNNER_TEMP/sintesys-gaia-count.XXXXXXXX")
+          trap 'rm -f "$CHECK"' EXIT
+          timeout 15s gh api --method GET "repos/Xilonalpha/farafals/actions/runs/$ID" >"$CHECK" 2>/dev/null || { echo SYNTHETIC_PROOF_UNAVAILABLE; exit 1; }
+          python -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["workflow_id"]==json.load(open("LIVE-ONCE-COUNT.json"))["synthetic_workflow_id"] and x["path"] in (".github/workflows/research-gaia-count-proof-v1.yml",".github/workflows/research-gaia-count-proof-v1.yml@refs/heads/research-calibration-prospective")' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo SYNTHETIC_PROOF_INVALID; exit 1; }
+          unset GH_TOKEN
+          timeout 320s python -B gaia_count_proof.py --live
