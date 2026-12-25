@@ -881,6 +881,189 @@ class HunterBlsCheckpointTest {
         assertThrows(TessFitsLightCurveEngine.FitsMemoryBudgetExceeded::class.java){
             e.requireSuppliedReplayHeap(Long.MAX_VALUE)
         }
+
+        // Bounded adapter/route-preimage proof, not another blind grid,
+        // pooled-B sensitivity exercise, or actual Android worker run.
+        // Derive only the actual early branch condition from the unchanged
+        // Kotlin result; no catalogue/spatial/other route is inferred.
+        val qualifiesA=result.isSignificant&&result.weightingMode=="WEIGHTED_FLUX_ERR"&&
+            HunterResiduals.coveragePass(1,result.distinctTransitEpochsCount)&&
+            result.sde.isFinite()&&result.sde>=HunterResiduals.minimumSde(1)&&
+            result.bestPeriodDays.isFinite()&&result.bestPeriodDays in window.minimum..window.maximum&&
+            result.bestEpochBtjd.isFinite()&&result.transitDurationHours.isFinite()&&
+            result.transitDurationHours>0.0&&result.transitDurationHours<6*result.bestPeriodDays
+        val depthGate=if(qualifiesA)HunterResiduals.depthGate(result.transitDepthPpm) else null
+        val actualEarlyReason=when{
+            !qualifiesA->"DISCOVERY_GATE"
+            depthGate!=null&&depthGate!=HunterResiduals.DepthGate.WITHIN->"DEPTH_"+depthGate.name
+            else->null
+        }
+        // When A passes, the existing fixture does not establish a later
+        // provider/B branch. Use an explicitly different adapter namespace,
+        // not an invented actual worker reason.
+        val rankReason=actualEarlyReason?:"OFFLINE_ADAPTER_PARITY"
+        val fixtureRoute=org.json.JSONObject()
+            .put("scope","EXISTING_REAL_PAIR_SELECTED_KOTLIN_ADAPTER_NOT_WORKER_EXECUTION")
+            .put("earlyWorkerPredicateStatus",if(actualEarlyReason==null)
+                "LATER_BRANCH_UNVERIFIED_ADAPTER_ONLY" else "EXACT_A_EARLY_PREDICATE_REPRODUCED_ADAPTER_ONLY")
+            .put("actualEarlyBranchReason",actualEarlyReason?:org.json.JSONObject.NULL)
+            .put("rankReason",rankReason)
+            .put("completeFamilyMaximum",org.json.JSONObject.NULL)
+            .put("calibrationEligible",false)
+        assertTrue(fixtureRoute.isNull("completeFamilyMaximum"))
+        assertFalse(fixtureRoute.getBoolean("calibrationEligible"))
+        val selected=result.shadowRegionTrials.toList()
+        assertTrue("No applicable selected Kotlin ranks; stop scoped proof, do not substitute a trial",
+            selected.isNotEmpty())
+        assertTrue("Existing INDEX_ROSTER A-selected policy must return at most three ranks without truncation",
+            selected.size<=3)
+        assertEquals(selected.size,selected.distinct().size)
+        // Reconstruct the original three greedy separated A nominations
+        // from the already retained independent in-memory score words.
+        // This is a read-only ordinal check, not another BLS search.
+        val dominant=checkNotNull(result.diagnosticBox).periodDays
+        val step=(kotlin.math.ln(window.maximum)-kotlin.math.ln(window.minimum))/(grid-1)
+        fun periodAt(index:Int)=when(index){
+            0->window.maximum
+            grid-1->window.minimum
+            else->window.maximum*kotlin.math.exp(-index*step)
+        }
+        val originalPowers=checkNotNull(directPrefix).scores
+        val chosenFrequencies=mutableListOf(1.0/dominant)
+        val independentOrdinals=ArrayList<Int>()
+        repeat(3){
+            var chosen=-1;var power=0.0
+            for(i in 0 until grid){
+                val candidate=originalPowers[i]
+                if(candidate.isFinite()&&candidate>power){
+                    val f=1.0/periodAt(i)
+                    if(f.isFinite()&&chosenFrequencies.none{
+                            kotlin.math.abs(it-f)*spanA.coerceAtLeast(.1)<1.0}){
+                        chosen=i;power=candidate
+                    }
+                }
+            }
+            if(chosen>=0){
+                independentOrdinals.add(chosen);chosenFrequencies.add(1.0/periodAt(chosen))
+            }
+        }
+        assertEquals(selected.map{it.toRawBits()},independentOrdinals.map{periodAt(it).toRawBits()})
+        val rankGrid=org.json.JSONObject(scored.toString()).put("selectedRankRoster",org.json.JSONObject()
+            .put("scope","A_NOMINATIONS_ONLY_NOT_EXECUTION_OR_INDEPENDENT_SEARCH")
+            .put("nativeRequestedRanks",result.periodogram.map{it.periodDays}.distinct().size)
+            .put("nativeOrderedPeriodBitsSha256",receipts.orderedRankPeriodsSha256(
+                result.periodogram.map{it.periodDays}.distinct()))
+            .put("alternateRequestedRanks",selected.size)
+            .put("alternateOrderedPeriodBitsSha256",receipts.orderedRankPeriodsSha256(selected)))
+        // The real A/B grid-input scope and ordinal proof above remain
+        // unchanged. A-only refits consume precisely the returned A ranks.
+        val rankRoot=File(temp.root,"real-pair-selected-kotlin-adapter").apply{mkdirs()}
+        val rankLane="KOTLIN_FIXED_SIGNAL_RESIDUE_V1"
+        fun journal()=com.synthesis.service.worker.HunterAlternativeCheckpoint(
+            rankRoot,hash(key),1,rankReason,selected)
+        val deadline=System.nanoTime()+60_000_000_000L
+        fun checkRankBudget(){
+            if(System.nanoTime()-deadline>=0L)throw java.util.concurrent.CancellationException("Scoped adapter time budget")
+        }
+        val nominated=ArrayList<Long>()
+        var bEvaluations=0
+        fun nominate(period:Double):org.json.JSONObject {
+            checkRankBudget()
+            // No B flux, epoch or duration influences this fit.
+            assertEquals(selected[nominated.size].toRawBits(),period.toRawBits())
+            nominated.add(period.toRawBits())
+            assertTrue(nominated.size<=3)
+            return com.synthesis.service.worker.fixedRankNomination(
+                e.refitFixedBoxScoreForReview(a,period,::checkRankBudget))
+        }
+        // First actual nomination must reach its durable A commit; then
+        // expire the slice before any fixed-B callback or B row is written.
+        val paused=journal().resumeSealed(validationHash,rankLane,::checkRankBudget,
+            sliceExpired={nominated.isNotEmpty()},nominateA=::nominate,
+            evaluateB={error("Fixed B must not run before resuming the durable A seal")})
+        assertFalse(paused.complete)
+        assertEquals(selected.size,paused.required)
+        assertTrue(paused.outcomes.isEmpty())
+        assertEquals(listOf(selected.first().toRawBits()),nominated)
+        val firstAFile=rankRoot.walkTopDown().single{it.name=="0-A.json"}
+        val firstABytes=firstAFile.readBytes()
+        assertFalse(rankRoot.walkTopDown().any{it.name.endsWith("-B.json")})
+        fun fixedB(geometry:org.json.JSONObject):org.json.JSONObject {
+            checkRankBudget()
+            assertArrayEquals(firstABytes,firstAFile.readBytes())
+            bEvaluations++;assertTrue(bEvaluations<=selected.size)
+            // Actual worker helper evaluates only geometry from the
+            // committed A seal. No B period/epoch/duration re-fit.
+            return com.synthesis.service.worker.evaluateSealedKotlinTrial(
+                geometry,a,b,::checkRankBudget){data,p0,t0,d0->
+                val shape=e.computeOddEvenAndSecondary(data,p0,t0,d0)
+                PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
+            }
+        }
+        val complete=journal().resumeSealed(validationHash,rankLane,::checkRankBudget,
+            sliceExpired={false},nominateA=::nominate,evaluateB=::fixedB)
+        assertTrue(complete.complete)
+        assertEquals(selected.map{it.toRawBits()},nominated)
+        assertEquals(selected.size,complete.outcomes.size)
+        val tested=complete.outcomes.count{it.optString("outcome")=="BOX_TESTED"}
+        assertTrue("No actual estimable A box reached fixed B; scoped proof not achieved",tested>0)
+        assertEquals(tested,bEvaluations)
+        assertArrayEquals(firstABytes,firstAFile.readBytes())
+        complete.outcomes.forEachIndexed{i,row->
+            assertEquals(i+1,row.getInt("rank"))
+            assertEquals(selected[i].toRawBits(),row.getDouble("trialPeriodDays").toRawBits())
+            val discovery=row.getJSONObject("discoveryScore")
+            assertFalse(discovery.getBoolean("usesHoldoutFlux"))
+            val sealText=row.getString("aSealPayload")
+            assertEquals(row.getString("aSealSha256"),hash(sealText.toByteArray(Charsets.UTF_8)))
+            val wrapper=org.json.JSONObject(sealText)
+            assertEquals("A",wrapper.getString("stage"))
+            assertEquals(selected[i].toRawBits().toString(),wrapper.getString("periodBits"))
+            if(row.optString("outcome")=="BOX_TESTED"){
+                val geometry=discovery.getJSONObject("geometry")
+                val held=row.getJSONObject("box")
+                for(field in listOf("epochBtjd","durationHours","depthPpm"))
+                    assertEquals(geometry.getDouble(field).toRawBits(),held.getDouble(field).toRawBits())
+                assertEquals(geometry.getDouble("periodDays").toRawBits(),held.getDouble("trialPeriodDays").toRawBits())
+                assertEquals("RETURNED_FIXED_A_BOX",row.getString("holdoutEvaluation"))
+            }else{
+                assertEquals("NO_ESTIMABLE_BOX",row.getString("outcome"))
+                assertEquals("NOT_RUN_NO_ESTIMABLE_A_BOX",row.getString("holdoutEvaluation"))
+                assertFalse(row.has("box"))
+            }
+        }
+        // A second reopen must use authenticated exact A/B rows without
+        // executing any additional refit or fixed-B evaluation.
+        val recovered=journal().resumeSealed(validationHash,rankLane,::checkRankBudget,
+            sliceExpired={false},nominateA={error("Unexpected discovery refit on recovery")},
+            evaluateB={error("Unexpected B reevaluation on recovery")})
+        assertTrue(recovered.complete)
+        assertEquals(complete.outcomes.map{receipts.canonicalEvidenceSha256(it)},
+            recovered.outcomes.map{receipts.canonicalEvidenceSha256(it)})
+        val rankEvidence=complete.discoveryScoreEvidence()
+            .put("originGridInputSha256",rankGrid.getString("spectrumIdentitySha256"))
+            .put("originGridExecutionScopeSha256",rankGrid.getString("gridExecutionScopeSha256"))
+            .put("originGridOrdinalScoreSha256",rankGrid.getJSONObject("orderedScoreReadback").getString("ordinalScoreSha256"))
+        val selectedProof=receipts.selectedRankPreimage(rankGrid,org.json.JSONArray(complete.outcomes),
+            rankEvidence,false,reason=rankReason,checkActive=::checkRankBudget)
+        assertEquals("RETURNED_SELECTED_RANK_PREIMAGE_AND_A_SEALS_RECONSTRUCTED",selectedProof.getString("status"))
+        assertEquals(selected.size,selectedProof.getInt("returnedRanks"))
+        val ordinalBytes=java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(ordinalBytes).use{out->
+            out.write("HUNTER_SELECTED_RANK_GRID_ORDINALS_V1\n".toByteArray(Charsets.UTF_8))
+            out.write(keyHex.toByteArray(Charsets.US_ASCII))
+            independentOrdinals.forEachIndexed{i,ordinal->
+                out.writeInt(ordinal);out.writeLong(selected[i].toRawBits())
+            }
+        }
+        assertEquals(hash(ordinalBytes.toByteArray()),selectedProof.getString("selectedGridOrdinalAndPeriodBitsSha256"))
+        assertFalse(selectedProof.getBoolean("rawPhotometryPreimageVerified"))
+        assertTrue(rankEvidence.isNull("completeSearchFamilyMaximum"))
+        assertFalse(rankEvidence.getBoolean("calibrationEligible"))
+        assertTrue(fixtureRoute.optString("scope").endsWith("ADAPTER_NOT_WORKER_EXECUTION"))
+        // Proof metadata and actual observation files remain local. The
+        // existing whole-grid receipt is not upgraded to worker closure.
+        assertEquals(beforeReplay,committed.toString())
         assertEquals(aSha,fileHash(aFile));assertEquals(bSha,fileHash(bFile))
     }
 

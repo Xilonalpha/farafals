@@ -1,0 +1,93 @@
+name: Research actual selected Kotlin adapter real pair 55 no APK
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-real-selected-kotlin-adapter-standalone-v1.yml'
+      - 'research/real-selected-kotlin-adapter-standalone-v1/**'
+permissions:
+  contents: read
+jobs:
+  compiled-real-selected-kotlin-adapter-no-apk:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact prior and one successor test source pin
+        run: |
+          set -euo pipefail
+          BASE=4cd5e87dae29671ac999f25c841441946a17da9e
+          git merge-base --is-ancestor "$BASE" HEAD
+          git diff --exit-code "$BASE" HEAD -- gradle build.gradle.kts settings.gradle.kts gradle.properties gradlew gradlew.bat buildSrc build-logic libs .env.example app/.env.example
+          git diff --exit-code "$BASE" HEAD -- research/terminal-score-standalone-v1 research/terminal-score-capture-v1 research/grid-order-standalone-v1 research/grid-custody-standalone-v1 research/grid-input-preimage-pair-standalone-v1 research/window-count-sidecar-standalone-v1 research/window-status-archive-standalone-v1 research/conditional-opportunity-standalone-v1 .github/workflows/research-terminal-score-standalone-v1.yml .github/workflows/research-terminal-score-capture-v1.yml .github/workflows/research-grid-order-standalone-v1.yml .github/workflows/research-grid-custody-standalone-v1.yml .github/workflows/research-grid-input-preimage-pair-standalone-v1.yml .github/workflows/research-window-count-sidecar-standalone-v1.yml .github/workflows/research-window-status-archive-standalone-v1.yml .github/workflows/research-conditional-opportunity-standalone-v1.yml research/supplied-fits-grid-replay-standalone-v1 .github/workflows/research-supplied-fits-grid-replay-standalone-v1.yml
+          cat >"$RUNNER_TEMP/grid-source-base.txt" <<'BASE_PINS'
+          61b982765c4265972d7f068da04c4e9d01bbd9f9b6bd2f9fca313461ac2fcc51  app/src/test/java/com/synthesis/engine/xilon/HunterBlsCheckpointTest.kt
+          BASE_PINS
+          while read -r hash file; do
+            test "$(git show "$BASE:$file" | sha256sum | awk '{print $1}')" = "$hash"
+          done <"$RUNNER_TEMP/grid-source-base.txt"
+          cat >"$RUNNER_TEMP/grid-source-result.txt" <<'RESULT_PINS'
+          9944e6fe4c9b7d39c0b3dad30acd49858f11c9ce8928eb81fff22ff75cd74c97  app/src/test/java/com/synthesis/engine/xilon/HunterBlsCheckpointTest.kt
+          RESULT_PINS
+          sha256sum --status -c "$RUNNER_TEMP/grid-source-result.txt"
+          awk '{print $2}' "$RUNNER_TEMP/grid-source-result.txt" | sort >"$RUNNER_TEMP/grid-expected-paths"
+          git diff --name-only "$BASE" HEAD -- app repair_audit | sort >"$RUNNER_TEMP/grid-current-paths"
+          cmp "$RUNNER_TEMP/grid-expected-paths" "$RUNNER_TEMP/grid-current-paths"
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt)" = 7403bc6cae8852bc49d16bf1916efda4d65c45be
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt)" = 6c33915c15e0515b886d20e482a4ea89609583ae
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt)" = fa8be3fe7012d9b9c801f35bfee3f80da41d2945
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt)" = 8352350f475b121d37a17b05449951d82b0e1a01
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt)" = 3092c48b66071a314d7f2709732da6948956d6e4
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt)" = c5cbf52838c77ea2b7f78c9f315fa9b28d814aa8
+          test "$(git rev-parse HEAD:app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt)" = d33b851b9cee2710ae97376cf94d74b2e3b951c6
+          test "$(git rev-parse HEAD:repair_audit/lot101/sample.fits)" = 1db3f6ee28d20a6ac42b778474a049b23013e064
+          test "$(git rev-parse HEAD:repair_audit/lot101/sector3.fits)" = f6bc57b574a0fc299a3f0ec32a1173778a0ab554
+          test "$(git rev-parse HEAD:app/src/test/resources/hunter/tic15363900/android-api35-7a1dad9-outcome.json)" = a8ef357fc2ff13c9c83f41def95f82c2ccacab91
+          test "$(git rev-parse HEAD:app/src/main/assets/science/tess-response-function-v2.0.csv)" = 70548e91f79a8d1aaa2fa47e3811ef4f4cb4d52d
+          cat >"$RUNNER_TEMP/grid-harness-pins.txt" <<'PINS'
+          6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
+          12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
+          7b385626f9a9e70c1da94fa28ddfa2cf185a8834c60ceb337daaa4298c7859fb  research/real-selected-kotlin-adapter-standalone-v1/GridLedgerStandaloneJUnit.java
+          f29e6e6e41293f88c8d9468fb94bfa2441a0ec6fe8249ee9cb22096f4e942a62  research/real-selected-kotlin-adapter-standalone-v1/run-grid-ledger.py
+          444f5a3e151da086a2c4fbdf429d16e339d0c5ec5e21f0d52123524526ee5673  research/real-selected-kotlin-adapter-standalone-v1/PREREG.md
+          PINS
+          sha256sum --status -c "$RUNNER_TEMP/grid-harness-pins.txt"
+          echo EXACT_ONE_TEST_SOURCE_AND_REPOSITORY_FIXTURE_PINS_PASS
+      - name: Execute only safe compile and actual compiled JVM JUnit
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME_21_X64:-}" && export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version 2>&1 | grep -Eq 'version "21([.]|")'
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files || { echo PREEXISTING_OR_UNREADABLE_APK_SCAN; exit 1; }
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle')
+          # Never request testDebugUnitTest; only its independently verified compilation.
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || {
+            grep -E 'RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):' "$RUNNER_TEMP/standalone-graph.log" | head -5 || true
+            echo STANDALONE_COMPILE_GRAPH_BLOCKED_NO_APK; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          if grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"; then echo AGP_TEST_EXECUTION_FORBIDDEN; exit 1; fi
+          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || {
+            grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_(TASK|OUTPUT_TASK):|RESEARCH_COMPILED_CLASSPATH_UNAVAILABLE' "$RUNNER_TEMP/standalone-compile.log" | head -20 || true
+            echo STANDALONE_ACTUAL_COMPILE_OR_METADATA_FAILED; exit 1
+          }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-compile.log"
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files || { echo UNEXPECTED_APK_FILE_BEFORE_JUNIT; exit 1; }
+          echo ACTUAL_APP_AND_UNIT_BYTECODE_READY_NO_APK
+          python3 'research/real-selected-kotlin-adapter-standalone-v1/run-grid-ledger.py'
+          no_apk_files || { echo UNEXPECTED_APK_FILE_AFTER_JUNIT; exit 1; }
