@@ -1,6 +1,9 @@
 package com.synthesis
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import androidx.test.platform.app.InstrumentationRegistry
 import com.synthesis.data.remote.api.MastPortalApi
 import com.synthesis.engine.xilon.*
@@ -140,5 +143,154 @@ class HunterKnownDuplicateDeviceTest {
         check(sha(stored) == hash && stored.readBytes().contentEquals(payload))
         File(root,"receipt.json").writeBytes(payload)
         android.util.Log.i("HunterKnownDuplicate", "ANDROID_KNOWN_DUPLICATE_REPLAY sha256=$hash status=${kind.name}")
+        verifyNativeEclipseVetting(context, root, engine, shaMap)
+    }
+
+    /** HAT-P-7, existing secondary-physics-20261222 regression control. The
+     * period/epoch/duration are selected from A alone, then frozen for B.
+     * This is a focused production service replay, NOT a discovery result,
+     * whole worker endpoint certificate, statistical null or improvement claim.
+     */
+    private fun verifyNativeEclipseVetting(context: android.content.Context, root: File,
+        engine: TessFitsLightCurveEngine, shaMap: Map<String, String>) = runBlocking {
+        withTimeout(480_000L) {
+            val target = 424865156L
+            val names = listOf("tess2019198215352-s0014-0000000424865156-0150-s_lc.fits",
+                "tess2019226182529-s0015-0000000424865156-0151-s_lc.fits")
+            val expectedTpfSha = listOf(
+                "883379c7a5d34f2a1ae749b684c9e2c5e95d263f3227eaf6f2fc57ff5b4e0512",
+                "920764f04e1dca6d20b44d7847b8491e1a25ba3b1aaa90d8df390335092768f9")
+            val products = names.mapIndexed { i, name ->
+                val f = File(root, name)
+                check(sha(f) == shaMap.getValue(name))
+                HunterVettingProduct(HunterProduct(target, 14+i, name), shaMap.getValue(name), if(i==0) "A" else "B")
+            }
+            val curves = products.map { product ->
+                val t = checkNotNull(checkNotNull(engine.parseTessFitsLightCurve(File(root,product.product.filename))).measuredRows())
+                check(t.headerTicId?.trim()?.toLongOrNull() == target && t.sector == product.product.sector)
+                check(matchesTessCadence(t.nativeCadenceSeconds,120) && t.fluxColumnName == "PDCSAP_FLUX" &&
+                    t.qualityFlagStatus == "FILTERED_QUALITY_ZERO" && t.fluxErrors != null)
+                engine.detrendLightCurve(t.times,t.fluxes,t.fluxErrors,true,true)
+            }
+            val (a,b) = curves
+            check(a.last().btjd < b.first().btjd)
+            val w = checkNotNull(HunterResiduals.periodWindow(a.last().btjd-a.first().btjd,b.last().btjd-b.first().btjd,1))
+            val result = engine.runBoxLeastSquares(a,w.minimum,w.maximum,w.gridPoints)
+            val box = checkNotNull(result.diagnosticBox)
+            check(result.isSignificant && result.weightingMode == "WEIGHTED_FLUX_ERR" && result.sde >= HunterResiduals.minimumSde(1))
+            check(HunterResiduals.coveragePass(1,result.distinctTransitEpochsCount) &&
+                HunterResiduals.depthGate(box.depthPpm)==HunterResiduals.DepthGate.WITHIN)
+            val fixed = HunterEphemeris(target, box.periodDays, box.epochBtjd, box.durationHours)
+            val held = predictSector(b,fixed.epochBtjd,fixed.periodDays,fixed.durationHours,box.depthPpm/1e6)
+            val av = engine.computeOddEvenAndSecondary(a,fixed.periodDays,fixed.epochBtjd,fixed.durationHours)
+            val bv = engine.computeOddEvenAndSecondary(b,fixed.periodDays,fixed.epochBtjd,fixed.durationHours)
+            val repeated = HunterResiduals.passesRepeat(1,held)
+            check(repeated && held.covered==8 && held.supported==8)
+            check(PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
+            check(!PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr))
+            check(HunterEclipseReviewScope.select(true,1,HunterStatus.Kind.B_ECLIPSE_WARNING,repeated)==
+                HunterEclipseReviewScope.PHYSICS_AND_SPATIAL_REVIEW_ONLY)
+            val da=checkNotNull(av.secondaryDepthPpm); val ea=checkNotNull(av.secondaryErrorPpm)
+            val db=checkNotNull(bv.secondaryDepthPpm); val eb=checkNotNull(bv.secondaryErrorPpm)
+            check(da>0 && db>0 && ea>0 && eb>0)
+
+            val vetting=EntryPointAccessors.fromApplication(context.applicationContext,
+                HunterVettingAcceptanceEntryPoint::class.java).hunterAutonomousVetting()
+            val dir=File(root,"native-vetting-checkpoints").apply{deleteRecursively();check(mkdirs())}
+            fun checkBinding(receipt:JSONObject){
+                val timing=receipt.getJSONObject("fixedEphemeris")
+                check(timing.getLong("tic")==target && timing.getDouble("periodDays")==fixed.periodDays &&
+                    timing.getDouble("epochBtjd")==fixed.epochBtjd && timing.getDouble("durationHours")==fixed.durationHours)
+                val selected=receipt.getJSONArray("selectedProducts")
+                check(selected.length()==products.size)
+                for(i in products.indices){
+                    val entry=selected.getJSONObject(i); val item=products[i]
+                    check(entry.getLong("tic")==target && entry.getInt("sector")==item.product.sector &&
+                        entry.getString("filename")==item.product.filename && entry.getString("sha256")==item.sha &&
+                        entry.getString("group")==item.group)
+                }
+            }
+            val physics=vetting.cachedOccultationReview(fixed,products,dir,box.depthPpm,da,ea,db,eb,{}, {})
+            checkBinding(physics)
+            check(physics.getString("identitySha256")==hunterOccultationReviewIdentity(fixed,products,box.depthPpm,da,ea,db,eb))
+            check(physics.getString("receiptSchema")=="HUNTER_OCCULTATION_SOURCE_PROOF_V2")
+            check(physics.getString("fap")=="UNAVAILABLE_NOT_ESTIMATED")
+            check(physics.getDouble("A_secondaryDepthPpm")==da && physics.getDouble("B_secondaryDepthPpm")==db)
+            check(physics.getString("status")=="CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION") { "Actual occultation provider/model unavailable: ${physics.optString("status")}" }
+            check(physics.getString("providerScope")=="DECODED_MAST_TIC_JSON_NOT_HTTP_BODY")
+            val provider=physics.getString("ticProviderResponseJson")
+            check(HunterResumableTransport.sha(provider.toByteArray(Charsets.UTF_8))==physics.getString("ticProviderResponseSha256"))
+            val providerResult=JSONObject(provider)
+            check(providerResult.optString("status")=="COMPLETE" && providerResult.getJSONArray("data").length()==1)
+            val star=providerResult.getJSONArray("data").getJSONObject(0)
+            check(star.optString("ID").toLongOrNull()==target && !star.isNull("version") &&
+                star.optString("version").isNotBlank() && physics.optString("ticVersion")==star.optString("version"))
+            val query=JSONObject(physics.getString("ticQueryJson")); val params=query.getJSONObject("params")
+            val filters=params.getJSONArray("filters"); check(filters.length()==1)
+            val filter=filters.getJSONObject(0); val values=filter.getJSONArray("values")
+            check(query.getString("service")=="Mast.Catalogs.Filtered.Tic" && query.getString("format")=="json" &&
+                params.getString("columns")=="ID,version,mass,e_mass,rad,e_rad,Teff,e_Teff,contratio" &&
+                filter.getString("paramName")=="ID" && values.length()==1 && values.getString(0)==target.toString())
+            val csv=physics.getString("responseCsvUtf8")
+            check(HunterResumableTransport.sha(csv.toByteArray(Charsets.UTF_8))==physics.getString("responseSha256"))
+            check(physics.getString("responseSha256")=="f6493065e055cc5ea8074a085d32eecc7c9b33372ca0ea6a1d0be019e713f050")
+            val band=csv.lineSequence().map(String::trim).filter{it.isNotBlank()&&!it.startsWith("#")}.map{
+                val v=it.split(',');HunterOccultationPhysics.PassbandPoint(v[0].toDouble(),v[1].toDouble())
+            }.toList()
+            val expected=checkNotNull(HunterOccultationPhysics.evaluate(fixed.periodDays,box.depthPpm/1e6,db/1e6,
+                HunterOccultationPhysics.Star(star.getDouble("mass"),star.getDouble("rad"),star.getDouble("Teff")),band))
+            check(kotlin.math.abs(physics.getJSONObject("B").getDouble("reflectionOnlyAlbedoProxy")-expected.reflectionOnlyAlbedo)
+                <=1e-10*maxOf(kotlin.math.abs(expected.reflectionOnlyAlbedo),1e-12))
+            val reopened=vetting.cachedOccultationReview(fixed,products,dir,box.depthPpm,da,ea,db,eb,
+                {error("Matching cached actual physics proof unexpectedly recomputed")},{})
+            check(HunterTargetOutcomeReceipt.canonicalEvidenceSha256(reopened)==HunterTargetOutcomeReceipt.canonicalEvidenceSha256(physics))
+            // Deliberate omission of all secondary measurements is an input-
+            // insufficiency test, not a second fake astronomical observation.
+            val missing=vetting.cachedOccultationReview(fixed,products,dir,box.depthPpm,null,null,null,null,{}, {})
+            checkBinding(missing)
+            check(missing.getString("status")=="NO_POSITIVE_SECONDARY_MEASURED" &&
+                missing.getString("providerScope")=="NOT_REQUESTED_NO_POSITIVE_SECONDARY" &&
+                missing.isNull("A_secondaryDepthPpm") && missing.isNull("B_secondaryDepthPpm") &&
+                !missing.has("ticProviderResponseJson") && !missing.has("responseCsvUtf8"))
+            check(missing.getString("identitySha256")!=physics.getString("identitySha256"))
+
+            val spatial=vetting.review(fixed,products,dir,false,{}, {})
+            checkBinding(spatial)
+            check(spatial.getString("identitySha256")==hunterVettingIdentity(fixed,products))
+            check(spatial.getString("status")=="REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED" &&
+                spatial.getString("fap")=="UNAVAILABLE_NOT_ESTIMATED")
+            val px=spatial.getJSONArray("pixels")
+            check(px.length()==2)
+            for(i in 0 until px.length()) {
+                val row=px.getJSONObject(i)
+                check(row.getInt("sector")==products[i].product.sector && row.getString("group")==products[i].group &&
+                    row.getString("pairedLightCurveSha256")==products[i].sha)
+                check(row.optString("targetPixelSha256")==expectedTpfSha[i]) { "Exact public TPF unavailable or changed: ${row.optString("status")} ${row.optString("diagnostic")}" }
+                check(row.getString("status")=="NEAR_TARGET" && row.getInt("transitWindows")>0 && row.getInt("controlWindows")>0)
+                check(row.getString("scope")=="DIFFERENCE_IMAGE_SCREENING_NOT_A_PRF_CONFIRMATION")
+            }
+            // Live field providers may be incomplete; keep the actual status/rows
+            // and never reclassify a failed query or missing uncertainty as zero.
+            val field=spatial.getJSONObject("field")
+            val catalog=field.optJSONArray("catalogs")
+            if(catalog!=null)for(i in 0 until catalog.length()){
+                val row=catalog.getJSONObject(i); val rows=row.getJSONArray("retainedRowJson")
+                check(row.getInt("retainedRows")==rows.length())
+                check(row.getString("retainedRowsSha256")==HunterTargetOutcomeReceipt.canonicalEvidenceSha256(rows))
+                check(row.getString("meaning")=="POSITIONAL_ONLY_NOT_A_SIGNAL_ABSENCE_TEST")
+            }
+            val contradiction=runCatching{vetting.review(fixed.copy(tic=target+1),products,dir,false,{}, {})}
+            check(contradiction.exceptionOrNull() is IllegalArgumentException)
+            val proof=JSONObject().put("scope","ANDROID_REAL_A_ONLY_NATIVE_ECLIPSE_VETTING_REGRESSION_NOT_WORKER_ENDPOINT")
+                .put("tic",target).put("periodDays",fixed.periodDays).put("epochBtjd",fixed.epochBtjd)
+                .put("durationHours",fixed.durationHours).put("aCadences",a.size).put("bCadences",b.size)
+                .put("primaryDepthPpm",box.depthPpm).put("bCovered",held.covered).put("bSupported",held.supported)
+                .put("bMorphologyStatus","B_ECLIPSE_WARNING_NOT_OVERRIDDEN")
+                .put("physics",physics).put("omittedSecondaryInput",missing).put("spatial",spatial)
+                .put("fieldScope","POSITIONAL_DIAGNOSTIC_ONLY_INCOMPLETE_PROVIDER_NOT_EXCLUSION")
+                .put("crossTicMismatchedProductsRejected",true).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            File(root,"native-vetting-receipt.json").writeText(proof.toString(),Charsets.UTF_8)
+            android.util.Log.i("HunterKnownDuplicate","ANDROID_REAL_NATIVE_ECLIPSE_VETTING_REPLAY tic=$target physics=${physics.getString("status")} field=${field.optString("status")}")
+        }
     }
 }

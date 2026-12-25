@@ -21,7 +21,7 @@ remote=no_backup/hunter-known-duplicate-test
 # Use the shell-v2 raw binary channel; one shell command preserves the intended redirection.
 manifest=repair_audit/planet_hunter/known-duplicate-SHA256SUMS
 adb shell -T "run-as com.syntesys.debug mkdir -p $remote"
-adb shell -T "run-as com.syntesys.debug rm -f $remote/receipt.json"
+adb shell -T "run-as com.syntesys.debug rm -f $remote/receipt.json $remote/native-vetting-receipt.json"
 while read -r hash file; do
     [[ "$hash" =~ ^[0-9a-f]{64}$ && "$file" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && "$file" != SHA256SUMS && "$file" != receipt.json ]]
     adb shell -T "run-as com.syntesys.debug sh -c 'umask 077; cat > $remote/$file'" < "$root/$file"
@@ -47,3 +47,19 @@ assert len(r['tceMatches'])==3 and len(r['pixelAudits'])==2
 assert r['counterpartPhotometry']=='NO_TESS_TARGET_NAME_PRODUCTS_IN_COMPLETED_LOOKUP'
 print('ANDROID_KNOWN_EVENT_REPLAY_RECEIPT_VERIFIED')
 PY
+
+# Actual injected production vetting service, independent A/B known-event replay.
+adb shell -T "run-as com.syntesys.debug cat $remote/native-vetting-receipt.json" > "$evidence/native-vetting-receipt.json"
+sha256sum "$evidence/native-vetting-receipt.json" > "$evidence/native-vetting-receipt.sha256"
+python3 - "$evidence/native-vetting-receipt.json" <<'PY_CHECK'
+import json,sys
+r=json.load(open(sys.argv[1]))
+assert r['scope']=='ANDROID_REAL_A_ONLY_NATIVE_ECLIPSE_VETTING_REGRESSION_NOT_WORKER_ENDPOINT' and r['tic']==424865156
+assert r['bCovered']==r['bSupported']==8 and r['bMorphologyStatus']=='B_ECLIPSE_WARNING_NOT_OVERRIDDEN'
+assert r['physics']['status']=='CONDITIONAL_MODEL_EVALUATED_NOT_CONFIRMATION'
+assert r['omittedSecondaryInput']['status']=='NO_POSITIVE_SECONDARY_MEASURED'
+assert r['omittedSecondaryInput']['A_secondaryDepthPpm'] is None and r['crossTicMismatchedProductsRejected'] is True
+assert len(r['spatial']['pixels'])==2 and all(p['status']=='NEAR_TARGET' for p in r['spatial']['pixels'])
+assert r['fapStatus']=='UNAVAILABLE_NOT_ESTIMATED'
+print('ANDROID_REAL_NATIVE_ECLIPSE_VETTING_RECEIPT_VERIFIED')
+PY_CHECK

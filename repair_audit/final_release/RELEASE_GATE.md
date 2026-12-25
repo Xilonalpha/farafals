@@ -646,3 +646,125 @@ protocol cannot be calibrated from these results. The 12,000 validation and
 290 protected targets remain unopened until the applicable protocol conditions
 and explicit owner authorization are met. Keep the existing standard promotion
 policy; no calibrated FAP/FPP/NFPP, signing or publication is authorized.
+
+## 25 December: focused terminal evidence and final acceptance candidate
+
+The prior technical baseline `ff68fe13eb1a505bc779b22e709a8e6b40ff1875`
+remains immutable, with its own complete eleven-workflow and 35-job visual
+verification. It must not be reported as CI evidence on a different commit.
+The next engineering candidate `e5747dd20cb97e43df194496d7274176f68924e2`
+added evidence of the fixed operational policy before history deduplication,
+observational/catalogue branch closure, and conditional occultation/spatial
+source proof, with unchanged scientific and promotion gates. Missing evidence
+remains unscored. The binary endpoint is an observed operational decision,
+not a rankable complete-family maximum, planet confirmation or calibrated null.
+
+### Exact predecessor engineering evidence
+
+The Build Android APK run [51706959980](https://github.com/Xilonalpha/farafals/actions/runs/51706959980)
+completed on e5747dd; verification artifact 17818315766 (SHA-256
+`a0cf5f7a28d1df5beee1dc58149de2d04426736eb8041c3902c4f0c302971a6a`)
+contains exact XML for **877/877 JVM tests**, 212 suites, zero failures,
+errors or skips (875 on ff68fe1); lint has 0 errors, 56 warnings. The
+receipt tests 18/18, JSON export tests 9/9, and bulk catalogue tests 2/2
+passed. The [general Android run 51706959953](https://github.com/Xilonalpha/farafals/actions/runs/51706959953)
+passed all seven API30–36 jobs. Per-API XML contains 77 discovered methods,
+35 executed passes and 42 assumptions-skips assigned to dedicated workflows:
+245 actual executed passes and 294 scope-skips overall, not 539 passes.
+The API35 predecessor artifact shows the same accounting. Seven verified
+current device-artifact ZIPs match GitHub's published SHA-256 digests.
+
+Also completed successfully at this checkpoint on e5747dd: WASP-126 Kotlin
+regression [51706960087](https://github.com/Xilonalpha/farafals/actions/runs/51706960087),
+international catalogue live verification [51706960114](https://github.com/Xilonalpha/farafals/actions/runs/51706960114),
+real MAST engineering replay [51706959986](https://github.com/Xilonalpha/farafals/actions/runs/51706959986),
+and Hunter residual FITS regression [51706960000](https://github.com/Xilonalpha/farafals/actions/runs/51706960000),
+including the unsigned, no-upload Play bundle preflight. The real Android
+FITS run [51706960117](https://github.com/Xilonalpha/farafals/actions/runs/51706960117)
+was still running when this record was prepared; API30–35 succeeded,
+API36 remained in progress. This is a timestamped predecessor status,
+not the new candidate's CI verdict. Roman, Gaia, official SPOC and visual
+were not triggered by the predecessor's path filters; their ff68fe1 evidence
+remains historical and is not substituted for exact-candidate results.
+
+Actual e5747dd Android FITS API30 and API31 content-addressed ledgers contain
+the same eight precommit target units per API (the same observations are not
+independent replication). Three report `COMPLETE_FIXED_OPERATIONAL_POLICY`,
+`binaryDecision=0`; four are `INCOMPLETE`, one `OUT_OF_SCOPE`, with null binary
+results. The observed spatial lane is skipped after the discovery gate (or
+not reached in the out-of-scope case). These are not certified physical nulls
+or a FAP denominator; no unknown or interrupted case is counted as a zero.
+No actual native first-pass spatial/occultation positive branch was demonstrated
+by these ledgers.
+
+### Bounded final regression, not further algorithm development
+
+The final focused test extends the existing Android known-duplicate replay,
+without removing that regression or modifying the production detector. It
+uses the existing public HAT-P-7 (TIC 424865156, sectors 14/15) real independent
+A/B fixture from `repair_audit/planet_hunter/secondary-physics-20261222/`.
+The prior frozen reference demonstrated A-only period 2.20449639 days,
+B support 8/8 and positive measured secondary contrasts (A 100.619 ppm,
+B 216.877 ppm); the existing B morphology warning remains a warning.
+The exact two LC SHA-256 pins are added to the existing public fixture
+manifest; data bytes are fetched from official MAST, not committed. TPF
+checks compare both actual downloaded products with the prior SHA-256
+receipts in `repair_audit/planet_hunter/scientific-acceptance-20261222/vetting/`.
+The debug-only instrumentation uses the actual application's injected
+HunterAutonomousVetting service, fixed-A ephemeris and held-out B, measured
+secondary contrasts, real TIC query identity/version and raw decoded provider
+hash, exact shipped TESS response bytes, model recomputation, canonical cache
+reopening, matched source products and paired TPF evidence. Omitted secondary
+inputs remain null, different TIC/products must reject, and unresolved positional
+catalogue providers/centroid uncertainty are preserved as unknown, not
+contaminant exclusion or PRF confirmation. A successful scoped service
+regression cannot certify a whole worker positive terminal endpoint or
+scientific sensitivity. This new Android test is pending CI on the resulting
+exact candidate; no result is assumed in advance. No new algorithm or module.
+
+### Scientific acceptance remains separate and open
+
+Reference-development injection study: 204 injected cases; mutually exclusive
+first-loss accounting recorded 168 at blind period/phase recovery, 13 at A
+qualification, 11 at independent B, and 12 matched through the stated
+numerical comparison. Matched numerical recovery is not planet validation.
+At 50/80/120 ppm the fixed-truth held-out B diagnostics also failed the strict
+repeat criterion; this cannot be solved merely by bypassing an A scan or
+relaxing B. The 10,000-reference metadata/CDPP audit found all 48 official
+sensitivity tables and 20,000 selected TIC-sector associations; median
+one-hour CDPP 382.56 ppm, only 1,297/20,000 associations at or below 100 ppm.
+This historical official duration-specific noise metric describes available
+observations. It does not alone identify blind-search or validation loss,
+prove a planet undetectable, measure the mobile engine's completeness, or
+calibrate its false-alarm rate. Distinguish observation limits from demonstrated
+algorithmic/validation losses, retain negative results and freeze scope;
+no unvalidated alternative is activated to manufacture sensitivity.
+
+The 10,000 authorized reference targets were attempted; 9,978 complete
+historical scoped A/B replays and 22 insufficient/incomplete, 4,475 potential
+metadata controls but zero independently certified complete null controls.
+Historical official TPS no-TCE is not a guaranteed astrophysical null, and
+the same target observed on multiple emulators is not multiple independent
+controls. The whole heterogeneous search has no approved common rankable
+maximum or independent calibrated null population. Local FAP, FPP and NFPP
+**remain unavailable**, not zero probabilities; no NASA SPOC statistics are
+transferred to different local signals. The 12,000 independent validation
+and 290 protected targets remain sealed and unopened pending protocol conditions
+and explicit owner authorization. No sensitivity/equal-false-alarm advantage,
+source identification, or statistical calibration is claimed by this candidate.
+
+### Final exact-SHA engineering gate
+
+Freeze the source after the scoped test and evidence-record update. Require all
+11 existing workflows and all named job configurations on the resulting exact
+commit; nine path-scoped workflow definitions already include this release
+record, and Build Android APK and WASP-126 run for every integration-rc123
+push. No workflow definitions, assertions or test exclusions are changed.
+A queued, missing, skipped or failed required job is unverified. Keep the
+newly scoped dedicated native-vetting receipt as an authenticated artifact,
+verify its positive and unavailable-evidence meanings, and do not infer a
+worker-wide calibrated result. The debug APK is for owner phone testing; the
+unsigned AAB is preflight only. Physical handset/AR, low-memory/background
+behavior and Play billing still require separate device/account evidence.
+The engineering CI gate and the independent scientific acceptance are distinct;
+no signing, release, upload or publication is authorized by this record.
