@@ -1,0 +1,25 @@
+name: Research source cohort screen V1 (synthetic only)
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/source-cohort-screen-v1/**'
+      - '.github/workflows/research-source-cohort-screen-v1.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pinned synthetic-only offline tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '13f1cd3745fb74f5e3acd5d296aa9585ca786a0fcec544a35b56bc91af5ec9fc  research/source-cohort-screen-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/source-cohort-screen-v1/SHA256SUMS.txt
+          timeout 120s python3 -B research/source-cohort-screen-v1/run_synthetic.py
