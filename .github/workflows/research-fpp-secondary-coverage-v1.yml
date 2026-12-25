@@ -32,7 +32,7 @@ jobs:
       - name: Verify exact preregistration, archive and frozen dependency versions
         run: |
           set -euo pipefail
-          echo '876662a4e502ca43bea6880fce8398e737ec0012dea5a7a5c39f6c95c74dc054  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
+          echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
           python -B -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
           PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
@@ -60,6 +60,14 @@ jobs:
           grep -Eq '^Ran 6 tests ' "$D/synthetic.log"
           grep -Fxq 'OK' "$D/synthetic.log"
           echo SYNTHETIC_SECONDARY_COVERAGE_6_OF_6_PASS
+      - name: Validate offline-audit denial semantics and fail-closed model stage
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/secondary-coverage-wheel"
+          timeout 30s python -B research/fpp-secondary-coverage-v1/test_offline_guard.py >"$D/offline-guard.log" 2>&1 || { echo OFFLINE_GUARD_TEST_FAILED; exit 1; }
+          grep -Eq '^Ran 4 tests ' "$D/offline-guard.log"
+          grep -Fxq 'OK' "$D/offline-guard.log"
+          echo OFFLINE_GUARD_4_OF_4_PASS
       - name: Paired original evidence parity and coverage sensitivity, no provider
         run: |
           set -euo pipefail
@@ -74,6 +82,10 @@ jobs:
           x=json.load(open(sys.argv[1]))
           assert x.get("calibrated_fap") is None and x.get("calibrated_fpp") is None and x.get("calibrated_nfpp") is None
           assert x.get("outcome") is not None
+          assert x.get("actual_provider_requests") == 0
+          assert set(x["denied_audit_events"]) == {"import_socket","import_child","other_socket","other_child"}
+          if x["outcome"] == "COMPLETE_UNCALIBRATED_MODEL_SENSITIVITY":
+              assert x["denied_audit_events"]["other_socket"] == x["denied_audit_events"]["other_child"] == 0
           print(json.dumps(x,sort_keys=True,allow_nan=False))
           PY
           test "$rc" -eq 0

@@ -44,6 +44,18 @@ PACKAGE_PINS = {
 }
 NORMAL_EB = {"EB","PEB","SEB","DEB","BEB","NEB"}
 
+# Public failure output contains only fixed stage/label/class and aggregate counts.
+# Audit events are denied before the operation; no event arguments are retained.
+STAGE="ARCHIVE_VALIDATION"
+DENIED={"import_socket":0,"import_child":0,"other_socket":0,"other_child":0}
+
+def offline_counts():
+    return dict(DENIED)
+
+def require_model_offline():
+    need(DENIED["other_socket"]==0 and DENIED["other_child"]==0,
+         "MODEL_EXTERNAL_ATTEMPT_DENIED")
+
 def need(ok,reason):
     if not ok: raise ValueError(reason)
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -68,24 +80,40 @@ def validate_inputs():
     return raw
 
 def deny_external(event,args):
-    if event.startswith("socket.") or event in (
-        "subprocess.Popen","os.system","os.exec","os.posix_spawn","os.spawn","os.forkpty"):
-        raise RuntimeError("OFFLINE_RUN_NETWORK_OR_CHILD_DENIED")
+    socket_event = event.startswith("socket.")
+    child_event = event in ("subprocess.Popen","os.system","os.exec",
+        "os.posix_spawn","os.spawn","os.fork","os.forkpty","os.startfile")
+    if socket_event or child_event:
+        key=("import_" if STAGE.startswith("IMPORT_") else "other_")+(
+            "socket" if socket_event else "child")
+        DENIED[key]+=1
+        # A normal OS permission denial allows optional import-time facilities
+        # to handle unavailability. The forbidden operation is still denied.
+        raise PermissionError("OFFLINE_RUN_NETWORK_OR_CHILD_DENIED")
 
 def complete():
+    global STAGE
+    STAGE="ARCHIVE_VALIDATION"
     original_manifest=validate_inputs()
     # Prevent any astronomy/network access within actual model execution.
     # Installed dependency acquisition is a separate workflow step.
     sys.addaudithook(deny_external)
+    STAGE="IMPORT_CORE"
     import random
     import numpy as np
     import pandas as pd
     import importlib.metadata
+    STAGE="IMPORT_TRICERATOPS_PACKAGE"
     import triceratops
+    STAGE="IMPORT_LIKELIHOODS"
     import triceratops.likelihoods as ll
+    STAGE="IMPORT_MARGINAL"
     import triceratops.marginal_likelihoods as ml
+    STAGE="IMPORT_TARGET"
     import triceratops.triceratops as tt
+    STAGE="IMPORT_SCOPE"
     from secondary_gate import Coverage,scoped_unobserved_likelihoods
+    STAGE="PINNED_PACKAGE_VALIDATION"
 
     package=pathlib.Path(ll.__file__).parent
     need(importlib.metadata.version("triceratops")=="1.1.0","UPSTREAM_VERSION")
@@ -97,6 +125,7 @@ def complete():
     for p,h in PACKAGE_PINS.items():
         need(sha((package/p).read_bytes())==h,"UPSTREAM_SOURCE_SHA")
 
+    STAGE="FIXTURE_METADATA"
     rows=list(csv.DictReader((ARCH/"frozen.tsv").open(),delimiter="\t"))
     need(rows and int(rows[0]["tic"])==TIC and len({r["tic"] for r in rows})==len(rows),"FIXTURE_IDENTITY")
     row=rows[0];sec=int(row["sectorA"])
@@ -111,6 +140,7 @@ def complete():
         if name==row["fileA"]:need(match[0]["sha_or_error"]==row["shaA"],"HISTORICAL_LC_RECEIPT")
     # These are archived DERIVED inputs with previous custody, not fresh raw
     # FITS qualification. No raw bytes are reopened or CHECKSUM relabelled.
+    STAGE="FIXTURE_PHOTOMETRY"
     D=ARCH/str(TIC)
     bins=np.loadtxt(D/"bins.tsv",delimiter="\t")
     need(bins.ndim==2 and bins.shape==(100,4) and np.isfinite(bins).all(),"BIN_SHAPE")
@@ -120,6 +150,7 @@ def complete():
     need(int(native.sum())==1160,"ARCHIVED_CROPPED_COUNT")
     sigma=float(np.mean(be))
     need(math.isfinite(sigma) and sigma>0,"PRIMARY_SIGMA")
+    STAGE="FIXTURE_STARS"
     stars=pd.read_csv(D/"stars.csv",dtype={"ID":"int64"},float_precision="round_trip")
     fields=set(("ID","Tmag","Jmag","Hmag","Kmag","ra","dec","mass","rad","Teff","plx","fluxratio","tdepth"))
     need(fields<=set(stars.columns) and len(stars)==39 and stars.ID.is_unique and
@@ -131,6 +162,7 @@ def complete():
          int((stars.tdepth>0).sum())==1 and float(stars.tdepth.iloc[0])>0,"ARCHIVED_ADMITTED_SOURCES")
     # Existing transformed original-Gaia background file; no model population
     # recalculation, query, or substitute source.
+    STAGE="FIXTURE_BACKGROUND"
     bg=D/f"{TIC}_gaia_background.csv"
     bgdata=pd.read_csv(bg)
     need(len(bgdata)==354,"ARCHIVED_BACKGROUND_SCOPE")
@@ -173,6 +205,7 @@ def complete():
                   nsamples=20,dilution_corrected=True,verbose=0)
         finally:
             ml._log_mean_exp=original
+        require_model_offline()
         names=tuple(obj.probs.scenario)
         z=np.asarray(obj.lnZ,dtype=float)
         need(not obj.FPP_degenerate and len(z)==15 and len(call_records)==15 and
@@ -193,8 +226,11 @@ def complete():
     # absolute numerical parity. No treatment execution after parity failure.
     originals={}
     for seed in SEEDS:
+        STAGE="ARCHIVED_BASELINE_VECTOR"
         oldnames,oldz=expected(seed)
+        STAGE="ORIGINAL_MODEL"
         names,z,records,rng=execute(seed)
+        STAGE="ORIGINAL_PARITY"
         err=parity(z,oldz)
         need(names==oldnames and err is not None and err<=ATOL,"ORIGINAL_BASELINE_PARITY")
         originals[seed]=(names,z.copy(),records,rng,err)
@@ -203,7 +239,9 @@ def complete():
     out=[]
     for seed in SEEDS:
         names,z,rec,rng,err=originals[seed]
+        STAGE="TREATMENT_MODEL"
         newnames,newz,newrec,newrng=execute(seed,scope)
+        STAGE="TREATMENT_PARITY"
         need(names==newnames and rng==newrng and
              [(c[0],c[1]) for c in rec]==[(c[0],c[1]) for c in newrec],"PAIRED_RANDOM_OR_SCENARIO_INTEGRITY")
         changes=[]
@@ -227,6 +265,8 @@ def complete():
         out.append({"seed":seed,"draws":N,"baseline_parity_max_abs":err,
             "non_normal_parity_max_abs":unchanged,"paired_rng_identical":True,
             "normal_eb_changes":changes})
+    STAGE="POST_INTEGRITY"
+    require_model_offline()
     need(validate_inputs()==original_manifest,"POST_ARCHIVE_MUTATION")
     need(all(sha((package/p).read_bytes())==h for p,h in PACKAGE_PINS.items()),"POST_PACKAGE_MUTATION")
     return {"scope":"ONE_PUBLIC_ARCHIVED_DEVELOPMENT_PRIMARY_ONLY_PAIR",
@@ -234,6 +274,7 @@ def complete():
         "secondary_observational_state":"NO_SEPARATE_SECONDARY_MEASUREMENT_IN_LIKELIHOOD",
         "raw_fits_reopened":False,"covered_measurement_real_tested":False,
         "actual_provider_requests":0,"target_count":1,"paired_arms":out,
+        "denied_audit_events":offline_counts(),
         "calibrated_fap":None,"calibrated_fpp":None,"calibrated_nfpp":None}
 
 if __name__=="__main__":
@@ -245,10 +286,30 @@ if __name__=="__main__":
             result=complete()
         print(json.dumps(result,sort_keys=True,allow_nan=False))
     except Exception as e:
-        allowed={"ORIGINAL_BASELINE_PARITY","MODEL_NUMERICAL_UNAVAILABLE","MODEL_WEIGHT_INTEGRITY",
+        allowed={"ARCHIVE_MANIFEST","ARCHIVE_MANIFEST_SHA","ARCHIVE_DUPLICATE",
+            "ARCHIVE_INPUT","ARCHIVE_INPUT_SHA","ARCHIVE_MEMBER","UPSTREAM_VERSION",
+            "ARCHIVED_DEPENDENCY_VERSION","UPSTREAM_SOURCE_SHA","FIXTURE_IDENTITY",
+            "PRIMARY_ONLY_SCOPE","HISTORICAL_PRODUCT_RECEIPT","HISTORICAL_LC_RECEIPT",
+            "BIN_SHAPE","ARCHIVED_PRIMARY_BINS","ARCHIVED_CROPPED_COUNT","PRIMARY_SIGMA",
+            "ARCHIVED_STAR_IDENTITY","ARCHIVED_APERTURE_MODEL","ARCHIVED_ADMITTED_SOURCES",
+            "ARCHIVED_BACKGROUND_SCOPE","BACKGROUND_SCHEMA","ARCHIVED_SCENARIO_SCOPE",
+            "ARCHIVED_PARTITION","ARCHIVED_LNZ","ARCHIVED_WEIGHT_LNZ",
+            "ORIGINAL_BASELINE_PARITY","MODEL_NUMERICAL_UNAVAILABLE","MODEL_WEIGHT_INTEGRITY",
             "MODEL_WEIGHT_LNZ","PAIRED_RANDOM_OR_SCENARIO_INTEGRITY","UNAFFECTED_SCENARIO_PARITY",
-            "CENSORED_DRAW_MONOTONICITY","EVIDENCE_MONOTONICITY","NORMAL_EB_SCOPE"}
-        label=str(e) if type(e) is ValueError and str(e) in allowed else "LOCAL_OR_SOURCE_SCOPE_UNAVAILABLE"
-        print(json.dumps({"outcome":label,"calibrated_fap":None,"calibrated_fpp":None,
-                          "calibrated_nfpp":None},sort_keys=True))
+            "CENSORED_DRAW_MONOTONICITY","EVIDENCE_MONOTONICITY","NORMAL_EB_SCOPE",
+            "POST_ARCHIVE_MUTATION","POST_PACKAGE_MUTATION","MODEL_EXTERNAL_ATTEMPT_DENIED",
+            "OFFLINE_RUN_NETWORK_OR_CHILD_DENIED"}
+        classes={"ValueError","RuntimeError","PermissionError","OSError","ImportError",
+                 "ModuleNotFoundError","AttributeError","TypeError","KeyError","IndexError",
+                 "FileNotFoundError","AssertionError","PackageNotFoundError","OverflowError",
+                 "MemoryError","FloatingPointError","JSONDecodeError"}
+        classname=type(e).__name__
+        label=str(e) if type(e) in (ValueError,PermissionError) and str(e) in allowed else "LOCAL_OR_SOURCE_SCOPE_UNAVAILABLE"
+        if DENIED["other_socket"] or DENIED["other_child"]:
+            label="MODEL_EXTERNAL_ATTEMPT_DENIED"
+        print(json.dumps({"outcome":label,"stage":STAGE,
+                          "exception_class":classname if classname in classes else "OtherException",
+                          "denied_audit_events":offline_counts(),"actual_provider_requests":0,
+                          "calibrated_fap":None,"calibrated_fpp":None,"calibrated_nfpp":None},
+                         sort_keys=True))
         raise SystemExit(1)
