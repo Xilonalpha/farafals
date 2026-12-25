@@ -264,6 +264,191 @@ internal class HunterFileSpectrum(
             hex(sha(commit)),peak.index,peak.score)
     }
 
+
+    /** Independent retained bytes: exact 108-byte committed manifest followed
+     * by all big-endian score words. No inferred or reconstructed score values. */
+    data class CompletedOrderArchive(val identitySha256: String, val bytes: Long)
+
+    @Throws(java.io.IOException::class)
+    fun archiveCompletedOrder(root: File, evidence: CompletedOrderEvidence,
+        checkSpace: (Long) -> Unit = {}, checkReadback: () -> Unit = checkActive): CompletedOrderArchive {
+        require(count == grid && evidence.evaluatedOrdinals == grid)
+        val descriptor = archiveDescriptor(evidence)
+        val destination = archivePath(root, descriptor)
+        val parent = checkNotNull(destination.parent)
+        Files.createDirectories(parent)
+        val partial = parent.resolve(destination.fileName.toString() + ".part")
+        fun verifyStored(): CompletedOrderArchive =
+            verifyCompletedOrderArchive(root,key,grid,resolution,evidence,checkReadback)
+        if (Files.exists(destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            val result = verifyStored()
+            // A crash after publication may leave only an uncommitted copy.
+            Files.deleteIfExists(partial)
+            return result
+        }
+        checkReadback()
+        if (manifest.length() != 108L || data.length() != grid * 8L)
+            throw java.io.IOException("Archive source length changed after seal")
+        if (Files.exists(partial,java.nio.file.LinkOption.NOFOLLOW_LINKS) &&
+            !Files.isRegularFile(partial,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            throw java.io.IOException("Invalid retained-grid partial type")
+        // Resume by reading the actual committed source and comparing the
+        // existing partial prefix, never trusting the length or stale bytes.
+        // Partial bytes are disposable copies; the original checkpoint stays.
+        RandomAccessFile(partial.toFile(),"rw").use { out ->
+            try {
+                if (out.length() > descriptor.bytes) out.setLength(0)
+                val existing = out.length()
+                checkSpace(descriptor.bytes - existing)
+                val block = ByteArray(16_384)
+                val compared = ByteArray(block.size)
+                var position = 0L
+                var matchingPrefix = true
+                fun accept(buffer: ByteArray, length: Int) {
+                    checkReadback()
+                    out.seek(position)
+                    if (matchingPrefix && position+length <= existing) {
+                        out.readFully(compared,0,length)
+                        if ((0 until length).all { compared[it]==buffer[it] }) {
+                            position += length
+                            return
+                        }
+                    }
+                    if (matchingPrefix) {
+                        // Only the uncommitted copied suffix can be discarded.
+                        out.setLength(position)
+                        checkSpace(descriptor.bytes-position)
+                        matchingPrefix=false
+                    }
+                    out.seek(position)
+                    out.write(buffer,0,length)
+                    position += length
+                }
+                DataInputStream(BufferedInputStream(manifest.inputStream())).use { input ->
+                    input.readFully(block,0,108)
+                    if(input.read()!=-1)throw java.io.IOException("Archive manifest length")
+                    accept(block,108)
+                }
+                DataInputStream(BufferedInputStream(data.inputStream())).use { input ->
+                    var left=grid*8L
+                    while(left>0) {
+                        val n=minOf(left,block.size.toLong()).toInt()
+                        input.readFully(block,0,n)
+                        accept(block,n)
+                        left-=n
+                    }
+                    if(input.read()!=-1)throw java.io.IOException("Archive score suffix")
+                }
+                if(position!=descriptor.bytes || out.length()!=descriptor.bytes)
+                    throw java.io.IOException("Incomplete retained-grid copy")
+            } finally {
+                // A normal cancellation/yield preserves the verified-prefix
+                // copy. Process death is handled by byte comparison on retry.
+                out.fd.sync()
+            }
+        }
+        verifyArchivedBytes(partial,key,grid,resolution,evidence,checkReadback)
+        checkReadback()
+        // The survey worker already serializes execution with its mutex.
+        // A preexisting content-address is never rewritten.
+        if (!Files.exists(destination,java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+            Files.move(partial,destination,StandardCopyOption.ATOMIC_MOVE)
+        }
+        val result=verifyStored()
+        Files.deleteIfExists(partial)
+        return result
+    }
+
+    companion object {
+        private fun archiveHex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it)}
+        private fun archiveSha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes)
+
+        fun archiveDescriptor(evidence:CompletedOrderEvidence):CompletedOrderArchive {
+            require(evidence.evaluatedOrdinals>=2 && listOf(evidence.commitManifestSha256,
+                evidence.spectrumBytesSha256,evidence.ordinalScoreSha256).all{it.matches(Regex("[0-9a-f]{64}"))})
+            val id=archiveHex(archiveSha(("HUNTER_BLS_RETAINED_RAW_V1\n"+
+                evidence.commitManifestSha256+"\n"+evidence.spectrumBytesSha256).toByteArray(Charsets.UTF_8)))
+            return CompletedOrderArchive(id,108L+8L*evidence.evaluatedOrdinals)
+        }
+
+        private fun archivePath(root:File,descriptor:CompletedOrderArchive)=root.toPath()
+            .resolve("ordered-grid-v1").resolve(descriptor.identitySha256.take(2))
+            .resolve(descriptor.identitySha256+".bin")
+
+        /** Works after the target checkpoint directory has been deleted.
+         * Independently verifies original manifest/SHA/CRC, exact ordered
+         * words, winning ordinal and raw score bits against the producer seal.
+         * This is byte custody, not an independent reconstruction of the search. */
+        @Throws(java.io.IOException::class)
+        fun verifyCompletedOrderArchive(root:File,key:ByteArray,grid:Int,
+            resolution:HunterBlsResolution,evidence:CompletedOrderEvidence,
+            checkReadback:()->Unit={}):CompletedOrderArchive {
+            require(key.size==32 && grid==evidence.evaluatedOrdinals)
+            val descriptor=archiveDescriptor(evidence)
+            verifyArchivedBytes(archivePath(root,descriptor),key,grid,resolution,evidence,checkReadback)
+            return descriptor
+        }
+
+        private fun verifyArchivedBytes(path:java.nio.file.Path,key:ByteArray,grid:Int,
+            resolution:HunterBlsResolution,evidence:CompletedOrderEvidence,checkReadback:()->Unit) {
+            checkReadback()
+            val descriptor=archiveDescriptor(evidence)
+            if(!Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS) ||
+                Files.size(path)!=descriptor.bytes)throw java.io.IOException("Missing or invalid ordered-grid archive length")
+            DataInputStream(BufferedInputStream(Files.newInputStream(path))).use { file ->
+                val commit=ByteArray(108).also(file::readFully)
+                val payload=commit.copyOf(76)
+                if(archiveHex(archiveSha(commit))!=evidence.commitManifestSha256 ||
+                    !MessageDigest.isEqual(commit.copyOfRange(76,108),archiveSha(payload)))
+                    throw java.io.IOException("Retained-grid manifest digest")
+                val header=DataInputStream(ByteArrayInputStream(payload))
+                val storedKey=ByteArray(32).also(header::readFully)
+                val storedGrid=header.readInt()
+                val storedCount=header.readInt()
+                val peak=TessFitsLightCurveEngine.BlsPeak(header.readInt(),header.readDouble(),
+                    header.readInt(),header.readInt(),header.readDouble())
+                val expectedCrc=header.readLong()
+                if(!storedKey.contentEquals(key)||storedGrid!=grid||storedCount!=grid||
+                    expectedCrc !in 0L..0xffffffffL||peak.index!=evidence.firstMaximumOrdinal||
+                    peak.score.toRawBits()!=evidence.rawMaximumSignalResidue.toRawBits())
+                    throw java.io.IOException("Retained-grid manifest identity")
+                val content=MessageDigest.getInstance("SHA-256")
+                val ordered=MessageDigest.getInstance("SHA-256")
+                ordered.update("HUNTER_BLS_ORDERED_ORDINAL_SCORE_V1\n".toByteArray(Charsets.UTF_8))
+                ordered.update(key)
+                ordered.update(ByteBuffer.allocate(4).putInt(grid).array())
+                val checkedCrc=CRC32()
+                val prefix=HunterScorePrefix(resolution)
+                val block=ByteArray(16_384)
+                val decoded=ByteBuffer.wrap(block)
+                val item=ByteBuffer.allocate(12)
+                var remaining=grid*8L
+                while(remaining>0){
+                    checkReadback()
+                    val length=minOf(remaining,block.size.toLong()).toInt()
+                    file.readFully(block,0,length)
+                    content.update(block,0,length)
+                    checkedCrc.update(block,0,length)
+                    decoded.clear()
+                    decoded.limit(length)
+                    while(decoded.hasRemaining()){
+                        val bits=decoded.getLong()
+                        item.clear()
+                        item.putInt(prefix.count).putLong(bits)
+                        ordered.update(item.array())
+                        if(!prefix.add(Double.fromBits(bits)))throw java.io.IOException("Retained invalid score word")
+                    }
+                    remaining-=length
+                }
+                checkReadback()
+                if(file.read()!=-1||prefix.count!=grid||!prefix.agreesWith(peak)||checkedCrc.value!=expectedCrc||
+                    archiveHex(content.digest())!=evidence.spectrumBytesSha256||
+                    archiveHex(ordered.digest())!=evidence.ordinalScoreSha256)
+                    throw java.io.IOException("Retained-grid CRC/order/SHA mismatch")
+            }
+        }
+    }
+
     override fun close() = scores.close()
 
     private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)

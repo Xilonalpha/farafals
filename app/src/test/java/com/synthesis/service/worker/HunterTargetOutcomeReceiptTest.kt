@@ -1435,4 +1435,67 @@ class HunterTargetOutcomeReceiptTest {
         } finally {root.deleteRecursively()}
     }
 
+
+    @Test fun terminalPrecommitRawGridCustodyReopensAfterCheckpointDeletionAndRejectsMissingBytes(){
+        val root=kotlin.io.path.createTempDirectory("terminal-raw-grid-custody").toFile()
+        try {
+            val checkpoint=java.io.File(root,"checkpoint").apply{mkdirs()}
+            val archiveRoot=java.io.File(root,"outcomes")
+            val manifest=java.io.File(checkpoint,"score.spectrum")
+            val key=ByteArray(32){1}
+            val (seal,archive)=com.synthesis.engine.xilon.HunterFileSpectrum(manifest,key,10).use { spectrum ->
+                repeat(10){spectrum.append(if(it==2||it==3).03 else .01)}
+                spectrum.commit(10,com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsPeak(2,.03,0,1,.01))
+                val proof=checkNotNull(spectrum.completedOrderEvidence())
+                proof to spectrum.archiveCompletedOrder(archiveRoot,proof)
+            }
+            val grid=scoreGrid(1,8.0,.03).put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumDays",.6).put("maximumDays",8.0)
+            val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                .put("discoveryGridInputSha256",grid.getString("spectrumIdentitySha256"))
+                .put("validationSeriesIdentitySha256","a".repeat(64))
+                .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",0)
+                .put("requestedGridPoints",10).put("band","STANDARD")
+                .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                .put("residualDiscoveryCadences",2100).put("residualValidationCadences",2100)
+            grid.put("gridExecutionScope",scope)
+                .put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(grid,seal,archive)
+            val receipt=grid.getJSONObject("orderedScoreReadback")
+            assertEquals("INDEPENDENT_CONTENT_ADDRESSED_RAW_ARCHIVE_V1",receipt.getString("sourceBytesRetention"))
+            assertTrue(receipt.getBoolean("independentRawReadbackAfterCursorDeletionAvailable"))
+            assertTrue(receipt.isNull("completeSearchFamilyMaximum"))
+            assertFalse(receipt.getBoolean("calibrationEligible"))
+            val record=gridRecord(listOf(grid)).put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,record))
+            val pre=HunterSignalHistory.persistUnpromoted(archiveRoot,record.toString().toByteArray(Charsets.UTF_8))
+            assertTrue(checkpoint.deleteRecursively())
+            val committed=JSONObject(HunterTargetOutcomeReceipt.committedFromPrecommit(
+                archiveRoot,pre,123,"CAMPAIGN","PAIR","abc").toString(Charsets.UTF_8))
+            assertEquals("CURSOR_COMMITTED",committed.getString("event"))
+            assertEquals(pre,committed.getString("relatedPrecommitSha256"))
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,committed))
+            val bad=JSONObject(record.toString())
+            bad.getJSONArray("completedGrids").getJSONObject(0).getJSONObject("orderedScoreReadback")
+                .getJSONObject("rawArchive").put("bytes",archive.bytes+1)
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,bad)
+            }
+            val archived=archiveRoot.walkTopDown().single{it.name.endsWith(".bin")}
+            assertTrue(archived.delete())
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.committedFromPrecommit(archiveRoot,pre,123,"CAMPAIGN","PAIR","abc")
+            }
+            // A historical producer-only receipt must never become raw custody.
+            val legacy=JSONObject(record.toString())
+            legacy.remove("rawGridCustodyProtocol")
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,legacy)
+            }
+        }finally{root.deleteRecursively()}
+    }
 }

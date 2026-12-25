@@ -140,7 +140,8 @@ internal object HunterTargetOutcomeReceipt {
      * All-zero engine maxima are preserved explicitly as a convention only:
      * legacy full-grid score words do not record per-trial estimability. */
     fun withOrderedGridReadback(grid:JSONObject,
-        evidence:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence):JSONObject {
+        evidence:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence,
+        archive:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderArchive?=null):JSONObject {
         require(completedGrid(grid) && evidence.evaluatedOrdinals==gridCount(grid,"requestedGridPoints"))
         require(listOf(evidence.spectrumBytesSha256,evidence.ordinalScoreSha256,evidence.commitManifestSha256)
             .all { it.matches(identityPattern) })
@@ -150,6 +151,7 @@ internal object HunterTargetOutcomeReceipt {
         val declared = measured(grid,"maximumBlsSignalResidue")
         require(declared?.toRawBits()==evidence.rawMaximumSignalResidue.toRawBits())
         require(validOrderScope(grid,evidence.evaluatedOrdinals))
+        require(archive==null || archive==com.synthesis.engine.xilon.HunterFileSpectrum.archiveDescriptor(evidence))
         val rankable=if(evidence.rawMaximumSignalResidue>0.0)evidence.rawMaximumSignalResidue else null
         grid.put("orderedScoreReadbackStatus","COMPLETE_COMMITTED_SCORE_WORDS_VERIFIED")
             .put("orderedScoreReadback",JSONObject()
@@ -159,11 +161,14 @@ internal object HunterTargetOutcomeReceipt {
                 .put("spectrumBytesSha256",evidence.spectrumBytesSha256)
                 .put("ordinalScoreSha256",evidence.ordinalScoreSha256)
                 .put("commitManifestSha256",evidence.commitManifestSha256)
-                // Existing worker deletes the target checkpoint after terminal
-                // receipt/cursor commit; this is a readback hash, not an
-                // independently re-readable raw-spectrum archive.
-                .put("sourceBytesRetention","CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT")
-                .put("independentRawReadbackAfterCursorDeletionAvailable",false)
+                .put("sourceBytesRetention",if(archive==null)"CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT"
+                    else "INDEPENDENT_CONTENT_ADDRESSED_RAW_ARCHIVE_V1")
+                .put("independentRawReadbackAfterCursorDeletionAvailable",archive!=null)
+                .also { proof -> if(archive!=null) proof.put("rawArchive",JSONObject()
+                    .put("schema","HUNTER_BLS_RETAINED_RAW_V1")
+                    .put("identitySha256",archive.identitySha256).put("bytes",archive.bytes)
+                    .put("layout","EXACT_108_BYTE_COMMIT_THEN_BIG_ENDIAN_SCORE_WORDS")
+                    .put("scope","RAW_BYTE_CUSTODY_NOT_SEARCH_RECONSTRUCTION")) }
                 .put("firstMaximumOrdinal",evidence.firstMaximumOrdinal.takeIf{it>=0}?:JSONObject.NULL)
                 .put("engineRawMaximumConvention",evidence.rawMaximumSignalResidue)
                 .put("observedPositiveGridMaximum",rankable?:JSONObject.NULL)
@@ -209,8 +214,7 @@ internal object HunterTargetOutcomeReceipt {
         val raw=measured(proof,"engineRawMaximumConvention")?:return false
         if(!completedGrid(grid)||!validOrderScope(grid,count)||grid.optString("orderedScoreReadbackStatus")!="COMPLETE_COMMITTED_SCORE_WORDS_VERIFIED"||
             proof.optString("scope")!="PERSISTED_DESCENDING_PERIOD_ORDINAL_WORDS_NOT_RECOMPUTED_SEARCH_OR_CALIBRATION"||
-            proof.optString("sourceBytesRetention")!="CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT"||
-            proof.opt("independentRawReadbackAfterCursorDeletionAvailable")!=false||
+            !validRawArchiveDeclaration(proof,count,raw)||
             gridCount(proof,"evaluatedOrdinals")!=count||gridCount(proof,"firstOrdinal")!=0||
             gridCount(proof,"lastOrdinal")!=count-1||
             listOf("spectrumBytesSha256","ordinalScoreSha256","commitManifestSha256").any{!proof.optString(it).matches(identityPattern)}||
@@ -227,6 +231,60 @@ internal object HunterTargetOutcomeReceipt {
             proof.optString("rawMaximumStatus")=="ALL_ZERO_ENGINE_CONVENTION_ESTIMABILITY_UNAVAILABLE"&&
             grid.has("maximumBlsSignalResidue")&&grid.isNull("maximumBlsSignalResidue")&&
             listOf("winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm").all{grid.has(it)&&grid.isNull(it)}
+    }
+
+    private fun archiveOrderEvidence(proof:JSONObject,count:Int,raw:Double)=
+        com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence(count,
+            proof.optString("spectrumBytesSha256"),proof.optString("ordinalScoreSha256"),
+            proof.optString("commitManifestSha256"),if(raw>0.0)gridCount(proof,"firstMaximumOrdinal")?:-1 else -1,raw)
+
+    /** Receipt semantics only; independently read bytes through the verifier
+     * below. Legacy producer-only declarations remain exactly distinguishable. */
+    private fun validRawArchiveDeclaration(proof:JSONObject,count:Int,raw:Double):Boolean {
+        if(proof.optString("sourceBytesRetention")=="CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT")
+            return proof.opt("independentRawReadbackAfterCursorDeletionAvailable")==false&&!proof.has("rawArchive")
+        if(proof.optString("sourceBytesRetention")!="INDEPENDENT_CONTENT_ADDRESSED_RAW_ARCHIVE_V1"||
+            proof.opt("independentRawReadbackAfterCursorDeletionAvailable")!=true)return false
+        val archive=proof.optJSONObject("rawArchive")?:return false
+        val expected=try{com.synthesis.engine.xilon.HunterFileSpectrum.archiveDescriptor(
+            archiveOrderEvidence(proof,count,raw))}catch(_:IllegalArgumentException){return false}
+        return archive.optString("schema")=="HUNTER_BLS_RETAINED_RAW_V1"&&
+            archive.optString("identitySha256")==expected.identitySha256&&
+            (archive.opt("bytes") as? Number)?.toDouble()==expected.bytes.toDouble()&&
+            archive.optString("layout")=="EXACT_108_BYTE_COMMIT_THEN_BIG_ENDIAN_SCORE_WORDS"&&
+            archive.optString("scope")=="RAW_BYTE_CUSTODY_NOT_SEARCH_RECONSTRUCTION"
+    }
+
+    /** Reopen and stream exact retained bytes, including after target
+     * checkpoint cleanup. Does not confer independent FITS input binding,
+     * estimability of zero scores, calibration, or promotion. */
+    @Throws(IOException::class)
+    fun verifyDurableGridCustody(root:File,record:JSONObject,checkActive:()->Unit={}):Int {
+        if(record.optString("rawGridCustodyProtocol")!="HUNTER_BLS_RETAINED_RAW_V1")
+            throw IOException("Record has no durable raw-grid custody protocol")
+        val grids=record.optJSONArray("completedGrids")?:throw IOException("Missing completed grid roster")
+        var verified=0
+        for(i in 0 until grids.length()){
+            checkActive()
+            val grid=grids.optJSONObject(i)?:throw IOException("Invalid completed grid roster")
+            if(!recordedOrderedGrid(grid))throw IOException("Invalid ordered-grid receipt")
+            val proof=grid.getJSONObject("orderedScoreReadback")
+            if(proof.optString("sourceBytesRetention")!="INDEPENDENT_CONTENT_ADDRESSED_RAW_ARCHIVE_V1")
+                throw IOException("Raw-grid archive unavailable")
+            val count=gridCount(grid,"requestedGridPoints")?:throw IOException("Missing archived grid count")
+            val raw=measured(proof,"engineRawMaximumConvention")?:throw IOException("Missing archived raw score")
+            val resolution=com.synthesis.engine.xilon.HunterBlsResolution.values().singleOrNull{
+                it.phaseBins==gridCount(grid,"phaseBins")&&it.maxWidthBins==gridCount(grid,"maxWidthBins")
+            }?:throw IOException("Unknown archived grid resolution")
+            val keyHex=grid.optString("spectrumIdentitySha256")
+            if(!keyHex.matches(identityPattern))throw IOException("Invalid archived grid input identity")
+            val key=ByteArray(32){index->keyHex.substring(index*2,index*2+2).toInt(16).toByte()}
+            com.synthesis.engine.xilon.HunterFileSpectrum.verifyCompletedOrderArchive(
+                root,key,count,resolution,archiveOrderEvidence(proof,count,raw),checkActive)
+            verified++
+        }
+        checkActive()
+        return verified
     }
 
     /** A complete A grid can be tested by its unchanged operational gate
@@ -2459,7 +2517,7 @@ internal object HunterTargetOutcomeReceipt {
      * The derived bytes are deterministic on the same JSON implementation. */
     fun committedFromPrecommit(
         root: File, precommitSha: String, tic: Long, campaign: String,
-        seedPair: String, sourceDigest: String,
+        seedPair: String, sourceDigest: String, checkActive:()->Unit={},
     ): ByteArray {
         require(precommitSha.matches(Regex("[0-9a-f]{64}")) && tic > 0)
         val path = root.toPath().resolve(precommitSha.take(2)).resolve("$precommitSha.json")
@@ -2479,6 +2537,9 @@ internal object HunterTargetOutcomeReceipt {
             record.optLong("tic") != tic || record.optString("campaign") != campaign ||
             record.optString("seedPair") != seedPair || record.optString("inputIdentity") != sourceDigest)
             throw IOException("Hunter precommit scope mismatch")
+        // Historical precommits remain unchanged; new research receipts must
+        // still possess their retained bytes before releasing the cursor link.
+        if(record.has("rawGridCustodyProtocol"))verifyDurableGridCustody(root,record,checkActive)
         return record.put("event", "CURSOR_COMMITTED")
             .put("relatedPrecommitSha256", precommitSha).toString().toByteArray(Charsets.UTF_8)
     }

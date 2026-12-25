@@ -118,6 +118,7 @@ internal class HunterSurveyRunner @Inject constructor(
 
     enum class Outcome { BUSY, YIELDED, COMPLETE, ABORTED, RETRYABLE, FAILED }
 
+    private class RawGridCustodySliceExpired : RuntimeException()
     class Unavailable(val code: HunterErrorCode, val http: Int? = null) : IOException(code.name)
 
     private class State(
@@ -236,6 +237,11 @@ internal class HunterSurveyRunner @Inject constructor(
             state.publish(state.current)
             return try {
                 withContext(Dispatchers.IO) { runSurvey(prefs, state, started, sliceMillis) }
+            } catch (_: RawGridCustodySliceExpired) {
+                // A retained-byte check is still pending. Do not clear the
+                // precommit pointer or declare a scientific disposition.
+                state.publish(state.current.copy(phase=HunterRunPhase.PAUSED))
+                Outcome.YIELDED
             } catch (e: TimeoutCancellationException) {
                 failed(prefs, state, HunterErrorCode.TIMEOUT)
             } catch (e: CancellationException) {
@@ -1211,6 +1217,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     else -> "${pass}-short-ab"
                 }
                 val manifest = File(checkpoints, "$stem.spectrum")
+                var retainedArchive: HunterFileSpectrum.CompletedOrderArchive? = null
                 val (bls, completeCount, orderEvidence) = try {
                     checkResources(256 * 8)
                     val old = if (denseReview || manifest.isFile) null else
@@ -1291,6 +1298,22 @@ internal class HunterSurveyRunner @Inject constructor(
                             (ordered == null || returned.maximumSignalResidue?.toRawBits() !=
                                 ordered.rawMaximumSignalResidue.toRawBits()))
                             throw IOException("Complete grid raw maximum disagrees with durable score order")
+                        if(ordered!=null) {
+                            // Persist independently of the disposable target checkpoint;
+                            // no cursor/precommit may reference unretained new score words.
+                            retainedArchive=spectrum.archiveCompletedOrder(
+                                File(context.noBackupFilesDir,"hunter-target-outcomes-v1"),ordered,
+                                checkSpace={ remaining ->
+                                    checkResources()
+                                    if (StatFs(context.noBackupFilesDir.absolutePath).availableBytes <
+                                        32L*1024*1024+remaining)
+                                        throw Unavailable(HunterErrorCode.STORAGE_LOW)
+                                },
+                                checkReadback={
+                                    resumeContext.ensureActive();state.checkActive()
+                                    if(sliceExpired())throw pendingGrid(spectrum.count,"RAW_SCORE_ARCHIVE_TIME_SLICE")
+                                })
+                        }
                         Triple(returned,spectrum.count,ordered)
                     }
                 } catch (e: IOException) {
@@ -1304,7 +1327,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     val scored=HunterTargetOutcomeReceipt.withCompletedBlsScore(receipt,key,
                         bls.uncensoredSde,bls.maximumSignalResidue,bls.weightingMode,bls.detectionStatus,residualA.size,
                         winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
-                    HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered)
+                    HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered,checkNotNull(retainedArchive))
                     // Only the standard lane feeds the prior A-ranked
                     // native/alternate refit policy. Hash its existing selected
                     // lists in exact order, without requesting additional trials.
@@ -2334,6 +2357,20 @@ internal class HunterSurveyRunner @Inject constructor(
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
         val pendingOutcomeKey = scope + "pending_outcome_commit"
         val outcomeRoot = File(context.noBackupFilesDir, "hunter-target-outcomes-v1")
+        val custodyContext=currentCoroutineContext()
+        fun custodyVerificationCheck():()->Unit {
+            var checks=0
+            return {
+                custodyContext.ensureActive();state.checkActive()
+                if(HunterExecutionPolicy.sliceExpired(SystemClock.elapsedRealtime(),started,sliceMillis)) {
+                    if(BuildConfig.DEBUG)Log.i("HunterTransport","HUNTER_RAW_GRID_CUSTODY_VERIFICATION_YIELD")
+                    throw RawGridCustodySliceExpired()
+                }
+                // Readback uses bounded 16 KiB blocks. Recheck the existing
+                // storage/memory reserve periodically, without loading words.
+                if((checks++ and 255)==0)checkResources()
+            }
+        }
         // The cursor transaction persists a pointer to its verified precommit.
         // Recover the missing terminal record before touching another target,
         // even if new catalogue inputs will subsequently require a fresh scan.
@@ -2343,7 +2380,7 @@ internal class HunterSurveyRunner @Inject constructor(
             try {
                 val payload = HunterTargetOutcomeReceipt.committedFromPrecommit(
                     outcomeRoot, precommit, prefs.getLong(scope + "cursor", 0L),
-                    campaign.name, pair.name, prefs.getString(scope + "digest", null).orEmpty())
+                    campaign.name, pair.name, prefs.getString(scope + "digest", null).orEmpty(),custodyVerificationCheck())
                 checkResources(payload.size)
                 HunterSignalHistory.persistUnpromoted(outcomeRoot, payload)
             } catch (e: IOException) {
@@ -2545,6 +2582,14 @@ internal class HunterSurveyRunner @Inject constructor(
                     }))
                 record.put("preHistoryOperationalAlertEligibleCount",preHistoryEligible?:JSONObject.NULL)
                 record.put("operationalBinaryEndpoint",HunterTargetOutcomeReceipt.operationalBinaryEndpoint(record))
+                if(event=="WORKER_RETURNED_PRECOMMIT"){
+                    record.put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+                    // Validate all complete grids referenced by the terminal
+                    // record before publishing precommit or advancing cursor.
+                    try {
+                        HunterTargetOutcomeReceipt.verifyDurableGridCustody(outcomeRoot,record,custodyVerificationCheck())
+                    } catch(e:IOException) {throw HunterResumableTransport.LocalStorage(e)}
+                }
                 val payload = record.toString().toByteArray(Charsets.UTF_8)
                 checkResources(payload.size)
                 return try {

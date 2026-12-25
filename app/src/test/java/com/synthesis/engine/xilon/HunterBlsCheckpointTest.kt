@@ -540,4 +540,84 @@ class HunterBlsCheckpointTest {
         }
     }
 
+
+    @Test fun retainedRawGridResumesCopyAndVerifiesAfterTargetCheckpointCleanup() {
+        val checkpoint=File(temp.root,"disposable").apply{mkdirs()}
+        val custody=File(temp.root,"custody")
+        val manifest=File(checkpoint,"score.spectrum")
+        val key=ByteArray(32){(it*3).toByte()}
+        val count=4101
+        val names=listOf(.02,.04,.04,.01)
+        val peak=TessFitsLightCurveEngine.BlsPeak(1,.04,0,1,.01)
+        val seal=HunterFileSpectrum(manifest,key,count).use { spectrum ->
+            repeat(count){spectrum.append(names[it%names.size])}
+            spectrum.commit(count,peak)
+            checkNotNull(spectrum.completedOrderEvidence())
+        }
+        val descriptor=HunterFileSpectrum.archiveDescriptor(seal)
+        val exact=manifest.readBytes()+File(manifest.path+".scores").readBytes()
+        assertEquals(108L+8L*count,descriptor.bytes)
+        assertTrue(exact.size>16_384)
+        var calls=0
+        HunterFileSpectrum(manifest,key,count).use { spectrum ->
+            assertThrows(java.util.concurrent.CancellationException::class.java){
+                spectrum.archiveCompletedOrder(custody,seal,checkReadback={
+                    if(++calls==4)throw java.util.concurrent.CancellationException()
+                })
+            }
+        }
+        val partial=custody.walkTopDown().single{it.name.endsWith(".part")}
+        assertEquals(108L+16_384L,partial.length())
+        assertFalse(custody.walkTopDown().any{it.name.endsWith(".bin")})
+        // Partial damage must not be trusted on retry; authoritative original
+        // source remains untouched, and the final full evidence is identical.
+        java.io.RandomAccessFile(partial,"rw").use{r->r.seek(110);val b=r.read();r.seek(110);r.write(b xor 1)}
+        HunterFileSpectrum(manifest,key,count).use { spectrum ->
+            assertEquals(descriptor,spectrum.archiveCompletedOrder(custody,seal))
+            assertEquals(descriptor,spectrum.archiveCompletedOrder(custody,seal,
+                checkSpace={error("deduplicated content must not allocate another copy")}))
+        }
+        val archive=custody.walkTopDown().single{it.name.endsWith(".bin")}
+        assertEquals(descriptor.identitySha256+".bin",archive.name)
+        assertArrayEquals(exact,archive.readBytes())
+        assertFalse(custody.walkTopDown().any{it.name.endsWith(".part")})
+        assertTrue(checkpoint.deleteRecursively())
+        assertEquals(descriptor,HunterFileSpectrum.verifyCompletedOrderArchive(
+            custody,key,count,HunterBlsResolution.STANDARD,seal))
+        assertThrows(java.io.IOException::class.java){
+            HunterFileSpectrum.verifyCompletedOrderArchive(
+                custody,ByteArray(32),count,HunterBlsResolution.STANDARD,seal)
+        }
+        java.io.RandomAccessFile(archive,"rw").use{r->r.seek(108+16_384L);val b=r.read();r.seek(108+16_384L);r.write(b xor 1)}
+        assertThrows(java.io.IOException::class.java){
+            HunterFileSpectrum.verifyCompletedOrderArchive(custody,key,count,HunterBlsResolution.STANDARD,seal)
+        }
+        assertTrue(archive.delete())
+        assertThrows(java.io.IOException::class.java){
+            HunterFileSpectrum.verifyCompletedOrderArchive(custody,key,count,HunterBlsResolution.STANDARD,seal)
+        }
+    }
+
+    @Test fun retainedRawGridResourceFailureNeverPublishesAndZeroConventionSurvives() {
+        val manifest=File(temp.root,"zero-retain.spectrum")
+        val custody=File(temp.root,"zero-custody")
+        val key=ByteArray(32)
+        HunterFileSpectrum(manifest,key,3).use { spectrum ->
+            repeat(3){spectrum.append(0.0)}
+            spectrum.commit(3,TessFitsLightCurveEngine.BlsPeak(-1,0.0,0,1,0.0))
+            val seal=checkNotNull(spectrum.completedOrderEvidence())
+            assertThrows(java.io.IOException::class.java){
+                spectrum.archiveCompletedOrder(custody,seal,checkSpace={remaining->
+                    assertTrue(remaining>0);throw java.io.IOException("synthetic resource denial")
+                })
+            }
+            assertFalse(custody.walkTopDown().any{it.name.endsWith(".bin")})
+            assertEquals(seal,spectrum.completedOrderEvidence())
+            val archive=spectrum.archiveCompletedOrder(custody,seal)
+            assertEquals(archive,HunterFileSpectrum.verifyCompletedOrderArchive(
+                custody,key,3,HunterBlsResolution.STANDARD,seal))
+            assertEquals(-1,seal.firstMaximumOrdinal)
+            assertEquals(0.0,seal.rawMaximumSignalResidue,0.0)
+        }
+    }
 }
