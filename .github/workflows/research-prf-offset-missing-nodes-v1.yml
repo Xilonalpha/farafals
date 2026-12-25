@@ -1,0 +1,84 @@
+name: Research exact two missing official PRF nodes
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/prf-offset-missing-nodes-v1/**'
+      - '.github/workflows/research-prf-offset-missing-nodes-v1.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  custody:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Pinned original exact source and public archive inputs
+        run: |
+          set -euo pipefail
+          echo 'e261f2f82128f6b9621313b2f09708e0e2cca2df2b6bbe41980d3023e5dec6c1  research/prf-offset-missing-nodes-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/prf-offset-missing-nodes-v1/SHA256SUMS.txt
+          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+      - name: Reuse exact previous wheel lock
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/prf-custody-venv"
+          "$RUNNER_TEMP/prf-custody-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r research/calibration-prospective/prf-model-v1/requirements-lock.txt
+          "$RUNNER_TEMP/prf-custody-venv/bin/python" -m pip check
+      - name: Hermetic synthetic-only tests
+        if: hashFiles('research/prf-offset-missing-nodes-v1/LIVE-ONCE.json') == ''
+        run: |
+          set -euo pipefail
+          timeout 100s "$RUNNER_TEMP/prf-custody-venv/bin/python" -B research/prf-offset-missing-nodes-v1/run_synthetic.py
+      - name: One approved two missing official model retrieval
+        if: hashFiles('research/prf-offset-missing-nodes-v1/LIVE-ONCE.json') != ''
+        id: live
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: research/prf-offset-missing-nodes-v1
+        run: |
+          set -euo pipefail
+          umask 077
+          PY="$RUNNER_TEMP/prf-custody-venv/bin/python"
+          "$PY" -B -c 'import prf_missing as g; g.live_guard()' >/dev/null 2>&1 || { echo LIVE_GUARD_FAIL; exit 1; }
+          ID=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_run_id"])')
+          PRIOR=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_sha"])')
+          CHECK=$(mktemp "$RUNNER_TEMP/prf-custody-synthetic.XXXXXXXX")
+          trap 'rm -f "$CHECK"' EXIT
+          timeout 15s gh api --method GET "repos/Xilonalpha/farafals/actions/runs/$ID" >"$CHECK" 2>/dev/null || { echo SYNTHETIC_PROOF_UNAVAILABLE; exit 1; }
+          "$PY" -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["workflow_id"]==json.load(open("LIVE-ONCE.json"))["synthetic_workflow_id"] and x["path"] in (".github/workflows/research-prf-offset-missing-nodes-v1.yml",".github/workflows/research-prf-offset-missing-nodes-v1.yml@refs/heads/research-calibration-prospective")' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo PRIOR_PROOF_INVALID; exit 1; }
+          unset GH_TOKEN
+          "$PY" -c 'import os,shutil; assert shutil.disk_usage(os.environ["RUNNER_TEMP"]).free>=200*1024*1024'
+          timeout 65s "$PY" -B prf_missing.py --live
+      - name: Verify incremental official-only model custody
+        id: verify
+        if: always() && steps.live.outcome != 'skipped' && hashFiles('research/prf-offset-missing-nodes-v1/LIVE-ONCE.json') != ''
+        working-directory: research/prf-offset-missing-nodes-v1
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/prf-custody-venv/bin/python" -B - <<'PY'
+          import os,pathlib
+          import prf_missing as p
+          n=p.verify_exact(pathlib.Path(os.environ["RUNNER_TEMP"])/"prf-offset-missing-nodes-v1")
+          if n:
+              with open(os.environ["GITHUB_OUTPUT"],"a") as out:out.write("valid=yes\n")
+          print("OFFICIAL_MODEL_RECEIPTS_VERIFIED="+str(n))
+          PY
+      - name: Preserve public official model bytes and manifest only
+        if: always() && steps.verify.outputs.valid == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-two-missing-S20-PRF-nodes
+          path: |
+            ${{ runner.temp }}/prf-offset-missing-nodes-v1/*.fits
+            ${{ runner.temp }}/prf-offset-missing-nodes-v1/MODEL-CUSTODY.jsonl
+          if-no-files-found: error
+          retention-days: 90
