@@ -1,0 +1,25 @@
+name: Prospective calibration official TPF source accessibility
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-tpf-source-v3.yml'
+      - 'research/calibration-tpf-source-v3/**'
+permissions:
+  contents: read
+jobs:
+  source-access:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify two public original archive products (technical only)
+        run: bash research/calibration-tpf-source-v3/run_source_check.sh
+      - name: Remove controlled temporary source bytes
+        if: always()
+        run: |
+          find "$RUNNER_TEMP" -mindepth 1 -maxdepth 1 -type d -name 'tpf-source-v3-*' -exec rm -rf -- {} +
