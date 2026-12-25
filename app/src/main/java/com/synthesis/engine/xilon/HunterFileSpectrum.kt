@@ -67,6 +67,8 @@ internal class HunterFileSpectrum(
     override var peak = TessFitsLightCurveEngine.BlsPeak(-1, 0.0, 0, 1, 0.0)
         private set
     private val scores: RandomAccessFile
+    private var windowJournal: WindowStatusJournal?=null
+    override val recordsWindowCounts:Boolean get()=windowJournal!=null
     private val dir = checkNotNull(manifest.parentFile)
 
     init {
@@ -95,7 +97,7 @@ internal class HunterFileSpectrum(
                 }
             }
         } catch (e: Exception) {
-            scores.close()
+            try{windowJournal?.close()}finally{scores.close()}
             throw e
         }
     }
@@ -138,10 +140,16 @@ internal class HunterFileSpectrum(
         return true
     }
 
-    override fun append(score: Double) {
+    override fun append(score: Double)=appendStatus(score,-1,-1,-1)
+
+    override fun appendWindowCounts(score:Double,finite:Int,nonrepresentable:Int,arithmeticInvalid:Boolean)=
+        appendStatus(score,finite,nonrepresentable,if(arithmeticInvalid)1 else 0)
+
+    private fun appendStatus(score:Double,finite:Int,nonrep:Int,flag:Int) {
         require(summary.count < grid && summary.add(score))
         pending.putDouble(score)
         if (!pending.hasRemaining()) flush()
+        windowJournal?.append(score,finite,nonrep,flag)
     }
 
     private fun flush() {
@@ -171,16 +179,20 @@ internal class HunterFileSpectrum(
             out.writeLong(crc.value)
         }
         val payload = bytes.toByteArray()
+        val scoreCommit=payload+sha(payload)
+        // Publish the status commit first; only the atomically selected score
+        // manifest activates a matching status prefix after restart.
+        windowJournal?.stage(scoreCommit,count)
         val tmp = File(manifest.path + ".tmp")
         try {
             FileOutputStream(tmp).use { out ->
-                out.write(payload)
-                out.write(sha(payload))
+                out.write(scoreCommit)
                 out.fd.sync()
             }
             Files.move(tmp.toPath(), manifest.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
             this.count = count
             this.peak = peak
+            windowJournal?.acceptPublished()
         } finally {
             tmp.delete()
         }
@@ -449,7 +461,241 @@ internal class HunterFileSpectrum(
         }
     }
 
-    override fun close() = scores.close()
+
+    /** Research-only per-ordinal window information checkpoint. The existing
+     * score manifest and raw score bytes remain byte-for-byte unchanged.
+     * Each new status commit is bound to the exact prospective score manifest
+     * digest and published before that score manifest becomes authoritative.
+     * A stale status suffix is never considered a committed prefix. */
+    data class WindowCountEvidence(val evaluatedOrdinals: Int,
+        val statusOrderSha256: String, val scoreManifestSha256: String,
+        val positiveFiniteOrdinals: Int, val estimableZeroOrdinals: Int,
+        val noEstimableWindowOrdinals: Int, val untrustworthyOrdinals: Int,
+        val unknownOrdinals: Int,
+        // These reason counts may overlap; the five categories above form
+        // a disjoint ordinal partition, and their sum is evaluatedOrdinals.
+        val arithmeticInvalidOrdinals: Int, val nonrepresentableWindowOrdinals: Int,
+        val inconsistentPositiveOrdinals: Int, val finiteInformationWindows: Long,
+        val nonrepresentableWindows: Long) {
+        // Explicitly a checkpoint proof, not an archived family maximum.
+        val allOrdinalsStatusKnownAndArithmeticValid get() =
+            unknownOrdinals == 0 && untrustworthyOrdinals == 0 &&
+                positiveFiniteOrdinals + estimableZeroOrdinals + noEstimableWindowOrdinals == evaluatedOrdinals
+    }
+
+    private class WindowStatusJournal private constructor(
+        private val manifest: File, private val scoreData: File, private val key: ByteArray,
+        private val grid: Int, private val maxWindows: Int, private val file: java.nio.channels.FileChannel,
+        private var entries: Int, private var chain: ByteArray, private var previous: File?,
+        private val checkActive: () -> Unit,
+    ) : AutoCloseable {
+        private val buffer=ByteBuffer.allocate(256*12)
+        private val md=MessageDigest.getInstance("SHA-256")
+        private val word=ByteBuffer.allocate(24)
+        private var staged: File?=null
+        private val statusData get()=File(manifest.path+".window-counts")
+
+        fun append(score:Double, finite:Int, nonrep:Int, flag:Int) {
+            require(entries<grid && valid(finite,nonrep,flag,maxWindows))
+            buffer.putInt(finite).putInt(nonrep).putInt(flag)
+            chain=step(md,word,chain,entries,score.toRawBits(),finite,nonrep,flag)
+            entries++
+            if(!buffer.hasRemaining())flush()
+        }
+
+        private fun flush(){
+            val n=buffer.position()
+            if(n>0){
+                buffer.flip()
+                while(buffer.hasRemaining())if(file.write(buffer)<=0)
+                    throw java.io.IOException("Window status write made no progress")
+                buffer.clear()
+            }
+        }
+
+        fun stage(scoreCommit:ByteArray,count:Int) {
+            checkActive()
+            require(entries==count)
+            flush();file.force(true)
+            val scoreHash=digest(scoreCommit)
+            val payload=ByteBuffer.allocate(72).putInt(MAGIC)
+                .put(scoreHash).putInt(count).put(chain).array()
+            val contents=payload+digest(payload)
+            val dest=commitPath(manifest,scoreHash)
+            val tmp=Files.createTempFile(checkNotNull(dest.parentFile).toPath(),"window-commit-",".tmp").toFile()
+            try {
+                if(Files.exists(dest.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)){
+                    val existing=readExact(dest,104)
+                    if(existing==null || !MessageDigest.isEqual(existing,contents)){
+                        // A crash can leave a corrupt future object. It is
+                        // replaceable only when the old authoritative score
+                        // selector is provably different (or absent).
+                        val selected=readScoreManifest(manifest)
+                        val absent=!Files.exists(manifest.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                        if(!absent&&(selected==null||MessageDigest.isEqual(digest(selected),scoreHash)))
+                            throw java.io.IOException("Selected or uncertain window status commit must not be overwritten")
+                        FileOutputStream(tmp).use{out->out.write(contents);out.fd.sync()}
+                        Files.move(tmp.toPath(),dest.toPath(),StandardCopyOption.ATOMIC_MOVE,
+                            StandardCopyOption.REPLACE_EXISTING)
+                    }
+                }else{
+                    FileOutputStream(tmp).use{out->out.write(contents);out.fd.sync()}
+                    Files.move(tmp.toPath(),dest.toPath(),StandardCopyOption.ATOMIC_MOVE)
+                }
+                staged=dest
+            }finally{tmp.delete()}
+        }
+
+        fun acceptPublished() {
+            val current=checkNotNull(staged)
+            // The score manifest now selects current. A failed cleanup only
+            // leaves an orphan, never changes which sidecar is authoritative.
+            if(previous!=current)previous?.delete()
+            previous=current;staged=null
+        }
+
+        fun evidence(count:Int,readback:()->Unit):WindowCountEvidence? {
+            if(count!=grid||entries!=grid||buffer.position()!=0)return null
+            val scoreCommit=readScoreManifest(manifest)?:return null
+            if(statusData.length()!=12L*grid||scoreData.length()!=8L*grid)return null
+            val sealed=readCommit(manifest,scoreCommit,count)?:return null
+            val checked=try{replay(statusData,scoreData,key,grid,count,maxWindows,readback,exactEof=true)}
+                catch(_:java.io.IOException){null}?:return null
+            if(!MessageDigest.isEqual(checked.chain,sealed.second)||
+                !MessageDigest.isEqual(checked.chain,chain))return null
+            return WindowCountEvidence(count,hex(checked.chain),hex(digest(scoreCommit)),
+                checked.positive,checked.zero,checked.noWindow,checked.invalid,checked.unknown,
+                checked.arithmeticInvalid,checked.nonrepOrdinals,checked.inconsistentPositive,
+                checked.finiteWindows,checked.nonrepWindows)
+        }
+
+        override fun close()=file.close()
+
+        companion object {
+            private const val MAGIC=0x48574331 // HWC1
+            private fun digest(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes)
+            private fun hex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it)}
+            private fun commitPath(manifest:File,scoreHash:ByteArray)=File(manifest.path+".window-commit-"+hex(scoreHash))
+            private fun readExact(path:File,length:Int):ByteArray? {
+                // Check type and enforce the fixed bound on the actual open
+                // stream, not just a pre-read length. Do not follow symlinks.
+                if(!Files.isRegularFile(path.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))return null
+                return try {
+                    DataInputStream(Files.newInputStream(path.toPath(),
+                        java.nio.file.LinkOption.NOFOLLOW_LINKS)).use{input->
+                        ByteArray(length).also{input.readFully(it)}.takeIf{input.read()==-1}
+                    }
+                }catch(_:java.io.IOException){null}
+            }
+            private fun readScoreManifest(manifest:File):ByteArray? =readExact(manifest,108)
+            private fun initial(key:ByteArray,grid:Int)=digest(
+                "HUNTER_BLS_WINDOW_COUNT_ORDER_V1\n".toByteArray(Charsets.UTF_8)+key+ByteBuffer.allocate(4).putInt(grid).array())
+            private fun step(md:MessageDigest,word:ByteBuffer,previous:ByteArray,ordinal:Int,
+                scoreBits:Long,finite:Int,nonrep:Int,flag:Int):ByteArray {
+                word.clear();word.putInt(ordinal).putLong(scoreBits).putInt(finite).putInt(nonrep).putInt(flag)
+                md.update(previous);return md.digest(word.array())
+            }
+            private fun valid(finite:Int,nonrep:Int,flag:Int,maxWindows:Int):Boolean =
+                (finite==-1&&nonrep==-1&&flag==-1)||
+                    (finite>=0&&nonrep>=0&&finite.toLong()+nonrep<=maxWindows&&flag in 0..1)
+            private fun readCommit(manifest:File,scoreCommit:ByteArray,count:Int):Pair<File,ByteArray>? {
+                val scoreHash=digest(scoreCommit)
+                val path=commitPath(manifest,scoreHash)
+                val contents=readExact(path,104)?:return null
+                val payload=contents.copyOf(72)
+                if(!MessageDigest.isEqual(digest(payload),contents.copyOfRange(72,104)))return null
+                val b=ByteBuffer.wrap(payload)
+                val storedHash=ByteArray(32)
+                if(b.int!=MAGIC)return null
+                b.get(storedHash)
+                if(!MessageDigest.isEqual(storedHash,scoreHash)||b.int!=count)return null
+                return path to ByteArray(32).also{b.get(it)}
+            }
+            private data class Replay(val chain:ByteArray,var positive:Int=0,var zero:Int=0,
+                var noWindow:Int=0,var invalid:Int=0,var unknown:Int=0,
+                val arithmeticInvalid:Int=0,val nonrepOrdinals:Int=0,val inconsistentPositive:Int=0,
+                var finiteWindows:Long=0,val nonrepWindows:Long=0)
+            private fun replay(status:File,scores:File,key:ByteArray,grid:Int,count:Int,maxWindows:Int,
+                checkActive:()->Unit,exactEof:Boolean=false):Replay? {
+                if(!Files.isRegularFile(status.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+                    status.length()<12L*count||scores.length()<8L*count)return null
+                var chain=initial(key,grid)
+                val md=MessageDigest.getInstance("SHA-256")
+                val word=ByteBuffer.allocate(24)
+                var positive=0;var zero=0;var noWindow=0;var invalid=0;var unknown=0
+                var arithmeticInvalid=0;var nonrepOrdinals=0;var inconsistentPositive=0
+                var totalFinite=0L;var totalNonrep=0L
+                DataInputStream(BufferedInputStream(Files.newInputStream(status.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{a->
+                    DataInputStream(BufferedInputStream(Files.newInputStream(scores.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{b->
+                        repeat(count){ordinal->
+                            if((ordinal and 1023)==0)checkActive()
+                            val finite=a.readInt();val nonrep=a.readInt();val flag=a.readInt();val bits=b.readLong()
+                            val score=Double.fromBits(bits)
+                            if(!score.isFinite()||score<0||!valid(finite,nonrep,flag,maxWindows))return null
+                            chain=step(md,word,chain,ordinal,bits,finite,nonrep,flag)
+                            if(flag<0)unknown++ else {
+                                totalFinite+=finite;totalNonrep+=nonrep
+                                if(flag!=0)arithmeticInvalid++
+                                if(nonrep>0)nonrepOrdinals++
+                                if(score>0&&finite==0)inconsistentPositive++
+                                when {
+                                    flag!=0||nonrep>0||score>0&&finite==0->invalid++
+                                    score>0->positive++
+                                    finite>0->zero++
+                                    else->noWindow++
+                                }
+                            }
+                        }
+                        if(exactEof&&(a.read()!=-1||b.read()!=-1))return null
+                    }
+                }
+                checkActive()
+                return Replay(chain,positive,zero,noWindow,invalid,unknown,
+                    arithmeticInvalid,nonrepOrdinals,inconsistentPositive,totalFinite,totalNonrep)
+            }
+            fun open(manifest:File,scores:File,key:ByteArray,grid:Int,count:Int,maxWindows:Int,
+                checkActive:()->Unit):WindowStatusJournal? {
+                val status=File(manifest.path+".window-counts")
+                var chain=initial(key,grid)
+                var previous:File?=null
+                if(count>0){
+                    // Legacy or corrupt status does not invalidate historical
+                    // score arithmetic; it can never acquire estimability proof.
+                    val scoreCommit=readScoreManifest(manifest)?:return null
+                    val sealed=readCommit(manifest,scoreCommit,count)?:return null
+                    val checked=try{replay(status,scores,key,grid,count,maxWindows,checkActive)}
+                        catch(_:java.io.IOException){null}?:return null
+                    if(!MessageDigest.isEqual(checked.chain,sealed.second))return null
+                    chain=checked.chain;previous=sealed.first
+                }
+                val path=status.toPath()
+                if(Files.exists(path,java.nio.file.LinkOption.NOFOLLOW_LINKS)&&
+                    !Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null
+                val file=java.nio.channels.FileChannel.open(path,java.nio.file.StandardOpenOption.READ,
+                    java.nio.file.StandardOpenOption.WRITE,java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                try {
+                    file.truncate(12L*count);file.position(12L*count)
+                    return WindowStatusJournal(manifest,scores,key,grid,maxWindows,file,count,chain,previous,checkActive)
+                }catch(e:Exception){file.close();throw e}
+            }
+        }
+    }
+
+    /** Opt in before actual search. Historical callers and V1 prefixes
+     * retain original score behavior without a manufactured status prefix. */
+    fun enableWindowCountJournal(checkReadback:()->Unit=checkActive) {
+        check(windowJournal==null)
+        windowJournal=WindowStatusJournal.open(manifest,data,key,grid,count,
+            resolution.phaseBins*resolution.maxWidthBins,checkReadback)
+    }
+
+    /** Available only while the matching committed score/status checkpoint
+     * exists. The existing score-only archive cannot restore this evidence. */
+    fun completedWindowCountEvidence(checkReadback:()->Unit=checkActive):WindowCountEvidence?=
+        windowJournal?.evidence(count,checkReadback)
+
+    override fun close() {try{windowJournal?.close()}finally{scores.close()}}
 
     private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)
 }

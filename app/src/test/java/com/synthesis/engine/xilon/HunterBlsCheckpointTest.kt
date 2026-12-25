@@ -812,4 +812,192 @@ class HunterBlsCheckpointTest {
         assertThrows(java.io.IOException::class.java){receipts.verifyDurableGridCustody(archiveRoot,wrongGrid)}
         assertEquals(aSha,fileHash(aFile));assertEquals(bSha,fileHash(bFile))
     }
+
+    @Test fun actualWindowCountsMatchFixedTrialAndSurviveInterruptedScoreCommit() {
+        // Explicit numerical fixture, not astronomy or a calibration control.
+        val rows=List(96){ i->
+            val t=i*.143+(i%3)*.0004
+            val f=if(i%9==0)-.018 else .0001*(i%7)
+            RawFitsCadence(t,1+f,f,.0004+(i%5)*.00003)
+        }
+        val e=engine()
+        val grid=9;val min=.6;val max=3.0
+        val key=HunterBlsCheckpoint.identity("synthetic-window-counts",1,min,max,grid,rows)
+        val manifest=File(temp.root,"window-counts.spectrum")
+        val data=File(manifest.path+".window-counts")
+        val direct=e.runBoxLeastSquares(rows,min,max,grid)
+        val oldManifest:ByteArray
+        val oldStatusCommit:Pair<File,ByteArray>
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertTrue(spectrum.recordsWindowCounts)
+            assertNull(e.scanBoxLeastSquares(rows,min,max,grid,stopExclusive=4,spectrum=spectrum))
+            assertEquals(4,spectrum.count)
+            assertNull(spectrum.completedWindowCountEvidence())
+        }
+        oldManifest=manifest.readBytes()
+        oldStatusCommit=temp.root.listFiles()!!.single{it.name.startsWith(manifest.name+".window-commit-")}
+            .let{it to it.readBytes()}
+        val completed=HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertTrue(spectrum.recordsWindowCounts)
+            assertEquals(direct,checkNotNull(e.scanBoxLeastSquares(rows,min,max,grid,spectrum=spectrum)))
+            checkNotNull(spectrum.completedWindowCountEvidence())
+        }
+        // Model interruption between publishing a future status commit and
+        // selecting that future score manifest. Existing prefix is authoritative;
+        // append-only suffixes from the future cannot be reused.
+        manifest.writeBytes(oldManifest)
+        oldStatusCommit.first.writeBytes(oldStatusCommit.second)
+        val future=File(manifest.path+".window-commit-"+completed.scoreManifestSha256)
+        val futureBytes=future.readBytes()
+        val saved=File(temp.root,"future-status-commit-copy").apply{writeBytes(futureBytes)}
+        assertTrue(future.delete())
+        java.nio.file.Files.createSymbolicLink(future.toPath(),saved.toPath())
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertTrue(spectrum.recordsWindowCounts)
+            // Never follow the orphan future symlink. The old selector is
+            // different, so replace only the unselected future link itself.
+            assertEquals(direct,checkNotNull(e.scanBoxLeastSquares(rows,min,max,grid,spectrum=spectrum)))
+            assertEquals(completed,spectrum.completedWindowCountEvidence())
+        }
+        assertFalse(java.nio.file.Files.isSymbolicLink(future.toPath()))
+        assertArrayEquals(futureBytes,saved.readBytes())
+        // A corrupt regular future object must also permit deterministic
+        // recovery without rewriting any selected prior status object.
+        manifest.writeBytes(oldManifest)
+        oldStatusCommit.first.writeBytes(oldStatusCommit.second)
+        future.appendBytes(byteArrayOf(1))
+        val restored=HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            assertEquals(4,spectrum.count)
+            spectrum.enableWindowCountJournal()
+            assertTrue(spectrum.recordsWindowCounts)
+            assertEquals(4*12L,data.length())
+            assertEquals(direct,checkNotNull(e.scanBoxLeastSquares(rows,min,max,grid,spectrum=spectrum)))
+            val evidence=checkNotNull(spectrum.completedWindowCountEvidence())
+            assertEquals(completed,evidence)
+            evidence
+        }
+        assertEquals(grid,restored.evaluatedOrdinals)
+        assertEquals(0,restored.unknownOrdinals)
+        assertEquals(0,restored.untrustworthyOrdinals)
+        assertEquals(0,restored.arithmeticInvalidOrdinals)
+        assertEquals(0,restored.nonrepresentableWindowOrdinals)
+        assertEquals(0,restored.inconsistentPositiveOrdinals)
+        val step=(kotlin.math.ln(max)-kotlin.math.ln(min))/(grid-1)
+        var finiteTotal=0L
+        java.io.DataInputStream(data.inputStream().buffered()).use{input->
+            repeat(grid){i->
+                val period=when(i){0->max;grid-1->min;else->max*kotlin.math.exp(-i*step)}
+                val fixed=checkNotNull(e.scanBoxLeastSquares(rows,period,period,fixedTrialOnly=true))
+                val finite=checkNotNull(fixed.fixedTrialEstimableWindows)
+                val nonrep=checkNotNull(fixed.fixedTrialNonrepresentableWindows)
+                assertEquals(finite,input.readInt())
+                assertEquals(nonrep,input.readInt())
+                assertEquals(0,input.readInt())
+                finiteTotal+=finite
+            }
+            assertEquals(-1,input.read())
+        }
+        assertEquals(finiteTotal,restored.finiteInformationWindows)
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertThrows(java.util.concurrent.CancellationException::class.java){
+                spectrum.completedWindowCountEvidence{throw java.util.concurrent.CancellationException()}
+            }
+            assertEquals(restored,spectrum.completedWindowCountEvidence())
+            // Complete readback rejects extra status or score bytes rather
+            // than treating a valid prefix as the entire committed grid.
+            val committedData=data.readBytes()
+            data.appendBytes(byteArrayOf(1))
+            assertNull(spectrum.completedWindowCountEvidence())
+            data.writeBytes(committedData)
+            val scores=File(manifest.path+".scores")
+            val committedScores=scores.readBytes()
+            scores.appendBytes(byteArrayOf(1))
+            assertNull(spectrum.completedWindowCountEvidence())
+            scores.writeBytes(committedScores)
+            assertEquals(restored,spectrum.completedWindowCountEvidence())
+        }
+    }
+
+    @Test fun windowCountCheckpointDistinguishesZeroNoInformationNonrepresentableAndLegacy() {
+        val key=ByteArray(32){(it*7).toByte()}
+        val manifest=File(temp.root,"window-status.spectrum")
+        val grid=8
+        val peak=TessFitsLightCurveEngine.BlsPeak(0,.01,0,1,.02)
+        val evidence=HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            // Synthetic journal protocol cases, not reconstructed measurements.
+            spectrum.appendWindowCounts(.01,2,0,false)
+            spectrum.appendWindowCounts(0.0,3,0,false)
+            spectrum.appendWindowCounts(0.0,0,0,false)
+            spectrum.appendWindowCounts(.005,1,1,false) // finite score does not hide a nonrepresentable trial
+            spectrum.appendWindowCounts(0.0,2,0,true)
+            spectrum.appendWindowCounts(.004,0,0,false) // inconsistent positive without a finite window
+            spectrum.appendWindowCounts(.003,0,1,true) // overlapping reasons counted separately
+            spectrum.append(0.0) // unknown status is never inferred from raw zero
+            spectrum.commit(grid,peak)
+            checkNotNull(spectrum.completedWindowCountEvidence())
+        }
+        assertEquals(1,evidence.positiveFiniteOrdinals)
+        assertEquals(1,evidence.estimableZeroOrdinals)
+        assertEquals(1,evidence.noEstimableWindowOrdinals)
+        assertEquals(4,evidence.untrustworthyOrdinals)
+        assertEquals(1,evidence.unknownOrdinals)
+        assertEquals(2,evidence.arithmeticInvalidOrdinals)
+        assertEquals(2,evidence.nonrepresentableWindowOrdinals)
+        assertEquals(2,evidence.inconsistentPositiveOrdinals)
+        assertEquals(8L,evidence.finiteInformationWindows)
+        assertEquals(2L,evidence.nonrepresentableWindows)
+        assertFalse(evidence.allOrdinalsStatusKnownAndArithmeticValid)
+        val statusCommit=File(manifest.path+".window-commit-"+evidence.scoreManifestSha256)
+        val exactCommit=statusCommit.readBytes()
+        statusCommit.appendBytes(byteArrayOf(1))
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertFalse(spectrum.recordsWindowCounts)
+            assertNull(spectrum.completedWindowCountEvidence())
+        }
+        statusCommit.writeBytes(exactCommit)
+        val status=File(manifest.path+".window-counts")
+        java.io.RandomAccessFile(status,"rw").use{r->r.seek(4);r.writeInt(7)}
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            // Scores are still the exact old valid checkpoint; damaged status
+            // cannot be certified or used to change the operational gate.
+            assertEquals(grid,spectrum.count)
+            spectrum.enableWindowCountJournal()
+            assertFalse(spectrum.recordsWindowCounts)
+            assertNull(spectrum.completedWindowCountEvidence())
+            assertNotNull(spectrum.completedOrderEvidence())
+        }
+        // A dangling sidecar link must not create its target when the
+        // experimental writer opens a new score checkpoint.
+        val linked=File(temp.root,"window-dangling.spectrum")
+        val missing=File(temp.root,"must-not-be-created")
+        val link=File(linked.path+".window-counts")
+        java.nio.file.Files.createSymbolicLink(link.toPath(),missing.toPath())
+        HunterFileSpectrum(linked,key,2).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertFalse(spectrum.recordsWindowCounts)
+            assertFalse(missing.exists())
+            spectrum.append(0.0);spectrum.append(0.0)
+            spectrum.commit(2,TessFitsLightCurveEngine.BlsPeak(-1,0.0,0,1,0.0))
+            assertNull(spectrum.completedWindowCountEvidence())
+        }
+        assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertFalse(missing.exists())
+        val legacy=File(temp.root,"window-legacy.spectrum")
+        HunterFileSpectrum(legacy,key,2).use{spectrum->
+            spectrum.append(0.0);spectrum.append(0.0)
+            spectrum.commit(2,TessFitsLightCurveEngine.BlsPeak(-1,0.0,0,1,0.0))
+        }
+        HunterFileSpectrum(legacy,key,2).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertFalse(spectrum.recordsWindowCounts)
+            assertNull(spectrum.completedWindowCountEvidence())
+            assertNotNull(spectrum.completedOrderEvidence())
+        }
+    }
 }

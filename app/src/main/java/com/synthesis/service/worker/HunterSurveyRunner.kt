@@ -1246,6 +1246,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 val manifest = File(checkpoints, "$stem.spectrum")
                 var retainedArchive: HunterFileSpectrum.CompletedOrderArchive? = null
+                var windowCounts: HunterFileSpectrum.WindowCountEvidence?=null
                 val (bls, completeCount, orderEvidence) = try {
                     checkResources(256 * 8)
                     val old = if (denseReview || manifest.isFile) null else
@@ -1255,6 +1256,13 @@ internal class HunterSurveyRunner @Inject constructor(
                         resumeContext.ensureActive()
                         state.checkActive()
                     }.use { spectrum ->
+                        // Experimental only. Legacy score-only prefixes are
+                        // never assigned inferred window status.
+                        spectrum.enableWindowCountJournal {
+                            resumeContext.ensureActive();state.checkActive()
+                            if(sliceExpired())throw pendingGrid(spectrum.count,"WINDOW_COUNT_CHECKPOINT_TIME_SLICE")
+                            checkResources(256*(8+12))
+                        }
                         // Same standard-B identity used by the sealed rank
                         // journal; read only actual fixed residual series for
                         // custody. If the time slice expires, preserve the
@@ -1327,6 +1335,12 @@ internal class HunterSurveyRunner @Inject constructor(
                                 ordered.rawMaximumSignalResidue.toRawBits()))
                             throw IOException("Complete grid raw maximum disagrees with durable score order")
                         if(ordered!=null) {
+                            windowCounts=spectrum.completedWindowCountEvidence {
+                                resumeContext.ensureActive();state.checkActive()
+                                if(sliceExpired())throw pendingGrid(spectrum.count,"WINDOW_COUNT_READBACK_TIME_SLICE")
+                            }
+                            if(windowCounts?.scoreManifestSha256?.let{it!=ordered.commitManifestSha256}==true)
+                                throw IOException("Window status and score manifest identity mismatch")
                             // Persist independently of the disposable target checkpoint;
                             // no cursor/precommit may reference unretained new score words.
                             retainedArchive=spectrum.archiveCompletedOrder(
@@ -1356,6 +1370,32 @@ internal class HunterSurveyRunner @Inject constructor(
                         bls.uncensoredSde,bls.maximumSignalResidue,bls.weightingMode,bls.detectionStatus,residualA.size,
                         winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
                     HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered,checkNotNull(retainedArchive))
+                    // Only the compact producer readback is retained at
+                    // present. The separate raw window-count checkpoint is
+                    // not part of the retained score archive, so this cannot
+                    // establish rankable evidence after cursor cleanup.
+                    scored.put("windowCountCheckpointEvidence",JSONObject()
+                        .put("schema","HUNTER_WINDOW_COUNT_CHECKPOINT_SUMMARY_V1")
+                        .put("scope","COUPLED_CHECKPOINT_READBACK_ONLY_NOT_ARCHIVED_RAW_STATUS")
+                        .put("status",if(windowCounts==null)"UNAVAILABLE_LEGACY_OR_UNVERIFIED_PREFIX"
+                            else "CHECKPOINT_READBACK_VERIFIED")
+                        .put("rankableStatistic",JSONObject.NULL).put("calibrationEligible",false)
+                        .put("rawStatusArchive",JSONObject.NULL).also { proof ->
+                            windowCounts?.let{w->proof.put("scoreManifestSha256",w.scoreManifestSha256)
+                                .put("statusOrderSha256",w.statusOrderSha256).put("evaluatedOrdinals",w.evaluatedOrdinals)
+                                .put("positiveFiniteOrdinals",w.positiveFiniteOrdinals)
+                                .put("estimableZeroOrdinals",w.estimableZeroOrdinals)
+                                .put("noEstimableWindowOrdinals",w.noEstimableWindowOrdinals)
+                                .put("untrustworthyOrdinals",w.untrustworthyOrdinals)
+                                .put("arithmeticInvalidOrdinals",w.arithmeticInvalidOrdinals)
+                                .put("nonrepresentableWindowOrdinals",w.nonrepresentableWindowOrdinals)
+                                .put("inconsistentPositiveOrdinals",w.inconsistentPositiveOrdinals)
+                                .put("reasonCountScope","UNTRUSTWORTHY_REASONS_MAY_OVERLAP_NOT_ADDITIVE")
+                                .put("unknownOrdinals",w.unknownOrdinals)
+                                .put("finiteInformationWindows",w.finiteInformationWindows)
+                                .put("nonrepresentableWindows",w.nonrepresentableWindows)
+                                .put("allOrdinalsStatusKnownAndArithmeticValid",w.allOrdinalsStatusKnownAndArithmeticValid)}
+                        })
                     // Only the standard lane feeds the prior A-ranked
                     // native/alternate refit policy. Hash its existing selected
                     // lists in exact order, without requesting additional trials.
@@ -1757,12 +1797,22 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("evaluatedFiniteInformationTemplates",shadow.evaluatedFiniteInformationTemplates ?: JSONObject.NULL)
                         .put("nonrepresentableInformationTemplates",shadow.nonrepresentableInformationTemplates ?: JSONObject.NULL)
                         .put("rawScoreStatus",when {
-                            shadow.maximumConditionalWhiteGain!=null -> "FINITE_COMPLETED_LOCAL_SEARCH_SCORE"
-                            (shadow.nonrepresentableInformationTemplates ?: 0L)>0L -> "COMPLETED_LOCAL_SEARCH_NONREPRESENTABLE_TEMPLATE"
+                            shadow.evaluatedFiniteInformationTemplates==null||
+                                shadow.nonrepresentableInformationTemplates==null -> "UNAVAILABLE_LOCAL_SEARCH_NOT_COMPLETED"
+                            shadow.nonrepresentableInformationTemplates>0L -> "COMPLETED_LOCAL_SEARCH_NONREPRESENTABLE_TEMPLATE"
                             shadow.evaluatedFiniteInformationTemplates==0L -> "COMPLETED_LOCAL_SEARCH_NO_ESTIMABLE_TEMPLATE"
+                            shadow.maximumConditionalWhiteGain?.isFinite()==true -> "FINITE_COMPLETED_LOCAL_SEARCH_SCORE"
                             else -> "UNAVAILABLE_LOCAL_SEARCH_NOT_COMPLETED"
                         })
                         .put("rawScoreIsComparableToBlsOrNativeLikelihood",false)
+                        // A positive retained gain cannot hide an unresolved
+                        // nonrepresentable trial in this local search.
+                        .put("conditionalScoreArithmeticComplete",
+                            if(shadow.evaluatedFiniteInformationTemplates==null||
+                                shadow.nonrepresentableInformationTemplates==null) JSONObject.NULL
+                            else shadow.evaluatedFiniteInformationTemplates>0L&&
+                                shadow.nonrepresentableInformationTemplates==0L&&
+                                shadow.maximumConditionalWhiteGain?.isFinite()==true)
                     val box = shadow.best
                     if (box != null) {
                         val period = box.periodDays

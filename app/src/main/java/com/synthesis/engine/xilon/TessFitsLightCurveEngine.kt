@@ -1665,6 +1665,8 @@ class TessFitsLightCurveEngine @Inject constructor(
         val count: Int
         val peak: BlsPeak
         fun append(score: Double)
+        val recordsWindowCounts: Boolean get() = false
+        fun appendWindowCounts(score: Double, finite: Int, nonrepresentable: Int, arithmeticInvalid: Boolean) = append(score)
         fun commit(count: Int, peak: BlsPeak)
         fun replay(accept: (Double) -> Unit)
     }
@@ -1787,11 +1789,15 @@ class TessFitsLightCurveEngine @Inject constructor(
         var bestDepthFrac = spectrum?.peak?.depth ?: prefix?.bestDepth ?: 0.0
         var fixedEstimableWindows = 0
         var fixedNonrepresentableWindows = 0
+        val recordWindowCounts = spectrum?.recordsWindowCounts == true
 
         for (pIdx in start until stop) {
             if ((pIdx and 63) == 0) checkActive()
             val period = periodAt(pIdx)
             val freq = 1.0 / period
+            var periodFiniteWindows = 0
+            var periodNonrepresentableWindows = 0
+            var periodArithmeticInvalid = false
 
             binWeightSum.fill(0.0)
             binWeightedFluxSum.fill(0.0)
@@ -1804,6 +1810,7 @@ class TessFitsLightCurveEngine @Inject constructor(
                 // avoids a general floating-point remainder on every cadence.
                 val cycles = times[i] * freq
                 val ph = cycles - floor(cycles)
+                if (recordWindowCounts && (!cycles.isFinite() || !ph.isFinite())) periodArithmeticInvalid = true
                 val b = (ph * nBins).toInt().coerceIn(0, nBins - 1)
                 binWeightSum[b] += weights[i]
                 binWeightedFluxSum[b] += centered[i]
@@ -1833,14 +1840,19 @@ class TessFitsLightCurveEngine @Inject constructor(
                     if (binCount[b] == 0 || w < minWidthBins || rCnt < 4) continue
                     // Count existing fixed-trial windows for receipt semantics
                     // before the sign filter. No change to score, tie or gates.
-                    if (fixedTrialOnly) {
+                    if (fixedTrialOnly || recordWindowCounts) {
                         val fraction = rWeight / totalWeight
                         if (fraction.isFinite() && fraction > 1e-6 && fraction < 1.0 - 1e-6) {
                             val normalized = sSum / totalWeight
                             val statistic = sqrt((normalized * normalized) / (fraction * (1.0 - fraction)))
-                            if (sSum.isFinite() && statistic.isFinite()) fixedEstimableWindows++
-                            else fixedNonrepresentableWindows++
-                        }
+                            val finite = sSum.isFinite() && statistic.isFinite()
+                            if (fixedTrialOnly) {
+                                if (finite) fixedEstimableWindows++ else fixedNonrepresentableWindows++
+                            }
+                            if (recordWindowCounts) {
+                                if (finite) periodFiniteWindows++ else periodNonrepresentableWindows++
+                            }
+                        } else if (recordWindowCounts && !fraction.isFinite()) periodArithmeticInvalid = true
                     }
                     if (sSum >= 0.0) continue
                     val rFrac = rWeight / totalWeight
@@ -1852,6 +1864,8 @@ class TessFitsLightCurveEngine @Inject constructor(
                         val outMean = -sSum / (totalWeight - rWeight)
                         val refFlux = 1.0 + meanFlux + outMean
                         val depth = (outMean - inMean) / refFlux
+                        if (recordWindowCounts && (!inMean.isFinite() || !outMean.isFinite() ||
+                                !refFlux.isFinite() || !depth.isFinite())) periodArithmeticInvalid = true
                         if (refFlux <= 0.0 || !depth.isFinite() || depth <= 0.0 || depth >= 1.0) continue
                         periodBestSr = sr
                         periodBestStart = start
@@ -1861,7 +1875,10 @@ class TessFitsLightCurveEngine @Inject constructor(
                 }
             }
 
-            if (spectrum == null) srValues[pIdx] = periodBestSr else spectrum.append(periodBestSr)
+            if (spectrum == null) srValues[pIdx] = periodBestSr
+            else if (recordWindowCounts) spectrum.appendWindowCounts(periodBestSr,periodFiniteWindows,
+                periodNonrepresentableWindows,periodArithmeticInvalid)
+            else spectrum.append(periodBestSr)
             if (periodBestSr > bestSr) {
                 bestSr = periodBestSr
                 bestIndex = pIdx

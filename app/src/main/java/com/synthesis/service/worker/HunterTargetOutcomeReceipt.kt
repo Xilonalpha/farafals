@@ -26,7 +26,8 @@ internal object HunterTargetOutcomeReceipt {
         "spectrumIdentitySha256","spectrumIdentityScope","scoreEvidenceScope","scoreEvidenceStatus",
         "statisticId","uncensoredSdeStatisticId","algorithmRevision","uncensoredBlsSde","maximumBlsSignalResidue",
         "weightingMode","detectionStatus","winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm",
-        "gridExecutionScope","gridExecutionScopeSha256","orderedScoreReadbackStatus","orderedScoreReadback","selectedRankRoster")
+        "gridExecutionScope","gridExecutionScopeSha256","orderedScoreReadbackStatus","orderedScoreReadback","selectedRankRoster",
+        "windowCountCheckpointEvidence")
     fun compactGrid(value: JSONObject): JSONObject = JSONObject().apply {
         gridKeys.forEach { if (value.has(it)) put(it,value.opt(it) ?: JSONObject.NULL) }
     }
