@@ -24,7 +24,7 @@ jobs:
       - name: Pinned original exact source and public archive inputs
         run: |
           set -euo pipefail
-          echo 'e261f2f82128f6b9621313b2f09708e0e2cca2df2b6bbe41980d3023e5dec6c1  research/prf-offset-missing-nodes-v1/SHA256SUMS.txt' | sha256sum -c -
+          echo 'e9b6e5fc9f8fb6c3d557428bc0d7326a3f49063f388e348d6c80fc6fe96ea9cc  research/prf-offset-missing-nodes-v1/SHA256SUMS.txt' | sha256sum -c -
           sha256sum --status -c research/prf-offset-missing-nodes-v1/SHA256SUMS.txt
           python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
       - name: Reuse exact previous wheel lock
