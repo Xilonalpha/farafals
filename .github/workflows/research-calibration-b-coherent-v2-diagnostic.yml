@@ -1,0 +1,21 @@
+name: Research B synthetic failure-stage diagnostic
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-b-coherent-v2-diagnostic.yml'
+      - 'research/calibration-b-coherent-v2-diagnostic/**'
+permissions:
+  contents: read
+jobs:
+  diagnose-synthetic-assertion:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Observe fixed synthetic failure stage once
+        run: bash research/calibration-b-coherent-v2-diagnostic/run_diagnostic.sh
