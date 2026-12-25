@@ -13,9 +13,11 @@ test "${GITHUB_RUN_ATTEMPT:-}" = 1
 test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
 git merge-base --is-ancestor "$BASE" HEAD
 git diff --exit-code "$BASE" HEAD -- app repair_audit >/dev/null
-git diff --name-only "$BASE" HEAD | while IFS= read -r p; do
-  case "$p" in research/calibration-prospective/*|.github/workflows/research-calibration-prospective.yml) ;; *) exit 1 ;; esac
-done
+# Other research studies may legitimately coexist on the same research branch.
+# This original test's four immutable source files are still bound to their exact commit.
+ORIGINAL=99496a5084c13a858cf230a6d013c516cbda90e1
+git merge-base --is-ancestor "$ORIGINAL" HEAD
+git diff --exit-code "$ORIGINAL" HEAD --   "$DIR/ExperimentalTerminal.kt" "$DIR/ExperimentalTerminalTest.kt"   "$DIR/ActualSourceBoundary.kt" "$DIR/prepare_slice.py" >/dev/null
 # Verify byte-identical preregistered source.
 (cd "$DIR" && sha256sum -c SOURCE-SHA256SUMS.txt >/dev/null)
 test -n "${JAVA_HOME_21_X64:-}"

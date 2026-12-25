@@ -4,7 +4,12 @@ on:
     branches: [research-calibration-prospective]
     paths:
       - '.github/workflows/research-calibration-prospective.yml'
-      - 'research/calibration-prospective/**'
+      - 'research/calibration-prospective/ExperimentalTerminal.kt'
+      - 'research/calibration-prospective/ExperimentalTerminalTest.kt'
+      - 'research/calibration-prospective/ActualSourceBoundary.kt'
+      - 'research/calibration-prospective/prepare_slice.py'
+      - 'research/calibration-prospective/run_synthetic.sh'
+      - 'research/calibration-prospective/SOURCE-SHA256SUMS.txt'
 permissions:
   contents: read
 jobs:
@@ -18,4 +23,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Run pinned synthetic Kotlin mechanics only
-        run: bash research/calibration-prospective/run_synthetic.sh
+        run: |
+          printf '%s  %s\n' '964c22159a623f6c26a9489a5f5fc672495f4023c9c38262cba1f5be7dc114f3' research/calibration-prospective/run_synthetic.sh '91030c1f24c08f7da3b451ceda0283ece2197296ddd06e1efc47cfc7937dd2b5' research/calibration-prospective/SOURCE-SHA256SUMS.txt | sha256sum -c -
+          bash research/calibration-prospective/run_synthetic.sh
