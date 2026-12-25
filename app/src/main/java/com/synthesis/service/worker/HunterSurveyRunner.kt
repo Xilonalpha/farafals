@@ -449,6 +449,22 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("admittedFluxUncertaintyStatus",table.fluxUncertaintyStatus)
                 .put("excludedErrorRows",excluded).put("admittedRowsBeforeDetrend",table.times.size)
                 .put("retainedRowsAfterDetrend",points.size)
+                .put("cadenceIdentityEvidence",JSONObject()
+                    .put("schema","HUNTER_CADENCE_IDENTITY_PRODUCER_DIGESTS_V1")
+                    .put("scope","PARSER_SURVIVORS_MEASURED_ROWS_AND_RETAINED_TIME_ORDER_NOT_RAW_FITS_ROW_MASK")
+                    .put("parserSurvivorCount",original.times.size)
+                    .put("parserCadenceNumbersPresent",original.cadenceNumbers!=null)
+                    .put("parserSurvivorOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(
+                        original.times,original.cadenceNumbers){ctx.ensureActive();state.checkActive()})
+                    .put("measuredAdmittedCount",table.times.size)
+                    .put("measuredCadenceNumbersPresent",table.cadenceNumbers!=null)
+                    .put("measuredAdmittedOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(
+                        table.times,table.cadenceNumbers){ctx.ensureActive();state.checkActive()})
+                    .put("retainedDetrendedCount",points.size)
+                    .put("retainedDetrendedTimeOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(points){
+                        ctx.ensureActive();state.checkActive()})
+                    .put("originalFitsRowOrdinalPreimage",JSONObject.NULL)
+                    .put("independentRawFitsVerificationStatus","UNAVAILABLE_ORIGINAL_FITS_NOT_RETAINED_BY_THIS_RECEIPT"))
                 .put("samplingPolicy",if(nativeSampling) "NATIVE_TIMESTAMPS" else "LEGACY_TIME_GROUPED")
                 .put("trendPolicy",when {
                     hunterGroupedTrend -> "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
@@ -746,6 +762,15 @@ internal class HunterSurveyRunner @Inject constructor(
             val baseline = residualA.last().btjd - residualA.first().btjd
             val availableB = residualB ?: holdout.data
             val spanB = availableB.last().btjd - availableB.first().btjd
+            val cadenceContext=currentCoroutineContext()
+            val passCadenceOrderA by lazy(LazyThreadSafetyMode.NONE) {
+                HunterTargetOutcomeReceipt.cadenceOrderSha256(residualA){
+                    cadenceContext.ensureActive();state.checkActive()}
+            }
+            val passCadenceOrderB by lazy(LazyThreadSafetyMode.NONE) {
+                HunterTargetOutcomeReceipt.cadenceOrderSha256(availableB){
+                    cadenceContext.ensureActive();state.checkActive()}
+            }
             val standard = HunterResiduals.periodWindow(baseline, spanB, pass)
                 ?: run {
                     state.analysisTrace.note("STANDARD","NO_ELIGIBLE_WINDOW",JSONObject()
@@ -1166,6 +1191,9 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("maximumPeriodBits",wanted.maximum.toRawBits().toString())
                     .put("requestedGridPoints",wanted.gridPoints)
                     .put("residualDiscoveryCadences",residualA.size).put("residualValidationCadences",availableB.size)
+                    .put("residualDiscoveryCadenceOrderSha256",passCadenceOrderA)
+                    .put("residualValidationCadenceOrderSha256",passCadenceOrderB)
+                    .put("residualCadencePreimageStatus","PRODUCER_ORDER_DIGESTS_ONLY_ORIGINAL_ROW_BYTES_UNAVAILABLE")
                     .put("discoveryGridInputSha256",spectrumIdentity?.joinToString("") { "%02x".format(it) } ?: JSONObject.NULL)
                     .put("validationSeriesIdentitySha256",gridValidationSeriesIdentity ?: JSONObject.NULL)
                 fun bindGridScope(receipt:JSONObject):JSONObject {
@@ -2293,7 +2321,11 @@ internal class HunterSurveyRunner @Inject constructor(
             state.analysisTrace.note("RESIDUAL_CONTINUATION","MASK_DATA_POLICY_EVALUATED",JSONObject().put("gateA",gateA.name).put("gateB",gateB.name).put("remainingA",nextA.size).put("remainingB",nextB.size)
                 .put("maskBasis",maskBasis)
                 .put("mask",JSONObject().put("periodDays",mask.periodDays).put("epochBtjd",mask.epochBtjd)
-                    .put("durationHours",mask.durationHours)))
+                    .put("durationHours",mask.durationHours))
+                .put("maskBits",JSONObject().put("tic",mask.tic)
+                    .put("periodBits",mask.periodDays.toRawBits().toString())
+                    .put("epochBits",mask.epochBtjd.toRawBits().toString())
+                    .put("durationHoursBits",mask.durationHours.toRawBits().toString())))
             if (gateA != HunterResiduals.ResidualGate.WITHIN || gateB != HunterResiduals.ResidualGate.WITHIN)
                 return terminal(Kind.RESIDUAL_INSUFFICIENT, JSONObject().put("scope", "RESIDUAL_NOT_SEARCHED")
                     .put("reason", "MASK_DATA_POLICY").put("nextPass", pass + 1)
@@ -2615,6 +2647,11 @@ internal class HunterSurveyRunner @Inject constructor(
                             val coverage = HunterSurveyCoverage.planGridCoverage(it.count,selected,completedGridCount)
                             JSONObject().put("policy", HunterChronologicalSpace.POLICY)
                                 .put("scope", "METADATA_ONLY_NOT_OBSERVED_OR_SCORED")
+                                .put("metadataFilenamePreimage",JSONObject()
+                                    .put("schema","HUNTER_CHRONOLOGICAL_FILENAME_PREIMAGE_V1")
+                                    .put("scope","EXACT_DISTINCT_SORTED_METADATA_INPUTS_NOT_OBSERVATIONS")
+                                    .put("standardFilenames",org.json.JSONArray(standard.distinct().map{p->p.filename}.sorted()))
+                                    .put("fastFilenames",org.json.JSONArray(fast.distinct().map{p->p.filename}.sorted())))
                                 .put("identitySha256", it.identity)
                                 .put("sectorCount", it.sectorCount)
                                 .put("distinctCadenceProducts", it.productCount)

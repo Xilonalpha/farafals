@@ -620,4 +620,196 @@ class HunterBlsCheckpointTest {
             assertEquals(0.0,seal.rawMaximumSignalResidue,0.0)
         }
     }
+
+    @Test fun archivedRealFitsPairBindsActualOrderedGridCustodyAndReceiptAfterCleanup() {
+        // Offline technical fixture, not an actual Android worker/cursor run,
+        // blind planet success requirement, null control, or independent calibration.
+        val receipts=com.synthesis.service.worker.HunterTargetOutcomeReceipt
+        val e=engine()
+        val tic=150428135L
+        val campaign="INDEX_ROSTER"
+        val pair="OFFLINE_TECHNICAL_S1_S3"
+        val root=listOf(".","..").map{File(it,"repair_audit/lot101")}.first{it.isDirectory}
+        val aFile=File(root,"sample.fits")
+        val bFile=File(root,"sector3.fits")
+        val aName="tess2018206045859-s0001-0000000150428135-0120-s_lc.fits"
+        val bName="tess2018263035959-s0003-0000000150428135-0123-s_lc.fits"
+        val aSha="4b2aa5d5584b4cc3f4e56eb6d39476ceb3d9176921d5074915f6dd70e189487e"
+        val bSha="8fc37ca3d0e9f065f74505aaad536554b171627792f22bacb442e515603ed241"
+        fun hash(bytes:ByteArray)=java.security.MessageDigest.getInstance("SHA-256")
+            .digest(bytes).joinToString(""){"%02x".format(it)}
+        fun fileHash(f:File):String {
+            val md=java.security.MessageDigest.getInstance("SHA-256")
+            f.inputStream().buffered().use { input ->
+                val buf=ByteArray(16384)
+                while(true){val n=input.read(buf);if(n<0)break;md.update(buf,0,n)}
+            }
+            return md.digest().joinToString(""){"%02x".format(it)}
+        }
+        fun read(file:File,name:String,sector:Int,lane:String,expectedSha:String,
+                 expectedCount:Int,first:Double):Pair<List<RawFitsCadence>,org.json.JSONObject>{
+            assertEquals(expectedSha,fileHash(file))
+            val original=checkNotNull(e.parseTessFitsLightCurve(file))
+            assertEquals(tic,checkNotNull(original.headerTicId?.trim()?.toLongOrNull()))
+            assertEquals(sector,checkNotNull(original.sector))
+            assertEquals(expectedCount,original.times.size)
+            assertEquals(first,original.times.first(),1e-9)
+            val table=checkNotNull(original.measuredRows())
+            // Actual INDEX_ROSTER photometry route admits no invalid-error rows.
+            assertEquals(original.times.size,table.times.size)
+            assertEquals("PDCSAP_FLUX",table.fluxColumnName)
+            assertEquals("FILTERED_QUALITY_ZERO",table.qualityFlagStatus)
+            assertTrue(matchesTessCadence(table.nativeCadenceSeconds,120))
+            assertTrue(table.times.size in 1200..50_000)
+            assertTrue(checkNotNull(table.fluxErrors).all{it.isFinite()&&it>0})
+            val rows=e.detrendLightCurve(table.times,table.fluxes,table.fluxErrors,
+                preserveNativeSampling=false,hunterGroupedTrend=false)
+            assertTrue(rows.size in 200..3800)
+            assertTrue(rows.first().btjd<rows.last().btjd)
+            val provenance=org.json.JSONObject().put("requestedArchiveMission","TESS")
+                .put("requestedArchiveProductUrl","https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2F"+name)
+                .put("fitsMissionIdentityStatus",original.missionIdentityStatus)
+                .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED")
+                .put("headerNominalCadenceSeconds",table.nativeCadenceSeconds?:org.json.JSONObject.NULL)
+                .put("fluxColumn",table.fluxColumnName).put("fluxUnit",table.fluxUnit?.name?:org.json.JSONObject.NULL)
+                .put("timeScaleHeader",table.timeScaleHeader).put("qualityPolicy",table.qualityFlagStatus)
+                .put("originalFluxUncertaintyStatus",original.fluxUncertaintyStatus)
+                .put("admittedFluxUncertaintyStatus",table.fluxUncertaintyStatus).put("excludedErrorRows",0)
+                .put("admittedRowsBeforeDetrend",table.times.size).put("retainedRowsAfterDetrend",rows.size)
+                .put("samplingPolicy","LEGACY_TIME_GROUPED").put("trendPolicy","LEGACY_GROUPED_MEDIAN_V1")
+                .put("cadenceIdentityEvidence",org.json.JSONObject()
+                    .put("schema","HUNTER_CADENCE_IDENTITY_PRODUCER_DIGESTS_V1")
+                    .put("scope","PARSER_SURVIVORS_MEASURED_ROWS_AND_RETAINED_TIME_ORDER_NOT_RAW_FITS_ROW_MASK")
+                    .put("parserSurvivorCount",original.times.size)
+                    .put("parserCadenceNumbersPresent",original.cadenceNumbers!=null)
+                    .put("parserSurvivorOrderSha256",receipts.cadenceOrderSha256(original.times,original.cadenceNumbers))
+                    .put("measuredAdmittedCount",table.times.size)
+                    .put("measuredCadenceNumbersPresent",table.cadenceNumbers!=null)
+                    .put("measuredAdmittedOrderSha256",receipts.cadenceOrderSha256(table.times,table.cadenceNumbers))
+                    .put("retainedDetrendedCount",rows.size)
+                    .put("retainedDetrendedTimeOrderSha256",receipts.cadenceOrderSha256(rows))
+                    .put("originalFitsRowOrdinalPreimage",org.json.JSONObject.NULL)
+                    .put("independentRawFitsVerificationStatus","UNAVAILABLE_ORIGINAL_FITS_NOT_RETAINED_BY_THIS_RECEIPT"))
+            return rows to org.json.JSONObject().put("lane",lane).put("filename",name).put("sector",sector)
+                .put("sha256",expectedSha).put("retainedCadences",rows.size).put("photometricProvenance",provenance)
+        }
+        val (a,pa)=read(aFile,aName,1,"FITS_A",aSha,18279,1325.2954950150029)
+        val (b,pb)=read(bFile,bName,3,"FITS_B",bSha,12370,1385.9481910522495)
+        assertTrue(a.last().btjd<b.first().btjd)
+        val spanA=a.last().btjd-a.first().btjd
+        val spanB=b.last().btjd-b.first().btjd
+        val window=checkNotNull(HunterResiduals.periodWindow(spanA,spanB,1))
+        val grid=window.gridPoints
+        // Explicit fixture-only input namespace; no real roster digest is claimed.
+        val input=hash("HUNTER_REAL_FITS_CUSTODY_PILOT_V1\n$aSha\n$bSha".toByteArray(Charsets.UTF_8))
+        val key=HunterBlsCheckpoint.identity(listOf(input,tic,aSha,bSha).joinToString(":"),
+            1,window.minimum,window.maximum,grid,a)
+        val keyHex=key.joinToString(""){"%02x".format(it)}
+        val validationHash=hash(HunterBlsCheckpoint.identity("HUNTER_FIXED_RANK_B_V1:"+keyHex,
+            1,window.minimum,window.maximum,grid,b))
+        // Same complete numerical search twice: actual independent in-memory
+        // execution versus an interrupted/reopened actual disk spectrum.
+        var directPrefix:TessFitsLightCurveEngine.BlsPrefix?=null
+        val direct=checkNotNull(e.scanBoxLeastSquares(a,window.minimum,window.maximum,grid,
+            stopExclusive=grid,savePrefix={if(it.count==grid)directPrefix=it.copy(scores=it.scores.copyOf())},
+            collectShadowRegions=true,adaptiveRegions=false))
+        val checkpoint=File(temp.root,"pilot-checkpoint").apply{mkdirs()}
+        val archiveRoot=File(temp.root,"pilot-outcomes")
+        val manifest=File(checkpoint,"standard.spectrum")
+        val split=grid/2
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            assertNull(e.scanBoxLeastSquares(a,window.minimum,window.maximum,grid,
+                stopExclusive=split,spectrum=spectrum,collectShadowRegions=true,adaptiveRegions=false))
+            assertEquals(split,spectrum.count)
+            assertNull(spectrum.completedOrderEvidence())
+        }
+        val (result,seal,archive)=HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            val result=checkNotNull(e.scanBoxLeastSquares(a,window.minimum,window.maximum,grid,spectrum=spectrum,
+                collectShadowRegions=true,adaptiveRegions=false))
+            assertEquals(direct,result)
+            val prefix=checkNotNull(directPrefix)
+            var ordinal=0
+            spectrum.replay{score->assertEquals(prefix.scores[ordinal++].toRawBits(),score.toRawBits())}
+            assertEquals(grid,ordinal)
+            val seal=checkNotNull(spectrum.completedOrderEvidence())
+            assertEquals(checkNotNull(result.maximumSignalResidue).toRawBits(),seal.rawMaximumSignalResidue.toRawBits())
+            Triple(result,seal,spectrum.archiveCompletedOrder(archiveRoot,seal))
+        }
+        fun identity(p:org.json.JSONObject)=org.json.JSONObject().put("sector",p.getInt("sector"))
+            .put("filename",p.getString("filename")).put("sha256",p.getString("sha256"))
+        val productScope=org.json.JSONObject().put("scope","SELECTED_AB_PRODUCTS_IN_EXECUTION_ORDER_V1")
+            .put("tic",tic).put("campaign",campaign).put("seedPair",pair)
+            .put("discoveryProducts",org.json.JSONArray(listOf(identity(pa))))
+            .put("validationProducts",org.json.JSONArray(listOf(identity(pb))))
+        val scope=org.json.JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+            .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+            .put("tic",tic).put("campaign",campaign).put("seedPair",pair)
+            .put("targetInputIdentitySha256",hash(input.toByteArray(Charsets.UTF_8)))
+            .put("selectedProductPlanSha256",receipts.canonicalEvidenceSha256(productScope))
+            .put("appliedMaskCount",0).put("appliedMaskSequenceSha256",receipts.canonicalEvidenceSha256(org.json.JSONArray()))
+            .put("pass",1).put("band","STANDARD").put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1")
+            .put("phaseBins",256).put("maxWidthBins",25)
+            .put("minimumPeriodBits",window.minimum.toRawBits().toString()).put("maximumPeriodBits",window.maximum.toRawBits().toString())
+            .put("requestedGridPoints",grid).put("residualDiscoveryCadences",a.size).put("residualValidationCadences",b.size)
+            .put("residualDiscoveryCadenceOrderSha256",receipts.cadenceOrderSha256(a))
+            .put("residualValidationCadenceOrderSha256",receipts.cadenceOrderSha256(b))
+            .put("residualCadencePreimageStatus","PRODUCER_ORDER_DIGESTS_ONLY_ORIGINAL_ROW_BYTES_UNAVAILABLE")
+            .put("discoveryGridInputSha256",keyHex).put("validationSeriesIdentitySha256",validationHash)
+        val box=result.diagnosticBox
+        val scored=receipts.withCompletedBlsScore(org.json.JSONObject().put("band","STANDARD").put("pass",1)
+            .put("minimumDays",window.minimum).put("maximumDays",window.maximum)
+            .put("phaseBins",256).put("maxWidthBins",25)
+            .put("requestedGridPoints",grid).put("completedGridPoints",grid).put("remainingGridPoints",0)
+            .put("executed",true).put("gridExecutionScope",scope)
+            .put("gridExecutionScopeSha256",receipts.canonicalEvidenceSha256(scope)),
+            key,result.uncensoredSde,result.maximumSignalResidue,result.weightingMode,result.detectionStatus,
+            a.size,box?.periodDays,box?.epochBtjd,box?.durationHours,box?.depthPpm)
+        receipts.withOrderedGridReadback(scored,seal,archive)
+        val trace=com.synthesis.service.worker.HunterTargetOutcomeReceipt.AnalysisTrace()
+        trace.note("PHOTOMETRY_A","RETURNED_ADMITTED_SERIES",org.json.JSONObject().put("cadences",a.size),0)
+        trace.note("PHOTOMETRY_B","RETURNED_ADMITTED_SERIES",org.json.JSONObject().put("cadences",b.size),0)
+        trace.beginPass(1,false);trace.grid(scored)
+        // No science branch-end or actual Android cursor has been executed.
+        val record=receipts.build(tic,campaign,pair,input,org.json.JSONObject(),
+            org.json.JSONObject().put("discoveryFiles",org.json.JSONArray(listOf(aName)))
+                .put("validationFiles",org.json.JSONArray(listOf(bName))).put("adaptiveSelectionEnabled",false),
+            org.json.JSONArray(listOf(pa,pb)),listOf(scored),null,"WORKER_RETURNED_PRECOMMIT",
+            null,null,null,null,null,null)
+            .put("offlineTestFixture","ACTUAL_ARCHIVE_PAIR_TECHNICAL_ONLY_NOT_WORKER_EXECUTION")
+            .put("analysisLaneTrace",trace.snapshot()).put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+        val metadata=receipts.gridInputMetadataPreimage(record,trace.snapshot(),null)
+        assertEquals("OUTER_METADATA_PREIMAGES_MATCHED_NOT_PHOTOMETRIC_PREIMAGE",metadata.getString("status"))
+        assertEquals(1,metadata.getInt("matchedGridMetadataCount"))
+        assertTrue(metadata.isNull("independentRawFitsPreimage"))
+        assertTrue(metadata.isNull("completeSearchFamilyMaximum"))
+        assertFalse(metadata.getBoolean("calibrationEligible"))
+        assertEquals(1,receipts.verifyDurableGridCustody(archiveRoot,record))
+        val link=com.synthesis.service.worker.HunterSignalHistory.persistUnpromoted(
+            archiveRoot,record.toString().toByteArray(Charsets.UTF_8))
+        assertTrue(checkpoint.deleteRecursively())
+        val committed=org.json.JSONObject(receipts.committedFromPrecommit(archiveRoot,link,tic,campaign,pair,input)
+            .toString(Charsets.UTF_8))
+        assertEquals(link,committed.getString("relatedPrecommitSha256"))
+        assertEquals(1,receipts.verifyDurableGridCustody(archiveRoot,committed))
+        // All actual score words remain available after deleting the grid's
+        // original checkpoint, not merely a producer hash or winning score.
+        val stored=archiveRoot.walkTopDown().single{it.name==archive.identitySha256+".bin"}
+        java.io.DataInputStream(stored.inputStream().buffered()).use { data ->
+            val header=ByteArray(108);data.readFully(header)
+            assertEquals(seal.commitManifestSha256,hash(header))
+            val prefix=checkNotNull(directPrefix)
+            repeat(grid){i->assertEquals(prefix.scores[i].toRawBits(),data.readLong())}
+            assertEquals(-1,data.read())
+        }
+        val wrongProduct=org.json.JSONObject(record.toString())
+        wrongProduct.getJSONArray("verifiedProducts").getJSONObject(0).put("sha256","1".repeat(64))
+        assertEquals(0,receipts.gridInputMetadataPreimage(wrongProduct,trace.snapshot(),null).getInt("matchedGridMetadataCount"))
+        val wrongGrid=org.json.JSONObject(record.toString())
+        val changed=wrongGrid.getJSONArray("completedGrids").getJSONObject(0)
+        val changedScope=changed.getJSONObject("gridExecutionScope").put("discoveryGridInputSha256","2".repeat(64))
+        changed.put("spectrumIdentitySha256","2".repeat(64))
+            .put("gridExecutionScopeSha256",receipts.canonicalEvidenceSha256(changedScope))
+        assertThrows(java.io.IOException::class.java){receipts.verifyDurableGridCustody(archiveRoot,wrongGrid)}
+        assertEquals(aSha,fileHash(aFile));assertEquals(bSha,fileHash(bFile))
+    }
 }

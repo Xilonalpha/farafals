@@ -99,6 +99,21 @@ internal class HunterChronologicalSpace private constructor(
             verify(fast, "a_fast-lc")
         }
 
+        /** Reconstruct the existing metadata enumerator from its exact
+         * filename preimage. This does not read photometry or enumerate plans. */
+        fun fromFilenamePreimage(tic:Long,standard:List<String>,fast:List<String>):HunterChronologicalSpace {
+            require(tic>0)
+            fun decode(names:List<String>,cadence:String):List<HunterProduct> {
+                require(names.zipWithNext().all { (a,b)->a<b })
+                return names.map { name->
+                    val m=requireNotNull(pattern.matchEntire(name))
+                    require(m.groupValues[2].toLong()==tic && m.groupValues[3]==cadence)
+                    HunterProduct(tic,m.groupValues[1].toInt(),name)
+                }
+            }
+            return from(decode(standard,"s_lc"),decode(fast,"a_fast-lc"))
+        }
+
         fun from(standard: List<HunterProduct>, fast: List<HunterProduct>): HunterChronologicalSpace {
             verifyInventory(standard, fast)
             val s = standard.distinct()

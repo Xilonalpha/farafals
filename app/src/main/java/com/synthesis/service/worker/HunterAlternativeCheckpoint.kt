@@ -29,13 +29,7 @@ internal class HunterAlternativeCheckpoint(
     init {
         require(gridIdentity.isNotBlank() && pass > 0 && reason.matches(Regex("[A-Z_]+")))
         require(this.periods.all { it.isFinite() && it > 0.0 } && this.periods.distinct().size == this.periods.size)
-        val input = buildString {
-            append("HUNTER_SHADOW_REVIEW_V2\n")
-            append(gridIdentity.length).append(':').append(gridIdentity).append('\n')
-            append(pass).append('\n').append(reason).append('\n')
-            this@HunterAlternativeCheckpoint.periods.forEach { append(it.toRawBits()).append('\n') }
-        }
-        identity = HunterResumableTransport.sha(input.toByteArray(Charsets.UTF_8))
+        identity = discoveryRankPlanIdentity(gridIdentity,pass,reason,this.periods.asSequence().map{it.toRawBits()})
         directory = File(root, "alternatives-$identity")
     }
 
@@ -129,8 +123,7 @@ internal class HunterAlternativeCheckpoint(
     ): Progress {
         require(validationIdentity.matches(Regex("[0-9a-f]{64}")))
         require(lane in setOf("KOTLIN_FIXED_SIGNAL_RESIDUE_V1", "ASTROPY_FIXED_LOGLIKELIHOOD_V1"))
-        val v3 = HunterResumableTransport.sha(
-            "HUNTER_A_SEALED_REVIEW_V3\n$identity\n$validationIdentity\n$lane".toByteArray(Charsets.UTF_8))
+        val v3 = sealedRankJournalIdentity(identity,validationIdentity,lane)
         val root = File(directory.parentFile, "alternatives-v3-$v3")
         val results = ArrayList<JSONObject>()
         for ((rank, period) in periods.withIndex()) {
@@ -352,6 +345,28 @@ private fun geometryKeys(lane: String): List<String> =
         listOf("periodDays", "epochBtjd", "durationHours", "depthPpm")
     else listOf("periodDays", "epochBtjd", "durationHours", "relativeDepth",
         "conditionalDepthError", "logLikelihood", "conditionalSnr")
+
+/** Exact existing V2 rank-plan preimage, now streamed for reuse by the
+ * receipt verifier. The byte format and V3 journal identity are unchanged. */
+internal fun discoveryRankPlanIdentity(gridIdentity:String,pass:Int,reason:String,
+    orderedPeriodBits:Sequence<Long>):String {
+    require(gridIdentity.isNotBlank()&&pass>0&&reason.matches(Regex("[A-Z_]+")))
+    val md=java.security.MessageDigest.getInstance("SHA-256")
+    fun append(text:String){md.update(text.toByteArray(Charsets.UTF_8))}
+    append("HUNTER_SHADOW_REVIEW_V2\n")
+    append("${gridIdentity.length}:$gridIdentity\n$pass\n$reason\n")
+    orderedPeriodBits.forEach { append("$it\n") }
+    return md.digest().joinToString(""){"%02x".format(it)}
+}
+
+internal fun sealedRankJournalIdentity(planIdentity:String,validationIdentity:String,lane:String):String =
+    HunterResumableTransport.sha(
+        "HUNTER_A_SEALED_REVIEW_V3\n$planIdentity\n$validationIdentity\n$lane".toByteArray(Charsets.UTF_8))
+
+/** Reuse the exact writer's sealed nomination validation, not a second
+ * weaker receipt-specific scientific or numeric rule. */
+internal fun validSealedDiscoveryRank(row:JSONObject,lane:String,period:Double):Boolean =
+    validARank(row,lane,period)
 
 private fun validARank(row: JSONObject, lane: String, period: Double): Boolean {
     val fields=setOf("schema","lane","weightingMode","engineStatus","scoreStatus","rawScore",

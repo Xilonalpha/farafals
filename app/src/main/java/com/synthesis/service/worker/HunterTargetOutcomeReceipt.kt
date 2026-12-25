@@ -113,6 +113,34 @@ internal object HunterTargetOutcomeReceipt {
         return md.digest().joinToString(""){"%02x".format(it)}
     }
 
+    /** Local producer identity of an ordered cadence roster. This is not
+     * independent verification of raw FITS row selection or calibrated flux. */
+    private fun cadenceDigest(count:Int,idsPresent:Boolean,timeAt:(Int)->Double,
+        idAt:(Int)->Long,checkActive:()->Unit):String {
+        val md=MessageDigest.getInstance("SHA-256")
+        val sink=object:java.io.OutputStream(){override fun write(b:Int)=Unit}
+        java.io.DataOutputStream(java.security.DigestOutputStream(sink,md)).use{out->
+            out.writeUTF("HUNTER_CADENCE_IDENTITY_ORDER_V1")
+            out.writeInt(count);out.writeBoolean(idsPresent)
+            repeat(count){i->
+                if((i and 2047)==0)checkActive()
+                out.writeLong(timeAt(i).toRawBits())
+                if(idsPresent)out.writeLong(idAt(i))
+            }
+            checkActive()
+        }
+        return md.digest().joinToString(""){"%02x".format(it)}
+    }
+    fun cadenceOrderSha256(times:DoubleArray,cadenceNumbers:LongArray?,
+        checkActive:()->Unit={}):String {
+        require(cadenceNumbers==null||cadenceNumbers.size==times.size)
+        return cadenceDigest(times.size,cadenceNumbers!=null,{times[it]},
+            {requireNotNull(cadenceNumbers)[it]},checkActive)
+    }
+    fun cadenceOrderSha256(rows:List<com.synthesis.engine.xilon.RawFitsCadence>,
+        checkActive:()->Unit={}):String =
+        cadenceDigest(rows.size,false,{rows[it].btjd},{0L},checkActive)
+
     private fun validOrderScope(grid:JSONObject,count:Int):Boolean {
         val scope=grid.optJSONObject("gridExecutionScope")?:return false
         return grid.optString("gridExecutionScopeSha256")==canonicalEvidenceSha256(scope) &&
@@ -659,6 +687,8 @@ internal object HunterTargetOutcomeReceipt {
                 .put("ordinal",transitions.size.toLong()+1)
             if(detail!=null){
                 transition.put("detailSha256",hashText(detail.toString()))
+                if(lane in setOf("RESIDUAL_CONTINUATION","PASS_BRANCH_END"))
+                    transition.put("detailCanonicalSha256V1",canonicalEvidenceSha256(detail))
                 val compact=JSONObject()
                 for(key in listOf("reason","reviewStatus","requested","returned","completedAlternatives",
                     "requiredAlternatives","completedGridPoints","requiredGridPoints","requestedGridPoints",
@@ -1279,6 +1309,199 @@ internal object HunterTargetOutcomeReceipt {
         return hashText(identity.toString()) to "MATCHED_SELECTED_AND_ADMITTED_PRODUCT_RECEIPTS"
     }
 
+    /** Replay the exact metadata-only enumeration from a retained filename
+     * inventory. This verifies selected ordinal and plan, not an observation,
+     * a FITS byte hash, or all possible plan executions. */
+    private fun adaptiveMetadataPreimage(record:JSONObject,adaptivePlan:JSONObject?,
+        completedCount:Int):JSONObject {
+        fun result(status:String)=JSONObject().put("scope","METADATA_ONLY_SELECTED_ORDINAL_RECONSTRUCTION")
+            .put("status",status).put("observationsVerified",false).put("allMetadataPlansScored",false)
+        val outer=record.optJSONObject("selectedPlan")?:return result("MISSING_SELECTED_PLAN")
+        val adaptive=outer.opt("adaptiveSelectionEnabled")
+        if(adaptive==false)return result(if(adaptivePlan==null)"NOT_APPLICABLE_FIXED_PLAN" else "UNEXPECTED_ADAPTIVE_PLAN")
+        if(adaptive!=true||adaptivePlan==null)return result("ADAPTIVE_METADATA_PREIMAGE_UNAVAILABLE")
+        val meta=adaptivePlan.optJSONObject("chronologicalMetadataSpace")?:return result("ADAPTIVE_METADATA_PREIMAGE_UNAVAILABLE")
+        val inventory=meta.optJSONObject("metadataFilenamePreimage")?:return result("ADAPTIVE_FILENAME_PREIMAGE_NOT_RETAINED")
+        val standard=strings(inventory.optJSONArray("standardFilenames"))?:return result("ADAPTIVE_FILENAME_PREIMAGE_INVALID")
+        val fast=strings(inventory.optJSONArray("fastFilenames"))?:return result("ADAPTIVE_FILENAME_PREIMAGE_INVALID")
+        if(inventory.optString("schema")!="HUNTER_CHRONOLOGICAL_FILENAME_PREIMAGE_V1"||
+            inventory.optString("scope")!="EXACT_DISTINCT_SORTED_METADATA_INPUTS_NOT_OBSERVATIONS")
+            return result("ADAPTIVE_FILENAME_PREIMAGE_INVALID")
+        val space=try {
+            com.synthesis.engine.xilon.HunterChronologicalSpace.fromFilenamePreimage(record.optLong("tic"),standard,fast)
+        }catch(_:IllegalArgumentException){return result("ADAPTIVE_FILENAME_PREIMAGE_INVALID")}
+        if(meta.optString("policy")!=com.synthesis.engine.xilon.HunterChronologicalSpace.POLICY||
+            meta.optString("scope")!="METADATA_ONLY_NOT_OBSERVED_OR_SCORED"||
+            meta.optString("identitySha256")!=space.identity||meta.optString("plansDecimal")!=space.count.toString()||
+            exactInt(meta.opt("sectorCount"))!=space.sectorCount||exactInt(meta.opt("distinctCadenceProducts"))!=space.productCount||
+            exactInt(meta.opt("ambiguousCadenceSlotsNotSelected"))!=space.ambiguousCadenceSlots||
+            exactInt(meta.opt("clockOrCampaignProductsNotSelected"))!=space.excludedCampaignProducts)
+            return result("ADAPTIVE_METADATA_SPACE_MISMATCH")
+        val ordinalText=meta.opt("currentProductionPlanOrdinalDecimal") as? String
+            ?:return result("ADAPTIVE_SELECTED_ORDINAL_UNAVAILABLE")
+        if(ordinalText.length>space.count.toString().length||!ordinalText.matches(Regex("0|[1-9][0-9]*")))
+            return result("ADAPTIVE_SELECTED_ORDINAL_INVALID")
+        val ordinal=ordinalText.toBigInteger()
+        if(ordinal>=space.count)return result("ADAPTIVE_SELECTED_ORDINAL_INVALID")
+        val selected=space.planAt(ordinal)
+        val a=selected.discovery.map{it.filename};val b=selected.validation.map{it.filename}
+        fun sectors(name:String):List<Int>? {
+            val value=adaptivePlan.optJSONArray(name)?:return null
+            return (0 until value.length()).map{i->exactInt(value.opt(i))?:return null}
+        }
+        if(space.ordinalOf(selected)!=ordinal||strings(outer.optJSONArray("discoveryFiles"))!=a||
+            strings(outer.optJSONArray("validationFiles"))!=b||
+            strings(adaptivePlan.optJSONArray("discoveryFiles"))!=a||strings(adaptivePlan.optJSONArray("validationFiles"))!=b||
+            sectors("discoverySectors")!=selected.discovery.map{it.sector}||sectors("validationSectors")!=selected.validation.map{it.sector}||
+            exactInt(adaptivePlan.opt("selectedPlanCompletedGridCount"))!=completedCount)
+            return result("ADAPTIVE_SELECTED_PLAN_SCOPE_MISMATCH")
+        val coverage=com.synthesis.engine.xilon.HunterSurveyCoverage.planGridCoverage(space.count,ordinal,completedCount)
+        if(exactInt(meta.opt("plansWithAtLeastOneCompletedGridInThisAttempt"))!=coverage.completedMetadataPlans||
+            meta.optString("plansWithoutACompletedGridInThisAttemptDecimal")!=coverage.metadataPlansWithoutFullGrid.toString())
+            return result("ADAPTIVE_METADATA_COVERAGE_SCOPE_MISMATCH")
+        return result("ADAPTIVE_SELECTED_METADATA_ORDINAL_RECONSTRUCTED")
+            .put("metadataSpaceSha256",space.identity).put("selectedOrdinalDecimal",ordinal.toString())
+    }
+
+    /** Independently reconstruct only metadata preimages from the enclosing
+     * receipt: ordered selected products and observed product receipts,
+     * continued-pass mask bits and counts from lane/transition evidence,
+     * and chosen adaptive metadata ordinal when its inventory was retained.
+     * Actual FITS parser/detrended-row preimages are deliberately unavailable:
+     * archived score words cannot recreate them. This is not a gate. */
+    fun gridInputMetadataPreimage(record:JSONObject,trace:JSONObject,adaptivePlan:JSONObject?):JSONObject {
+        val grids=arrayObjects(record.optJSONArray("completedGrids"))
+        val completedCount=grids?.size?:0
+        val adaptive=adaptiveMetadataPreimage(record,adaptivePlan,completedCount)
+        val result=JSONObject().put("scope","INDEPENDENT_RECEIPT_METADATA_RECONSTRUCTION_NOT_INDEPENDENT_PHOTOMETRY")
+            .put("adaptiveMetadataPreimage",adaptive)
+            .put("independentRawFitsPreimage",JSONObject.NULL).put("independentResidualCadenceAndFluxPreimage",JSONObject.NULL)
+            .put("rawInputVerificationStatus","UNAVAILABLE_ORIGINAL_FITS_AND_RESIDUAL_ROWS_NOT_RETAINED_IN_GRID_CUSTODY")
+            .put("completeSearchFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
+        if(grids==null||grids.isEmpty())return result.put("status","NO_COMPLETED_GRID_METADATA_TO_VERIFY").put("grids",JSONArray())
+        val plan=record.optJSONObject("selectedPlan")
+        val a=plan?.let{strings(it.optJSONArray("discoveryFiles"))}
+        val b=plan?.let{strings(it.optJSONArray("validationFiles"))}
+        val products=arrayObjects(record.optJSONArray("verifiedProducts"))
+        val tic=exactLong(record.opt("tic"))
+        val campaign=record.optString("campaign");val seedPair=record.optString("seedPair")
+        val inputHash=record.optString("inputIdentitySha256")
+        val (productHash,_)=productBinding(record)
+        if(tic==null||tic<=0||campaign.isBlank()||seedPair.isBlank()||a==null||b==null||products==null||
+            productHash==null||inputHash!=hashText(record.optString("inputIdentity"))||b.isEmpty())
+            return result.put("status","OUTER_SELECTED_AND_ADMITTED_PRODUCT_PREIMAGE_UNAVAILABLE").put("grids",JSONArray())
+        val byKey=products.associateBy{it.optString("lane") to it.optString("filename")}
+        fun group(lane:String,names:List<String>)=names.map { requireNotNull(byKey[lane to it]) }
+        val aa=group("FITS_A",a);val bb=group("FITS_B",b)
+        fun identities(rows:List<JSONObject>)=JSONArray(rows.map{p->JSONObject()
+            .put("sector",exactInt(p.opt("sector"))).put("filename",p.optString("filename")).put("sha256",p.optString("sha256"))})
+        val productScope=JSONObject().put("scope","SELECTED_AB_PRODUCTS_IN_EXECUTION_ORDER_V1")
+            .put("tic",tic).put("campaign",campaign).put("seedPair",seedPair)
+            .put("discoveryProducts",identities(aa)).put("validationProducts",identities(bb))
+        val productScopeHash=canonicalEvidenceSha256(productScope)
+        val initialA=aa.sumOf{requireNotNull(exactInt(it.opt("retainedCadences"))).toLong()}
+        val initialB=bb.sumOf{requireNotNull(exactInt(it.opt("retainedCadences"))).toLong()}
+        val lanes=arrayObjects(trace.optJSONArray("lanes"))
+        val transitions=arrayObjects(trace.optJSONArray("transitions"))
+        val traceValid=lanes!=null&&transitions!=null&&
+            transitions.indices.all{i->exactLong(transitions[i].opt("ordinal"))==i+1L}&&
+            lanes.map{exactInt(it.opt("pass")) to it.optString("lane")}.distinct().size==lanes.size
+        fun lane(pass:Int,name:String)=lanes?.singleOrNull{exactInt(it.opt("pass"))==pass&&it.optString("lane")==name}
+        fun passEvent(pass:Int,name:String,status:String)=transitions?.singleOrNull{
+            exactInt(it.opt("pass"))==pass&&it.optString("lane")==name&&it.optString("status")==status}
+        fun countFor(name:String)=exactLong(lane(0,name)?.optJSONObject("detail")?.opt("cadences"))
+        val initialCountsMatched=traceValid&&countFor("PHOTOMETRY_A")==initialA&&countFor("PHOTOMETRY_B")==initialB
+        // Each earlier accepted mask must prove a continued pass and both
+        // residual counts; no bytes of the actual retained rows are recreated.
+        val masks=JSONArray();val maskHashes=mutableMapOf(1 to canonicalEvidenceSha256(masks))
+        val counts=mutableMapOf(1 to (initialA to initialB))
+        val maxPass=grids.mapNotNull{gridCount(it,"pass")}.maxOrNull()?:0
+        if(traceValid&&initialCountsMatched&&maxPass<=requireNotNull(lanes).size) {
+            for(p in 1 until maxPass){
+                val row=lane(p,"RESIDUAL_CONTINUATION")?:break
+                val detail=row.optJSONObject("detail")?:break
+                val mask=detail.optJSONObject("mask")?:break
+                val bits=detail.optJSONObject("maskBits")?:break
+                val continued=lane(p,"PASS_BRANCH_END")
+                val event=passEvent(p,"RESIDUAL_CONTINUATION","MASK_DATA_POLICY_EVALUATED")?:break
+                val end=passEvent(p,"PASS_BRANCH_END","RESIDUAL_CONTINUES")?:break
+                val endDetail=continued?.optJSONObject("detail")?:break
+                val compact=event.optJSONObject("compactDetail")?:break
+                val prev=counts[p]?:break
+                val nextA=exactLong(detail.opt("remainingA"))?:break
+                val nextB=exactLong(detail.opt("remainingB"))?:break
+                if(event.optString("detailCanonicalSha256V1")!=canonicalEvidenceSha256(detail)||
+                    end.optString("detailCanonicalSha256V1")!=canonicalEvidenceSha256(endDetail)||
+                    endDetail.optString("reason")!="RESIDUAL_MASK_POLICY_WITHIN"||
+                    row.optString("status")!="MASK_DATA_POLICY_EVALUATED"||
+                    continued?.optString("status")!="RESIDUAL_CONTINUES"||
+                    detail.optString("gateA")!="WITHIN"||detail.optString("gateB")!="WITHIN"||
+                    nextA !in 1L..prev.first||nextB !in 1L..prev.second||
+                    exactLong(event.opt("ordinal"))!!>=exactLong(end.opt("ordinal"))!!||
+                    listOf("gateA","gateB","remainingA","remainingB").any{!sameGridValue(detail.opt(it),compact.opt(it))})break
+                val period=measured(mask,"periodDays")?:break
+                val epoch=(mask.opt("epochBtjd") as? Number)?.toDouble()?.takeIf{it.isFinite()}?:break
+                val duration=measured(mask,"durationHours")?:break
+                if(period<=0||duration<=0||duration>=24*period)break
+                val exactBits=JSONObject().put("tic",tic).put("periodBits",period.toRawBits().toString())
+                    .put("epochBits",epoch.toRawBits().toString()).put("durationHoursBits",duration.toRawBits().toString())
+                if(!sameGridValue(exactBits,bits))break
+                masks.put(exactBits)
+                maskHashes[p+1]=canonicalEvidenceSha256(masks)
+                counts[p+1]=nextA to nextB
+            }
+        }
+        fun cadenceDigestAvailable(p:JSONObject):Boolean {
+            val provenance=p.optJSONObject("photometricProvenance")?:return false
+            val c=provenance.optJSONObject("cadenceIdentityEvidence")?:return false
+            val parsed=exactInt(c.opt("parserSurvivorCount"))?:return false
+            val admitted=exactInt(c.opt("measuredAdmittedCount"))?:return false
+            return c.optString("schema")=="HUNTER_CADENCE_IDENTITY_PRODUCER_DIGESTS_V1"&&
+                c.optString("scope")=="PARSER_SURVIVORS_MEASURED_ROWS_AND_RETAINED_TIME_ORDER_NOT_RAW_FITS_ROW_MASK"&&
+                c.opt("parserCadenceNumbersPresent") is Boolean && c.opt("measuredCadenceNumbersPresent") is Boolean&&
+                parsed>=admitted&&admitted>0&&parsed-admitted==exactInt(provenance.opt("excludedErrorRows"))&&
+                listOf("parserSurvivorOrderSha256","measuredAdmittedOrderSha256","retainedDetrendedTimeOrderSha256")
+                    .all{c.optString(it).matches(identityPattern)}&&
+                exactInt(c.opt("measuredAdmittedCount"))==exactInt(provenance.opt("admittedRowsBeforeDetrend"))&&
+                exactInt(c.opt("retainedDetrendedCount"))==exactInt(p.opt("retainedCadences"))&&
+                c.has("originalFitsRowOrdinalPreimage")&&c.isNull("originalFitsRowOrdinalPreimage")
+        }
+        val productCadenceDigestsAvailable=products.all(::cadenceDigestAvailable)
+        val rows=JSONArray()
+        var matched=0
+        for(grid in grids){
+            val pass=gridCount(grid,"pass")
+            val scope=grid.optJSONObject("gridExecutionScope")
+            val count=gridCount(grid,"requestedGridPoints")
+            val wanted=pass?.let{counts[it]}
+            val reasons=linkedSetOf<String>()
+            if(scope==null||count==null||!validOrderScope(grid,count))reasons.add("MISSING_OR_INVALID_EXECUTION_SCOPE")
+            if(scope==null||exactLong(scope.opt("tic"))!=tic||scope.optString("campaign")!=campaign||
+                scope.optString("seedPair")!=seedPair||scope.optString("targetInputIdentitySha256")!=inputHash||
+                scope.optString("selectedProductPlanSha256")!=productScopeHash)reasons.add("OUTER_PRODUCT_OR_TARGET_SCOPE_MISMATCH")
+            if(!initialCountsMatched||wanted==null||pass==null||scope==null||
+                scope.optString("appliedMaskSequenceSha256")!=maskHashes[pass]||
+                exactLong(scope.opt("residualDiscoveryCadences"))!=wanted.first||
+                exactLong(scope.opt("residualValidationCadences"))!=wanted.second)
+                reasons.add("MASK_TRANSITION_OR_RESIDUAL_COUNT_PREIMAGE_UNAVAILABLE_OR_MISMATCH")
+            val cadenceDigests=scope!=null&&listOf("residualDiscoveryCadenceOrderSha256","residualValidationCadenceOrderSha256")
+                .all{scope.optString(it).matches(identityPattern)}&&
+                scope.optString("residualCadencePreimageStatus")=="PRODUCER_ORDER_DIGESTS_ONLY_ORIGINAL_ROW_BYTES_UNAVAILABLE"
+            if(reasons.isEmpty())matched++
+            rows.put(JSONObject().put("pass",pass?:JSONObject.NULL).put("band",grid.optString("band"))
+                .put("gridExecutionScopeSha256",grid.opt("gridExecutionScopeSha256")?:JSONObject.NULL)
+                .put("status",if(reasons.isEmpty())"OUTER_METADATA_PREIMAGES_RECONSTRUCTED" else "METADATA_PREIMAGE_INCOMPLETE_OR_MISMATCH")
+                .put("producerCadenceDigestStatus",if(cadenceDigests&&productCadenceDigestsAvailable)
+                    "PRODUCER_DIGESTS_PRESENT_NOT_RAW_ROWS_VERIFIED" else "PRODUCER_CADENCE_DIGESTS_UNAVAILABLE_OR_LEGACY")
+                .put("reasons",JSONArray(reasons.toList())))
+        }
+        val adaptiveOk=adaptive.optString("status") in setOf("NOT_APPLICABLE_FIXED_PLAN","ADAPTIVE_SELECTED_METADATA_ORDINAL_RECONSTRUCTED")
+        return result.put("selectedProductPlanPreimageSha256",productScopeHash)
+            .put("status",if(matched==grids.size&&adaptiveOk)"OUTER_METADATA_PREIMAGES_MATCHED_NOT_PHOTOMETRIC_PREIMAGE"
+                else "OUTER_METADATA_PREIMAGES_PARTIAL_OR_MISMATCH")
+            .put("matchedGridMetadataCount",matched).put("completedGridCount",grids.size).put("grids",rows)
+    }
+
     /** Re-verify the content-addressed review bytes, then compare their
      * target/source scope and exact product hashes with this attempt. The
      * retained review may itself be incomplete or unscored. Large records
@@ -1382,6 +1605,124 @@ internal object HunterTargetOutcomeReceipt {
                 .put("status",f.opt("status")).put("providerScopeReachedEnd",f.opt("providerScopeReachedEnd"))}))
     }
     fun validPrehistoryCandidateEvidenceForExport(review:JSONObject):Boolean = prehistorySummary(review)!=null
+
+    /** Reconstruct the actually returned selected-rank roster from linked raw
+     * review receipts and their sealed A payloads. This checks exact selected
+     * period ordinals and custody links, not that the ranking algorithm is
+     * scientifically optimal or that unvisited ranks were evaluated. */
+    fun selectedRankPreimage(grid:JSONObject,rankRows:JSONArray?,evidence:JSONObject?,native:Boolean,
+        reason:String?=null,checkActive:()->Unit={}):JSONObject {
+        val lane=if(native)"ASTROPY_FIXED_LOGLIKELIHOOD_V1" else "KOTLIN_FIXED_SIGNAL_RESIDUE_V1"
+        val prefix=if(native)"native" else "alternate"
+        fun result(status:String)=JSONObject().put("scope","RETURNED_SELECTED_A_RANK_ROSTER_NOT_FULL_ALGORITHM_REPLAY")
+            .put("lane",lane).put("status",status).put("rawPhotometryPreimageVerified",false)
+        val roster=grid.optJSONObject("selectedRankRoster")?:return result("SELECTED_RANK_ROSTER_NOT_RETAINED")
+        val expected=exactInt(roster.opt(prefix+"RequestedRanks"))
+            ?:return result("SELECTED_RANK_ROSTER_INVALID")
+        val expectedHash=roster.optString(prefix+"OrderedPeriodBitsSha256")
+        if(roster.optString("scope")!="A_NOMINATIONS_ONLY_NOT_EXECUTION_OR_INDEPENDENT_SEARCH"||
+            expected<0||!expectedHash.matches(identityPattern))
+            return result("SELECTED_RANK_ROSTER_INVALID")
+        val rows=rankRows?:return result("SELECTED_RANK_RECEIPTS_UNAVAILABLE_OR_NOT_RUN")
+        val summary=evidence?:return result("SELECTED_RANK_SCORE_LINK_UNAVAILABLE")
+        val scope=grid.optJSONObject("gridExecutionScope")?:return result("SELECTED_RANK_ORIGIN_SCOPE_UNAVAILABLE")
+        val proof=grid.optJSONObject("orderedScoreReadback")?:return result("SELECTED_RANK_ORIGIN_ORDER_UNAVAILABLE")
+        if(!recordedOrderedGrid(grid))return result("SELECTED_RANK_ORIGIN_ORDER_RECEIPT_INVALID")
+        val journal=summary.optString("rankJournalIdentitySha256")
+        if(rows.length()!=expected||summary.optString("lane")!=lane||
+            summary.optString("scope")!="SELECTED_A_RANKS_ONLY_NOT_FULL_SEARCH_FAMILY"||
+            summary.opt("calibrationEligible")!=false||!summary.has("completeSearchFamilyMaximum")||
+            !summary.isNull("completeSearchFamilyMaximum")||
+            exactInt(summary.opt("retainedASealsInReturnedRanks"))!=expected||
+            exactInt(summary.opt("requestedRanks"))!=expected||exactInt(summary.opt("returnedRanks"))!=expected||
+            summary.optString("orderedRequestedPeriodBitsSha256")!=expectedHash||
+            summary.optString("originGridInputSha256")!=grid.optString("spectrumIdentitySha256")||
+            summary.optString("originGridExecutionScopeSha256")!=grid.optString("gridExecutionScopeSha256")||
+            summary.optString("originGridOrdinalScoreSha256")!=proof.optString("ordinalScoreSha256")||
+            summary.optString("validationSeriesIdentitySha256")!=scope.optString("validationSeriesIdentitySha256")||
+            !journal.matches(identityPattern))
+            return result("SELECTED_RANK_RECEIPT_SCOPE_OR_COUNT_MISMATCH")
+        // The raw review reader already has a bounded JSON record; no new
+        // array of period or seal payloads is materialized here.
+        val md=MessageDigest.getInstance("SHA-256")
+        val ordinalMd=MessageDigest.getInstance("SHA-256")
+        ordinalMd.update("HUNTER_SELECTED_RANK_GRID_ORDINALS_V1\n".toByteArray(Charsets.UTF_8))
+        ordinalMd.update(grid.optString("spectrumIdentitySha256").toByteArray(Charsets.US_ASCII))
+        val gridSize=gridCount(grid,"requestedGridPoints")?:return result("SELECTED_RANK_ORIGIN_GRID_UNAVAILABLE")
+        val minimum=measured(grid,"minimumDays")?:return result("SELECTED_RANK_ORIGIN_GRID_UNAVAILABLE")
+        val maximum=measured(grid,"maximumDays")?:return result("SELECTED_RANK_ORIGIN_GRID_UNAVAILABLE")
+        if(gridSize<2||minimum<=0||maximum<=minimum)return result("SELECTED_RANK_ORIGIN_GRID_UNAVAILABLE")
+        // Identical descending logarithmic ordinal map as scanBoxLeastSquares;
+        // exact binary lookup, not a rescan or a phase/period adjustment.
+        val step=(kotlin.math.ln(maximum)-kotlin.math.ln(minimum))/(gridSize-1)
+        fun periodAt(index:Int)=when(index){
+            0->maximum
+            gridSize-1->minimum
+            else->maximum*kotlin.math.exp(-index*step)
+        }
+        fun uniqueOrdinal(period:Double):Int? {
+            var low=0;var high=gridSize-1
+            while(low<=high){
+                val mid=low+(high-low)/2
+                val candidate=periodAt(mid)
+                if(candidate.toRawBits()==period.toRawBits()){
+                    if(mid>0&&periodAt(mid-1).toRawBits()==period.toRawBits()||
+                        mid+1<gridSize&&periodAt(mid+1).toRawBits()==period.toRawBits())return null
+                    return mid
+                }
+                if(candidate>period)low=mid+1 else high=mid-1
+            }
+            return null
+        }
+        val ordinalWord=java.nio.ByteBuffer.allocate(12)
+        val seen=hashSetOf<Long>()
+        for(i in 0 until rows.length()){
+            if((i and 255)==0)checkActive()
+            val row=rows.optJSONObject(i)?:return result("SELECTED_RANK_RECEIPT_INVALID")
+            val period=(row.opt("trialPeriodDays") as? Number)?.toDouble()?.takeIf{it.isFinite()&&it>0}
+                ?:return result("SELECTED_RANK_PERIOD_INVALID")
+            val bits=period.toRawBits()
+            if(exactInt(row.opt("rank"))!=i+1||!seen.add(bits)||
+                row.optString("rankJournalIdentitySha256")!=journal)
+                return result("SELECTED_RANK_ORDINAL_OR_IDENTITY_MISMATCH")
+            if(i>0)md.update(10.toByte())
+            md.update(bits.toString().toByteArray(Charsets.UTF_8))
+            val ordinal=uniqueOrdinal(period)?:return result("SELECTED_RANK_PERIOD_NOT_UNIQUE_OR_NOT_ON_EXECUTED_GRID")
+            ordinalWord.clear();ordinalWord.putInt(ordinal).putLong(bits)
+            ordinalMd.update(ordinalWord.array())
+            val payload=row.opt("aSealPayload") as? String?:return result("SELECTED_RANK_A_SEAL_UNAVAILABLE")
+            if(row.optString("aSealSha256")!=hashText(payload))return result("SELECTED_RANK_A_SEAL_DIGEST_MISMATCH")
+            val wrapper=try{JSONObject(payload)}catch(_:org.json.JSONException){return result("SELECTED_RANK_A_SEAL_INVALID")}
+            val declared=wrapper.optJSONObject("row")?:return result("SELECTED_RANK_A_SEAL_INVALID")
+            if(wrapper.optString("revision")!="HUNTER_A_SEALED_REVIEW_V3"||
+                wrapper.optString("identity")!=journal||wrapper.optString("stage")!="A"||
+                exactInt(wrapper.opt("rank"))!=i+1||wrapper.opt("periodBits")!=bits.toString()||
+                !validSealedDiscoveryRank(declared,lane,period)||
+                !sameGridValue(declared,row.optJSONObject("discoveryScore")))
+                return result("SELECTED_RANK_A_SEAL_SCOPE_MISMATCH")
+        }
+        checkActive()
+        val actual=md.digest().joinToString(""){"%02x".format(it)}
+        if(actual!=expectedHash)return result("SELECTED_RANK_ORDERED_PREIMAGE_MISMATCH")
+        val rankReason=if(native)"ASTROPY_NATIVE_REVIEW" else reason?.takeIf{it.matches(Regex("[A-Z_]+"))}
+            ?:return result("SELECTED_RANK_REASON_UNAVAILABLE")
+        val pass=gridCount(grid,"pass")?:return result("SELECTED_RANK_ORIGIN_PASS_UNAVAILABLE")
+        val keyHex=grid.optString("spectrumIdentitySha256")
+        if(!keyHex.matches(identityPattern))return result("SELECTED_RANK_ORIGIN_GRID_UNAVAILABLE")
+        val key=ByteArray(32){keyHex.substring(it*2,it*2+2).toInt(16).toByte()}
+        val planIdentity=discoveryRankPlanIdentity(HunterResumableTransport.sha(key),pass,rankReason,
+            (0 until rows.length()).asSequence().map{
+                if((it and 255)==0)checkActive()
+                rows.getJSONObject(it).getDouble("trialPeriodDays").toRawBits()
+            })
+        val expectedJournal=sealedRankJournalIdentity(planIdentity,scope.getString("validationSeriesIdentitySha256"),lane)
+        if(summary.optString("discoveryRankPlanIdentitySha256")!=planIdentity||journal!=expectedJournal)
+            return result("SELECTED_RANK_JOURNAL_PREIMAGE_MISMATCH")
+        return result("RETURNED_SELECTED_RANK_PREIMAGE_AND_A_SEALS_RECONSTRUCTED")
+            .put("returnedRanks",expected).put("orderedPeriodBitsSha256",actual)
+            .put("selectedGridOrdinalAndPeriodBitsSha256",ordinalMd.digest().joinToString(""){"%02x".format(it)})
+            .put("rankJournalIdentitySha256",journal)
+    }
 
     private fun linkedReviewChecks(record:JSONObject,root:File?,checkActive:()->Unit,timeAvailable:()->Boolean,
         resourcesAvailable:(Int)->Boolean):JSONArray {
@@ -1505,6 +1846,26 @@ internal object HunterTargetOutcomeReceipt {
                 val astroRanks=arrayObjects(nativeRefit?.optJSONArray("trialOutcomes"))
                 val reviewGrids=arrayObjects(review.optJSONArray("completedGrids"))
                 val recordGrids=arrayObjects(record.optJSONArray("completedGrids"))
+                // Even a scientifically rejected B review can retain the exact
+                // selected A roster. Independently rehash only proven linked
+                // review bytes; this metadata result does not change any gate.
+                val rankPass=exactInt(d?.opt("pass"))
+                val standardOrigin=recordGrids?.singleOrNull{
+                    it.optString("band")=="STANDARD"&&exactInt(it.opt("pass"))==rankPass}
+                if(review.optString("schema")=="SINTESYS_HUNTER_UNPROMOTED_V1"&&
+                    review.optString("seedPair")==record.optString("seedPair")&&
+                    review.optString("analysisRevision")==record.optJSONObject("selectedPlan")
+                        ?.optJSONObject("operationalRosterIdentity")?.optString("analysisRevision")&&
+                    rankPass!=null&&rankPass>0&&exactInt(review.opt("reviewPass"))==rankPass&&
+                    d?.optString("scope")=="SHADOW_ALTERNATES_NO_PROMOTION"&&standardOrigin!=null&&
+                    reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&
+                    reviewGrids.indices.all{i->sameGridEvidenceFields(reviewGrids[i],recordGrids[i])}){
+                    verified.put("selectedRankPreimageVerification",JSONArray(listOf(
+                        selectedRankPreimage(standardOrigin,nativeRefit?.optJSONArray("trialOutcomes"),
+                            nativeRefit?.optJSONObject("discoveryScoreEvidence"),true,checkActive=checkActive),
+                        selectedRankPreimage(standardOrigin,d.optJSONArray("alternateRankOutcomes"),
+                            d.optJSONObject("alternateDiscoveryScoreEvidence"),false,reason=d.optString("reason"),checkActive=checkActive))))
+                }
                 fun validRanks(ranks:List<JSONObject>?,astropy:Boolean):Boolean =
                     ranks!=null&&ranks.isNotEmpty()&&ranks.all{rankHasObservationalCoverage(it,astropy)}&&ranks.indices.all{i->exactInt(ranks[i].opt("rank"))==i+1}&&
                         ranks.all{(it.opt("trialPeriodDays") as? Number)?.toDouble()?.let{v->v.isFinite()&&v>0}==true}&&
@@ -1673,6 +2034,10 @@ internal object HunterTargetOutcomeReceipt {
             .put("inputIdentitySha256",record.opt("inputIdentitySha256")?:JSONObject.NULL)
             .put("selectedProductBindingSha256",binding?:JSONObject.NULL).put("productBindingStatus",bindingStatus)
             .put("adaptivePlan",adaptivePlan?:JSONObject.NULL)
+            .also { endpoint->
+                if(record.optJSONObject("analysisLaneTrace")!=null)
+                    endpoint.put("gridInputMetadataPreimageBinding",gridInputMetadataPreimage(record,trace,adaptivePlan))
+            }
             .put("linkedReviewVerification",links)
             .put("unresolvedLanes",JSONArray(unresolved)).put("reasons",JSONArray(reasons.toList()))
             .put("operationalAlertEligibleBeforeHistoryCount",descriptive?:JSONObject.NULL)
@@ -2440,6 +2805,14 @@ internal object HunterTargetOutcomeReceipt {
             record.optString("inputIdentitySha256")!=hashText(record.optString("inputIdentity"))||
             !e.has("workerScientificDecision")||e.opt("workerScientificDecision")!=record.opt("workerScientificDecision")||
             e.optString("operationalObservationStatus").isBlank())return false
+        // Metadata-only preimage claims can be checked again without raw
+        // photometry. Legacy envelopes lacking this new field stay historical.
+        if(e.has("gridInputMetadataPreimageBinding")){
+            val saved=e.optJSONObject("gridInputMetadataPreimageBinding")?:return false
+            val trace=record.optJSONObject("analysisLaneTrace")?:return false
+            val reconstructed=gridInputMetadataPreimage(record,trace,e.optJSONObject("adaptivePlan"))
+            if(!sameGridValue(saved,reconstructed))return false
+        }
         val (productHash,productStatus)=productBinding(record)
         if(!e.has("selectedProductBindingSha256")||e.opt("selectedProductBindingSha256")!=(productHash?:JSONObject.NULL)||
             e.optString("productBindingStatus")!=productStatus)return false
