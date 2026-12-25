@@ -1253,4 +1253,186 @@ class HunterTargetOutcomeReceiptTest {
         assertEquals("NOT_PERFORMED",r.getString("nullAdjudication"))
         assertEquals("UNAVAILABLE_NOT_ESTIMATED",r.getString("fapStatus"))
     }
+
+    @Test fun orderedReadbackRetainsScopeWithoutInventingZeroOrFamilyScore() {
+        val key=ByteArray(32){it.toByte()}
+        val keyHex=key.joinToString(""){"%02x".format(it)}
+        fun grid(max:Double):JSONObject {
+            val r=JSONObject().put("band","STANDARD").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumDays",.6).put("maximumDays",8.0).put("requestedGridPoints",4)
+                .put("completedGridPoints",4).put("remainingGridPoints",0).put("executed",true)
+            val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                .put("discoveryGridInputSha256",keyHex).put("validationSeriesIdentitySha256","a".repeat(64))
+                .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",0)
+                .put("requestedGridPoints",4).put("band","STANDARD")
+                .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                .put("residualDiscoveryCadences",100).put("residualValidationCadences",200)
+            r.put("gridExecutionScope",scope).put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+            return HunterTargetOutcomeReceipt.withCompletedBlsScore(r,key,2.0,max,
+                "WEIGHTED_FLUX_ERR","NO_SIGNIFICANT_TRANSIT",100)
+        }
+        fun evidence(max:Double,ordinal:Int)=com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence(
+            4,"e".repeat(64),"f".repeat(64),"0".repeat(64),ordinal,max)
+        val positive=HunterTargetOutcomeReceipt.withOrderedGridReadback(grid(.01),evidence(.01,2))
+        val small=HunterTargetOutcomeReceipt.compactGrid(positive)
+        val proof=small.getJSONObject("orderedScoreReadback")
+        assertEquals(.01,proof.getDouble("observedPositiveGridMaximum"),0.0)
+        assertEquals(4,proof.getInt("evaluatedOrdinals"))
+        assertTrue(proof.isNull("completeSearchFamilyMaximum"))
+        assertFalse(proof.getBoolean("calibrationEligible"))
+        assertTrue(small.has("gridExecutionScopeSha256"))
+        assertFalse(proof.getBoolean("independentRawReadbackAfterCursorDeletionAvailable"))
+        // Independently parsed nested objects retain value semantics, not references.
+        val reordered=JSONObject(small.toString())
+        val originalScope=reordered.getJSONObject("gridExecutionScope")
+        val reverseScope=JSONObject()
+        originalScope.keys().asSequence().toList().reversed().forEach{reverseScope.put(it,originalScope.get(it))}
+        reordered.put("gridExecutionScope",reverseScope)
+        assertTrue(HunterTargetOutcomeReceipt.sameGridEvidenceFields(small,reordered))
+        val changedDigest=JSONObject(reordered.toString())
+        changedDigest.getJSONObject("orderedScoreReadback").put("ordinalScoreSha256","1".repeat(64))
+        assertFalse(HunterTargetOutcomeReceipt.sameGridEvidenceFields(small,changedDigest))
+        val falseZero=JSONObject(small.toString()).put("scoreEvidenceStatus","GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE")
+        val falseZeroCounts=gridRecord(listOf(falseZero)).getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(0,falseZeroCounts.getInt("recordedCompleteOrderGridCount"))
+        assertEquals(0,falseZeroCounts.getInt("operationalTestedUnrankableZeroGridCount"))
+        val rehashedWrongScope=JSONObject(small.toString())
+        val wrongScope=rehashedWrongScope.getJSONObject("gridExecutionScope").put("pass",2)
+        rehashedWrongScope.put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(wrongScope))
+        assertEquals(0,gridRecord(listOf(rehashedWrongScope)).getJSONObject("observedBlsGridScoreEvidence")
+            .getInt("recordedCompleteOrderGridCount"))
+        val explicitNull=JSONObject(reordered.toString()).put("selectedRankRoster",JSONObject.NULL)
+        assertFalse(HunterTargetOutcomeReceipt.sameGridEvidenceFields(small,explicitNull))
+        val zero=HunterTargetOutcomeReceipt.withOrderedGridReadback(grid(0.0),evidence(0.0,-1))
+        assertTrue(zero.isNull("maximumBlsSignalResidue"))
+        assertEquals("GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE",zero.getString("scoreEvidenceStatus"))
+        assertEquals(0.0,zero.getJSONObject("orderedScoreReadback").getDouble("engineRawMaximumConvention"),0.0)
+        assertTrue(zero.getJSONObject("orderedScoreReadback").isNull("observedPositiveGridMaximum"))
+        val counts=gridRecord(listOf(zero)).getJSONObject("observedBlsGridScoreEvidence")
+        assertEquals(0,counts.getInt("finiteScoredGridReceiptCount"))
+        assertEquals(1,counts.getInt("recordedCompleteOrderGridCount"))
+        assertEquals(1,counts.getInt("operationalTestedUnrankableZeroGridCount"))
+        assertTrue(counts.isNull("completeSearchFamilyMaximum"))
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(grid(.01),evidence(.02,2))
+        }
+        val changed=grid(.01)
+        changed.getJSONObject("gridExecutionScope").put("pass",2)
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(changed,evidence(.01,2))
+        }
+        val incomplete=grid(.01).put("executed",false).put("completedGridPoints",3).put("remainingGridPoints",1)
+        assertThrows(IllegalArgumentException::class.java) {
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(incomplete,evidence(.01,2))
+        }
+        val periods=listOf(1.0,2.0,3.0)
+        val exact=HunterResumableTransport.sha(periods.joinToString("\n"){it.toRawBits().toString()}.toByteArray(Charsets.UTF_8))
+        assertEquals(exact,HunterTargetOutcomeReceipt.orderedRankPeriodsSha256(periods))
+        assertNotEquals(exact,HunterTargetOutcomeReceipt.orderedRankPeriodsSha256(periods.reversed()))
+    }
+
+    @Test fun sealedUnrankableZeroRetainsOperationalBinaryNotRank(){
+        val root=kotlin.io.path.createTempDirectory("binary-endpoint").toFile()
+        try {
+            val writer=JSONObject().put("source_git_state","CLEAN")
+                .put("source_git_head","c".repeat(40)).put("source_exact_git_commit","c".repeat(40))
+            val roster=HunterTargetOutcomeReceipt.rosterIdentity(listOf(123L),emptyList(),"input","INDEX_ROSTER",
+                "PAIR","policy","revision",writer,root)
+            fun row(lane:String, filename:String, digit:String, sector:Int)=JSONObject()
+                .put("lane",lane).put("filename",filename).put("sha256",digit.repeat(64))
+                .put("retainedCadences",5000).put("sector",sector)
+                .put("photometricProvenance",JSONObject().put("requestedArchiveMission","TESS")
+                    .put("fitsMissionIdentityStatus","TESS_PRIMARY_AND_LIGHTCURVE_HEADERS")
+                    .put("missionCalibrationScope","TESS_ONLY_NOT_CROSS_MISSION_CALIBRATED"))
+            val originalGrid=scoreGrid(1,0.0,0.0).put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumDays",.6).put("maximumDays",8.0)
+                .put("winnerPeriodDays",JSONObject.NULL).put("winnerEpochBtjd",JSONObject.NULL)
+                .put("winnerDurationHours",JSONObject.NULL).put("winnerDepthPpm",JSONObject.NULL)
+            val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                .put("discoveryGridInputSha256",originalGrid.getString("spectrumIdentitySha256"))
+                .put("validationSeriesIdentitySha256","a".repeat(64))
+                .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",0)
+                .put("requestedGridPoints",10).put("band","STANDARD")
+                .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                .put("residualDiscoveryCadences",2100).put("residualValidationCadences",2100)
+            originalGrid.put("gridExecutionScope",scope)
+                .put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+            val grid=HunterTargetOutcomeReceipt.withOrderedGridReadback(originalGrid,
+                com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence(
+                    10,"e".repeat(64),"f".repeat(64),"0".repeat(64),-1,0.0))
+            assertTrue(grid.isNull("maximumBlsSignalResidue"))
+            val t=HunterTargetOutcomeReceipt.AnalysisTrace()
+            t.note("MONO_SCREEN","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
+            t.note("CAMPAIGN_PREFLIGHT","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
+            for(lane in listOf("PHOTOMETRY_A","PHOTOMETRY_B"))
+                t.note(lane,"RETURNED_ADMITTED_SERIES",JSONObject().put("cadences",5000),0)
+            t.beginPass(1,false)
+            t.grid(grid)
+            for(lane in listOf("ASTROPY_REFIT","ALTERNATE_REFIT")){
+                t.note(lane,"STARTED_OUTCOME_UNRESOLVED")
+                t.note(lane,"RANKS_RETURNED",JSONObject().put("requested",2).put("returned",2).put("estimable",2).put("coveredRanks",2))
+            }
+            t.closePass("A_BELOW_THRESHOLD")
+            val r=HunterTargetOutcomeReceipt.build(123,"INDEX_ROSTER","PAIR","input",writer,
+                JSONObject().put("discoveryFiles",JSONArray(listOf("tess2026001000000-s0001-0000000000000123-0001-s_lc.fits")))
+                    .put("validationFiles",JSONArray(listOf("tess2026002000000-s0002-0000000000000123-0001-s_lc.fits"))).put("operationalRosterIdentity",roster)
+                    .put("eligibleRosterOrdinal",0).put("rosterRecordOrdinal",0L).put("eligibleRosterMemberTic",123L)
+                    .put("adaptiveSelectionEnabled",false),
+                JSONArray(listOf(row("FITS_A","tess2026001000000-s0001-0000000000000123-0001-s_lc.fits","a",1),row("FITS_B","tess2026002000000-s0002-0000000000000123-0001-s_lc.fits","b",2))),
+                listOf(grid),null,"WORKER_RETURNED_PRECOMMIT","hunter1|A_BELOW_THRESHOLD",
+                "hunter1|A_BELOW_THRESHOLD",0,0,0,null)
+                .put("unpromotedEvidenceSha256",JSONArray()).put("analysisLaneTrace",t.snapshot())
+                .put("preHistoryOperationalAlertEligibleCount",0)
+            val ranks=JSONArray((1..2).map{i->JSONObject().put("rank",i).put("trialPeriodDays",i+0.5)
+                .put("outcome","BOX_TESTED").put("box",JSONObject().put("periodDays",i+0.5)
+                    .put("fixedBStatus","NOT_RECOVERED").put("coveredB",3).put("supportedB",0).put("B_controlCoverage",true)
+                    .put("holdoutStatus","NOT_RECOVERED").put("holdoutCovered",3).put("holdoutSupported",0).put("hasControlCoverage",true)
+                    .put("A_morphologyPass",true).put("B_morphologyPass",true))})
+            val review=JSONObject().put("schema","SINTESYS_HUNTER_UNPROMOTED_V1")
+                .put("seedPair","PAIR").put("analysisRevision","revision").put("tic",123)
+                .put("campaign","INDEX_ROSTER").put("inputIdentity","input")
+                .put("inputIdentitySha256",r.getString("inputIdentitySha256")).put("receiptWriterBuild",writer)
+                .put("searchTermination","A_BELOW_THRESHOLD").put("completedGrids",JSONArray(listOf(grid)))
+                .put("diagnostic",JSONObject().put("scope","SHADOW_ALTERNATES_NO_PROMOTION").put("pass",1)
+                    .put("reason","DISCOVERY_GATE")
+                    .put("discoveryProducts",JSONArray(listOf(row("FITS_A","tess2026001000000-s0001-0000000000000123-0001-s_lc.fits","a",1))))
+                    .put("validationProducts",JSONArray(listOf(row("FITS_B","tess2026002000000-s0002-0000000000000123-0001-s_lc.fits","b",2))))
+                    .put("alternateRankOutcomes",ranks).put("astropyBls",JSONObject().put("status","COMPLETE")
+                        .put("requested",2).put("completedTrials",2).put("evaluated",2).put("trialOutcomes",ranks)))
+            fun archive(reviewRow:JSONObject):java.io.File {
+                val bytes=reviewRow.toString().toByteArray()
+                val hash=java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString(""){"%02x".format(it)}
+                return java.io.File(root,"${hash.take(2)}/$hash.json").also{it.parentFile!!.mkdirs();it.writeBytes(bytes)}
+            }
+            fun attachReview(target:JSONObject,file:java.io.File){
+                target.put("unpromotedEvidenceSha256",JSONArray(listOf(file.nameWithoutExtension)))
+                target.put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
+                    target,t.snapshot(),0,null,root))
+            }
+            val file=archive(review)
+            attachReview(r,file)
+            fun endpoint(row:JSONObject)=HunterTargetOutcomeReceipt.operationalBinaryEndpoint(row)
+            val complete=endpoint(r)
+            assertEquals(complete.getJSONArray("reasons").toString(),"COMPLETE_FIXED_OPERATIONAL_POLICY",complete.getString("status"))
+            assertEquals(0,complete.getInt("binaryDecision"))
+            assertFalse(complete.getBoolean("calibrationEligible"))
+            assertTrue(complete.isNull("completeFamilyMaximum"))
+            assertTrue(r.getJSONObject("observedBlsGridScoreEvidence").isNull("completeSearchFamilyMaximum"))
+            assertEquals(0,r.getJSONObject("observedBlsGridScoreEvidence").getInt("finiteScoredGridReceiptCount"))
+            val changed=JSONObject(r.toString())
+            changed.getJSONArray("completedGrids").getJSONObject(0)
+                .getJSONObject("orderedScoreReadback").put("ordinalScoreSha256","1".repeat(64))
+            assertTrue(endpoint(changed).isNull("binaryDecision"))
+        } finally {root.deleteRecursively()}
+    }
+
 }

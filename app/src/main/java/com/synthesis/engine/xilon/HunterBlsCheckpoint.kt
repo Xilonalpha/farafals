@@ -19,7 +19,8 @@ internal class HunterBlsCheckpoint(private val file: File) {
         const val MAX_POINTS = 65_536
         fun identity(inputId: String, pass: Int, minimum: Double, maximum: Double,
                      grid: Int, rows: List<RawFitsCadence>,
-                     resolution: HunterBlsResolution = HunterBlsResolution.STANDARD): ByteArray {
+                     resolution: HunterBlsResolution = HunterBlsResolution.STANDARD,
+                     checkActive: () -> Unit = {}): ByteArray {
             val sha = MessageDigest.getInstance("SHA-256")
             DataOutputStream(DigestOutputStream(object : java.io.OutputStream() {
                 override fun write(b: Int) = Unit
@@ -39,12 +40,14 @@ internal class HunterBlsCheckpoint(private val file: File) {
                 out.writeDouble(maximum)
                 out.writeInt(grid)
                 out.writeInt(rows.size)
-                rows.forEach { row ->
+                rows.forEachIndexed { index,row ->
+                    if ((index and 2047)==0)checkActive()
                     out.writeDouble(row.btjd)
                     out.writeDouble(row.detrendedFlux)
                     out.writeBoolean(row.fluxError != null)
                     if (row.fluxError != null) out.writeDouble(row.fluxError)
                 }
+                checkActive()
             }
             return sha.digest()
         }

@@ -437,4 +437,107 @@ class HunterBlsCheckpointTest {
         file.writeBytes(file.readBytes().also { it[66] = (it[66].toInt() xor 1).toByte() })
         assertNull(HunterBlsCheckpoint(file).load(key, grid))
     }
+
+    @Test fun completedOrderedSpectrumReadbackBindsActualScoresAndSurvivesResume() {
+        val rows=List(96){ i ->
+            val t=i*.143+(i%3)*.0004
+            val f=if(i%9==0)-.018 else .0001*(i%7)
+            RawFitsCadence(t,1+f,f,.0004+(i%5)*.00003)
+        }
+        val grid=2051 // Cross the production 16KiB streaming block boundary.
+        val key=HunterBlsCheckpoint.identity("synthetic-ordered-score-readback",1,.6,8.0,grid,rows)
+        val manifest=File(temp.root,"ordered-sealed.spectrum")
+        val data=File(manifest.path+".scores")
+        val e=engine()
+        HunterFileSpectrum(manifest,key,grid).use { spectrum ->
+            assertNull(e.scanBoxLeastSquares(rows,.6,8.0,grid,stopExclusive=31,spectrum=spectrum))
+            assertEquals(31,spectrum.count)
+            assertNull(spectrum.completedOrderEvidence())
+        }
+        val seal=HunterFileSpectrum(manifest,key,grid).use { spectrum ->
+            val result=checkNotNull(e.scanBoxLeastSquares(rows,.6,8.0,grid,spectrum=spectrum))
+            val proof=checkNotNull(spectrum.completedOrderEvidence())
+            assertEquals(grid,proof.evaluatedOrdinals)
+            assertEquals(checkNotNull(result.maximumSignalResidue),proof.rawMaximumSignalResidue,0.0)
+            assertEquals(spectrum.peak.index,proof.firstMaximumOrdinal)
+            proof
+        }
+        fun hash(bytes:ByteArray)=java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+            .joinToString(""){"%02x".format(it)}
+        val words=data.readBytes() // Small synthetic fixture only; production streams.
+        assertEquals(grid*8,words.size)
+        assertEquals(hash(words),seal.spectrumBytesSha256)
+        assertEquals(hash(manifest.readBytes()),seal.commitManifestSha256)
+        val ordinalBytes=java.io.ByteArrayOutputStream()
+        java.io.DataOutputStream(ordinalBytes).use { out ->
+            out.write("HUNTER_BLS_ORDERED_ORDINAL_SCORE_V1\n".toByteArray(Charsets.UTF_8))
+            out.write(key);out.writeInt(grid)
+            java.io.DataInputStream(java.io.ByteArrayInputStream(words)).use { input ->
+                repeat(grid){ ordinal->out.writeInt(ordinal);out.writeLong(input.readLong()) }
+            }
+        }
+        assertEquals(hash(ordinalBytes.toByteArray()),seal.ordinalScoreSha256)
+        HunterFileSpectrum(manifest,key,grid).use { spectrum ->
+            assertEquals(seal,spectrum.completedOrderEvidence())
+            var calls=0
+            assertThrows(java.util.concurrent.CancellationException::class.java){
+                spectrum.completedOrderEvidence{ if(++calls==2)throw java.util.concurrent.CancellationException() }
+            }
+            assertEquals(seal,spectrum.completedOrderEvidence())
+            java.io.RandomAccessFile(data,"rw").use { file ->
+                val byte=file.read();file.seek(0);file.write(byte xor 1)
+            }
+            assertThrows(java.io.IOException::class.java){spectrum.completedOrderEvidence()}
+        }
+        HunterFileSpectrum(manifest,key,grid).use { spectrum -> 
+            assertEquals(0,spectrum.count)
+            assertNull(spectrum.completedOrderEvidence())
+        }
+    }
+
+
+    @Test fun orderedSpectrumReadbackDistinguishesTiesAllZeroAndChangedOrdinalOrder() {
+        val key=ByteArray(32){it.toByte()}
+        fun seal(name:String,values:List<Double>,k:ByteArray=key):HunterFileSpectrum.CompletedOrderEvidence {
+            val file=File(temp.root,name)
+            return HunterFileSpectrum(file,k,values.size).use { spectrum ->
+                values.forEach(spectrum::append)
+                val strongest=values.maxOrNull()!!
+                val first=if(strongest>0)values.indexOf(strongest) else -1
+                val peak=TessFitsLightCurveEngine.BlsPeak(first,strongest,0,1,if(first>=0).01 else 0.0)
+                spectrum.commit(values.size,peak)
+                checkNotNull(spectrum.completedOrderEvidence())
+            }
+        }
+        val tied=seal("ties.spectrum",listOf(.01,.03,.03,.02))
+        assertEquals(1,tied.firstMaximumOrdinal)
+        val changedOrder=seal("changed-order.spectrum",listOf(.03,.01,.03,.02))
+        assertNotEquals(tied.ordinalScoreSha256,changedOrder.ordinalScoreSha256)
+        assertNotEquals(tied.spectrumBytesSha256,changedOrder.spectrumBytesSha256)
+        val changedKey=seal("changed-key.spectrum",listOf(.01,.03,.03,.02),ByteArray(32){(it+1).toByte()})
+        assertEquals(tied.spectrumBytesSha256,changedKey.spectrumBytesSha256)
+        assertNotEquals(tied.ordinalScoreSha256,changedKey.ordinalScoreSha256)
+        assertNotEquals(tied.commitManifestSha256,changedKey.commitManifestSha256)
+        val changedGrid=seal("changed-grid.spectrum",listOf(.01,.03,.03,.02,0.0))
+        assertNotEquals(tied.ordinalScoreSha256,changedGrid.ordinalScoreSha256)
+        val zero=seal("zero.spectrum",listOf(0.0,0.0))
+        assertEquals(-1,zero.firstMaximumOrdinal)
+        assertEquals(0.0,zero.rawMaximumSignalResidue,0.0)
+        val corrupt=File(temp.root,"ties.spectrum")
+        HunterFileSpectrum(corrupt,key,4).use { spectrum ->
+            java.io.RandomAccessFile(corrupt,"rw").use { file->file.seek(76);val old=file.read();file.seek(76);file.write(old xor 1) }
+            assertThrows(java.io.IOException::class.java){spectrum.completedOrderEvidence()}
+        }
+        val suffix=File(temp.root,"changed-order.spectrum")
+        HunterFileSpectrum(suffix,key,4).use { spectrum ->
+            File(suffix.path+".scores").appendBytes(byteArrayOf(1))
+            assertThrows(java.io.IOException::class.java){spectrum.completedOrderEvidence()}
+        }
+        val truncated=File(temp.root,"changed-grid.spectrum")
+        HunterFileSpectrum(truncated,key,5).use { spectrum ->
+            java.io.RandomAccessFile(File(truncated.path+".scores"),"rw").use{it.setLength(39)}
+            assertThrows(java.io.IOException::class.java){spectrum.completedOrderEvidence()}
+        }
+    }
+
 }

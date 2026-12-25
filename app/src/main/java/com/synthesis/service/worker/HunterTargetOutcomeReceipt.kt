@@ -25,7 +25,8 @@ internal object HunterTargetOutcomeReceipt {
         "gridDriftDays","discoveryCadences","phaseBins","maxWidthBins","completedAlternatives","requiredAlternatives","blocked",
         "spectrumIdentitySha256","spectrumIdentityScope","scoreEvidenceScope","scoreEvidenceStatus",
         "statisticId","uncensoredSdeStatisticId","algorithmRevision","uncensoredBlsSde","maximumBlsSignalResidue",
-        "weightingMode","detectionStatus","winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm")
+        "weightingMode","detectionStatus","winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm",
+        "gridExecutionScope","gridExecutionScopeSha256","orderedScoreReadbackStatus","orderedScoreReadback","selectedRankRoster")
     fun compactGrid(value: JSONObject): JSONObject = JSONObject().apply {
         gridKeys.forEach { if (value.has(it)) put(it,value.opt(it) ?: JSONObject.NULL) }
     }
@@ -96,6 +97,90 @@ internal object HunterTargetOutcomeReceipt {
             .put("discoveryCadences",discoveryCadences.takeIf { it > 0 } ?: JSONObject.NULL)
     }
 
+    /** Streaming compatibility with the actual sealed selected-rank journal's
+     * ordered decimal raw-bit period roster (newline separated, no final LF). */
+    fun orderedRankPeriodsSha256(periods: Iterable<Double>,checkActive:()->Unit={}): String {
+        val md=MessageDigest.getInstance("SHA-256")
+        var index=0
+        for(period in periods) {
+            if((index and 1023)==0)checkActive()
+            require(period.isFinite() && period>0)
+            if(index>0)md.update(10.toByte())
+            index++
+            md.update(period.toRawBits().toString().toByteArray(Charsets.UTF_8))
+        }
+        checkActive()
+        return md.digest().joinToString(""){"%02x".format(it)}
+    }
+
+    private fun validOrderScope(grid:JSONObject,count:Int):Boolean {
+        val scope=grid.optJSONObject("gridExecutionScope")?:return false
+        return grid.optString("gridExecutionScopeSha256")==canonicalEvidenceSha256(scope) &&
+            scope.optString("schema")=="HUNTER_EXECUTED_GRID_SCOPE_V1" &&
+            scope.optString("bindingStatus")=="PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED" &&
+            scope.optString("discoveryGridInputSha256")==grid.optString("spectrumIdentitySha256") &&
+            listOf("targetInputIdentitySha256","selectedProductPlanSha256","appliedMaskSequenceSha256",
+                "discoveryGridInputSha256","validationSeriesIdentitySha256").all{scope.optString(it).matches(identityPattern)} &&
+            gridCount(scope,"requestedGridPoints")==count &&
+            scope.optString("band")==grid.optString("band") &&
+            scope.optString("algorithmRevision")==grid.optString("algorithmRevision") &&
+            gridCount(scope,"pass")?.let{it>0&&it==gridCount(grid,"pass")&&gridCount(scope,"appliedMaskCount")==it-1}==true &&
+            validGridGeometry(grid) &&
+            gridCount(scope,"phaseBins")?.let{it>=2&&it==gridCount(grid,"phaseBins")}==true &&
+            gridCount(scope,"maxWidthBins")?.let{it>0&&it==gridCount(grid,"maxWidthBins")}==true &&
+            measured(grid,"minimumDays")?.let{it>0&&scope.optString("minimumPeriodBits")==it.toRawBits().toString()}==true &&
+            measured(grid,"maximumDays")?.let{it>(measured(grid,"minimumDays")?:Double.POSITIVE_INFINITY)&&
+                scope.optString("maximumPeriodBits")==it.toRawBits().toString()}==true &&
+            gridCount(scope,"residualDiscoveryCadences")?.let{it>0&&it==gridCount(grid,"discoveryCadences")}==true &&
+            gridCount(scope,"residualValidationCadences")?.let{it>0}==true
+    }
+
+    /** Evidence from the actual persisted complete score sequence, before
+     * cursor advancement or deletion of that input's checkpoint files.
+     * All-zero engine maxima are preserved explicitly as a convention only:
+     * legacy full-grid score words do not record per-trial estimability. */
+    fun withOrderedGridReadback(grid:JSONObject,
+        evidence:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence):JSONObject {
+        require(completedGrid(grid) && evidence.evaluatedOrdinals==gridCount(grid,"requestedGridPoints"))
+        require(listOf(evidence.spectrumBytesSha256,evidence.ordinalScoreSha256,evidence.commitManifestSha256)
+            .all { it.matches(identityPattern) })
+        require(evidence.rawMaximumSignalResidue.isFinite() && evidence.rawMaximumSignalResidue>=0.0 &&
+            (if(evidence.rawMaximumSignalResidue>0.0) evidence.firstMaximumOrdinal in 0 until evidence.evaluatedOrdinals
+                else evidence.firstMaximumOrdinal == -1))
+        val declared = measured(grid,"maximumBlsSignalResidue")
+        require(declared?.toRawBits()==evidence.rawMaximumSignalResidue.toRawBits())
+        require(validOrderScope(grid,evidence.evaluatedOrdinals))
+        val rankable=if(evidence.rawMaximumSignalResidue>0.0)evidence.rawMaximumSignalResidue else null
+        grid.put("orderedScoreReadbackStatus","COMPLETE_COMMITTED_SCORE_WORDS_VERIFIED")
+            .put("orderedScoreReadback",JSONObject()
+                .put("scope","PERSISTED_DESCENDING_PERIOD_ORDINAL_WORDS_NOT_RECOMPUTED_SEARCH_OR_CALIBRATION")
+                .put("evaluatedOrdinals",evidence.evaluatedOrdinals)
+                .put("firstOrdinal",0).put("lastOrdinal",evidence.evaluatedOrdinals-1)
+                .put("spectrumBytesSha256",evidence.spectrumBytesSha256)
+                .put("ordinalScoreSha256",evidence.ordinalScoreSha256)
+                .put("commitManifestSha256",evidence.commitManifestSha256)
+                // Existing worker deletes the target checkpoint after terminal
+                // receipt/cursor commit; this is a readback hash, not an
+                // independently re-readable raw-spectrum archive.
+                .put("sourceBytesRetention","CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT")
+                .put("independentRawReadbackAfterCursorDeletionAvailable",false)
+                .put("firstMaximumOrdinal",evidence.firstMaximumOrdinal.takeIf{it>=0}?:JSONObject.NULL)
+                .put("engineRawMaximumConvention",evidence.rawMaximumSignalResidue)
+                .put("observedPositiveGridMaximum",rankable?:JSONObject.NULL)
+                .put("rawMaximumStatus",if(rankable!=null)"POSITIVE_EXECUTED_SCORE_WORD_MAXIMUM"
+                    else "ALL_ZERO_ENGINE_CONVENTION_ESTIMABILITY_UNAVAILABLE")
+                .put("completeSearchFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false))
+        if (rankable == null) {
+            require(listOf("winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm")
+                .all{grid.has(it)&&grid.isNull(it)})
+            // Do not convert an unestimable spectrum into a calibrated zero.
+            // Retain the immutable raw zero above and the uncalibrated SDE.
+            grid.put("maximumBlsSignalResidue",JSONObject.NULL)
+                .put("scoreEvidenceStatus","GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE")
+        }
+        return grid
+    }
+
     private data class GridLane(val band: String, val statistic: String, val revision: String,
                                 val phaseBins: Int?, val maxWidthBins: Int?)
     private fun lane(grid: JSONObject) = GridLane(grid.optString("band"),grid.optString("statisticId"),
@@ -116,9 +201,52 @@ internal object HunterTargetOutcomeReceipt {
      * receipt. Do not mix other algorithms' scores, certify search-family
      * completion, count nulls, or calculate a probability. A duplicate input
      * identity is reported explicitly rather than silently double-counted. */
+    /** Recheck written readback semantics from receipt, not a reconstruction
+     * of deleted score bytes. Legacy receipts do not acquire a seal. */
+    private fun recordedOrderedGrid(grid:JSONObject):Boolean {
+        val proof=grid.optJSONObject("orderedScoreReadback")?:return false
+        val count=gridCount(grid,"requestedGridPoints")?:return false
+        val raw=measured(proof,"engineRawMaximumConvention")?:return false
+        if(!completedGrid(grid)||!validOrderScope(grid,count)||grid.optString("orderedScoreReadbackStatus")!="COMPLETE_COMMITTED_SCORE_WORDS_VERIFIED"||
+            proof.optString("scope")!="PERSISTED_DESCENDING_PERIOD_ORDINAL_WORDS_NOT_RECOMPUTED_SEARCH_OR_CALIBRATION"||
+            proof.optString("sourceBytesRetention")!="CHECKPOINT_ONLY_NOT_ARCHIVED_BY_TERMINAL_RECEIPT"||
+            proof.opt("independentRawReadbackAfterCursorDeletionAvailable")!=false||
+            gridCount(proof,"evaluatedOrdinals")!=count||gridCount(proof,"firstOrdinal")!=0||
+            gridCount(proof,"lastOrdinal")!=count-1||
+            listOf("spectrumBytesSha256","ordinalScoreSha256","commitManifestSha256").any{!proof.optString(it).matches(identityPattern)}||
+            !proof.has("completeSearchFamilyMaximum")||!proof.isNull("completeSearchFamilyMaximum")||
+            proof.opt("calibrationEligible")!=false)return false
+        return if(raw>0.0) grid.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS" &&
+            gridCount(proof,"firstMaximumOrdinal")?.let{it in 0 until count}==true &&
+            proof.optString("rawMaximumStatus")=="POSITIVE_EXECUTED_SCORE_WORD_MAXIMUM" &&
+            measured(proof,"observedPositiveGridMaximum")?.toRawBits()==raw.toRawBits() &&
+            measured(grid,"maximumBlsSignalResidue")?.toRawBits()==raw.toRawBits()
+        else grid.optString("scoreEvidenceStatus")=="GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE"&&
+            proof.has("firstMaximumOrdinal")&&proof.isNull("firstMaximumOrdinal")&&
+            proof.has("observedPositiveGridMaximum")&&proof.isNull("observedPositiveGridMaximum")&&
+            proof.optString("rawMaximumStatus")=="ALL_ZERO_ENGINE_CONVENTION_ESTIMABILITY_UNAVAILABLE"&&
+            grid.has("maximumBlsSignalResidue")&&grid.isNull("maximumBlsSignalResidue")&&
+            listOf("winnerPeriodDays","winnerEpochBtjd","winnerDurationHours","winnerDepthPpm").all{grid.has(it)&&grid.isNull(it)}
+    }
+
+    /** A complete A grid can be tested by its unchanged operational gate
+     * despite an all-zero word convention whose rank estimability is unknown. */
+    private fun operationalZeroGrid(grid:JSONObject):Boolean =
+        recordedOrderedGrid(grid)&&validGridGeometry(grid)&&
+            grid.optString("scoreEvidenceStatus")=="GRID_ZERO_CONVENTION_ESTIMABILITY_UNAVAILABLE"&&
+            grid.opt("scoreEvidenceScope")==GRID_SCORE_SCOPE&&grid.opt("spectrumIdentityScope")==IDENTITY_SCOPE&&
+            grid.optString("spectrumIdentitySha256").matches(identityPattern)&&
+            grid.opt("statisticId") in setOf("KOTLIN_WEIGHTED_SIGNAL_RESIDUE_V1","KOTLIN_UNWEIGHTED_SIGNAL_RESIDUE_V1")&&
+            grid.opt("uncensoredSdeStatisticId")=="KOTLIN_BLS_GRID_SDE_V1"&&
+            grid.opt("band") in setOf("STANDARD","SHORT_REVIEW_ONLY","ULTRA_REVIEW_ONLY","DENSE_PHASE_REVIEW_ONLY")&&
+            (grid.opt("algorithmRevision") as? String)?.isNotBlank()==true&&
+            measured(grid,"uncensoredBlsSde")!=null
+
     private fun observedBlsScores(grids: List<JSONObject>, pending: JSONObject?): JSONObject {
+        val recordedOrderCount=grids.count(::recordedOrderedGrid)
         val eligible = grids.filter { grid ->
-            completedGrid(grid) && validGridGeometry(grid) &&
+            (!grid.has("orderedScoreReadbackStatus")||recordedOrderedGrid(grid)) &&
+                completedGrid(grid) && validGridGeometry(grid) &&
                 grid.opt("scoreEvidenceScope") == GRID_SCORE_SCOPE &&
                 grid.opt("scoreEvidenceStatus") == "FINITE_UNCENSORED_GRID_STATISTICS" &&
                 grid.opt("spectrumIdentityScope") == IDENTITY_SCOPE &&
@@ -136,7 +264,9 @@ internal object HunterTargetOutcomeReceipt {
             group.map { listOf(lane(it),it.opt("pass"),it.opt("minimumDays"),it.opt("maximumDays"),
                 it.opt("requestedGridPoints"),it.opt("discoveryCadences"),
                 it.opt("discoverySpanDays"),it.opt("validationSpanDays"),it.opt("gridDriftDays"),
-                measured(it,"uncensoredBlsSde"),measured(it,"maximumBlsSignalResidue")) }.distinct().size > 1
+                measured(it,"uncensoredBlsSde"),measured(it,"maximumBlsSignalResidue")) }.distinct().size > 1 ||
+                group.mapNotNull{it.optJSONObject("orderedScoreReadback")?.optString("ordinalScoreSha256")}.distinct().size>1 ||
+                group.mapNotNull{(it.opt("gridExecutionScopeSha256") as? String)}.distinct().size>1
         }
         val usable = if(conflicts == 0) byIdentity.values.map { it.first() } else emptyList()
         val byLane = usable.groupBy(::lane)
@@ -153,6 +283,9 @@ internal object HunterTargetOutcomeReceipt {
             }
         return JSONObject().put("scope",MAXIMA_SCOPE)
             .put("gridReceiptCount",grids.size).put("finiteScoredGridReceiptCount",eligible.size)
+            .put("recordedCompleteOrderGridCount",recordedOrderCount)
+            .put("legacyOrUnavailableOrderGridCount",grids.size-recordedOrderCount)
+            .put("operationalTestedUnrankableZeroGridCount",grids.count(::operationalZeroGrid))
             .put("missingOrInvalidGridScoreReceiptCount",grids.size-eligible.size)
             .put("uniqueFiniteScoredGridInputCount",byIdentity.size)
             .put("duplicateScoredGridInputCount",duplicates)
@@ -724,6 +857,26 @@ internal object HunterTargetOutcomeReceipt {
             return a.toString().toBigDecimalOrNull()?.compareTo(b.toString().toBigDecimalOrNull()?:return false)==0
         return a==b
     }
+
+    /** Exact typed comparison of nested grid evidence after independent JSON
+     * parsing. Objects ignore property order, arrays preserve ordinal order,
+     * numeric scalars follow the existing exact decimal comparison; absent
+     * members and explicit null are distinct, never silently equivalent. */
+    private fun sameGridValue(a:Any?,b:Any?):Boolean {
+        if(a===JSONObject.NULL||b===JSONObject.NULL)return a===JSONObject.NULL&&b===JSONObject.NULL
+        if(a==null||b==null)return a==null&&b==null
+        if(a is JSONObject||b is JSONObject) {
+            if(a !is JSONObject||b !is JSONObject||a.length()!=b.length())return false
+            return a.keys().asSequence().all{key->b.has(key)&&sameGridValue(a.opt(key),b.opt(key))}
+        }
+        if(a is JSONArray||b is JSONArray) {
+            if(a !is JSONArray||b !is JSONArray||a.length()!=b.length())return false
+            return (0 until a.length()).all{i->sameGridValue(a.opt(i),b.opt(i))}
+        }
+        return sameJsonScalar(a,b)
+    }
+    fun sameGridEvidenceFields(a:JSONObject,b:JSONObject):Boolean =
+        gridKeys.all { key->a.has(key)==b.has(key)&&(!a.has(key)||sameGridValue(a.opt(key),b.opt(key))) }
 
     /** Streaming, typed canonical evidence hash. Stable across JSONObject
      * insertion order and numerically identical JSON round trips. The raw
@@ -1315,7 +1468,7 @@ internal object HunterTargetOutcomeReceipt {
                     exactInt(nativeRefit.opt("completedTrials"))==astroRanks.size&&
                     exactInt(nativeRefit.opt("evaluated"))==astroRanks.size&&
                     reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
-                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}&&
+                    reviewGrids.indices.all{i->sameGridEvidenceFields(reviewGrids[i],recordGrids[i])}&&
                     reviewGrids.count{it.optString("band")=="STANDARD"&&exactInt(it.opt("pass"))==exactInt(d.opt("pass"))}==1){
                     verified.put("terminalBranch",if(review.optString("searchTermination")=="A_BELOW_THRESHOLD")"A_BELOW_THRESHOLD" else "LOCAL_B_GATE")
                         .put("terminalGateStatus",review.optString("searchTermination"))
@@ -1352,7 +1505,7 @@ internal object HunterTargetOutcomeReceipt {
                     d.optString("reason")=="MATCHES_PREVIOUS_MASK"&&d.optString("alternativeStatus")=="NOT_EVALUATED_AFTER_DUPLICATE_MASK"&&
                     exactInt(d.opt("pass"))?.let{it>1&&it==exactInt(record.optJSONObject("analysisLaneTrace")?.opt("declaredPasses"))}==true&&
                     reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
-                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}){
+                    reviewGrids.indices.all{i->sameGridEvidenceFields(reviewGrids[i],recordGrids[i])}){
                     val matches=duplicateMaskSignatures(d.optJSONArray("matchedMasks"))
                     val trial=orbitalSignature(d.optJSONObject("dominantTrial"),"trialPeriodDays")
                     if(matches!=null&&trial!=null)
@@ -1368,7 +1521,7 @@ internal object HunterTargetOutcomeReceipt {
                     d.optString("reason")=="HARMONIC_ONLY_NO_RESIDUAL_MASK"&&d.has("localNumericalDecision")&&d.isNull("localNumericalDecision")&&
                     exactInt(d.opt("pass"))?.let{it>0&&it==exactInt(record.optJSONObject("analysisLaneTrace")?.opt("declaredPasses"))}==true&&
                     reviewGrids!=null&&recordGrids!=null&&reviewGrids.size==recordGrids.size&&reviewGrids.isNotEmpty()&&
-                    reviewGrids.indices.all{i->gridKeys.all{key->sameJsonScalar(reviewGrids[i].opt(key),recordGrids[i].opt(key))}}){
+                    reviewGrids.indices.all{i->sameGridEvidenceFields(reviewGrids[i],recordGrids[i])}){
                     val harmonics=trustedHarmonicSignatures(d.optJSONArray("trustedCatalogMatches"))
                     val trial=orbitalSignature(d.optJSONObject("dominantTrial"),"trialPeriodDays")
                     if(harmonics!=null&&trial!=null)
@@ -1441,7 +1594,8 @@ internal object HunterTargetOutcomeReceipt {
         val terminal=event=="WORKER_RETURNED_PRECOMMIT"||event=="CURSOR_COMMITTED"
         val standardTested=arrayObjects(record.optJSONArray("completedGrids")).orEmpty().any{g->
             g.optString("band")=="STANDARD"&&completedGrid(g)&&
-                g.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS"}
+                (g.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS"&&
+                    (!g.has("orderedScoreReadbackStatus")||recordedOrderedGrid(g))||operationalZeroGrid(g))}
         val descriptive=alertEligibleBeforeHistory?.takeIf{terminal&&!excluded&&!mono&&binding!=null&&standardTested&&
             count!=null&&it in 0..count&&decision.startsWith("hunter1|")&&
             "SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE" !in reasons&&
@@ -1592,7 +1746,10 @@ internal object HunterTargetOutcomeReceipt {
         val gridPasses=grids.orEmpty().filter{it.optString("band")=="STANDARD"}.associateBy{exactInt(it.opt("pass"))}
         if(grids==null||gridLanes.size!=grids.size||gridPasses.size!=passes||
             (!isNative&&grids.size!=passes)||
-            observedBlsScores(grids,null).optInt("uniqueFiniteScoredGridInputCount")!=grids.size||
+            observedBlsScores(grids,null).let{ summary ->
+                summary.optInt("uniqueFiniteScoredGridInputCount")+summary.optInt("operationalTestedUnrankableZeroGridCount")
+            }!=grids.size||
+            grids.map{it.optString("spectrumIdentitySha256")}.distinct().size!=grids.size||
             gridPasses.keys.any{it==null||it !in 1..passes})
             why.add("REQUIRED_STANDARD_GRID_UNVERIFIED")
         val lanes=arrayObjects(trace?.optJSONArray("lanes"))
@@ -1696,7 +1853,7 @@ internal object HunterTargetOutcomeReceipt {
                 fun verifyGrid(lane:String){
                     gridsNeeded.add(pass to lane);expect(lane,"GRID_RETURNED_COMPLETE")
                     val raw=gridLanes[pass to lane];val observed=detail(lane)
-                    if(raw==null||observed==null||gridKeys.any{!sameJsonScalar(raw.opt(it),observed.opt(it))})
+                    if(raw==null||observed==null||!sameGridEvidenceFields(raw,observed))
                         why.add("NATIVE_GRID_TRACE_MISMATCH")
                 }
                 for((lane,fixed) in listOf("SHORT_REVIEW_ONLY" to "SHORT_FIXED_B_REVIEW",
@@ -1833,7 +1990,7 @@ internal object HunterTargetOutcomeReceipt {
                     why.add("REFIT_RANKS_NOT_ALL_OBSERVATIONALLY_COMPLETE")
             }
             val standardReceipt=detail("STANDARD");val grid=gridPasses[pass]
-            if(standardReceipt==null||grid==null||gridKeys.any{!sameJsonScalar(standardReceipt.opt(it),grid.opt(it))})
+            if(standardReceipt==null||grid==null||!sameGridEvidenceFields(standardReceipt,grid))
                 why.add("GRID_TRACE_MISMATCH")
             fun verifyKnownMask(mask:JSONObject?,localTrial:String?):String? {
                 val k=knownMask?:return null

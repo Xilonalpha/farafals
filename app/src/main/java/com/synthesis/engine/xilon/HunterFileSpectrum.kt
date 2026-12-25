@@ -192,6 +192,78 @@ internal class HunterFileSpectrum(
         }
     }
 
+    /** Readback seal of the actual committed ordered score words, not a rescan
+     * or proof that an initialized zero corresponds to an estimable box.
+     * Partial prefixes deliberately have no completed score-order seal. */
+    data class CompletedOrderEvidence(val evaluatedOrdinals: Int,
+        val spectrumBytesSha256: String, val ordinalScoreSha256: String,
+        val commitManifestSha256: String, val firstMaximumOrdinal: Int,
+        val rawMaximumSignalResidue: Double)
+
+    @Throws(java.io.IOException::class)
+    fun completedOrderEvidence(checkReadback: () -> Unit = checkActive): CompletedOrderEvidence? {
+        if (count != grid) { checkActive();return null }
+        checkReadback()
+        if (summary.count != count || pending.position() != 0 ||
+            data.length() != count * 8L || manifest.length() != 108L)
+            throw java.io.IOException("Complete score-order seal unavailable")
+        val commit = ByteArray(108)
+        DataInputStream(BufferedInputStream(manifest.inputStream())).use { file ->
+            file.readFully(commit)
+            if(file.read()!=-1)throw java.io.IOException("Complete grid commit length")
+        }
+        val payload = commit.copyOf(76)
+        val header = DataInputStream(ByteArrayInputStream(payload))
+        val storedKey = ByteArray(32).also(header::readFully)
+        val storedGrid = header.readInt()
+        val storedCount = header.readInt()
+        val storedPeak = TessFitsLightCurveEngine.BlsPeak(header.readInt(),header.readDouble(),
+            header.readInt(),header.readInt(),header.readDouble())
+        val storedCrc = header.readLong()
+        if (!MessageDigest.isEqual(commit.copyOfRange(76,108),sha(payload)) ||
+            !storedKey.contentEquals(key) || storedGrid != grid || storedCount != count ||
+            storedPeak != peak || storedCrc != crc.value)
+            throw java.io.IOException("Complete score-order commit mismatch")
+        val content = MessageDigest.getInstance("SHA-256")
+        val ordered = MessageDigest.getInstance("SHA-256")
+        ordered.update("HUNTER_BLS_ORDERED_ORDINAL_SCORE_V1\n".toByteArray(Charsets.UTF_8))
+        ordered.update(key)
+        ordered.update(ByteBuffer.allocate(4).putInt(grid).array())
+        val verified = HunterScorePrefix(resolution)
+        val checkedCrc = CRC32()
+        val block = ByteArray(16_384)
+        val decoded = ByteBuffer.wrap(block)
+        val item = ByteBuffer.allocate(12)
+        var remaining = count * 8L
+        DataInputStream(BufferedInputStream(data.inputStream())).use { file ->
+            while (remaining > 0) {
+                checkReadback()
+                val length = minOf(remaining,block.size.toLong()).toInt()
+                file.readFully(block,0,length)
+                content.update(block,0,length)
+                checkedCrc.update(block,0,length)
+                decoded.clear()
+                decoded.limit(length)
+                while(decoded.hasRemaining()) {
+                    val bits = decoded.getLong()
+                    item.clear()
+                    item.putInt(verified.count).putLong(bits)
+                    ordered.update(item.array())
+                    if (!verified.add(Double.fromBits(bits)))
+                        throw java.io.IOException("Invalid committed score word")
+                }
+                remaining -= length
+            }
+            if (file.read() != -1) throw java.io.IOException("Unexpected score suffix")
+        }
+        checkReadback()
+        if (verified.count != count || !verified.agreesWith(peak) || checkedCrc.value != storedCrc)
+            throw java.io.IOException("Completed ordered spectrum failed readback")
+        fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
+        return CompletedOrderEvidence(count,hex(content.digest()),hex(ordered.digest()),
+            hex(sha(commit)),peak.index,peak.score)
+    }
+
     override fun close() = scores.close()
 
     private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes)

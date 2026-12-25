@@ -672,6 +672,19 @@ internal class HunterSurveyRunner @Inject constructor(
         val rows = mutableListOf<JSONObject>()
         val masks = mutableListOf<HunterEphemeris>()
         val completedGrids = mutableListOf<JSONObject>()
+        // Exact selected product order and observed FITS identities, not an
+        // assertion that every possible adaptive observation plan was searched.
+        val selectedProductsScope = JSONObject().put("scope","SELECTED_AB_PRODUCTS_IN_EXECUTION_ORDER_V1")
+            .put("tic",p.tic).put("campaign",campaign.name).put("seedPair",seedPair)
+            .put("discoveryProducts",org.json.JSONArray(a.sectors.map { sector ->
+                JSONObject().put("sector",sector.product.sector).put("filename",sector.product.filename)
+                    .put("sha256",sector.observation.digest)
+            }))
+            .put("validationProducts",org.json.JSONArray(holdout.sectors.map { sector ->
+                JSONObject().put("sector",sector.product.sector).put("filename",sector.product.filename)
+                    .put("sha256",sector.observation.digest)
+            }))
+        val selectedProductsScopeSha=HunterTargetOutcomeReceipt.canonicalEvidenceSha256(selectedProductsScope)
         var shortBandReview: JSONObject? = null
         var hasReviewBox = false
         fun retainPassReview(review: JSONObject, lane: String): String {
@@ -1125,6 +1138,36 @@ internal class HunterSurveyRunner @Inject constructor(
                     else -> "SHORT_REVIEW_ONLY"
                 }
                 val revision = if (denseReview) "SINTESYS_BLS_512_PHASE_HALF_CELL_V1" else "SINTESYS_BLS_256_PHASE_V1"
+                val appliedMaskSequence=org.json.JSONArray(masks.map { e -> JSONObject()
+                    .put("tic",e.tic).put("periodBits",e.periodDays.toRawBits().toString())
+                    .put("epochBits",e.epochBtjd.toRawBits().toString())
+                    .put("durationHoursBits",e.durationHours.toRawBits().toString()) })
+                val appliedMaskSequenceSha=HunterTargetOutcomeReceipt.canonicalEvidenceSha256(appliedMaskSequence)
+                var spectrumIdentity: ByteArray? = null
+                var gridValidationSeriesIdentity: String? = null
+                fun executionScope() = JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                    .put("tic",p.tic).put("campaign",campaign.name).put("seedPair",seedPair)
+                    .put("targetInputIdentitySha256",sha(inputDigest.toByteArray(Charsets.UTF_8)))
+                    .put("selectedProductPlanSha256",selectedProductsScopeSha)
+                    .put("appliedMaskSequenceSha256",appliedMaskSequenceSha).put("appliedMaskCount",masks.size)
+                    // Explicitly producer-bound only: outer adaptive ordinal
+                    // and mask-transition revalidation is not yet a full
+                    // independently checked search-family contract.
+                    .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                    .put("pass",pass).put("band",band).put("algorithmRevision",revision)
+                    .put("phaseBins",resolution.phaseBins).put("maxWidthBins",resolution.maxWidthBins)
+                    .put("minimumPeriodBits",wanted.minimum.toRawBits().toString())
+                    .put("maximumPeriodBits",wanted.maximum.toRawBits().toString())
+                    .put("requestedGridPoints",wanted.gridPoints)
+                    .put("residualDiscoveryCadences",residualA.size).put("residualValidationCadences",availableB.size)
+                    .put("discoveryGridInputSha256",spectrumIdentity?.joinToString("") { "%02x".format(it) } ?: JSONObject.NULL)
+                    .put("validationSeriesIdentitySha256",gridValidationSeriesIdentity ?: JSONObject.NULL)
+                fun bindGridScope(receipt:JSONObject):JSONObject {
+                    val scope=executionScope()
+                    receipt.put("gridExecutionScope",scope)
+                        .put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+                    return spectrumIdentity?.let { HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(receipt,it) } ?: receipt
+                }
                 state.analysisTrace.note(band,"STARTED_OUTCOME_UNRESOLVED",JSONObject().put("algorithmRevision",revision)
                     .put("requestedGridPoints",wanted.gridPoints).put("minimumDays",wanted.minimum)
                     .put("maximumDays",wanted.maximum).put("phaseBins",resolution.phaseBins)
@@ -1142,11 +1185,12 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("workChunkRenewals",gridWorkChunks.renewals)
                     .put("workLimitScope","DURABLE_COMPUTE_CHUNK_WITH_WALL_TIME_SLICE")
                     .put("limitWork", limit).put("executed", completed == wanted.gridPoints)
-                var spectrumIdentity: ByteArray? = null
                 fun pendingGrid(completed: Int, reason: String, blocked: Boolean = false): PendingGrid {
                     val receipt = gridReceipt(completed).put("reason",reason).put("blocked",blocked)
                         .put("shortPeriodReview",shortBandReview ?: JSONObject.NULL)
-                    val bound = spectrumIdentity?.let { HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(receipt,it) } ?: receipt
+                        .put("orderedScoreReadbackStatus","PENDING_OR_BLOCKED_WITHOUT_COMPLETED_ORDER_SEAL")
+                        .put("orderedScoreReadback",JSONObject.NULL)
+                    val bound = bindGridScope(receipt)
                     state.analysisTrace.note(band,if(blocked) "BLOCKED_GRID" else "PENDING_GRID",HunterTargetOutcomeReceipt.compactGrid(bound))
                     return PendingGrid(bound,completedGrids.toList(),blocked)
                 }
@@ -1167,7 +1211,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     else -> "${pass}-short-ab"
                 }
                 val manifest = File(checkpoints, "$stem.spectrum")
-                val (bls, completeCount) = try {
+                val (bls, completeCount, orderEvidence) = try {
                     checkResources(256 * 8)
                     val old = if (denseReview || manifest.isFile) null else
                         HunterBlsCheckpoint(File(checkpoints, "$stem.bin")).load(key, wanted.gridPoints)
@@ -1176,6 +1220,17 @@ internal class HunterSurveyRunner @Inject constructor(
                         resumeContext.ensureActive()
                         state.checkActive()
                     }.use { spectrum ->
+                        // Same standard-B identity used by the sealed rank
+                        // journal; read only actual fixed residual series for
+                        // custody. If the time slice expires, preserve the
+                        // existing durable A prefix count, not a fictional zero.
+                        gridValidationSeriesIdentity = HunterResumableTransport.sha(HunterBlsCheckpoint.identity(
+                            "HUNTER_FIXED_RANK_B_V1:" + key.joinToString("") { "%02x".format(it) },
+                            pass,wanted.minimum,wanted.maximum,wanted.gridPoints,availableB,
+                            checkActive={
+                                resumeContext.ensureActive();state.checkActive()
+                                if(sliceExpired())throw pendingGrid(spectrum.count,"B_SCOPE_IDENTITY_TIME_SLICE")
+                            }))
                         var output: TessFitsLightCurveEngine.BlsOutput?
                         do {
                             val completed = spectrum.count
@@ -1226,23 +1281,55 @@ internal class HunterSurveyRunner @Inject constructor(
                                 check(spectrum.count==stop && stop>completed)
                             }
                         } while (output == null)
-                        requireNotNull(output) to spectrum.count
+                        val returned = requireNotNull(output)
+                        if(spectrum.count==wanted.gridPoints)checkResources(16_384+108+76+12)
+                        val ordered = spectrum.completedOrderEvidence {
+                            resumeContext.ensureActive();state.checkActive()
+                            if(sliceExpired())throw pendingGrid(spectrum.count,"ORDER_READBACK_TIME_SLICE")
+                        }
+                        if (spectrum.count == wanted.gridPoints &&
+                            (ordered == null || returned.maximumSignalResidue?.toRawBits() !=
+                                ordered.rawMaximumSignalResidue.toRawBits()))
+                            throw IOException("Complete grid raw maximum disagrees with durable score order")
+                        Triple(returned,spectrum.count,ordered)
                     }
                 } catch (e: IOException) {
                     throw HunterResumableTransport.LocalStorage(e)
                 }
                 if (completeCount == wanted.gridPoints) {
-                    val receipt = gridReceipt(wanted.gridPoints).put("discoverySpanDays", baseline)
-                        .put("validationSpanDays", spanB).put("gridDriftDays", wanted.gridDriftDays)
+                    val receipt = bindGridScope(gridReceipt(wanted.gridPoints).put("discoverySpanDays", baseline)
+                        .put("validationSpanDays", spanB).put("gridDriftDays", wanted.gridDriftDays))
                     val winner = bls.diagnosticBox
+                    val ordered = checkNotNull(orderEvidence)
                     val scored=HunterTargetOutcomeReceipt.withCompletedBlsScore(receipt,key,
                         bls.uncensoredSde,bls.maximumSignalResidue,bls.weightingMode,bls.detectionStatus,residualA.size,
                         winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
+                    HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered)
+                    // Only the standard lane feeds the prior A-ranked
+                    // native/alternate refit policy. Hash its existing selected
+                    // lists in exact order, without requesting additional trials.
+                    if (!shortReview && !denseReview) {
+                        val nativePeriods=bls.periodogram.map { it.periodDays }.distinct()
+                        val rankContext=currentCoroutineContext()
+                        val checkRankRoster={
+                            rankContext.ensureActive();state.checkActive()
+                            if(sliceExpired())throw pendingGrid(completeCount,"RANK_ROSTER_DIGEST_TIME_SLICE")
+                        }
+                        scored.put("selectedRankRoster",JSONObject()
+                            .put("scope","A_NOMINATIONS_ONLY_NOT_EXECUTION_OR_INDEPENDENT_SEARCH")
+                            .put("nativeRequestedRanks",nativePeriods.size)
+                            .put("nativeOrderedPeriodBitsSha256",HunterTargetOutcomeReceipt.orderedRankPeriodsSha256(nativePeriods,checkRankRoster))
+                            .put("alternateRequestedRanks",bls.shadowRegionTrials.size)
+                            .put("alternateOrderedPeriodBitsSha256",HunterTargetOutcomeReceipt.orderedRankPeriodsSha256(bls.shadowRegionTrials,checkRankRoster)))
+                    } else scored.put("selectedRankRoster",JSONObject()
+                        .put("scope","NOT_APPLICABLE_TO_THIS_GRID_POLICY"))
                     completedGrids += scored
                     state.analysisTrace.grid(scored)
                 } else {
-                    state.analysisTrace.grid(HunterTargetOutcomeReceipt.withBlsSpectrumIdentity(gridReceipt(completeCount)
-                        .put("detectionStatus",bls.detectionStatus),key))
+                    state.analysisTrace.grid(bindGridScope(gridReceipt(completeCount)
+                        .put("detectionStatus",bls.detectionStatus)
+                        .put("orderedScoreReadbackStatus","GRID_NOT_COMPLETE_OR_INPUT_UNAVAILABLE")
+                        .put("orderedScoreReadback",JSONObject.NULL)))
                 }
                 return Triple(bls, completeCount, key)
             }
@@ -1374,10 +1461,22 @@ internal class HunterSurveyRunner @Inject constructor(
             // Bind the exact residual B series used by the fixed-rank reviews
             // separately from the already sealed discovery grid identity. This is
             // custody only; no B flux participates in nomination or rank score.
-            val rankValidationIdentity by lazy(LazyThreadSafetyMode.NONE) {
-                HunterResumableTransport.sha(HunterBlsCheckpoint.identity(
-                    "HUNTER_FIXED_RANK_B_V1:" + key.joinToString("") { "%02x".format(it) },
-                    pass, standard.minimum, standard.maximum, standard.gridPoints, availableB))
+            val actualStandardGrid=completedGrids.last { it.optString("band")=="STANDARD" &&
+                it.optInt("pass")==pass && it.optString("spectrumIdentitySha256")==key.joinToString(""){"%02x".format(it)} }
+            val rankValidationIdentity=actualStandardGrid.getJSONObject("gridExecutionScope")
+                .getString("validationSeriesIdentitySha256")
+            fun bindSelectedRankEvidence(progress:HunterAlternativeCheckpoint.Progress,nativeBackend:Boolean):JSONObject {
+                val scoreEvidence=progress.discoveryScoreEvidence()
+                val roster=actualStandardGrid.getJSONObject("selectedRankRoster")
+                val prefix=if(nativeBackend)"native" else "alternate"
+                check(scoreEvidence.getInt("requestedRanks")==roster.getInt(prefix+"RequestedRanks"))
+                check(scoreEvidence.optString("orderedRequestedPeriodBitsSha256")==
+                    roster.getString(prefix+"OrderedPeriodBitsSha256"))
+                check(scoreEvidence.optString("validationSeriesIdentitySha256")==rankValidationIdentity)
+                return scoreEvidence.put("originGridInputSha256",actualStandardGrid.getString("spectrumIdentitySha256"))
+                    .put("originGridExecutionScopeSha256",actualStandardGrid.getString("gridExecutionScopeSha256"))
+                    .put("originGridOrdinalScoreSha256",actualStandardGrid.getJSONObject("orderedScoreReadback")
+                        .getString("ordinalScoreSha256"))
             }
             fun reviewPending(reason: String, phase: String, progress: JSONObject = JSONObject()): PendingGrid {
                 val lane=if(phase=="VETTING") "SPATIAL_AND_EXTERNAL_VETTING" else phase
@@ -1434,7 +1533,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 if (!progress.complete) throw reviewPending("ASTROPY_TIME_SLICE","ASTROPY_REFIT",
                     JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
-                val scoreEvidence = progress.discoveryScoreEvidence()
+                val scoreEvidence = bindSelectedRankEvidence(progress,true)
                 return summarizeNativeTrialEvidence(result,progress).put("discoveryScoreEvidence",scoreEvidence)
                     .also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
                     .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)})
@@ -1507,7 +1606,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 }
                 if (!results.complete) throw reviewPending("ALTERNATE_TIME_SLICE","ALTERNATE_REFIT",
                     JSONObject().put("completedAlternatives",results.outcomes.size).put("requiredAlternatives",results.required))
-                val scoreEvidence=results.discoveryScoreEvidence()
+                val scoreEvidence=bindSelectedRankEvidence(results,false)
                 state.analysisTrace.note("ALTERNATE_REFIT","RANKS_RETURNED",JSONObject().put("requested",results.required).put("returned",results.outcomes.size).put("estimable",results.outcomes.count{it.optJSONObject("box")!=null})
                     .put("coveredRanks",results.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,false)})
                     .put("discoveryScoreEvidence",scoreEvidence))
