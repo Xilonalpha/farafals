@@ -1061,6 +1061,151 @@ class HunterBlsCheckpointTest {
         assertTrue(rankEvidence.isNull("completeSearchFamilyMaximum"))
         assertFalse(rankEvidence.getBoolean("calibrationEligible"))
         assertTrue(fixtureRoute.optString("scope").endsWith("ADAPTER_NOT_WORKER_EXECUTION"))
+        // Research-only host JNI substage; ordinary JVM suites do not ship
+        // a host shared library. The dedicated research harness requires the
+        // execution marker, so a missing JNI backend cannot pass that run.
+        if(System.getProperty("sintesys.research.requireNativeRankProof")=="true"){
+            val nativeDeadline=System.nanoTime()+90_000_000_000L
+            fun nativeBudget(){
+                if(System.nanoTime()-nativeDeadline>=0L)
+                    throw java.util.concurrent.CancellationException("Scoped native adapter time budget")
+            }
+            // Exact original top-12 insertion policy, verified independently
+            // by score descending then first ordinal (strict > on ties).
+            // A single linear pass with at most 12 retained ordinals.
+            val nativeOrdinals=ArrayList<Int>(12)
+            for(i in 0 until grid){
+                if((i and 1023)==0)nativeBudget()
+                val j=nativeOrdinals.indexOfFirst{originalPowers[i]>originalPowers[it]}
+                    .let{if(it<0)nativeOrdinals.size else it}
+                if(j<12){
+                    if(nativeOrdinals.size==12)nativeOrdinals.removeAt(11)
+                    nativeOrdinals.add(j,i)
+                }
+            }
+            val orderedNative=result.periodogram.map{it.periodDays}.distinct()
+            assertTrue(orderedNative.isNotEmpty()&&orderedNative.size<=12)
+            assertEquals(orderedNative.map{it.toRawBits()},
+                nativeOrdinals.map{periodAt(it).toRawBits()})
+            assertEquals(nativeOrdinals.map{originalPowers[it].toRawBits()},
+                result.periodogram.map{it.signalResidue.toRawBits()})
+            // Reuse the exact production JNI adapter, never a Kotlin
+            // substitute or the existing Android Bionic shared object.
+            val prepared=checkNotNull(AstropyBls.prepare(a,::nativeBudget)){
+                "Required host JNI preparation unavailable; proof not achieved"
+            }
+            val nativeRoot=File(temp.root,"real-pair-selected-native-adapter").apply{mkdirs()}
+            val nativeLane="ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+            fun nativeJournal()=com.synthesis.service.worker.HunterAlternativeCheckpoint(
+                nativeRoot,hash(key),1,"ASTROPY_NATIVE_REVIEW",orderedNative)
+            val nativeNominations=ArrayList<Long>()
+            val likelihoodA=ArrayList<Double?>()
+            var nativeBCalls=0
+            fun nominateNative(period:Double):org.json.JSONObject{
+                nativeBudget()
+                assertEquals(orderedNative[nativeNominations.size].toRawBits(),period.toRawBits())
+                nativeNominations.add(period.toRawBits())
+                val fit=prepared.fit(period,::nativeBudget)
+                likelihoodA.add(fit?.likelihood)
+                return com.synthesis.service.worker.nativeRankNomination(fit)
+            }
+            val pausedNative=nativeJournal().resumeSealed(validationHash,nativeLane,::nativeBudget,
+                sliceExpired={nativeNominations.isNotEmpty()},nominateA=::nominateNative,
+                evaluateB={error("Native B cannot execute before durable A seal")})
+            assertFalse(pausedNative.complete)
+            assertEquals(orderedNative.size,pausedNative.required)
+            assertTrue(pausedNative.outcomes.isEmpty())
+            assertEquals(listOf(orderedNative.first().toRawBits()),nativeNominations)
+            val firstNativeFile=nativeRoot.walkTopDown().single{it.name=="0-A.json"}
+            val firstNativeA=firstNativeFile.readBytes()
+            assertFalse(nativeRoot.walkTopDown().any{it.name.endsWith("-B.json")})
+            val nativeComplete=nativeJournal().resumeSealed(validationHash,nativeLane,::nativeBudget,
+                sliceExpired={false},nominateA=::nominateNative,evaluateB={geometry->
+                    nativeBudget()
+                    assertArrayEquals(firstNativeA,firstNativeFile.readBytes())
+                    nativeBCalls++;assertTrue(nativeBCalls<=orderedNative.size)
+                    com.synthesis.service.worker.evaluateSealedNativeTrial(geometry,a,b,::nativeBudget){data,p0,t0,d0->
+                        val shape=e.computeOddEvenAndSecondary(data,p0,t0,d0)
+                        PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
+                    }
+                })
+            assertTrue(nativeComplete.complete)
+            assertEquals(orderedNative.map{it.toRawBits()},nativeNominations)
+            assertEquals(orderedNative.size,nativeComplete.outcomes.size)
+            val nativeTested=nativeComplete.outcomes.count{it.optString("outcome")=="BOX_TESTED"}
+            assertTrue("No native estimable A box tested on fixed B",nativeTested>0)
+            assertEquals(nativeTested,nativeBCalls)
+            assertArrayEquals(firstNativeA,firstNativeFile.readBytes())
+            nativeComplete.outcomes.forEachIndexed{i,row->
+                assertEquals(i+1,row.getInt("rank"))
+                assertEquals(orderedNative[i].toRawBits(),row.getDouble("trialPeriodDays").toRawBits())
+                val discovery=row.getJSONObject("discoveryScore")
+                assertEquals(nativeLane,discovery.getString("lane"))
+                assertFalse(discovery.getBoolean("usesHoldoutFlux"))
+                val sealText=row.getString("aSealPayload")
+                assertEquals(row.getString("aSealSha256"),hash(sealText.toByteArray(Charsets.UTF_8)))
+                val wrapper=org.json.JSONObject(sealText)
+                assertEquals("A",wrapper.getString("stage"))
+                assertEquals(orderedNative[i].toRawBits().toString(),wrapper.getString("periodBits"))
+                // Native source exposes conditional likelihood but not the
+                // number of estimable/nonrepresentable template windows.
+                assertTrue(discovery.isNull("estimableTemplateWindows"))
+                assertTrue(discovery.isNull("nonrepresentableTemplateWindows"))
+                val score=likelihoodA[i]
+                if(score==null){
+                    assertEquals("NO_ESTIMABLE_BOX",row.getString("outcome"))
+                    assertEquals("NOT_RUN_NO_ESTIMABLE_A_BOX",row.getString("holdoutEvaluation"))
+                    assertEquals("SCORE_UNAVAILABLE",discovery.getString("scoreStatus"))
+                    assertTrue(discovery.isNull("rawScore"))
+                    assertFalse(row.has("box"))
+                }else{
+                    assertTrue(score.isFinite())
+                    assertEquals("BOX_TESTED",row.getString("outcome"))
+                    assertEquals("FINITE_UNCENSORED_SCORE",discovery.getString("scoreStatus"))
+                    assertEquals(score.toRawBits(),discovery.getDouble("rawScore").toRawBits())
+                    val geometry=discovery.getJSONObject("geometry")
+                    val held=row.getJSONObject("box")
+                    for(field in listOf("periodDays","epochBtjd","durationHours","relativeDepth",
+                        "conditionalDepthError","logLikelihood","conditionalSnr"))
+                        assertEquals(geometry.getDouble(field).toRawBits(),held.getDouble(field).toRawBits())
+                    assertEquals(score.toRawBits(),geometry.getDouble("logLikelihood").toRawBits())
+                    assertEquals("RETURNED_FIXED_A_BOX",row.getString("holdoutEvaluation"))
+                }
+            }
+            val nativeRecovered=nativeJournal().resumeSealed(validationHash,nativeLane,::nativeBudget,
+                sliceExpired={false},nominateA={error("Unexpected native discovery refit on reopen")},
+                evaluateB={error("Unexpected native holdout reevaluation on reopen")})
+            assertTrue(nativeRecovered.complete)
+            assertEquals(nativeComplete.outcomes.map{receipts.canonicalEvidenceSha256(it)},
+                nativeRecovered.outcomes.map{receipts.canonicalEvidenceSha256(it)})
+            val nativeEvidence=nativeComplete.discoveryScoreEvidence()
+                .put("originGridInputSha256",rankGrid.getString("spectrumIdentitySha256"))
+                .put("originGridExecutionScopeSha256",rankGrid.getString("gridExecutionScopeSha256"))
+                .put("originGridOrdinalScoreSha256",rankGrid.getJSONObject("orderedScoreReadback").getString("ordinalScoreSha256"))
+            val nativeProof=receipts.selectedRankPreimage(rankGrid,org.json.JSONArray(nativeComplete.outcomes),
+                nativeEvidence,true,reason="ASTROPY_NATIVE_REVIEW",checkActive=::nativeBudget)
+            assertEquals("RETURNED_SELECTED_RANK_PREIMAGE_AND_A_SEALS_RECONSTRUCTED",nativeProof.getString("status"))
+            assertEquals(orderedNative.size,nativeProof.getInt("returnedRanks"))
+            val nativeOrdinalBytes=java.io.ByteArrayOutputStream()
+            java.io.DataOutputStream(nativeOrdinalBytes).use{out->
+                out.write("HUNTER_SELECTED_RANK_GRID_ORDINALS_V1\n".toByteArray(Charsets.UTF_8))
+                out.write(keyHex.toByteArray(Charsets.US_ASCII))
+                nativeOrdinals.forEachIndexed{i,ordinal->
+                    out.writeInt(ordinal);out.writeLong(orderedNative[i].toRawBits())
+                }
+            }
+            assertEquals(hash(nativeOrdinalBytes.toByteArray()),nativeProof.getString("selectedGridOrdinalAndPeriodBitsSha256"))
+            val summary=com.synthesis.service.worker.summarizeNativeTrialEvidence(org.json.JSONObject(),nativeComplete)
+            val best=checkNotNull(likelihoodA.filterNotNull().maxOrNull())
+            assertEquals(best.toRawBits(),summary.getDouble("logLikelihood").toRawBits())
+            assertEquals(nativeTested,summary.getInt("evaluated"))
+            assertFalse(nativeProof.getBoolean("rawPhotometryPreimageVerified"))
+            assertTrue(nativeEvidence.isNull("completeSearchFamilyMaximum"))
+            assertFalse(nativeEvidence.getBoolean("calibrationEligible"))
+            // This proves the source-equivalent host adapter only. The
+            // worker/original Android binary and whole family remain open.
+            println("REAL_NATIVE_RANK_ADAPTER_SOURCE_EQUIVALENT_PASS_NOT_WORKER_NOT_FAP")
+        }
         // Proof metadata and actual observation files remain local. The
         // existing whole-grid receipt is not upgraded to worker closure.
         assertEquals(beforeReplay,committed.toString())
