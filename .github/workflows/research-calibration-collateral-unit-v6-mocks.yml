@@ -1,0 +1,30 @@
+name: Prospective collateral V6 prior header unit mocks
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-collateral-unit-v6-mocks.yml'
+      - 'research/calibration-collateral-unit-v6/diagnose_units.py'
+      - 'research/calibration-collateral-unit-v6/test_diagnose_units.py'
+      - 'research/calibration-collateral-unit-v6/guard_live.py'
+      - 'research/calibration-collateral-unit-v6/test_guard_live.py'
+      - 'research/calibration-collateral-unit-v6/run_hermetic_mocks.py'
+      - 'research/calibration-collateral-unit-v6/SOURCE-SHA256SUMS.txt'
+      - 'research/calibration-collateral-unit-v6/PREREG-UNIT-V6.md'
+jobs:
+  mocks:
+    if: github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify frozen source bytes and run mock-only suite
+        working-directory: research/calibration-collateral-unit-v6
+        run: |
+          printf '%s  %s\n' 'e2df1cd388f15e9880d0ec0a2b2f7bde95e27c12108062ae5436d20b1ab90ca6' SOURCE-SHA256SUMS.txt '548b38809b0f5d92060442a3812c664934ed11c3631f9b47c8a085c9667fbda5' guard_live.py '3a9b84be6f7763b1b4dc7ecf562b87a939b655c4ff17bbd8be97787bfb163cb6' test_guard_live.py | sha256sum -c -
+          sha256sum -c SOURCE-SHA256SUMS.txt
+          env -u GH_TOKEN -u GITHUB_TOKEN python3 run_hermetic_mocks.py
