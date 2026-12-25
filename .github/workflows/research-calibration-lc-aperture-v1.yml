@@ -1,0 +1,52 @@
+name: Research offline LC aperture metadata v1
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-calibration-lc-aperture-v1.yml'
+      - 'research/calibration-lc-aperture-v1/**'
+permissions:
+  contents: read
+jobs:
+  offline-lc-aperture:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/calibration-lc-aperture-v1
+    env:
+      EXPECTED: '1a2d7ff50fbb98731bcafa04a3d71aeba86a3650923b69fad2b9c6565ec12c1b'
+      PIP_NO_CACHE_DIR: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen source, parser and existing fixture pins
+        run: |
+          set -euo pipefail
+          test "$EXPECTED" = "$(sha256sum SHA256SUMS.txt | awk '{print $1}')"
+          sha256sum --status -c SHA256SUMS.txt
+          echo '79e0ec2c1e98fcc85b0a2110e639f74259202e80fd8c66b9d53626709fbe2398  ../calibration-prospective/fits-integrity-v1/integrity_gate.py' | sha256sum --status -c -
+          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+      - name: Install existing pinned wheels
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/lc-aperture-venv"
+          "$RUNNER_TEMP/lc-aperture-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r requirements-lock.txt
+          "$RUNNER_TEMP/lc-aperture-venv/bin/python" -m pip check
+      - name: Synthetic format-only regressions
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/lc-aperture-venv/bin/python" -m unittest -q test_aperture_gate.py
+      - name: Existing archived LC metadata only
+        run: |
+          set -euo pipefail
+          timeout 45s "$RUNNER_TEMP/lc-aperture-venv/bin/python" aperture_gate.py
+      # No artifact, cache, source query, FITS download, APK or result-summary output.

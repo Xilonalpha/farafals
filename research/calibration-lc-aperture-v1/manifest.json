@@ -1,0 +1,20 @@
+[
+  {
+    "path": "repair_audit/lot101/sample.fits",
+    "blob": "1db3f6ee28d20a6ac42b778474a049b23013e064",
+    "bytes": 2039040,
+    "sha256": "4b2aa5d5584b4cc3f4e56eb6d39476ceb3d9176921d5074915f6dd70e189487e",
+    "tic": 150428135,
+    "sector": 1,
+    "filename": "tess2018206045859-s0001-0000000150428135-0120-s_lc.fits"
+  },
+  {
+    "path": "repair_audit/lot101/sector3.fits",
+    "blob": "f6bc57b574a0fc299a3f0ec32a1173778a0ab554",
+    "bytes": 1998720,
+    "sha256": "8fc37ca3d0e9f065f74505aaad536554b171627792f22bacb442e515603ed241",
+    "tic": 150428135,
+    "sector": 3,
+    "filename": "tess2018263035959-s0003-0000000150428135-0123-s_lc.fits"
+  }
+]
