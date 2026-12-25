@@ -1,0 +1,99 @@
+name: Research archived exact DEB unit coordinate parity V1 no APK
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - 'research/fpp-deb-unit-parity-v1/**'
+      - '.github/workflows/research-fpp-deb-unit-parity-v1.yml'
+permissions:
+  contents: read
+jobs:
+  public-archive-only:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.event_name == 'push' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMBA_NUM_THREADS: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INPUT: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen protocol, exact reused source, prior results and archive
+        run: |
+          set -euo pipefail
+          echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          echo 'ae83f9cd10083dcfd505d7864b5b6261629c013973da0b01b1a6901c0e8d9b1f  research/fpp-evidence-convergence-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          echo '8ca3a137c3d9361c6c6dd6f71495d137628b4cd5103dd26171be18c9653c49a2  research/fpp-secondary-coverage-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          echo '21a0b3749a2ddf244e2b763371e3aec5d97e85608f830cb6eb22dacb0f2fcb94  research/fpp-secondary-coverage-results-20261225/RESULT.json' | sha256sum -c -
+          echo 'd8579880076a04fb3bd85398c6a5611919df9202cfeb473786da9fd677136024  research/fpp-evidence-convergence-results-20261225/RESULT.json' | sha256sum -c -
+          python -B -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+          PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
+          umask 077
+          mkdir "$RUNNER_TEMP/deb-parity-wheel"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$RUNNER_TEMP/deb-parity-wheel/requirements.txt"
+      - name: Install original pinned wheel and archived exact dependency versions
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/deb-parity-wheel"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' >"$D/install.log" 2>&1 || { echo ORIGINAL_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+          echo ARCHIVED_DEPENDENCY_INSTALL_COMPLETE
+      - name: Five exact source and deterministic coordinate regressions
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/deb-parity-wheel"
+          timeout 60s python -B research/fpp-deb-unit-parity-v1/test_deb_transform.py >"$D/synthetic.log" 2>&1 || { echo DEB_COORDINATE_TEST_FAILED; exit 1; }
+          grep -Eq '^Ran 5 tests ' "$D/synthetic.log"
+          grep -Fxq 'OK' "$D/synthetic.log"
+          echo EXACT_DEB_COORDINATE_5_OF_5_PASS
+      - name: Exact raw DEB and DEBx2P physical-integrand parity on archived input only
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/deb-parity-wheel"
+          rc=0
+          timeout 120s python -B research/fpp-deb-unit-parity-v1/run_deb_parity.py >"$D/result.json" 2>"$D/model.log" || rc=$?
+          if test "$rc" -eq 124; then echo DEB_PARITY_BUDGET_EXPIRED; exit 1; fi
+          test -s "$D/result.json" || { echo DEB_PARITY_NO_RESULT; exit 1; }
+          test "$(wc -c <"$D/result.json")" -le 16384
+          python -B - "$D/result.json" <<'PY'
+          import hashlib,json,sys
+          raw=open(sys.argv[1],"rb").read()
+          x=json.loads(raw)
+          assert x.get("calibrated_fap") is None and x.get("calibrated_fpp") is None and x.get("calibrated_nfpp") is None
+          assert x.get("actual_provider_requests")==0
+          assert set(x["denied_audit_events"])=={"import_socket","import_child","other_socket","other_child"}
+          if x["outcome"]=="COMPLETE_RAW_INTEGRAND_PARITY_ONLY":
+              assert x["denied_audit_events"]["other_socket"]==x["denied_audit_events"]["other_child"]==0
+              assert x["raw_weights_serialized"] is False and x["raw_fits_reopened"] is False
+              assert x["new_evidence_estimator_executed"] is False and x["original_physical_model_parity_executed"] is True
+              assert x["bound_original_archive_metadata_and_dilution_exact"] is True
+              assert x["unit_dimension"]==5 and x["seed"]==70413 and x["original_N_each_arm"]==4096
+              assert x["original_filtered_companions"]==353 and x["original_uniform_discrete_support_count"]==352
+              assert x["total_requested_latent_rows_including_zero_geometry"]==24582
+              assert len(x["arms"])==2 and all(r["rng_replay_exact"] and r["target_limb_darkening_exact"] for r in x["arms"])
+              assert x["total_pytransit_forward_parameter_rows_including_primary_secondary"]==2*x["total_likelihood_parameter_rows_including_shape_padding"]
+              print("RESULT_SHA256",hashlib.sha256(raw).hexdigest())
+          print(json.dumps(x,sort_keys=True,allow_nan=False))
+          PY
+          test "$rc" -eq 0
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
