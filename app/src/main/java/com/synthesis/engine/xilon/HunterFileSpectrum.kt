@@ -307,58 +307,7 @@ internal class HunterFileSpectrum(
         // Resume by reading the actual committed source and comparing the
         // existing partial prefix, never trusting the length or stale bytes.
         // Partial bytes are disposable copies; the original checkpoint stays.
-        RandomAccessFile(partial.toFile(),"rw").use { out ->
-            try {
-                if (out.length() > descriptor.bytes) out.setLength(0)
-                val existing = out.length()
-                checkSpace(descriptor.bytes - existing)
-                val block = ByteArray(16_384)
-                val compared = ByteArray(block.size)
-                var position = 0L
-                var matchingPrefix = true
-                fun accept(buffer: ByteArray, length: Int) {
-                    checkReadback()
-                    out.seek(position)
-                    if (matchingPrefix && position+length <= existing) {
-                        out.readFully(compared,0,length)
-                        if ((0 until length).all { compared[it]==buffer[it] }) {
-                            position += length
-                            return
-                        }
-                    }
-                    if (matchingPrefix) {
-                        // Only the uncommitted copied suffix can be discarded.
-                        out.setLength(position)
-                        checkSpace(descriptor.bytes-position)
-                        matchingPrefix=false
-                    }
-                    out.seek(position)
-                    out.write(buffer,0,length)
-                    position += length
-                }
-                DataInputStream(BufferedInputStream(manifest.inputStream())).use { input ->
-                    input.readFully(block,0,108)
-                    if(input.read()!=-1)throw java.io.IOException("Archive manifest length")
-                    accept(block,108)
-                }
-                DataInputStream(BufferedInputStream(data.inputStream())).use { input ->
-                    var left=grid*8L
-                    while(left>0) {
-                        val n=minOf(left,block.size.toLong()).toInt()
-                        input.readFully(block,0,n)
-                        accept(block,n)
-                        left-=n
-                    }
-                    if(input.read()!=-1)throw java.io.IOException("Archive score suffix")
-                }
-                if(position!=descriptor.bytes || out.length()!=descriptor.bytes)
-                    throw java.io.IOException("Incomplete retained-grid copy")
-            } finally {
-                // A normal cancellation/yield preserves the verified-prefix
-                // copy. Process death is handled by byte comparison on retry.
-                out.fd.sync()
-            }
-        }
+        copyExactArchiveParts(partial,manifest,108,data,grid*8L,descriptor.bytes,checkSpace,checkReadback)
         verifyArchivedBytes(partial,key,grid,resolution,evidence,checkReadback)
         checkReadback()
         // The survey worker already serializes execution with its mutex.
@@ -371,6 +320,77 @@ internal class HunterFileSpectrum(
         return result
     }
 
+    /** Shared bounded copying; a partial copy is never authoritative. */
+    private fun copyExactArchiveParts(partial:java.nio.file.Path,first:File,firstBytes:Int,
+        second:File,secondBytes:Long,totalBytes:Long,checkSpace:(Long)->Unit,checkReadback:()->Unit) {
+        require(firstBytes in 1..16_384 && secondBytes>=0 && totalBytes==firstBytes.toLong()+secondBytes)
+        if(!Files.isRegularFile(first.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+            !Files.isRegularFile(second.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+            first.length()!=firstBytes.toLong()||second.length()!=secondBytes)
+            throw java.io.IOException("Archive source type or length changed")
+        if(Files.exists(partial,java.nio.file.LinkOption.NOFOLLOW_LINKS)&&
+            !Files.isRegularFile(partial,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            throw java.io.IOException("Invalid retained archive partial type")
+        java.nio.channels.FileChannel.open(partial,java.nio.file.StandardOpenOption.READ,
+            java.nio.file.StandardOpenOption.WRITE,java.nio.file.StandardOpenOption.CREATE,
+            java.nio.file.LinkOption.NOFOLLOW_LINKS).use { out ->
+            try {
+                if (out.size() > totalBytes) out.truncate(0)
+                val existing = out.size()
+                checkSpace(totalBytes - existing)
+                val block = ByteArray(16_384)
+                val compared = ByteArray(block.size)
+                var position = 0L
+                var matchingPrefix = true
+                fun accept(buffer: ByteArray, length: Int) {
+                    checkReadback()
+                    out.position(position)
+                    if (matchingPrefix && position+length <= existing) {
+                        val target=ByteBuffer.wrap(compared,0,length)
+                        while(target.hasRemaining())if(out.read(target)<=0)
+                            throw java.io.IOException("Archive partial prefix read incomplete")
+                        if ((0 until length).all { compared[it]==buffer[it] }) {
+                            position += length
+                            return
+                        }
+                    }
+                    if (matchingPrefix) {
+                        // Only the uncommitted copied suffix can be discarded.
+                        out.truncate(position)
+                        checkSpace(totalBytes-position)
+                        matchingPrefix=false
+                    }
+                    out.position(position)
+                    val source=ByteBuffer.wrap(buffer,0,length)
+                    while(source.hasRemaining())if(out.write(source)<=0)
+                        throw java.io.IOException("Archive partial copy made no progress")
+                    position += length
+                }
+                DataInputStream(BufferedInputStream(Files.newInputStream(first.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use { input ->
+                    input.readFully(block,0,firstBytes)
+                    if(input.read()!=-1)throw java.io.IOException("Archive manifest length")
+                    accept(block,firstBytes)
+                }
+                DataInputStream(BufferedInputStream(Files.newInputStream(second.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use { input ->
+                    var left=secondBytes
+                    while(left>0) {
+                        val n=minOf(left,block.size.toLong()).toInt()
+                        input.readFully(block,0,n)
+                        accept(block,n)
+                        left-=n
+                    }
+                    if(input.read()!=-1)throw java.io.IOException("Archive score suffix")
+                }
+                if(position!=totalBytes || out.size()!=totalBytes)
+                    throw java.io.IOException("Incomplete retained-grid copy")
+            } finally {
+                // A normal cancellation/yield preserves the verified-prefix
+                // copy. Process death is handled by byte comparison on retry.
+                out.force(true)
+            }
+        }
+    }
+
     companion object {
         private fun archiveHex(bytes:ByteArray)=bytes.joinToString(""){"%02x".format(it)}
         private fun archiveSha(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes)
@@ -381,6 +401,45 @@ internal class HunterFileSpectrum(
             val id=archiveHex(archiveSha(("HUNTER_BLS_RETAINED_RAW_V1\n"+
                 evidence.commitManifestSha256+"\n"+evidence.spectrumBytesSha256).toByteArray(Charsets.UTF_8)))
             return CompletedOrderArchive(id,108L+8L*evidence.evaluatedOrdinals)
+        }
+
+        fun windowStatusArchiveDescriptor(ordered:CompletedOrderEvidence,
+            evidence:WindowCountEvidence):CompletedWindowStatusArchive {
+            require(evidence.evaluatedOrdinals==ordered.evaluatedOrdinals&&
+                evidence.scoreManifestSha256==ordered.commitManifestSha256&&
+                listOf(evidence.statusOrderSha256,evidence.statusCommitSha256,evidence.statusBytesSha256)
+                    .all{it.matches(Regex("[0-9a-f]{64}"))})
+            val partition=listOf(evidence.positiveFiniteOrdinals,evidence.estimableZeroOrdinals,
+                evidence.noEstimableWindowOrdinals,evidence.untrustworthyOrdinals,evidence.unknownOrdinals)
+            require(partition.all{it>=0}&&partition.sumOf{it.toLong()}==evidence.evaluatedOrdinals.toLong()&&
+                listOf(evidence.arithmeticInvalidOrdinals,evidence.nonrepresentableWindowOrdinals,
+                    evidence.inconsistentPositiveOrdinals).all{it in 0..evidence.untrustworthyOrdinals}&&
+                evidence.finiteInformationWindows>=0&&evidence.nonrepresentableWindows>=0)
+            val scoreArchive=archiveDescriptor(ordered)
+            val id=archiveHex(archiveSha(("HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1\n"+
+                scoreArchive.identitySha256+"\n"+evidence.statusCommitSha256+"\n"+evidence.statusBytesSha256)
+                .toByteArray(Charsets.UTF_8)))
+            return CompletedWindowStatusArchive(id,104L+12L*evidence.evaluatedOrdinals,
+                scoreArchive.identitySha256,evidence.statusCommitSha256,evidence.statusBytesSha256)
+        }
+
+        private fun windowStatusArchivePath(root:File,descriptor:CompletedWindowStatusArchive)=root.toPath()
+            .resolve("ordered-window-counts-v1").resolve(descriptor.identitySha256.take(2))
+            .resolve(descriptor.identitySha256+".bin")
+
+        /** Reopen exact status and existing score archives, after checkpoint
+         * deletion if needed. No backfill or calibrated statistic. */
+        @Throws(java.io.IOException::class)
+        fun verifyCompletedWindowStatusArchive(root:File,key:ByteArray,grid:Int,resolution:HunterBlsResolution,
+            ordered:CompletedOrderEvidence,evidence:WindowCountEvidence,checkReadback:()->Unit={}):CompletedWindowStatusArchive {
+            require(key.size==32&&grid==ordered.evaluatedOrdinals)
+            val descriptor=windowStatusArchiveDescriptor(ordered,evidence)
+            // Independently verify the existing full score seal as well,
+            // including ordered ordinal hash, CRC and first-maximum geometry.
+            verifyCompletedOrderArchive(root,key,grid,resolution,ordered,checkReadback)
+            WindowStatusJournal.verifyArchived(windowStatusArchivePath(root,descriptor),
+                archivePath(root,archiveDescriptor(ordered)),key,grid,resolution,ordered,evidence,checkReadback)
+            return descriptor
         }
 
         private fun archivePath(root:File,descriptor:CompletedOrderArchive)=root.toPath()
@@ -476,11 +535,44 @@ internal class HunterFileSpectrum(
         // a disjoint ordinal partition, and their sum is evaluatedOrdinals.
         val arithmeticInvalidOrdinals: Int, val nonrepresentableWindowOrdinals: Int,
         val inconsistentPositiveOrdinals: Int, val finiteInformationWindows: Long,
-        val nonrepresentableWindows: Long) {
+        val nonrepresentableWindows: Long, val statusBytesSha256:String,
+        val statusCommitSha256:String) {
         // Explicitly a checkpoint proof, not an archived family maximum.
         val allOrdinalsStatusKnownAndArithmeticValid get() =
             unknownOrdinals == 0 && untrustworthyOrdinals == 0 &&
                 positiveFiniteOrdinals + estimableZeroOrdinals + noEstimableWindowOrdinals == evaluatedOrdinals
+    }
+
+    /** Separate immutable status bytes; the linked score archive is not copied. */
+    data class CompletedWindowStatusArchive(val identitySha256:String,val bytes:Long,
+        val scoreArchiveIdentitySha256:String,val statusCommitSha256:String,val statusBytesSha256:String)
+
+    @Throws(java.io.IOException::class)
+    fun archiveCompletedWindowCounts(root:File,ordered:CompletedOrderEvidence,scoreArchive:CompletedOrderArchive,
+        evidence:WindowCountEvidence,checkSpace:(Long)->Unit={},checkReadback:()->Unit=checkActive):CompletedWindowStatusArchive {
+        require(count==grid&&windowJournal!=null&&ordered.evaluatedOrdinals==grid&&
+            scoreArchive==archiveDescriptor(ordered))
+        val descriptor=windowStatusArchiveDescriptor(ordered,evidence)
+        val destination=windowStatusArchivePath(root,descriptor)
+        val parent=checkNotNull(destination.parent)
+        Files.createDirectories(parent)
+        val partial=parent.resolve(destination.fileName.toString()+".part")
+        fun verifyStored()=verifyCompletedWindowStatusArchive(root,key,grid,resolution,ordered,evidence,checkReadback)
+        if(Files.exists(destination,java.nio.file.LinkOption.NOFOLLOW_LINKS)){
+            val checked=verifyStored();Files.deleteIfExists(partial);return checked
+        }
+        checkReadback()
+        val commit=File(manifest.path+".window-commit-"+evidence.scoreManifestSha256)
+        val status=File(manifest.path+".window-counts")
+        copyExactArchiveParts(partial,commit,104,status,grid*12L,descriptor.bytes,checkSpace,checkReadback)
+        WindowStatusJournal.verifyArchived(partial,archivePath(root,scoreArchive),key,grid,resolution,
+            ordered,evidence,checkReadback)
+        checkReadback()
+        if(!Files.exists(destination,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+            Files.move(partial,destination,StandardCopyOption.ATOMIC_MOVE)
+        val checked=verifyStored()
+        Files.deleteIfExists(partial)
+        return checked
     }
 
     private class WindowStatusJournal private constructor(
@@ -563,10 +655,7 @@ internal class HunterFileSpectrum(
                 catch(_:java.io.IOException){null}?:return null
             if(!MessageDigest.isEqual(checked.chain,sealed.second)||
                 !MessageDigest.isEqual(checked.chain,chain))return null
-            return WindowCountEvidence(count,hex(checked.chain),hex(digest(scoreCommit)),
-                checked.positive,checked.zero,checked.noWindow,checked.invalid,checked.unknown,
-                checked.arithmeticInvalid,checked.nonrepOrdinals,checked.inconsistentPositive,
-                checked.finiteWindows,checked.nonrepWindows)
+            return checked.evidence(count,hex(digest(scoreCommit)),sealed.sha256)
         }
 
         override fun close()=file.close()
@@ -598,7 +687,8 @@ internal class HunterFileSpectrum(
             private fun valid(finite:Int,nonrep:Int,flag:Int,maxWindows:Int):Boolean =
                 (finite==-1&&nonrep==-1&&flag==-1)||
                     (finite>=0&&nonrep>=0&&finite.toLong()+nonrep<=maxWindows&&flag in 0..1)
-            private fun readCommit(manifest:File,scoreCommit:ByteArray,count:Int):Pair<File,ByteArray>? {
+            private data class StatusCommit(val first:File,val second:ByteArray,val sha256:String)
+            private fun readCommit(manifest:File,scoreCommit:ByteArray,count:Int):StatusCommit? {
                 val scoreHash=digest(scoreCommit)
                 val path=commitPath(manifest,scoreHash)
                 val contents=readExact(path,104)?:return null
@@ -609,50 +699,118 @@ internal class HunterFileSpectrum(
                 if(b.int!=MAGIC)return null
                 b.get(storedHash)
                 if(!MessageDigest.isEqual(storedHash,scoreHash)||b.int!=count)return null
-                return path to ByteArray(32).also{b.get(it)}
+                return StatusCommit(path,ByteArray(32).also{b.get(it)},hex(digest(contents)))
             }
             private data class Replay(val chain:ByteArray,var positive:Int=0,var zero:Int=0,
                 var noWindow:Int=0,var invalid:Int=0,var unknown:Int=0,
                 val arithmeticInvalid:Int=0,val nonrepOrdinals:Int=0,val inconsistentPositive:Int=0,
-                var finiteWindows:Long=0,val nonrepWindows:Long=0)
+                var finiteWindows:Long=0,val nonrepWindows:Long=0,
+                val statusBytesSha256:String,val scoreBytesSha256:String) {
+                fun evidence(count:Int,scoreManifestSha:String,statusCommitSha:String)=WindowCountEvidence(
+                    count,hex(chain),scoreManifestSha,positive,zero,noWindow,invalid,unknown,
+                    arithmeticInvalid,nonrepOrdinals,inconsistentPositive,finiteWindows,nonrepWindows,
+                    statusBytesSha256,statusCommitSha)
+            }
             private fun replay(status:File,scores:File,key:ByteArray,grid:Int,count:Int,maxWindows:Int,
                 checkActive:()->Unit,exactEof:Boolean=false):Replay? {
                 if(!Files.isRegularFile(status.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS)||
                     status.length()<12L*count||scores.length()<8L*count)return null
+                DataInputStream(BufferedInputStream(Files.newInputStream(status.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{a->
+                    DataInputStream(BufferedInputStream(Files.newInputStream(scores.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{b->
+                        return replayWords(a,b,key,grid,count,maxWindows,checkActive,exactEof)
+                    }
+                }
+            }
+
+            // Both inputs are positioned at the first raw word, whether from
+            // live checkpoint files or independently retained archives.
+            private fun replayWords(a:DataInputStream,b:DataInputStream,key:ByteArray,grid:Int,count:Int,
+                maxWindows:Int,checkActive:()->Unit,exactEof:Boolean):Replay? {
                 var chain=initial(key,grid)
                 val md=MessageDigest.getInstance("SHA-256")
                 val word=ByteBuffer.allocate(24)
+                val statusDigest=MessageDigest.getInstance("SHA-256")
+                val scoreDigest=MessageDigest.getInstance("SHA-256")
+                val statusWord=ByteBuffer.allocate(12)
+                val scoreWord=ByteBuffer.allocate(8)
                 var positive=0;var zero=0;var noWindow=0;var invalid=0;var unknown=0
                 var arithmeticInvalid=0;var nonrepOrdinals=0;var inconsistentPositive=0
                 var totalFinite=0L;var totalNonrep=0L
-                DataInputStream(BufferedInputStream(Files.newInputStream(status.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{a->
-                    DataInputStream(BufferedInputStream(Files.newInputStream(scores.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{b->
-                        repeat(count){ordinal->
-                            if((ordinal and 1023)==0)checkActive()
-                            val finite=a.readInt();val nonrep=a.readInt();val flag=a.readInt();val bits=b.readLong()
-                            val score=Double.fromBits(bits)
-                            if(!score.isFinite()||score<0||!valid(finite,nonrep,flag,maxWindows))return null
-                            chain=step(md,word,chain,ordinal,bits,finite,nonrep,flag)
-                            if(flag<0)unknown++ else {
-                                totalFinite+=finite;totalNonrep+=nonrep
-                                if(flag!=0)arithmeticInvalid++
-                                if(nonrep>0)nonrepOrdinals++
-                                if(score>0&&finite==0)inconsistentPositive++
-                                when {
-                                    flag!=0||nonrep>0||score>0&&finite==0->invalid++
-                                    score>0->positive++
-                                    finite>0->zero++
-                                    else->noWindow++
-                                }
-                            }
+                repeat(count){ordinal->
+                    if((ordinal and 1023)==0)checkActive()
+                    val finite=a.readInt();val nonrep=a.readInt();val flag=a.readInt();val bits=b.readLong()
+                    val score=Double.fromBits(bits)
+                    if(!score.isFinite()||score<0||!valid(finite,nonrep,flag,maxWindows))return null
+                    // Fixed big-endian Int/Long words are a byte-exact bijection.
+                    statusWord.clear();statusWord.putInt(finite).putInt(nonrep).putInt(flag)
+                    scoreWord.clear();scoreWord.putLong(bits)
+                    statusDigest.update(statusWord.array());scoreDigest.update(scoreWord.array())
+                    chain=step(md,word,chain,ordinal,bits,finite,nonrep,flag)
+                    if(flag<0)unknown++ else {
+                        totalFinite+=finite;totalNonrep+=nonrep
+                        if(flag!=0)arithmeticInvalid++
+                        if(nonrep>0)nonrepOrdinals++
+                        if(score>0&&finite==0)inconsistentPositive++
+                        when {
+                            flag!=0||nonrep>0||score>0&&finite==0->invalid++
+                            score>0->positive++
+                            finite>0->zero++
+                            else->noWindow++
                         }
-                        if(exactEof&&(a.read()!=-1||b.read()!=-1))return null
                     }
                 }
+                if(exactEof&&(a.read()!=-1||b.read()!=-1))return null
                 checkActive()
                 return Replay(chain,positive,zero,noWindow,invalid,unknown,
-                    arithmeticInvalid,nonrepOrdinals,inconsistentPositive,totalFinite,totalNonrep)
+                    arithmeticInvalid,nonrepOrdinals,inconsistentPositive,totalFinite,totalNonrep,
+                    hex(statusDigest.digest()),hex(scoreDigest.digest()))
             }
+
+            /** Validate both independent byte streams together without
+             * materializing scores or status arrays. The score archive's
+             * manifest and raw SHA must match the previously sealed proof;
+             * the original HWC1 commit selects the exact count+chain. */
+            fun verifyArchived(statusPath:java.nio.file.Path,scorePath:java.nio.file.Path,key:ByteArray,
+                grid:Int,resolution:HunterBlsResolution,ordered:CompletedOrderEvidence,
+                expected:WindowCountEvidence,checkReadback:()->Unit) {
+                checkReadback()
+                if(!Files.isRegularFile(statusPath,java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+                    !Files.isRegularFile(scorePath,java.nio.file.LinkOption.NOFOLLOW_LINKS)||
+                    Files.size(statusPath)!=104L+12L*grid||Files.size(scorePath)!=108L+8L*grid)
+                    throw java.io.IOException("Missing or invalid retained status/score archive length")
+                DataInputStream(BufferedInputStream(Files.newInputStream(statusPath,java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{a->
+                    DataInputStream(BufferedInputStream(Files.newInputStream(scorePath,java.nio.file.LinkOption.NOFOLLOW_LINKS))).use{b->
+                        val statusCommit=ByteArray(104).also(a::readFully)
+                        val scoreCommit=ByteArray(108).also(b::readFully)
+                        val scoreHash=digest(scoreCommit)
+                        val statusPayload=statusCommit.copyOf(72)
+                        val scorePayload=scoreCommit.copyOf(76)
+                        if(hex(digest(statusCommit))!=expected.statusCommitSha256||
+                            !MessageDigest.isEqual(digest(statusPayload),statusCommit.copyOfRange(72,104))||
+                            hex(scoreHash)!=ordered.commitManifestSha256||
+                            !MessageDigest.isEqual(digest(scorePayload),scoreCommit.copyOfRange(76,108)))
+                            throw java.io.IOException("Retained status/score manifest digest")
+                        val sh=ByteBuffer.wrap(scorePayload)
+                        val storedKey=ByteArray(32).also{sh.get(it)}
+                        if(!storedKey.contentEquals(key)||sh.int!=grid||sh.int!=grid||
+                            sh.int!=ordered.firstMaximumOrdinal||sh.long!=ordered.rawMaximumSignalResidue.toRawBits())
+                            throw java.io.IOException("Retained status linked score identity")
+                        val wh=ByteBuffer.wrap(statusPayload)
+                        if(wh.int!=MAGIC)throw java.io.IOException("Retained status commit magic")
+                        val storedScoreHash=ByteArray(32).also{wh.get(it)}
+                        if(!MessageDigest.isEqual(storedScoreHash,scoreHash)||wh.int!=grid)
+                            throw java.io.IOException("Retained status commit score selector")
+                        val storedChain=ByteArray(32).also{wh.get(it)}
+                        val replay=replayWords(a,b,key,grid,grid,resolution.phaseBins*resolution.maxWidthBins,
+                            checkReadback,true)?:throw java.io.IOException("Retained invalid status or score words")
+                        val actual=replay.evidence(grid,hex(scoreHash),hex(digest(statusCommit)))
+                        if(!MessageDigest.isEqual(replay.chain,storedChain)||actual!=expected||
+                            replay.scoreBytesSha256!=ordered.spectrumBytesSha256)
+                            throw java.io.IOException("Retained status chain/word/count mismatch")
+                    }
+                }
+            }
+
             fun open(manifest:File,scores:File,key:ByteArray,grid:Int,count:Int,maxWindows:Int,
                 checkActive:()->Unit):WindowStatusJournal? {
                 val status=File(manifest.path+".window-counts")

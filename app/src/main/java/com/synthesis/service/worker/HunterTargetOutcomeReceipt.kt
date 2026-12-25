@@ -284,6 +284,131 @@ internal object HunterTargetOutcomeReceipt {
             archive.optString("scope")=="RAW_BYTE_CUSTODY_NOT_SEARCH_RECONSTRUCTION"
     }
 
+    /** Separate status archive declaration. Unknown/invalid ordinals retain
+     * their observed status, never a rank or a calibrated statistic. */
+    fun withRetainedWindowStatus(grid:JSONObject,evidence:com.synthesis.engine.xilon.HunterFileSpectrum.WindowCountEvidence?,
+        archive:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedWindowStatusArchive?):JSONObject {
+        require((evidence==null)==(archive==null)&&recordedOrderedGrid(grid))
+        val proof=JSONObject().put("schema","HUNTER_WINDOW_COUNT_RETAINED_SUMMARY_V2")
+            .put("scope","COUPLED_STATUS_AND_SCORE_RAW_CUSTODY_NOT_SEARCH_RECONSTRUCTION")
+            .put("status",if(evidence==null)"UNAVAILABLE_LEGACY_OR_UNVERIFIED_PREFIX"
+                else "INDEPENDENT_RAW_STATUS_ARCHIVE_VERIFIED")
+            .put("rankableStatistic",JSONObject.NULL).put("calibrationEligible",false)
+            .put("rawStatusArchive",JSONObject.NULL)
+        if(evidence!=null&&archive!=null){
+            val order=grid.getJSONObject("orderedScoreReadback")
+            val count=checkNotNull(gridCount(grid,"requestedGridPoints"))
+            val raw=checkNotNull(measured(order,"engineRawMaximumConvention"))
+            require(archive==com.synthesis.engine.xilon.HunterFileSpectrum.windowStatusArchiveDescriptor(
+                archiveOrderEvidence(order,count,raw),evidence))
+            require(order.optJSONObject("rawArchive")?.optString("identitySha256")==archive.scoreArchiveIdentitySha256)
+            proof.put("scoreManifestSha256",evidence.scoreManifestSha256)
+                .put("statusOrderSha256",evidence.statusOrderSha256).put("evaluatedOrdinals",evidence.evaluatedOrdinals)
+                .put("positiveFiniteOrdinals",evidence.positiveFiniteOrdinals)
+                .put("estimableZeroOrdinals",evidence.estimableZeroOrdinals)
+                .put("noEstimableWindowOrdinals",evidence.noEstimableWindowOrdinals)
+                .put("untrustworthyOrdinals",evidence.untrustworthyOrdinals).put("unknownOrdinals",evidence.unknownOrdinals)
+                .put("arithmeticInvalidOrdinals",evidence.arithmeticInvalidOrdinals)
+                .put("nonrepresentableWindowOrdinals",evidence.nonrepresentableWindowOrdinals)
+                .put("inconsistentPositiveOrdinals",evidence.inconsistentPositiveOrdinals)
+                .put("reasonCountScope","UNTRUSTWORTHY_REASONS_MAY_OVERLAP_NOT_ADDITIVE")
+                .put("finiteInformationWindows",evidence.finiteInformationWindows)
+                .put("nonrepresentableWindows",evidence.nonrepresentableWindows)
+                .put("allOrdinalsStatusKnownAndArithmeticValid",evidence.allOrdinalsStatusKnownAndArithmeticValid)
+                .put("rawStatusArchive",JSONObject()
+                    .put("schema","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+                    .put("identitySha256",archive.identitySha256).put("bytes",archive.bytes)
+                    .put("scoreArchiveIdentitySha256",archive.scoreArchiveIdentitySha256)
+                    .put("statusCommitSha256",archive.statusCommitSha256).put("statusBytesSha256",archive.statusBytesSha256)
+                    .put("layout","EXACT_104_BYTE_STATUS_COMMIT_THEN_BIG_ENDIAN_INT_TRIPLES")
+                    .put("scope","RAW_STATUS_CUSTODY_LINKED_TO_EXISTING_SCORE_ARCHIVE"))
+        }
+        return grid.put("windowCountCheckpointEvidence",proof)
+    }
+
+    /** New protocol only. Missing legacy status may remain explicitly
+     * unavailable; a claimed retained archive must independently verify. */
+    private fun verifyWindowStatusForGrid(root:File,grid:JSONObject,key:ByteArray,count:Int,
+        resolution:com.synthesis.engine.xilon.HunterBlsResolution,
+        ordered:com.synthesis.engine.xilon.HunterFileSpectrum.CompletedOrderEvidence,checkActive:()->Unit):Boolean {
+        val w=grid.optJSONObject("windowCountCheckpointEvidence")?:throw IOException("Missing declared window status receipt")
+        if(w.optString("schema")!="HUNTER_WINDOW_COUNT_RETAINED_SUMMARY_V2"||
+            w.optString("scope")!="COUPLED_STATUS_AND_SCORE_RAW_CUSTODY_NOT_SEARCH_RECONSTRUCTION"||
+            !w.has("rankableStatistic")||!w.isNull("rankableStatistic")||w.opt("calibrationEligible")!=false)
+            throw IOException("Invalid retained-window status schema")
+        if(w.optString("status")=="UNAVAILABLE_LEGACY_OR_UNVERIFIED_PREFIX"){
+            if(!w.has("rawStatusArchive")||!w.isNull("rawStatusArchive")||
+                w.keys().asSequence().toSet()!=setOf("schema","scope","status","rankableStatistic","calibrationEligible","rawStatusArchive"))
+                throw IOException("Unavailable status must not claim raw evidence")
+            return false
+        }
+        if(w.optString("status")!="INDEPENDENT_RAW_STATUS_ARCHIVE_VERIFIED"||
+            w.optString("reasonCountScope")!="UNTRUSTWORTHY_REASONS_MAY_OVERLAP_NOT_ADDITIVE")
+            throw IOException("Invalid retained-window status")
+        val archive=w.optJSONObject("rawStatusArchive")?:throw IOException("Missing retained status archive")
+        fun integer(name:String)=exactInt(w.opt(name))?:throw IOException("Invalid retained status ordinal count")
+        fun total(name:String)=exactLong(w.opt(name))?:throw IOException("Invalid retained status window count")
+        val evidence=com.synthesis.engine.xilon.HunterFileSpectrum.WindowCountEvidence(
+            integer("evaluatedOrdinals"),w.optString("statusOrderSha256"),w.optString("scoreManifestSha256"),
+            integer("positiveFiniteOrdinals"),integer("estimableZeroOrdinals"),integer("noEstimableWindowOrdinals"),
+            integer("untrustworthyOrdinals"),integer("unknownOrdinals"),integer("arithmeticInvalidOrdinals"),
+            integer("nonrepresentableWindowOrdinals"),integer("inconsistentPositiveOrdinals"),
+            total("finiteInformationWindows"),total("nonrepresentableWindows"),
+            archive.optString("statusBytesSha256"),archive.optString("statusCommitSha256"))
+        val descriptor=try{com.synthesis.engine.xilon.HunterFileSpectrum.windowStatusArchiveDescriptor(ordered,evidence)}
+            catch(e:IllegalArgumentException){throw IOException("Invalid retained status partition or binding",e)}
+        if(archive.optString("schema")!="HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1"||
+            archive.optString("identitySha256")!=descriptor.identitySha256||
+            exactLong(archive.opt("bytes"))!=descriptor.bytes||
+            archive.optString("scoreArchiveIdentitySha256")!=descriptor.scoreArchiveIdentitySha256||
+            grid.optJSONObject("orderedScoreReadback")?.optJSONObject("rawArchive")?.optString("identitySha256")!=descriptor.scoreArchiveIdentitySha256||
+            archive.optString("layout")!="EXACT_104_BYTE_STATUS_COMMIT_THEN_BIG_ENDIAN_INT_TRIPLES"||
+            archive.optString("scope")!="RAW_STATUS_CUSTODY_LINKED_TO_EXISTING_SCORE_ARCHIVE"||
+            w.opt("allOrdinalsStatusKnownAndArithmeticValid")!=evidence.allOrdinalsStatusKnownAndArithmeticValid)
+            throw IOException("Retained status archive declaration mismatch")
+        com.synthesis.engine.xilon.HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            root,key,count,resolution,ordered,evidence,checkActive)
+        return true // standalone status verification also verifies the full linked score seal
+    }
+
+    /** A nested V2 claim cannot become historical by removing its outer
+     * protocol marker. Even unavailable V2 requires the exact new protocol. */
+    private fun retainedWindowV2(grid:JSONObject?):Boolean =
+        grid?.optJSONObject("windowCountCheckpointEvidence")
+            ?.optString("schema")=="HUNTER_WINDOW_COUNT_RETAINED_SUMMARY_V2"
+
+    private fun hasRetainedWindowV2Claim(record:JSONObject):Boolean {
+        val grids=record.optJSONArray("completedGrids")
+        val lanes=record.optJSONObject("analysisLaneTrace")?.optJSONArray("lanes")
+        return (0 until (grids?.length()?:0)).any{i->retainedWindowV2(grids?.optJSONObject(i))}||
+            (0 until (lanes?.length()?:0)).any{i->retainedWindowV2(lanes?.optJSONObject(i)?.optJSONObject("detail"))}
+    }
+
+    /** The actual AnalysisTrace.grid() duplicates compact grid evidence in
+     * the lane detail. A trace-only status claim is not byte custody, and
+     * cannot bypass the authoritative completed-grid roster. */
+    private fun verifyRetainedWindowTraceBinding(record:JSONObject,grids:JSONArray,checkActive:()->Unit) {
+        val lanes=record.optJSONObject("analysisLaneTrace")?.optJSONArray("lanes")?:return
+        val seen=mutableSetOf<Pair<Int,String>>()
+        for(i in 0 until lanes.length()){
+            checkActive()
+            val lane=lanes.optJSONObject(i)?:continue
+            val detail=lane.optJSONObject("detail")?:continue
+            if(!retainedWindowV2(detail))continue
+            val pass=exactInt(lane.opt("pass"))?:throw IOException("Invalid retained-window trace pass")
+            val band=lane.optString("lane")
+            if(pass<=0||band.isBlank()||lane.optString("status")!="GRID_RETURNED_COMPLETE"||
+                exactInt(detail.opt("pass"))!=pass||detail.optString("band")!=band||
+                !completedGrid(detail)||!seen.add(pass to band))
+                throw IOException("Invalid retained-window trace grid binding")
+            val matches=(0 until grids.length()).mapNotNull{grids.optJSONObject(it)}.filter{
+                exactInt(it.opt("pass"))==pass&&it.optString("band")==band
+            }
+            if(matches.size!=1||!sameGridEvidenceFields(matches.single(),detail))
+                throw IOException("Orphan or mismatched retained-window trace grid")
+        }
+    }
+
     /** Reopen and stream exact retained bytes, including after target
      * checkpoint cleanup. Does not confer independent FITS input binding,
      * estimability of zero scores, calibration, or promotion. */
@@ -292,6 +417,10 @@ internal object HunterTargetOutcomeReceipt {
         if(record.optString("rawGridCustodyProtocol")!="HUNTER_BLS_RETAINED_RAW_V1")
             throw IOException("Record has no durable raw-grid custody protocol")
         val grids=record.optJSONArray("completedGrids")?:throw IOException("Missing completed grid roster")
+        val verifyStatus=record.has("rawWindowStatusCustodyProtocol")||hasRetainedWindowV2Claim(record)
+        if(verifyStatus&&record.optString("rawWindowStatusCustodyProtocol")!="HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+            throw IOException("Missing or unknown retained-window status protocol")
+        if(verifyStatus)verifyRetainedWindowTraceBinding(record,grids,checkActive)
         var verified=0
         for(i in 0 until grids.length()){
             checkActive()
@@ -308,8 +437,12 @@ internal object HunterTargetOutcomeReceipt {
             val keyHex=grid.optString("spectrumIdentitySha256")
             if(!keyHex.matches(identityPattern))throw IOException("Invalid archived grid input identity")
             val key=ByteArray(32){index->keyHex.substring(index*2,index*2+2).toInt(16).toByte()}
-            com.synthesis.engine.xilon.HunterFileSpectrum.verifyCompletedOrderArchive(
-                root,key,count,resolution,archiveOrderEvidence(proof,count,raw),checkActive)
+            val ordered=archiveOrderEvidence(proof,count,raw)
+            val statusVerified=verifyStatus&&verifyWindowStatusForGrid(root,grid,key,count,resolution,ordered,checkActive)
+            // A retained status verifier already reopens the full score
+            // seal; historical/unavailable status still requires score-only custody.
+            if(!statusVerified)com.synthesis.engine.xilon.HunterFileSpectrum.verifyCompletedOrderArchive(
+                root,key,count,resolution,ordered,checkActive)
             verified++
         }
         checkActive()
@@ -2913,7 +3046,8 @@ internal object HunterTargetOutcomeReceipt {
             throw IOException("Hunter precommit scope mismatch")
         // Historical precommits remain unchanged; new research receipts must
         // still possess their retained bytes before releasing the cursor link.
-        if(record.has("rawGridCustodyProtocol"))verifyDurableGridCustody(root,record,checkActive)
+        if(record.has("rawGridCustodyProtocol")||record.has("rawWindowStatusCustodyProtocol")||hasRetainedWindowV2Claim(record))
+            verifyDurableGridCustody(root,record,checkActive)
         return record.put("event", "CURSOR_COMMITTED")
             .put("relatedPrecommitSha256", precommitSha).toString().toByteArray(Charsets.UTF_8)
     }

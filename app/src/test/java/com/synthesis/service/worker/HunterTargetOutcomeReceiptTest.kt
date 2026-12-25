@@ -1755,4 +1755,149 @@ class HunterTargetOutcomeReceiptTest {
             HunterTargetOutcomeReceipt.selectedRankPreimage(grid,offGrid,offSummary,true).getString("status"))
     }
 
+
+    @Test fun terminalRetainedStatusProtocolRejectsFalseLabelsAndMissingLinkedArchive(){
+        val root=kotlin.io.path.createTempDirectory("terminal-status-custody").toFile()
+        try {
+            val checkpoint=java.io.File(root,"checkpoint").apply{mkdirs()}
+            val archiveRoot=java.io.File(root,"outcomes")
+            val manifest=java.io.File(checkpoint,"score.spectrum")
+            val key=ByteArray(32){1}
+            val (seal,archive,status)=com.synthesis.engine.xilon.HunterFileSpectrum(manifest,key,10).use{spectrum->
+                spectrum.enableWindowCountJournal()
+                repeat(10){i->when(i){
+                    2,3->spectrum.appendWindowCounts(.03,2,0,false)
+                    4->spectrum.appendWindowCounts(0.0,0,0,false)
+                    5->spectrum.appendWindowCounts(0.0,0,1,true)
+                    6->spectrum.append(0.0)
+                    else->spectrum.appendWindowCounts(0.0,1,0,false)
+                }}
+                spectrum.commit(10,com.synthesis.engine.xilon.TessFitsLightCurveEngine.BlsPeak(2,.03,0,1,.01))
+                val ordered=checkNotNull(spectrum.completedOrderEvidence())
+                val status=checkNotNull(spectrum.completedWindowCountEvidence())
+                val archive=spectrum.archiveCompletedOrder(archiveRoot,ordered)
+                spectrum.archiveCompletedWindowCounts(archiveRoot,ordered,archive,status)
+                Triple(ordered,archive,status)
+            }
+            val statusArchive=com.synthesis.engine.xilon.HunterFileSpectrum.windowStatusArchiveDescriptor(seal,status)
+            val grid=scoreGrid(1,8.0,.03).put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumDays",.6).put("maximumDays",8.0)
+            val scope=JSONObject().put("schema","HUNTER_EXECUTED_GRID_SCOPE_V1")
+                .put("bindingStatus","PRODUCER_BOUND_SELECTED_EXECUTION_SCOPE_NOT_INDEPENDENTLY_RECONSTRUCTED")
+                .put("discoveryGridInputSha256",grid.getString("spectrumIdentitySha256"))
+                .put("validationSeriesIdentitySha256","a".repeat(64))
+                .put("targetInputIdentitySha256","b".repeat(64)).put("selectedProductPlanSha256","c".repeat(64))
+                .put("appliedMaskSequenceSha256","d".repeat(64)).put("appliedMaskCount",0)
+                .put("requestedGridPoints",10).put("band","STANDARD")
+                .put("algorithmRevision","SINTESYS_BLS_256_PHASE_V1").put("pass",1)
+                .put("phaseBins",256).put("maxWidthBins",25)
+                .put("minimumPeriodBits",.6.toRawBits().toString()).put("maximumPeriodBits",8.0.toRawBits().toString())
+                .put("residualDiscoveryCadences",2100).put("residualValidationCadences",2100)
+            grid.put("gridExecutionScope",scope)
+                .put("gridExecutionScopeSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(scope))
+            HunterTargetOutcomeReceipt.withOrderedGridReadback(grid,seal,archive)
+            HunterTargetOutcomeReceipt.withRetainedWindowStatus(grid,status,statusArchive)
+            val proof=grid.getJSONObject("windowCountCheckpointEvidence")
+            assertEquals("INDEPENDENT_RAW_STATUS_ARCHIVE_VERIFIED",proof.getString("status"))
+            assertTrue(proof.isNull("rankableStatistic"))
+            assertFalse(proof.getBoolean("calibrationEligible"))
+            assertFalse(proof.getBoolean("allOrdinalsStatusKnownAndArithmeticValid"))
+            assertEquals(1,proof.getInt("unknownOrdinals"))
+            assertEquals(1,proof.getInt("untrustworthyOrdinals"))
+            assertEquals(1,proof.getInt("arithmeticInvalidOrdinals"))
+            assertEquals(1,proof.getInt("nonrepresentableWindowOrdinals"))
+            val record=gridRecord(listOf(grid)).put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
+                .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+            fun copy()=JSONObject(record.toString())
+            fun copiedGrid(r:JSONObject)=r.getJSONArray("completedGrids").getJSONObject(0)
+            fun copiedProof(r:JSONObject)=copiedGrid(r).getJSONObject("windowCountCheckpointEvidence")
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,record))
+            val pre=HunterSignalHistory.persistUnpromoted(archiveRoot,record.toString().toByteArray(Charsets.UTF_8))
+            assertTrue(checkpoint.deleteRecursively())
+            val committed=JSONObject(HunterTargetOutcomeReceipt.committedFromPrecommit(
+                archiveRoot,pre,123,"CAMPAIGN","PAIR","abc").toString(Charsets.UTF_8))
+            assertEquals(pre,committed.getString("relatedPrecommitSha256"))
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,committed))
+            fun reject(change:(JSONObject)->Unit){
+                val bad=copy();change(bad)
+                assertThrows(java.io.IOException::class.java){
+                    HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,bad)
+                }
+            }
+            reject{copiedProof(it).put("unknownOrdinals",0)}
+            reject{copiedProof(it).put("arithmeticInvalidOrdinals",2)}
+            reject{copiedProof(it).put("finiteInformationWindows",999)}
+            reject{copiedProof(it).put("allOrdinalsStatusKnownAndArithmeticValid",true)}
+            reject{copiedProof(it).put("rankableStatistic",0.0)}
+            reject{copiedProof(it).getJSONObject("rawStatusArchive").put("scoreArchiveIdentitySha256","9".repeat(64))}
+            reject{copiedGrid(it).remove("windowCountCheckpointEvidence")}
+            reject{it.remove("rawWindowStatusCustodyProtocol")}
+            reject{it.remove("rawGridCustodyProtocol")}
+            reject{it.remove("rawWindowStatusCustodyProtocol");it.remove("rawGridCustodyProtocol")}
+            fun rejectLinkedMissingMarker(r:JSONObject){
+                val badLink=HunterSignalHistory.persistUnpromoted(archiveRoot,r.toString().toByteArray(Charsets.UTF_8))
+                assertThrows(java.io.IOException::class.java){
+                    HunterTargetOutcomeReceipt.committedFromPrecommit(archiveRoot,badLink,123,"CAMPAIGN","PAIR","abc")
+                }
+            }
+            // Removing both outer markers must not hide a nested V2 claim
+            // during linked precommit recovery. Either missing marker fails.
+            rejectLinkedMissingMarker(copy().apply{remove("rawWindowStatusCustodyProtocol")})
+            rejectLinkedMissingMarker(copy().apply{remove("rawGridCustodyProtocol")})
+            rejectLinkedMissingMarker(copy().apply{remove("rawWindowStatusCustodyProtocol");remove("rawGridCustodyProtocol")})
+            // Actual AnalysisTrace.grid() duplicates the authoritative compact
+            // grid into a lane detail. It must not survive as an orphan claim.
+            val trace=HunterTargetOutcomeReceipt.AnalysisTrace()
+            trace.beginPass(1,false);trace.grid(grid)
+            val traced=copy().put("analysisLaneTrace",trace.snapshot())
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,traced))
+            fun rejectTrace(r:JSONObject){
+                assertThrows(java.io.IOException::class.java){
+                    HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,r)
+                }
+                rejectLinkedMissingMarker(r)
+            }
+            val orphan=JSONObject(traced.toString())
+            orphan.getJSONArray("completedGrids").remove(0)
+            rejectTrace(orphan)
+            rejectTrace(JSONObject(orphan.toString()).apply{
+                remove("rawWindowStatusCustodyProtocol");remove("rawGridCustodyProtocol")
+            })
+            val mismatch=JSONObject(traced.toString())
+            val lanes=mismatch.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
+            val standard=(0 until lanes.length()).map{lanes.getJSONObject(it)}
+                .single{it.optString("lane")=="STANDARD"}
+            standard.getJSONObject("detail").getJSONObject("windowCountCheckpointEvidence")
+                .put("unknownOrdinals",99)
+            rejectTrace(mismatch)
+            val badStatus=JSONObject(traced.toString())
+            val badLanes=badStatus.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
+            (0 until badLanes.length()).map{badLanes.getJSONObject(it)}
+                .single{it.optString("lane")=="STANDARD"}.put("status","GRID_RETURNED_INCOMPLETE")
+            rejectTrace(badStatus)
+            val unavailable=copy()
+            HunterTargetOutcomeReceipt.withRetainedWindowStatus(copiedGrid(unavailable),null,null)
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,unavailable))
+            assertEquals("UNAVAILABLE_LEGACY_OR_UNVERIFIED_PREFIX",copiedProof(unavailable).getString("status"))
+            assertTrue(copiedProof(unavailable).isNull("rawStatusArchive"))
+            // An unavailable V2 declaration still requires both protocols.
+            val noMarkers=JSONObject(unavailable.toString()).apply{
+                remove("rawWindowStatusCustodyProtocol");remove("rawGridCustodyProtocol")
+            }
+            assertThrows(java.io.IOException::class.java){HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,noMarkers)}
+            rejectLinkedMissingMarker(noMarkers)
+            copiedProof(unavailable).put("estimableZeroOrdinals",0)
+            assertThrows(java.io.IOException::class.java){HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,unavailable)}
+            val statusFile=archiveRoot.walkTopDown().single{it.name==statusArchive.identitySha256+".bin"}
+            assertTrue(statusFile.delete())
+            assertThrows(java.io.IOException::class.java){
+                HunterTargetOutcomeReceipt.committedFromPrecommit(archiveRoot,pre,123,"CAMPAIGN","PAIR","abc")
+            }
+            // Historical score-only records retain their original scope; they
+            // cannot be promoted to a new status archive on readback.
+            val legacy=copy().apply{remove("rawWindowStatusCustodyProtocol")}
+            copiedGrid(legacy).remove("windowCountCheckpointEvidence")
+            assertEquals(1,HunterTargetOutcomeReceipt.verifyDurableGridCustody(archiveRoot,legacy))
+        }finally{root.deleteRecursively()}
+    }
 }

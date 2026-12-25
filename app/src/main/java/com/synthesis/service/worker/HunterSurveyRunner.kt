@@ -1247,6 +1247,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val manifest = File(checkpoints, "$stem.spectrum")
                 var retainedArchive: HunterFileSpectrum.CompletedOrderArchive? = null
                 var windowCounts: HunterFileSpectrum.WindowCountEvidence?=null
+                var retainedWindowStatus:HunterFileSpectrum.CompletedWindowStatusArchive?=null
                 val (bls, completeCount, orderEvidence) = try {
                     checkResources(256 * 8)
                     val old = if (denseReview || manifest.isFile) null else
@@ -1355,6 +1356,23 @@ internal class HunterSurveyRunner @Inject constructor(
                                     resumeContext.ensureActive();state.checkActive()
                                     if(sliceExpired())throw pendingGrid(spectrum.count,"RAW_SCORE_ARCHIVE_TIME_SLICE")
                                 })
+                            // Preserve actual committed status words only when
+                            // the live status/score selector verified. Legacy
+                            // or damaged sidecars remain unavailable, never backfilled.
+                            windowCounts?.let{status->
+                                retainedWindowStatus=spectrum.archiveCompletedWindowCounts(
+                                    File(context.noBackupFilesDir,"hunter-target-outcomes-v1"),ordered,
+                                    checkNotNull(retainedArchive),status,
+                                    checkSpace={ remaining ->
+                                        checkResources()
+                                        if(StatFs(context.noBackupFilesDir.absolutePath).availableBytes <
+                                            32L*1024*1024+remaining)throw Unavailable(HunterErrorCode.STORAGE_LOW)
+                                    },
+                                    checkReadback={
+                                        resumeContext.ensureActive();state.checkActive()
+                                        if(sliceExpired())throw pendingGrid(spectrum.count,"RAW_WINDOW_STATUS_ARCHIVE_TIME_SLICE")
+                                    })
+                            }
                         }
                         Triple(returned,spectrum.count,ordered)
                     }
@@ -1370,32 +1388,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         bls.uncensoredSde,bls.maximumSignalResidue,bls.weightingMode,bls.detectionStatus,residualA.size,
                         winner?.periodDays,winner?.epochBtjd,winner?.durationHours,winner?.depthPpm,revision)
                     HunterTargetOutcomeReceipt.withOrderedGridReadback(scored,ordered,checkNotNull(retainedArchive))
-                    // Only the compact producer readback is retained at
-                    // present. The separate raw window-count checkpoint is
-                    // not part of the retained score archive, so this cannot
-                    // establish rankable evidence after cursor cleanup.
-                    scored.put("windowCountCheckpointEvidence",JSONObject()
-                        .put("schema","HUNTER_WINDOW_COUNT_CHECKPOINT_SUMMARY_V1")
-                        .put("scope","COUPLED_CHECKPOINT_READBACK_ONLY_NOT_ARCHIVED_RAW_STATUS")
-                        .put("status",if(windowCounts==null)"UNAVAILABLE_LEGACY_OR_UNVERIFIED_PREFIX"
-                            else "CHECKPOINT_READBACK_VERIFIED")
-                        .put("rankableStatistic",JSONObject.NULL).put("calibrationEligible",false)
-                        .put("rawStatusArchive",JSONObject.NULL).also { proof ->
-                            windowCounts?.let{w->proof.put("scoreManifestSha256",w.scoreManifestSha256)
-                                .put("statusOrderSha256",w.statusOrderSha256).put("evaluatedOrdinals",w.evaluatedOrdinals)
-                                .put("positiveFiniteOrdinals",w.positiveFiniteOrdinals)
-                                .put("estimableZeroOrdinals",w.estimableZeroOrdinals)
-                                .put("noEstimableWindowOrdinals",w.noEstimableWindowOrdinals)
-                                .put("untrustworthyOrdinals",w.untrustworthyOrdinals)
-                                .put("arithmeticInvalidOrdinals",w.arithmeticInvalidOrdinals)
-                                .put("nonrepresentableWindowOrdinals",w.nonrepresentableWindowOrdinals)
-                                .put("inconsistentPositiveOrdinals",w.inconsistentPositiveOrdinals)
-                                .put("reasonCountScope","UNTRUSTWORTHY_REASONS_MAY_OVERLAP_NOT_ADDITIVE")
-                                .put("unknownOrdinals",w.unknownOrdinals)
-                                .put("finiteInformationWindows",w.finiteInformationWindows)
-                                .put("nonrepresentableWindows",w.nonrepresentableWindows)
-                                .put("allOrdinalsStatusKnownAndArithmeticValid",w.allOrdinalsStatusKnownAndArithmeticValid)}
-                        })
+                    HunterTargetOutcomeReceipt.withRetainedWindowStatus(scored,windowCounts,retainedWindowStatus)
                     // Only the standard lane feeds the prior A-ranked
                     // native/alternate refit policy. Hash its existing selected
                     // lists in exact order, without requesting additional trials.
@@ -2666,7 +2659,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 record.put("operationalBinaryEndpoint",HunterTargetOutcomeReceipt.operationalBinaryEndpoint(record))
                 if(event=="WORKER_RETURNED_PRECOMMIT"){
                     record.put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
-                    // Validate all complete grids referenced by the terminal
+                        .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
+                    // Validate all complete score/status grids referenced by the terminal
                     // record before publishing precommit or advancing cursor.
                     try {
                         HunterTargetOutcomeReceipt.verifyDurableGridCustody(outcomeRoot,record,custodyVerificationCheck())

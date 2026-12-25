@@ -1000,4 +1000,99 @@ class HunterBlsCheckpointTest {
             assertNotNull(spectrum.completedOrderEvidence())
         }
     }
+
+    @Test fun retainedWindowStatusWordsResumeAndVerifyIndependentlyAfterCleanup() {
+        // Explicit synthetic protocol cases; never an astronomical likelihood.
+        val checkpoint=File(temp.root,"window-status-disposable").apply{mkdirs()}
+        val custody=File(temp.root,"independent-window-custody")
+        val manifest=File(checkpoint,"score.spectrum")
+        val key=ByteArray(32){(it*11).toByte()}
+        val grid=2051
+        val (ordered,status,scoreArchive)=HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            repeat(grid){i->when(i%6){
+                0->spectrum.appendWindowCounts(.05,2,0,false)
+                1->spectrum.appendWindowCounts(0.0,3,0,false)
+                2->spectrum.appendWindowCounts(0.0,0,0,false)
+                3->spectrum.appendWindowCounts(0.0,0,1,true)
+                4->spectrum.appendWindowCounts(.01,0,0,false)
+                else->spectrum.append(0.0) // unknown producer status, not zero estimability
+            }}
+            spectrum.commit(grid,TessFitsLightCurveEngine.BlsPeak(0,.05,0,1,.01))
+            val ordered=checkNotNull(spectrum.completedOrderEvidence())
+            val status=checkNotNull(spectrum.completedWindowCountEvidence())
+            Triple(ordered,status,spectrum.archiveCompletedOrder(custody,ordered))
+        }
+        val originalCommit=File(manifest.path+".window-commit-"+status.scoreManifestSha256).readBytes()
+        val originalStatus=File(manifest.path+".window-counts").readBytes()
+        fun hash(x:ByteArray)=java.security.MessageDigest.getInstance("SHA-256").digest(x)
+            .joinToString(""){"%02x".format(it)}
+        assertEquals(104,originalCommit.size)
+        assertEquals(12*grid,originalStatus.size)
+        assertEquals(hash(originalCommit),status.statusCommitSha256)
+        assertEquals(hash(originalStatus),status.statusBytesSha256)
+        assertTrue(status.unknownOrdinals>0&&status.untrustworthyOrdinals>0)
+        assertTrue(status.arithmeticInvalidOrdinals>0&&status.nonrepresentableWindowOrdinals>0)
+        assertFalse(status.allOrdinalsStatusKnownAndArithmeticValid)
+        val descriptor=HunterFileSpectrum.windowStatusArchiveDescriptor(ordered,status)
+        assertEquals(scoreArchive.identitySha256,descriptor.scoreArchiveIdentitySha256)
+        assertEquals(104L+12L*grid,descriptor.bytes)
+        assertTrue(descriptor.bytes>16_384)
+        var calls=0
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertEquals(status,spectrum.completedWindowCountEvidence())
+            assertThrows(java.io.IOException::class.java){
+                spectrum.archiveCompletedWindowCounts(custody,ordered,scoreArchive,status,
+                    checkSpace={remaining->assertTrue(remaining>0);throw java.io.IOException("synthetic resource denial")})
+            }
+            assertThrows(java.util.concurrent.CancellationException::class.java){
+                spectrum.archiveCompletedWindowCounts(custody,ordered,scoreArchive,status,
+                    checkReadback={if(++calls==4)throw java.util.concurrent.CancellationException()})
+            }
+        }
+        val partial=custody.walkTopDown().single{it.name==descriptor.identitySha256+".bin.part"}
+        assertEquals(104L+16_384L,partial.length())
+        assertFalse(custody.walkTopDown().any{it.name==descriptor.identitySha256+".bin"})
+        java.io.RandomAccessFile(partial,"rw").use{r->r.seek(108);val b=r.read();r.seek(108);r.write(b xor 1)}
+        HunterFileSpectrum(manifest,key,grid).use{spectrum->
+            spectrum.enableWindowCountJournal()
+            assertEquals(descriptor,spectrum.archiveCompletedWindowCounts(custody,ordered,scoreArchive,status))
+            assertEquals(descriptor,spectrum.archiveCompletedWindowCounts(custody,ordered,scoreArchive,status,
+                checkSpace={error("duplicate retained status must not allocate a copy")}))
+        }
+        val statusFile=custody.walkTopDown().single{it.name==descriptor.identitySha256+".bin"}
+        val scoreFile=custody.walkTopDown().single{it.name==scoreArchive.identitySha256+".bin"}
+        assertEquals(2,custody.walkTopDown().count{it.name.endsWith(".bin")})
+        assertArrayEquals(originalCommit+originalStatus,statusFile.readBytes())
+        assertEquals(108L+8L*grid,scoreFile.length())
+        assertTrue(checkpoint.deleteRecursively())
+        assertEquals(descriptor,HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered,status))
+        assertEquals(scoreArchive,HunterFileSpectrum.verifyCompletedOrderArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered))
+        // Same address, manifest and score bytes, but forged ordinal proof.
+        // Standalone status reopening must also verify the full score seal.
+        assertThrows(java.io.IOException::class.java){HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered.copy(ordinalScoreSha256="0".repeat(64)),status)}
+        val exactStatus=statusFile.readBytes()
+        java.io.RandomAccessFile(statusFile,"rw").use{r->r.seek(104+16_384L);val b=r.read();r.seek(104+16_384L);r.write(b xor 1)}
+        assertThrows(java.io.IOException::class.java){HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered,status)}
+        statusFile.writeBytes(exactStatus)
+        val exactScore=scoreFile.readBytes()
+        java.io.RandomAccessFile(scoreFile,"rw").use{r->r.seek(108+8L);val b=r.read();r.seek(108+8L);r.write(b xor 1)}
+        assertThrows(java.io.IOException::class.java){HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered,status)}
+        scoreFile.writeBytes(exactScore)
+        assertEquals(descriptor,HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered,status))
+        assertTrue(statusFile.delete())
+        assertThrows(java.io.IOException::class.java){HunterFileSpectrum.verifyCompletedWindowStatusArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered,status)}
+        // Loss of the status archive cannot rewrite or invalidate the
+        // separately retained, still descriptive raw-score words.
+        assertEquals(scoreArchive,HunterFileSpectrum.verifyCompletedOrderArchive(
+            custody,key,grid,HunterBlsResolution.STANDARD,ordered))
+    }
 }
