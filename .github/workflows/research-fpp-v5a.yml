@@ -1,0 +1,68 @@
+name: Research V5A source identity
+on:
+  push:
+    branches: [research-calibration-prospective]
+    paths:
+      - '.github/workflows/research-fpp-v5a.yml'
+      - 'research/calibration-prospective/fpp-v5a/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  source-identity:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-calibration-prospective' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/calibration-prospective/fpp-v5a
+    env:
+      EXPECTED: '641b7a8bdda77b1a10fd16f7e41e96539b7486d45f94e9e647615eb26d7462c2'
+      PIP_NO_CACHE_DIR: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_DEFAULT_TIMEOUT: '20'
+      PYTHONNOUSERSITE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Verify frozen source pins
+        run: |
+          set -euo pipefail
+          test "$EXPECTED" = "$(sha256sum SHA256SUMS.txt | awk '{print $1}')"
+          sha256sum --status -c SHA256SUMS.txt
+          python -c 'import platform; assert platform.python_version()=="3.12.12" and platform.machine()=="x86_64"'
+      - name: Install exact wheels and verify dependency resolution
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/sintesys-v5a-venv"
+          "$RUNNER_TEMP/sintesys-v5a-venv/bin/python" -m pip --isolated install --index-url https://pypi.org/simple --retries 0 --timeout 20 --no-cache-dir --disable-pip-version-check --only-binary=:all: --require-hashes --no-deps -r requirements-lock.txt
+          "$RUNNER_TEMP/sintesys-v5a-venv/bin/python" -m pip check
+      - name: Offline synthetic fixture suite
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/sintesys-v5a-venv/bin/python" -m unittest -q test_source_gate_v5a.py
+      - name: One approved immutable live source identity attempt
+        if: hashFiles('research/calibration-prospective/fpp-v5a/LIVE-ONCE.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          PY="$RUNNER_TEMP/sintesys-v5a-venv/bin/python"
+          # The guard verifies one-file-only Git delta and exact parent before any source request.
+          "$PY" -c 'import source_gate_v5a as g; g.live_guard()' >/dev/null 2>&1 || { echo 'LIVE_GUARD_FAIL'; exit 1; }
+          ID=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_run_id"])')
+          PRIOR=$("$PY" -c 'import json; print(json.load(open("LIVE-ONCE.json"))["synthetic_sha"])')
+          CHECK=$(mktemp "$RUNNER_TEMP/sintesys-v5a-ci.XXXXXXXX")
+          trap 'rm -f "$CHECK"' EXIT
+          timeout 15s gh api --method GET "repos/Xilonalpha/farafals/actions/runs/$ID" >"$CHECK" 2>/dev/null || { echo 'SYNTHETIC_PROOF_UNAVAILABLE'; exit 1; }
+          "$PY" -c 'import json,sys; x=json.load(open(sys.argv[1])); assert x["conclusion"]=="success" and x["status"]=="completed" and x["head_sha"]==sys.argv[2] and x["head_branch"]=="research-calibration-prospective" and x["event"]=="push" and x["run_attempt"]==1 and x["path"]==".github/workflows/research-fpp-v5a.yml"' "$CHECK" "$PRIOR" >/dev/null 2>&1 || { echo 'SYNTHETIC_PROOF_INVALID'; exit 1; }
+          unset GH_TOKEN
+          "$PY" source_gate_v5a.py --live
+      # no artifact, cache or result-summary output.
