@@ -61,6 +61,38 @@ class HunterCoherentShadowTest {
             rows,period,.6,12.0,1.5).state)
     }
 
+    @Test fun researchCoherentCaptureReturnsActualLocalSurfaceWithoutChangingResult() {
+        val data = List(1600) { i ->
+            val t = 1000.0 + i * .004
+            val phase = kotlin.math.abs(Math.IEEEremainder((t - 1000.021) / .95, 1.0))
+            RawFitsCadence(t,100.0,if(phase<.02) -.003 else 0.0,.001)
+        }
+        val baseline=HunterCoherentShadow.searchSingleDiscovery(data,.95,.6,2.0,.038)
+        var captured:HunterCoherentGridEvidence?=null
+        val observed=HunterCoherentShadow.searchSingleDiscovery(data,.95,.6,2.0,.038,
+            { captured=it },{})
+        assertEquals(baseline,observed)
+        val grid=requireNotNull(captured)
+        assertEquals(observed.trialPeriods,grid.maximumPositiveGain.size)
+        assertEquals(requireNotNull(observed.evaluatedFiniteInformationTemplates),grid.finiteInformationCounts.sum())
+        assertEquals(requireNotNull(observed.nonrepresentableInformationTemplates),grid.nonrepresentableInformationCounts.sum())
+        assertEquals(observed.maximumConditionalWhiteGain,grid.maximumPositiveGain.maxOrNull())
+        assertTrue(grid.maximumPositiveGain.all{it.isFinite()&&it>=0})
+        assertEquals(1,grid.durationsDays.size)
+        // Constant photometry still has valid information and a genuine zero maximum.
+        captured=null
+        val flat=HunterCoherentShadow.searchSingleDiscovery(data.map{it.copy(detrendedFlux=0.0)},
+            .95,.6,2.0,.038,{captured=it},{})
+        assertEquals("NO_POSITIVE_BOX",flat.state)
+        assertEquals(0.0,requireNotNull(flat.maximumConditionalWhiteGain),0.0)
+        assertTrue(requireNotNull(captured).finiteInformationCounts.sum()>0)
+        captured=null
+        val invalid=HunterCoherentShadow.searchSingleDiscovery(data.take(59),.95,.6,2.0,.038,
+            {captured=it},{})
+        assertEquals("INVALID_DISCOVERY",invalid.state)
+        assertNull(captured)
+    }
+
     @Test fun invalidScaleAndCancellationDoNotReturnEvidence() {
         val data = List(64) { i -> RawFitsCadence(1000.0+i*.003,100.0,0.0,.002) }
         assertNull(HunterCoherentShadow.signedDepth(data, box.copy(midTransitBtjd=1e20),0.0))

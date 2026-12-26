@@ -24,6 +24,7 @@ internal class HunterResearchCustodyCapture(
     private val files = linkedMapOf<String, JSONObject>()
     private val fits = linkedMapOf<String, String>()
     private val nativeStatusByJournal = linkedMapOf<String, JSONObject>()
+    private val coherentByReview = linkedMapOf<String,JSONObject>()
     private var used = 0L
     var failure: String? = null
         private set
@@ -271,6 +272,61 @@ internal class HunterResearchCustodyCapture(
         requireEvidence(found==nativeStatusByJournal.keys,"NATIVE_STATUS_UNBOUND_CAPTURE")
     }
 
+    /** Research-only original frequency-max words, bound to the already committed
+     * ordinary A nomination receipt; no modification to ordinary evidence or gates. */
+    fun captureCoherentGrid(reviewSha:String, grid:com.synthesis.engine.xilon.HunterCoherentGridEvidence,
+                            checkActive:()->Unit) {
+        if(failure!=null) return
+        try {
+            val n=grid.maximumPositiveGain.size
+            val d=grid.durationsDays.size
+            val bytes=36L+8L*d+24L*n
+            requireEvidence(shaPattern.matches(reviewSha)&&n in 2..40000&&d in 1..8&&
+                grid.finiteInformationCounts.size==n&&grid.nonrepresentableInformationCounts.size==n&&
+                grid.originBtjd.isFinite()&&grid.firstFrequency.isFinite()&&grid.firstFrequency>0&&
+                grid.frequencyStep.isFinite()&&grid.frequencyStep>0&&grid.durationsDays.all{it.isFinite()&&it>0},
+                "COHERENT_GRID_INVALID")
+            requireEvidence(bytes<=maxBytes-used,"COHERENT_GRID_CAP")
+            var finite=0L
+            var unresolved=0L
+            var maximum=0.0
+            val temp=File.createTempFile("coherent-original-", ".part",root)
+            try {
+                temp.outputStream().use { raw ->
+                    val out=java.io.DataOutputStream(raw)
+                    out.writeInt(0x434f4831) // COH1, big endian
+                    out.writeInt(n);out.writeInt(d)
+                    out.writeLong(grid.originBtjd.toRawBits())
+                    out.writeLong(grid.firstFrequency.toRawBits())
+                    out.writeLong(grid.frequencyStep.toRawBits())
+                    grid.durationsDays.forEach{out.writeLong(it.toRawBits())}
+                    for(i in 0 until n) {
+                        if(i%1024==0)checkActive()
+                        val v=grid.maximumPositiveGain[i]
+                        val a=grid.finiteInformationCounts[i]
+                        val b=grid.nonrepresentableInformationCounts[i]
+                        requireEvidence(v.isFinite()&&v>=0&&a in 0..512L*d&&b in 0..512L*d&&a+b<=512L*d&&
+                            (v==0.0||a>0),"COHERENT_GRID_RECORD")
+                        finite+=a;unresolved+=b;maximum=maxOf(maximum,v)
+                        out.writeLong(v.toRawBits());out.writeLong(a);out.writeLong(b)
+                    }
+                    out.flush();raw.fd.sync()
+                }
+                val (sha,length)=digest(temp,checkActive)
+                requireEvidence(length==bytes,"COHERENT_GRID_LENGTH")
+                val rel="coherent-original-grid-v1/${sha.take(2)}/$sha.bin"
+                val entry=JSONObject().put("reviewReceiptSha256",reviewSha).put("path",rel)
+                    .put("sha256",sha).put("records",n).put("finite",finite).put("nonrepresentable",unresolved)
+                    .put("maximum",if(finite>0&&unresolved==0L) maximum else JSONObject.NULL)
+                val old=coherentByReview[reviewSha]
+                requireEvidence(old==null||old.toString()==entry.toString(),"COHERENT_DUPLICATE_CONFLICT")
+                recordCopy(temp,rel,sha,length,checkActive)
+                coherentByReview[reviewSha]=entry
+            } finally {temp.delete()}
+        } catch (_: IOException) {failure="COHERENT_GRID_CUSTODY_FAILED"}
+          catch (_: org.json.JSONException) {failure="COHERENT_GRID_RECEIPT_INVALID"}
+    }
+
     fun captureTerminal(payload: ByteArray, outcomeRoot: File, reviewRoot: File,
                         checkActive: () -> Unit = {}) {
         if (failure != null || File(root,"manifest.json").exists()) return
@@ -342,6 +398,31 @@ internal class HunterResearchCustodyCapture(
                 requireEvidence(reviewIds.add(id),"DUPLICATE_REVIEW_LINK")
                 copyLinked("reviews",id,"json",reviewRoot,true)
             }
+            // Require one original sidecar for each completed coherent A local surface.
+            // No retrospective reconstruction from an old receipt is permitted.
+            val expectedCoherent=linkedSetOf<String>()
+            for(id in reviewIds){
+                val pathToReview="reviews/${id.take(2)}/$id.json"
+                requireEvidence((files[pathToReview]?.getLong("bytes")?:0L) in 1L..2_097_152L,
+                    "COHERENT_LINK_REVIEW_PARSE_CAP")
+                val row=JSONObject(File(root,pathToReview).readText(Charsets.UTF_8))
+                if(row.optString("reviewLane")!="COHERENT_A_ONLY_NOMINATION")continue
+                val q=row.getJSONObject("diagnostic")
+                if(q.isNull("evaluatedFiniteInformationTemplates")||q.isNull("nonrepresentableInformationTemplates"))continue
+                val side=coherentByReview[id] ?: throw IOException("COHERENT_ORIGINAL_GRID_MISSING")
+                requireEvidence(side.getInt("records")==q.getInt("trialPeriods")&&
+                    side.getLong("finite")==q.getLong("evaluatedFiniteInformationTemplates")&&
+                    side.getLong("nonrepresentable")==q.getLong("nonrepresentableInformationTemplates")&&
+                    (if(q.isNull("rawMaximumConditionalWhiteGain")) side.isNull("maximum")
+                     else !side.isNull("maximum")&&side.getDouble("maximum").toRawBits()==q.getDouble("rawMaximumConditionalWhiteGain").toRawBits()),
+                    "COHERENT_ORIGINAL_GRID_REVIEW_MISMATCH")
+                val path=side.getString("path")
+                val f=files[path] ?: throw IOException("COHERENT_ORIGINAL_GRID_FILE_UNBOUND")
+                requireEvidence(digest(File(root,path),checkActive)==(side.getString("sha256") to f.getLong("bytes")),
+                    "COHERENT_ORIGINAL_GRID_CHANGED")
+                expectedCoherent.add(id)
+            }
+            requireEvidence(expectedCoherent==coherentByReview.keys,"COHERENT_ORIGINAL_GRID_UNBOUND")
             val roster = record.getJSONObject("selectedPlan").getJSONObject("operationalRosterIdentity").getString("identitySha256")
             requireEvidence(shaPattern.matches(roster),"BAD_ROSTER_ID")
             recordCopy(File(outcomeRoot,"rosters/$roster.roster"),"rosters/$roster.roster",roster,null,checkActive)
@@ -355,6 +436,7 @@ internal class HunterResearchCustodyCapture(
                 .put("verifiedGridCount",local.getInt("verifiedGridCount"))
                 .put("files",JSONArray(files.values.toList()))
                 .put("originalInputReplayVerified",false)
+                .put("coherentOriginalGridRosters",JSONArray(coherentByReview.values.toList()))
                 .put("rankableStatistic",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
                 .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
             if(expectedNativeAbiSha256!=null)manifest.put("researchNativeAbiSha256",expectedNativeAbiSha256)

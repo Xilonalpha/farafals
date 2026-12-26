@@ -1809,9 +1809,13 @@ internal class HunterSurveyRunner @Inject constructor(
                 var nominationSha: String? = null
                 try {
                     checkCoherent()
+                    // The original surface stays outside the ordinary nomination receipt.
+                    var researchGrid: com.synthesis.engine.xilon.HunterCoherentGridEvidence?=null
+                    val gridCapture: ((com.synthesis.engine.xilon.HunterCoherentGridEvidence)->Unit)? =
+                        if(state.researchCapture==null) null else { grid -> researchGrid=grid }
                     val shadow = HunterCoherentShadow.searchSingleDiscovery(residualA,
                         coherentSeed.periodDays, standard.minimum, standard.maximum, coherentSeed.durationHours / 24,
-                        ::checkCoherent)
+                        gridCapture, ::checkCoherent)
                     nomination.put("status", shadow.state).put("trialPeriods", shadow.trialPeriods)
                         .put("rawScoreLane","COHERENT_TWO_A_HALVES_CONDITIONAL_WHITE_GAIN_V1")
                         .put("rawMaximumConditionalWhiteGain",shadow.maximumConditionalWhiteGain ?: JSONObject.NULL)
@@ -1855,6 +1859,11 @@ internal class HunterSurveyRunner @Inject constructor(
                         // be checked. The linked second receipt may not refit it.
                         val frozen = retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
                         nominationSha = frozen
+                        researchGrid?.let { grid ->
+                            state.researchCapture?.captureCoherentGrid(frozen,grid) {
+                                coherentContext.ensureActive(); state.checkActive()
+                            }
+                        }
                         // A weak but physically estimable nomination is still evaluated at its fixed
                         // A ephemeris in B. This is diagnostic only; A qualification remains required
                         // for the numerical-review flag and there is no promotion path.
@@ -1880,7 +1889,12 @@ internal class HunterSurveyRunner @Inject constructor(
                         } else state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NO_VALID_FIXED_B_GEOMETRY",
                             JSONObject().put("nominationSha256",frozen))
                     } else {
-                        retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        val frozen=retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
+                        researchGrid?.let { grid ->
+                            state.researchCapture?.captureCoherentGrid(frozen,grid) {
+                                coherentContext.ensureActive(); state.checkActive()
+                            }
+                        }
                         state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","NO_ESTIMABLE_NOMINATION")
                     }
                 } catch (_: CoherentReviewSliceExpired) {

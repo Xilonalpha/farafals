@@ -36,12 +36,16 @@ public final class NativeWorkerStatusDetachedJUnit {
         if(!method.equals("researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal") &&
            !method.equals("researchNativeHostBindingMeasuresActualSealedFlatRank") &&
            !method.equals("researchOriginalReceiptSurvivesSliceWithoutRefitAndCorruptSealCannotBeRewritten") &&
-           !method.equals("researchActualOriginalInvocationAndCompanionRetained"))throw new IllegalArgumentException("METHOD");
-        String name="com.synthesis.service.worker.HunterAlternativeCheckpointTest";
+           !method.equals("researchActualOriginalInvocationAndCompanionRetained") &&
+           !method.equals("researchCoherentCaptureReturnsActualLocalSurfaceWithoutChangingResult"))throw new IllegalArgumentException("METHOD");
+        String name=method.equals("researchCoherentCaptureReturnsActualLocalSurfaceWithoutChangingResult")
+            ? "com.synthesis.engine.xilon.HunterCoherentShadowTest"
+            : "com.synthesis.service.worker.HunterAlternativeCheckpointTest";
         Class<?> tc=Class.forName(name,false,NativeWorkerStatusDetachedJUnit.class.getClassLoader());
         origin(tc,Path.of(args[1]));
         for(String c:new String[]{
             "com.synthesis.engine.xilon.AstropyBls",
+            "com.synthesis.engine.xilon.HunterCoherentShadow",
             "com.synthesis.service.worker.HunterAlternativeCheckpoint",
             "com.synthesis.service.worker.HunterAlternativeCheckpointKt",
             "com.synthesis.service.worker.HunterResearchCustodyCapture",
@@ -64,7 +68,8 @@ try:
     for method in ["researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal",
                    "researchNativeHostBindingMeasuresActualSealedFlatRank",
                    "researchOriginalReceiptSurvivesSliceWithoutRefitAndCorruptSealCannotBeRewritten",
-                   "researchActualOriginalInvocationAndCompanionRetained"]:
+                   "researchActualOriginalInvocationAndCompanionRetained",
+                   "researchCoherentCaptureReturnsActualLocalSurfaceWithoutChangingResult"]:
         args=cmd[:]
         if method in ("researchNativeHostBindingMeasuresActualSealedFlatRank","researchActualOriginalInvocationAndCompanionRetained"):
             args=[str(java/"java"),
@@ -85,4 +90,4 @@ finally:
     assert ns["compiler_before"]==[sha_file(ns["cc"]),*[sha_file(p) for p in ns["jni"]]]
     assert ns["lib_before"]==[sha_file(p) for p in ns["libs"]]
     assert ns["generated_before"]==[sha_file(p) for p in ns["generated"]]
-print("NEW_NATIVE_SIDECAR_TESTS_ONLY_NO_APK_NOT_WORKER_NOT_FAP")
+print("NATIVE_AND_COHERENT_SIDECAR_TESTS_ONLY_NO_APK_NOT_WORKER_NOT_FAP")

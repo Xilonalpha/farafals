@@ -12,6 +12,12 @@ internal data class HunterShadowSearch(val state: String, val trialPeriods: Int 
     val evaluatedFiniteInformationTemplates: Long? = null,
     val nonrepresentableInformationTemplates: Long? = null)
 
+internal data class HunterCoherentGridEvidence(
+    val originBtjd: Double, val firstFrequency: Double, val frequencyStep: Double,
+    val durationsDays: DoubleArray, val maximumPositiveGain: DoubleArray,
+    val finiteInformationCounts: LongArray, val nonrepresentableInformationCounts: LongArray
+)
+
 internal data class HunterShadowSignedDepth(val inRows: Int, val outRows: Int,
                                            val depth: Double, val weightedContrast: Double)
 
@@ -139,7 +145,13 @@ internal object HunterCoherentShadow {
      * independent evidence. The caller must persist the nomination before B review. */
     fun searchSingleDiscovery(discovery: List<RawFitsCadence>, seedDays: Double,
                               minimumDays: Double, maximumDays: Double, durationDays: Double,
-                              checkCancelled: () -> Unit = {}): HunterShadowSearch {
+                              checkCancelled: () -> Unit = {}): HunterShadowSearch =
+        searchSingleDiscovery(discovery,seedDays,minimumDays,maximumDays,durationDays,null,checkCancelled)
+
+    fun searchSingleDiscovery(discovery: List<RawFitsCadence>, seedDays: Double,
+                              minimumDays: Double, maximumDays: Double, durationDays: Double,
+                              captureGrid: ((HunterCoherentGridEvidence)->Unit)?,
+                              checkCancelled: () -> Unit): HunterShadowSearch {
         checkCancelled()
         if (discovery.size < 60) return HunterShadowSearch("INVALID_DISCOVERY")
         val first = discovery.first().btjd
@@ -150,15 +162,21 @@ internal object HunterCoherentShadow {
         if (split <= 0) return HunterShadowSearch("INVALID_DISCOVERY")
         // subList preserves all admitted rows without copying the photometry.
         // search/prepare explicitly rejects non-monotonic or invalid rows.
-        return search(discovery.subList(0, split), discovery.subList(split, discovery.size),
-            seedDays, minimumDays, maximumDays, doubleArrayOf(durationDays), checkCancelled)
+        return searchInternal(discovery.subList(0, split), discovery.subList(split, discovery.size),
+            seedDays, minimumDays, maximumDays, doubleArrayOf(durationDays), captureGrid, checkCancelled)
     }
 
     // One common fitted depth; project out a separate constant from each discovery sector.
     // The full declared local frequency grid is scanned, or else the function abstains.
     fun search(discoveryFirst: List<RawFitsCadence>, discoverySecond: List<RawFitsCadence>,
                seedDays: Double, minimumDays: Double, maximumDays: Double,
-               durationsDays: DoubleArray, checkCancelled: () -> Unit = {}): HunterShadowSearch {
+               durationsDays: DoubleArray, checkCancelled: () -> Unit = {}): HunterShadowSearch =
+        searchInternal(discoveryFirst,discoverySecond,seedDays,minimumDays,maximumDays,durationsDays,null,checkCancelled)
+
+    private fun searchInternal(discoveryFirst: List<RawFitsCadence>, discoverySecond: List<RawFitsCadence>,
+               seedDays: Double, minimumDays: Double, maximumDays: Double,
+               durationsDays: DoubleArray, captureGrid: ((HunterCoherentGridEvidence)->Unit)?,
+               checkCancelled: () -> Unit): HunterShadowSearch {
         checkCancelled()
         if (!seedDays.isFinite() || !minimumDays.isFinite() || !maximumDays.isFinite() ||
             minimumDays<=0 || maximumDays<=minimumDays || seedDays !in minimumDays..maximumDays ||
@@ -193,6 +211,8 @@ internal object HunterCoherentShadow {
         val binWeights=Array(2){DoubleArray(BINS)}
         val binFluxes=Array(2){DoubleArray(BINS)}
         val scoreByF=DoubleArray(n)
+        val finiteByF=if(captureGrid!=null) LongArray(n) else null
+        val nonrepresentableByF=if(captureGrid!=null) LongArray(n) else null
         val durationBins=IntArray(durationsDays.size)
         val samples=arrayOf(a,b)
         var best:HunterShadowBox?=null
@@ -200,6 +220,8 @@ internal object HunterCoherentShadow {
         var nonrepresentableTemplates=0L
         for (i in 0 until n) {
             checkCancelled()
+            val finiteBefore=estimableTemplates
+            val nonrepresentableBefore=nonrepresentableTemplates
             val f=firstF+i*slope
             for (s in 0..1) {
                 val rows=samples[s]
@@ -250,7 +272,13 @@ internal object HunterCoherentShadow {
                     best=HunterShadowBox(p,base+(j+.5*l)/BINS*p,l.toDouble()/BINS*p,rhs/info,gain)
                 }
             }
+            finiteByF?.set(i,estimableTemplates-finiteBefore)
+            nonrepresentableByF?.set(i,nonrepresentableTemplates-nonrepresentableBefore)
         }
+        // The research hook receives original completed local-grid score words;
+        // zero in an empty frequency bin is not a measured zero statistic.
+        captureGrid?.invoke(HunterCoherentGridEvidence(base,firstF,slope,durationsDays.copyOf(),
+            scoreByF,checkNotNull(finiteByF),checkNotNull(nonrepresentableByF)))
         val maximumGain=scoreByF.maxOrNull()?.takeIf { estimableTemplates>0 && nonrepresentableTemplates==0L }
         val fit=best ?: return HunterShadowSearch("NO_POSITIVE_BOX",n,
             maximumConditionalWhiteGain=maximumGain,evaluatedFiniteInformationTemplates=estimableTemplates,
