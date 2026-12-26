@@ -325,6 +325,77 @@ internal fun nativeRankStatusEvidenceV1(period:Double,measurement:AstropyBls.Fix
         .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
 }
 
+/** Companion measurement for the exact legacy sealed A rank. A separate
+ * typed schema prevents a receipt from an older V3 journal counting as status
+ * evidence. It does NOT supply geometry to the adaptive worker. */
+internal fun nativeResearchRankSidecarV1(
+    progress: HunterAlternativeCheckpoint.Progress, index: Int, abiSha256: String,
+    measurement: AstropyBls.FixedRankStatus, originalRawWords: List<Long>?
+): JSONObject {
+    require(progress.complete && index in progress.outcomes.indices &&
+        abiSha256.matches(Regex("[0-9a-f]{64}")))
+    val scope=checkNotNull(progress.sealedScope)
+    require(scope.lane=="ASTROPY_FIXED_LOGLIKELIHOOD_V1")
+    require(scope.journalIdentity==sealedRankJournalIdentity(scope.discoveryPlanIdentity,scope.validationIdentity,scope.lane))
+    val outcome=progress.outcomes[index]
+    val period=outcome.getDouble("trialPeriodDays")
+    require(period.isFinite() && period>0.0 && outcome.getInt("rank")==index+1)
+    val seal=outcome.getString("aSealSha256")
+    val payload=outcome.getString("aSealPayload")
+    require(seal==HunterResumableTransport.sha(payload.toByteArray(Charsets.UTF_8)))
+    val wrapper=JSONObject(payload)
+    val a=wrapper.getJSONObject("row")
+    require(wrapper.optString("revision")=="HUNTER_A_SEALED_REVIEW_V3" &&
+        wrapper.optString("identity")==scope.journalIdentity && wrapper.optString("stage")=="A" &&
+        wrapper.optInt("rank")==index+1 && wrapper.optString("periodBits")==period.toRawBits().toString() &&
+        outcome.optString("rankJournalIdentitySha256")==scope.journalIdentity &&
+        validSealedDiscoveryRank(a,scope.lane,period) && sameARank(outcome.optJSONObject("discoveryScore"),a))
+    val legacyParity=originalRawWords!=null && originalRawWords.size==7 &&
+        originalRawWords==measurement.legacyRawWords &&
+        sameARank(nativeRankNomination(measurement.legacyFit),a)
+    val measurementEvidence=nativeRankStatusEvidenceV1(period,measurement)
+    val counts=measurement.counts
+    val score=measurement.rawScore
+    val validPartition=counts!=null && counts.opportunities in 1L..25L*(2561L+10L+1L) &&
+        listOf(counts.noInformation,counts.nonrepresentable,counts.finiteInformation,counts.brightOnly,
+            counts.eligibleDip,counts.exactZeroDip).all{it in 0L..counts.opportunities} &&
+        counts.noInformation+counts.nonrepresentable+counts.finiteInformation==counts.opportunities &&
+        counts.brightOnly+counts.eligibleDip==counts.finiteInformation && counts.exactZeroDip<=counts.eligibleDip
+    val finite=legacyParity && validPartition && counts!=null && counts.nonrepresentable==0L &&
+        score!=null && score.isFinite() && score.toRawBits()==measurement.observedMaximum?.toRawBits() &&
+        originalRawWords?.get(0)==score.toRawBits() && originalRawWords?.get(6)==score.toRawBits() &&
+        ((measurement.status=="MEASURED_FINITE_POSITIVE" && score>0.0 &&
+            counts.eligibleDip>0L && measurement.legacyFit!=null) ||
+         (measurement.status=="MEASURED_FINITE_ZERO" && score==0.0 && counts.exactZeroDip>0L))
+    val outerStatus=when {
+        !legacyParity -> "LEGACY_PARITY_UNAVAILABLE_OR_MISMATCH"
+        measurement.status in setOf("MEASURED_FINITE_POSITIVE","MEASURED_FINITE_ZERO") && !finite ->
+            "MEASURED_STATUS_INCONSISTENT"
+        measurement.status=="NO_ESTIMABLE_WINDOW" &&
+            (!validPartition || counts==null || counts.finiteInformation!=0L || counts.nonrepresentable!=0L || score!=null) ->
+            "STRUCTURAL_STATUS_INCONSISTENT"
+        measurement.status=="NO_DIP_ELIGIBLE_WINDOW" &&
+            (!validPartition || counts==null || counts.finiteInformation<=0L || counts.eligibleDip!=0L ||
+                counts.nonrepresentable!=0L || score!=null) -> "STRUCTURAL_STATUS_INCONSISTENT"
+        else -> measurement.status
+    }
+    return JSONObject().put("schema","HUNTER_NATIVE_RANK_STATUS_RESEARCH_V1")
+        .put("scope",measurement.scope).put("lane",scope.lane).put("abiSha256",abiSha256)
+        .put("rankJournalIdentitySha256",scope.journalIdentity)
+        .put("discoveryRankPlanIdentitySha256",scope.discoveryPlanIdentity)
+        .put("validationSeriesIdentitySha256",scope.validationIdentity)
+        .put("orderedRequestedPeriodBitsSha256",scope.orderedPeriodBitsSha256)
+        .put("rank",index+1).put("trialPeriodBits",period.toRawBits().toString())
+        .put("aSealSha256",seal).put("aSealPayload",payload)
+        .put("legacyParity",legacyParity)
+        .put("status",outerStatus)
+        .put("rawScoreBits",measurement.rawScore?.toRawBits()?.toString()?.takeIf{finite}?:JSONObject.NULL)
+        .put("observedMaximumBits",measurement.observedMaximum?.toRawBits()?.toString()?:JSONObject.NULL)
+        .put("legacyRawWords",measurement.legacyRawWords?.let{org.json.JSONArray(it.map(Long::toString))}?:JSONObject.NULL)
+        .put("originalRawWords",originalRawWords?.let{org.json.JSONArray(it.map(Long::toString))}?:JSONObject.NULL)
+        .put("measurement",measurementEvidence).put("scopeNotWholeFamily",true)
+}
+
 internal fun nativeRankNomination(fit: AstropyBls.Fit?): JSONObject {
     val lane = "ASTROPY_FIXED_LOGLIKELIHOOD_V1"
     val geometry = fit?.let {

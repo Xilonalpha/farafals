@@ -3,9 +3,41 @@ package com.synthesis.engine.xilon
 /** Direct Astropy 8.0.3 fast likelihood backend, conditional on Hunter trial periods.
  * No global significance or independent discovery follows from reusing A. */
 internal object AstropyBls {
-    private val loaded by lazy {
-        try { System.loadLibrary("astropy_bls"); true } catch (_: UnsatisfiedLinkError) { false }
+    @Volatile private var researchAbiSha256: String? = null
+    private val loadedState = lazy {
+        synchronized(this) {
+            researchAbiSha256 != null ||
+                try { System.loadLibrary("astropy_bls"); true } catch (_: UnsatisfiedLinkError) { false }
+        }
     }
+    private val loaded: Boolean get() = loadedState.value
+
+    /** Experimental host only. Bind the exact loader input before any legacy
+     * backend initialization. Never fall back to another binary on failure. */
+    @Synchronized internal fun bindResearchHostLibrary(file: java.io.File, expectedSha256: String) {
+        require(expectedSha256.matches(Regex("[0-9a-f]{64}")) &&
+            !loadedState.isInitialized() && researchAbiSha256 == null)
+        require(file.isAbsolute && file.canonicalFile == file.absoluteFile &&
+            java.nio.file.Files.isRegularFile(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS))
+        fun digest(): String {
+            val sha = java.security.MessageDigest.getInstance("SHA-256")
+            file.inputStream().buffered(16384).use { input ->
+                val data = ByteArray(16384)
+                while (true) {
+                    val n = input.read(data)
+                    if (n < 0) break
+                    require(n > 0)
+                    sha.update(data, 0, n)
+                }
+            }
+            return sha.digest().joinToString("") { "%02x".format(it) }
+        }
+        require(digest() == expectedSha256)
+        System.load(file.absolutePath)
+        check(digest() == expectedSha256)
+        researchAbiSha256 = expectedSha256
+    }
+    internal fun boundResearchHostAbiSha256(): String? = researchAbiSha256
     private external fun power(data: DoubleArray, period: Double): DoubleArray?
     // Research host status ABI. The deployed Android library intentionally
     // has no such symbol; old fit() and its caller policy remain unchanged.

@@ -237,6 +237,7 @@ internal class HunterSurveyRunner @Inject constructor(
         progress: suspend (HunterExecutionSnapshot) -> Unit = {},
     ): Outcome {
         capture.requireAppPrivateRoot(context.noBackupFilesDir)
+        capture.requireNativeResearchAbi()
         return runInternal(session,source,sliceMillis,false,observationGoal,capture,progress)
     }
 
@@ -1638,10 +1639,16 @@ internal class HunterSurveyRunner @Inject constructor(
                 if (!progress.complete) throw reviewPending("ASTROPY_TIME_SLICE","ASTROPY_REFIT",
                     JSONObject().put("completedAlternatives",progress.outcomes.size).put("requiredAlternatives",progress.required))
                 val scoreEvidence = bindSelectedRankEvidence(progress,true)
+                val nativeStatusResearch=state.researchCapture?.captureNativeRankStatuses(progress,prepared,ensureCurrent)
                 return summarizeNativeTrialEvidence(result,progress).put("discoveryScoreEvidence",scoreEvidence)
-                    .also { state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
-                    .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)})
-                    .put("discoveryScoreEvidence",scoreEvidence).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)) }
+                    .also {
+                        if(nativeStatusResearch!=null)it.put("nativeStatusResearch",nativeStatusResearch)
+                        val detail=JSONObject().put("requested",progress.required).put("returned",progress.outcomes.size).put("estimable",progress.outcomes.count{it.optJSONObject("box")!=null})
+                            .put("coveredRanks",progress.outcomes.count{HunterTargetOutcomeReceipt.rankHasObservationalCoverage(it,true)})
+                            .put("discoveryScoreEvidence",scoreEvidence).put("reviewStatus",it.opt("status") ?: JSONObject.NULL)
+                        if(nativeStatusResearch!=null)detail.put("nativeStatusResearch",nativeStatusResearch)
+                        state.analysisTrace.note("ASTROPY_REFIT","RANKS_RETURNED",detail)
+                    }
             }
             fun coverageReview(period: Double, epoch: Double, hours: Double,
                                checkActive: () -> Unit): JSONObject {

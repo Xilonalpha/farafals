@@ -1,5 +1,6 @@
 package com.synthesis.service.worker
 
+import com.synthesis.engine.xilon.AstropyBls
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -16,16 +17,19 @@ internal class HunterResearchCustodyCapture(
     private val targetTic: Long,
     private val root: File,
     private val maxBytes: Long,
+    private val expectedNativeAbiSha256: String? = null,
 ) {
     private val shaPattern = Regex("[0-9a-f]{64}")
     private val namePattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
     private val files = linkedMapOf<String, JSONObject>()
     private val fits = linkedMapOf<String, String>()
+    private val nativeStatusByJournal = linkedMapOf<String, JSONObject>()
     private var used = 0L
     var failure: String? = null
         private set
     init {
-        require(targetTic > 0 && maxBytes > 0)
+        require(targetTic > 0 && maxBytes > 0 &&
+            (expectedNativeAbiSha256 == null || shaPattern.matches(expectedNativeAbiSha256)))
         require(root.mkdir()) { "Research capture requires a fresh private directory" }
     }
     /** Actual Android entry point must confine capture to its app-private root. */
@@ -126,6 +130,125 @@ internal class HunterResearchCustodyCapture(
             fits[filename] = sha
         } catch (_: IOException) { failure = "FITS_CUSTODY_FAILED" }
     }
+    /** This optional extension is confined to the actual research capture.
+     * An already-loaded legacy backend is not an authenticated host ABI. */
+    fun requireNativeResearchAbi() {
+        if(expectedNativeAbiSha256!=null)
+            require(AstropyBls.boundResearchHostAbiSha256()==expectedNativeAbiSha256)
+    }
+
+    /** The worker's returned V3 A/B outcomes remain the sole legacy decisions.
+     * Re-measure every sealed, requested A-only native rank on the exact prepared
+     * A input, preserve both raw native word arrays, and seal the typed status. */
+    fun captureNativeRankStatuses(progress: HunterAlternativeCheckpoint.Progress,
+        prepared: AstropyBls.Prepared, checkActive: () -> Unit): JSONObject? {
+        val abi=expectedNativeAbiSha256 ?: return null
+        if(failure!=null) return null
+        try {
+            requireEvidence(AstropyBls.boundResearchHostAbiSha256()==abi,"NATIVE_ABI_UNBOUND")
+            requireEvidence(progress.complete,"NATIVE_RANK_ROSTER_INCOMPLETE")
+            val scope=progress.sealedScope ?: throw IOException("NATIVE_RANK_SCOPE_UNAVAILABLE")
+            val journal=scope.journalIdentity
+            val periodBits=progress.outcomes.joinToString("\n"){
+                it.getDouble("trialPeriodDays").toRawBits().toString()
+            }.toByteArray(Charsets.UTF_8)
+            requireEvidence(shaPattern.matches(journal) &&
+                hex(MessageDigest.getInstance("SHA-256").digest(periodBits))==scope.orderedPeriodBitsSha256,
+                "NATIVE_RANK_JOURNAL_OR_PERIOD_ROSTER")
+            val old=nativeStatusByJournal[journal]
+            if(old!=null) {
+                val refs=old.getJSONArray("sidecars")
+                requireEvidence(refs.length()==progress.required,"NATIVE_DUPLICATE_ROSTER")
+                for(i in 0 until refs.length()) {
+                    val ref=refs.getJSONObject(i)
+                    val path=ref.getString("path")
+                    val content=files[path] ?: throw IOException("NATIVE_DUPLICATE_MISSING")
+                    requireEvidence(ref.getString("aSealSha256")==progress.outcomes[i].getString("aSealSha256") &&
+                        digest(File(root,path),checkActive)==(content.getString("sha256") to content.getLong("bytes")),
+                        "NATIVE_DUPLICATE_CORRUPTION")
+                }
+                return JSONObject(old.toString())
+            }
+            val refs=JSONArray()
+            var measured=0
+            var unresolved=0
+            for((i,outcome) in progress.outcomes.withIndex()) {
+                checkActive()
+                val period=outcome.getDouble("trialPeriodDays")
+                val original=prepared.legacyRawWordsForStatusParityV1(period)
+                checkActive()
+                val status=prepared.measureFixedRankStatusV1(period,checkActive)
+                val row=nativeResearchRankSidecarV1(progress,i,abi,status,original)
+                val bytes=row.toString().toByteArray(Charsets.UTF_8)
+                requireEvidence(bytes.size.toLong()<=maxBytes-used,"NATIVE_SIDECAR_CAP")
+                val sha=hex(MessageDigest.getInstance("SHA-256").digest(bytes))
+                val relative="native-rank-status-v1/${sha.take(2)}/$sha.json"
+                val temp=File.createTempFile("native-status-", ".part", root)
+                try {
+                    temp.outputStream().use { out->out.write(bytes);out.fd.sync() }
+                    recordCopy(temp,relative,sha,bytes.size.toLong(),checkActive)
+                } finally { temp.delete() }
+                refs.put(JSONObject().put("rank",i+1).put("path",relative).put("sha256",sha)
+                    .put("aSealSha256",row.getString("aSealSha256")).put("status",row.getString("status")))
+                if(!row.isNull("rawScoreBits"))measured++
+                else if(row.getString("status") !in setOf("NO_ESTIMABLE_WINDOW","NO_DIP_ELIGIBLE_WINDOW"))unresolved++
+            }
+            val result=JSONObject().put("schema","HUNTER_NATIVE_RANK_STATUS_ROSTER_RESEARCH_V1")
+                .put("abiSha256",abi).put("rankJournalIdentitySha256",journal)
+                .put("discoveryRankPlanIdentitySha256",scope.discoveryPlanIdentity)
+                .put("validationSeriesIdentitySha256",scope.validationIdentity)
+                .put("orderedRequestedPeriodBitsSha256",scope.orderedPeriodBitsSha256)
+                .put("requestedRanks",progress.required).put("measuredRanks",measured)
+                .put("unresolvedRanks",unresolved).put("sidecars",refs)
+                .put("completeFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
+            nativeStatusByJournal[journal]=result
+            return JSONObject(result.toString())
+        } catch (_: IOException) { failure="NATIVE_RANK_STATUS_CUSTODY_FAILED";return null }
+          catch (_: org.json.JSONException) { failure="NATIVE_RANK_STATUS_RECEIPT_INVALID";return null }
+          catch (_: IllegalArgumentException) { failure="NATIVE_RANK_STATUS_BINDING_INVALID";return null }
+    }
+
+    /** Exact sidecar rosters must be echoed by the terminal attempt's actual
+     * ASTROPY_REFIT RANKS_RETURNED lanes. No unlinked sidecar or restored old
+     * V3 receipt can count as a typed native status record. */
+    private fun verifyNativeStatusLinks(record:JSONObject,checkActive:()->Unit) {
+        if(expectedNativeAbiSha256==null)return
+        val lanes=record.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
+        val found=linkedSetOf<String>()
+        for(i in 0 until lanes.length()) {
+            checkActive()
+            val lane=lanes.getJSONObject(i)
+            if(lane.optString("lane")!="ASTROPY_REFIT" || lane.optString("status")!="RANKS_RETURNED")continue
+            val detail=lane.getJSONObject("detail")
+            val roster=detail.getJSONObject("nativeStatusResearch")
+            val id=roster.getString("rankJournalIdentitySha256")
+            requireEvidence(found.add(id) && nativeStatusByJournal[id]?.toString()==roster.toString() &&
+                roster.getInt("requestedRanks")==detail.getInt("requested"),"NATIVE_STATUS_ROSTER_UNLINKED")
+            val refs=roster.getJSONArray("sidecars")
+            requireEvidence(refs.length()==roster.getInt("requestedRanks"),"NATIVE_STATUS_ROSTER_COUNT")
+            for(j in 0 until refs.length()) {
+                val ref=refs.getJSONObject(j)
+                val path=ref.getString("path")
+                val hash=ref.getString("sha256")
+                val evidence=files[path] ?: throw IOException("NATIVE_STATUS_MISSING")
+                val file=File(root,path)
+                requireEvidence(ref.getInt("rank")==j+1 && shaPattern.matches(hash) &&
+                    path=="native-rank-status-v1/${hash.take(2)}/$hash.json" &&
+                    evidence.getLong("bytes") in 1L..65536L &&
+                    digest(file,checkActive)==(hash to evidence.getLong("bytes")),
+                    "NATIVE_STATUS_READBACK")
+                val row=JSONObject(file.readText(Charsets.UTF_8))
+                requireEvidence(row.optString("schema")=="HUNTER_NATIVE_RANK_STATUS_RESEARCH_V1" &&
+                    row.getInt("rank")==j+1 && row.getString("abiSha256")==expectedNativeAbiSha256 &&
+                    row.getString("rankJournalIdentitySha256")==id &&
+                    row.getString("aSealSha256")==ref.getString("aSealSha256") &&
+                    row.getString("status")==ref.getString("status"),
+                    "NATIVE_STATUS_LINKED_ROW_MISMATCH")
+            }
+        }
+        requireEvidence(found==nativeStatusByJournal.keys,"NATIVE_STATUS_UNBOUND_CAPTURE")
+    }
+
     fun captureTerminal(payload: ByteArray, outcomeRoot: File, reviewRoot: File,
                         checkActive: () -> Unit = {}) {
         if (failure != null || File(root,"manifest.json").exists()) return
@@ -134,6 +257,7 @@ internal class HunterResearchCustodyCapture(
             if (record.optLong("tic") != targetTic) return
             requireEvidence(record.optString("event") == "CURSOR_COMMITTED" &&
                 record.isNull("pendingGrid"), "NONTERMINAL_RECEIPT")
+            verifyNativeStatusLinks(record,checkActive)
             // Bound all linked grid bytes before either streaming verifier reads them.
             val declared = record.optJSONArray("completedGrids") ?: throw IOException("MISSING_GRID_ROSTER")
             val gridLinks = linkedSetOf<String>()
@@ -211,6 +335,8 @@ internal class HunterResearchCustodyCapture(
                 .put("originalInputReplayVerified",false)
                 .put("rankableStatistic",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
                 .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+            if(expectedNativeAbiSha256!=null)manifest.put("researchNativeAbiSha256",expectedNativeAbiSha256)
+                .put("nativeStatusRosters",JSONArray(nativeStatusByJournal.values.toList()))
             val bytes = manifest.toString().toByteArray(Charsets.UTF_8)
             requireEvidence(bytes.size.toLong() <= maxBytes-used,"MANIFEST_CAP")
             val partial = File(root,"manifest.json.part")

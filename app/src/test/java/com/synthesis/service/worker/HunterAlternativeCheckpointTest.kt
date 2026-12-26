@@ -6,6 +6,81 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterAlternativeCheckpointTest {
+    @Test fun researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal() {
+        val root=Files.createTempDirectory("native-research-sidecar").toFile()
+        try {
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+            val periods=listOf(1.0,2.0,3.0)
+            val abi="e".repeat(64)
+            val fit=com.synthesis.engine.xilon.AstropyBls.Fit(3.0,.25,.012,.0003,.07,21.0,10.0)
+            val worker=HunterAlternativeCheckpoint(root,"grid",1,"ASTROPY_NATIVE_REVIEW",periods)
+            val initial=worker.resumeSealed("d".repeat(64),lane,{}, {false},
+                {nativeRankNomination(fit.takeIf{candidate->candidate.period==it})},
+                {g->evaluateSealedNativeTrial(g,syntheticRows(),syntheticRows(10.0),{}) {_,_,_,_->true}})
+            val words=List(7){0L}
+            val nonrepresentableWords=List(7){(it+1).toLong()}
+            val zero=com.synthesis.engine.xilon.AstropyBls.FixedRankStatus("MEASURED_FINITE_ZERO",
+                com.synthesis.engine.xilon.AstropyBls.StatusCounts(10,0,0,10,0,10,10),
+                0.0,0.0,null,words)
+            val noWindow=com.synthesis.engine.xilon.AstropyBls.FixedRankStatus("NO_ESTIMABLE_WINDOW",
+                com.synthesis.engine.xilon.AstropyBls.StatusCounts(10,10,0,0,0,0,0),
+                null,0.0,null,words)
+            val nonrepresentable=com.synthesis.engine.xilon.AstropyBls.FixedRankStatus("NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE",
+                com.synthesis.engine.xilon.AstropyBls.StatusCounts(10,1,1,8,2,6,0),
+                null,21.0,fit,nonrepresentableWords)
+            val before=initial.outcomes.map{it.toString()}
+            val zeroSide=nativeResearchRankSidecarV1(initial,0,abi,zero,words)
+            assertEquals("MEASURED_FINITE_ZERO",zeroSide.getString("status"))
+            assertEquals("0",zeroSide.getString("rawScoreBits"))
+            assertEquals("NO_ESTIMABLE_BOX",initial.outcomes[0].getString("outcome"))
+            val structural=nativeResearchRankSidecarV1(initial,1,abi,noWindow,words)
+            assertEquals("NO_ESTIMABLE_WINDOW",structural.getString("status"))
+            assertTrue(structural.isNull("rawScoreBits"))
+            val nonrep=nativeResearchRankSidecarV1(initial,2,abi,nonrepresentable,nonrepresentableWords)
+            assertEquals("NONREPRESENTABLE_WINDOW_SCORE_UNAVAILABLE",nonrep.getString("status"))
+            assertTrue(nonrep.isNull("rawScoreBits"));assertEquals("BOX_TESTED",initial.outcomes[2].getString("outcome"))
+            val mismatch=nativeResearchRankSidecarV1(initial,0,abi,zero,List(7){1L})
+            assertFalse(mismatch.getBoolean("legacyParity"));assertTrue(mismatch.isNull("rawScoreBits"))
+            assertEquals(before,initial.outcomes.map{it.toString()})
+            val resume=worker.resumeSealed("d".repeat(64),lane,{}, {false},
+                {error("A must not refit")},{error("B must not refit")})
+            assertEquals(before,resume.outcomes.map{it.toString()})
+            val old=HunterAlternativeCheckpoint.Progress(initial.outcomes,initial.required)
+            assertThrows(IllegalStateException::class.java){nativeResearchRankSidecarV1(old,0,abi,zero,words)}
+            val corrupt=JSONObject(initial.outcomes[0].toString()).put("aSealSha256","0".repeat(64))
+            assertThrows(IllegalArgumentException::class.java){
+                nativeResearchRankSidecarV1(initial.copy(outcomes=listOf(corrupt)+initial.outcomes.drop(1)),0,abi,zero,words)
+            }
+        } finally {root.deleteRecursively()}
+    }
+
+    /** Fresh host JVM only; explicitly pin the loader input. No FITS/worker/FAP. */
+    @Test fun researchNativeHostBindingMeasuresActualSealedFlatRank() {
+        val path=System.getProperty("sintesys.research.boundAbiPath") ?: return
+        val abi=checkNotNull(System.getProperty("sintesys.research.boundAbiSha256"))
+        val astropy=com.synthesis.engine.xilon.AstropyBls
+        astropy.bindResearchHostLibrary(java.io.File(path),abi)
+        assertEquals(abi,astropy.boundResearchHostAbiSha256())
+        val rows=List(96){i->com.synthesis.engine.xilon.RawFitsCadence(i*.125,1.0,0.0,.5)}
+        val prepared=checkNotNull(astropy.prepare(rows))
+        val root=Files.createTempDirectory("native-research-host-binding").toFile()
+        try {
+            val period=2.0
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+            val p=HunterAlternativeCheckpoint(root,"grid",1,"ASTROPY_NATIVE_REVIEW",listOf(period))
+                .resumeSealed("d".repeat(64),lane,{}, {false},
+                    {nativeRankNomination(prepared.fit(it))},{error("flat A cannot nominate B geometry")})
+            val typed=nativeResearchRankSidecarV1(p,0,abi,prepared.measureFixedRankStatusV1(period),
+                prepared.legacyRawWordsForStatusParityV1(period))
+            assertTrue(typed.getBoolean("legacyParity"))
+            assertEquals("MEASURED_FINITE_ZERO",typed.getString("status"))
+            assertEquals("0",typed.getString("rawScoreBits"))
+            assertEquals("NO_ESTIMABLE_BOX",p.outcomes.single().getString("outcome"))
+            assertThrows(IllegalArgumentException::class.java){astropy.bindResearchHostLibrary(java.io.File(path),abi)}
+            println("ACTUAL_BOUND_NATIVE_SEALED_RANK_ZERO_PARITY_PASS_NO_WORKER_NO_FAP")
+        } finally {root.deleteRecursively()}
+    }
+
     @Test fun actualNativeWindowStatusRetainsLegacyBitsAndDistinguishesZero(){
         val mode=System.getProperty("sintesys.research.nativeStatusMode")
         val astropy=com.synthesis.engine.xilon.AstropyBls
