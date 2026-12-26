@@ -55,6 +55,16 @@ internal object AstropyBls {
     /** One prepared discovery-only series, reusable for checkpointed trial ranks.
      * Held-out flux must never enter this object. */
     class Prepared internal constructor(private val data: DoubleArray, private val origin: Double) {
+        /** Exact prepared-input identity, including absolute time origin. */
+        internal fun researchInputSha256V2(check:()->Unit):String {
+            val md=java.security.MessageDigest.getInstance("SHA-256")
+            val word=java.nio.ByteBuffer.allocate(8)
+            fun append(value:Long){ word.clear();word.putLong(value);md.update(word.array()) }
+            append(origin.toRawBits());append(data.size.toLong())
+            for(i in data.indices){if(i%1024==0)check();append(data[i].toRawBits())}
+            check()
+            return md.digest().joinToString(""){"%02x".format(it)}
+        }
         // Bounded research parity only; no worker caller.
         fun legacyRawWordsForStatusParityV1(period:Double):List<Long>? =
             power(data,period)?.map{it.toRawBits()}
@@ -104,10 +114,19 @@ internal object AstropyBls {
                 x.takeIf{it.all{value->value.isFinite()}}?.map{it.toRawBits()})
         }
 
-        fun fit(period: Double, check: () -> Unit = {}): Fit? {
+        // Research observer receives the returned words of this exact legacy
+        // invocation, even if its geometry is subsequently rejected. The
+        // legacy JNI bridge itself may return null (including nonfinite words).
+        fun fit(period: Double, check: () -> Unit = {}): Fit? =
+            fitObserved(period, check, null)
+
+        internal fun fitObserved(period: Double, check: () -> Unit,
+                observeRawWords: ((List<Long>?) -> Unit)?): Fit? {
             check()
             if (!period.isFinite() || period <= 0) return null
-            val v = power(data, period) ?: return null
+            val v = power(data, period)
+            observeRawWords?.invoke(v?.let{java.util.Collections.unmodifiableList(it.map(Double::toRawBits))})
+            if(v==null)return null
             check()
             val t = origin + v[4]
             if (!t.isFinite() || v[1] <= 0 || v[2] <= 0 || v[3] <= 0 || v[3] >= period) return null

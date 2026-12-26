@@ -137,9 +137,30 @@ internal class HunterResearchCustodyCapture(
             require(AstropyBls.boundResearchHostAbiSha256()==expectedNativeAbiSha256)
     }
 
-    /** The worker's returned V3 A/B outcomes remain the sole legacy decisions.
-     * Re-measure every sealed, requested A-only native rank on the exact prepared
-     * A input, preserve both raw native word arrays, and seal the typed status. */
+    /** Capture only the actual legacy nomination call, plus one distinct typed
+     * companion after the original A seal and before B. No adaptive input or decision changes. */
+    fun nativeNominationCapture(prepared:AstropyBls.Prepared,checkActive:()->Unit,
+        checkResources:()->Unit):((Double)->Pair<JSONObject,()->JSONObject?>)? {
+        val abi=expectedNativeAbiSha256 ?: return null
+        requireNativeResearchAbi()
+        val inputSha=prepared.researchInputSha256V2(checkActive)
+        return { period ->
+            checkResources()
+            var raw:List<Long>?=null
+            val fit=prepared.fitObserved(period,checkActive){raw=it}
+            val nomination=nativeRankNomination(fit)
+            val original=raw
+            nomination to {
+                try {
+                    val typed=prepared.measureFixedRankStatusV1(period,checkActive)
+                    nativeAInvocationEvidenceV2(period,abi,inputSha,original,typed)
+                } catch (_: org.json.JSONException) { failure="NATIVE_A_INVOCATION_ENCODING";null }
+            }
+        }
+    }
+
+    /** Read actual original invocation evidence from the immutable research receipt bound to A seal.
+     * Older recovered A seals are not re-evaluated to fabricate custody. */
     fun captureNativeRankStatuses(progress: HunterAlternativeCheckpoint.Progress,
         prepared: AstropyBls.Prepared, checkActive: () -> Unit): JSONObject? {
         val abi=expectedNativeAbiSha256 ?: return null
@@ -155,8 +176,10 @@ internal class HunterResearchCustodyCapture(
             requireEvidence(shaPattern.matches(journal) &&
                 hex(MessageDigest.getInstance("SHA-256").digest(periodBits))==scope.orderedPeriodBitsSha256,
                 "NATIVE_RANK_JOURNAL_OR_PERIOD_ROSTER")
+            val inputSha=prepared.researchInputSha256V2(checkActive)
             val old=nativeStatusByJournal[journal]
             if(old!=null) {
+                requireEvidence(old.getString("preparedInputSha256")==inputSha,"NATIVE_DUPLICATE_PREPARED_INPUT")
                 val refs=old.getJSONArray("sidecars")
                 requireEvidence(refs.length()==progress.required,"NATIVE_DUPLICATE_ROSTER")
                 for(i in 0 until refs.length()) {
@@ -174,15 +197,11 @@ internal class HunterResearchCustodyCapture(
             var unresolved=0
             for((i,outcome) in progress.outcomes.withIndex()) {
                 checkActive()
-                val period=outcome.getDouble("trialPeriodDays")
-                val original=prepared.legacyRawWordsForStatusParityV1(period)
-                checkActive()
-                val status=prepared.measureFixedRankStatusV1(period,checkActive)
-                val row=nativeResearchRankSidecarV1(progress,i,abi,status,original)
+                val row=nativeSidecarFromOriginalSealV2(progress,i,abi,inputSha)
                 val bytes=row.toString().toByteArray(Charsets.UTF_8)
                 requireEvidence(bytes.size.toLong()<=maxBytes-used,"NATIVE_SIDECAR_CAP")
                 val sha=hex(MessageDigest.getInstance("SHA-256").digest(bytes))
-                val relative="native-rank-status-v1/${sha.take(2)}/$sha.json"
+                val relative="native-rank-status-v2/${sha.take(2)}/$sha.json"
                 val temp=File.createTempFile("native-status-", ".part", root)
                 try {
                     temp.outputStream().use { out->out.write(bytes);out.fd.sync() }
@@ -193,8 +212,8 @@ internal class HunterResearchCustodyCapture(
                 if(!row.isNull("rawScoreBits"))measured++
                 else if(row.getString("status") !in setOf("NO_ESTIMABLE_WINDOW","NO_DIP_ELIGIBLE_WINDOW"))unresolved++
             }
-            val result=JSONObject().put("schema","HUNTER_NATIVE_RANK_STATUS_ROSTER_RESEARCH_V1")
-                .put("abiSha256",abi).put("rankJournalIdentitySha256",journal)
+            val result=JSONObject().put("schema","HUNTER_NATIVE_RANK_STATUS_ROSTER_RESEARCH_V2")
+                .put("abiSha256",abi).put("preparedInputSha256",inputSha).put("rankJournalIdentitySha256",journal)
                 .put("discoveryRankPlanIdentitySha256",scope.discoveryPlanIdentity)
                 .put("validationSeriesIdentitySha256",scope.validationIdentity)
                 .put("orderedRequestedPeriodBitsSha256",scope.orderedPeriodBitsSha256)
@@ -233,13 +252,16 @@ internal class HunterResearchCustodyCapture(
                 val evidence=files[path] ?: throw IOException("NATIVE_STATUS_MISSING")
                 val file=File(root,path)
                 requireEvidence(ref.getInt("rank")==j+1 && shaPattern.matches(hash) &&
-                    path=="native-rank-status-v1/${hash.take(2)}/$hash.json" &&
+                    path=="native-rank-status-v2/${hash.take(2)}/$hash.json" &&
                     evidence.getLong("bytes") in 1L..65536L &&
                     digest(file,checkActive)==(hash to evidence.getLong("bytes")),
                     "NATIVE_STATUS_READBACK")
                 val row=JSONObject(file.readText(Charsets.UTF_8))
-                requireEvidence(row.optString("schema")=="HUNTER_NATIVE_RANK_STATUS_RESEARCH_V1" &&
+                requireEvidence(row.optString("schema")=="HUNTER_NATIVE_RANK_STATUS_RESEARCH_V2" &&
                     row.getInt("rank")==j+1 && row.getString("abiSha256")==expectedNativeAbiSha256 &&
+                    row.getString("preparedInputSha256")==roster.getString("preparedInputSha256") &&
+                    row.getString("originalWordsOrigin")=="ACTUAL_LEGACY_NOMINATION_POWER_RETURN" &&
+                    row.getString("typedWordsOrigin")=="SEPARATE_SOURCE_EQUIVALENT_COMPANION_AFTER_A_SEAL_BEFORE_B_NOT_ORIGINAL_CALL" &&
                     row.getString("rankJournalIdentitySha256")==id &&
                     row.getString("aSealSha256")==ref.getString("aSealSha256") &&
                     row.getString("status")==ref.getString("status"),

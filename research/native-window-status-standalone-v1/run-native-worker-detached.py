@@ -34,7 +34,9 @@ public final class NativeWorkerStatusDetachedJUnit {
         if(args.length!=3)throw new IllegalArgumentException("ARGS");
         String method=args[2];
         if(!method.equals("researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal") &&
-           !method.equals("researchNativeHostBindingMeasuresActualSealedFlatRank"))throw new IllegalArgumentException("METHOD");
+           !method.equals("researchNativeHostBindingMeasuresActualSealedFlatRank") &&
+           !method.equals("researchOriginalReceiptSurvivesSliceWithoutRefitAndCorruptSealCannotBeRewritten") &&
+           !method.equals("researchActualOriginalInvocationAndCompanionRetained"))throw new IllegalArgumentException("METHOD");
         String name="com.synthesis.service.worker.HunterAlternativeCheckpointTest";
         Class<?> tc=Class.forName(name,false,NativeWorkerStatusDetachedJUnit.class.getClassLoader());
         origin(tc,Path.of(args[1]));
@@ -60,9 +62,11 @@ import re
 cmd=[str(java/"java"),"-cp",str(launcher)+os.pathsep+cp]
 try:
     for method in ["researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal",
-                   "researchNativeHostBindingMeasuresActualSealedFlatRank"]:
+                   "researchNativeHostBindingMeasuresActualSealedFlatRank",
+                   "researchOriginalReceiptSurvivesSliceWithoutRefitAndCorruptSealCannotBeRewritten",
+                   "researchActualOriginalInvocationAndCompanionRetained"]:
         args=cmd[:]
-        if method=="researchNativeHostBindingMeasuresActualSealedFlatRank":
+        if method in ("researchNativeHostBindingMeasuresActualSealedFlatRank","researchActualOriginalInvocationAndCompanionRetained"):
             args=[str(java/"java"),
                 "-Dsintesys.research.boundAbiPath="+str(status_lib),
                 "-Dsintesys.research.boundAbiSha256="+sha_file(status_lib),
@@ -72,6 +76,8 @@ try:
         assert "ACTUAL_COMPILED_NEW_METHOD_PASS "+method in result.stdout
         if method=="researchNativeHostBindingMeasuresActualSealedFlatRank":
             assert "ACTUAL_BOUND_NATIVE_SEALED_RANK_ZERO_PARITY_PASS_NO_WORKER_NO_FAP" in result.stdout
+        if method=="researchActualOriginalInvocationAndCompanionRetained":
+            assert "ORIGINAL_JNI_INVOCATION_AND_SEPARATE_COMPANION_RETAINED_NO_WORKER_NO_FAP" in result.stdout
         print(result.stdout.strip())
 finally:
     assert before==manifest()

@@ -6,6 +6,115 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HunterAlternativeCheckpointTest {
+    @Test fun researchActualOriginalInvocationAndCompanionRetained() {
+        val path=checkNotNull(System.getProperty("sintesys.research.boundAbiPath"))
+        val abi=checkNotNull(System.getProperty("sintesys.research.boundAbiSha256"))
+        val astropy=com.synthesis.engine.xilon.AstropyBls
+        astropy.bindResearchHostLibrary(java.io.File(path),abi)
+        val rows=List(96){i->com.synthesis.engine.xilon.RawFitsCadence(i*.125,1.0,0.0,.5)}
+        val prepared=checkNotNull(astropy.prepare(rows))
+        val input=prepared.researchInputSha256V2 {}
+        val root=Files.createTempDirectory("native-original-invocation").toFile()
+        try {
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+            val worker=HunterAlternativeCheckpoint(root,"grid",1,"ASTROPY_NATIVE_REVIEW",listOf(2.0))
+            var calls=0
+            val progress=worker.resumeSealedWithResearch("d".repeat(64),lane,{},{false},
+                {error("legacy fallback must not execute")},{error("flat A has no B box")}) { period->
+                var original:List<Long>?=null
+                val fit=prepared.fitObserved(period,{}) { words->calls++;original=words }
+                nativeRankNomination(fit) to {
+                    assertTrue(root.walkTopDown().any{it.name=="0-A.json"})
+                    nativeAInvocationEvidenceV2(period,abi,input,original,prepared.measureFixedRankStatusV1(period))
+                }
+            }
+            assertTrue(progress.complete)
+            assertEquals(1,calls)
+            val receipt=nativeSidecarFromOriginalSealV2(progress,0,abi,input)
+            assertTrue(receipt.getBoolean("legacyParity"))
+            assertEquals("MEASURED_FINITE_ZERO",receipt.getString("status"))
+            assertEquals("ACTUAL_LEGACY_NOMINATION_POWER_RETURN",receipt.getString("originalWordsOrigin"))
+            assertEquals("0",receipt.getString("rawScoreBits"))
+            println("ORIGINAL_JNI_INVOCATION_AND_SEPARATE_COMPANION_RETAINED_NO_WORKER_NO_FAP")
+        } finally {root.deleteRecursively()}
+    }
+
+    @Test fun researchOriginalReceiptSurvivesSliceWithoutRefitAndCorruptSealCannotBeRewritten() {
+        val root=Files.createTempDirectory("native-research-resume").toFile()
+        val baseline=Files.createTempDirectory("native-research-resume-baseline").toFile()
+        try {
+            val lane="ASTROPY_FIXED_LOGLIKELIHOOD_V1"
+            val validation="d".repeat(64)
+            val abi="e".repeat(64)
+            val input="f".repeat(64)
+            val periods=listOf(1.0,2.0)
+            fun work(dir:java.io.File=root)=HunterAlternativeCheckpoint(dir,"grid",1,"ASTROPY_NATIVE_REVIEW",periods)
+            var expired=false
+            var nominalCalls=0
+            var companionCalls=0
+            fun nominate(p:Double):Pair<JSONObject,()->JSONObject?> {
+                nominalCalls++
+                return nativeRankNomination(null) to {
+                    companionCalls++
+                    val words=List(7){0L}
+                    val typed=com.synthesis.engine.xilon.AstropyBls.FixedRankStatus("MEASURED_FINITE_ZERO",
+                        com.synthesis.engine.xilon.AstropyBls.StatusCounts(10,0,0,10,0,10,10),
+                        0.0,0.0,null,words)
+                    if(p==1.0)expired=true
+                    nativeAInvocationEvidenceV2(p,abi,input,words,typed)
+                }
+            }
+            val partial=work().resumeSealedWithResearch(validation,lane,{},{expired},
+                {error("legacy fallback must not execute")},{error("no B box")},::nominate)
+            assertFalse(partial.complete)
+            assertEquals(1,nominalCalls)
+            assertEquals(1,companionCalls)
+            fun find(name:String)=root.walkTopDown().single{it.name==name}
+            val a0=find("0-A.json").readBytes()
+            val research0=find("0-research-a.json").readBytes()
+            expired=false
+            val complete=work().resumeSealedWithResearch(validation,lane,{},{expired},
+                {error("legacy fallback must not execute")},{error("no B box")},::nominate)
+            assertTrue(complete.complete)
+            assertEquals(2,nominalCalls)
+            assertEquals(2,companionCalls)
+            val receipts=checkNotNull(complete.researchAReceipts)
+            assertEquals("RECOVERED_PRIOR_INVOCATION",checkNotNull(receipts[0]).getString("receiptRecovery"))
+            assertEquals("CREATED_THIS_INVOCATION",checkNotNull(receipts[1]).getString("receiptRecovery"))
+            assertArrayEquals(a0,find("0-A.json").readBytes())
+            assertArrayEquals(research0,find("0-research-a.json").readBytes())
+            for(i in periods.indices) {
+                val sidecar=nativeSidecarFromOriginalSealV2(complete,i,abi,input)
+                assertEquals("MEASURED_FINITE_ZERO",sidecar.getString("status"))
+                assertEquals("0",sidecar.getString("rawScoreBits"))
+                assertThrows(IllegalArgumentException::class.java){
+                    nativeSidecarFromOriginalSealV2(complete,i,abi,"c".repeat(64))
+                }
+            }
+            assertTrue(work(baseline).resumeSealed(validation,lane,{},{false},
+                {nativeRankNomination(null)},{error("no B box")}).complete)
+            for(i in periods.indices)for(stage in listOf("A","B")){
+                val name="$i-$stage.json"
+                assertArrayEquals(baseline.walkTopDown().single{it.name==name}.readBytes(),find(name).readBytes())
+            }
+            find("0-A.json").writeText("corrupt")
+            assertThrows(java.io.IOException::class.java){
+                work().resumeSealedWithResearch(validation,lane,{},{false},
+                    {error("legacy fallback")},{error("no B box")},::nominate)
+            }
+            // Even another nonresearch invocation cannot overwrite an A seal
+            // while historical original-invocation evidence is present.
+            assertThrows(java.io.IOException::class.java){
+                work().resumeSealed(validation,lane,{},{false},
+                    {error("must not refit")},{error("no B box")})
+            }
+            assertEquals(2,nominalCalls)
+            assertEquals(2,companionCalls)
+            assertEquals("corrupt",find("0-A.json").readText())
+            assertArrayEquals(research0,find("0-research-a.json").readBytes())
+        } finally {root.deleteRecursively();baseline.deleteRecursively()}
+    }
+
     @Test fun researchNativeSidecarSeparatesZeroStructureAndNonrepresentableWithoutChangingASeal() {
         val root=Files.createTempDirectory("native-research-sidecar").toFile()
         try {

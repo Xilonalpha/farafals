@@ -1617,7 +1617,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 val checkpoint = HunterAlternativeCheckpoint(checkpoints, HunterResumableTransport.sha(key),
                     pass,"ASTROPY_NATIVE_REVIEW",periods)
                 val progress = try {
-                    checkpoint.resumeSealed(rankValidationIdentity, "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+                    checkpoint.resumeSealedWithResearch(rankValidationIdentity, "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
                         ensureCurrent,sliceExpired,
                         nominateA = { period ->
                             checkResources()
@@ -1631,7 +1631,8 @@ internal class HunterSurveyRunner @Inject constructor(
                                 val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
                                 PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
                             }
-                        })
+                        },
+                        nominateResearchA=state.researchCapture?.nativeNominationCapture(prepared,ensureCurrent){checkResources()})
                 } catch (e: IOException) {
                     if (e is Unavailable) throw e
                     throw HunterResumableTransport.LocalStorage(e)

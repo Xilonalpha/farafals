@@ -40,7 +40,8 @@ internal class HunterAlternativeCheckpoint(
                            val orderedPeriodBitsSha256: String)
 
     data class Progress(val outcomes: List<JSONObject>, val required: Int,
-                        val sealedScope: SealedScope? = null) {
+                        val sealedScope: SealedScope? = null,
+                        val researchAReceipts:List<JSONObject?>?=null) {
         val complete get() = outcomes.size == required
 
         /** Only the explicitly A-selected rank roster. Neither missing/unavailable
@@ -120,25 +121,63 @@ internal class HunterAlternativeCheckpoint(
         checkActive: () -> Unit, sliceExpired: () -> Boolean,
         nominateA: (Double) -> JSONObject,
         evaluateB: (JSONObject) -> JSONObject?,
+    ): Progress = resumeSealedWithResearch(validationIdentity,lane,checkActive,sliceExpired,nominateA,evaluateB,null)
+
+    @Throws(IOException::class)
+    fun resumeSealedWithResearch(
+        validationIdentity: String, lane: String,
+        checkActive: () -> Unit, sliceExpired: () -> Boolean,
+        nominateA: (Double) -> JSONObject,
+        evaluateB: (JSONObject) -> JSONObject?,
+        nominateResearchA: ((Double) -> Pair<JSONObject,()->JSONObject?>)?,
     ): Progress {
+        require(nominateResearchA==null || lane=="ASTROPY_FIXED_LOGLIKELIHOOD_V1")
         require(validationIdentity.matches(Regex("[0-9a-f]{64}")))
         require(lane in setOf("KOTLIN_FIXED_SIGNAL_RESIDUE_V1", "ASTROPY_FIXED_LOGLIKELIHOOD_V1"))
         val v3 = sealedRankJournalIdentity(identity,validationIdentity,lane)
         val root = File(directory.parentFile, "alternatives-v3-$v3")
         val results = ArrayList<JSONObject>()
+        val researchReceipts=ArrayList<JSONObject?>()
         for ((rank, period) in periods.withIndex()) {
             checkActive()
             var a = recoverSealed(root, v3, rank, period, "A") {
                 validARank(it, lane, period)
             }
+            var researchReceipt:JSONObject?=null
+            val researchPath=File(root,"$rank-research-a.json").toPath()
             if (a == null) {
                 if (sliceExpired()) break
-                val nomination = try { nominateA(period) } catch (_: SliceExpired) { break }
+                // A missing/corrupt seal cannot be repaired over historical
+                // research evidence, even if a refit happened to recreate its SHA.
+                // This guard only has an effect in a research-bearing checkpoint.
+                // Preserve both paths for forensic review, fail closed before refit.
+                if (!Files.notExists(researchPath,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                    throw IOException("ORIGINAL_RESEARCH_SEAL_MISSING_OR_CORRUPT")
+                val captured = try {
+                    nominateResearchA?.invoke(period) ?: (nominateA(period) to null)
+                } catch (_: SliceExpired) { break }
+                val nomination=captured.first
                 checkActive()
                 require(validARank(nomination, lane, period)) { "Invalid discovery rank receipt" }
                 a = commitSealed(root, v3, rank, period, "A", nomination) {
                     validARank(it, lane, period)
                 }
+                // A is committed unchanged before any companion computation.
+                if (captured.second!=null && !sliceExpired() &&
+                    Files.notExists(researchPath,java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
+                    val evidence=captured.second?.invoke()
+                    if(evidence!=null)try {
+                        researchReceipt=writeResearchA(root,v3,rank,period,checkNotNull(a).sha,evidence)
+                            ?.put("receiptRecovery","CREATED_THIS_INVOCATION")
+                    } catch (_: IOException) { /* isolate research-only IO */ }
+                      catch (_: org.json.JSONException) { /* isolate research-only encoding */ }
+                }
+            } else if(nominateResearchA!=null) {
+                // A was recovered as valid rather than rewritten. Restore the
+                // exact historical invocation evidence, not a new JNI measurement.
+                // The consumer independently checks ABI/input and typed parity.
+                researchReceipt=readResearchA(root,v3,rank,period,a.sha)
+                    ?.put("receiptRecovery","RECOVERED_PRIOR_INVOCATION")
             }
             val sealed = checkNotNull(a)
             fun validB(row: JSONObject): Boolean {
@@ -180,14 +219,16 @@ internal class HunterAlternativeCheckpoint(
                     .put("discoveryScore", sealed.row)
                 if (box != null) row.put("box", box)
                 require(validB(row)) { "Holdout changed sealed discovery geometry" }
-                b = commitSealed(root, v3, rank, period, "B", row, ::validB)
+                b = commitSealed(root, v3, rank, period, "B", row, validate=::validB)
             }
             results += checkNotNull(b).row
+            researchReceipts += researchReceipt
         }
         val periodBitsSha = HunterResumableTransport.sha(
             periods.joinToString("\n") { it.toRawBits().toString() }.toByteArray(Charsets.UTF_8))
         return Progress(results, periods.size,
-            SealedScope(v3, identity, validationIdentity, lane, periodBitsSha))
+            SealedScope(v3, identity, validationIdentity, lane, periodBitsSha),
+            if(nominateResearchA!=null)researchReceipts else null)
     }
 
     private data class SealedRecord(val row: JSONObject, val sha: String, val payload: String)
@@ -237,6 +278,44 @@ internal class HunterAlternativeCheckpoint(
             if (checked == null || checked.sha != hash) throw IOException("Sealed rank readback verification")
             return checked
         } finally { Files.deleteIfExists(temp) }
+    }
+
+    // Separate immutable research envelope: no A/B bytes or envelope cap changes.
+    private fun readResearchA(root:File,id:String,rank:Int,period:Double,seal:String):JSONObject? {
+        val file=File(root,"$rank-research-a.json")
+        return try{
+            if(!Files.isRegularFile(file.toPath(),java.nio.file.LinkOption.NOFOLLOW_LINKS) ||
+                file.length() !in 66L..8192L)return null
+            val stored=file.readText(Charsets.UTF_8);val n=stored.indexOf('\n')
+            if(n!=64)return null
+            val payload=stored.substring(65);val digest=HunterResumableTransport.sha(payload.toByteArray(Charsets.UTF_8))
+            if(stored.substring(0,n)!=digest)return null
+            val row=JSONObject(payload)
+            if(row.optString("schema")!="HUNTER_ORIGINAL_A_RESEARCH_RECEIPT_V2")return null
+            if(row.optString("journalIdentity")!=id || row.optInt("rank")!=rank+1 ||
+                row.optString("periodBits")!=period.toRawBits().toString() ||row.optString("aSealSha256")!=seal ||
+                row.optJSONObject("evidence")==null)return null
+            JSONObject().put("sha256",digest).put("payload",payload)
+        }catch(_:IOException){null}catch(_:org.json.JSONException){null}
+    }
+    private fun writeResearchA(root:File,id:String,rank:Int,period:Double,seal:String,evidence:JSONObject):JSONObject? {
+        val payload=JSONObject().put("schema","HUNTER_ORIGINAL_A_RESEARCH_RECEIPT_V2")
+            .put("journalIdentity",id).put("rank",rank+1).put("periodBits",period.toRawBits().toString())
+            .put("aSealSha256",seal).put("evidence",evidence).toString().toByteArray(Charsets.UTF_8)
+        val hash=HunterResumableTransport.sha(payload)
+        val bytes=(hash+"\n").toByteArray(Charsets.UTF_8)+payload
+        if(bytes.size>8192)return null
+        val dest=File(root,"$rank-research-a.json").toPath()
+        if(Files.exists(dest,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null
+        val tmp=Files.createTempFile(root.toPath(),"rank-$rank-research-",".part")
+        try{
+            FileOutputStream(tmp.toFile()).use{it.write(bytes);it.fd.sync()}
+            // Single writer owns the checkpoint; do not overwrite any evidence.
+            if(Files.exists(dest,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null
+            Files.move(tmp,dest,StandardCopyOption.ATOMIC_MOVE)
+            if(!Files.readAllBytes(dest).contentEquals(bytes))return null
+            return readResearchA(root,id,rank,period,seal)
+        }finally{Files.deleteIfExists(tmp)}
     }
 
     private fun recover(rank: Int, period: Double): JSONObject? {
@@ -394,6 +473,73 @@ internal fun nativeResearchRankSidecarV1(
         .put("legacyRawWords",measurement.legacyRawWords?.let{org.json.JSONArray(it.map(Long::toString))}?:JSONObject.NULL)
         .put("originalRawWords",originalRawWords?.let{org.json.JSONArray(it.map(Long::toString))}?:JSONObject.NULL)
         .put("measurement",measurementEvidence).put("scopeNotWholeFamily",true)
+}
+
+/** Research V2 wraps the actual original legacy invocation, with a separate
+ * typed source-equivalent companion measured after committing A and before B. The companion
+ * is not a claim that the legacy ABI itself emitted opportunity counters. */
+internal fun nativeAInvocationEvidenceV2(period:Double, abi:String, inputSha:String,
+        original:List<Long>?, typed:AstropyBls.FixedRankStatus):JSONObject {
+    fun words(v:List<Long>?) = v?.let{org.json.JSONArray(it.map(Long::toString))} ?: JSONObject.NULL
+    fun bits(v:Double?) = v?.toRawBits()?.toString() ?: JSONObject.NULL
+    val fit=typed.legacyFit?.let{listOf(it.period,it.epoch,it.depth,it.error,it.durationDays,it.likelihood,it.snr).map(Double::toRawBits)}
+    val c=typed.counts?.let{org.json.JSONArray(listOf(it.opportunities,it.noInformation,it.nonrepresentable,
+        it.finiteInformation,it.brightOnly,it.eligibleDip,it.exactZeroDip))}
+    return JSONObject().put("schema","HUNTER_NATIVE_A_INVOCATION_RESEARCH_V2")
+        .put("abiSha256",abi).put("preparedInputSha256",inputSha).put("periodBits",period.toRawBits().toString())
+        .put("originalWordsOrigin","ACTUAL_LEGACY_NOMINATION_POWER_RETURN")
+        .put("originalRawWords",words(original))
+        .put("typedWordsOrigin","SEPARATE_SOURCE_EQUIVALENT_COMPANION_AFTER_A_SEAL_BEFORE_B_NOT_ORIGINAL_CALL")
+        .put("typedStatus",typed.status).put("typedCounts",c?:JSONObject.NULL)
+        .put("typedRawScoreBits",bits(typed.rawScore)).put("typedObservedMaximumBits",bits(typed.observedMaximum))
+        .put("typedLegacyFitBits",words(fit)).put("typedLegacyRawWords",words(typed.legacyRawWords))
+}
+internal fun nativeSidecarFromOriginalSealV2(progress:HunterAlternativeCheckpoint.Progress,index:Int,
+        abi:String,inputSha:String):JSONObject {
+    val outcome=progress.outcomes[index]
+    val receipt=progress.researchAReceipts?.getOrNull(index) ?: throw IOException("ORIGINAL_NATIVE_INVOCATION_NOT_RETAINED")
+    val payload=receipt.getString("payload")
+    val hash=receipt.getString("sha256")
+    require(hash==HunterResumableTransport.sha(payload.toByteArray(Charsets.UTF_8)))
+    val wrapper=JSONObject(payload)
+    require(wrapper.optString("schema")=="HUNTER_ORIGINAL_A_RESEARCH_RECEIPT_V2" &&
+        wrapper.getString("journalIdentity")==progress.sealedScope?.journalIdentity &&
+        wrapper.getInt("rank")==index+1 && wrapper.getString("periodBits")==outcome.getDouble("trialPeriodDays").toRawBits().toString() &&
+        wrapper.getString("aSealSha256")==outcome.getString("aSealSha256"))
+    val row=wrapper.getJSONObject("evidence")
+    val keys=setOf("schema","abiSha256","preparedInputSha256","periodBits","originalWordsOrigin","originalRawWords",
+        "typedWordsOrigin","typedStatus","typedCounts","typedRawScoreBits","typedObservedMaximumBits","typedLegacyFitBits","typedLegacyRawWords")
+    require(row.keys().asSequence().toSet()==keys && row.getString("schema")=="HUNTER_NATIVE_A_INVOCATION_RESEARCH_V2" &&
+        row.getString("abiSha256")==abi && row.getString("preparedInputSha256")==inputSha &&
+        row.getString("periodBits")==outcome.getDouble("trialPeriodDays").toRawBits().toString() &&
+        row.getString("originalWordsOrigin")=="ACTUAL_LEGACY_NOMINATION_POWER_RETURN" &&
+        row.getString("typedWordsOrigin")=="SEPARATE_SOURCE_EQUIVALENT_COMPANION_AFTER_A_SEAL_BEFORE_B_NOT_ORIGINAL_CALL")
+    fun readWords(key:String):List<Long>? {
+        if(row.isNull(key))return null
+        val arr=row.getJSONArray(key)
+        require(arr.length()==7)
+        return List(7){i-> arr.getString(i).let{v->v.toLong().also{require(it.toString()==v)}}}
+    }
+    fun readBits(key:String):Double? {
+        if(row.isNull(key))return null
+        val str=row.getString(key);val raw=str.toLong()
+        require(raw.toString()==str)
+        return Double.fromBits(raw).also{require(it.isFinite())}
+    }
+    val rawFit=readWords("typedLegacyFitBits")?.map{Double.fromBits(it)}
+    val fit=rawFit?.let{require(it.all{v->v.isFinite()});AstropyBls.Fit(it[0],it[1],it[2],it[3],it[4],it[5],it[6])}
+    val counts=row.optJSONArray("typedCounts")?.let{a->
+        require(a.length()==7)
+        val n=List(7){i->(a.get(i) as Number).toLong().also{v->require(v>=0L && v.toDouble()==a.getDouble(i))}}
+        AstropyBls.StatusCounts(n[0],n[1],n[2],n[3],n[4],n[5],n[6])}
+    val typed=AstropyBls.FixedRankStatus(row.getString("typedStatus"),counts,readBits("typedRawScoreBits"),
+        readBits("typedObservedMaximumBits"),fit,readWords("typedLegacyRawWords"))
+    val original=readWords("originalRawWords")
+    return nativeResearchRankSidecarV1(progress,index,abi,typed,original)
+        .put("schema","HUNTER_NATIVE_RANK_STATUS_RESEARCH_V2")
+        .put("preparedInputSha256",inputSha).put("originalWordsOrigin",row.getString("originalWordsOrigin"))
+        .put("typedWordsOrigin",row.getString("typedWordsOrigin"))
+        .put("originalResearchReceiptSha256",hash).put("originalResearchReceiptPayload",payload)
 }
 
 internal fun nativeRankNomination(fit: AstropyBls.Fit?): JSONObject {
