@@ -1,0 +1,167 @@
+{
+  "scope": "post-hoc boundary check only, no protocol change",
+  "trials": 168,
+  "legacy_opportunities": 10252200,
+  "circular_opportunities": 10752000,
+  "score_changes": 0,
+  "geometry_changes": 0,
+  "winner_changes": 0,
+  "cases": {
+    "case-0": {
+      "archived_rank": 6,
+      "cyclic_rank": 6,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 36.12434325466109,
+      "new_peak": 36.12434325466109
+    },
+    "case-1": {
+      "archived_rank": 9,
+      "cyclic_rank": 9,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 36.50529035496758,
+      "new_peak": 36.50529035496758
+    },
+    "case-1-forced": {
+      "archived_rank": 1,
+      "cyclic_rank": 1,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 15.454447748429105,
+      "new_peak": 15.454447748429105
+    },
+    "case-2": {
+      "archived_rank": 9,
+      "cyclic_rank": 9,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 36.08363614991539,
+      "new_peak": 36.08363614991539
+    },
+    "case-2-forced": {
+      "archived_rank": 4,
+      "cyclic_rank": 4,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 23.39141809760904,
+      "new_peak": 23.39141809760904
+    },
+    "case-3": {
+      "archived_rank": 0,
+      "cyclic_rank": 0,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 93.76844312734227,
+      "new_peak": 93.76844312734227
+    },
+    "case-3-forced": {
+      "archived_rank": 4,
+      "cyclic_rank": 4,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 14.695866159796841,
+      "new_peak": 14.695866159796841
+    },
+    "case-4": {
+      "archived_rank": 0,
+      "cyclic_rank": 0,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 51.947341699769076,
+      "new_peak": 51.947341699769076
+    },
+    "case-4-forced": {
+      "archived_rank": 10,
+      "cyclic_rank": 10,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 24.892923688443467,
+      "new_peak": 24.892923688443467
+    },
+    "case-5": {
+      "archived_rank": 0,
+      "cyclic_rank": 0,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 1292.473715893224,
+      "new_peak": 1292.473715893224
+    },
+    "case-5-forced": {
+      "archived_rank": 0,
+      "cyclic_rank": 0,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 14.92213572672129,
+      "new_peak": 14.92213572672129
+    },
+    "case-6": {
+      "archived_rank": 1,
+      "cyclic_rank": 1,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 797.0777760829945,
+      "new_peak": 797.0777760829945
+    },
+    "case-6-forced": {
+      "archived_rank": 8,
+      "cyclic_rank": 8,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 25.293986742449516,
+      "new_peak": 25.293986742449516
+    },
+    "case-6-autonomous-numerical": {
+      "archived_rank": 8,
+      "cyclic_rank": 8,
+      "score_changes": [],
+      "geometry_changes": [],
+      "old_peak": 25.27480354776122,
+      "new_peak": 25.27480354776122
+    }
+  },
+  "synthetic": [
+    {
+      "first_cell": 1100,
+      "legacy": [
+        2160.0,
+        0.003,
+        4.6752458221218445e-05,
+        0.046875,
+        0.453125,
+        64.16774890862231,
+        2160.0
+      ],
+      "cyclic": [
+        2160.0,
+        0.003,
+        4.6752458221218445e-05,
+        0.046875,
+        0.453125,
+        64.16774890862231,
+        2160.0
+      ]
+    },
+    {
+      "first_cell": 2500,
+      "legacy": [
+        1191.6639283193886,
+        0.0029385788839823364,
+        6.102089565451787e-05,
+        0.02734375,
+        0.990234375,
+        48.156928089349826,
+        1191.6639283193886
+      ],
+      "cyclic": [
+        2160.0,
+        0.003,
+        4.6752458221218445e-05,
+        0.046875,
+        0.0,
+        64.16774890862231,
+        2160.0
+      ]
+    }
+  ]
+}
