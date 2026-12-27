@@ -1,0 +1,155 @@
+{
+  "refits": [
+    {
+      "tic": 167549764,
+      "coherent": {
+        "n": 7,
+        "templates": 3584,
+        "gain_error": 1.4551915228366852e-11,
+        "peak": 2007.9038234221719,
+        "B": {
+          "status": "CONTROL_ALERT",
+          "covered": 14,
+          "supported": 4,
+          "control": 6
+        }
+      },
+      "K": {
+        "requested": 26,
+        "with_box": 26,
+        "B_alerts": 22
+      },
+      "JNI": {
+        "requested": 12,
+        "with_box": 12,
+        "B_alerts": 12
+      }
+    },
+    {
+      "tic": 260371854,
+      "coherent": {
+        "n": 12,
+        "templates": 6144,
+        "gain_error": 2.3803181647963356e-13,
+        "peak": 28.76160477769076,
+        "B": {
+          "status": "NOT_RECOVERED",
+          "covered": 6,
+          "supported": 0,
+          "control": 0
+        }
+      },
+      "K": {
+        "requested": 25,
+        "with_box": 25,
+        "B_alerts": 2
+      },
+      "JNI": {
+        "requested": 12,
+        "with_box": 12,
+        "B_alerts": 0
+      }
+    },
+    {
+      "tic": 279090383,
+      "coherent": {
+        "n": 18,
+        "templates": 9216,
+        "gain_error": 1.2931877790833823e-12,
+        "peak": 34.694744249355324,
+        "B": {
+          "status": "NOT_RECOVERED",
+          "covered": 22,
+          "supported": 0,
+          "control": 0
+        }
+      },
+      "K": {
+        "requested": 23,
+        "with_box": 23,
+        "B_alerts": 1
+      },
+      "JNI": {
+        "requested": 12,
+        "with_box": 12,
+        "B_alerts": 1
+      }
+    },
+    {
+      "tic": 350843855,
+      "coherent": {
+        "n": 7,
+        "templates": 3584,
+        "gain_error": 1.1937117960769683e-12,
+        "peak": 47.778636431711234,
+        "B": {
+          "status": "PARTIAL",
+          "covered": 14,
+          "supported": 3,
+          "control": 0
+        }
+      },
+      "K": {
+        "requested": 26,
+        "with_box": 26,
+        "B_alerts": 13
+      },
+      "JNI": {
+        "requested": 12,
+        "with_box": 12,
+        "B_alerts": 9
+      }
+    },
+    {
+      "tic": 388104525,
+      "coherent": {
+        "n": 10,
+        "templates": 5120,
+        "gain_error": 7.275957614183426e-11,
+        "peak": 20100.489268311707,
+        "B": {
+          "status": "REPEATED",
+          "covered": 9,
+          "supported": 9,
+          "control": 0
+        }
+      },
+      "pre_catalog_spectra": [
+        {
+          "file": "ab",
+          "periods": 3350,
+          "finite": 21440000,
+          "peak": 0.0025954487072527,
+          "sde": 7.660253756140852,
+          "max_error": 8.348356728138384e-18
+        },
+        {
+          "file": "dense-review-ab",
+          "periods": 6699,
+          "finite": 171490592,
+          "peak": 0.0026391760596423427,
+          "sde": 7.723789394920753,
+          "max_error": 1.5070410197548512e-17
+        },
+        {
+          "file": "short-ab",
+          "periods": 1479,
+          "finite": 9465600,
+          "peak": 0.0007274890055432247,
+          "sde": 4.869000678538657,
+          "max_error": 1.3010426069826053e-18
+        },
+        {
+          "file": "ultra-ab",
+          "periods": 3069,
+          "finite": 19624928,
+          "peak": 0.0004408308825105487,
+          "sde": 5.340754852950289,
+          "max_error": 1.5043305143236374e-18
+        }
+      ]
+    }
+  ],
+  "terminal": null,
+  "promotion": false
+}
