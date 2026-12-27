@@ -238,7 +238,62 @@ internal class HunterSurveyRunner @Inject constructor(
     ): Outcome {
         capture.requireAppPrivateRoot(context.noBackupFilesDir)
         capture.requireNativeResearchAbi()
+        capture.requireOpenCapture()
         return runInternal(session,source,sliceMillis,false,observationGoal,capture,progress)
+    }
+
+
+    /**
+     * Public data only, on a dedicated offline host. No operational
+     * enrollment, cursor, scientific promotion, or notification. Transport
+     * and classifications use the same runner methods as runSurvey.
+     */
+    internal suspend fun replayPublicDevelopment(
+        pair: HunterPair, capture: HunterResearchCustodyCapture, plan: String,
+        sliceExpired: (File) -> Boolean
+    ): JSONObject {
+        require(BuildConfig.APPLICATION_ID=="com.synthesis.research.offline")
+        require(plan.matches(Regex("[0-9a-f]{64}")) && !pair.multi &&
+            pair.tic in setOf(167549764L,260371854L,279090383L,350843855L,388104525L))
+        require(capture.acceptsOnlyRemainingFrame(listOf(pair.tic),0))
+        capture.requirePublicPlan(plan)
+        capture.requireAppPrivateRoot(context.noBackupFilesDir)
+        capture.requireNativeResearchAbi()
+        capture.requireOpenCapture()
+        require(!com.synthesis.engine.xilon.TessEbSnapshot.contains(pair.tic.toString()))
+        val prefs=context.getSharedPreferences("public-fits-"+plan,Context.MODE_PRIVATE)
+        check(prefs.edit().putBoolean(Settings.ENABLED,true).commit())
+        val history=org.json.JSONArray()
+        val state=State(prefs,null,HunterRunSource.MANUAL_WORK,null,capture) {
+            history.put(it.phase.name+"/"+(it.product?.name?:"NONE"))
+        }
+        val dir=File(context.noBackupFilesDir,"public-trials-"+plan)
+        check(dir.isDirectory || dir.mkdir())
+        val row=JSONObject().put("schema","PUBLIC_PAIR_ANDROID_CLASSIFY_V1")
+            .put("plan",plan).put("tic",pair.tic).put("phases",history)
+            .put("frame","PRESELECTED_DEVELOPMENT_NOT_OPERATIONAL")
+            .put("fullWorker",false).put("promotion",false).put("fap",JSONObject.NULL)
+        check(mutex.tryLock())
+        try {
+            state.startTargetEvidence(pair.tic)
+            state.publish(state.current)
+            try {
+                val search=withContext(Dispatchers.IO) {
+                    classify(pair,state,dir,plan,HunterDiscoveryCampaign.INDEX_ROSTER,
+                        "PUBLIC_NATIVE_DEVELOPMENT", publicNative=true) {sliceExpired(dir)}
+                }
+                row.put("status",search.status.kind.name)
+                    .put("grids",org.json.JSONArray(search.completedGrids))
+                    .put("unvetted",search.unvetted?:JSONObject.NULL)
+                    .put("results",org.json.JSONArray(search.rows))
+            } catch(p:PendingGrid) {
+                if(p.blocked) throw p
+                row.put("status","YIELDED").put("pending",p.receipt)
+            }
+            capture.requireOpenCapture()
+            return row.put("products",state.targetProductEvidence()).put("trace",state.analysisTrace.snapshot())
+                .put("reviews",org.json.JSONArray(state.unpromotedEvidence()))
+        } finally { mutex.unlock() }
     }
 
     private suspend fun runInternal(
@@ -653,7 +708,7 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private suspend fun classify(
         p: HunterPair, state: State, checkpoints: File, inputDigest: String,
-        campaign: HunterDiscoveryCampaign, seedPair:String, sliceExpired: () -> Boolean,
+        campaign: HunterDiscoveryCampaign, seedPair:String, publicNative:Boolean=false, sliceExpired: () -> Boolean,
     ): Search {
         require(campaign != HunterDiscoveryCampaign.SINGLE_DIP_REVIEW)
         state.analysisTrace.note("MONO_SCREEN","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
@@ -672,7 +727,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 Kind.CAMPAIGN_UNVERIFIED else Kind.CAMPAIGN_OUT_OF_SCOPE),
                 campaignSelection = selection.second.put("eligibility", selection.first.name))
         }
-        val native = campaign != HunterDiscoveryCampaign.INDEX_ROSTER
+        val native = campaign != HunterDiscoveryCampaign.INDEX_ROSTER || publicNative
         state.analysisTrace.note("PHOTOMETRY_A","STARTED_OUTCOME_UNRESOLVED",atPass=0)
         val a = photometryGroup(p.discovery, state, HunterDownloadProduct.FITS_A, native)
         // Quality and conditional contrast evidence are computed exclusively

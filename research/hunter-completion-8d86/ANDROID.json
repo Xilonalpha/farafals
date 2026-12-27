@@ -1,0 +1,233 @@
+{
+  "cases": [
+    {
+      "tic": 167549764,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "3a1f8ce2983f47b42d9375b5d404feb1cf3ad10b2eab4a57155d73347c1bce88",
+      "ledger": "1f6a72aac6da8beb3d0da3cc47af9499139a754f6b87e21e0b590bedb2d10f41",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 0.0010008863233676045,
+          "sde": 8.13760773394951,
+          "max_abs": 2.7647155398380363e-18,
+          "sde_error": 0.0
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19966758,
+          "peak": 0.001009947386582722,
+          "sde": 9.110950727272662,
+          "max_abs": 3.198396408832238e-18,
+          "sde_error": 1.2434497875801753e-14
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 0.0039638794175799776,
+          "sde": 4.9224037305257875,
+          "max_abs": 9.540979117872439e-18,
+          "sde_error": 6.217248937900877e-15
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174405832,
+          "peak": 0.003963879417579978,
+          "sde": 4.905134757880086,
+          "max_abs": 1.4094628242311558e-17,
+          "sde_error": 5.329070518200751e-15
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          7,
+          2007.9038234221678
+        ]
+      ],
+      "reviews": 6
+    },
+    {
+      "tic": 260371854,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "2dddd040492945cf592b2393bd55eb3ba95e2b6e43eeaf5db885756f4edf9743",
+      "ledger": "976b4e1f89ecb928c0c54bab813463c022d3d1af8482c5fe11393ee3200bece0",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 3.502239806717324e-05,
+          "sde": 4.114350086696938,
+          "max_abs": 3.1170812458958252e-19,
+          "sde_error": 3.375077994860476e-14
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19967068,
+          "peak": 3.445773657487336e-05,
+          "sde": 4.48980454856788,
+          "max_abs": 3.3881317890172014e-19,
+          "sde_error": 0.0
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 4.0872540436088816e-05,
+          "sde": 5.487747163548902,
+          "max_abs": 4.641740550953566e-19,
+          "sde_error": 3.552713678800501e-15
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174411547,
+          "peak": 4.087254043608882e-05,
+          "sde": 5.325875752778335,
+          "max_abs": 1.0909784360635388e-18,
+          "sde_error": 2.042810365310288e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          12,
+          28.76160477769089
+        ]
+      ],
+      "reviews": 6
+    },
+    {
+      "tic": 279090383,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "c59ba9a4dcbefb22a4ae495623be5fdae3767577f8a3468f8a1089f27c8cd06f",
+      "ledger": "25fd89be82f96be2734ef1eea2bbb166145e7d451f634d2a44126da771f3d8ac",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1479,
+          "finite": 9465600,
+          "peak": 5.307845332775281e-05,
+          "sde": 5.520972040856236,
+          "max_abs": 3.7947076036992655e-19,
+          "sde_error": 2.220446049250313e-14
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3069,
+          "finite": 19626318,
+          "peak": 4.986005342751608e-05,
+          "sde": 5.107822304812032,
+          "max_abs": 4.0657581468206416e-19,
+          "sde_error": 1.4210854715202004e-14
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3344,
+          "finite": 21401600,
+          "peak": 5.613311392151492e-05,
+          "sde": 5.112224445426354,
+          "max_abs": 3.7269449679189215e-19,
+          "sde_error": 1.3322676295501878e-14
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6687,
+          "finite": 171186399,
+          "peak": 5.6709604800149797e-05,
+          "sde": 5.169653330726578,
+          "max_abs": 1.2332799712022613e-18,
+          "sde_error": 1.3322676295501878e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          18,
+          34.69474424935462
+        ]
+      ],
+      "reviews": 6
+    },
+    {
+      "tic": 350843855,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "57b0fef6bda65f5e02723a34e6a89ef693be8c57e4ece49ac8e5d65ef7396b14",
+      "ledger": "1c97ae1328937757de90303431028b601b34e03d055460908d722b577243160a",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 3.3019849473940154e-05,
+          "sde": 5.223885392275254,
+          "max_abs": 2.1345230270808369e-19,
+          "sde_error": 4.440892098500626e-15
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19966748,
+          "peak": 2.448260797140823e-05,
+          "sde": 4.482681940408697,
+          "max_abs": 2.1345230270808369e-19,
+          "sde_error": 1.7763568394002505e-15
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 3.201574515928351e-05,
+          "sde": 3.6702221371555304,
+          "max_abs": 2.473336205982557e-19,
+          "sde_error": 3.5083047578154947e-14
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174411499,
+          "peak": 3.253552599650029e-05,
+          "sde": 3.760333926198844,
+          "max_abs": 8.944667923005412e-19,
+          "sde_error": 1.865174681370263e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          7,
+          47.77863643171054
+        ]
+      ],
+      "reviews": 6
+    },
+    {
+      "tic": 388104525,
+      "status": "UNRESOLVED_NASA_TOI",
+      "decision": "581cb584c88a5e3d87ed68e1ac00742802ce7f9f7b11a891bafca3febe5f66e5",
+      "ledger": "b7086e26acc4b6d1f85426f255352208033701956d1f0d18281a9be6fa9adcc8",
+      "grids": [],
+      "jni_ranks": 0,
+      "coherent_records_and_maxima": [
+        [
+          10,
+          20100.48926831174
+        ]
+      ],
+      "reviews": 0
+    }
+  ],
+  "periods": 59120,
+  "finite": 899119769,
+  "jni": 48,
+  "full_worker": false,
+  "terminal_family_statistic": null,
+  "calibration_eligible": false
+}

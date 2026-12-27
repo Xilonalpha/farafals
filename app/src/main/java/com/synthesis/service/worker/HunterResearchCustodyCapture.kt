@@ -13,12 +13,17 @@ import java.security.MessageDigest
 /** Explicitly opt-in, private research capture. No scientific gate or FAP.
  * A fresh root and an externally adjudicated single target are required.
  * A partial directory without manifest.json is never an evidence package. */
-internal class HunterResearchCustodyCapture(
+internal class HunterResearchCustodyCapture private constructor(
     private val targetTic: Long,
     private val root: File,
     private val maxBytes: Long,
-    private val expectedNativeAbiSha256: String? = null,
+    private val expectedNativeAbiSha256: String?,
+    private val resumePlan:String?, reopen:Boolean,
 ) {
+    constructor(targetTic:Long,root:File,maxBytes:Long,expectedNativeAbiSha256:String?=null):
+        this(targetTic,root,maxBytes,expectedNativeAbiSha256,null,false)
+    fun requirePublicPlan(plan:String) { require(plan==resumePlan) }
+
     private val shaPattern = Regex("[0-9a-f]{64}")
     private val namePattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
     private val files = linkedMapOf<String, JSONObject>()
@@ -31,8 +36,113 @@ internal class HunterResearchCustodyCapture(
     init {
         require(targetTic > 0 && maxBytes > 0 &&
             (expectedNativeAbiSha256 == null || shaPattern.matches(expectedNativeAbiSha256)))
-        require(root.mkdir()) { "Research capture requires a fresh private directory" }
+        if(reopen) require(root.isDirectory && resumePlan!=null) else require(root.mkdir()) { "Research capture requires a fresh private directory" }
     }
+
+    // Explicit, single-writer resumable research sessions. The caller supplies
+    // the same pre-registered plan digest on every open. No implicit recovery
+    // of legacy directories and reconcile interrupted writes only against verified originals.
+    companion object {
+        fun openResumable(base:File, name:String, tic:Long, cap:Long, abi:String,
+                          plan:String, reopen:Boolean):HunterResearchCustodyCapture {
+            require(name.matches(Regex("hunter-replay-[a-zA-Z0-9_-]+")) && base.isDirectory &&
+                !Files.isSymbolicLink(base.toPath()) && plan.matches(Regex("[0-9a-f]{64}")) &&
+                abi.matches(Regex("[0-9a-f]{64}")))
+            val dir=File(base,name)
+            require(dir.canonicalFile.parentFile==base.canonicalFile && !Files.isSymbolicLink(dir.toPath()))
+            return HunterResearchCustodyCapture(tic,dir,cap,abi,plan,reopen).also { x ->
+                x.requireAppPrivateRoot(base)
+                x.requireNativeResearchAbi()
+                if(reopen)x.restoreIndex() else x.publishIndex()
+            }
+        }
+    }
+
+    private val ledger get()=File(root,"research-progress-v1")
+    private fun publishIndex() {
+        val plan=resumePlan ?:return
+        requireEvidence(failure==null && !File(root,"manifest.json").exists(),"CLOSED_CAPTURE")
+        val state=JSONObject().put("schema","HUNTER_PROGRESS_V1").put("tic",targetTic)
+            .put("plan",plan).put("abi",expectedNativeAbiSha256).put("cap",maxBytes)
+            .put("bytes",used).put("fits",JSONObject(fits)).put("files",JSONArray(files.values.toList()))
+            .put("ranks",JSONObject(nativeStatusByJournal)).put("coherent",JSONObject(coherentByReview))
+        val bytes=state.toString().toByteArray(Charsets.UTF_8)
+        val hash=HunterResumableTransport.sha(bytes)
+        requireEvidence(bytes.size+65L<=maxBytes-used && bytes.size+65L<=16L*1024*1024,"PROGRESS_CAP")
+        HunterResumableTransport.atomicWrite(ledger,bytes,(hash+"\n").toByteArray(Charsets.US_ASCII))
+        requireEvidence(ledger.length()==bytes.size+65L && ledger.readBytes().contentEquals((hash+"\n").toByteArray(Charsets.US_ASCII)+bytes),
+            "PROGRESS_READBACK")
+    }
+    private fun restoreIndex() {
+        requireEvidence(!File(root,"manifest.json").exists() &&
+            Files.isRegularFile(ledger.toPath(),LinkOption.NOFOLLOW_LINKS) &&
+            ledger.length() in 66L..minOf(maxBytes,16L*1024*1024),"INVALID_PROGRESS_FILE")
+        val raw=ledger.readBytes()
+        val content=raw.copyOfRange(65,raw.size)
+        requireEvidence(raw[64]==10.toByte() && HunterResumableTransport.sha(content)==
+            String(raw,0,64,Charsets.US_ASCII),"CORRUPT_PROGRESS")
+        val index=JSONObject(content.toString(Charsets.UTF_8))
+        requireEvidence(index.getString("schema")=="HUNTER_PROGRESS_V1" &&
+            index.getLong("tic")==targetTic && index.getString("plan")==resumePlan &&
+            index.getString("abi")==expectedNativeAbiSha256 && index.getLong("cap")==maxBytes,
+            "PROGRESS_SCOPE_CHANGED")
+        val list=index.getJSONArray("files")
+        for (i in 0 until list.length()) {
+            val entry=list.getJSONObject(i)
+            val path=entry.getString("path")
+            val sha=entry.getString("sha256")
+            val n=entry.getLong("bytes")
+            requireEvidence(shaPattern.matches(sha) && n>0 && n<=maxBytes-used &&
+                path in setOf("fits/$sha.fits","native-rank-status-v2/${sha.take(2)}/$sha.json",
+                              "coherent-original-grid-v1/${sha.take(2)}/$sha.bin") &&
+                !files.containsKey(path),"PROGRESS_ENTRY")
+            var file=root
+            for(part in path.split('/')) {
+                file=File(file,part)
+                requireEvidence(!Files.isSymbolicLink(file.toPath()),"PROGRESS_SYMLINK")
+            }
+            requireEvidence(file.length()==n && digest(file,{})==(sha to n),"PROGRESS_DIGEST")
+            files[path]=entry
+            used+=n
+        }
+        requireEvidence(index.getLong("bytes")==used && raw.size.toLong()<=maxBytes-used,"PROGRESS_SIZE")
+        val linked=linkedSetOf<String>()
+        val inputs=index.getJSONObject("fits")
+        for(name in inputs.keys()) {
+            val sha=inputs.getString(name)
+            val key="fits/$sha.fits"
+            requireEvidence(namePattern.matches(name) && key in files,"PROGRESS_FITS")
+            fits[name]=sha
+            linked.add(key)
+        }
+        for((tag,table) in listOf("ranks" to nativeStatusByJournal,"coherent" to coherentByReview)) {
+            val rows=index.getJSONObject(tag)
+            for(id in rows.keys()) {
+                val row=rows.getJSONObject(id)
+                val rank=tag=="ranks"
+                val key=if(rank)"rankJournalIdentitySha256" else "reviewReceiptSha256"
+                requireEvidence(shaPattern.matches(id) && row.getString(key)==id,"PROGRESS_ROSTER")
+                val refs=if(rank)row.getJSONArray("sidecars") else JSONArray().put(row)
+                if(rank)requireEvidence(row.getString("abiSha256")==expectedNativeAbiSha256 &&
+                    row.getInt("requestedRanks")==refs.length(),"PROGRESS_RANKS")
+                for(i in 0 until refs.length()) {
+                    val ref=refs.getJSONObject(i)
+                    val path=ref.getString("path")
+                    requireEvidence(files[path]?.getString("sha256")==ref.getString("sha256"),"PROGRESS_LINK")
+                    linked.add(path)
+                }
+                table[id]=row
+            }
+        }
+        requireEvidence(linked==files.keys,"PROGRESS_UNBOUND")
+    }
+    fun requireOpenCapture() {
+        requireEvidence(failure==null && !File(root,"manifest.json").exists(),"CAPTURE_NOT_OPEN")
+        if(resumePlan!=null) {
+            requireEvidence(Files.isRegularFile(ledger.toPath(),LinkOption.NOFOLLOW_LINKS),"MISSING_PROGRESS")
+        }
+    }
+
     /** Actual Android entry point must confine capture to its app-private root. */
     fun requireAppPrivateRoot(base: File) {
         require(root.absoluteFile.parentFile == base.absoluteFile &&
@@ -76,6 +186,13 @@ internal class HunterResearchCustodyCapture(
         val path = relative.split('/')
         requireEvidence(path.all { namePattern.matches(it) && it !in setOf(".", "..") }, "UNSAFE_PATH")
         val destination = File(root, relative)
+        if(resumePlan!=null) {
+            var f=root
+            for(part in path) {
+                f=File(f,part)
+                requireEvidence(!Files.isSymbolicLink(f.toPath()),"SYMLINK_IN_RESEARCH_COPY")
+            }
+        }
         val old = files[relative]
         if (old != null) {
             val (actual, n) = digest(destination, checkActive)
@@ -88,9 +205,24 @@ internal class HunterResearchCustodyCapture(
         val length = source.length()
         requireEvidence(length > 0 && length <= maxBytes-used &&
             (expectedLength == null || length == expectedLength), "CAP_OR_SOURCE_LENGTH")
-        requireEvidence(destination.parentFile.isDirectory || destination.parentFile.mkdirs(), "CREATE_DIRECTORY")
+        requireEvidence(destination.parentFile?.let { it.isDirectory || it.mkdirs() }==true, "CREATE_DIRECTORY")
+        // The atomic move may have completed before the containing roster
+        // was indexed. A new copy request must independently supply all bytes.
+        if (resumePlan!=null && destination.exists() && expectedSha!=null &&
+            expectedLength==length && relative in setOf("fits/$expectedSha.fits",
+                "native-rank-status-v2/${expectedSha.take(2)}/$expectedSha.json",
+                "coherent-original-grid-v1/${expectedSha.take(2)}/$expectedSha.bin")) {
+            requireEvidence(digest(source,checkActive)==(expectedSha to length) &&
+                digest(destination,checkActive)==(expectedSha to length),"INTERRUPTED_COPY_MISMATCH")
+            files[relative]=JSONObject().put("path",relative).put("sha256",expectedSha).put("bytes",length)
+            used+=length
+            return
+        }
         requireEvidence(!destination.exists(), "UNEXPECTED_EXISTING_DESTINATION")
         val partial = File(destination.parentFile, destination.name + ".part")
+        if(resumePlan!=null)requireEvidence(!Files.isSymbolicLink(partial.toPath()) &&
+            (!partial.exists() || Files.isRegularFile(partial.toPath(),LinkOption.NOFOLLOW_LINKS) && partial.delete()),
+            "INVALID_PARTIAL")
         val md = MessageDigest.getInstance("SHA-256")
         var count = 0L
         try {
@@ -129,6 +261,7 @@ internal class HunterResearchCustodyCapture(
             requireEvidence(fits[filename] == null || fits[filename] == sha, "CONFLICTING_FITS_FILENAME")
             recordCopy(source,"fits/$sha.fits",sha,length,checkActive)
             fits[filename] = sha
+            publishIndex()
         } catch (_: IOException) { failure = "FITS_CUSTODY_FAILED" }
     }
     /** This optional extension is confined to the actual research capture.
@@ -222,6 +355,7 @@ internal class HunterResearchCustodyCapture(
                 .put("unresolvedRanks",unresolved).put("sidecars",refs)
                 .put("completeFamilyMaximum",JSONObject.NULL).put("calibrationEligible",false)
             nativeStatusByJournal[journal]=result
+            publishIndex()
             return JSONObject(result.toString())
         } catch (_: IOException) { failure="NATIVE_RANK_STATUS_CUSTODY_FAILED";return null }
           catch (_: org.json.JSONException) { failure="NATIVE_RANK_STATUS_RECEIPT_INVALID";return null }
@@ -322,6 +456,7 @@ internal class HunterResearchCustodyCapture(
                 requireEvidence(old==null||old.toString()==entry.toString(),"COHERENT_DUPLICATE_CONFLICT")
                 recordCopy(temp,rel,sha,length,checkActive)
                 coherentByReview[reviewSha]=entry
+                publishIndex()
             } finally {temp.delete()}
         } catch (_: IOException) {failure="COHERENT_GRID_CUSTODY_FAILED"}
           catch (_: org.json.JSONException) {failure="COHERENT_GRID_RECEIPT_INVALID"}
@@ -442,7 +577,7 @@ internal class HunterResearchCustodyCapture(
             if(expectedNativeAbiSha256!=null)manifest.put("researchNativeAbiSha256",expectedNativeAbiSha256)
                 .put("nativeStatusRosters",JSONArray(nativeStatusByJournal.values.toList()))
             val bytes = manifest.toString().toByteArray(Charsets.UTF_8)
-            requireEvidence(bytes.size.toLong() <= maxBytes-used,"MANIFEST_CAP")
+            requireEvidence(bytes.size.toLong() <= maxBytes-used-(if(resumePlan!=null)ledger.length() else 0L),"MANIFEST_CAP")
             val partial = File(root,"manifest.json.part")
             try {
                 partial.outputStream().use { it.write(bytes); it.fd.sync() }
