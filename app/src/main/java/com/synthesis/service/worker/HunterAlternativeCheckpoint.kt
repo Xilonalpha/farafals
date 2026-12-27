@@ -140,44 +140,64 @@ internal class HunterAlternativeCheckpoint(
         val researchReceipts=ArrayList<JSONObject?>()
         for ((rank, period) in periods.withIndex()) {
             checkActive()
-            var a = recoverSealed(root, v3, rank, period, "A") {
-                validARank(it, lane, period)
-            }
+            // New opt-in research nominations publish one directory atomically.
+            // Legacy A/B files and their serialized payloads remain unchanged.
+            // A staged file is never a committed rank. After process death an
+            // unfinished attempt stays isolated and cannot supply a B receipt.
+            val noFollow = java.nio.file.LinkOption.NOFOLLOW_LINKS
+            val bundle = File(root,"$rank-native-pair-v1")
+            val paired = !Files.notExists(bundle.toPath(),noFollow)
+            val legacyA = File(root,"$rank-A.json")
+            val legacyExtra = File(root,"$rank-research-a.json")
+            if (paired && (!Files.isDirectory(bundle.toPath(),noFollow) ||
+                    !Files.notExists(legacyA.toPath(),noFollow) ||
+                    !Files.notExists(legacyExtra.toPath(),noFollow)))
+                throw IOException("AMBIGUOUS_NATIVE_PAIR")
+            val source = if (paired) bundle else root
+            var a = recoverSealed(source,v3,rank,period,"A") { validARank(it,lane,period) }
             var researchReceipt:JSONObject?=null
-            val researchPath=File(root,"$rank-research-a.json").toPath()
             if (a == null) {
-                if (sliceExpired()) break
-                // A missing/corrupt seal cannot be repaired over historical
-                // research evidence, even if a refit happened to recreate its SHA.
-                // This guard only has an effect in a research-bearing checkpoint.
-                // Preserve both paths for forensic review, fail closed before refit.
-                if (!Files.notExists(researchPath,java.nio.file.LinkOption.NOFOLLOW_LINKS))
+                if (paired || !Files.notExists(legacyExtra.toPath(),noFollow) ||
+                    (nominateResearchA!=null && (!Files.notExists(legacyA.toPath(),noFollow) ||
+                        !Files.notExists(File(root,"$rank-B.json").toPath(),noFollow))))
                     throw IOException("ORIGINAL_RESEARCH_SEAL_MISSING_OR_CORRUPT")
+                if (sliceExpired()) break
                 val captured = try {
                     nominateResearchA?.invoke(period) ?: (nominateA(period) to null)
                 } catch (_: SliceExpired) { break }
-                val nomination=captured.first
+                val nomination = captured.first
                 checkActive()
-                require(validARank(nomination, lane, period)) { "Invalid discovery rank receipt" }
-                a = commitSealed(root, v3, rank, period, "A", nomination) {
-                    validARank(it, lane, period)
+                require(validARank(nomination,lane,period)) { "Invalid discovery rank receipt" }
+                val measure = captured.second
+                if (measure==null) {
+                    a = commitSealed(root,v3,rank,period,"A",nomination) { validARank(it,lane,period) }
+                } else {
+                    // One admitted rank is one write transaction. Cancellation is
+                    // still checked. Yield at the next boundary before evaluating B.
+                    Files.createDirectories(root.toPath())
+                    val stage = Files.createTempDirectory(root.toPath(),".pending-$rank-").toFile()
+                    val original = commitSealed(stage,v3,rank,period,"A",nomination) { validARank(it,lane,period) }
+                    checkActive()
+                    val evidence = measure() ?: throw IOException("MISSING_NATIVE_COMPANION")
+                    val receipt = writeResearchA(stage,v3,rank,period,original.sha,evidence)
+                        ?: throw IOException("NATIVE_COMPANION_WRITE_FAILED")
+                    checkActive()
+                    if (!Files.notExists(bundle.toPath(),noFollow)) throw IOException("NATIVE_PAIR_CONFLICT")
+                    Files.move(stage.toPath(),bundle.toPath(),StandardCopyOption.ATOMIC_MOVE)
+                    a = recoverSealed(bundle,v3,rank,period,"A") { validARank(it,lane,period) }
+                        ?.takeIf { it.sha==original.sha } ?: throw IOException("NATIVE_PAIR_READBACK")
+                    researchReceipt = readResearchA(bundle,v3,rank,period,a.sha)
+                        ?.takeIf { it.getString("sha256")==receipt.getString("sha256") }
+                        ?.put("receiptRecovery","CREATED_THIS_INVOCATION")
+                        ?: throw IOException("NATIVE_PAIR_RECEIPT_READBACK")
                 }
-                // A is committed unchanged before any companion computation.
-                if (captured.second!=null && !sliceExpired() &&
-                    Files.notExists(researchPath,java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
-                    val evidence=captured.second?.invoke()
-                    if(evidence!=null)try {
-                        researchReceipt=writeResearchA(root,v3,rank,period,checkNotNull(a).sha,evidence)
-                            ?.put("receiptRecovery","CREATED_THIS_INVOCATION")
-                    } catch (_: IOException) { /* isolate research-only IO */ }
-                      catch (_: org.json.JSONException) { /* isolate research-only encoding */ }
-                }
-            } else if(nominateResearchA!=null) {
-                // A was recovered as valid rather than rewritten. Restore the
-                // exact historical invocation evidence, not a new JNI measurement.
-                // The consumer independently checks ABI/input and typed parity.
-                researchReceipt=readResearchA(root,v3,rank,period,a.sha)
-                    ?.put("receiptRecovery","RECOVERED_PRIOR_INVOCATION")
+            } else if (paired || nominateResearchA!=null) {
+                // A historical seal without its original evidence is not repairable
+                // by rerunning JNI. Reject it before the B callback can run.
+                val recovered=readResearchA(source,v3,rank,period,a.sha)
+                    ?: throw IOException("ORIGINAL_NATIVE_INVOCATION_NOT_RETAINED")
+                if (nominateResearchA!=null)
+                    researchReceipt=recovered.put("receiptRecovery","RECOVERED_PRIOR_INVOCATION")
             }
             val sealed = checkNotNull(a)
             fun validB(row: JSONObject): Boolean {

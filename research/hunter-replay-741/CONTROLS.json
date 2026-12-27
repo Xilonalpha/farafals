@@ -1,0 +1,596 @@
+[
+  {
+    "case": 1,
+    "unchangedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 2,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 3,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 2,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 3,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    }
+  },
+  {
+    "case": 2,
+    "unchangedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 2,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 1,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 2,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 2,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 2,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 1,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 2,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 2,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": 3,
+    "unchangedB_atA": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 3,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 6,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    }
+  },
+  {
+    "case": 4,
+    "unchangedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 5,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 5,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "PARTIAL",
+      "covered": 4,
+      "supported": 3,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    }
+  },
+  {
+    "case": 5,
+    "unchangedB_atA": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 8,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 8,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "CONTROL_ALERT",
+      "covered": 8,
+      "supported": 0,
+      "control": 1,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 7,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 8,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 8,
+          "hits": 1
+        }
+      ]
+    }
+  },
+  {
+    "case": 6,
+    "unchangedB_atA": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atA": {
+      "status": "REPEATED",
+      "covered": 4,
+      "supported": 4,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    },
+    "injectedB_atTruth": {
+      "status": "REPEATED",
+      "covered": 4,
+      "supported": 4,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    },
+    "unchangedB_atTruth": {
+      "status": "NOT_RECOVERED",
+      "covered": 4,
+      "supported": 0,
+      "control": 0,
+      "details": [],
+      "controls": [
+        {
+          "percent": 25,
+          "covered": 3,
+          "hits": 0
+        },
+        {
+          "percent": 50,
+          "covered": 4,
+          "hits": 0
+        },
+        {
+          "percent": 75,
+          "covered": 4,
+          "hits": 0
+        }
+      ]
+    }
+  }
+]
