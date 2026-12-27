@@ -71,9 +71,11 @@ class AndroidPair {
         val initial=progress.readBytes()
         val trials=File(base,"public-trials-"+plan)
         val dir=File(base,"hunter-replay-pair")
+        val uninterrupted=System.getProperty("pair.reference")=="1"
+        require(!uninterrupted || pair.tic!=388104525L)
         val first=try { runBlocking {
             runner().replayPublicDevelopment(pair,capture,plan){ folder ->
-                folder.listFiles()?.any { it.name.startsWith("alternatives-") &&
+                !uninterrupted && folder.listFiles()?.any { it.name.startsWith("alternatives-") &&
                     File(it,"0-native-pair-v1/0-research-a.json").isFile }==true
             }
         }
@@ -87,36 +89,39 @@ class AndroidPair {
         }
         File(out,"yield.json").writeText(first.toString())
         println("FIRST="+first.getString("status"))
-        val second=if(pair.tic==388104525L){
+        val second=if(uninterrupted){
+            check(first.getString("status")=="A_BELOW_THRESHOLD" && calls==selected.map{it[2]})
+            first
+        }else if(pair.tic==388104525L){
             check(first.getString("status")=="UNRESOLVED_NASA_TOI" && calls==selected.map{it[2]})
             first
         }else{
-        check(first.getString("status")=="YIELDED")
-        val old=trials.walkTopDown().filter { it.isFile && it.parentFile?.name=="0-native-pair-v1" }
-            .associateWith { hash(it.readBytes()) to it.lastModified() }
-        check(old.size==2)
-        check(runCatching {open(true,"a".repeat(64))}.isFailure)
-        // Simulate a crash after a content-addressed move, before its index rename.
-        // Test in a separate directory so no receipt of the actual run is rolled back.
-        val testName="hunter-replay-check"
-        fun testOpen(reopen:Boolean)=HunterResearchCustodyCapture.openResumable(base,
-            testName,pair.tic,cap,abi,plan,reopen)
-        testOpen(false)
-        val testDir=File(base,testName)
-        check(File(testDir,"research-progress-v1").readBytes().contentEquals(initial))
-        val digest=selected[0][2]
-        val src=File(selected[0][3])
-        val dest=File(testDir,"fits/$digest.fits")
-        checkNotNull(dest.parentFile).mkdirs()
-        src.copyTo(dest)
-        testOpen(true).captureFits(pair.tic,src.name,digest,src.length(),src)
-        check(testOpen(true).failure==null)
-        val second=runBlocking {runner().replayPublicDevelopment(pair,open(true),plan){false}}
-        check(old.all{(file,value)->value==(hash(file.readBytes()) to file.lastModified())})
-        check(second.getString("status")!="YIELDED" && !second.getBoolean("promotion"))
-        check(calls==selected.map{it[2]}+selected.map{it[2]})
-        println("SEALED_FILES_UNCHANGED="+old.size+" RECONCILED_IDENTICAL_COPY")
-        second
+            check(first.getString("status")=="YIELDED")
+            val old=trials.walkTopDown().filter { it.isFile && it.parentFile?.name=="0-native-pair-v1" }
+                .associateWith { hash(it.readBytes()) to it.lastModified() }
+            check(old.size==2)
+            check(runCatching {open(true,"a".repeat(64))}.isFailure)
+            // Simulate a crash after a content-addressed move, before its index rename.
+            // Test in a separate directory so no receipt of the actual run is rolled back.
+            val testName="hunter-replay-check"
+            fun testOpen(reopen:Boolean)=HunterResearchCustodyCapture.openResumable(base,
+                testName,pair.tic,cap,abi,plan,reopen)
+            testOpen(false)
+            val testDir=File(base,testName)
+            check(File(testDir,"research-progress-v1").readBytes().contentEquals(initial))
+            val digest=selected[0][2]
+            val src=File(selected[0][3])
+            val dest=File(testDir,"fits/$digest.fits")
+            checkNotNull(dest.parentFile).mkdirs()
+            src.copyTo(dest)
+            testOpen(true).captureFits(pair.tic,src.name,digest,src.length(),src)
+            check(testOpen(true).failure==null)
+            val second=runBlocking {runner().replayPublicDevelopment(pair,open(true),plan){false}}
+            check(old.all{(file,value)->value==(hash(file.readBytes()) to file.lastModified())})
+            check(second.getString("status")!="YIELDED" && !second.getBoolean("promotion"))
+            check(calls==selected.map{it[2]}+selected.map{it[2]})
+            println("SEALED_FILES_UNCHANGED="+old.size+" RECONCILED_IDENTICAL_COPY REJECTED_DIFFERENT_PLAN")
+            second
         }
         File(out,"decision.json").writeText(second.toString())
         open(true).requireOpenCapture()
@@ -140,6 +145,6 @@ class AndroidPair {
         check(runCatching{open(true)}.isFailure)
         println("ANDROID_HOST API="+android.os.Build.VERSION.SDK_INT+" TIC="+pair.tic+
             " FINAL="+second.getString("status")+
-            " REJECTED_DIFFERENT_PLAN_TRUNCATED_LEDGER_AND_DAMAGED_INPUT")
+            " REJECTED_TRUNCATED_LEDGER_AND_DAMAGED_INPUT")
     }
 }
