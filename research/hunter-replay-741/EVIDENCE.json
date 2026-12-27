@@ -1,0 +1,598 @@
+{
+  "scope": "archived numerical sensitivity only",
+  "panel": {
+    "103633434": {
+      "external_label": "planet",
+      "arms": [
+        {
+          "n": 10000,
+          "seed": 93731,
+          "log_ratio": -2.5644329205277243,
+          "decimal_error": 1.3877787807814457e-17,
+          "winner": "TP",
+          "winner_ess": 12.494370300374513,
+          "dominant_false_draw": 0.32117540497841046,
+          "dominant_planet_draw": 0.12436286130401986,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 10000,
+          "seed": 93732,
+          "log_ratio": -3.6350647600414625,
+          "decimal_error": 6.938893903907228e-18,
+          "winner": "TP",
+          "winner_ess": 18.43164654690685,
+          "dominant_false_draw": 0.257130881078781,
+          "dominant_planet_draw": 0.08376159180064224,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93731,
+          "log_ratio": -3.182987518141985,
+          "decimal_error": 0.0,
+          "winner": "TP",
+          "winner_ess": 155.66881608447414,
+          "dominant_false_draw": 0.04891931221042898,
+          "dominant_planet_draw": 0.011566107387859292,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93732,
+          "log_ratio": -3.4178140171993734,
+          "decimal_error": 4.440892098500626e-16,
+          "winner": "TP",
+          "winner_ess": 185.38034255803336,
+          "dominant_false_draw": 0.044853438545847536,
+          "dominant_planet_draw": 0.010365169027033534,
+          "scenarios_without_support": 0
+        }
+      ],
+      "full_draw_seed_gap_log10_odds": 0.10198385274528289,
+      "winner_changed": false,
+      "classes_at_full_budget_match_label": true
+    },
+    "21744120": {
+      "external_label": "planet",
+      "arms": [
+        {
+          "n": 10000,
+          "seed": 93731,
+          "log_ratio": -70.59341095894966,
+          "decimal_error": 0.0,
+          "winner": "TP",
+          "winner_ess": 1.0000000000044458,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 0.9999999998163756,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 10000,
+          "seed": 93732,
+          "log_ratio": -18.92122588341332,
+          "decimal_error": 3.552713678800501e-15,
+          "winner": "PTP",
+          "winner_ess": 1.0000000024711415,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 0.9999987392426691,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93731,
+          "log_ratio": -6.402049414005425,
+          "decimal_error": 4.336808689942018e-19,
+          "winner": "PTP",
+          "winner_ess": 1.3088998323478924,
+          "dominant_false_draw": 0.9590363935232157,
+          "dominant_planet_draw": 0.5640899124442712,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93732,
+          "log_ratio": -24.765720429477348,
+          "decimal_error": 2.261821987449685e-26,
+          "winner": "TP",
+          "winner_ess": 1.0000001480068341,
+          "dominant_false_draw": 0.9302047769638045,
+          "dominant_planet_draw": 0.9998994943347723,
+          "scenarios_without_support": 0
+        }
+      ],
+      "full_draw_seed_gap_log10_odds": 7.9752409895061405,
+      "winner_changed": true,
+      "classes_at_full_budget_match_label": true
+    },
+    "153742549": {
+      "external_label": "EB",
+      "arms": [
+        {
+          "n": 10000,
+          "seed": 93731,
+          "log_ratio": 4050623.57378624,
+          "decimal_error": 0.0,
+          "winner": "EBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 3
+        },
+        {
+          "n": 10000,
+          "seed": 93732,
+          "log_ratio": 4051950.7476341785,
+          "decimal_error": 0.0,
+          "winner": "DEBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 3
+        },
+        {
+          "n": 100000,
+          "seed": 93731,
+          "log_ratio": 4053512.1925699557,
+          "decimal_error": 0.0,
+          "winner": "DEBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93732,
+          "log_ratio": 4052284.724658594,
+          "decimal_error": 0.0,
+          "winner": "EBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 1
+        }
+      ],
+      "full_draw_seed_gap_log10_odds": 533.0825406177033,
+      "winner_changed": true,
+      "classes_at_full_budget_match_label": true
+    },
+    "366517337": {
+      "external_label": "EB",
+      "arms": [
+        {
+          "n": 10000,
+          "seed": 93731,
+          "log_ratio": 12690515.881693855,
+          "decimal_error": 0.0,
+          "winner": "EBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 10000,
+          "seed": 93732,
+          "log_ratio": 12704630.43718298,
+          "decimal_error": 0.0,
+          "winner": "PEBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 0.9999999999999796,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93731,
+          "log_ratio": 12644544.461628463,
+          "decimal_error": 0.0,
+          "winner": "PEBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 0
+        },
+        {
+          "n": 100000,
+          "seed": 93732,
+          "log_ratio": 12657915.540095532,
+          "decimal_error": 0.0,
+          "winner": "PEBx2P",
+          "winner_ess": 1.0,
+          "dominant_false_draw": 1.0,
+          "dominant_planet_draw": 1.0,
+          "scenarios_without_support": 0
+        }
+      ],
+      "full_draw_seed_gap_log10_odds": 5806.985595343542,
+      "winner_changed": false,
+      "classes_at_full_budget_match_label": true
+    }
+  },
+  "convergence": {
+    "arms": {
+      "legacy": {
+        "stable": [
+          "TP",
+          "PTP",
+          "DTP"
+        ],
+        "results": [
+          {
+            "scenario": "TP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "EB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "EBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "PTP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "PEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "PEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "STP",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 2,
+              "top10": 4,
+              "prefix": 1,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "SEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 2,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "SEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "DTP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "DEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "DEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BTP",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 0
+            }
+          }
+        ]
+      },
+      "unobserved": {
+        "stable": [
+          "TP",
+          "PTP",
+          "DTP"
+        ],
+        "results": [
+          {
+            "scenario": "TP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "EB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "EBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "PTP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "PEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "PEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "STP",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 2,
+              "top10": 4,
+              "prefix": 1,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "SEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "SEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "DTP",
+            "pass_all": true,
+            "failed_counts": {
+              "ess": 0,
+              "mcse": 0,
+              "peak": 0,
+              "top10": 0,
+              "prefix": 0,
+              "spread": 0
+            }
+          },
+          {
+            "scenario": "DEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "DEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 4,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BTP",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BEB",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 1,
+              "spread": 1
+            }
+          },
+          {
+            "scenario": "BEBx2P",
+            "pass_all": false,
+            "failed_counts": {
+              "ess": 4,
+              "mcse": 4,
+              "peak": 4,
+              "top10": 4,
+              "prefix": 3,
+              "spread": 0
+            }
+          }
+        ]
+      }
+    },
+    "paired_pass": []
+  },
+  "calibrated_fpp": null,
+  "calibrated_nfpp": null
+}
