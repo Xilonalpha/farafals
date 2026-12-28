@@ -1,0 +1,79 @@
+{
+  "ccd_per_sector": 16,
+  "eligible_independent_nulls_certified_by_this_analysis": 0,
+  "fap": null,
+  "fpp": null,
+  "generous_native_output_channel_pair_cap_not_validated": 3520,
+  "ideal_IID_binomial_design_only": [
+    {
+      "hypothetical_power_at_half_percent": 0.0,
+      "maximum_events_at_one_percent": -1,
+      "n": 233,
+      "zero_event_one_sided_97_5pct_upper": 0.015707431746468693
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.0,
+      "maximum_events_at_one_percent": -1,
+      "n": 367,
+      "zero_event_one_sided_97_5pct_upper": 0.010001095732145986
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.15808611052949947,
+      "maximum_events_at_one_percent": 0,
+      "n": 368,
+      "zero_event_one_sided_97_5pct_upper": 0.009974054826946353
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.18923031847171917,
+      "maximum_events_at_one_percent": 2,
+      "n": 872,
+      "zero_event_one_sided_97_5pct_upper": 0.004221430951187419
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.35883607847749893,
+      "maximum_events_at_one_percent": 3,
+      "n": 880,
+      "zero_event_one_sided_97_5pct_upper": 0.004183134686186261
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.3450514851939623,
+      "maximum_events_at_one_percent": 3,
+      "n": 896,
+      "zero_event_one_sided_97_5pct_upper": 0.004108589518433222
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.9999672829019381,
+      "maximum_events_at_one_percent": 80,
+      "n": 10000,
+      "zero_event_one_sided_97_5pct_upper": 0.0003688199146187623
+    },
+    {
+      "hypothetical_power_at_half_percent": 0.999997652852478,
+      "maximum_events_at_one_percent": 98,
+      "n": 12000,
+      "zero_event_one_sided_97_5pct_upper": 0.0003073593766020122
+    }
+  ],
+  "minimum_sector_labels_for_calibration": 1250,
+  "minimum_sector_labels_for_calibration_and_validation": 2750,
+  "native_lc_ccd_blocks": 1760,
+  "nfpp": null,
+  "pair_count_upper_bounds": {
+    "all_calibrated_ffi_labels_including_special": 896,
+    "all_native_lc_labels_including_special": 880,
+    "ordinary_native_lc": 872
+  },
+  "protected_access": false,
+  "protocol_changed": false,
+  "required_detector_sector_instances_for_calibration": 20000,
+  "scope": "CONSERVATIVE_DESIGN_UPPER_BOUND_NOT_INDEPENDENCE_OR_FAP",
+  "sector_counts": {
+    "all_calibrated_ffi_labels_including_special": 112,
+    "all_native_lc_labels_including_special": 110,
+    "ordinary_native_lc": 109
+  },
+  "sources": {
+    "MAST-index.html": "d689f253779f1a7803f13408132699abe81ac005a4fb0e3acfa4d233cdeb4dcb",
+    "NASA-data-products.html": "29ed123459ed41665aa9554fbdb0d02968e19492b0a39442dc82f8dbac0674d7"
+  }
+}
