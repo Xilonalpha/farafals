@@ -10,7 +10,9 @@ fun main(args:Array<String>){
     val source=File(args.single())
     val rows=source.readLines().map{ it.split(" ") }
     val order=listOf("25155310","167549764","260371854","279090383","350843855","388104525")
-    check(rows.all{it.size==5} && rows.map{it[0]}.distinct()==order)
+    val history=listOf("s0001-s0001","s0001-s0002","s0001-s0003","s0002-s0002","s0003-s0003")
+        .flatMap{ listOf("388104525-"+it+"-duration","388104525-"+it+"-full") }
+    check(rows.all{it.size==5} && rows.map{it[0]}.distinct() in listOf(order,history))
     val fits=rows.groupBy{it[0]}.mapValues { (tic,table) ->
         check(table.all{it[0]==tic})
         (0..1).map{ arm ->
