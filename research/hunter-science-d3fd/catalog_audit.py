@@ -19,9 +19,10 @@ def harmonic(obs,p,e,h):
         assert rank==len(cols)+1
         return float(np.sum((target-design@coeff)**2))
     return (loss([inside])-loss([np.sin(phase),np.cos(phase)]))/2
-def audit(work,out):
-    base=out/'catalog/388104525-single'
-    single=out/'catalog/388104525-continuous/decision.json'
+def audit(work,out,section='catalog',mode='continuous'):
+    assert section in ['catalog','integrated'] and mode in ['resume','continuous']
+    base=out/section/('388104525-single' if mode=='continuous' else '388104525')
+    single=out/section/('388104525-'+mode)/'decision.json'
     d=read(single)
     assert d['status']=='A_BELOW_THRESHOLD' and d['tic']==388104525 and not d['promotion']
     assert d['trace']['completeFamilyMaximum'] is None and d['fap'] is None and not d['fullWorker']
@@ -53,7 +54,7 @@ def audit(work,out):
     sha,content=raw(parent/'research-progress-v1').split(b'\n',1)
     state=json.loads(content)
     assert H(content)==sha.decode() and state['tic']==d['tic']
-    snapshot=H(raw(out/'catalog-data.json'))
+    snapshot=H(raw(out/(section+'-data.json')))
     assert state['plan']==d['plan']==H((snapshot+'\n'.join(lines)+'\n'+state['abi']).encode())
     paths=set()
     for item in state['files']:
@@ -85,7 +86,7 @@ def audit(work,out):
             assert words==evidence['originalRawWords']==evidence['legacyRawWords']
         trial.append(ranks(x,y,fold,rows,True))
     alternate=ranks(ar,br,fold,d['unvetted']['alternateRankOutcomes'],False)
-    data=read(out/'catalog-data.json')
+    data=read(out/(section+'-data.json'))
     assert len(r['tceCompared'])==len(data['dv'])-1==38
     for q in r['tceCompared']:
         line=data['dv'][q['url']]

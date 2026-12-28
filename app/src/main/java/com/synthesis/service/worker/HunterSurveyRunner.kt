@@ -706,6 +706,38 @@ internal class HunterSurveyRunner @Inject constructor(
 
     private class PendingGrid(val receipt: JSONObject, val completed: List<JSONObject>, val blocked: Boolean = false) : Exception()
 
+    /** A replay can reach a previously sealed candidate again after a crash in
+     * the residual pass. Keep the first review time only for the same public
+     * plan, pass and exact scientific payload. A changed input is a hard stop. */
+    private fun publicReviewTime(dir: File, plan: String, pass: Int, row: JSONObject): Long {
+        check(BuildConfig.APPLICATION_ID=="com.synthesis.research.offline")
+        check(!row.has("reviewedAt") && pass>0 && plan.matches(Regex("[0-9a-f]{64}")))
+        val identity=sha(("PUBLIC_REVIEW_TIME_V1\n"+plan+"\n"+pass+"\n"+row.toString()).toByteArray(Charsets.UTF_8))
+        val path=File(dir,"public-review-time-v1-$pass")
+        val journal=android.util.AtomicFile(path)
+        if (!path.exists() && !File(dir,path.name+".bak").exists()) {
+            val created=System.currentTimeMillis()
+            check(created>0)
+            val payload=identity+"\n"+created
+            val out=journal.startWrite()
+            try {
+                out.write((payload+"\n"+sha(payload.toByteArray(Charsets.UTF_8))).toByteArray(Charsets.UTF_8))
+                out.fd.sync()
+                journal.finishWrite(out)
+            } catch (e:Throwable) {
+                journal.failWrite(out)
+                throw e
+            }
+        }
+        check(path.length()<=160)
+        val fields=journal.readFully().toString(Charsets.UTF_8).split('\n')
+        check(fields.size==3 && fields[0]==identity)
+        val time=fields[1].toLong()
+        check(time>0 && fields[1]==time.toString() &&
+            fields[2]==sha((identity+"\n"+time).toByteArray(Charsets.UTF_8)))
+        return time
+    }
+
     private suspend fun classify(
         p: HunterPair, state: State, checkpoints: File, inputDigest: String,
         campaign: HunterDiscoveryCampaign, seedPair:String, publicNative:Boolean=false, sliceExpired: () -> Boolean,
@@ -2391,10 +2423,12 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("retainedA", residualA.size).put("retainedB", independent.size)
                 .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
-                .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET").put("reviewedAt", System.currentTimeMillis())
+                .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET")
 
             if(failure==null){
                 val candidate=rows.last()
+                candidate.put("reviewedAt",if (publicNative)
+                    publicReviewTime(checkpoints,inputDigest,pass,candidate) else System.currentTimeMillis())
                 val raw=candidate.toString()
                 val alertEligible=HunterExoMast.needsManualReview(disposition)
                 val evidence=HunterTargetOutcomeReceipt.prehistoryCandidateEvidence(p.tic,campaign.name,seedPair,inputDigest,

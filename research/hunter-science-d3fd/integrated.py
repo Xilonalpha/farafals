@@ -55,6 +55,24 @@ change('check(apiCalls.size==4 && usedDv.size==39)','''println("TPF_REQUESTS="+t
                     check(row.getString("status")=="NEAR_TARGET")
                     check(row.getString("targetPixelSha256")==pixels.getString(row.getString("targetPixelUri").substringAfterLast('/')))
                 }''')
+change('val callback:suspend ()->Unit={','''val clock=HunterSurveyRunner::class.java.getDeclaredMethod("publicReviewTime",File::class.java,
+            String::class.java,Int::class.javaPrimitiveType,JSONObject::class.java).apply{isAccessible=true}
+        val testDir=File(out,"clock-test")
+        check(testDir.mkdir())
+        val testRunner=runner()
+        fun time(row:JSONObject)=clock.invoke(testRunner,testDir,plan,1,row) as Long
+        val row=JSONObject().put("test",1)
+        check(time(row)==time(row))
+        fun rejected(input:JSONObject){
+            val failure=runCatching{time(input)}.exceptionOrNull()
+            check(failure is java.lang.reflect.InvocationTargetException && failure.cause is IllegalStateException)
+        }
+        rejected(JSONObject().put("test",2))
+        val testFile=File(testDir,"public-review-time-v1-1")
+        testFile.writeText(testFile.readText().dropLast(1))
+        rejected(row)
+        println("CLOCK_TEST_OK_CHANGED_AND_TRUNCATED_REJECTED")
+        val callback:suspend ()->Unit={''')
 folder=base/'integrated'
 folder.mkdir(exist_ok=True)
 (folder/'Restart.kt').write_text(s)
