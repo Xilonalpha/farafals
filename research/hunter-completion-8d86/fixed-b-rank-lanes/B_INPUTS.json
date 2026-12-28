@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    {
+      "B_fits_sha256": "ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8",
+      "B_prepared_sha256": "63f090786c6b6cb66abbaf6d0ccaebd6b2e953ab048372e87445acca3bebe5ec",
+      "file": "B-15363900.bin",
+      "rows": 11700,
+      "sector": 11,
+      "tic": 15363900
+    },
+    {
+      "B_fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "B_prepared_sha256": "a90faf455b3ecd7ccc1457de4fa67d32c0e54edf5cd955ba6310e55cacfb0064",
+      "file": "B-259377017.bin",
+      "rows": 28918,
+      "sector": 98,
+      "tic": 259377017
+    }
+  ],
+  "plan_sha256": "d5ec97f0c2883e122f128c47aa118cc56f24eb16ac696aea09fb57635a1f782a",
+  "scope": "ORIGINAL_NATIVE_B_PREPARED_NO_REFIT"
+}
