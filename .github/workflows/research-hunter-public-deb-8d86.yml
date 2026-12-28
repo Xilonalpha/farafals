@@ -1,4 +1,4 @@
-name: SINTESYS public TESS pixels and DR2 covariance
+name: SINTESYS public TESS pixels on two selected products
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -16,7 +16,7 @@ env:
   PIP_NO_INPUT: '1'
 jobs:
   public-archive:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '7296615d42597d914b6697a4ba26855b176d8cc7' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'bd620703eeb005d85a17d1e7ae7c990a06e1f288' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -30,9 +30,6 @@ jobs:
             /research/hunter-science-d3fd/FixedPixels.kt
             /research/hunter-science-d3fd/pixel.sha256
             /research/hunter-science-d3fd/kotlin.sha256
-            /research/hunter-science-d3fd/dr2_rows.py
-            /research/hunter-science-d3fd/dr2.json
-            /research/hunter-science-d3fd/archive.py
             /app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
             /app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
             /app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt
@@ -40,16 +37,12 @@ jobs:
       - name: Fixed public research inputs only
         run: |
           set -euo pipefail
-          echo 'bdcc3e19c41b3b62c324521577b4d0490b375939282291f58d1a3cf05a083739  research/hunter-science-d3fd/pixel.sh' | sha256sum -c -
+          echo 'd4a462b059105063f12bc1282e8bfd7323454fcb87e9e9f1e26396d4ad131f0d  research/hunter-science-d3fd/pixel.sh' | sha256sum -c -
           echo '845aa96ccdc8d3c602e3c04540c80018aa5f0a01c9a6ca1787a859e438b2ab2a  research/hunter-science-d3fd/FixedPixels.kt' | sha256sum -c -
           echo 'eeec2d7273d31a746c5a49f7c1c6a2ea5d85c95548fa16ba4ab8af20521f0035  research/hunter-science-d3fd/pixel.sha256' | sha256sum -c -
           echo '13650f4a5a34739cd8fa3f5e1e7ebcdb2955982b3899658d8f5ba4fab3530a59  research/hunter-science-d3fd/kotlin.sha256' | sha256sum -c -
-          echo '3153f4f15879baf2c6b82d92361da830d18777faceeb62a66075f1baa22cdce2  research/hunter-science-d3fd/dr2_rows.py' | sha256sum -c -
-          echo '826b0444353cdcddc9337c4e9fc444b2563d9036dc912e2c3b1e2b7dcade84b6  research/hunter-science-d3fd/dr2.json' | sha256sum -c -
-          echo 'e9867f153639ab02e67e62441dd825aa8e1fdffd2910bae4b45c5cacaf0a5507  research/hunter-science-d3fd/archive.py' | sha256sum -c -
           echo '53b26fec27528a20370b86dc8141771f5e0aeec217c3792c4473f1f1af9f0f3b  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt' | sha256sum -c -
           echo '7ef1dd129cdc8673114ae729b34e036ccdea1ddd0e66801c205a056e3d0df063  app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt' | sha256sum -c -
           echo '018f25a93106425876966ae89791d80bddb74f57f2800cfdb859decbb46a95e6  app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt' | sha256sum -c -
           echo '74f433dbcc0e06348729440cf9accd113209eba87947a347e24899cb258076df  app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt' | sha256sum -c -
-          timeout 250s python3 -B research/hunter-science-d3fd/dr2_rows.py
-          timeout 540s bash research/hunter-science-d3fd/pixel.sh
+          timeout 780s bash research/hunter-science-d3fd/pixel.sh
