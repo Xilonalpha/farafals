@@ -1,0 +1,379 @@
+{
+  "cases": [
+    {
+      "tic": 167549764,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "3a1f8ce2983f47b42d9375b5d404feb1cf3ad10b2eab4a57155d73347c1bce88",
+      "ledger": "1f6a72aac6da8beb3d0da3cc47af9499139a754f6b87e21e0b590bedb2d10f41",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 0.0010008863233676045,
+          "sde": 8.13760773394951,
+          "max_abs": 2.7647155398380363e-18,
+          "sde_error": 0.0
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19966758,
+          "peak": 0.001009947386582722,
+          "sde": 9.110950727272662,
+          "max_abs": 3.198396408832238e-18,
+          "sde_error": 1.2434497875801753e-14
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 0.0039638794175799776,
+          "sde": 4.9224037305257875,
+          "max_abs": 9.540979117872439e-18,
+          "sde_error": 6.217248937900877e-15
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174405832,
+          "peak": 0.003963879417579978,
+          "sde": 4.905134757880086,
+          "max_abs": 1.4094628242311558e-17,
+          "sde_error": 5.329070518200751e-15
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          7,
+          2007.9038234221678
+        ]
+      ],
+      "reviews": 6,
+      "processes": {
+        "stop": {
+          "pid": 101,
+          "work_succeeded": null,
+          "sha256": "4ba9b94436e451d4a8513dc9191dd2ec996e2c9c2c76eb836fea9e10c1fd3583"
+        },
+        "resume": {
+          "pid": 242,
+          "work_succeeded": "f1086512-0770-41e7-ba27-4225e91d1f32",
+          "sha256": "4275a7f3f5f54c72b7f4d24e45da7592787e622fa4e85c755f962528e6a84066"
+        },
+        "continuous": {
+          "pid": 367,
+          "work_succeeded": "64054ac6-0566-453f-b6eb-34ea823b5714",
+          "sha256": "032f06c40425e25ba399c9011b9bb40f240784ba05f3e6013c4f2f1f4df7aa72"
+        }
+      },
+      "comparison": {
+        "tic": 167549764,
+        "identical_files": 134,
+        "custody_sha256": "5425420e30caaeaccf6b1967c25f4fe685719ebe1c77e78cbf049d0b35d77735",
+        "counters": [
+          "attemptWorkSpent",
+          "spentWork",
+          "workChunkRenewals"
+        ],
+        "different_lane_counters": 4,
+        "progress_events": [
+          11,
+          15
+        ],
+        "resumed": "3a1f8ce2983f47b42d9375b5d404feb1cf3ad10b2eab4a57155d73347c1bce88",
+        "reference": "1d4daafa2bf6d4a3cd9e89bc5e27f1d6692e5f353bd5bcec4f5fd6cf683e7fbd"
+      }
+    },
+    {
+      "tic": 260371854,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "2dddd040492945cf592b2393bd55eb3ba95e2b6e43eeaf5db885756f4edf9743",
+      "ledger": "976b4e1f89ecb928c0c54bab813463c022d3d1af8482c5fe11393ee3200bece0",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 3.502239806717324e-05,
+          "sde": 4.114350086696938,
+          "max_abs": 3.1170812458958252e-19,
+          "sde_error": 3.375077994860476e-14
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19967068,
+          "peak": 3.445773657487336e-05,
+          "sde": 4.48980454856788,
+          "max_abs": 3.3881317890172014e-19,
+          "sde_error": 0.0
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 4.0872540436088816e-05,
+          "sde": 5.487747163548902,
+          "max_abs": 4.641740550953566e-19,
+          "sde_error": 3.552713678800501e-15
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174411547,
+          "peak": 4.087254043608882e-05,
+          "sde": 5.325875752778335,
+          "max_abs": 1.0909784360635388e-18,
+          "sde_error": 2.042810365310288e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          12,
+          28.76160477769089
+        ]
+      ],
+      "reviews": 6,
+      "processes": {
+        "stop": {
+          "pid": 103,
+          "work_succeeded": null,
+          "sha256": "8ec2a8a2975ef3310c3704fab0859de6fb3c9d773253e2780808ba5bc869c329"
+        },
+        "resume": {
+          "pid": 210,
+          "work_succeeded": "33409a78-6c6c-4a01-9a91-9c33c2bb6ce4",
+          "sha256": "a042e979220b215d469e22b5790f9597100040940a5791bc999dab4b1c61f830"
+        },
+        "continuous": {
+          "pid": 323,
+          "work_succeeded": "207e820a-f402-4423-8fb6-5fa62c2ddfc4",
+          "sha256": "b1e3eae9ef05fc896a092c3b4a6f88e3471e216a3839a37f47ffe5bf7fb1ffdd"
+        }
+      },
+      "comparison": {
+        "tic": 260371854,
+        "identical_files": 132,
+        "custody_sha256": "125bed21ccff550d83f6c53c648775087e9c618dff8f2e5baa4d2e3d16adeb8c",
+        "counters": [
+          "attemptWorkSpent",
+          "spentWork",
+          "workChunkRenewals"
+        ],
+        "different_lane_counters": 4,
+        "progress_events": [
+          11,
+          15
+        ],
+        "resumed": "2dddd040492945cf592b2393bd55eb3ba95e2b6e43eeaf5db885756f4edf9743",
+        "reference": "620969db9d9f819e8728bd6bd194b6c581767e73f1acc1cc32b2a70a131b1fed"
+      }
+    },
+    {
+      "tic": 279090383,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "c59ba9a4dcbefb22a4ae495623be5fdae3767577f8a3468f8a1089f27c8cd06f",
+      "ledger": "25fd89be82f96be2734ef1eea2bbb166145e7d451f634d2a44126da771f3d8ac",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1479,
+          "finite": 9465600,
+          "peak": 5.307845332775281e-05,
+          "sde": 5.520972040856236,
+          "max_abs": 3.7947076036992655e-19,
+          "sde_error": 2.220446049250313e-14
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3069,
+          "finite": 19626318,
+          "peak": 4.986005342751608e-05,
+          "sde": 5.107822304812032,
+          "max_abs": 4.0657581468206416e-19,
+          "sde_error": 1.4210854715202004e-14
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3344,
+          "finite": 21401600,
+          "peak": 5.613311392151492e-05,
+          "sde": 5.112224445426354,
+          "max_abs": 3.7269449679189215e-19,
+          "sde_error": 1.3322676295501878e-14
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6687,
+          "finite": 171186399,
+          "peak": 5.6709604800149797e-05,
+          "sde": 5.169653330726578,
+          "max_abs": 1.2332799712022613e-18,
+          "sde_error": 1.3322676295501878e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          18,
+          34.69474424935462
+        ]
+      ],
+      "reviews": 6,
+      "processes": {
+        "stop": {
+          "pid": 515,
+          "work_succeeded": null,
+          "sha256": "3ef6fee2170b7d40296fc1852d60ce0e8ff93e65b8b5ed8a9abb7281cf9564e4"
+        },
+        "resume": {
+          "pid": 677,
+          "work_succeeded": "e5dc8f03-2155-40a3-905e-b4faf3c2278e",
+          "sha256": "09fc41fcf16f0755cd4f6b77f254d609ed0b7fd3adb2054d7ce2a506e317ae84"
+        },
+        "continuous": {
+          "pid": 797,
+          "work_succeeded": "5b1e1bc5-60f6-45ea-a419-f7f8647b3b8a",
+          "sha256": "d635b0eaffedd20572bcf2f86a4d58dc7db6fc1a8c6552cecb9d1ea9b91f5a64"
+        }
+      },
+      "comparison": {
+        "tic": 279090383,
+        "identical_files": 128,
+        "custody_sha256": "e7f81d693eabeb967276698b2ea0b0b6522863f2bcb1a249a553eccd965e890e",
+        "counters": [
+          "attemptWorkSpent",
+          "spentWork",
+          "workChunkRenewals"
+        ],
+        "different_lane_counters": 4,
+        "progress_events": [
+          11,
+          14
+        ],
+        "resumed": "c59ba9a4dcbefb22a4ae495623be5fdae3767577f8a3468f8a1089f27c8cd06f",
+        "reference": "d6a0eeebd7f07f2e54bb0445770da95945b3c2e812e20c682c5ba5150611c6d6"
+      }
+    },
+    {
+      "tic": 350843855,
+      "status": "A_BELOW_THRESHOLD",
+      "decision": "57b0fef6bda65f5e02723a34e6a89ef693be8c57e4ece49ac8e5d65ef7396b14",
+      "ledger": "1c97ae1328937757de90303431028b601b34e03d055460908d722b577243160a",
+      "grids": [
+        {
+          "band": "SHORT_REVIEW_ONLY",
+          "periods": 1505,
+          "finite": 9632000,
+          "peak": 3.3019849473940154e-05,
+          "sde": 5.223885392275254,
+          "max_abs": 2.1345230270808369e-19,
+          "sde_error": 4.440892098500626e-15
+        },
+        {
+          "band": "ULTRA_REVIEW_ONLY",
+          "periods": 3122,
+          "finite": 19966748,
+          "peak": 2.448260797140823e-05,
+          "sde": 4.482681940408697,
+          "max_abs": 2.1345230270808369e-19,
+          "sde_error": 1.7763568394002505e-15
+        },
+        {
+          "band": "STANDARD",
+          "periods": 3407,
+          "finite": 21804800,
+          "peak": 3.201574515928351e-05,
+          "sde": 3.6702221371555304,
+          "max_abs": 2.473336205982557e-19,
+          "sde_error": 3.5083047578154947e-14
+        },
+        {
+          "band": "DENSE_PHASE_REVIEW_ONLY",
+          "periods": 6813,
+          "finite": 174411499,
+          "peak": 3.253552599650029e-05,
+          "sde": 3.760333926198844,
+          "max_abs": 8.944667923005412e-19,
+          "sde_error": 1.865174681370263e-14
+        }
+      ],
+      "jni_ranks": 12,
+      "coherent_records_and_maxima": [
+        [
+          7,
+          47.77863643171054
+        ]
+      ],
+      "reviews": 6,
+      "processes": {
+        "stop": {
+          "pid": 495,
+          "work_succeeded": null,
+          "sha256": "deba80916189f532c0eb684eeb3228f742ce679f4a763b4208bb37a752a36880"
+        },
+        "resume": {
+          "pid": 700,
+          "work_succeeded": "50d91e77-67d0-4743-bc25-d69494b523b5",
+          "sha256": "5d31f65efe4071f3dc3f727f66a39e7e0f774e3a705c666bf0a656589084d3a6"
+        },
+        "continuous": {
+          "pid": 830,
+          "work_succeeded": "1558c837-7126-420d-8530-e97df591e3e3",
+          "sha256": "1b932fa35b7a312be05be017907937e759b04729d754b36c807d3cd25607314c"
+        }
+      },
+      "comparison": {
+        "tic": 350843855,
+        "identical_files": 134,
+        "custody_sha256": "1cbf74c9d38fe6bf7a4252cf87edc4fe3b9a71c651f0c5367fe2877a6d232d07",
+        "counters": [
+          "attemptWorkSpent",
+          "spentWork",
+          "workChunkRenewals"
+        ],
+        "different_lane_counters": 4,
+        "progress_events": [
+          11,
+          15
+        ],
+        "resumed": "57b0fef6bda65f5e02723a34e6a89ef693be8c57e4ece49ac8e5d65ef7396b14",
+        "reference": "633166ba62df9f2c19d65e5c3fdba6873f6aa2cf47cfc42876b9994511fea2f4"
+      }
+    },
+    {
+      "tic": 388104525,
+      "status": "UNRESOLVED_NASA_TOI",
+      "decision": "3e791773ee9a512f7a712fb5530ba90eed742702ed486b57633b7b0aaafe3e9a",
+      "ledger": "b7086e26acc4b6d1f85426f255352208033701956d1f0d18281a9be6fa9adcc8",
+      "grids": [],
+      "jni_ranks": 0,
+      "coherent_records_and_maxima": [
+        [
+          10,
+          20100.48926831174
+        ]
+      ],
+      "reviews": 0,
+      "processes": {
+        "continuous": {
+          "pid": 499,
+          "work_succeeded": "3a173303-2725-4152-9586-c5e20cd31da8",
+          "sha256": "9359864cbe2c1754917747ff6b3dae7bd6872f8581de311d9c1f9eae454b1b5e"
+        }
+      }
+    }
+  ],
+  "periods": 59120,
+  "identical_files": 528,
+  "finite": 899119769,
+  "jni": 48,
+  "workmanager": "AndroidX 2.10.5, in-memory test DB, new work request per process",
+  "device": false,
+  "full_worker": false,
+  "terminal_family_statistic": null,
+  "calibration_eligible": false
+}
