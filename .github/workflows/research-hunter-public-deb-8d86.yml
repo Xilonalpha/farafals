@@ -1,4 +1,4 @@
-name: SINTESYS public TESS pixels for WorkManager
+name: SINTESYS public DEB conditional multiscale
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -15,24 +15,51 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: '1'
   PIP_NO_INPUT: '1'
 jobs:
-  public-archive:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'd223547d9af879a91832e406d67617a3671262cf' && github.run_attempt == 1
+  public-deb:
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'a3cd9daacef08fad5be0f9429ba41fec2037f6be' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
-      - name: Verify the two pinned TPF downloads
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /research/hunter-science-d3fd/condition.py
+            /research/deb-estimator-physical-comparison-v1/
+            /research/fpp-evidence-convergence-v1/
+            /research/fpp-deb-unit-parity-v1/
+            /research/fpp-deb-unit-parity-results-20261225/
+            /research/fpp-secondary-coverage-v1/
+            /research/fpp-secondary-coverage-results-20261225/
+            /repair_audit/planet_hunter/hunter-sensitivity-20261222/fpp-stability/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Require exact archived prior and model
         run: |
           set -euo pipefail
-          mkdir public-fixed
-          cd public-fixed
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 150 --max-filesize 180000000 -o tess2018234235059-s0002-0000000388104525-0121-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018234235059-s0002-0000000388104525-0121-s_tp.fits"
-          echo '7812494f0007797944588bc871a2443f601b1e3c4e694165fb05c2c112b2af4f  tess2018234235059-s0002-0000000388104525-0121-s_tp.fits' |sha256sum -c -
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 150 --max-filesize 180000000 -o tess2018292075959-s0004-0000000388104525-0124-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018292075959-s0004-0000000388104525-0124-s_tp.fits"
-          echo '8e040c1722fd7a68ac7a9d19ddac2ff851756da7ed21de4b3682ca21b72c7206  tess2018292075959-s0004-0000000388104525-0124-s_tp.fits' |sha256sum -c -
-      - name: Supply verified public inputs for the host replay
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: public-388104525-tpf
-          path: public-fixed/*.fits
-          retention-days: 1
-          if-no-files-found: error
+          echo '1b7008585e1b0004131444386cf8ebc0ba970ef3fac0923e9fdea65317779ecb  research/hunter-science-d3fd/condition.py' | sha256sum -c -
+          echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
+      - name: Install prior pinned dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          mkdir "$D"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$D/requirements.txt"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' >"$D/install.log" 2>&1 || { echo PINNED_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+      - name: Numerical contracts and fixed public model only
+        run: |
+          set -euo pipefail
+          python -B research/hunter-science-d3fd/condition.py
+          timeout 420s python -B research/hunter-science-d3fd/condition.py multiscale
