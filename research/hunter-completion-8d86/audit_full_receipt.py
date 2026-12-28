@@ -35,6 +35,7 @@ def grid(root,g):
 
 def audit(root,tic=15363900):
     expected_by_tic={15363900:{"tess2019085135100-s0010-0000000015363900-0140-s_lc.fits":"9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449","tess2019112060037-s0011-0000000015363900-0143-s_lc.fits":"ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8"},231717326:{"tess2025258001959-s0097-0000000231717326-0294-s_lc.fits":"61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1","tess2025312202959-s0098-0000000231717326-0298-s_lc.fits":"0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275"}}
+    expected_by_tic[259377017]={"tess2025258001959-s0097-0000000259377017-0294-s_lc.fits":"df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a","tess2025312202959-s0098-0000000259377017-0298-s_lc.fits":"c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace"}
     assert tic in expected_by_tic
     manifest=read(root/'manifest.json'); record=read(root/'terminal-receipt.json')
     assert manifest['schema']=='HUNTER_PRIVATE_RESEARCH_TERMINAL_CUSTODY_V1' and record['tic']==tic and record['event']=='CURSOR_COMMITTED'
@@ -86,3 +87,4 @@ def audit(root,tic=15363900):
     endpoint=record['terminalFamilyEndpoint']; assert endpoint['completeFamilyMaximum'] is None and not endpoint['calibrationEligible']
     return dict(scope='ACTUAL_PUBLIC_SINGLE_TARGET_RAW_CUSTODY_RECONSTRUCTION_NOT_FAP',receipt=manifest['terminalReceiptSha256'],files=len(known),bytes=total,grids=rows,native=native,coherent=coherent,workerDecision=record['workerScientificDecision'],terminalStatus=endpoint['status'],unresolvedLanes=len(endpoint['unresolvedLanes']),reasons=endpoint['reasons'],completeFamilyMaximum=None,calibrationEligible=False)
 if __name__=='__main__': print(json.dumps(audit(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 15363900),indent=2,allow_nan=False))
+

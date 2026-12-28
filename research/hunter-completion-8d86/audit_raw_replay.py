@@ -4,7 +4,7 @@ import hashlib, json, struct, math, sys
 import numpy as np
 from audit_pairs import fits, flatten, identity, prepared, solve, kernel, H, reference
 if not __debug__: raise RuntimeError("Assertions required")
-root=Path(sys.argv[1]); record=json.loads((root/'terminal-receipt.json').read_text()); assert record['tic']==15363900
+root=Path(sys.argv[1]); record=json.loads((root/'terminal-receipt.json').read_text()); assert record['tic'] in (15363900,259377017)
 series={}
 for p in record['verifiedProducts']:
     x,block=fits([str(record['tic']),str(p['sector']),p['sha256'],str(root/'fits'/(p['sha256']+'.fits'))]); a=flatten(x,None)
@@ -35,3 +35,4 @@ for path in sorted(root.glob('native-rank-status-v2/*/*.json')):
 assert sorted(r['rank'] for r in native)==list(range(1,13))
 report=dict(scope='INDEPENDENT_ORIGINAL_PUBLIC_FITS_NUMERICAL_REPLAY_NOT_NULL_OR_FAP',input_cadences={k:len(v[0]) for k,v in series.items()},prepared_A=identity(a),grids=checks,native=native,periods=sum(x['periods'] for x in checks),finite_windows=sum(x['finite'] for x in checks),terminalFamilyMaximum=None,FAP=None,calibrationEligible=False)
 print(json.dumps(report,indent=2,allow_nan=False))
+
