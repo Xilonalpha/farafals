@@ -1801,13 +1801,18 @@ class HunterTargetOutcomeReceiptTest {
             conflict.captureFits(42L,"target.fits","a".repeat(64),payload.size.toLong(),source)
             assertEquals("FITS_CUSTODY_FAILED",conflict.failure)
             val partial=capture("partial")
-            partial.captureTerminal(JSONObject().put("tic",42L).put("event","WORKER_RETURNED_PRECOMMIT")
-                .toString().toByteArray(),tmp,tmp)
+            assertThrows(java.io.IOException::class.java){
+                partial.captureTerminal(JSONObject().put("tic",42L).put("event","WORKER_RETURNED_PRECOMMIT")
+                    .toString().toByteArray(),tmp,tmp)
+            }
             assertEquals("TERMINAL_CUSTODY_FAILED",partial.failure)
             assertFalse(java.io.File(tmp,"partial/manifest.json").exists())
             val noGrid=capture("no-grid")
-            noGrid.captureTerminal(JSONObject().put("tic",42L).put("event","CURSOR_COMMITTED")
-                .put("pendingGrid",JSONObject.NULL).toString().toByteArray(),tmp,tmp)
+            assertThrows(java.io.IOException::class.java){
+                noGrid.captureTerminal(JSONObject().put("tic",42L).put("event","CURSOR_COMMITTED")
+                    .put("relatedPrecommitSha256","a".repeat(64))
+                    .put("pendingGrid",JSONObject.NULL).toString().toByteArray(),tmp,tmp)
+            }
             assertEquals("TERMINAL_CUSTODY_FAILED",noGrid.failure)
             assertFalse(java.io.File(tmp,"no-grid/manifest.json").exists())
         } finally { tmp.deleteRecursively() }
@@ -1860,18 +1865,27 @@ class HunterTargetOutcomeReceiptTest {
             java.io.File(outcomes,"rosters").mkdir()
             java.io.File(outcomes,"rosters/$rosterSha.roster").writeBytes(rosterBytes)
             val reviews=java.io.File(tmp,"reviews").apply{mkdirs()}
-            val reviewBytes="synthetic review".toByteArray()
+            // The current custody verifier parses every linked review as JSON.
+            // Synthetic placeholder remains explicitly non-scientific.
+            val reviewBytes=JSONObject().put("scope","SYNTHETIC_CUSTODY_TEST_ONLY").toString().toByteArray()
             val reviewSha=sha(reviewBytes)
             java.io.File(reviews,reviewSha.take(2)).mkdir()
             java.io.File(reviews,"${reviewSha.take(2)}/$reviewSha.json").writeBytes(reviewBytes)
-            val rec=gridRecord(listOf(grid)).put("tic",42L).put("event","CURSOR_COMMITTED")
+            val rec=gridRecord(listOf(grid)).put("tic",42L)
                 .put("pendingGrid",JSONObject.NULL).put("rawGridCustodyProtocol","HUNTER_BLS_RETAINED_RAW_V1")
                 .put("rawWindowStatusCustodyProtocol","HUNTER_BLS_RETAINED_WINDOW_COUNTS_V1")
                 .put("verifiedProducts",JSONArray().put(JSONObject().put("filename","synthetic.fits")
                     .put("lane","DISCOVERY").put("sha256",originalSha).put("downloadBytes",original.size)))
                 .put("unpromotedEvidenceSha256",JSONArray().put(reviewSha))
                 .put("selectedPlan",JSONObject().put("operationalRosterIdentity",JSONObject().put("identitySha256",rosterSha)))
-            val receipt=rec.toString().toByteArray()
+                .put("analysisLaneTrace",JSONObject().put("lanes",JSONArray()))
+            // Use the actual cursor receipt derivation from its immutable precommit,
+            // not a fabricated CURSOR_COMMITTED event.
+            val precommit=rec.toString().toByteArray()
+            val precommitSha=sha(precommit)
+            java.io.File(outcomes,precommitSha.take(2)).mkdir()
+            java.io.File(outcomes,"${precommitSha.take(2)}/$precommitSha.json").writeBytes(precommit)
+            val receipt=HunterTargetOutcomeReceipt.committedFromPrecommit(outcomes,precommitSha,42L,"CAMPAIGN","PAIR","abc")
             val receiptSha=sha(receipt)
             java.io.File(outcomes,receiptSha.take(2)).mkdir()
             java.io.File(outcomes,"${receiptSha.take(2)}/$receiptSha.json").writeBytes(receipt)
@@ -1894,12 +1908,74 @@ class HunterTargetOutcomeReceiptTest {
                 assertEquals(row.getString("sha256"),sha(bytes))
                 assertEquals(row.getLong("bytes"),bytes.size.toLong())
             }
+            // Simulate process loss after the first real raw archive has been
+            // moved, before the manifest, using actual synthetic-grid readback.
+            // Private construction here deliberately bypasses only JNI binding;
+            // this fixture has no native lanes and no astronomical observation.
+            val resumableRoot=java.io.File(tmp,"hunter-replay-linked")
+            val captureClass=HunterResearchCustodyCapture::class.java
+            fun restore(reopen:Boolean):HunterResearchCustodyCapture {
+                val ctor=captureClass.getDeclaredConstructor(Long::class.javaPrimitiveType,java.io.File::class.java,
+                    Long::class.javaPrimitiveType,String::class.java,String::class.java,Boolean::class.javaPrimitiveType)
+                ctor.isAccessible=true
+                val out=ctor.newInstance(42L,resumableRoot,1_000_000L,"e".repeat(64),"f".repeat(64),reopen)
+                val f=captureClass.getDeclaredMethod(if(reopen)"restoreIndex" else "publishIndex")
+                f.isAccessible=true;f.invoke(out)
+                return out
+            }
+            source.writeBytes(original)
+            val interrupted=restore(false)
+            interrupted.captureFits(42L,"synthetic.fits",originalSha,original.size.toLong(),source)
+            val handoff=interrupted.terminalHandoffIdentity(42L,"CAMPAIGN","PAIR","abc",precommitSha)
+            val scoreId=archive.identitySha256
+            val copiedScore=java.io.File(resumableRoot,"ordered-grid-v1/${scoreId.take(2)}/$scoreId.bin")
+            val manifestFile=java.io.File(resumableRoot,"manifest.json")
+            class SimulatedProcessLoss:RuntimeException()
+            assertThrows(SimulatedProcessLoss::class.java){
+                interrupted.captureTerminal(receipt,outcomes,reviews){
+                    if(copiedScore.isFile)throw SimulatedProcessLoss()
+                }
+            }
+            assertTrue(copiedScore.isFile)
+            assertFalse(manifestFile.exists())
+            val beforeScore=copiedScore.readBytes()
+            val reopened=restore(true)
+            assertEquals(handoff,reopened.terminalHandoffIdentity(42L,"CAMPAIGN","PAIR","abc",precommitSha))
+            reopened.captureTerminal(receipt,outcomes,reviews)
+            assertNull(reopened.failure)
+            assertArrayEquals(beforeScore,copiedScore.readBytes())
+            val terminalManifest=manifestFile.readBytes()
+            val verifiedManifest=JSONObject(terminalManifest.toString(Charsets.UTF_8))
+            assertEquals(receiptSha,verifiedManifest.getString("terminalReceiptSha256"))
+            assertEquals(6,verifiedManifest.getJSONArray("files").length())
+            assertFalse(verifiedManifest.getBoolean("calibrationEligible"))
+            assertTrue(verifiedManifest.isNull("completeFamilyMaximum"))
+            for(i in 0 until verifiedManifest.getJSONArray("files").length()){
+                val row=verifiedManifest.getJSONArray("files").getJSONObject(i)
+                val bytes=java.io.File(resumableRoot,row.getString("path")).readBytes()
+                assertEquals(row.getString("sha256"),sha(bytes))
+                assertEquals(row.getLong("bytes"),bytes.size.toLong())
+            }
+            // Repeat after manifest publication (but before cursor pointer clear).
+            val afterManifest=restore(true)
+            afterManifest.requireOpenCapture(allowTerminalRecovery=true)
+            afterManifest.captureTerminal(receipt,outcomes,reviews)
+            assertArrayEquals(terminalManifest,manifestFile.readBytes())
+            // Corrupt manifest cannot be accepted, replaced or mistaken for
+            // a fully completed scientific terminal statistic.
+            val corrupted=terminalManifest.copyOf().also{it[0]=(it[0].toInt() xor 1).toByte()}
+            manifestFile.writeBytes(corrupted)
+            val corrupt=restore(true)
+            assertThrows(java.io.IOException::class.java){corrupt.captureTerminal(receipt,outcomes,reviews)}
+            assertEquals("TERMINAL_CUSTODY_FAILED",corrupt.failure)
+            assertArrayEquals(corrupted,manifestFile.readBytes())
+
             val missing=HunterResearchCustodyCapture(42L,java.io.File(tmp,"missing-linked"),1_000_000L)
             source.writeBytes(original)
             missing.captureFits(42L,"synthetic.fits",originalSha,original.size.toLong(),source)
             val statusId=desc.identitySha256
             assertTrue(java.io.File(outcomes,"ordered-window-counts-v1/${statusId.take(2)}/$statusId.bin").delete())
-            missing.captureTerminal(receipt,outcomes,reviews)
+            assertThrows(java.io.IOException::class.java){missing.captureTerminal(receipt,outcomes,reviews)}
             assertEquals("TERMINAL_CUSTODY_FAILED",missing.failure)
             assertFalse(java.io.File(tmp,"missing-linked/manifest.json").exists())
         } finally { tmp.deleteRecursively() }
