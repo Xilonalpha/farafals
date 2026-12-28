@@ -16,7 +16,7 @@ env:
   PIP_NO_INPUT: '1'
 jobs:
   public-archive:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'cbc31a494391de7a803080219843190c3b2c0fbf' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'c3c175860e009321c098bc466e347c07b182b315' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -32,5 +32,5 @@ jobs:
         run: |
           set -euo pipefail
           echo '826b0444353cdcddc9337c4e9fc444b2563d9036dc912e2c3b1e2b7dcade84b6  research/hunter-science-d3fd/dr2.json' | sha256sum -c -
-          echo '0de48dc8ab0c05460156d72354be9e25885b9fdf868321e0fac2e4c286194a67  research/hunter-science-d3fd/archive.py' | sha256sum -c -
+          echo 'e9867f153639ab02e67e62441dd825aa8e1fdffd2910bae4b45c5cacaf0a5507  research/hunter-science-d3fd/archive.py' | sha256sum -c -
           timeout 490s python3 -I -B research/hunter-science-d3fd/archive.py
