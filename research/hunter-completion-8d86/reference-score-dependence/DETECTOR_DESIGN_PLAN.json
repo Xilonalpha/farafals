@@ -1,0 +1,10 @@
+{
+  "scope": "REFERENCE_ONLY_CONSERVATIVE_DESIGN_FEASIBILITY_NOT_STATISTICAL_INDEPENDENCE",
+  "input_archive_sha256": "5571f0b36ef32f6bd3fd0985ce60b455fd477e461dbed7a2f8732e609e188f9a",
+  "prior_scope_plan_sha256": "c1b57613dec003b2362163c9a3177ba59d459531087ab20e5159c8bfd8a1d7cb",
+  "selection": "all exactly matched reference pairs with valid receipt geometry, regardless of score/outcome; edges are unique (sector,camera,ccd) A to B, one host per edge; no host identity published",
+  "conflict_policy": "at most one host incident on each detector-sector vertex across the full selected frame; this is a conservative design, never proof of independence. Check whether every block's hull intervals share an intersection. If side vertex sets overlap, do not claim bipartite count",
+  "algorithm": "maximum bipartite matching and independently verified Konig vertex cover of equal size; no selected TIC or protected identities",
+  "interpretation": "capacity bound only under the stated no-detector-reuse design; no inferential claim; original 10000 calibration units and 97.5% criterion unchanged",
+  "protected_access": false
+}
