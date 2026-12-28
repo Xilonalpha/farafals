@@ -1,4 +1,4 @@
-name: SINTESYS public PRF field observations
+name: SINTESYS public Android ART FITS
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -15,54 +15,96 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: '1'
   PIP_NO_INPUT: '1'
 jobs:
-  public-archive:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '2973c0ab9adfb7b3e77445242fd6d76baa8ed4cb' && github.run_attempt == 1
+  public-android:
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '1d38290d90043ff807cde4c5940f083469a051f8' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 18
     steps:
-      - name: Read public field observations 0
-        run: |
-          set -euo pipefail
-          mkdir fields-0
-          cd fields-0
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 132 --max-filesize 180000000 -o tess2019357164649-s0020-0000000103633434-0165-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019357164649-s0020-0000000103633434-0165-s_tp.fits"
-          echo '9ab59af82fef72451d32d88574210e35c6582f446ebe58aef5848376042c8536  tess2019357164649-s0020-0000000103633434-0165-s_tp.fits' |sha256sum -c -
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 132 --max-filesize 180000000 -o tess2020133194932-s0025-0000000021744120-0182-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020133194932-s0025-0000000021744120-0182-s_tp.fits"
-          echo '61ce21ea175b6778c81a213d3603c87dc8b02173162c6cf37ed25e52b7b3dbce  tess2020133194932-s0025-0000000021744120-0182-s_tp.fits' |sha256sum -c -
-      - name: Supply raw public TPFs 0
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          name: prf-fields-0
-          path: fields-0/*.fits
-          retention-days: 1
-          if-no-files-found: error
-      - name: Read public field observations 2
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /app/src/main/cpp/astropy/bls.c
+            /app/src/main/cpp/astropy/bridge.c
+            /app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt
+            /app/src/main/java/com/synthesis/data/remote/api/TapResponseValidation.kt
+            /app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
+            /app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt
+            /app/src/main/java/com/synthesis/domain/model/exoplanet/PointLensMagnification.kt
+            /app/src/main/java/com/synthesis/domain/model/exoplanet/StellarTemplateModels.kt
+            /app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt
+            /app/src/main/java/com/synthesis/engine/astrometry/AstrometryEngine.kt
+            /app/src/main/java/com/synthesis/engine/xilon/AstropyBls.kt
+            /app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalWindows.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterConditionalReview.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterCrossTrendReview.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterErrorSelection.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterFixedBoxHarmonicReview.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterHeldoutStack.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterJointTransitDiagnostic.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterNoiseEstimator.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterOccultationPhysics.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterPhysicalTransitProfile.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterReferenceTrend.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterSecondaryModelShift.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterSurveyCoverage.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterSweetReview.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterTransitCoverageReview.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterWindowEvidence.kt
+            /app/src/main/java/com/synthesis/engine/xilon/HunterWotanReviewInput.kt
+            /app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt
+            /app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt
+            /app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt
+            /app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessEbSnapshot.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt
+            /app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt
+            /app/src/main/java/com/synthesis/engine/xilon/WotanBiweight.java
+            /app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
+            /app/src/main/java/com/synthesis/service/worker/HunterResumableTransport.kt
+            /repair_audit/lot101/sample.fits
+            /repair_audit/lot101/sector3.fits
+            /research/calibration-prospective/ExperimentalTerminal.kt
+            /research/marginal-generator-bootstrap-v1/prepare-bootstrap.py
+            /research/marginal-generator-predictive-v1/MarginalPredictivePilot.kt
+            /research/marginal-generator-predictive-v1/prepare-marginal.py
+            /research/native-window-status-standalone-v1/generate-status-copy.py
+            /repair_audit/lot106/tess2018234235059-s0002-0000000388104525-0121-s_lc.fits
+            /repair_audit/lot106/tess2018292075959-s0004-0000000388104525-0124-s_lc.fits
+            /research/hunter-replay-741/SOURCES.sha256
+            /research/hunter-replay-741/Edge.kt
+            /research/hunter-replay-741/circular.c
+            /research/hunter-completion-8d86/Pairs.kt
+            /research/hunter-completion-8d86/pairs.txt
+            /research/hunter-science-d3fd/dv.txt
+            /research/hunter-science-d3fd/pixel.sh
+            /research/hunter-science-d3fd/kotlin.sha256
+            /research/hunter-science-d3fd/pixel.sha256
+            /research/hunter-science-d3fd/PIXEL.txt
+            /research/hunter-science-d3fd/ArchiveArt.kt
+            /research/hunter-science-d3fd/art.sh
+            /research/hunter-science-d3fd/art.sha256
+            /research/hunter-science-d3fd/emulate.sh
+      - name: Run pinned public development data on standalone Android Runtime
         run: |
-          set -euo pipefail
-          mkdir fields-2
-          cd fields-2
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 132 --max-filesize 180000000 -o tess2019279210107-s0017-0000000366517337-0161-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019279210107-s0017-0000000366517337-0161-s_tp.fits"
-          echo '5ea887ef1a3a876d6eccdcb5456dc607b2f42ae284e2b37f4985ae89d345056a  tess2019279210107-s0017-0000000366517337-0161-s_tp.fits' |sha256sum -c -
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 132 --max-filesize 180000000 -o tess2019331140908-s0019-0000000366517337-0164-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019331140908-s0019-0000000366517337-0164-s_tp.fits"
-          sha256sum tess2019331140908-s0019-0000000366517337-0164-s_tp.fits
-      - name: Supply raw public TPFs 2
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: prf-fields-2
-          path: fields-2/*.fits
-          retention-days: 1
-          if-no-files-found: error
-      - name: Read public field observations 4
-        run: |
-          set -euo pipefail
-          mkdir fields-4
-          cd fields-4
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 132 --max-filesize 180000000 -o tess2019357164649-s0020-0000000366517337-0165-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2019357164649-s0020-0000000366517337-0165-s_tp.fits"
-          sha256sum tess2019357164649-s0020-0000000366517337-0165-s_tp.fits
-      - name: Supply raw public TPFs 4
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: prf-fields-4
-          path: fields-4/*.fits
-          retention-days: 1
-          if-no-files-found: error
+          export JAVA_HOME=$JAVA_HOME_21_X64
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash research/hunter-science-d3fd/art.sh art-public
