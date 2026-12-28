@@ -1,0 +1,82 @@
+{
+  "fap": null,
+  "nominal_box_half_sum_durations_minutes": 87.54008651095027,
+  "nominal_standard_centers_inside_B_hull": 10,
+  "original_gate_counts": [
+    {
+      "B_phase_covered_supported": [
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          8,
+          1
+        ]
+      ],
+      "lane": "STANDARD_DIRECT",
+      "original_A_fixed_period_days": 5.658972684994279,
+      "original_B_gate_status": "CONTROL_ALERT"
+    },
+    {
+      "B_phase_covered_supported": [
+        [
+          72,
+          9
+        ],
+        [
+          69,
+          1
+        ],
+        [
+          75,
+          2
+        ],
+        [
+          73,
+          0
+        ]
+      ],
+      "lane": "SHORT_REVIEW_ONLY",
+      "original_A_fixed_period_days": 0.5659378415119792,
+      "original_B_gate_status": "CONTROL_ALERT"
+    },
+    {
+      "B_phase_covered_supported": [
+        [
+          144,
+          3
+        ],
+        [
+          145,
+          9
+        ],
+        [
+          144,
+          0
+        ],
+        [
+          140,
+          1
+        ]
+      ],
+      "lane": "ULTRA_REVIEW_ONLY",
+      "original_A_fixed_period_days": 0.28277475832911997,
+      "original_B_gate_status": "CONTROL_ALERT"
+    }
+  ],
+  "scope": "ORIGINAL_A_CLOCKS_B_ALIAS_GEOMETRY_NOT_NEW_DETECTION",
+  "short_center_offset_minutes_range": [
+    -3.2232945723080775,
+    2.0349678547790973
+  ],
+  "standard_to_short_period_ratio": 9.99928308359019
+}
