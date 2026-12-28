@@ -16,7 +16,7 @@ env:
   PIP_NO_INPUT: '1'
 jobs:
   public-android:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '1d38290d90043ff807cde4c5940f083469a051f8' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '4b54046fd893934b7610a7edb49e68c983b8acca' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
