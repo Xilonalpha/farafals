@@ -1,0 +1,6 @@
+{
+  "scope": "EXTENSION_LEVEL_INTEGRITY_ADJUDICATION_BEFORE_PHOTOMETRIC_FIT",
+  "finding": "Both original CBV files have valid embedded HDU CHECKSUMs for primary, SingleScale, and Spike according to CFITSIO, with no DATASUM cards. All three unused MultiScale HDU CHECKSUMs fail in each file. No full-file embedded integrity claim; retain whole original SHA and all invalid statuses.",
+  "admission": "The published FITS format identifies separate independently checksummed HDUs. Only already predeclared primary and SingleScale are used and must pass both independent checksum algorithms and metadata checks. Spike and multiscale values must not enter any model. Never repair checksums or hide failures. If primary or SingleScale fails, that sector is unavailable. No adjustment of metrics or selection of basis vectors based on photometry.",
+  "source": "https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/EXP-TESS-ARC-ICD-TM-0014-Rev-F.pdf"
+}
