@@ -48,8 +48,69 @@ def tests():
     assert abs((.6*a*a*(.2*(1-a**3))**2).mean()-.2**3/3)<1e-7
     assert summary(np.full(512,-np.inf))['logZ'] is None
     assert abs(summary(np.log(np.array([1.,2.,3.,4.]))-1e4)['logZ']+1e4-np.log(2.5))<1e-10
+    test=importance(100,lambda x:np.column_stack([np.log1p(x[:,0]),np.log1p(2*x[:,1])]))
+    assert np.allclose([np.exp(r['logZ']) for r in test['multiscale']],[1.5,2],rtol=.05,atol=0)
     print('PASS conditional Jacobian, truncated mixture, mass, structural zero, log scale')
-def physical():
+def mixture(positions,logscore,n,rng,stage):
+    # A narrow high-likelihood ridge may carry little mass. Keep both steep
+    # local centres and diffuse support in every generation, including evaluation.
+    scales=np.array([[.014,.08,.08,.08],[.003,.022,.025,.023],[.0007,.008,.006,.008],[.00018,.002,.001,.002]])
+    scales=scales[:stage]
+    centers=[]
+    for score in logscore.T:
+        assert np.isfinite(score).sum()>=16
+        selected=[]
+        for i in np.argsort(-score,kind='stable'):
+            if not np.isfinite(score[i]):break
+            if selected and np.min(np.linalg.norm((np.array(selected)-positions[i])/scales[-1],axis=1))<.8:continue
+            selected.append(positions[i])
+            if len(selected)==16:break
+        assert selected
+        centers.extend(selected[i%len(selected)] for i in range(16))
+    mu=np.repeat(centers,len(scales),axis=0)
+    s=np.tile(scales,(len(centers),1))
+    u=rng.random((n,5))
+    i=np.floor((u[:,0]-.15)*len(mu)/.85).astype(int)
+    use=i>=0
+    j=i[use]
+    x=u[:,1:].copy()
+    a=ndtr(-mu/s)
+    z=ndtr((1-mu)/s)-a
+    x[use]=mu[j]+s[j]*ndtri(a[j]+z[j]*x[use])
+    assert np.isfinite(x).all() and (x>=0).all() and (x<1).all()
+    density=np.zeros(n)
+    for m,h,c in zip(mu,s,z):
+        density+=np.exp(-.5*np.square((x-m)/h).sum(axis=1))/((2*np.pi)**2*np.prod(h*c))
+    return x,.15+.85*density/len(mu)
+
+def importance(rep,evaluate):
+    rng=np.random.default_rng([20261228,7115,rep])
+    pilot=net(4096,4,31145+rep)
+    scores=evaluate(pilot)
+    peaks=[scores.max(0).tolist()]
+    for stage in range(1,4):
+        v,_=mixture(pilot,scores,4096,rng,stage)
+        pilot=np.concatenate((pilot,v))
+        scores=np.concatenate((scores,evaluate(v)))
+        peaks.append(scores.max(0).tolist())
+    # Freeze proposal before drawing independent final samples. Training rows
+    # never contribute to the integral. No self-normalization by proposal mass.
+    v,density=mixture(pilot,scores,12288,rng,4)
+    val=evaluate(v)-np.log(density[:,None])
+    result=[]
+    for y in val.T:
+        record=summary(y)
+        weights=np.exp(y-logsumexp(y))
+        record.update(top10=float(np.sort(weights)[-10:].sum()),
+            mcse=float(weights.std(ddof=1)/np.sqrt(len(weights))/weights.mean()),
+            peak_location=v[y.argmax()].tolist())
+        record['local_diagnostics']=bool(record['concentration']>=100 and record['peak']<=.05 and
+            record['mcse']<=.10 and record['top10']<=.25 and record['half'] is not None and
+            abs(record['logZ']-record['half'])<=np.log(1.25))
+        result.append(record)
+    return dict(training=len(pilot),evaluation=len(v),pilot_peaks=peaks,multiscale=result,uniform_mass=float((1/density).mean()))
+
+def physical(adaptive=False):
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'deb-estimator-physical-comparison-v1'))
     import run_physical as runner
     rp,parity=runner.rp,runner.parity
@@ -116,11 +177,24 @@ def physical():
         z=1/(1+(1-fr[live,None])*c[None,:])
         d=1-model
         chi=(y@y-2*(d@y)[:,None]*z+(d*d).sum(axis=1)[:,None]*z**2)/sigma**2
+        if adaptive:
+            # Literal published order, including division before summation.
+            # No cancellation via expanded quadratic in the high-chi tails.
+            fb=fr[live,None]/(1-fr[live,None])
+            dilute=c[None,:]/(1+fb)
+            secondary=1-((1-sec)+dilute)/(1+dilute)
+            for start in range(0,352,16):
+                sl=slice(start,start+16)
+                ratio=dilute[:,sl,None]
+                prediction=(model[:,None,:]+ratio)/(1+ratio)
+                chi[:,sl]=np.sum((bound['flux']-prediction)**2/sigma**2,axis=2)
+        else:
+            secondary=sec*z
         assert np.isfinite(chi).all() and chi.min()>=0
         base=-.5*np.log(2*np.pi)-np.log(sigma)-.5*chi+prior
         result=np.full((n,2),-np.inf)
         parity_checks=[]
-        for i,logv in enumerate((np.where(sec*z<1.5*sigma,base,-np.inf),base)):
+        for i,logv in enumerate((np.where(secondary<1.5*sigma,base,-np.inf),base)):
             result[live,i]=logsumexp(logv,axis=1)-np.log(352)+np.log(jac[live])
             if check:
                 ids=np.arange(n)%352
@@ -134,6 +208,7 @@ def physical():
                 assert np.array_equal(finite,np.isfinite(ref[0])) and finite.any()
                 diff=np.abs(v[finite]-ref[0][finite])
                 assert np.allclose(v,ref[0],rtol=1e-12,atol=1e-8)
+                if adaptive:assert diff.max()<=transform.ATOL
                 parity_checks.append(dict(finite=int(finite.sum()),rows=n,max_abs=float(diff.max()),
                     max_relative=float((diff/np.maximum(np.abs(v[finite]),1)).max())))
         return parity_checks if check else result
@@ -144,6 +219,11 @@ def physical():
     for rep in range(4):
         start=time.monotonic()
         counter[:]=[0,0]
+        if adaptive:
+            res=importance(rep,evaluate)
+            assert counter[0]==28672 and counter[0]<=runner.MODEL_ROW_BUDGET and time.monotonic()-start<runner.ARM_WALL_LIMIT
+            records.append(dict(rep=rep,proposed=counter[0],models=counter[1],label_terms=352*counter[1],**res))
+            continue
         direct=evaluate(net(8192,4,9811+rep))
         pilot=net(4096,4,7381+rep)
         scores=evaluate(pilot)
@@ -156,7 +236,7 @@ def physical():
     assert rp.validate_inputs()==archive_manifest
     assert all(runner.sha((package/p).read_bytes())==h for p,h in rp.PACKAGE_PINS.items())
     aggregate={}
-    for arm in ['direct','defensive']:
+    for arm in (['multiscale'] if adaptive else ['direct','defensive']):
         values=np.array([[z['logZ'] for z in rec[arm]] for rec in records])
         assert np.isfinite(values).all()
         rel=np.exp(values-values.max(axis=0))
@@ -167,8 +247,8 @@ def physical():
         parity=checks,records=records,aggregate=aggregate,fpp=None,selected=False)
 
 if __name__=='__main__':
-    if sys.argv[1:]==['physical']:
+    if sys.argv[1:] in (['physical'],['multiscale']):
         with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-            result=physical()
+            result=physical(sys.argv[1:]==['multiscale'])
         print('DEB_CONDITIONAL '+json.dumps(result,allow_nan=False,separators=(',',':')))
     else:tests()
