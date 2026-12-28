@@ -1,0 +1,14 @@
+{
+  "actual_new_eligible_independent_nulls": 0,
+  "duplicate_response_tics": 0,
+  "missing": 0,
+  "nonunique_gaia_rows": 0,
+  "nonunique_kic_rows": 0,
+  "plan_sha256": "abc46c95a1e6482e686a2d40ead3d124ee503c79a2c0421381ffeec3b301b5f8",
+  "positive_gaia_dr2": 255,
+  "positive_kic": 30,
+  "response_sha256": "ccdb0d7f2a891d413200c4230f12562b8b7a7119253a0ff2373c33f18e0d9bd8",
+  "returned_distinct": 256,
+  "scope": "PUBLIC_METADATA_ONLY_NOT_ELIGIBLE_NULL_OR_PHOTOMETRY",
+  "unique_nominal_kic": 30
+}
