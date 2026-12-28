@@ -1,0 +1,185 @@
+{
+  "decision": "6d43c505e749b353a24a1181dae11bb92f82516d46b77cf86d25070380cdf2fe",
+  "catalog_snapshot": "8d696fd2cc7f6e4707627aecf25ded516189cefaca1199ca91734901b086d0ce",
+  "ledger": "5c048b0c4cb10d0474bf83d5db8be059f4b09a0e920ec83f003e038d2ca87ba9",
+  "records": 27,
+  "period": 2.5010219308814445,
+  "epoch": 1354.9008612126481,
+  "duration": 2.3447080602013544,
+  "depth_ppm": 13575.935806474457,
+  "B_covered_supported_and_controls": [
+    [
+      9,
+      9
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      9,
+      0
+    ],
+    [
+      8,
+      0
+    ]
+  ],
+  "harmonic_minus_box": [
+    -9048.968617139035,
+    -4729.0103630627345
+  ],
+  "coherent": {
+    "n": 10,
+    "templates": 5120,
+    "gain_error": 7.275957614183426e-11,
+    "peak": 20100.489268311707,
+    "B": {
+      "status": "REPEATED",
+      "covered": 9,
+      "supported": 9,
+      "control": 0
+    }
+  },
+  "grids": [
+    {
+      "band": "SHORT_REVIEW_ONLY",
+      "periods": 1479,
+      "finite": 9465600,
+      "peak": 0.0007274890055432247,
+      "sde": 4.869000678538647,
+      "max_abs": 1.3010426069826053e-18,
+      "sde_error": 9.769962616701378e-15,
+      "search_pass": 1
+    },
+    {
+      "band": "ULTRA_REVIEW_ONLY",
+      "periods": 3069,
+      "finite": 19624928,
+      "peak": 0.0004408308825105487,
+      "sde": 5.340754852950297,
+      "max_abs": 1.5043305143236374e-18,
+      "sde_error": 7.993605777301127e-15,
+      "search_pass": 1
+    },
+    {
+      "band": "STANDARD",
+      "periods": 3350,
+      "finite": 21440000,
+      "peak": 0.0025954487072527,
+      "sde": 7.66025375614086,
+      "max_abs": 8.348356728138384e-18,
+      "sde_error": 7.993605777301127e-15,
+      "search_pass": 1
+    },
+    {
+      "band": "DENSE_PHASE_REVIEW_ONLY",
+      "periods": 6699,
+      "finite": 171490592,
+      "peak": 0.0026391760596423427,
+      "sde": 7.723789394920749,
+      "max_abs": 1.5070410197548512e-17,
+      "sde_error": 4.440892098500626e-15,
+      "search_pass": 1
+    },
+    {
+      "band": "SHORT_REVIEW_ONLY",
+      "periods": 1479,
+      "finite": 9465600,
+      "peak": 8.563305089831781e-05,
+      "sde": 3.719569673357832,
+      "max_abs": 7.318364664277155e-19,
+      "sde_error": 3.1086244689504383e-15,
+      "search_pass": 2
+    },
+    {
+      "band": "ULTRA_REVIEW_ONLY",
+      "periods": 3069,
+      "finite": 19624927,
+      "peak": 0.00010011558953466502,
+      "sde": 5.774328191410849,
+      "max_abs": 8.538092108323347e-19,
+      "sde_error": 2.7533531010703882e-14,
+      "search_pass": 2
+    },
+    {
+      "band": "STANDARD",
+      "periods": 2906,
+      "finite": 18586349,
+      "peak": 9.635276482606189e-05,
+      "sde": 4.68253230720656,
+      "max_abs": 1.260385025514399e-18,
+      "sde_error": 8.881784197001252e-14,
+      "search_pass": 2
+    }
+  ],
+  "periods": 22051,
+  "finite_windows": 269697996,
+  "refits": [
+    {
+      "requested": 12,
+      "with_box": 12,
+      "B_alerts": 7
+    },
+    {
+      "requested": 12,
+      "with_box": 12,
+      "B_alerts": 4
+    }
+  ],
+  "alternate_residual": {
+    "requested": 28,
+    "with_box": 28,
+    "B_alerts": 6
+  },
+  "mask": "LOCAL_A_EPHEMERIS",
+  "retained": [
+    16909,
+    13453
+  ],
+  "catalog": {
+    "toi": 1,
+    "confirmed": 1,
+    "exoMastTce": 38,
+    "nasaRowCountCheck": "MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT",
+    "exofopCtoiCount": null,
+    "exofopCtoiUrl": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=388104525&output=pipe",
+    "exofopCtoiSha256": null,
+    "exofopCtoiStatus": "UNAVAILABLE_OR_INVALID",
+    "exofopCtoi": [],
+    "otherCatalogues": "SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE"
+  },
+  "tce_matches": 36,
+  "predating_B": 5,
+  "timing_HJD_used_as_TDB": false,
+  "candidate": "TCE_REDETECTED",
+  "alert": false,
+  "spatial": {
+    "reviewStatus": "REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED",
+    "identitySha256": "70a1260ba72ace34c3d0db27fea710e702c90e89781d4f4c3aa9fcf2908c6aab",
+    "reviewBytesSha256": "1c84f182dd9f6350b353501d0da503559da91eacf73a780e52022d96b51acb42",
+    "canonicalReviewSha256": "6e22da5b3afd646f0dfc00fbb5d897a0c075be5443aa6bdaf59f30506ac2bd9f",
+    "pixelStatusReceipts": [
+      {
+        "sector": 2,
+        "status": "DOWNLOAD_FAILED",
+        "pairedLightCurveSha256": "2f1194be235bddcdd31ca94d5329410fd39325afcd1f239d2a1b1b93d9a38d7f",
+        "targetPixelSha256": null
+      },
+      {
+        "sector": 4,
+        "status": "DOWNLOAD_FAILED",
+        "pairedLightCurveSha256": "99aa85bb27548f8fa9cb48cac083ee93f972f3caf0c08ca97b7b65cd3e8b75ab",
+        "targetPixelSha256": null
+      }
+    ],
+    "fieldStatus": "UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK",
+    "fieldCrowdingStatus": null,
+    "fieldGaiaRosterSha256": null,
+    "fieldCatalogs": null,
+    "astrometricEpochPropagation": "NOT_ESTIMATED"
+  },
+  "residual_status": "A_BELOW_THRESHOLD",
+  "full_worker": false,
+  "terminal_family_statistic": null
+}

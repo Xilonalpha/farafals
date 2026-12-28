@@ -6,8 +6,16 @@ sha256sum -c "$L/pixel.sha256"
 if [[ -z "${K:-}" ]];then
     K="$(mktemp -d)"
     while read -r org jar ver;do
-        curl --fail --max-time 100 --silent --show-error --proto '=https' -o "$K/$jar.jar" \
-          "https://repo.maven.apache.org/maven2/org/jetbrains/$org/$jar/$ver/$jar-$ver.jar"
+        expected=$(awk -v f="$jar.jar" '$2==f{print $1}' "$L/kotlin.sha256")
+        test "${#expected}" == 64
+        for repo in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2;do
+            if curl --fail --max-time 100 --silent --show-error --proto '=https' -o "$K/$jar.jar" \
+                "$repo/org/jetbrains/$org/$jar/$ver/$jar-$ver.jar";then
+                wc -c "$K/$jar.jar"
+                if echo "$expected  $K/$jar.jar" |sha256sum --status -c -;then break;fi
+                echo "REJECTED_MAVEN_BYTES $jar"
+            fi
+        done
     done <<'LIBS'
 kotlin kotlin-compiler-embeddable 2.0.21
 kotlin kotlin-stdlib 2.0.21
