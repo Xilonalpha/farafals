@@ -1,4 +1,4 @@
-name: SINTESYS public TESS pixels on two selected products
+name: SINTESYS public TESS pixels for WorkManager
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -16,33 +16,23 @@ env:
   PIP_NO_INPUT: '1'
 jobs:
   public-archive:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'bd620703eeb005d85a17d1e7ae7c990a06e1f288' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'd223547d9af879a91832e406d67617a3671262cf' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 1
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /research/hunter-science-d3fd/pixel.sh
-            /research/hunter-science-d3fd/FixedPixels.kt
-            /research/hunter-science-d3fd/pixel.sha256
-            /research/hunter-science-d3fd/kotlin.sha256
-            /app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt
-      - name: Fixed public research inputs only
+      - name: Verify the two pinned TPF downloads
         run: |
           set -euo pipefail
-          echo 'd4a462b059105063f12bc1282e8bfd7323454fcb87e9e9f1e26396d4ad131f0d  research/hunter-science-d3fd/pixel.sh' | sha256sum -c -
-          echo '845aa96ccdc8d3c602e3c04540c80018aa5f0a01c9a6ca1787a859e438b2ab2a  research/hunter-science-d3fd/FixedPixels.kt' | sha256sum -c -
-          echo 'eeec2d7273d31a746c5a49f7c1c6a2ea5d85c95548fa16ba4ab8af20521f0035  research/hunter-science-d3fd/pixel.sha256' | sha256sum -c -
-          echo '13650f4a5a34739cd8fa3f5e1e7ebcdb2955982b3899658d8f5ba4fab3530a59  research/hunter-science-d3fd/kotlin.sha256' | sha256sum -c -
-          echo '53b26fec27528a20370b86dc8141771f5e0aeec217c3792c4473f1f1af9f0f3b  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt' | sha256sum -c -
-          echo '7ef1dd129cdc8673114ae729b34e036ccdea1ddd0e66801c205a056e3d0df063  app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt' | sha256sum -c -
-          echo '018f25a93106425876966ae89791d80bddb74f57f2800cfdb859decbb46a95e6  app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt' | sha256sum -c -
-          echo '74f433dbcc0e06348729440cf9accd113209eba87947a347e24899cb258076df  app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt' | sha256sum -c -
-          timeout 780s bash research/hunter-science-d3fd/pixel.sh
+          mkdir public-fixed
+          cd public-fixed
+          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 150 --max-filesize 180000000 -o tess2018234235059-s0002-0000000388104525-0121-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018234235059-s0002-0000000388104525-0121-s_tp.fits"
+          echo '7812494f0007797944588bc871a2443f601b1e3c4e694165fb05c2c112b2af4f  tess2018234235059-s0002-0000000388104525-0121-s_tp.fits' |sha256sum -c -
+          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 150 --max-filesize 180000000 -o tess2018292075959-s0004-0000000388104525-0124-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018292075959-s0004-0000000388104525-0124-s_tp.fits"
+          echo '8e040c1722fd7a68ac7a9d19ddac2ff851756da7ed21de4b3682ca21b72c7206  tess2018292075959-s0004-0000000388104525-0124-s_tp.fits' |sha256sum -c -
+      - name: Supply verified public inputs for the host replay
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-388104525-tpf
+          path: public-fixed/*.fits
+          retention-days: 1
+          if-no-files-found: error
