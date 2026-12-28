@@ -18,7 +18,7 @@ class Local(web.HTTPRedirectHandler):
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 def fetch(uri,parser,tag,cap=512*1024):
     assert url.urlparse(uri).hostname in ('exoplanetarchive.ipac.caltech.edu','exo.mast.stsci.edu',
-         'gea.esac.esa.int','vizier.cds.unistra.fr')
+         'tapvizier.cds.unistra.fr','vizier.cfa.harvard.edu')
     try:
         with web.build_opener(Local).open(web.Request(uri,headers={'User-Agent':'SINTESYS-public-research/1'}),timeout=45) as r:
             raw=r.read(cap+1)
@@ -31,17 +31,6 @@ def fetch(uri,parser,tag,cap=512*1024):
         return None
 
 def catalog():
-    base='https://exoplanetarchive.ipac.caltech.edu/TAP/sync?'
-    timing='pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_orbper_reflink,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmid_systemref,pl_tranmid_reflink,pl_trandur,pl_orbperlim,pl_tranmidlim'
-    def rows(s):
-        a=json.loads(s)
-        assert isinstance(a,list) and len(a)<=150
-        return a
-    for name,cols,predicate in [('toi','tid,toi,tfopwg_disp','toi WHERE tid=388104525'),
-               ('ps','pl_name,hostname,tic_id,'+timing,"pscomppars WHERE tic_id='TIC 388104525' OR tic_id='388104525'")]:
-        for label,fields in [(name,cols),(name+'_count','COUNT(*) AS rows_count')]:
-            query=f'SELECT {fields} FROM {predicate}'
-            fetch(base+url.urlencode(dict(query=query,format='json')),rows,label)
     dv='https://exo.mast.stsci.edu/api/v0.1/dvdata/tess/388104525/'
     def listing(s):
         q=json.loads(s)['TCE']
@@ -49,10 +38,10 @@ def catalog():
         return s
     found=fetch(dv+'tces/',listing,'tces',65536)
     if found:
+        assert hashlib.sha256(found.encode()).hexdigest()=="80beaaf3eda072a2550fd2544b439d5feb4f4d27dd5b78e708ed1602c63a7baa"
         for i,k in enumerate(dict.fromkeys(json.loads(found)['TCE'])):
-            if i>=24:
-                emit('truncated',dict(error='budget'))
-                break
+            if i<24:continue
+            assert i<38
             span,n=k.split(':TCE_')
             def ephem(s):
                 h=json.loads(s)['DV Data Header']
@@ -66,16 +55,17 @@ def covariance():
     def check(rows):
         assert len(rows)==len(ids) and set(q['source_id'] for q in rows)==set(ids)
         return rows
-    def read_csv(s):return check([{k.lower():v.strip() for k,v in row.items()} for row in csv.DictReader(io.StringIO(s))])
-    query='SELECT '+','.join(cols)+' FROM gaiadr2.gaia_source WHERE source_id IN ('+','.join(ids)+')'
-    ans=fetch('https://gea.esac.esa.int/tap-server/tap/sync?'+url.urlencode(dict(request='doQuery',lang='ADQL',format='csv',query=query)),read_csv,'dr2esa')
+    def read_csv(s):
+        return check([{k:v.strip() for k,v in zip(cols,row,strict=True)} for row in list(csv.reader(io.StringIO(s)))[1:]])
+    query='SELECT '+','.join('"'+k+'"' for k in viz)+' FROM "I/345/gaia2" WHERE "Source" IN ('+','.join(ids)+')'
+    ans=fetch('https://tapvizier.cds.unistra.fr/TAPVizieR/tap/sync?'+url.urlencode(dict(REQUEST='doQuery',LANG='ADQL',FORMAT='csv',QUERY=query)),read_csv,'tapviz')
     if ans is None:
         def tsv(s):
             rows=[l.split('\t') for l in s.splitlines() if '\t' in l and not l.startswith('#')]
             header=[k.strip() for k in rows[0]]
             assert set(viz)<=set(header)
             return check([{k:q[header.index(v)].strip() for k,v in zip(cols,viz,strict=True)} for q in rows[1:] if q[header.index('Source')].strip().isdigit()])
-        fetch('https://vizier.cds.unistra.fr/viz-bin/asu-tsv?'+url.urlencode({'-source':'I/345/gaia2','Source':','.join(ids),'-out':','.join(viz),'-out.max':'25'}),tsv,'dr2viz')
+        fetch('https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?'+url.urlencode({'-source':'I/345/gaia2','Source':','.join(ids),'-out':','.join(viz),'-out.max':'25'}),tsv,'dr2mirror')
 if __name__=='__main__':
     covariance()
     catalog()
