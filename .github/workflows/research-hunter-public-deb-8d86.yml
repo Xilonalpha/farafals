@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   public-terminal-fixture:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '023b7a08cc6a70c81fe15271c2c42e44bd03e3f2' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '33eed2ec5971e44f178c49b39be996ffbf6d79b2' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -19,7 +19,7 @@ jobs:
       - name: Pin exact source and public regression inputs
         run: |
           set -euo pipefail
-          BASE=023b7a08cc6a70c81fe15271c2c42e44bd03e3f2
+          BASE=33eed2ec5971e44f178c49b39be996ffbf6d79b2
           test "$(git rev-parse HEAD^)" = "$BASE"
           printf '%s\n' '.github/workflows/research-hunter-public-deb-8d86.yml' | sort > "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
@@ -86,7 +86,7 @@ jobs:
           curl --fail --silent --show-error --proto '=https' --max-time 150 --max-filesize 300000000 -o "$ROBO/$name" "$url"
           curl --fail --silent --show-error --proto '=https' --max-time 20 -o "$ROBO/$name.sha1" "$url.sha1"
           printf '%s  %s\n' "$(cat "$ROBO/$name.sha1")" "$ROBO/$name" | sha1sum -c -
-          sha256sum "$ROBO/$name"
+          printf '%s  %s\n' 16f1f751643d1d3d5592008846bbdfc1e57cff15e6ec303d26584de3b6ac25ec "$ROBO/$name" | sha256sum -c -
           cat >"$t/OneTerminal.java" <<'JAVA'
           import org.junit.runner.*;
           public class OneTerminal {
@@ -100,12 +100,15 @@ jobs:
               }
           }
           JAVA
-          "$JAVA_HOME/bin/javac" -cp "$cp:$t/test.jar" -d "$t" "$t/OneTerminal.java"
+          # Standalone launcher has no annotation processing; actual app and unit
+          # Kotlin/Room/Hilt compilation above remains unchanged.
+          "$JAVA_HOME/bin/javac" -proc:none -cp "$cp:$t/test.jar" -d "$t" "$t/OneTerminal.java"
+          echo PUBLIC_TERMINAL_LAUNCHER_COMPILED
           set -o pipefail
           python3 research/hunter-science-d3fd/public-terminal-inputs.py "$RUNNER_TEMP/public-fixture"
           timeout 750s "$JAVA_HOME/bin/java" -Xmx3100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" \
             -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
-            -Dpair.lib="$work/libastropy_bls.so" -cp "$t:$t/test.jar:$cp" OneTerminal | tee "$RUNNER_TEMP/terminal.log"
+            -Dpair.lib="$work/libastropy_bls.so" -cp "$t:$t/test.jar:$cp" OneTerminal 2>&1 | tee "$RUNNER_TEMP/terminal.log"
           grep -q '^PUBLIC_TERMINAL_FIXTURE_COMPLETE .* NO_FAP$' "$RUNNER_TEMP/terminal.log"
           no_apk_files
       - name: Retain public target evidence and aggregate input receipts only
