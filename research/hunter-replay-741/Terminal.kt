@@ -57,17 +57,35 @@ internal object Terminal {
         return Result(t,false,scored.filterValues{it==t}.keys.sorted(),"COMPLETE_CONDITIONAL_RANK")
     }
 
+    private fun values(data:List<Demonstration>)=data.map {
+        require(it.nullTruth && it.independent)
+        val t=it.terminal
+        // The frozen protocol requires a finite complete-family maximum in every slot.
+        // Retain absence in rank() as a distinct diagnostic, never as -infinity.
+        require(!t.bottom && t.reason=="COMPLETE_CONDITIONAL_RANK" && finite(t.score))
+        require(t.ties.isNotEmpty() && t.ties.all{it.isNotBlank()} && t.ties.size==t.ties.distinct().size)
+        t.score!!
+    }
+
     /** Test arithmetic only, no real roster is embedded or accepted by the CLI. */
     data class Demonstration(val source:Source,val terminal:Result,val nullTruth:Boolean,val independent:Boolean)
     fun boundary(data:List<Demonstration>,development:Set<Source>):Double {
         require(data.size==10000 && disjoint(data.map{it.source}+development))
-        val values=data.map {
-            require(it.nullTruth && it.independent)
-            val t=it.terminal
-            if(t.bottom && t.reason=="VERIFIED_ABSENCE" && t.score==null)Double.NEGATIVE_INFINITY
-            else { require(!t.bottom && t.reason=="COMPLETE_CONDITIONAL_RANK" && finite(t.score)); t.score!! }
-        }
+        val values=values(data)
         return values.sortedDescending()[69]
+    }
+
+    /** Exercise only the frozen arithmetic on completed demonstrations. The supplied flags
+     * cannot establish astronomical truth. No protected roster or release mechanism. */
+    data class Counts(val threshold:Double,val ties:Int,val above:Int,val withinCountLimit:Boolean)
+    fun countFixture(calibration:List<Demonstration>,validation:List<Demonstration>,
+                     development:Set<Source>):Counts {
+        val fixed=boundary(calibration,development)
+        require(validation.size==12000)
+        require(disjoint(validation.map{it.source}+calibration.map{it.source}+development))
+        val values=values(validation)
+        val above=values.count{it>fixed}
+        return Counts(fixed,values.count{it==fixed},above,above<=98)
     }
 }
 
@@ -100,6 +118,32 @@ fun main() {
                 data.drop(1)+data.first().copy(independent=false))) {
             check(runCatching{boundary(bad,setOf(src(1)))}.isFailure)
         }
+        val absent=Terminal.Result(null,true,emptyList(),"VERIFIED_ABSENCE")
+        for(bad in listOf(absent,result.copy(score=Double.NaN),result.copy(ties=emptyList()),
+                result.copy(score=Double.POSITIVE_INFINITY),result.copy(ties=listOf("x","x")))) {
+            check(runCatching{boundary(data.drop(1)+data.first().copy(terminal=bad),setOf(src(1)))}.isFailure)
+        }
+        val dev=setOf(src(1))
+        val valid=(0 until 12000).map { i ->
+            Terminal.Demonstration(src(20000+i),result.copy(score=when{
+                i<98->cutoff+1.0
+                i<101->cutoff
+                else->cutoff-1.0
+            }),true,true)
+        }
+        fun evaluate(v:List<Terminal.Demonstration>)=countFixture(data,v,dev)
+        check(evaluate(valid)==Terminal.Counts(cutoff,3,98,true))
+        check(evaluate(valid.dropLast(1)+valid.last().copy(terminal=result.copy(score=cutoff+1.0)))==
+            Terminal.Counts(cutoff,3,99,false))
+        val head=valid.first()
+        for(bad in listOf(head.copy(source=data.first().source),head.copy(source=dev.first()),
+                head.copy(source=head.source.copy(block=data.last().source.block)),
+                head.copy(source=head.source.copy(products=dev.first().products)),
+                head.copy(terminal=absent),head.copy(nullTruth=false),head.copy(independent=false),valid.last())) {
+            check(runCatching{evaluate(valid.drop(1)+bad)}.isFailure)
+        }
+        check(runCatching{evaluate(valid.drop(1))}.isFailure)
+        println("SYNTHETIC_ONLY 12000 constructed values strict=98 ties=3 vs strict=99 ties=3, incomplete and leakage rejected")
         println("SYNTHETIC_ONLY 5 lanes 2 winners 10000 constructed values cutoff=9940 strict=69 no empirical estimate")
     }
 }
