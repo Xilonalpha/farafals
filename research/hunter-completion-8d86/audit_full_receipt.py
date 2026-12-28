@@ -33,9 +33,11 @@ def grid(root,g):
     if g['uncensoredBlsSde'] is not None: assert math.isclose(sde,g['uncensoredBlsSde'],rel_tol=1e-10,abs_tol=1e-10)
     return dict(passNumber=g['pass'],band=g['band'],periods=n,finiteWindows=finite,sde=sde,scoreArchive=sid,statusArchive=wid,**state)
 
-def audit(root):
+def audit(root,tic=15363900):
+    expected_by_tic={15363900:{"tess2019085135100-s0010-0000000015363900-0140-s_lc.fits":"9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449","tess2019112060037-s0011-0000000015363900-0143-s_lc.fits":"ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8"},231717326:{"tess2025258001959-s0097-0000000231717326-0294-s_lc.fits":"61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1","tess2025312202959-s0098-0000000231717326-0298-s_lc.fits":"0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275"}}
+    assert tic in expected_by_tic
     manifest=read(root/'manifest.json'); record=read(root/'terminal-receipt.json')
-    assert manifest['schema']=='HUNTER_PRIVATE_RESEARCH_TERMINAL_CUSTODY_V1' and record['tic']==15363900 and record['event']=='CURSOR_COMMITTED'
+    assert manifest['schema']=='HUNTER_PRIVATE_RESEARCH_TERMINAL_CUSTODY_V1' and record['tic']==tic and record['event']=='CURSOR_COMMITTED'
     assert manifest['terminalReceiptSha256']==H(raw(root/'terminal-receipt.json')) and not manifest['calibrationEligible'] and manifest['completeFamilyMaximum'] is None
     known={}; total=0
     for f in manifest['files']:
@@ -45,11 +47,11 @@ def audit(root):
         x=raw(q); assert 0<len(x)==f['bytes'] and H(x)==f['sha256']; known[p]=f; total+=len(x)
     assert set(known)|{'manifest.json','research-progress-v1'}=={str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
     prefix,ledger=raw(root/'research-progress-v1').split(b'\n',1); assert H(ledger)==prefix.decode('ascii')
-    state=json.loads(ledger); assert state['tic']==15363900 and state['schema']=='HUNTER_PROGRESS_V1'
+    state=json.loads(ledger); assert state['tic']==tic and state['schema']=='HUNTER_PROGRESS_V1'
     assert len({x['path'] for x in state['files']})==len(state['files']) and all(known[x['path']]==x for x in state['files'])
     assert sum(x['bytes'] for x in state['files'])==state['bytes'] and total+len(raw(root/'manifest.json'))+len(raw(root/'research-progress-v1'))<=state['cap']
     assert state['fits']==manifest['fitsByFilename'] and state['abi']==manifest['researchNativeAbiSha256']
-    expected={'tess2019085135100-s0010-0000000015363900-0140-s_lc.fits':'9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449','tess2019112060037-s0011-0000000015363900-0143-s_lc.fits':'ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8'}
+    expected=expected_by_tic[tic]
     assert state['fits']==expected and {x['filename']:x['sha256'] for x in record['verifiedProducts']}==expected
     assert all(known['fits/'+h+'.fits']['sha256']==h for h in expected.values())
     reviews=set(record['unpromotedEvidenceSha256']); assert len(reviews)==len(record['unpromotedEvidenceSha256'])
@@ -83,4 +85,4 @@ def audit(root):
         maximum=max(v for v,f,z in words) if finite and not bad else None; assert maximum==c['maximum']; coherent.append(dict(periods=n,finiteInformation=finite,unresolved=bad,maximum=maximum))
     endpoint=record['terminalFamilyEndpoint']; assert endpoint['completeFamilyMaximum'] is None and not endpoint['calibrationEligible']
     return dict(scope='ACTUAL_PUBLIC_SINGLE_TARGET_RAW_CUSTODY_RECONSTRUCTION_NOT_FAP',receipt=manifest['terminalReceiptSha256'],files=len(known),bytes=total,grids=rows,native=native,coherent=coherent,workerDecision=record['workerScientificDecision'],terminalStatus=endpoint['status'],unresolvedLanes=len(endpoint['unresolvedLanes']),reasons=endpoint['reasons'],completeFamilyMaximum=None,calibrationEligible=False)
-if __name__=='__main__': print(json.dumps(audit(Path(sys.argv[1])),indent=2,allow_nan=False))
+if __name__=='__main__': print(json.dumps(audit(Path(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 15363900),indent=2,allow_nan=False))
