@@ -74,8 +74,10 @@ internal class HunterResearchCustodyCapture private constructor(
             "PROGRESS_READBACK")
     }
     private fun restoreIndex() {
-        requireEvidence(!File(root,"manifest.json").exists() &&
-            Files.isRegularFile(ledger.toPath(),LinkOption.NOFOLLOW_LINKS) &&
+        // A terminal manifest may already have been atomically published while
+        // the cursor still points to a pending outcome. Restore only the original
+        // indexed inputs here; terminal recovery re-verifies every linked byte.
+        requireEvidence(Files.isRegularFile(ledger.toPath(),LinkOption.NOFOLLOW_LINKS) &&
             ledger.length() in 66L..minOf(maxBytes,16L*1024*1024),"INVALID_PROGRESS_FILE")
         val raw=ledger.readBytes()
         val content=raw.copyOfRange(65,raw.size)
@@ -136,11 +138,31 @@ internal class HunterResearchCustodyCapture private constructor(
         }
         requireEvidence(linked==files.keys,"PROGRESS_UNBOUND")
     }
-    fun requireOpenCapture() {
-        requireEvidence(failure==null && !File(root,"manifest.json").exists(),"CAPTURE_NOT_OPEN")
+    fun requireOpenCapture(allowTerminalRecovery:Boolean=false) {
+        requireEvidence(failure==null && (allowTerminalRecovery || !hasTerminalManifest()),
+            "CAPTURE_NOT_OPEN")
         if(resumePlan!=null) {
             requireEvidence(Files.isRegularFile(ledger.toPath(),LinkOption.NOFOLLOW_LINKS),"MISSING_PROGRESS")
         }
+    }
+
+    fun hasTerminalManifest():Boolean = Files.exists(File(root,"manifest.json").toPath(),LinkOption.NOFOLLOW_LINKS)
+
+    /** Bound in the very same preferences transaction as the scientific cursor.
+     * An unrelated historical precommit is never admissible. A non-resumable
+     * root cannot be reopened, even if its marker survives a process death. */
+    fun terminalHandoffIdentity(tic:Long, campaign:String, pair:String,
+                                sourceDigest:String, precommit:String):String {
+        requireEvidence(tic==targetTic && shaPattern.matches(precommit) &&
+            campaign.isNotBlank() && pair.isNotBlank() && sourceDigest.isNotBlank(),
+            "TERMINAL_HANDOFF_SCOPE")
+        val fields=listOf("HUNTER_RESEARCH_TERMINAL_HANDOFF_V1",root.name,
+            resumePlan ?: "FRESH_ONLY",targetTic.toString(),maxBytes.toString(),
+            expectedNativeAbiSha256 ?: "NO_NATIVE_CAPTURE",campaign,pair,sourceDigest,precommit)
+        return HunterResumableTransport.sha(fields.joinToString("") {
+            val n=it.toByteArray(Charsets.UTF_8).size
+            "$n:$it"
+        }.toByteArray(Charsets.UTF_8))
     }
 
     /** Actual Android entry point must confine capture to its app-private root. */
@@ -182,7 +204,8 @@ internal class HunterResearchCustodyCapture private constructor(
         return hex(md.digest()) to count
     }
     private fun recordCopy(source: File, relative: String, expectedSha: String?,
-                           expectedLength: Long?, checkActive: () -> Unit) {
+                           expectedLength: Long?, checkActive: () -> Unit,
+                           verifiedTerminalSource:Boolean=false) {
         val path = relative.split('/')
         requireEvidence(path.all { namePattern.matches(it) && it !in setOf(".", "..") }, "UNSAFE_PATH")
         val destination = File(root, relative)
@@ -198,7 +221,9 @@ internal class HunterResearchCustodyCapture private constructor(
             val (actual, n) = digest(destination, checkActive)
             requireEvidence(actual == old.getString("sha256") && n == old.getLong("bytes") &&
                 (expectedSha == null || actual == expectedSha) &&
-                (expectedLength == null || n == expectedLength), "CONFLICTING_DUPLICATE_OR_CORRUPTION")
+                (expectedLength == null || n == expectedLength) &&
+                (!verifiedTerminalSource || digest(source,checkActive)==(actual to n)),
+                "CONFLICTING_DUPLICATE_OR_CORRUPTION")
             return
         }
         requireEvidence(Files.isRegularFile(source.toPath(), LinkOption.NOFOLLOW_LINKS), "MISSING_OR_NONREGULAR_SOURCE")
@@ -208,15 +233,23 @@ internal class HunterResearchCustodyCapture private constructor(
         requireEvidence(destination.parentFile?.let { it.isDirectory || it.mkdirs() }==true, "CREATE_DIRECTORY")
         // The atomic move may have completed before the containing roster
         // was indexed. A new copy request must independently supply all bytes.
-        if (resumePlan!=null && destination.exists() && expectedSha!=null &&
-            expectedLength==length && relative in setOf("fits/$expectedSha.fits",
-                "native-rank-status-v2/${expectedSha.take(2)}/$expectedSha.json",
-                "coherent-original-grid-v1/${expectedSha.take(2)}/$expectedSha.bin")) {
-            requireEvidence(digest(source,checkActive)==(expectedSha to length) &&
-                digest(destination,checkActive)==(expectedSha to length),"INTERRUPTED_COPY_MISMATCH")
-            files[relative]=JSONObject().put("path",relative).put("sha256",expectedSha).put("bytes",length)
-            used+=length
-            return
+        if (resumePlan!=null && destination.exists()) {
+            val contentAddressedInput=expectedSha!=null && expectedLength==length &&
+                relative in setOf("fits/$expectedSha.fits",
+                    "native-rank-status-v2/${expectedSha.take(2)}/$expectedSha.json",
+                    "coherent-original-grid-v1/${expectedSha.take(2)}/$expectedSha.bin")
+            // Terminal archives are not all content-addressed by byte hash.
+            // Admit an interrupted copy only within an explicitly verified
+            // terminal receipt, by hashing BOTH the authoritative source and
+            // its existing destination. No destination is overwritten.
+            if(contentAddressedInput || verifiedTerminalSource) {
+                val (actual,n)=digest(source,checkActive)
+                requireEvidence(n==length && (expectedSha==null || actual==expectedSha) &&
+                    digest(destination,checkActive)==(actual to n),"INTERRUPTED_COPY_MISMATCH")
+                files[relative]=JSONObject().put("path",relative).put("sha256",actual).put("bytes",n)
+                used+=n
+                return
+            }
         }
         requireEvidence(!destination.exists(), "UNEXPECTED_EXISTING_DESTINATION")
         val partial = File(destination.parentFile, destination.name + ".part")
@@ -464,11 +497,14 @@ internal class HunterResearchCustodyCapture private constructor(
 
     fun captureTerminal(payload: ByteArray, outcomeRoot: File, reviewRoot: File,
                         checkActive: () -> Unit = {}) {
-        if (failure != null || File(root,"manifest.json").exists()) return
+        requireEvidence(failure==null,"TERMINAL_CAPTURE_ALREADY_FAILED")
+        val manifestFile=File(root,"manifest.json")
         try {
+            requireEvidence(!Files.isSymbolicLink(manifestFile.toPath()),"TERMINAL_MANIFEST_SYMLINK")
             val record = JSONObject(payload.toString(Charsets.UTF_8))
-            if (record.optLong("tic") != targetTic) return
-            requireEvidence(record.optString("event") == "CURSOR_COMMITTED" &&
+            requireEvidence(record.optLong("tic")==targetTic &&
+                record.optString("event") == "CURSOR_COMMITTED" &&
+                shaPattern.matches(record.optString("relatedPrecommitSha256")) &&
                 record.isNull("pendingGrid"), "NONTERMINAL_RECEIPT")
             verifyNativeStatusLinks(record,checkActive)
             // Bound all linked grid bytes before either streaming verifier reads them.
@@ -488,8 +524,11 @@ internal class HunterResearchCustodyCapture private constructor(
                     val path = File(outcomeRoot,rel)
                     requireEvidence(Files.isRegularFile(path.toPath(),LinkOption.NOFOLLOW_LINKS),"MISSING_GRID_LINK")
                     val n = path.length()
-                    requireEvidence(n > 0 && n <= maxBytes-used-gridBytes,"GRID_BYTE_CAP")
-                    gridBytes += n
+                    requireEvidence(n>0,"GRID_BYTE_CAP")
+                    if(rel !in files) {
+                        requireEvidence(n<=maxBytes-used-gridBytes,"GRID_BYTE_CAP")
+                        gridBytes+=n
+                    }
                 }
             }
             val local = HunterTargetOutcomeReceipt.verifiedLocalGridScoreReadback(outcomeRoot,record,checkActive)
@@ -515,7 +554,8 @@ internal class HunterResearchCustodyCapture private constructor(
                 requireEvidence(shaPattern.matches(identity),"BAD_LINK_IDENTITY")
                 val rel = "$directory/${identity.take(2)}/$identity.$ext"
                 val sourceRelative = if (directory == "reviews") "${identity.take(2)}/$identity.$ext" else rel
-                recordCopy(File(from,sourceRelative),rel,identity.takeIf { contentHash },null,checkActive)
+                recordCopy(File(from,sourceRelative),rel,identity.takeIf { contentHash },null,checkActive,
+                    verifiedTerminalSource=true)
             }
             val rows = local.getJSONArray("grids")
             for (i in 0 until rows.length()) {
@@ -560,10 +600,11 @@ internal class HunterResearchCustodyCapture private constructor(
             requireEvidence(expectedCoherent==coherentByReview.keys,"COHERENT_ORIGINAL_GRID_UNBOUND")
             val roster = record.getJSONObject("selectedPlan").getJSONObject("operationalRosterIdentity").getString("identitySha256")
             requireEvidence(shaPattern.matches(roster),"BAD_ROSTER_ID")
-            recordCopy(File(outcomeRoot,"rosters/$roster.roster"),"rosters/$roster.roster",roster,null,checkActive)
+            recordCopy(File(outcomeRoot,"rosters/$roster.roster"),"rosters/$roster.roster",roster,null,checkActive,
+                verifiedTerminalSource=true)
             val receiptHash = hex(MessageDigest.getInstance("SHA-256").digest(payload))
             recordCopy(File(outcomeRoot,"${receiptHash.take(2)}/$receiptHash.json"),"terminal-receipt.json",
-                receiptHash,payload.size.toLong(),checkActive)
+                receiptHash,payload.size.toLong(),checkActive,verifiedTerminalSource=true)
             val manifest = JSONObject().put("schema","HUNTER_PRIVATE_RESEARCH_TERMINAL_CUSTODY_V1")
                 .put("scope","SELECTED_ACTUAL_WORKER_ATTEMPT_CUSTODY_NOT_COMPLETE_SEARCH_FAMILY_REPLAY")
                 .put("terminalReceiptSha256",receiptHash)
@@ -578,13 +619,30 @@ internal class HunterResearchCustodyCapture private constructor(
                 .put("nativeStatusRosters",JSONArray(nativeStatusByJournal.values.toList()))
             val bytes = manifest.toString().toByteArray(Charsets.UTF_8)
             requireEvidence(bytes.size.toLong() <= maxBytes-used-(if(resumePlan!=null)ledger.length() else 0L),"MANIFEST_CAP")
+            if(manifestFile.exists()) {
+                // A restart after manifest publication must not trust an
+                // unrelated or corrupted manifest merely because it exists.
+                requireEvidence(resumePlan!=null && digest(manifestFile,checkActive)==
+                    (HunterResumableTransport.sha(bytes) to bytes.size.toLong()),"TERMINAL_MANIFEST_MISMATCH")
+                return
+            }
             val partial = File(root,"manifest.json.part")
+            if(resumePlan!=null)requireEvidence(!Files.isSymbolicLink(partial.toPath()) &&
+                (!partial.exists() || Files.isRegularFile(partial.toPath(),LinkOption.NOFOLLOW_LINKS) &&
+                    partial.delete()),"INVALID_TERMINAL_MANIFEST_PARTIAL")
             try {
                 partial.outputStream().use { it.write(bytes); it.fd.sync() }
                 checkActive()
-                Files.move(partial.toPath(),File(root,"manifest.json").toPath(),StandardCopyOption.ATOMIC_MOVE)
+                Files.move(partial.toPath(),manifestFile.toPath(),StandardCopyOption.ATOMIC_MOVE)
+                requireEvidence(digest(manifestFile,checkActive)==
+                    (HunterResumableTransport.sha(bytes) to bytes.size.toLong()),"TERMINAL_MANIFEST_READBACK")
             } finally { partial.delete() }
-        } catch (_: IOException) { failure = "TERMINAL_CUSTODY_FAILED" }
-          catch (_: org.json.JSONException) { failure = "TERMINAL_RECEIPT_INVALID" }
+        } catch (e: IOException) {
+            failure = "TERMINAL_CUSTODY_FAILED"
+            throw e
+        } catch (e: org.json.JSONException) {
+            failure = "TERMINAL_RECEIPT_INVALID"
+            throw IOException("TERMINAL_RECEIPT_INVALID",e)
+        }
     }
 }

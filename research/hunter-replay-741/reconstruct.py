@@ -20,7 +20,33 @@ def read(p):
 def archive(root, folder, ident):
     return raw(root/folder/ident[:2]/(ident+'.bin'))
 
-def verify_grid(root, s):
+def classify_local_grid(values, statuses, first_maximum_ordinal, peak, max_windows):
+    """Independent classification of exact score and status words.
+    No window is structural absence; a finite zero is measured; invalid or
+    unknown ordinals never establish a complete local maximum or FAP.
+    """
+    assert len(values)==len(statuses)>0 and max_windows>0
+    positive=zero=absent=0
+    for v,(finite,nonrep,flag) in zip(values,statuses,strict=True):
+        assert math.isfinite(v) and v>=0 and 0<=finite<=max_windows
+        assert flag==nonrep==0 and (v==0 or finite>0)
+        if v>0: positive+=1
+        elif finite>0: zero+=1
+        else: absent+=1
+    assert max(values)==peak
+    if positive:
+        assert first_maximum_ordinal==next(i for i,v in enumerate(values) if v==peak)
+        state='MEASURED_POSITIVE_RAW_MAXIMUM'
+        local=peak
+    else:
+        # HunterScorePrefix uses -1 when no strictly positive peak exists.
+        assert peak==0 and first_maximum_ordinal==-1
+        state='MEASURED_ESTIMABLE_ZERO_RAW_MAXIMUM' if zero else 'NO_ESTIMABLE_WINDOW_STRUCTURAL_BOTTOM'
+        local=0.0 if zero else None
+    return dict(local_score_status=state,local_raw_maximum=local,
+                positiveFiniteOrdinals=positive,estimableZeroOrdinals=zero,noEstimableWindowOrdinals=absent)
+
+def verify_grid(root, s, with_status=False):
     name, w, fit, order, counts = (s[k] for k in ('lane','window','fit','order','counts'))
     n = w['gridPoints']
     assert n == order['evaluatedOrdinals'] == counts['evaluatedOrdinals']
@@ -62,7 +88,11 @@ def verify_grid(root, s):
     assert u[:72]==b'HWC1'+bytes.fromhex(sm)+struct.pack('>i',n)+chain
     assert finite==counts['finiteInformationWindows'] and counts['unknownOrdinals']==counts['untrustworthyOrdinals']==0
     assert max(values)==peak==fit['maximumSignalResidue']==order['rawMaximumSignalResidue']
-    assert index==values.index(peak)==order['firstMaximumOrdinal']
+    assert index==order['firstMaximumOrdinal']
+    state=classify_local_grid(values,list(struct.iter_unpack('>iii',statuses)),index,peak,
+                              25600 if name=='dense' else 6400)
+    for category in ('positiveFiniteOrdinals','estimableZeroOrdinals','noEstimableWindowOrdinals'):
+        assert counts[category]==state[category]
     mean=total/n
     var=0.0
     for x in values:
@@ -77,7 +107,7 @@ def verify_grid(root, s):
     top=sorted(range(n),key=lambda j:-values[j])[:12]
     for j,item in zip(top,fit['periodogram'],strict=True):
         assert values[j]==item['signalResidue'] and math.isclose(period(j),item['periodDays'],rel_tol=3e-15)
-    return peak
+    return (peak,state) if with_status else peak
 
 def vet(v,pass_id):
     if v is None: return
@@ -98,7 +128,8 @@ def record(root,case,pass_id):
     assert (a['case'],a['pass'])==(case,pass_id)
     assert b['rank'] is None and b['fap'] is None and b['fullWorker'] is False
     assert [s['lane'] for s in a['scans']]==['standard','short','ultra','dense']
-    maxima={s['lane']:verify_grid(root,s) for s in a['scans']}
+    checked={s['lane']:verify_grid(root,s,with_status=True) for s in a['scans']}
+    maxima={lane:pair[0] for lane,pair in checked.items()}
     std=a['scans'][0]['fit']
     assert [r['trial'] for r in a['native']]==[i['periodDays'] for i in std['periodogram']]
     assert [r['trial'] for r in a['fixed']]==std['shadowRegionTrials']
@@ -139,6 +170,10 @@ def record(root,case,pass_id):
              windows=sum(s['counts']['finiteInformationWindows'] for s in a['scans']),
              jni=len(native),fixed=len(fixed),maxima=maxima,sde=std['uncensoredSde'],
              shadow=(a['shadow'] or {}).get('state','NOT_APPLICABLE'),qualifiedA=b['standardQualifiedA'])
+    # Preserve the historical positive-only report's byte representation.
+    # A raw zero is never enough to infer an estimable null score.
+    if any(v[0]==0 for v in checked.values()):
+        out['localGridStates']={lane:pair[1] for lane,pair in checked.items()}
     return out, b['reviews']
 
 def main(first,second):

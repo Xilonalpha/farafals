@@ -3,6 +3,7 @@ import struct,hashlib,zlib,sys,json,math
 from pathlib import Path
 import numpy as np
 from audit_pairs import here,fits,flatten,solve,kernel,identity,reference,prepared,H,read,raw
+from reconstruct import classify_local_grid
 if not __debug__: raise RuntimeError('Assertions required')
 def grid(root,g,fold,a):
     n=g['requestedGridPoints']
@@ -43,12 +44,28 @@ def grid(root,g,fold,a):
     number=np.frombuffer(u,dtype='>i4',offset=104).reshape(n,3)
     assert np.array_equal(number[:,0],count) and not number[:,1:].any()
     assert count.sum()==c['finiteInformationWindows'] and np.allclose(stored,power,rtol=1e-10,atol=1e-18)
-    assert power.argmax()==stored.argmax()==r['firstMaximumOrdinal']==idx
-    assert stored.max()==peak==g['maximumBlsSignalResidue']
-    delta=float(abs((power.max()-power.mean())/power.std()-g['uncensoredBlsSde']))
-    assert delta<1e-9 and math.isclose(periods[idx],g['winnerPeriodDays'],rel_tol=1e-13)
-    return dict(band=g['band'],periods=n,finite=int(count.sum()),peak=peak,sde=g['uncensoredBlsSde'],
-                max_abs=float(np.max(abs(power-stored))),sde_error=delta)
+    state=classify_local_grid(stored.tolist(),number.tolist(),idx,peak,g['phaseBins']*g['maxWidthBins'])
+    for category in ('positiveFiniteOrdinals','estimableZeroOrdinals','noEstimableWindowOrdinals'):
+        assert c[category]==state[category]
+    if peak>0:
+        assert power.argmax()==stored.argmax()==r['firstMaximumOrdinal']==idx
+        assert stored.max()==peak==g['maximumBlsSignalResidue']
+        assert math.isclose(periods[idx],g['winnerPeriodDays'],rel_tol=1e-13)
+    else:
+        assert r['firstMaximumOrdinal'] is None and r['engineRawMaximumConvention']==0
+        assert r['rawMaximumStatus']=='ALL_ZERO_ENGINE_CONVENTION_ESTIMABILITY_UNAVAILABLE'
+        assert g['maximumBlsSignalResidue'] is None
+        assert all(g[k] is None for k in ('winnerPeriodDays','winnerEpochBtjd','winnerDurationHours','winnerDepthPpm'))
+        # Numerical parity alone is insufficient to upgrade an absent window to zero.
+        assert not np.any(power>1e-18)
+    spread=power.std()
+    sde=(power.max()-power.mean())/spread if spread>1e-12 and power.max()>power.mean() else 0.0
+    delta=float(abs(sde-g['uncensoredBlsSde']))
+    assert delta<1e-9
+    out=dict(band=g['band'],periods=n,finite=int(count.sum()),peak=peak,sde=g['uncensoredBlsSde'],
+             max_abs=float(np.max(abs(power-stored))),sde_error=delta)
+    if peak==0: out['localGridState']=state
+    return out
 def check(root,archive,tic,fold):
     case=root/str(tic)
     data=read(case/'decision.json')

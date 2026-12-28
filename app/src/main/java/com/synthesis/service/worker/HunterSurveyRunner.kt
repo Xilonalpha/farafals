@@ -238,7 +238,7 @@ internal class HunterSurveyRunner @Inject constructor(
     ): Outcome {
         capture.requireAppPrivateRoot(context.noBackupFilesDir)
         capture.requireNativeResearchAbi()
-        capture.requireOpenCapture()
+        capture.requireOpenCapture(allowTerminalRecovery=true)
         return runInternal(session,source,sliceMillis,false,observationGoal,capture,progress)
     }
 
@@ -2564,6 +2564,7 @@ internal class HunterSurveyRunner @Inject constructor(
             if (broaden) HunterSurveyCoverage.PAIRED_ROSTER_POLICY + "_" else ""
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
         val pendingOutcomeKey = scope + "pending_outcome_commit"
+        val researchHandoffKey = scope + "research_terminal_handoff_v1"
         val outcomeRoot = File(context.noBackupFilesDir, "hunter-target-outcomes-v1")
         val custodyContext=currentCoroutineContext()
         fun custodyVerificationCheck():()->Unit {
@@ -2582,10 +2583,29 @@ internal class HunterSurveyRunner @Inject constructor(
         // The cursor transaction persists a pointer to its verified precommit.
         // Recover the missing terminal record before touching another target,
         // even if new catalogue inputs will subsequently require a fresh scan.
+        fun terminalHandoff(precommit:String, tic:Long, digest:String):String? =
+            state.researchCapture?.let { capture ->
+                "$precommit:" + capture.terminalHandoffIdentity(tic,campaign.name,pair.name,digest,precommit)
+            }
         fun finishPendingOutcome(): Boolean {
-            val precommit = prefs.getString(pendingOutcomeKey, null) ?: return true
+            val pending = prefs.getString(pendingOutcomeKey, null)
+            val marker = prefs.getString(researchHandoffKey,null)
+            val capture = state.researchCapture
+            // A completed capture may restart after the pending key was cleared,
+            // but only the cursor-bound marker and the original receipt can
+            // authenticate that terminal manifest. Normal runs ignore old markers.
+            val precommit = pending ?: if(capture?.hasTerminalManifest()==true)
+                marker?.substringBefore(':') ?: return false else return true
             state.checkActive()
             try {
+                val cursor=prefs.getLong(scope + "cursor", 0L)
+                val digest=prefs.getString(scope + "digest", null).orEmpty()
+                if(capture!=null) {
+                    if(marker==null || marker!=terminalHandoff(precommit,cursor,digest))return false
+                } else if(marker?.substringBefore(':')==precommit) {
+                    // Do not discard another research run's pending custody.
+                    return false
+                }
                 val payload = HunterTargetOutcomeReceipt.committedFromPrecommit(
                     outcomeRoot, precommit, prefs.getLong(scope + "cursor", 0L),
                     campaign.name, pair.name, prefs.getString(scope + "digest", null).orEmpty(),custodyVerificationCheck())
@@ -2600,9 +2620,17 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             return Settings.commitWhileCurrent(prefs, state.session) { it.remove(pendingOutcomeKey) }
         }
-        // A research capture never opens an unrelated pending historical receipt.
-        if (state.researchCapture != null && prefs.contains(pendingOutcomeKey)) return Outcome.ABORTED
+        val recovery=state.researchCapture!=null &&
+            (prefs.contains(pendingOutcomeKey) || state.researchCapture.hasTerminalManifest())
         if (!finishPendingOutcome()) return Outcome.ABORTED
+        if(recovery) {
+            // The authorized frame contained one remaining TIC. Its science
+            // was committed already; never restart the search or re-alert it.
+            if(tokenKey!=null)Settings.commitWhileCurrent(prefs,state.session){it.remove(tokenKey)}
+            Settings.finish(prefs,state.session,state.current.copy(phase=HunterRunPhase.COMPLETE,tic=null,
+                product=null,bytesDownloaded=0,bytesTotal=null))
+            return Outcome.COMPLETE
+        }
         Settings.commitWhileCurrent(prefs, state.session) {
             it.putString(Settings.STATUS, HunterStatus.of(Kind.INDEX, pair.a.toLong(), pair.b.toLong()).encode())
         }
@@ -3019,7 +3047,13 @@ internal class HunterSurveyRunner @Inject constructor(
             // including no-signal/invalid-FITS and policy-excluded targets.
             val targetOutcomeSha = outcomeRecord("WORKER_RETURNED_PRECOMMIT",result,reason,saved.size,catalogAlertEligibleCount,adaptive=describeAdaptiveCoverage(result.completedGrids.size))
             summary.put("targetOutcomeSha256",targetOutcomeSha)
+            // Research input custody must succeed before the cursor moves.
+            // A failed index/copy remains retryable on the same target.
+            state.researchCapture?.requireOpenCapture()
+            val custodyMarker=terminalHandoff(targetOutcomeSha,tic,digest)
             if (!Settings.commitWhileCurrent(prefs, state.session) { tx ->
+                if(custodyMarker!=null)tx.putString(researchHandoffKey,custodyMarker)
+                else tx.remove(researchHandoffKey)
                 tx.putString(scope + "digest", digest).putLong(scope + "cursor", tic)
                     .putString(pendingOutcomeKey,targetOutcomeSha)
                     .putLong(scope + "considered",considered).putLong(scope + "searched",searched)
