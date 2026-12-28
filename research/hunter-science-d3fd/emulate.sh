@@ -34,14 +34,14 @@ export ANDROID_AVD_HOME="$work/avd"
 mkdir "$ANDROID_AVD_HOME"
 echo no|avdmanager create avd --name publicTess --package "$image" --device pixel
 accel=off
-if [[ -w /dev/kvm && -r /dev/kvm ]];then accel=on;fi
+if [[ -w /dev/kvm && -r /dev/kvm ]];then accel=on;else export ANDROID_I_WANT_MY_TCG=yes;fi
 echo "Acceleration: $accel"
 emulator -avd publicTess -port 5554 -accel "$accel" -no-window -no-audio -no-snapshot -no-boot-anim \
     -gpu swiftshader_indirect -memory 3072 -cores 2 >"$work/emulator.log" 2>&1 &
 emupid=$!
 trap 'kill "$emupid" 2>/dev/null || true' EXIT
 vm=(adb -s emulator-5554)
-for i in {1..125};do
+for i in {1..155};do
     if ! kill -0 "$emupid";then tail -c 1300 "$work/emulator.log";exit 1;fi
     if [[ "$(timeout 5 "${vm[@]}" shell getprop sys.boot_completed 2>/dev/null|tr -d '\r')" == 1 ]];then break;fi
     sleep 3
@@ -53,5 +53,5 @@ base=/data/local/tmp/hunter_public
 "${vm[@]}" shell mkdir "$base"
 "${vm[@]}" push . "$base/"
 "${vm[@]}" shell "cd $base && chmod 444 * && sha256sum -c manifest"
-timeout 350 "${vm[@]}" shell "cd $base && CLASSPATH=$base/code.zip app_process -Xmx1000m /system/bin com.synthesis.engine.xilon.ArchiveArtKt $base/vendor.so $vendor $base/circular.so $circle" |tee "$work/readback"
+timeout 410 "${vm[@]}" shell "cd $base && CLASSPATH=$base/code.zip app_process -Xmx1000m /system/bin com.synthesis.engine.xilon.ArchiveArtKt $base/vendor.so $vendor $base/circular.so $circle" |tee "$work/readback"
 grep -q '^ART_COMPLETE' "$work/readback"
