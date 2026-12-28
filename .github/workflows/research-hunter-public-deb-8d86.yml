@@ -1,4 +1,4 @@
-name: SINTESYS permanent public terminal regression (no APK)
+name: SINTESYS public known TCE terminal residual regression (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   public-terminal-fixture:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'bdee835460f76b796548254fbd728a9a46378607' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'ac6c617ea3d876e28875e1907f669f1cd397b2f2' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -19,14 +19,15 @@ jobs:
       - name: Pin exact source and public regression inputs
         run: |
           set -euo pipefail
-          BASE=bdee835460f76b796548254fbd728a9a46378607
+          BASE=ac6c617ea3d876e28875e1907f669f1cd397b2f2
           test "$(git rev-parse HEAD^)" = "$BASE"
-          printf '%s\n' '.github/workflows/research-hunter-public-deb-8d86.yml' | sort > "$RUNNER_TEMP/expected"
+          printf '%s\n' '.github/workflows/research-hunter-public-deb-8d86.yml' 'research/hunter-completion-8d86/KnownPublicTerminal.kt' 'research/hunter-science-d3fd/public-known-tce-inputs.py' 'research/hunter-science-d3fd/public-known-tce-inputs.json' | sort > "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
-          627c6a91b394299bc4a301c9a014e61d45068a8ad1b42805a586b8cddd4008dd  research/hunter-completion-8d86/AndroidPair.kt
-          7fc3f25d8b99484db2b9f1730d0a470ed334e635c061c71f7cc0eec31ca7679f  research/hunter-science-d3fd/public-terminal-inputs.py
+          863e491d4bb762ae0fdb2837d13abce04d506b378bb68fba87b2b0535d3fafa8  research/hunter-completion-8d86/KnownPublicTerminal.kt
+          777ade9bbf90cd906288735e4160b2c8ad5e8b5816ca17ac3dac89e9e0ba6bd7  research/hunter-science-d3fd/public-known-tce-inputs.py
+          4aa729b0ac31cfafffedb2c4351ecd5ee9bf4bb448dbda8569c08ddf0b3885bf  research/hunter-science-d3fd/public-known-tce-inputs.json
           7bc75d6136e47403648b036592db4574739472f233b690897c40b9a4b49c6694  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
           b86a8337583276d374931bcd3bf751d26fc3a7c45e2bf20da5aa4f40292d2795  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
           6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
@@ -103,7 +104,7 @@ jobs:
           cp="$(cat "$t/runtime"):$t/runner.jar:$ANDROID_HOME/platforms/android-36/android.jar"
           "$JAVA_HOME/bin/java" -Xmx1400m -cp "$K/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
               -no-stdlib -no-reflect -jvm-target 17 -classpath "$cp" -Xfriend-paths="$work/engine.jar,$t/runner.jar" \
-              -d "$t/test.jar" research/hunter-completion-8d86/AndroidPair.kt
+              -d "$t/test.jar" research/hunter-completion-8d86/KnownPublicTerminal.kt
           export ROBO="$RUNNER_TEMP/robo"
           mkdir "$ROBO"
           name=android-all-instrumented-16-robolectric-13921718-i7.jar
@@ -159,8 +160,8 @@ jobs:
           import org.junit.runner.*;
           public class OneTerminal {
               public static void main(String[] args) throws Exception {
-                  Class<?> c=Class.forName(args.length==1 && args[0].equals("preflight") ? "RuntimePreflight" : "com.synthesis.service.worker.AndroidPair");
-                  Result r=new JUnitCore().run(Request.method(c,c.getName().equals("RuntimePreflight")?"actualSandbox":"fullPublicTerminalFixture"));
+                  Class<?> c=Class.forName(args.length==1 && args[0].equals("preflight") ? "RuntimePreflight" : "com.synthesis.service.worker.KnownPublicTerminal");
+                  Result r=new JUnitCore().run(Request.method(c,c.getName().equals("RuntimePreflight")?"actualSandbox":"knownTceResidualFixture"));
                   if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){
                       for(var f:r.getFailures())f.getException().printStackTrace();
                       System.err.println("ACTUAL_PUBLIC_TERMINAL_FIXTURE_FAILED");
@@ -177,23 +178,23 @@ jobs:
           timeout 90s "$JAVA_HOME/bin/java" -Xmx2100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" -cp "$t:$t/test.jar:$cp" OneTerminal preflight
           echo PUBLIC_ROBOLECTRIC_RUNTIME_PREFLIGHT_PASS
           set -o pipefail
-          python3 research/hunter-science-d3fd/public-terminal-inputs.py "$RUNNER_TEMP/public-fixture"
+          python3 research/hunter-science-d3fd/public-known-tce-inputs.py "$RUNNER_TEMP/public-fixture"
           timeout 750s "$JAVA_HOME/bin/java" -Xmx3100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" \
-            -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
+            -Dpair.manifest=4aa729b0ac31cfafffedb2c4351ecd5ee9bf4bb448dbda8569c08ddf0b3885bf -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
             -Dpair.lib="$work/libastropy_bls.so" -cp "$t:$t/test.jar:$cp" OneTerminal 2>&1 | tee "$RUNNER_TEMP/terminal.log"
-          grep -q '^PUBLIC_TERMINAL_FIXTURE_COMPLETE .* NO_FAP$' "$RUNNER_TEMP/terminal.log"
+          grep -q '^PUBLIC_KNOWN_TCE_TERMINAL_COMPLETE .* NO_FAP$' "$RUNNER_TEMP/terminal.log"
           no_apk_files
       - name: Retain public target evidence and aggregate input receipts only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: public-terminal-15363900
+          name: public-terminal-231717326
           path: |
             ${{ runner.temp }}/terminal-output
             ${{ runner.temp }}/terminal.log
             ${{ runner.temp }}/runtime-receipt.json
             ${{ runner.temp }}/public-fixture/source-receipt.json
-            ${{ runner.temp }}/public-fixture/fixture-receipt.json
+            ${{ runner.temp }}/public-fixture/input-manifest.json
           retention-days: 7
           if-no-files-found: warn
 
