@@ -15,22 +15,45 @@ fun main(args:Array<String>){
     check(a.last().btjd<b.first().btjd)
     for(pass in 1..2){
         val w=checkNotNull(HunterResiduals.periodWindow(a.last().btjd-a.first().btjd,b.last().btjd-b.first().btjd,pass))
-        val fit=checkNotNull(engine.scanBoxLeastSquares(a,w.minimum,w.maximum,w.gridPoints,
-            adaptiveRegions=true,collectShadowRegions=true))
-        val box=checkNotNull(fit.diagnosticBox)
-        val p=box.periodDays
-        val t=box.epochBtjd
-        val h=box.durationHours
-        val trial=fit.periodogram.map{it.periodDays}.distinct()
-        emit("BOX",listOf(pass,a.size,b.size,w,fit.weightingMode,fit.uncensoredSde,fit.maximumSignalResidue,box))
-        val input=checkNotNull(AstropyBls.prepare(a))
-        val packed=Circular.data(a)
-        check(trial.size==12)
-        for(q in trial)emit("NATIVE",listOf(pass,q,
-            checkNotNull(input.legacyRawWordsForStatusParityV1(q)).map(Double::fromBits),
-            checkNotNull(Circular.match(packed,q))))
+        val p:Double
+        val t:Double
+        val h:Double
+        val ppm:Double
+        val saved=File("ART_PREFIX.txt")
+        if(pass==1 && saved.exists()){
+            check(HunterResumableTransport.sha(saved.readBytes())=="e38f62af597644e379ebabb43f76385cf1001ff59b1c9a497049f7b069c2f23b")
+            val lines=saved.readLines()
+            check(lines.size==13 && lines[0].startsWith("ART_BOX ") && lines.drop(1).all{it.startsWith("ART_NATIVE [1,")})
+            val box=com.google.gson.JsonParser.parseString(lines[0].substringAfter(' ')).asJsonArray
+            check(box[0].asInt==1 && box[1].asInt==a.size && box[2].asInt==b.size)
+            val bounds=box[3].asJsonObject
+            check(bounds["minimum"].asDouble==w.minimum && bounds["maximum"].asDouble==w.maximum &&
+                bounds["gridPoints"].asInt==w.gridPoints && box[4].asString=="WEIGHTED_FLUX_ERR")
+            val top=box[7].asJsonObject
+            p=top["periodDays"].asDouble
+            t=top["epochBtjd"].asDouble
+            h=top["durationHours"].asDouble
+            ppm=top["depthPpm"].asDouble
+            println("RESUMED_PUBLIC_ART_PREFIX")
+        }else{
+            val fit=checkNotNull(engine.scanBoxLeastSquares(a,w.minimum,w.maximum,w.gridPoints,
+                adaptiveRegions=true,collectShadowRegions=true))
+            val box=checkNotNull(fit.diagnosticBox)
+            p=box.periodDays
+            t=box.epochBtjd
+            h=box.durationHours
+            ppm=box.depthPpm
+            val trial=fit.periodogram.map{it.periodDays}.distinct()
+            emit("BOX",listOf(pass,a.size,b.size,w,fit.weightingMode,fit.uncensoredSde,fit.maximumSignalResidue,box))
+            val input=checkNotNull(AstropyBls.prepare(a))
+            val packed=Circular.data(a)
+            check(trial.size==12)
+            for(q in trial)emit("NATIVE",listOf(pass,q,
+                checkNotNull(input.legacyRawWordsForStatusParityV1(q)).map(Double::fromBits),
+                checkNotNull(Circular.match(packed,q))))
+        }
         if(pass==2)break
-        val recheck=predictSector(b,t,p,h,box.depthPpm/1e6)
+        val recheck=predictSector(b,t,p,h,ppm/1e6)
         emit("HOLDOUT",listOf(recheck.status,recheck.covered,recheck.supported,recheck.control,
             HunterResiduals.passesRepeat(pass,recheck)))
         val local=HunterEphemeris(tic,p,t,h)

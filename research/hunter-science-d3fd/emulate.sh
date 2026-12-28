@@ -21,7 +21,11 @@ while read -r tic sector sha path;do
     echo "$hash  $work/dex/$tp"|sha256sum -c -
     echo "$tic $sector $sha $base $hash" >>"$work/dex/public.txt"
 done < research/hunter-completion-8d86/pairs.txt
+cp "$L/ART_PREFIX.txt" "$work/dex"
 cd "$work/dex"
+# Bind the checkpoint to all prior scientific inputs and both native binaries.
+# Only code.zip changes to add this cross-run continuation.
+grep -v '  code.zip$' "$root/$L/ART_PREFIX.sha256" |sha256sum -c -
 vendor=$(sha256sum vendor.so|cut -d' ' -f1)
 circle=$(sha256sum circular.so|cut -d' ' -f1)
 sha256sum * >manifest
@@ -53,5 +57,5 @@ base=/data/local/tmp/hunter_public
 "${vm[@]}" shell mkdir "$base"
 "${vm[@]}" push . "$base/"
 "${vm[@]}" shell "cd $base && chmod 444 * && sha256sum -c manifest"
-timeout 410 "${vm[@]}" shell "cd $base && CLASSPATH=$base/code.zip app_process -Xmx1000m /system/bin com.synthesis.engine.xilon.ArchiveArtKt $base/vendor.so $vendor $base/circular.so $circle" |tee "$work/readback"
+timeout 1240 "${vm[@]}" shell "cd $base && CLASSPATH=$base/code.zip app_process -Xmx1000m /system/bin com.synthesis.engine.xilon.ArchiveArtKt $base/vendor.so $vendor $base/circular.so $circle" |tee "$work/readback"
 grep -q '^ART_COMPLETE' "$work/readback"

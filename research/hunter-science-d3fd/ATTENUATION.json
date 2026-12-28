@@ -1,0 +1,705 @@
+{
+  "method": "B event diagnostic with known clock. No A search, promotion or FAP.",
+  "units": "ppm",
+  "limit_columns": [
+    "epoch",
+    "two_points",
+    "correlated_sum"
+  ],
+  "summary": [
+    {
+      "ppm": 50,
+      "covered": 70,
+      "actual": 3,
+      "fixed": 3,
+      "fixed_full_support_clean": 0,
+      "response_min_median_max": [
+        0.7902899014456392,
+        0.8862645498515107,
+        0.9330705298362683
+      ]
+    },
+    {
+      "ppm": 100,
+      "covered": 70,
+      "actual": 3,
+      "fixed": 3,
+      "fixed_full_support_clean": 0,
+      "response_min_median_max": [
+        0.8195677057273646,
+        0.899595175952654,
+        0.926923765233158
+      ]
+    },
+    {
+      "ppm": 150,
+      "covered": 70,
+      "actual": 3,
+      "fixed": 3,
+      "fixed_full_support_clean": 0,
+      "response_min_median_max": [
+        0.8382529030044207,
+        0.8770610630353834,
+        0.9272110543975417
+      ]
+    },
+    {
+      "ppm": 250,
+      "covered": 70,
+      "actual": 8,
+      "fixed": 8,
+      "fixed_full_support_clean": 0,
+      "response_min_median_max": [
+        0.8627727160780613,
+        0.9094683345406792,
+        0.9312194517062599
+      ]
+    }
+  ],
+  "hosts": [
+    {
+      "tic": 25155310,
+      "n": 12,
+      "rho": 0.39587240934598206,
+      "min_full_support_ppm": 1390.4183381659168,
+      "limits": [
+        [
+          31,
+          231.822547567037,
+          810.2635126993173
+        ],
+        [
+          32,
+          0.0,
+          917.900594586901
+        ],
+        [
+          33,
+          177.0998158954921,
+          824.346796779069
+        ],
+        [
+          34,
+          449.8328361272629,
+          1137.8149333431381
+        ],
+        [
+          35,
+          0.0,
+          589.1616745565188
+        ],
+        [
+          37,
+          1390.4183381659168,
+          1107.6070156493201
+        ],
+        [
+          39,
+          153.28617619150947,
+          1043.0791009726604
+        ],
+        [
+          40,
+          0.0,
+          1003.7542544581188
+        ],
+        [
+          41,
+          0.0,
+          0.0
+        ],
+        [
+          42,
+          145.2773906508646,
+          855.7809508227022
+        ],
+        [
+          43,
+          451.82562884816736,
+          1224.6817002176144
+        ],
+        [
+          44,
+          460.3499414487552,
+          1246.091129952011
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.8754108883162544,
+          "actual_supported": 1,
+          "fixed_supported": 1,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.8635803039474751,
+          "actual_supported": 1,
+          "fixed_supported": 1,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.8770610630353834,
+          "actual_supported": 1,
+          "fixed_supported": 1,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.9094683345406792,
+          "actual_supported": 1,
+          "fixed_supported": 1,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 150428135,
+      "n": 11,
+      "rho": 0.02094014140469347,
+      "min_full_support_ppm": 1327.113231492764,
+      "limits": [
+        [
+          43,
+          658.7901149001956,
+          484.3650784438069
+        ],
+        [
+          44,
+          0.0,
+          671.6984038431046
+        ],
+        [
+          45,
+          583.2302312618496,
+          1040.1462209444198
+        ],
+        [
+          46,
+          134.1130458301105,
+          758.9409504251016
+        ],
+        [
+          48,
+          935.0141580281735,
+          1327.113231492764
+        ],
+        [
+          50,
+          0.0,
+          772.2216665497884
+        ],
+        [
+          51,
+          574.3151170606955,
+          1205.9028618175082
+        ],
+        [
+          52,
+          78.7953725876368,
+          440.9677608788494
+        ],
+        [
+          53,
+          0.0,
+          396.5360347439238
+        ],
+        [
+          54,
+          990.8591167121339,
+          804.0276937955858
+        ],
+        [
+          55,
+          849.7272573904777,
+          653.0201423959832
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.9330705298362683,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.9094191620276677,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.874274858716454,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.8627727160780613,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 167549764,
+      "n": 11,
+      "rho": 0.13417660290942074,
+      "min_full_support_ppm": 11248.292721807125,
+      "limits": [
+        [
+          376,
+          0.0,
+          3159.7425629611844
+        ],
+        [
+          377,
+          0.0,
+          2318.3296566916465
+        ],
+        [
+          378,
+          0.0,
+          4038.43318519969
+        ],
+        [
+          379,
+          3933.814764122407,
+          2833.949408914067
+        ],
+        [
+          380,
+          9156.904992242766,
+          10199.634214666617
+        ],
+        [
+          381,
+          0.0,
+          836.5403864445852
+        ],
+        [
+          383,
+          658.9202772952547,
+          6896.176119552289
+        ],
+        [
+          384,
+          4137.339705928282,
+          2702.068652929445
+        ],
+        [
+          385,
+          2897.4907067753134,
+          11248.292721807125
+        ],
+        [
+          386,
+          883.7037990155228,
+          632.044935336879
+        ],
+        [
+          387,
+          0.0,
+          4485.706798166575
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.8862645498515107,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.8689934015217127,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.8735801769183028,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.8744280372486561,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 260371854,
+      "n": 10,
+      "rho": 0.014260967705007808,
+      "min_full_support_ppm": 595.2719099852003,
+      "limits": [
+        [
+          348,
+          57.84196559980869,
+          170.21055364530233
+        ],
+        [
+          349,
+          444.51072268188955,
+          319.75444644472753
+        ],
+        [
+          350,
+          238.86013538146807,
+          427.64895866681815
+        ],
+        [
+          351,
+          358.6888936299149,
+          264.6269378955922
+        ],
+        [
+          352,
+          16.586713410099797,
+          595.2719099852003
+        ],
+        [
+          353,
+          0.0,
+          447.15713211953056
+        ],
+        [
+          355,
+          151.65700452791407,
+          429.01660463043015
+        ],
+        [
+          356,
+          0.0,
+          243.40297043551234
+        ],
+        [
+          357,
+          489.4520653426873,
+          388.732396751506
+        ],
+        [
+          358,
+          61.46052693458297,
+          306.7272296689062
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.8715572846277926,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.899595175952654,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.9087052940409912,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.9185075965128572,
+          "actual_supported": 2,
+          "fixed_supported": 2,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 279090383,
+      "n": 9,
+      "rho": 0.008798902071610588,
+      "min_full_support_ppm": 891.4753483334048,
+      "limits": [
+        [
+          22,
+          0.0,
+          473.85117751840903
+        ],
+        [
+          23,
+          411.55431847754164,
+          540.8195772094264
+        ],
+        [
+          24,
+          740.9471066021313,
+          606.1276854728401
+        ],
+        [
+          26,
+          571.9195619058175,
+          891.4753483334048
+        ],
+        [
+          27,
+          0.0,
+          344.2373559995294
+        ],
+        [
+          28,
+          666.5659744255181,
+          534.501352572538
+        ],
+        [
+          29,
+          0.0,
+          252.92560085163052
+        ],
+        [
+          30,
+          0.0,
+          814.612879584655
+        ],
+        [
+          31,
+          410.908199344393,
+          511.0080331571153
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.7902899014456392,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.8195677057273646,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.8382529030044207,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.8680350523879568,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 350843855,
+      "n": 9,
+      "rho": 0.02912455623098199,
+      "min_full_support_ppm": 504.379198823235,
+      "limits": [
+        [
+          304,
+          417.40244802781837,
+          486.46464403392423
+        ],
+        [
+          305,
+          0.0,
+          195.47376629783227
+        ],
+        [
+          306,
+          230.66552329261836,
+          504.379198823235
+        ],
+        [
+          307,
+          117.71862335656051,
+          287.91487904012695
+        ],
+        [
+          308,
+          0.0,
+          159.6094207020829
+        ],
+        [
+          310,
+          0.0,
+          270.392228760115
+        ],
+        [
+          311,
+          419.2177608753502,
+          273.55545109639735
+        ],
+        [
+          312,
+          131.74782999467905,
+          364.14523850720286
+        ],
+        [
+          313,
+          21.546560426344673,
+          172.81873255089567
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.9150492907590132,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.9049733852282146,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.9261570351930325,
+          "actual_supported": 0,
+          "fixed_supported": 0,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.9312194517062599,
+          "actual_supported": 3,
+          "fixed_supported": 3,
+          "fixed_control": 0,
+          "fixed_full_support_clean": false
+        }
+      ]
+    },
+    {
+      "tic": 388104525,
+      "n": 8,
+      "rho": 0.44341998348906553,
+      "min_full_support_ppm": 1250.6573639270516,
+      "limits": [
+        [
+          20,
+          174.12436729940572,
+          1176.3746411608731
+        ],
+        [
+          21,
+          0.0,
+          562.0647762486699
+        ],
+        [
+          22,
+          325.26975050117784,
+          678.2139198099342
+        ],
+        [
+          23,
+          0.0,
+          0.0
+        ],
+        [
+          25,
+          628.4517443163307,
+          1155.0418168207973
+        ],
+        [
+          26,
+          0.0,
+          0.0
+        ],
+        [
+          27,
+          0.0,
+          1169.8879482802686
+        ],
+        [
+          28,
+          0.0,
+          1250.6573639270516
+        ]
+      ],
+      "points": [
+        {
+          "ppm": 50,
+          "response": 0.9196184794690989,
+          "actual_supported": 2,
+          "fixed_supported": 2,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 100,
+          "response": 0.926923765233158,
+          "actual_supported": 2,
+          "fixed_supported": 2,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 150,
+          "response": 0.9272110543975417,
+          "actual_supported": 2,
+          "fixed_supported": 2,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        },
+        {
+          "ppm": 250,
+          "response": 0.9224744900264391,
+          "actual_supported": 2,
+          "fixed_supported": 2,
+          "fixed_control": 1,
+          "fixed_full_support_clean": false
+        }
+      ]
+    }
+  ]
+}
