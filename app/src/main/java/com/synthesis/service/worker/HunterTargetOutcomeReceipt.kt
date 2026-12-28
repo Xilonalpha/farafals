@@ -2278,9 +2278,11 @@ internal object HunterTargetOutcomeReceipt {
                     review.optString("inputIdentitySha256")!=record.optString("inputIdentitySha256")){
                     out.put(result("REVIEW_TARGET_OR_INPUT_SCOPE_MISMATCH",review));continue
                 }
-                val build=record.optJSONObject("receiptWriterBuild")?.optString("source_exact_git_commit")
-                val reviewBuild=review.optJSONObject("receiptWriterBuild")?.optString("source_exact_git_commit")
-                if(build.isNullOrBlank()||build!=reviewBuild){
+                // JSONObject.NULL can become the literal string "null" through
+                // optString in a host runtime. Matching absence is not source identity.
+                val build=record.optJSONObject("receiptWriterBuild")?.opt("source_exact_git_commit") as? String
+                val reviewBuild=review.optJSONObject("receiptWriterBuild")?.opt("source_exact_git_commit") as? String
+                if(build==null||!build.matches(Regex("[0-9a-f]{40}"))||build!=reviewBuild){
                     out.put(result("REVIEW_SOURCE_BUILD_UNVERIFIED",review));continue
                 }
                 val diagnostic=review.optJSONObject("diagnostic")
@@ -3604,3 +3606,4 @@ internal object HunterTargetOutcomeReceipt {
             .put("fppStatus","UNAVAILABLE_NOT_ESTIMATED").put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")
     }
 }
+

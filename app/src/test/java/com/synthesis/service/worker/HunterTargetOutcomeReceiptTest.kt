@@ -344,6 +344,23 @@ class HunterTargetOutcomeReceiptTest {
                 r,trace,0,null,root,reviewResourcesAvailable={false}).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
             assertEquals("REVIEW_VERIFICATION_DEFERRED_TIME_SLICE",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
                 r,trace,0,null,root,reviewTimeAvailable={false}).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
+            // Actual research-host receipts have a JSON null build identity.
+            // Neither matching JSON null nor matching non-SHA strings certify a source.
+            fun reviewBuildStatus(recordWriter:JSONObject,reviewWriter:JSONObject):String {
+                val (id,_)=fileForReview(JSONObject(review.toString()).put("receiptWriterBuild",reviewWriter))
+                val target=outcome().put("receiptWriterBuild",recordWriter)
+                    .put("unpromotedEvidenceSha256",JSONArray(listOf(id)))
+                return HunterTargetOutcomeReceipt.terminalFamilyEndpoint(target,trace,0,null,root)
+                    .getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status")
+            }
+            for(value in listOf(JSONObject.NULL,"null","c".repeat(39),123)){
+                val bad=JSONObject().put("source_exact_git_commit",value)
+                assertEquals("REVIEW_SOURCE_BUILD_UNVERIFIED",reviewBuildStatus(bad,bad))
+            }
+            assertEquals("REVIEW_SOURCE_BUILD_UNVERIFIED",reviewBuildStatus(writer,
+                JSONObject().put("source_exact_git_commit","d".repeat(40))))
+            assertEquals("CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS",
+                reviewBuildStatus(writer,writer))
             f.appendText("corrupted")
             assertEquals("REVIEW_CONTENT_DIGEST_MISMATCH",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(
                 r,trace,0,null,root).getJSONArray("linkedReviewVerification").getJSONObject(0).getString("status"))
@@ -2397,3 +2414,4 @@ class HunterTargetOutcomeReceiptTest {
         assertTrue(table.isNull("completeFamilyMaximum"))
     }
 }
+
