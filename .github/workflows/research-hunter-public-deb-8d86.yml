@@ -1,58 +1,120 @@
-name: SINTESYS public TPF excursions
+name: SINTESYS permanent public terminal regression (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
-    paths: ['.github/workflows/research-hunter-public-deb-8d86.yml']
+    paths:
+      - '.github/workflows/research-hunter-public-deb-8d86.yml'
 permissions:
   contents: read
-env:
-  OMP_NUM_THREADS: '1'
-  OPENBLAS_NUM_THREADS: '1'
-  MKL_NUM_THREADS: '1'
-  NUMBA_NUM_THREADS: '1'
-  PYTHONNOUSERSITE: '1'
-  PYTHONDONTWRITEBYTECODE: '1'
-  PIP_DISABLE_PIP_VERSION_CHECK: '1'
-  PIP_NO_INPUT: '1'
 jobs:
-  public-tpf:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == 'f2e88f088b6007174b7cef64386fa16c19fa40ff' && github.run_attempt == 1
+  public-terminal-fixture:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '1de308a1e86788946a412ad8e67f705c9885a169' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 9
+    timeout-minutes: 30
     steps:
-      - name: Fetch published TESS product 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Pin exact source and public regression inputs
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 146 --max-filesize 180000000 -o tess2018292075959-s0004-0000000025155310-0124-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2018292075959-s0004-0000000025155310-0124-s_tp.fits"
-          sha256sum tess2018292075959-s0004-0000000025155310-0124-s_tp.fits
-      - name: Retain verified download 1
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: public-excursion-0
-          path: tess2018292075959-s0004-0000000025155310-0124-s_tp.fits
-          retention-days: 1
-          if-no-files-found: error
-      - name: Fetch published TESS product 2
+          BASE=1de308a1e86788946a412ad8e67f705c9885a169
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          printf '%s\n' '.github/workflows/research-hunter-public-deb-8d86.yml' 'research/hunter-completion-8d86/AndroidPair.kt' 'research/hunter-science-d3fd/public-terminal-inputs.py' | sort > "$RUNNER_TEMP/expected"
+          git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
+          cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          cat <<'PINS' | sha256sum -c -
+          627c6a91b394299bc4a301c9a014e61d45068a8ad1b42805a586b8cddd4008dd  research/hunter-completion-8d86/AndroidPair.kt
+          7fc3f25d8b99484db2b9f1730d0a470ed334e635c061c71f7cc0eec31ca7679f  research/hunter-science-d3fd/public-terminal-inputs.py
+          7bc75d6136e47403648b036592db4574739472f233b690897c40b9a4b49c6694  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          b86a8337583276d374931bcd3bf751d26fc3a7c45e2bf20da5aa4f40292d2795  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
+          12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
+          PINS
+          python3 research/hunter-science-d3fd/public-terminal-inputs.py "$RUNNER_TEMP/public-fixture"
+      - name: Compile host runner and entire Kotlin app without APK
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 146 --max-filesize 180000000 -o tess2020294194027-s0031-0000000167549764-0198-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020294194027-s0031-0000000167549764-0198-s_tp.fits"
-          sha256sum tess2020294194027-s0031-0000000167549764-0198-s_tp.fits
-      - name: Retain verified download 2
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle')
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || { tail -n 25 "$RUNNER_TEMP/standalone-graph.log"; exit 1; }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          ! grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"
+          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || { grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_' "$RUNNER_TEMP/standalone-compile.log" | head -25; exit 1; }
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files
+          echo ACTUAL_APP_AND_UNIT_BYTECODE_READY_NO_APK
+          # Reuse the existing pinned Kotlin toolchain and host source compiler.
+          # Stop before every previous numerical experiment: compile only.
+          source <(sed '/^work=/,$d' research/hunter-science-d3fd/pixel.sh)
+          export K
+          export MODULES="$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"]+"/terminal-standalone-classpath.json"))["gradleUserHome"]+"/caches/modules-2/files-2.1")')"
+          export TRANSFORMS="$(dirname "$MODULES")/8.11.1/transforms"
+          test -d "$TRANSFORMS"
+          # The existing host script uses the historical JSON artifact.
+          jar="$MODULES/org.json/json/20240303/pinned/json-20240303.jar"
+          mkdir -p "$(dirname "$jar")"
+          url=https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar
+          curl --fail --silent --show-error --proto '=https' --max-time 60 -o "$jar" "$url"
+          curl --fail --silent --show-error --proto '=https' --max-time 20 -o "$jar.sha1" "$url.sha1"
+          printf '%s  %s\n' "$(cat "$jar.sha1")" "$jar" | sha1sum -c -
+          source <(sed '/^python3 research\/marginal-generator-predictive-v1\/prepare-marginal.py/,$d' research/hunter-replay-741/run.sh) "$RUNNER_TEMP/replay-compile"
+          bash research/hunter-completion-8d86/android-host.sh "$RUNNER_TEMP/replay-compile" "$RUNNER_TEMP/host"
+          # Reuse the same host test classpath and predeclared Android API 36.
+          t="$RUNNER_TEMP/host/android"
+          cp="$(cat "$t/runtime"):$t/runner.jar:$ANDROID_HOME/platforms/android-36/android.jar"
+          "$JAVA_HOME/bin/java" -Xmx1400m -cp "$K/*" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
+              -no-stdlib -no-reflect -jvm-target 17 -classpath "$cp" -Xfriend-paths="$work/engine.jar,$t/runner.jar" \
+              -d "$t/test.jar" research/hunter-completion-8d86/AndroidPair.kt
+          export ROBO="$RUNNER_TEMP/robo"
+          mkdir "$ROBO"
+          name=android-all-instrumented-16-robolectric-13921718-i7.jar
+          url=https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/$name
+          curl --fail --silent --show-error --proto '=https' --max-time 150 --max-filesize 300000000 -o "$ROBO/$name" "$url"
+          curl --fail --silent --show-error --proto '=https' --max-time 20 -o "$ROBO/$name.sha1" "$url.sha1"
+          printf '%s  %s\n' "$(cat "$ROBO/$name.sha1")" "$ROBO/$name" | sha1sum -c -
+          sha256sum "$ROBO/$name"
+          cat >"$t/OneTerminal.java" <<'JAVA'
+          import org.junit.runner.*;
+          public class OneTerminal {
+              public static void main(String[] args) throws Exception {
+                  Class<?> c=Class.forName("com.synthesis.service.worker.AndroidPair");
+                  Result r=new JUnitCore().run(Request.method(c,"fullPublicTerminalFixture"));
+                  if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){
+                      for(var f:r.getFailures())f.getException().printStackTrace();
+                      throw new IllegalStateException("ACTUAL_PUBLIC_TERMINAL_FIXTURE_FAILED");
+                  }
+              }
+          }
+          JAVA
+          "$JAVA_HOME/bin/javac" -cp "$cp:$t/test.jar" -d "$t" "$t/OneTerminal.java"
+          set -o pipefail
+          timeout 750s "$JAVA_HOME/bin/java" -Xmx3100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" \
+            -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
+            -Dpair.lib="$work/libastropy_bls.so" -cp "$t:$t/test.jar:$cp" OneTerminal | tee "$RUNNER_TEMP/terminal.log"
+          grep -q '^PUBLIC_TERMINAL_FIXTURE_COMPLETE .* NO_FAP$' "$RUNNER_TEMP/terminal.log"
+          no_apk_files
+      - name: Retain public target evidence and aggregate input receipts only
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: public-excursion-1
-          path: tess2020294194027-s0031-0000000167549764-0198-s_tp.fits
-          retention-days: 1
-          if-no-files-found: error
-      - name: Fetch published TESS product 3
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --proto '=https' --proto-redir '=https' --location --max-redirs 3 --max-time 146 --max-filesize 180000000 -o tess2020294194027-s0031-0000000350843855-0198-s_tp.fits "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast%3ATESS%2Fproduct%2Ftess2020294194027-s0031-0000000350843855-0198-s_tp.fits"
-          sha256sum tess2020294194027-s0031-0000000350843855-0198-s_tp.fits
-      - name: Retain verified download 3
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: public-excursion-2
-          path: tess2020294194027-s0031-0000000350843855-0198-s_tp.fits
-          retention-days: 1
-          if-no-files-found: error
+          name: public-terminal-15363900
+          path: |
+            ${{ runner.temp }}/terminal-output
+            ${{ runner.temp }}/terminal.log
+            ${{ runner.temp }}/public-fixture/source-receipt.json
+            ${{ runner.temp }}/public-fixture/fixture-receipt.json
+          retention-days: 7
+          if-no-files-found: warn
