@@ -1,4 +1,4 @@
-name: SINTESYS public Android ART FITS
+name: SINTESYS public DEB correlated proposals
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -15,8 +15,8 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: '1'
   PIP_NO_INPUT: '1'
 jobs:
-  public-android:
-    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '4b54046fd893934b7610a7edb49e68c983b8acca' && github.run_attempt == 1
+  public-deb:
+    if: github.repository == 'Xilonalpha/farafals' && github.event.before == '33584266831346d705f93fb347c07be6ccc8092c' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
@@ -26,85 +26,41 @@ jobs:
           fetch-depth: 1
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /app/src/main/cpp/astropy/bls.c
-            /app/src/main/cpp/astropy/bridge.c
-            /app/src/main/java/com/synthesis/data/remote/api/MastPortalAndGaiaApis.kt
-            /app/src/main/java/com/synthesis/data/remote/api/TapResponseValidation.kt
-            /app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
-            /app/src/main/java/com/synthesis/domain/model/exoplanet/PhotometricModels.kt
-            /app/src/main/java/com/synthesis/domain/model/exoplanet/PointLensMagnification.kt
-            /app/src/main/java/com/synthesis/domain/model/exoplanet/StellarTemplateModels.kt
-            /app/src/main/java/com/synthesis/domain/model/xilon/XilonModels.kt
-            /app/src/main/java/com/synthesis/engine/astrometry/AstrometryEngine.kt
-            /app/src/main/java/com/synthesis/engine/xilon/AstropyBls.kt
-            /app/src/main/java/com/synthesis/engine/xilon/CatalogEphemerisEvidence.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterBlsCheckpoint.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalSpace.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterChronologicalWindows.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterCoherentShadow.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterConditionalReview.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterCrossTrendReview.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterErrorSelection.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterFileSpectrum.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterFixedBoxHarmonicReview.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterHeldoutStack.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterJointTransitDiagnostic.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterNoiseEstimator.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterOccultationPhysics.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterPhysicalTransitProfile.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterReferenceTrend.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterSecondaryModelShift.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterSectorPlanner.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterSurveyCoverage.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterSweetReview.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterTceMatch.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterThirdAlias.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterTransitCoverageReview.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterWindowEvidence.kt
-            /app/src/main/java/com/synthesis/engine/xilon/HunterWotanReviewInput.kt
-            /app/src/main/java/com/synthesis/engine/xilon/MastPagedRows.kt
-            /app/src/main/java/com/synthesis/engine/xilon/PlanetHunterPolicy.kt
-            /app/src/main/java/com/synthesis/engine/xilon/RealVettingEngine.kt
-            /app/src/main/java/com/synthesis/engine/xilon/SapDilutionPolicy.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessApertureContamination.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessArchivePhotometry.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessEbSnapshot.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessPixelAudit.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessPixelCompanion.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TessProductIndex.kt
-            /app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt
-            /app/src/main/java/com/synthesis/engine/xilon/WotanBiweight.java
-            /app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
-            /app/src/main/java/com/synthesis/service/worker/HunterResumableTransport.kt
-            /repair_audit/lot101/sample.fits
-            /repair_audit/lot101/sector3.fits
-            /research/calibration-prospective/ExperimentalTerminal.kt
-            /research/marginal-generator-bootstrap-v1/prepare-bootstrap.py
-            /research/marginal-generator-predictive-v1/MarginalPredictivePilot.kt
-            /research/marginal-generator-predictive-v1/prepare-marginal.py
-            /research/native-window-status-standalone-v1/generate-status-copy.py
-            /repair_audit/lot106/tess2018234235059-s0002-0000000388104525-0121-s_lc.fits
-            /repair_audit/lot106/tess2018292075959-s0004-0000000388104525-0124-s_lc.fits
-            /research/hunter-replay-741/SOURCES.sha256
-            /research/hunter-replay-741/Edge.kt
-            /research/hunter-replay-741/circular.c
-            /research/hunter-completion-8d86/Pairs.kt
-            /research/hunter-completion-8d86/pairs.txt
-            /research/hunter-science-d3fd/dv.txt
-            /research/hunter-science-d3fd/pixel.sh
-            /research/hunter-science-d3fd/kotlin.sha256
-            /research/hunter-science-d3fd/pixel.sha256
-            /research/hunter-science-d3fd/PIXEL.txt
-            /research/hunter-science-d3fd/ArchiveArt.kt
-            /research/hunter-science-d3fd/art.sh
-            /research/hunter-science-d3fd/art.sha256
-            /research/hunter-science-d3fd/emulate.sh
-      - name: Run pinned public development data on standalone Android Runtime
+            /research/hunter-science-d3fd/ridge.py
+            /research/hunter-science-d3fd/condition.py
+            /research/deb-estimator-physical-comparison-v1/
+            /research/fpp-evidence-convergence-v1/
+            /research/fpp-deb-unit-parity-v1/
+            /research/fpp-deb-unit-parity-results-20261225/
+            /research/fpp-secondary-coverage-v1/
+            /research/fpp-secondary-coverage-results-20261225/
+            /repair_audit/planet_hunter/hunter-sensitivity-20261222/fpp-stability/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+      - name: Require exact archived prior and model
         run: |
-          export JAVA_HOME=$JAVA_HOME_21_X64
-          export PATH="$JAVA_HOME/bin:$PATH"
-          bash research/hunter-science-d3fd/art.sh art-public
+          set -euo pipefail
+          echo '502d9f53ef5be664ded6d465f9b16eaa9feeda1935277144ceb0e57da69a1d3d  research/hunter-science-d3fd/ridge.py' | sha256sum -c -
+          echo '9b2ea3c75f3e39fc5c79f3cde208c6befd75f841f7ac3946dfaf34f0540a93e6  research/fpp-deb-unit-parity-v1/SHA256SUMS.txt' | sha256sum -c -
+          sha256sum --status -c research/fpp-deb-unit-parity-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-secondary-coverage-v1/SHA256SUMS.txt
+          sha256sum --status -c research/fpp-evidence-convergence-v1/SHA256SUMS.txt
+          PYTHONPATH=research/fpp-secondary-coverage-v1 python -B -c 'import run_pair; run_pair.validate_inputs()'
+      - name: Install prior pinned dependencies
+        run: |
+          set -euo pipefail
+          umask 077
+          D="$RUNNER_TEMP/physical-deb-wheels"
+          mkdir "$D"
+          python -B research/fpp-secondary-coverage-v1/prepare_deps.py "$D/requirements.txt"
+          timeout 90s python -m pip download --index-url https://pypi.org/simple --no-deps --only-binary=:all: --dest "$D" 'triceratops==1.1.0' >"$D/install.log" 2>&1 || { echo PINNED_WHEEL_UNAVAILABLE; exit 1; }
+          echo "94c090b149fdc9b82d4f93f3f3c497ae4a77ebf638128d7458f2bdd170015b39  $D/triceratops-1.1.0-py3-none-any.whl" | sha256sum -c -
+          timeout 600s python -m pip install --index-url https://pypi.org/simple --no-deps --no-input -r "$D/requirements.txt" >>"$D/install.log" 2>&1 || { echo ARCHIVED_DEPENDENCIES_UNAVAILABLE; exit 1; }
+          timeout 60s python -m pip install --no-index --no-deps "$D/triceratops-1.1.0-py3-none-any.whl" >>"$D/install.log" 2>&1 || { echo PINNED_WHEEL_INSTALL_FAILED; exit 1; }
+          python -m pip check >>"$D/install.log" 2>&1 || { echo DEPENDENCY_CHECK_FAILED; exit 1; }
+      - name: Numerical contracts and fixed public model only
+        run: |
+          set -euo pipefail
+          python -B research/hunter-science-d3fd/ridge.py
+          timeout 420s python -B research/hunter-science-d3fd/ridge.py physical
