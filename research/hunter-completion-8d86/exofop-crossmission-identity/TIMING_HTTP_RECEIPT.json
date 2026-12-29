@@ -1,0 +1,16 @@
+{
+  "allowed_response_headers": [
+    {
+      "date": "Tue, 29 Dec 2026 14:04:39 GMT",
+      "status": "HTTP/1.1 200 OK"
+    },
+    {
+      "content-type": "text/plain",
+      "date": "Tue, 29 Dec 2026 14:04:41 GMT",
+      "status": "HTTP/2 200 "
+    }
+  ],
+  "body_sha256": "df1c4df99ef381a8000faef075eeab10e1396ecec4088337ccbdbb09905db056",
+  "bytes": 918013,
+  "original_headers_sha256": "b975213754e79da2f0fb9a39808e8424786c787ded01fe6cb70f84ffde9b1ea7"
+}

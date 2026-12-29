@@ -1,0 +1,115 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_independent_nulls": 0,
+  "exact_timing_snapshot_rows": 9564,
+  "independent_synthetic_signed_cycle_checks": 96,
+  "joined_KOI_events": 149,
+  "joined_reference_hosts": 138,
+  "new_photometry": 0,
+  "plan_sha256": "6c8fb02e6ec8e138c589a86fbaca7256cc932f02d0268d1cab025f4b7e4a0b80",
+  "protected_access": false,
+  "scope": "CROSSMISSION_CATALOGUE_EPHEMERIS_TO_TESS_HULL_METADATA_ONLY",
+  "summaries": [
+    {
+      "counts": {
+        "all_box_center_hull_A": 677,
+        "all_box_center_hull_B": 658,
+        "events": 125,
+        "events_all_box_at_least_one_A": 81,
+        "events_all_box_at_least_one_B": 79,
+        "events_all_box_both_at_least_one": 72,
+        "events_all_box_both_at_least_three": 47,
+        "events_all_box_both_hulls_evaluable": 122,
+        "events_nominal_at_least_one_A": 83,
+        "events_nominal_at_least_one_B": 80,
+        "events_nominal_both_at_least_one": 73,
+        "events_nominal_both_at_least_three": 48,
+        "events_nominal_both_hulls_evaluable": 125,
+        "events_possible_at_least_one_A": 82,
+        "events_possible_at_least_one_B": 79,
+        "events_possible_both_at_least_one": 72,
+        "events_possible_both_at_least_three": 47,
+        "events_possible_both_hulls_evaluable": 122,
+        "invalid_or_missing_timing_errors": 3,
+        "nominal_centers_A": 706,
+        "nominal_centers_B": 684,
+        "possible_centers_A": 681,
+        "possible_centers_B": 659
+      },
+      "disposition": "CANDIDATE",
+      "timing_box_width_minutes_at_hull_midpoint": {
+        "max": 6780.75264,
+        "median": 248.395248,
+        "min": 4.0280832
+      }
+    },
+    {
+      "counts": {
+        "all_box_center_hull_A": 0,
+        "all_box_center_hull_B": 1,
+        "events": 1,
+        "events_all_box_at_least_one_A": 0,
+        "events_all_box_at_least_one_B": 1,
+        "events_all_box_both_at_least_one": 0,
+        "events_all_box_both_at_least_three": 0,
+        "events_all_box_both_hulls_evaluable": 1,
+        "events_nominal_at_least_one_A": 0,
+        "events_nominal_at_least_one_B": 1,
+        "events_nominal_both_at_least_one": 0,
+        "events_nominal_both_at_least_three": 0,
+        "events_nominal_both_hulls_evaluable": 1,
+        "events_possible_at_least_one_A": 0,
+        "events_possible_at_least_one_B": 1,
+        "events_possible_both_at_least_one": 0,
+        "events_possible_both_at_least_three": 0,
+        "events_possible_both_hulls_evaluable": 1,
+        "nominal_centers_A": 0,
+        "nominal_centers_B": 1,
+        "possible_centers_A": 0,
+        "possible_centers_B": 1
+      },
+      "disposition": "CONFIRMED",
+      "timing_box_width_minutes_at_hull_midpoint": {
+        "max": 2.8746432,
+        "median": 2.8746432,
+        "min": 2.8746432
+      }
+    },
+    {
+      "counts": {
+        "all_box_center_hull_A": 166,
+        "all_box_center_hull_B": 162,
+        "events": 23,
+        "events_all_box_at_least_one_A": 12,
+        "events_all_box_at_least_one_B": 14,
+        "events_all_box_both_at_least_one": 10,
+        "events_all_box_both_at_least_three": 8,
+        "events_all_box_both_hulls_evaluable": 21,
+        "events_nominal_at_least_one_A": 13,
+        "events_nominal_at_least_one_B": 15,
+        "events_nominal_both_at_least_one": 11,
+        "events_nominal_both_at_least_three": 8,
+        "events_nominal_both_hulls_evaluable": 23,
+        "events_possible_at_least_one_A": 12,
+        "events_possible_at_least_one_B": 14,
+        "events_possible_both_at_least_one": 10,
+        "events_possible_both_at_least_three": 8,
+        "events_possible_both_hulls_evaluable": 21,
+        "invalid_or_missing_timing_errors": 2,
+        "nominal_centers_A": 173,
+        "nominal_centers_B": 170,
+        "possible_centers_A": 181,
+        "possible_centers_B": 177
+      },
+      "disposition": "FALSE POSITIVE",
+      "timing_box_width_minutes_at_hull_midpoint": {
+        "max": 25631.24544,
+        "median": 80.05824,
+        "min": 2.4560928
+      }
+    }
+  ],
+  "verified_product_hulls": 19973
+}
