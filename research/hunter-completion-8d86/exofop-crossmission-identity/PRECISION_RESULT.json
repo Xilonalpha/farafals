@@ -1,0 +1,179 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "cdpp_table_rows": 20000,
+  "certified_independent_nulls": 0,
+  "groups": {
+    "ALL_CANDIDATE": {
+      "counts": {
+        "at_least_one_proxy_range_entirely_below_7p1": 115,
+        "both_evaluable": 115,
+        "both_proxy_ranges_entirely_at_least_7p1": 0,
+        "both_proxy_ranges_possible_at_least_7p1": 0,
+        "evaluable_A": 115,
+        "evaluable_B": 115,
+        "events": 125,
+        "outside_duration_or_depth_unavailable": 10,
+        "proxy_range_entirely_at_least_7p1_A": 0,
+        "proxy_range_entirely_at_least_7p1_B": 0,
+        "proxy_range_entirely_below_7p1_A": 115,
+        "proxy_range_entirely_below_7p1_B": 115
+      },
+      "maximum_conditional_proxy": {
+        "A": 4.5872136487368484,
+        "B": 5.67906730619498
+      },
+      "median_conditional_proxy_range": {
+        "A": [
+          0.06672451736201887,
+          0.07371750310381744
+        ],
+        "B": [
+          0.07364549210251269,
+          0.0835756321705381
+        ]
+      },
+      "median_depth_ppm_for_both_nominal_proxy_7p1_context": [
+        8393.1301,
+        9647.923187753619
+      ]
+    },
+    "ALL_CONFIRMED": {
+      "counts": {
+        "at_least_one_proxy_range_entirely_below_7p1": 1,
+        "both_evaluable": 1,
+        "both_proxy_ranges_entirely_at_least_7p1": 0,
+        "both_proxy_ranges_possible_at_least_7p1": 0,
+        "evaluable_A": 1,
+        "evaluable_B": 1,
+        "events": 1,
+        "proxy_range_entirely_at_least_7p1_A": 0,
+        "proxy_range_entirely_at_least_7p1_B": 0,
+        "proxy_range_entirely_below_7p1_A": 1,
+        "proxy_range_entirely_below_7p1_B": 0
+      },
+      "maximum_conditional_proxy": {
+        "A": 0.0,
+        "B": 7.696657555371255
+      },
+      "median_conditional_proxy_range": {
+        "A": [
+          0.0,
+          0.0
+        ],
+        "B": [
+          7.096936579727078,
+          7.696657555371255
+        ]
+      },
+      "median_depth_ppm_for_both_nominal_proxy_7p1_context": null
+    },
+    "ALL_FALSE POSITIVE": {
+      "counts": {
+        "at_least_one_proxy_range_entirely_below_7p1": 19,
+        "both_evaluable": 19,
+        "both_proxy_ranges_entirely_at_least_7p1": 0,
+        "both_proxy_ranges_possible_at_least_7p1": 0,
+        "evaluable_A": 19,
+        "evaluable_B": 19,
+        "events": 23,
+        "outside_duration_or_depth_unavailable": 4,
+        "proxy_range_entirely_at_least_7p1_A": 0,
+        "proxy_range_entirely_at_least_7p1_B": 1,
+        "proxy_range_entirely_below_7p1_A": 19,
+        "proxy_range_entirely_below_7p1_B": 18
+      },
+      "maximum_conditional_proxy": {
+        "A": 3.9610784164274504,
+        "B": 14.999775479610095
+      },
+      "median_conditional_proxy_range": {
+        "A": [
+          0.07997794821855408,
+          0.08086060090106172
+        ],
+        "B": [
+          0.2191848807650866,
+          0.2740315457704636
+        ]
+      },
+      "median_depth_ppm_for_both_nominal_proxy_7p1_context": [
+        4125.9983264371685,
+        5568.3129043379195
+      ]
+    },
+    "PRIORITY_CANDIDATE": {
+      "counts": {
+        "at_least_one_proxy_range_entirely_below_7p1": 45,
+        "both_evaluable": 45,
+        "both_proxy_ranges_entirely_at_least_7p1": 0,
+        "both_proxy_ranges_possible_at_least_7p1": 0,
+        "evaluable_A": 45,
+        "evaluable_B": 45,
+        "events": 47,
+        "outside_duration_or_depth_unavailable": 2,
+        "proxy_range_entirely_at_least_7p1_A": 0,
+        "proxy_range_entirely_at_least_7p1_B": 0,
+        "proxy_range_entirely_below_7p1_A": 45,
+        "proxy_range_entirely_below_7p1_B": 45
+      },
+      "maximum_conditional_proxy": {
+        "A": 4.5872136487368484,
+        "B": 5.67906730619498
+      },
+      "median_conditional_proxy_range": {
+        "A": [
+          0.11965714301330799,
+          0.1347881584930576
+        ],
+        "B": [
+          0.12778424927142598,
+          0.14555485984651298
+        ]
+      },
+      "median_depth_ppm_for_both_nominal_proxy_7p1_context": [
+        6098.216840470446,
+        6829.014103563315
+      ]
+    },
+    "PRIORITY_FALSE POSITIVE": {
+      "counts": {
+        "at_least_one_proxy_range_entirely_below_7p1": 7,
+        "both_evaluable": 7,
+        "both_proxy_ranges_entirely_at_least_7p1": 0,
+        "both_proxy_ranges_possible_at_least_7p1": 0,
+        "evaluable_A": 7,
+        "evaluable_B": 7,
+        "events": 8,
+        "outside_duration_or_depth_unavailable": 1,
+        "proxy_range_entirely_at_least_7p1_A": 0,
+        "proxy_range_entirely_at_least_7p1_B": 0,
+        "proxy_range_entirely_below_7p1_A": 7,
+        "proxy_range_entirely_below_7p1_B": 7
+      },
+      "maximum_conditional_proxy": {
+        "A": 0.9344423676287676,
+        "B": 0.9528585509738721
+      },
+      "median_conditional_proxy_range": {
+        "A": [
+          0.3334874688202508,
+          0.39637304184183436
+        ],
+        "B": [
+          0.39334192729052625,
+          0.4820960324067305
+        ]
+      },
+      "median_depth_ppm_for_both_nominal_proxy_7p1_context": [
+        4067.316828850667,
+        4419.051931513443
+      ]
+    }
+  },
+  "new_photometry": 0,
+  "plan_sha256": "f18be612923fbc0788cafd311eac72c238985d0ce5c07c90aaba6d020cfc7e12",
+  "protected_access": false,
+  "scope": "REFERENCE_KOI_EVENT_SPECIFIC_CDPP_CONTEXT_NOT_DETECTION_LIMIT_OR_FAP"
+}
