@@ -1,0 +1,19 @@
+{
+  "FAP": null,
+  "finite": 69,
+  "input_sha256": "56580995c5f81b098c293cb0741110737ee7df25e40b0a19f1eb37d1c78231f1",
+  "kotlin_raw_sha256": "02848712bd2cdc32dd8b747788ab9f91fb05669884264e6b91e07b80ebe3dd36",
+  "max_absolute_error": {
+    "conditional_error": 2.721347452938616e-17,
+    "contrast": 4.579669976578771e-16,
+    "contrast_error": 2.3744027577432547e-17,
+    "depth": 4.3194614551822497e-16
+  },
+  "no_protected_access": true,
+  "numeric_values_matched": 1242,
+  "python_result_sha256": "57c8d0c2c00c3dee5ed0ad0d3a91443b05215b09303cc34ed7d1782e292b1642",
+  "requested": 81,
+  "scope": "ACTUAL_ORIGINAL_KOTLIN_PROFILE_AND_NORMAL_SOLVER_GROUPED_REFERENCE_PARITY_NOT_FAP",
+  "template_row_counts_matched": 405,
+  "unestimable": 12
+}
