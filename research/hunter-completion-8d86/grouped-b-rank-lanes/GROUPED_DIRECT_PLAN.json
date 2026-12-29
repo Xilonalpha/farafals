@@ -1,0 +1,68 @@
+{
+  "FAP": null,
+  "budget": "only clock not exactly matching previous grouped A seal: one standard direct clock x three existing reference models; reuse exact duplicate geometry for pass2 without rerunning; conditional B observation only",
+  "model_parameters_unchanged": [
+    [
+      0,
+      0.02
+    ],
+    [
+      0.0004,
+      0.02
+    ],
+    [
+      0.001,
+      0.08
+    ]
+  ],
+  "new_photometry_downloads": 0,
+  "phase_order_unchanged": [
+    0,
+    0.125,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "pinned_parent": "69721c0f15c6272c2deec0138e2dee263da13df6",
+  "prior_grouped_plan_sha256": "8f61eb81e991bab74bf2b18cced81da1a7d91efbbb77e2aaa46d30ceaf4f69bf",
+  "protected_access": false,
+  "rows": [
+    {
+      "durationHours": 1.7493755897132819,
+      "epochBtjd": 3937.2907361183115,
+      "exact_previous_geometry_aliases": [],
+      "grid_identity": "3de00ac61d5a5d19a9d840b942296a5706be309668e8d25f1dea6ac5219ce099",
+      "lane": "STANDARD_DIRECT",
+      "pass": 1,
+      "periodDays": 2.332500786284376,
+      "rank": 1,
+      "usesHoldoutFlux": false
+    },
+    {
+      "durationHours": 2.5750458137248398,
+      "epochBtjd": 3947.0593191023036,
+      "exact_previous_geometry_aliases": [
+        {
+          "durationHours": 2.5750458137248398,
+          "epochBtjd": 3947.0593191023036,
+          "lane": "NATIVE",
+          "pass": 2,
+          "periodDays": 13.733577673199145,
+          "rank": 1,
+          "rank_roster": "e9126557ce667351b87d7b9bdf6612cc0336161e3cc553137c0b5a0ec4eca933",
+          "review_sha256": "7a760f25453eb67ca1cb38580f928363e29596f1e77d34e72b850e28aa6008cf",
+          "seal_sha256": "e6473ac486e50f463703968d8ff1438b68b6876a311dac2716ab1c3f33587e50",
+          "usesHoldoutFlux": false
+        }
+      ],
+      "grid_identity": "d87288836edcb8c5f229e46ccf11db124ba81148abc46692afd0d987cda10847",
+      "lane": "STANDARD_DIRECT",
+      "pass": 2,
+      "periodDays": 13.733577673199145,
+      "rank": 1,
+      "usesHoldoutFlux": false
+    }
+  ],
+  "scope": "GROUPED_B_DIRECT_ROUTE_EXACT_IDENTITY_BINDING_NOT_CALIBRATION",
+  "source_receipt_sha256": "72e502fd45296d79520e4878dd3474bbd0dabd916053743a06ec460a5a56d3d8"
+}
