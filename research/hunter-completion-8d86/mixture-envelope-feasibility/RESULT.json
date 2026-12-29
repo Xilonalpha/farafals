@@ -1,0 +1,442 @@
+{
+  "calibrationEligible": false,
+  "combined_one_sided_confidence": 0.975,
+  "current_evidence": {
+    "any_achieved_FAP": null,
+    "certified_independent_nulls": 0,
+    "reason": "No demonstrated representative independent whole-family mixture sample or rigorously certified null prevalence.",
+    "reference_n": 10000,
+    "scoped_complete": 9978,
+    "scoped_positive": 0,
+    "scoped_unknown": 22,
+    "whole_family_complete_certified": 0,
+    "whole_family_unknown": 10000
+  },
+  "design_rows": [
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.05058010477568326,
+          "minimum_certified_null": 7
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.04383572295826903,
+          "minimum_certified_null": 10
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.0460263170060901,
+          "minimum_certified_null": 23
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.04433030134076499,
+          "minimum_certified_null": 60
+        }
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.00043810666670277817,
+      "required_null_prevalence_lower": 0.04381066667027782,
+      "worst_case_exceedances_k": 0
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.0762834424030036,
+          "minimum_certified_null": 9
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.06473079883089133,
+          "minimum_certified_null": 13
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.064701441078383,
+          "minimum_certified_null": 30
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.06452714620848156,
+          "minimum_certified_null": 83
+        }
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.0006379209204811412,
+      "required_null_prevalence_lower": 0.06379209204811412,
+      "worst_case_exceedances_k": 1
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.1970428159068049,
+          "minimum_certified_null": 17
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.18432549392431732,
+          "minimum_certified_null": 28
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.18660882618061944,
+          "minimum_certified_null": 72
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.18459384390400024,
+          "minimum_certified_null": 213
+        }
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.0018371635264789572,
+      "required_null_prevalence_lower": 0.1837163526478957,
+      "worst_case_exceedances_k": 9
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.3554690486320124,
+          "minimum_certified_null": 26
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.35612356309626503,
+          "minimum_certified_null": 47
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.3525882051947133,
+          "minimum_certified_null": 125
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.35049364724836923,
+          "minimum_certified_null": 385
+        }
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.003503753974539983,
+      "required_null_prevalence_lower": 0.3503753974539983,
+      "worst_case_exceedances_k": 22
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.6205947123829945,
+          "minimum_certified_null": 39
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.6180898551083676,
+          "minimum_certified_null": 73
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.6159898428103439,
+          "minimum_certified_null": 204
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.6131437908480741,
+          "minimum_certified_null": 648
+        }
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.006130305498941608,
+      "required_null_prevalence_lower": 0.6130305498941607,
+      "worst_case_exceedances_k": 44
+    },
+    {
+      "hypothetical_audits": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "mixture_n": 10000,
+      "mixture_tail_upper_98_75pct": 0.012247822942105554,
+      "required_null_prevalence_lower": 1.2247822942105553,
+      "worst_case_exceedances_k": 98
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.03876100335119725,
+          "minimum_certified_null": 6
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.03724733250726602,
+          "minimum_certified_null": 9
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.03828978830532253,
+          "minimum_certified_null": 20
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.0366018215426774,
+          "minimum_certified_null": 51
+        }
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.0003651022201801262,
+      "required_null_prevalence_lower": 0.03651022201801262,
+      "worst_case_exceedances_k": 0
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.06312394083001313,
+          "minimum_certified_null": 8
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.05759908510211478,
+          "minimum_certified_null": 12
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.05393470256024061,
+          "minimum_certified_null": 26
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.0539205931436771,
+          "minimum_certified_null": 71
+        }
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.0005316246041347962,
+      "required_null_prevalence_lower": 0.05316246041347962,
+      "worst_case_exceedances_k": 1
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.16475560572158476,
+          "minimum_certified_null": 15
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.15896746961581315,
+          "minimum_certified_null": 25
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.15356386562915064,
+          "minimum_certified_null": 61
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.1535024209850565,
+          "minimum_certified_null": 180
+        }
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.001531089312849065,
+      "required_null_prevalence_lower": 0.1531089312849065,
+      "worst_case_exceedances_k": 9
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.30043360172310957,
+          "minimum_certified_null": 23
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.3000021886562178,
+          "minimum_certified_null": 41
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.2951394579616228,
+          "minimum_certified_null": 107
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.29297632714786,
+          "minimum_certified_null": 326
+        }
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.002920113018801221,
+      "required_null_prevalence_lower": 0.2920113018801221,
+      "worst_case_exceedances_k": 22
+    },
+    {
+      "hypothetical_audits": [
+        {
+          "audited": 50,
+          "lower_prevalence": 0.5129888426348628,
+          "minimum_certified_null": 34
+        },
+        {
+          "audited": 100,
+          "lower_prevalence": 0.5135314392909271,
+          "minimum_certified_null": 63
+        },
+        {
+          "audited": 300,
+          "lower_prevalence": 0.5137884906684258,
+          "minimum_certified_null": 174
+        },
+        {
+          "audited": 1000,
+          "lower_prevalence": 0.5110958259558624,
+          "minimum_certified_null": 547
+        }
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.005109328096162076,
+      "required_null_prevalence_lower": 0.5109328096162076,
+      "worst_case_exceedances_k": 44
+    },
+    {
+      "hypothetical_audits": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "mixture_n": 12000,
+      "mixture_tail_upper_98_75pct": 0.010208622602897184,
+      "required_null_prevalence_lower": 1.0208622602897184,
+      "worst_case_exceedances_k": 98
+    }
+  ],
+  "exact_discrete_rank_checks": 70200,
+  "exact_synchronized_vector_rank_checks": 12600,
+  "fap": null,
+  "hypothetical_each_bound_confidence": 0.9875,
+  "low_alpha_naive_rank_counterexample": {
+    "calibration_n": 99,
+    "corrected_minimal_p": "1",
+    "exact_expression": "(99/100)^99",
+    "exact_null_rejection_probability": 0.3697296376497268,
+    "mixture_null_prevalence": "1/100",
+    "naive_nominal": "1/100",
+    "rank_cutoff": 1
+  },
+  "maximum_bound_violation": "0",
+  "protectedAccess": false,
+  "rank_budget_design": [
+    {
+      "certified_prevalence_lower_design": 0.05,
+      "maximum_fixed_threshold_worst_case_exceedances": 0,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 1,
+      "upper_mixture_tail": 0.00043810666670277817
+    },
+    {
+      "certified_prevalence_lower_design": 0.1,
+      "maximum_fixed_threshold_worst_case_exceedances": 3,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 4,
+      "upper_mixture_tail": 0.0009735948011177233
+    },
+    {
+      "certified_prevalence_lower_design": 0.25,
+      "maximum_fixed_threshold_worst_case_exceedances": 14,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 15,
+      "upper_mixture_tail": 0.0024969836546025266
+    },
+    {
+      "certified_prevalence_lower_design": 0.5,
+      "maximum_fixed_threshold_worst_case_exceedances": 34,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 35,
+      "upper_mixture_tail": 0.004953911431423494
+    },
+    {
+      "certified_prevalence_lower_design": 0.75,
+      "maximum_fixed_threshold_worst_case_exceedances": 55,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 56,
+      "upper_mixture_tail": 0.00740252256776796
+    },
+    {
+      "certified_prevalence_lower_design": 1.0,
+      "maximum_fixed_threshold_worst_case_exceedances": 77,
+      "mixture_n": 10000,
+      "scalar_tolerance_rth_largest_cutoff": 78,
+      "upper_mixture_tail": 0.009901171986565078
+    },
+    {
+      "certified_prevalence_lower_design": 0.05,
+      "maximum_fixed_threshold_worst_case_exceedances": 0,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 1,
+      "upper_mixture_tail": 0.0003651022201801262
+    },
+    {
+      "certified_prevalence_lower_design": 0.1,
+      "maximum_fixed_threshold_worst_case_exceedances": 4,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 5,
+      "upper_mixture_tail": 0.0009396419354440049
+    },
+    {
+      "certified_prevalence_lower_design": 0.25,
+      "maximum_fixed_threshold_worst_case_exceedances": 17,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 18,
+      "upper_mixture_tail": 0.0024001481434753782
+    },
+    {
+      "certified_prevalence_lower_design": 0.5,
+      "maximum_fixed_threshold_worst_case_exceedances": 42,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 43,
+      "upper_mixture_tail": 0.004914667254655375
+    },
+    {
+      "certified_prevalence_lower_design": 0.75,
+      "maximum_fixed_threshold_worst_case_exceedances": 69,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 70,
+      "upper_mixture_tail": 0.007499896777865638
+    },
+    {
+      "certified_prevalence_lower_design": 1.0,
+      "maximum_fixed_threshold_worst_case_exceedances": 95,
+      "mixture_n": 12000,
+      "scalar_tolerance_rth_largest_cutoff": 96,
+      "upper_mixture_tail": 0.00993065638606697
+    }
+  ],
+  "scope": "MATHEMATICAL_FEASIBILITY_ONLY_UNADOPTED_NO_ASTRONOMICAL_FAP",
+  "target": 0.01,
+  "uncorrected_exact_counterexample": {
+    "actual_exact_null_rejection": "387/512",
+    "contaminant": [
+      "0",
+      "1/2",
+      "1/2"
+    ],
+    "corrected_bound": "1",
+    "mixture_null_prevalence": "1/4",
+    "n": 3,
+    "null": [
+      "0",
+      "0",
+      "1"
+    ],
+    "rank_cutoff": 3,
+    "uncorrected_nominal": "3/4"
+  }
+}

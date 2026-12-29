@@ -1,0 +1,20 @@
+{
+  "scope": "ACTUAL_FULL_APP_AND_UNIT_KOTLIN_COMPILE_AND_FOCUSED_RECEIPT_REGRESSION_NO_SCIENTIFIC_CALIBRATION",
+  "commit": "c179114e3861663370240386a553a4f0f0b3349d",
+  "workflow_run": 52432639709,
+  "job": 162195754349,
+  "github_url": "https://github.com/Xilonalpha/farafals/actions/runs/52432639709/job/162195754349",
+  "conclusion": "success",
+  "source_scope_and_pins": "success",
+  "actual_compiled_classpath_sha256": "3cab6b7396566cc22b02fafffa22e9db5c688bf5ad206d60090fd2a567f210f0",
+  "actual_compiled_classpath_entries": 141,
+  "actual_compiled_new_tests_passed": 3,
+  "actual_compiled_existing_operational_gate_tests_passed": 1,
+  "actual_compiled_field_marker": "ACTUAL_COMPILED_FIELD_RECEIPT_3_OF_3_PASS",
+  "actual_compiled_operational_marker": "ACTUAL_COMPILED_PRIOR_OPERATIONAL_GATE_PASS",
+  "no_apk_marker": "NO_APK_NO_PROVIDER_NO_SCIENTIFIC_CALIBRATION",
+  "github_log_sha256": "ad42f927655786e427b10b11309a799040b3af234e9ab109387a2bdc1fc52d8e",
+  "fap": null,
+  "calibrationEligible": false,
+  "protectedAccess": false
+}
