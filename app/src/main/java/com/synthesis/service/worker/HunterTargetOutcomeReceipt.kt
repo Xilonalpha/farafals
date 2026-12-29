@@ -2095,20 +2095,26 @@ internal object HunterTargetOutcomeReceipt {
         for(key in listOf("toi","confirmed","exoMastTce","exofopCtoiCount","exofopCtoiStatus"))
             catalogSummary.put(key,catalog.opt(key)?:JSONObject.NULL)
         val pixels=arrayObjects(spatial.optJSONArray("pixels"))?:return null
-        // An explicitly unavailable field review is evidence to retain, not a
-        // completed empty catalog. The real worker emits no catalogs array on
-        // this path. Preserve the unknown roster as null in the summary; the
-        // operational endpoint still requires a complete positional scope.
-        val fields=if(field.has("catalogs")&&!field.isNull("catalogs"))
-            arrayObjects(field.optJSONArray("catalogs"))?:return null
-        else if(field.optString("status")=="UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK")null
-        else return null
+        // The real field producer has three explicit unavailable outcomes.
+        // Retaining that raw receipt is not a successful provider check.
+        val fieldStatus=field.optString("status")
+        val unavailableField=fieldStatus in setOf("TIC_COORDINATES_UNAVAILABLE",
+            "TIMEOUT_NOT_A_NEGATIVE_CATALOG_CHECK","UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK")
+        val fields=when {
+            unavailableField -> {
+                if(field.has("catalogs")&&!field.isNull("catalogs"))return null
+                null
+            }
+            fieldStatus=="POSITIONAL_SCREENING_ONLY" ->
+                arrayObjects(field.optJSONArray("catalogs"))?:return null
+            else -> return null
+        }
         return JSONObject().put("candidateBytesSha256",digest).put("catalogDisposition",disposition)
             .put("alertEligible",eligible).put("geometry",geometry).put("B_supported",row.opt("B_supported"))
             .put("B_covered",row.opt("B_covered")).put("catalogCoverage",catalogSummary)
             .put("spatialIdentitySha256",spatial.opt("identitySha256")).put("spatialStatus",spatial.opt("status"))
-            .put("fieldStatus",field.opt("status")).put("fieldCrowdingStatus",field.opt("crowdingStatus"))
-            .put("fieldGaiaRosterSha256",field.opt("gaiaRosterSha256"))
+            .put("fieldStatus",fieldStatus).put("fieldCrowdingStatus",field.opt("crowdingStatus")?:JSONObject.NULL)
+            .put("fieldGaiaRosterSha256",field.opt("gaiaRosterSha256")?:JSONObject.NULL)
             .put("pixelStatusReceipts",JSONArray(pixels.map{p->JSONObject().put("sector",p.opt("sector"))
                 .put("status",p.opt("status")).put("pairedLightCurveSha256",p.opt("pairedLightCurveSha256"))
                 .put("targetPixelSha256",p.opt("targetPixelSha256"))}))
@@ -3086,6 +3092,12 @@ internal object HunterTargetOutcomeReceipt {
                     return left!=null&&right!=null&&left.size==right.size&&left.indices.all{
                         sameObjects(left[it],right[it],keys)}
                 }
+                // Explicit unknown rosters can match for raw custody only;
+                // the independent provider-completeness gate above still fails.
+                val fieldCatalogsMatch = (raw?.has("fieldCatalogs")==true&&raw.isNull("fieldCatalogs")&&
+                    spatial?.has("fieldCatalogs")==true&&spatial.isNull("fieldCatalogs")) ||
+                    sameRows(raw?.optJSONArray("fieldCatalogs"),spatial?.optJSONArray("fieldCatalogs"),
+                        listOf("catalog","status","providerScopeReachedEnd"))
                 if(proof?.optString("candidateProofStatus")!="RAW_CANDIDATE_BYTES_AND_OPERATING_SCOPE_VERIFIED"||
                     raw==null||raw.optString("candidateBytesSha256")!=candidate?.optString("candidateBytesSha256")||
                     raw.optString("catalogDisposition")!=disposition||raw.opt("alertEligible")!=eligible||
@@ -3097,8 +3109,7 @@ internal object HunterTargetOutcomeReceipt {
                     !sameObjects(raw,spatial,listOf("fieldStatus","fieldCrowdingStatus","fieldGaiaRosterSha256"))||
                     !sameRows(raw.optJSONArray("pixelStatusReceipts"),spatial?.optJSONArray("pixelStatusReceipts"),
                         listOf("sector","status","pairedLightCurveSha256","targetPixelSha256"))||
-                    !sameRows(raw.optJSONArray("fieldCatalogs"),spatial?.optJSONArray("fieldCatalogs"),
-                        listOf("catalog","status","providerScopeReachedEnd")))
+                    !fieldCatalogsMatch)
                     why.add("PREHISTORY_RAW_CANDIDATE_VERIFICATION_UNAVAILABLE")
                 else refsNeeded.add(proofRef)
                 if(candidate==null||candidate.optLong("tic")!=tic||exactInt(candidate.opt("pass"))!=pass||
