@@ -46,6 +46,10 @@ public final class CtoiResearchJUnit {
     Result gr=new JUnitCore().run(gt);
     if(!gr.wasSuccessful()||gr.getRunCount()!=3||gr.getIgnoreCount()!=0||gr.getAssumptionFailureCount()!=0){gr.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("GAIA_FIELD_OPERAND_REGRESSION_FAILED");}
     total+=gr.getRunCount();System.out.println("ACTUAL_COMPILED_GAIA_FIELD_OPERAND_TESTS "+gr.getRunCount()+" PASS");
+    Class<?> rt=Class.forName(pkg+"HunterResidualMaskCustodyTest");origin(rt,Path.of(args[1]));
+    Result rr=new JUnitCore().run(rt);
+    if(!rr.wasSuccessful()||rr.getRunCount()!=3||rr.getIgnoreCount()!=0||rr.getAssumptionFailureCount()!=0){rr.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("RESIDUAL_MASK_CUSTODY_REGRESSION_FAILED");}
+    total+=rr.getRunCount();System.out.println("ACTUAL_COMPILED_RESIDUAL_MASK_CUSTODY_TESTS "+rr.getRunCount()+" PASS");
     Class<?> prior=Class.forName(pkg+"HunterTargetOutcomeReceiptTest");origin(prior,Path.of(args[1]));
     Result r=new JUnitCore().run(Request.method(prior,"standardEarlyGateBinaryOnlyWithExactRosterGridAndAllDeclaredLanes"));
     if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){r.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("PRIOR_TERMINAL_GATE_REGRESSION_FAILED");}

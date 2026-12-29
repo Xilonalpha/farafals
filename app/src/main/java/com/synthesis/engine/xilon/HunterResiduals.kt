@@ -140,12 +140,17 @@ internal object HunterResiduals {
     const val MIN_RETAINED_FRACTION = 0.65
     enum class ResidualGate { WITHIN, FEW_CADENCES, LOW_RETENTION, NO_REMOVAL, SHORT_SPAN, NO_PROGRESS }
 
-    fun residualGate(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): ResidualGate = when {
-        next.size < MIN_RETAINED -> ResidualGate.FEW_CADENCES
-        next.size < MIN_RETAINED_FRACTION * originalSize -> ResidualGate.LOW_RETENTION
-        next.size >= originalSize -> ResidualGate.NO_REMOVAL
-        !(next.last().btjd - next.first().btjd > 3) -> ResidualGate.SHORT_SPAN
-        prev.size - next.size < 2 -> ResidualGate.NO_PROGRESS
+    fun residualGate(next: List<RawFitsCadence>, prev: List<RawFitsCadence>, originalSize: Int): ResidualGate =
+        residualGateFromOperands(next.size,prev.size,originalSize,
+            if(next.isEmpty())null else next.last().btjd-next.first().btjd)
+
+    /** Same ordered gates, with actual scalar operands usable for research readback. */
+    fun residualGateFromOperands(nextSize:Int,previousSize:Int,originalSize:Int,spanDays:Double?):ResidualGate = when {
+        nextSize < MIN_RETAINED -> ResidualGate.FEW_CADENCES
+        nextSize < MIN_RETAINED_FRACTION * originalSize -> ResidualGate.LOW_RETENTION
+        nextSize >= originalSize -> ResidualGate.NO_REMOVAL
+        !(spanDays!=null && spanDays>3) -> ResidualGate.SHORT_SPAN
+        previousSize-nextSize<2 -> ResidualGate.NO_PROGRESS
         else -> ResidualGate.WITHIN
     }
 
@@ -161,14 +166,28 @@ internal object HunterResiduals {
         apply(rows,masks,{})
 
     /** Same exact masking predicate/order, with cancellation for source replay. */
+    private fun matchesMask(row:RawFitsCadence,e:HunterEphemeris):Boolean {
+        val t=row.btjd-e.epochBtjd
+        return abs(t-round(t/e.periodDays)*e.periodDays)<=minOf(e.durationHours/24,e.periodDays/8)
+    }
+
     fun apply(rows:List<RawFitsCadence>,masks:List<HunterEphemeris>,checkActive:()->Unit):List<RawFitsCadence> =
         rows.filterIndexed { index,row ->
             if((index and 2047)==0)checkActive()
-            masks.none { e ->
-                val t = row.btjd - e.epochBtjd
-                abs(t - round(t / e.periodDays) * e.periodDays) <= minOf(e.durationHours / 24, e.periodDays / 8)
-            }
+            masks.none { e -> matchesMask(row,e) }
         }.also{checkActive()}
+
+    /** Actual first matching mask index (or -1): same short-circuit order, no new mask. */
+    fun apply(rows:List<RawFitsCadence>,masks:List<HunterEphemeris>,checkActive:()->Unit,
+        retain:((Int,RawFitsCadence,Int)->Unit)?):List<RawFitsCadence> {
+        if(retain==null)return apply(rows,masks,checkActive)
+        return rows.filterIndexed { index,row ->
+            if((index and 2047)==0)checkActive()
+            val first=masks.indexOfFirst { e -> matchesMask(row,e) }
+            retain(index,row,first)
+            first<0
+        }.also{checkActive()}
+    }
 
     fun usable(residual: List<RawFitsCadence>, originalSize: Int): Boolean =
         residual.size >= MIN_RETAINED && residual.size >= MIN_RETAINED_FRACTION * originalSize &&

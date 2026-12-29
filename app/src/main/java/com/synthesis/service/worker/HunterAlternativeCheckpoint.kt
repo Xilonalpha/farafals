@@ -1125,3 +1125,131 @@ internal fun evaluateNativeTrial(
         .put("B_controlCoverage",validation.hasControlCoverage)
         .put("A_morphologyPass",av).put("B_morphologyPass",bv)
 }
+
+/** Actual cumulative mask membership in original row order. No data are refitted.
+ * Raw A/B products remain the reconstruction source; this is a compact commitment. */
+internal class HunterResidualMaskCapture(private val maskCount:Int) {
+    private val digest=MessageDigest.getInstance("SHA-256")
+    private val bytes=ByteBuffer.allocate(16)
+    private val counts=IntArray(maskCount)
+    private var visited=0
+    private var retained=0
+    fun retain(index:Int,row:RawFitsCadence,firstMask:Int) {
+        require(index==visited&&firstMask in -1 until maskCount)
+        bytes.clear();bytes.putInt(index).putInt(firstMask).putLong(row.btjd.toRawBits())
+        digest.update(bytes.array());visited++
+        if(firstMask<0)retained++ else counts[firstMask]++
+    }
+    fun receipt(original:List<RawFitsCadence>,previous:List<RawFitsCadence>,next:List<RawFitsCadence>,
+        gate:com.synthesis.engine.xilon.HunterResiduals.ResidualGate,check:()->Unit):JSONObject {
+        require(visited==original.size&&retained==next.size&&counts.sum().toLong()+retained==visited.toLong())
+        val first=next.firstOrNull()?.btjd;val last=next.lastOrNull()?.btjd
+        val span=if(first!=null&&last!=null)last-first else null
+        fun raw(x:Double?):Any=x?.toRawBits()?.toString()?:JSONObject.NULL
+        return JSONObject().put("scope","ACTUAL_CUMULATIVE_MASK_MEMBERSHIP_NOT_FAP")
+            .put("layout","BIG_ENDIAN_ORIGINAL_INDEX32_FIRST_MATCHED_MASK32_BTJD_RAW64_V1")
+            .put("originalRows",original.size).put("previousRows",previous.size).put("remainingRows",next.size)
+            .put("firstRemainingBtjdBits",raw(first)).put("lastRemainingBtjdBits",raw(last)).put("remainingSpanDaysBits",raw(span))
+            .put("firstMatchCounts",org.json.JSONArray(counts.toList())).put("membershipSha256",digest.digest().joinToString(""){"%02x".format(it)})
+            .put("originalCadenceOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(original,check))
+            .put("previousCadenceOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(previous,check))
+            .put("remainingCadenceOrderSha256",HunterTargetOutcomeReceipt.cadenceOrderSha256(next,check))
+            .put("gate",gate.name).put("calibrationEligible",false)
+    }
+}
+
+internal fun validResidualMaskOperands(e:JSONObject,maskCount:Int):Boolean {
+    fun raw(k:String):Double? {require(e.has(k));if(e.isNull(k))return null
+        val s=e.get(k) as String;val bits=s.toLong();require(bits.toString()==s);return Double.fromBits(bits)}
+    return try {
+        require(e.getString("scope")=="ACTUAL_CUMULATIVE_MASK_MEMBERSHIP_NOT_FAP"&&
+            e.getString("layout")=="BIG_ENDIAN_ORIGINAL_INDEX32_FIRST_MATCHED_MASK32_BTJD_RAW64_V1"&&
+            e.get("calibrationEligible")==false&&maskCount>0)
+        val original=checkNotNull(rankCount(e,"originalRows"));val previous=checkNotNull(rankCount(e,"previousRows"))
+        val next=checkNotNull(rankCount(e,"remainingRows"))
+        require(previous<=original&&next<=previous)
+        val counts=e.getJSONArray("firstMatchCounts");require(counts.length()==maskCount)
+        var removed=0L
+        for(i in 0 until maskCount) {
+            val x=counts.get(i) as Number;val d=x.toDouble()
+            require(d.isFinite()&&d>=0&&d<=Int.MAX_VALUE&&d==d.toInt().toDouble());removed+=d.toInt()
+        }
+        require(removed+next==original.toLong()&&listOf("membershipSha256","originalCadenceOrderSha256",
+            "previousCadenceOrderSha256","remainingCadenceOrderSha256").all{e.optString(it).matches(Regex("[0-9a-f]{64}"))})
+        val first=raw("firstRemainingBtjdBits");val last=raw("lastRemainingBtjdBits");val span=raw("remainingSpanDaysBits")
+        if(next==0)require(first==null&&last==null&&span==null)
+        else require(first!=null&&last!=null&&span!=null&&first.isFinite()&&last.isFinite()&&last>=first&&
+            (if(next==1)first==last else last>first)&&span.toRawBits()==(last-first).toRawBits())
+        require(e.getString("gate")==com.synthesis.engine.xilon.HunterResiduals.residualGateFromOperands(
+            next,previous,original,span).name)
+        true
+    }catch(_:Exception){false}
+}
+
+/** Link every newly retained residual transition to the actual before/after grid
+ * cadence order and cumulative mask digest. Older absent operands remain absent. */
+internal fun verifyResidualTransitionBindings(record:JSONObject):Boolean {
+    return try {
+        // A pre-extension receipt may lack the trace; do not pretend it has
+        // new evidence and do not break historical custody compatibility.
+        val trace=record.optJSONObject("analysisLaneTrace")?:return !record.has("analysisLaneTrace")
+        val lanes=trace.getJSONArray("lanes")
+        val grids=record.getJSONArray("completedGrids")
+        val gridRows=(0 until grids.length()).map{grids.getJSONObject(it)}
+        val laneRows=(0 until lanes.length()).map{lanes.getJSONObject(it)}
+        val transitions=laneRows.filter{it.optString("lane")=="RESIDUAL_CONTINUATION"&&it.optString("status")=="MASK_DATA_POLICY_EVALUATED"}.sortedBy{it.getInt("pass")}
+        val seen=mutableSetOf<Int>()
+        var previousTransition:JSONObject?=null
+        for(row in transitions) {
+            val p=row.getInt("pass");require(p>0&&seen.add(p))
+            val d=row.getJSONObject("detail")
+            val e=d.optJSONObject("maskResearchEvidence")?:continue // cannot retroactively certify legacy
+            require(e.getString("scope")=="ACTUAL_RESIDUAL_TRANSITION_NOT_FAP"&&e.get("calibrationEligible")==false&&
+                e.getInt("pass")==p&&e.getInt("maskCount")==p)
+            val a=e.getJSONObject("A");val b=e.getJSONObject("B")
+            require(validResidualMaskOperands(a,p)&&validResidualMaskOperands(b,p))
+            for((side,operand) in listOf("A" to a,"B" to b)) {
+                require(d.getInt("remaining$side")==operand.getInt("remainingRows")&&d.getString("gate$side")==operand.getString("gate"))
+                if(p==1)require(operand.getInt("originalRows")==operand.getInt("previousRows")&&
+                    operand.getString("originalCadenceOrderSha256")==operand.getString("previousCadenceOrderSha256"))
+                val prev=previousTransition?.optJSONObject(side)
+                if(prev!=null&&previousTransition?.optInt("pass")==p-1)
+                    require(prev.getInt("remainingRows")==operand.getInt("previousRows")&&
+                        prev.getString("remainingCadenceOrderSha256")==operand.getString("previousCadenceOrderSha256")&&
+                        prev.getString("originalCadenceOrderSha256")==operand.getString("originalCadenceOrderSha256"))
+            }
+            val maskRoster=e.getJSONArray("maskSequence")
+            require(maskRoster.length()==p&&HunterTargetOutcomeReceipt.canonicalEvidenceSha256(maskRoster)==e.getString("maskSequenceSha256")&&
+                HunterTargetOutcomeReceipt.canonicalEvidenceSha256(maskRoster.getJSONObject(p-1))==
+                    HunterTargetOutcomeReceipt.canonicalEvidenceSha256(d.getJSONObject("maskBits")))
+            val prior=org.json.JSONArray((0 until p-1).map{maskRoster.getJSONObject(it)})
+            require(HunterTargetOutcomeReceipt.canonicalEvidenceSha256(prior)==e.getString("previousMaskSequenceSha256"))
+            if(previousTransition?.optInt("pass")==p-1)
+                require(previousTransition?.optString("maskSequenceSha256")==e.getString("previousMaskSequenceSha256"))
+            val current=gridRows.filter{it.getInt("pass")==p}
+            require(current.isNotEmpty())
+            fun bind(grid:JSONObject,op:JSONObject,prefix:String,countField:String,shaField:String,maskSha:String) {
+                val g=grid.getJSONObject("gridExecutionScope")
+                require(g.getString("appliedMaskSequenceSha256")==maskSha&&
+                    g.getInt("residual${prefix}Cadences")==op.getInt(countField)&&
+                    g.getString("residual${prefix}CadenceOrderSha256")==op.getString(shaField))
+            }
+            current.forEach{g->
+                bind(g,a,"Discovery","previousRows","previousCadenceOrderSha256",e.getString("previousMaskSequenceSha256"))
+                bind(g,b,"Validation","previousRows","previousCadenceOrderSha256",e.getString("previousMaskSequenceSha256"))
+            }
+            val next=gridRows.filter{it.getInt("pass")==p+1}
+            val continuation=a.getString("gate")=="WITHIN"&&b.getString("gate")=="WITHIN"
+            val end=laneRows.single{it.optString("lane")=="PASS_BRANCH_END"&&it.getInt("pass")==p}
+            require(end.getString("status")==if(continuation)"RESIDUAL_CONTINUES" else "WORKER_BRANCH_RETURNED")
+            require(end.getJSONObject("detail").getString("reason")==if(continuation)"RESIDUAL_MASK_POLICY_WITHIN" else "RESIDUAL_INSUFFICIENT")
+            if(!continuation)require(next.isEmpty())
+            next.forEach{g->
+                bind(g,a,"Discovery","remainingRows","remainingCadenceOrderSha256",e.getString("maskSequenceSha256"))
+                bind(g,b,"Validation","remainingRows","remainingCadenceOrderSha256",e.getString("maskSequenceSha256"))
+            }
+            previousTransition=e
+        }
+        true
+    }catch(_:Exception){false}
+}

@@ -588,6 +588,7 @@ internal class HunterResearchCustodyCapture private constructor(
                 shaPattern.matches(record.optString("relatedPrecommitSha256")) &&
                 record.isNull("pendingGrid"), "NONTERMINAL_RECEIPT")
             if(candidateHostPair!=null)verifyCandidateHostCatalogueBindings(record,JSONArray(catalogueResponses.values.toList()))
+            requireEvidence(verifyResidualTransitionBindings(record),"RESIDUAL_TRANSITION_BINDING_MISMATCH")
             verifyNativeStatusLinks(record,checkActive)
             // Bound all linked grid bytes before either streaming verifier reads them.
             val declared = record.optJSONArray("completedGrids") ?: throw IOException("MISSING_GRID_ROSTER")

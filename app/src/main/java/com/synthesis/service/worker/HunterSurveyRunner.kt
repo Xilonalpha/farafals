@@ -2782,8 +2782,13 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             state.analysisTrace.note("RESIDUAL_CONTINUATION","STARTED_OUTCOME_UNRESOLVED")
             masks += mask
-            val nextA = HunterResiduals.apply(a.data, masks)
-            val nextB = HunterResiduals.apply(holdout.data, masks)
+            val captureA=if(state.researchCapture!=null)HunterResidualMaskCapture(masks.size) else null
+            val captureB=if(state.researchCapture!=null)HunterResidualMaskCapture(masks.size) else null
+            val maskContextCheck={cadenceContext.ensureActive();state.checkActive()}
+            val nextA=if(captureA==null)HunterResiduals.apply(a.data,masks)
+                else HunterResiduals.apply(a.data,masks,maskContextCheck,captureA::retain)
+            val nextB=if(captureB==null)HunterResiduals.apply(holdout.data,masks)
+                else HunterResiduals.apply(holdout.data,masks,maskContextCheck,captureB::retain)
             val gateA = HunterResiduals.residualGate(nextA, residualA, a.data.size)
             val gateB = HunterResiduals.residualGate(nextB, independent, holdout.data.size)
             state.analysisTrace.note("RESIDUAL_CONTINUATION","MASK_DATA_POLICY_EVALUATED",JSONObject().put("gateA",gateA.name).put("gateB",gateB.name).put("remainingA",nextA.size).put("remainingB",nextB.size)
@@ -2793,7 +2798,27 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("maskBits",JSONObject().put("tic",mask.tic)
                     .put("periodBits",mask.periodDays.toRawBits().toString())
                     .put("epochBits",mask.epochBtjd.toRawBits().toString())
-                    .put("durationHoursBits",mask.durationHours.toRawBits().toString())))
+                    .put("durationHoursBits",mask.durationHours.toRawBits().toString()))
+                .also { detail ->
+                    if(captureA!=null&&captureB!=null) {
+                        val maskSequence=org.json.JSONArray(masks.map { e -> JSONObject()
+                            .put("tic",e.tic).put("periodBits",e.periodDays.toRawBits().toString())
+                            .put("epochBits",e.epochBtjd.toRawBits().toString())
+                            .put("durationHoursBits",e.durationHours.toRawBits().toString()) })
+                        val previousSequence=org.json.JSONArray((0 until maskSequence.length()-1).map{maskSequence.getJSONObject(it)})
+                        val ar=captureA.receipt(a.data,residualA,nextA,gateA,maskContextCheck)
+                        val br=captureB.receipt(holdout.data,independent,nextB,gateB,maskContextCheck)
+                        require(validResidualMaskOperands(ar,masks.size)&&validResidualMaskOperands(br,masks.size)&&
+                            ar.getString("previousCadenceOrderSha256")==passCadenceOrderA&&
+                            br.getString("previousCadenceOrderSha256")==passCadenceOrderB)
+                        detail.put("maskResearchEvidence",JSONObject().put("scope","ACTUAL_RESIDUAL_TRANSITION_NOT_FAP")
+                            .put("calibrationEligible",false).put("pass",pass).put("maskCount",masks.size)
+                            .put("maskSequence",maskSequence)
+                            .put("maskSequenceSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(maskSequence))
+                            .put("previousMaskSequenceSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(previousSequence))
+                            .put("A",ar).put("B",br))
+                    }
+                })
             if (gateA != HunterResiduals.ResidualGate.WITHIN || gateB != HunterResiduals.ResidualGate.WITHIN)
                 return terminal(Kind.RESIDUAL_INSUFFICIENT, JSONObject().put("scope", "RESIDUAL_NOT_SEARCHED")
                     .put("reason", "MASK_DATA_POLICY").put("nextPass", pass + 1)

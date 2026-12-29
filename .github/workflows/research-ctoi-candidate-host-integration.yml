@@ -1,4 +1,4 @@
-name: Research Gaia field operand custody (no APK)
+name: Research residual transition custody (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compile-research-candidate-host:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'f1cf7dec75d7794907acd488c727ff4a19c43475' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'b1d99f56210b6d1a86d7303840ec63bedd8bdaab' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,41 +18,45 @@ jobs:
       - name: Verify exact branch scope and immutable inputs
         run: |
           set -euo pipefail
-          BASE=f1cf7dec75d7794907acd488c727ff4a19c43475
+          BASE=b1d99f56210b6d1a86d7303840ec63bedd8bdaab
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           cat > "$RUNNER_TEMP/expected" <<'PATHS'
           .github/workflows/research-ctoi-candidate-host-integration.yml
-          app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
+          app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+          app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
+          app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
           app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          app/src/test/java/com/synthesis/service/worker/HunterGaiaFieldOperandsTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterResidualMaskCustodyTest.kt
           research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          research/hunter-completion-8d86/terminal-spatial-capture/INDEPENDENT.json
-          research/hunter-completion-8d86/terminal-spatial-capture/LOCAL_TESTS.log
-          research/hunter-completion-8d86/terminal-spatial-capture/PREPARED.json
-          research/hunter-completion-8d86/terminal-spatial-capture/REPORT.md
-          research/hunter-completion-8d86/terminal-spatial-capture/ReplayArchivedSpatial.kt
-          research/hunter-completion-8d86/terminal-spatial-capture/extract.py
-          research/hunter-completion-8d86/terminal-spatial-capture/independent_spatial.py
-          research/hunter-completion-8d86/terminal-spatial-capture/prepare.py
+          research/hunter-completion-8d86/terminal-residual-capture/INDEPENDENT.json
+          research/hunter-completion-8d86/terminal-residual-capture/LOCAL_FINAL_TESTS.log
+          research/hunter-completion-8d86/terminal-residual-capture/PREPARED.json
+          research/hunter-completion-8d86/terminal-residual-capture/REPORT.md
+          research/hunter-completion-8d86/terminal-residual-capture/ReplayArchivedResidual.kt
+          research/hunter-completion-8d86/terminal-residual-capture/extract.py
+          research/hunter-completion-8d86/terminal-residual-capture/independent.py
+          research/hunter-completion-8d86/terminal-residual-capture/prepare.py
           PATHS
           sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
-          6c5ca38ec2abf3d09b06477a7e9d1dd4bf6159e8f8d22ab68e5a4b587e8e12ed  app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
-          0327630250d4a2830a50db0b5fcb635347cd921b551f624d50bfb73d92db2099  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          eb531312fa377e2d009a90485c7f5408403f582a74e1834827d9de0fcb861b20  app/src/test/java/com/synthesis/service/worker/HunterGaiaFieldOperandsTest.kt
-          4af68cfe3047247f63c5ac946407e74ead77191a3665b7955337cbf7d422dbdf  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          22aa2736d5856eb887ed0ad2b03731f620095d6f75a889de6917a1f75a8791a8  research/hunter-completion-8d86/terminal-spatial-capture/INDEPENDENT.json
-          1da9b4b788eaae5dfc785e32a0c2215aaf4cd74012d442aa7bba7fb41614be29  research/hunter-completion-8d86/terminal-spatial-capture/LOCAL_TESTS.log
-          f65011f5b62f1fbbb978aa8e296594704cfbc9213f506664cf4364b7bd4e9d63  research/hunter-completion-8d86/terminal-spatial-capture/PREPARED.json
-          88fd733bd49824ecf2ac757d12bcf52f406004dccf67733df138903a985077ae  research/hunter-completion-8d86/terminal-spatial-capture/REPORT.md
-          f2903590390c909335e8574cd41b45d7c0ea151bfc035a3e4fef9babb589ca23  research/hunter-completion-8d86/terminal-spatial-capture/ReplayArchivedSpatial.kt
-          b41dae18d79c6f4c4347e531ecb508f54b1abbd0b031efc0b2164fdf06f2fa7c  research/hunter-completion-8d86/terminal-spatial-capture/extract.py
-          1ee6b47c343adb683e988152fc0c3e8f55457ebbb022a8b1b0194f9beba05c5b  research/hunter-completion-8d86/terminal-spatial-capture/independent_spatial.py
-          8ca581ce5afce8e44e80232c9e0c2c63d4e38a9057f819801bf9ff5bed4b1c2a  research/hunter-completion-8d86/terminal-spatial-capture/prepare.py
+          b980dcba6c93c26eab8bbdcae8b1b19160d6377f8343dcced772c84ec511a07f  app/src/main/java/com/synthesis/engine/xilon/HunterResiduals.kt
+          cfd957592a215762aad25be3cee742bbd89e118bc14df5a977d45b02e782bf1a  app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
+          031dcd121dd251108bfeafcafa75fdcb3c6be2aa5eaa442ed73d1a346b02ae7a  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          cf7db414d9b685b7e3f58b08fa50e4e09f9d5e6c0782f31b43c8094a5d97cb6e  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          5ac2ca08af10cce690c0518d75f73fb35f76c3fa1ac812e723931c37c9617736  app/src/test/java/com/synthesis/service/worker/HunterResidualMaskCustodyTest.kt
+          81b6ea39ff503cd5de7f9da03aa9398ec2a0d2ac90bf09b264f793dc4411e61a  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          6da770e11691e1397e9a4db673341a08838b2eae78db6b3af89e4e9a8a4f7798  research/hunter-completion-8d86/terminal-residual-capture/INDEPENDENT.json
+          96a2374c3f48e45b68ef4e23d3533969e2666541aca2ca09e8142137c4cab079  research/hunter-completion-8d86/terminal-residual-capture/LOCAL_FINAL_TESTS.log
+          587c360b63255b9205792bf37b3a97771d52382e597a537a3453340d32b984bd  research/hunter-completion-8d86/terminal-residual-capture/PREPARED.json
+          ec6d280b0290d976aa8640460d3246d2e4e20e079ab35352e6d208521deb99f7  research/hunter-completion-8d86/terminal-residual-capture/REPORT.md
+          98b630bae7d73be948480b69171584392d012d7b022e3a9fe66866367f3370bb  research/hunter-completion-8d86/terminal-residual-capture/ReplayArchivedResidual.kt
+          4b158ce1c51e8cd8504f8da3fc5ddb47f0d439f73c4e29d4c4fee9695d9de388  research/hunter-completion-8d86/terminal-residual-capture/extract.py
+          8397ca916dfb7e93e85494f9f78c33a80a7ec151d2a3f068453d9f81a84a7052  research/hunter-completion-8d86/terminal-residual-capture/independent.py
+          6e3c1003f472901c8923c88cde1069d95de75628a8c1e0ec801cffe195aff199  research/hunter-completion-8d86/terminal-residual-capture/prepare.py
           PINS
       - name: Compile real app and unit Kotlin, run focused regression tests
         run: |
