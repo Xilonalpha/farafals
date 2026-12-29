@@ -1007,6 +1007,29 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("validationSpanDays",spanB))
                     return terminal(Kind.RESIDUAL_INSUFFICIENT)
                 }
+            // Research-only retention of the original odd/even and secondary estimator's
+            // actual operands, including insufficient coverage. Never refit a B clock.
+            fun morphologyReview(route:String,points:List<RawFitsCadence>,period:Double,epoch:Double,
+                duration:Double,check:()->Unit,
+                retain:((JSONObject)->Unit)?=null):TessFitsLightCurveEngine.OddEvenSecondaryStats {
+                if(state.researchCapture==null || retain==null)
+                    return engine.computeOddEvenAndSecondary(points,period,epoch,duration)
+                var operands:TessFitsLightCurveEngine.MorphologyOperands?=null
+                val result=engine.computeOddEvenAndSecondary(points,period,epoch,duration) {
+                    require(operands==null);operands=it
+                }
+                check()
+                val series=HunterBlsCheckpoint.identity(
+                    "HUNTER_MORPHOLOGY_RESEARCH_V1:$route:${epoch.toRawBits()}:${duration.toRawBits()}",
+                    pass,period,period,1,points,checkActive=check)
+                val evidence=morphologyOperandsReceipt(checkNotNull(operands),result)
+                    .put("route",route).put("inputSeriesSha256",series.joinToString(""){"%02x".format(it)})
+                    .put("periodBits",period.toRawBits().toString()).put("epochBits",epoch.toRawBits().toString())
+                    .put("durationHoursBits",duration.toRawBits().toString())
+                require(validMorphologyOperandsReceipt(evidence))
+                retain(evidence)
+                return result
+            }
             // Fixed A ephemeris; per-sector model sensitivity only. These conditional
             // errors are not calibrated and do not change repeatPass or promotion.
             fun pooledEvidence(period: Double, epoch: Double, duration: Double,
@@ -1312,6 +1335,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     if (sliceExpired()) throw WotanSliceExpired()
                 }
                 var wotanDeferred = false
+                val wotanMorphology=mutableListOf<JSONObject>()
                 val wotanReview = try {
                     checkWotan()
                     val wotanA = a.sectors.mapNotNull { checkWotan(); it.observation.wotanInput?.flatten(::checkWotan) }
@@ -1320,7 +1344,8 @@ internal class HunterSurveyRunner @Inject constructor(
                         HunterCrossTrendReview.evaluate(residualA,availableB,wotanA.flatten(),wotanB.flatten(),
                             epoch,period,duration,depth) { points ->
                             checkWotan()
-                            val v = engine.computeOddEvenAndSecondary(points,period,epoch,duration)
+                            val v = morphologyReview("WOTAN_CROSS_TREND_"+wotanMorphology.size,
+                                points,period,epoch,duration,::checkWotan){wotanMorphology.add(it)}
                             PlanetHunterPolicy.passesVeto(v.oddEvenSigmaDiff,v.secondarySnr)
                         } else null
                 } catch (_: WotanSliceExpired) {
@@ -1338,15 +1363,20 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("B_controls",wotanReview.alternate.holdout.control)
                     .put("B_controlCoverage",wotanReview.alternate.holdout.hasControlCoverage)
                     .put("corroboratedReviewOnly",wotanReview.corroboratedReview)
+                if(state.researchCapture!=null)wotan.put("morphologyResearchEvidence",org.json.JSONArray(wotanMorphology))
                 receipt.put("wotanAlternate",wotan)
                 val aAlt = a.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 val bAlt = holdout.sectors.map { it.observation.referenceTrend ?: return receipt.put("status","UNAVAILABLE_REFERENCE_TREND") }.flatten()
                 check()
+                val crossMorphology=mutableListOf<JSONObject>()
                 val review = HunterCrossTrendReview.evaluate(residualA,availableB,aAlt,bAlt,epoch,period,duration,depth) { points ->
                     check()
-                    val v = engine.computeOddEvenAndSecondary(points,period,epoch,duration)
+                    val v = morphologyReview("REFERENCE_CROSS_TREND_"+crossMorphology.size,points,period,epoch,duration,check) {
+                        crossMorphology.add(it)
+                    }
                     PlanetHunterPolicy.passesVeto(v.oddEvenSigmaDiff,v.secondarySnr)
                 } ?: return receipt.put("status","UNAVAILABLE_UNMATCHED_CADENCES_OR_GEOMETRY")
+                if(state.researchCapture!=null)receipt.put("morphologyResearchEvidence",org.json.JSONArray(crossMorphology))
                 fun vote(v: HunterCrossTrendReview.Vote) = JSONObject()
                     .put("A_morphologyPass",v.aMorphology).put("B_morphologyPass",v.bMorphology)
                     .put("B_status",v.holdout.status).put("B_supported",v.holdout.supported)
@@ -1722,11 +1752,13 @@ internal class HunterSurveyRunner @Inject constructor(
                             result,route,rows,epoch,period,hours,depth,check)
                     }
                 } else null
+                val maskedMorphology=mutableListOf<JSONObject>()
                 val review=HunterMaskedHoldout.evaluate(independent,epoch,period,hours,depth,
                     native && pass == 1 && holdout.sectors.size == 1 &&
                         holdout.sectors.single().observation.excludedErrors == 0,
                     morphologyPass = { b ->
-                        val shape = engine.computeOddEvenAndSecondary(b,period,epoch,hours)
+                        val shape = morphologyReview(if(b===independent)"MASKED_BASELINE_B" else "MASKED_PRIMARY_B",
+                            b,period,epoch,hours,check){maskedMorphology.add(it)}
                         PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
                     }, observer=observer, checkActive = check)
                 if(observer!=null) {
@@ -1736,6 +1768,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     require(receipts.keys.all { it in routes })
                     maskedGateReceipts[review]=JSONObject().put("scope","ACTUAL_MASKED_GATE_VISITS_NOT_FAP")
                         .put("status",review.status).put("calibrationEligible",false)
+                        .put("morphologyResearchEvidence",org.json.JSONArray(maskedMorphology))
                         .put("routes",org.json.JSONArray(routes.map { route -> receipts[route] ?:
                             JSONObject().put("route",route).put("status","NOT_VISITED_BY_EXISTING_SHORT_CIRCUIT") }))
                 }
@@ -1786,8 +1819,10 @@ internal class HunterSurveyRunner @Inject constructor(
                         }
                     }
                     val held = maskedReview?.effective
-                    val af = box?.let { engine.computeOddEvenAndSecondary(residualA,it.periodDays,it.epochBtjd,it.durationHours) }
-                    val bf = box?.let { engine.computeOddEvenAndSecondary(availableB,it.periodDays,it.epochBtjd,it.durationHours) }
+                    val bandMorphology=mutableListOf<JSONObject>()
+                    val checkBand={maskContext.ensureActive();state.checkActive()}
+                    val af = box?.let { morphologyReview(fixedLane+"_A",residualA,it.periodDays,it.epochBtjd,it.durationHours,checkBand){ bandMorphology.add(it) } }
+                    val bf = box?.let { morphologyReview(fixedLane+"_B",availableB,it.periodDays,it.epochBtjd,it.durationHours,checkBand){ bandMorphology.add(it) } }
                     val aVeto = af?.let { PlanetHunterPolicy.passesVeto(it.oddEvenSigmaDiff,it.secondarySnr) }
                     val bVeto = bf?.let { PlanetHunterPolicy.passesVeto(it.oddEvenSigmaDiff,it.secondarySnr) }
                     val shortSplitReview = if (pass > 1 && box != null && held?.let { HunterResiduals.passesRepeat(pass,it) } == true)
@@ -1819,6 +1854,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("holdoutCovered",held?.covered ?: JSONObject.NULL)
                         .put("holdoutControlHits",held?.control ?: JSONObject.NULL)
                         .put("A_morphologyPass",aVeto ?: JSONObject.NULL).put("B_morphologyPass",bVeto ?: JSONObject.NULL)
+                        .also { if(state.researchCapture!=null)it.put("morphologyResearchEvidence",org.json.JSONArray(bandMorphology)) }
                         .put("B_splitPass",if(pass == 1) JSONObject.NULL else HunterResiduals.passesSplit(shortSplit))
                         .also { json -> shortSplitReview?.second?.let { json.put("B_splitResearchGateEvidence",it) } }
                         .put("pooledConditionalEvidence", box?.let { pooledEvidence(it.periodDays,it.epochBtjd,it.durationHours,residualA,availableB) {
@@ -1923,10 +1959,12 @@ internal class HunterSurveyRunner @Inject constructor(
                         },
                         evaluateB = { geometry ->
                             checkResources()
+                            val morphologyEvidence=mutableListOf<JSONObject>()
                             evaluateSealedNativeTrial(geometry,residualA,availableB,ensureCurrent,state.researchCapture!=null) { data, p0, t0, d0 ->
-                                val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
+                                val morphology = morphologyReview(if(data===residualA)"RANK_A" else "RANK_B",data,p0,t0,d0,
+                                    ensureCurrent){ morphologyEvidence.add(it) }
                                 PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
-                            }
+                            }.also { if(state.researchCapture!=null)it.put("morphologyResearchEvidence",org.json.JSONArray(morphologyEvidence)) }
                         },
                         nominateResearchA=state.researchCapture?.nativeNominationCapture(prepared,ensureCurrent){checkResources()})
                 } catch (e: IOException) {
@@ -1977,8 +2015,9 @@ internal class HunterSurveyRunner @Inject constructor(
                 // to the admission gate or candidate/notification classification.
                 bls.diagnosticBox?.let { box ->
                     val (h,gateEvidence) = directGate("STANDARD_DIAGNOSTIC_B",availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6,ensureCurrent)
-                    val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
-                    val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
+                    val morphologyEvidence=mutableListOf<JSONObject>()
+                    val av = morphologyReview("STANDARD_DIAGNOSTIC_A",residualA,box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent){ morphologyEvidence.add(it) }
+                    val bv = morphologyReview("STANDARD_DIAGNOSTIC_B",availableB,box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent){ morphologyEvidence.add(it) }
                     trace.put("transitCoverageReview", coverageReview(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
                     trace.put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,ensureCurrent))
                     trace.put("dominantFixedBReview",JSONObject().put("status",h.status).put("covered",h.covered)
@@ -1986,7 +2025,8 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
                         .put("B_morphologyPass",PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr))
                         .put("pooledConditionalEvidence",pooledEvidence(box.periodDays,box.epochBtjd,box.durationHours,residualA,availableB,ensureCurrent))
-                        .also { json -> gateEvidence?.let { json.put("B_gateWindowEvidence",it) } })
+                        .also { json -> gateEvidence?.let { json.put("B_gateWindowEvidence",it) }
+                            if(state.researchCapture!=null)json.put("morphologyResearchEvidence",org.json.JSONArray(morphologyEvidence)) })
                 }
                 // Ranking and trial shape depend only on A; B only scores a frozen box.
                 val periods = bls.shadowRegionTrials
@@ -2004,10 +2044,12 @@ internal class HunterSurveyRunner @Inject constructor(
                         },
                         evaluateB = { geometry ->
                             checkResources()
+                            val morphologyEvidence=mutableListOf<JSONObject>()
                             evaluateSealedKotlinTrial(geometry,residualA,availableB,ensureCurrent,state.researchCapture!=null) { data,p0,t0,d0 ->
-                                val morphology=engine.computeOddEvenAndSecondary(data,p0,t0,d0)
+                                val morphology=morphologyReview(if(data===residualA)"RANK_A" else "RANK_B",data,p0,t0,d0,
+                                    ensureCurrent){ morphologyEvidence.add(it) }
                                 PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
-                            }
+                            }.also { if(state.researchCapture!=null)it.put("morphologyResearchEvidence",org.json.JSONArray(morphologyEvidence)) }
                         })
                 } catch (e: IOException) {
                     if (e is Unavailable) throw e
@@ -2059,8 +2101,9 @@ internal class HunterSurveyRunner @Inject constructor(
                         val reviewContext=currentCoroutineContext()
                         val checked={reviewContext.ensureActive();state.checkActive()}
                         val (h,gateEvidence)=directGate("DENSE_FIXED_B",availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6,checked)
-                        val av=engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
-                        val bv=engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
+                        val morphologyEvidence=mutableListOf<JSONObject>()
+                        val av=morphologyReview("DENSE_FIXED_A",residualA,box.periodDays,box.epochBtjd,box.durationHours,checked){ morphologyEvidence.add(it) }
+                        val bv=morphologyReview("DENSE_FIXED_B",availableB,box.periodDays,box.epochBtjd,box.durationHours,checked){ morphologyEvidence.add(it) }
                         val aVeto=PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr)
                         val bVeto=PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr)
                         val receipt=JSONObject().put("scope","DENSE_PHASE_FIXED_A_REVIEW_ONLY")
@@ -2071,6 +2114,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,checked))
                             .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
                         gateEvidence?.let { receipt.put("B_gateWindowEvidence",it) }
+                        if(state.researchCapture!=null)receipt.put("morphologyResearchEvidence",org.json.JSONArray(morphologyEvidence))
                         retainPassReview(receipt,"DENSE_PHASE_FIXED_B_REVIEW")
                     } else state.analysisTrace.note("DENSE_PHASE_FIXED_B_REVIEW",
                         if(denseCount==denseWindow.gridPoints)"NO_ESTIMABLE_NOMINATION" else "GRID_NOT_COMPLETE",
@@ -2143,7 +2187,9 @@ internal class HunterSurveyRunner @Inject constructor(
                         val hours = box.durationDays * 24
                         val depth = box.commonDepth
                         val (ac,gateEvidenceA) = directGate("COHERENT_FIXED_A",residualA,epoch,period,hours,depth,::checkCoherent)
-                        val shapeA = engine.computeOddEvenAndSecondary(residualA, period, epoch, hours)
+                        val shapeA = morphologyReview("COHERENT_FIXED_A",residualA,period,epoch,hours,::checkCoherent) {
+                            nomination.put("morphologyResearchEvidence",it)
+                        }
                         val aVeto = PlanetHunterPolicy.passesVeto(shapeA.oddEvenSigmaDiff, shapeA.secondarySnr)
                         val aQualified = HunterResiduals.coveragePass(1, ac.supported) && aVeto &&
                             hours > 0 && hours < 6 * period &&
@@ -2172,7 +2218,10 @@ internal class HunterSurveyRunner @Inject constructor(
                             state.analysisTrace.note("COHERENT_FIXED_B_REVIEW","STARTED_OUTCOME_UNRESOLVED")
                             checkCoherent()
                             val alternate = maskedHoldout(period, epoch, hours, depth, availableB, ::checkCoherent)
-                            val altShapeB = engine.computeOddEvenAndSecondary(availableB, period, epoch, hours)
+                            var coherentMorphology:JSONObject?=null
+                            val altShapeB = morphologyReview("COHERENT_FIXED_B",availableB,period,epoch,hours,::checkCoherent) {
+                                coherentMorphology=it
+                            }
                             val bVeto = PlanetHunterPolicy.passesVeto(altShapeB.oddEvenSigmaDiff, altShapeB.secondarySnr)
                             val bRepeat = HunterResiduals.passesRepeat(1, alternate.baseline)
                             val aliasResult = aliasReview(residualA, availableB, epoch, period, hours, depth, 1, ::checkCoherent)
@@ -2183,6 +2232,7 @@ internal class HunterSurveyRunner @Inject constructor(
                                 .put("heldout", maskedReceipt(alternate))
                                 .put("A_seedQualifiedReview",aQualified)
                                 .put("B_repeatPass", bRepeat).put("B_morphologyPass", bVeto)
+                                .also { json -> coherentMorphology?.let { json.put("morphologyResearchEvidence",it) } }
                                 .put("thirdAliasConflict", alias)
                                 .also { json -> aliasResult.second?.let { json.put("thirdAliasResearchGateEvidence",it) } }
                                 .put("passesNumericalReviewOnly", aQualified && bRepeat && bVeto && !alias)
@@ -2304,8 +2354,11 @@ internal class HunterSurveyRunner @Inject constructor(
                 HunterSignalAssessment.INCOMPLETE_CHECKS -> Kind.CAMPAIGN_UNVERIFIED
             }
             state.analysisTrace.note("STANDARD_FIXED_B_AND_MORPHOLOGY","STARTED_OUTCOME_UNRESOLVED")
-            val af = engine.computeOddEvenAndSecondary(residualA, local.periodDays, local.epochBtjd, local.durationHours)
             val maskContext = currentCoroutineContext()
+            val standardMorphology=mutableListOf<JSONObject>()
+            val checkMorphology={maskContext.ensureActive();state.checkActive()}
+            val af = morphologyReview("STANDARD_A",residualA,local.periodDays,local.epochBtjd,local.durationHours,
+                checkMorphology){ standardMorphology.add(it) }
             val maskedReview = maskedHoldout(local.periodDays,local.epochBtjd,local.durationHours,
                 bls.transitDepthPpm / 1e6,independent) {
                 maskContext.ensureActive(); state.checkActive()
@@ -2319,7 +2372,8 @@ internal class HunterSurveyRunner @Inject constructor(
                     maskContext.ensureActive(); state.checkActive()
                 } else null
             val split=splitEvidence?.first ?: emptyList()
-            val bf = engine.computeOddEvenAndSecondary(independent, local.periodDays, local.epochBtjd, local.durationHours)
+            val bf = morphologyReview("STANDARD_B",independent,local.periodDays,local.epochBtjd,local.durationHours,
+                checkMorphology){ standardMorphology.add(it) }
             // Preserve whether the existing short-circuit alias gate actually ran.
             // No extra phase test, no changes to the prior gate order.
             var aliasEvaluation: Boolean? = null
@@ -2361,6 +2415,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     splitEvidence?.second?.let { json.put("B_splitResearchGateEvidence",it) } }
                 .put("B_phaseControls",fixedRankHoldoutControls(held))
                 .put("gateFailure",failure?.encode() ?: JSONObject.NULL)
+                .also { if(state.researchCapture!=null)it.put("morphologyResearchEvidence",org.json.JSONArray(standardMorphology)) }
                 .also { json -> maskedGateReceipts[maskedReview]?.let { json.put("B_researchGateWindowEvidence",it) } })
             val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
             val maskEligibleMatches = trustedMatches.filter { (event, _) ->

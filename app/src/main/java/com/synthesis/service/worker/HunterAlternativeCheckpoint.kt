@@ -726,6 +726,21 @@ private fun validFixedBResult(b: JSONObject, lane: String): Boolean {
     val control = rankCount(b, if(native) "controlB" else "holdoutControlHits") ?: return false
     if (supported > covered || b.opt("A_morphologyPass") !is Boolean ||
         b.opt("B_morphologyPass") !is Boolean) return false
+    if(b.has("morphologyResearchEvidence")) {
+        val evidence=b.optJSONArray("morphologyResearchEvidence")?:return false
+        if(evidence.length()!=2)return false
+        for(i in 0..1) {
+            val item=evidence.optJSONObject(i)?:return false
+            val side=if(i==0)"A" else "B"
+            if(item.optString("route")!="RANK_$side"||
+                !item.optString("inputSeriesSha256").matches(Regex("[0-9a-f]{64}"))||
+                item.opt("periodBits")!=rankNumber(b,if(native)"periodDays" else "trialPeriodDays")?.toRawBits()?.toString()||
+                item.opt("epochBits")!=rankNumber(b,"epochBtjd")?.toRawBits()?.toString()||
+                item.opt("durationHoursBits")!=rankNumber(b,"durationHours")?.toRawBits()?.toString()||
+                item.opt("vetoPass")!=b.opt("${side}_morphologyPass")||
+                !validMorphologyOperandsReceipt(item))return false
+        }
+    }
     val controls = b.optJSONArray("B_phaseControls") ?: return false
     if (controls.length() != 0 && controls.length() != 3) return false
     var strongest = 0
@@ -854,6 +869,141 @@ internal class HunterFixedBGateCapture {
             .put("layout","BIG_ENDIAN_PERCENT32_CYCLE64_ROW32_HIT32_SEVEN_RAW_BINARY64_SUPPORT8_V1")
             .put("phases",phases).put("completeFamilyStatistic",JSONObject.NULL).put("calibrationEligible",false)
     }
+}
+
+/**
+ * Store signed binary64 operands, not rounded ppm and not a probability.
+ * Null is absence, while raw bits preserve nonfinite arithmetic distinctly.
+ */
+internal fun morphologyOperandsReceipt(
+    operands:com.synthesis.engine.xilon.TessFitsLightCurveEngine.MorphologyOperands,
+    result:com.synthesis.engine.xilon.TessFitsLightCurveEngine.OddEvenSecondaryStats
+):JSONObject {
+    fun raw(x:Double?):Any=x?.toRawBits()?.toString()?:JSONObject.NULL
+    fun count(x:Int?):Any=x?:JSONObject.NULL
+    fun group(g:com.synthesis.engine.xilon.TessFitsLightCurveEngine.MorphologyGroupOperands?):Any = g?.let {
+        JSONObject().put("groups",it.groups).put("rows",it.rows).put("eligibleEvents",it.eligibleEvents)
+            .put("eligibleRows",it.eligibleRows).put("averageBits",raw(it.average)).put("scatterBits",raw(it.scatter))
+            .put("propagatedBits",raw(it.propagated)).put("dropBits",raw(it.drop)).put("error2Bits",raw(it.error2))
+            .put("estimable",it.estimable)
+    }?:JSONObject.NULL
+    return JSONObject().put("scope","ACTUAL_MORPHOLOGY_OPERANDS_NOT_FAP")
+        .put("status",operands.status).put("calibrationEligible",false)
+        .put("inputRows",operands.inputRows).put("orderedRows",count(operands.orderedRows))
+        .put("primaryRows",count(operands.primaryRows)).put("secondaryRows",count(operands.secondaryRows))
+        .put("outsideRows",count(operands.outsideRows))
+        .put("baselineBits",raw(operands.baseline)).put("referenceBits",raw(operands.reference))
+        .put("varianceBits",raw(operands.variance)).put("cadenceBits",raw(operands.cadence))
+        .put("crossBits",raw(operands.cross)).put("powerBits",raw(operands.power))
+        .put("adjacentPairs",count(operands.adjacentPairs)).put("rhoBits",raw(operands.rho))
+        .put("inflationBits",raw(operands.inflation)).put("outsideMeanVarianceBits",raw(operands.outsideMeanVariance))
+        .put("odd",group(operands.odd)).put("even",group(operands.even)).put("secondary",group(operands.secondary))
+        .put("oddDepthPpmBits",raw(result.oddDepthPpm)).put("evenDepthPpmBits",raw(result.evenDepthPpm))
+        .put("oddEvenSigmaDiffBits",raw(result.oddEvenSigmaDiff)).put("secondaryDepthPpmBits",raw(result.secondaryDepthPpm))
+        .put("secondarySnrBits",raw(result.secondarySnr)).put("secondaryErrorPpmBits",raw(result.secondaryErrorPpm))
+        .put("vetoPass",com.synthesis.engine.xilon.PlanetHunterPolicy.passesVeto(result.oddEvenSigmaDiff,result.secondarySnr))
+}
+
+/** Reconstruct the original morphology scalar return from the retained aggregates.
+ * The SHA binds the source series separately; this checks internal numerical custody,
+ * not astrophysical truth, statistical calibration, or completeness of a former run. */
+internal fun validMorphologyOperandsReceipt(e:JSONObject):Boolean {
+    fun raw(o:JSONObject,k:String):Double? {
+        require(o.has(k))
+        if(o.isNull(k))return null
+        val s=o.get(k) as String
+        val bits=s.toLong();require(bits.toString()==s)
+        return Double.fromBits(bits)
+    }
+    fun count(o:JSONObject,k:String):Int? {
+        require(o.has(k))
+        if(o.isNull(k))return null
+        return requireNotNull(rankCount(o,k))
+    }
+    fun same(a:Double?,b:Double?):Boolean = a?.toBits()==b?.toBits()
+    return try {
+        require(e.getString("scope")=="ACTUAL_MORPHOLOGY_OPERANDS_NOT_FAP" && e.get("calibrationEligible")==false)
+        val rows=checkNotNull(count(e,"inputRows"))
+        val ordered=count(e,"orderedRows")
+        val nPrimary=count(e,"primaryRows");val nSecondary=count(e,"secondaryRows");val nOutside=count(e,"outsideRows")
+        require(ordered==null||ordered in 0..rows)
+        if(nPrimary!=null||nSecondary!=null||nOutside!=null) {
+            require(ordered!=null&&nPrimary!=null&&nSecondary!=null&&nOutside!=null&&
+                nPrimary.toLong()+nSecondary+nOutside==ordered.toLong())
+        }
+        val baseline=raw(e,"baselineBits");val ref=raw(e,"referenceBits");val variance=raw(e,"varianceBits")
+        val cadence=raw(e,"cadenceBits");val cross=raw(e,"crossBits");val power=raw(e,"powerBits")
+        val pairs=count(e,"adjacentPairs");val rho=raw(e,"rhoBits");val inflation=raw(e,"inflationBits")
+        val outsideVar=raw(e,"outsideMeanVarianceBits")
+        data class Estimate(val drop:Double,val error2:Double)
+        data class Group(val rows:Int,val estimate:Estimate?)
+        fun group(key:String):Group {
+            val x=e.getJSONObject(key)
+            val g=checkNotNull(count(x,"groups"));val n=checkNotNull(count(x,"rows"))
+            val eligible=checkNotNull(count(x,"eligibleEvents"));val used=checkNotNull(count(x,"eligibleRows"))
+            require(eligible<=g&&used<=n&&g<=n&&2L*eligible<=used.toLong()&&n-used==g-eligible)
+            val avg=raw(x,"averageBits");val scatter=raw(x,"scatterBits");val propagated=raw(x,"propagatedBits")
+            val drop=raw(x,"dropBits");val error2=raw(x,"error2Bits")
+            val estimable=x.get("estimable");require(estimable is Boolean)
+            if(eligible<2) {
+                require(!estimable&&avg==null&&scatter==null&&propagated==null&&drop==null&&error2==null)
+                return Group(n,null)
+            }
+            require(avg!=null&&scatter!=null&&propagated!=null&&drop!=null&&error2!=null&&baseline!=null)
+            val expectedError=kotlin.math.max(scatter,propagated)
+            require(same(drop,baseline-avg)&&same(error2,expectedError))
+            val valid=avg.isFinite()&&error2.isFinite()&&error2>0.0
+            require(estimable==valid)
+            return Group(n,if(valid)Estimate(drop,error2)else null)
+        }
+        var oddDepth:Double?=null;var evenDepth:Double?=null;var oddEven:Double?=null
+        var secDepth:Double?=null;var secSnr:Double?=null;var secError:Double?=null
+        if(e.getString("status")=="PARTITION_AND_ESTIMATES_RETURNED") {
+            require(baseline!=null&&ref!=null&&variance!=null&&baseline.isFinite()&&ref.isFinite()&&
+                ref>0&&variance.isFinite()&&same(ref,1+baseline)&&nOutside!=null&&nOutside>=10&&
+                nPrimary!=null&&nSecondary!=null&&cadence!=null&&cross!=null&&power!=null&&pairs!=null&&
+                pairs<nOutside&&rho!=null&&inflation!=null)
+            val expectedRho=if(power>0.0)(cross/power).coerceIn(0.0,0.9) else 0.0
+            require(same(rho,expectedRho)&&same(inflation,(1.0+rho)/(1.0-rho)))
+            val oddGroup=group("odd");val evenGroup=group("even");val secGroup=group("secondary")
+            require(oddGroup.rows.toLong()+evenGroup.rows==nPrimary.toLong()&&secGroup.rows==nSecondary)
+            val odd=oddGroup.estimate;val even=evenGroup.estimate;val sec=secGroup.estimate
+            fun ppm(x:Estimate?)=x?.let { it.drop.coerceAtLeast(0.0)/ref*1e6 }?.takeIf{it.isFinite()&&it<1e6}
+            oddDepth=ppm(odd);evenDepth=ppm(even);secDepth=ppm(sec)
+            oddEven=if(odd!=null&&even!=null&&oddDepth!=null&&evenDepth!=null)
+                kotlin.math.abs(odd.drop-even.drop)/kotlin.math.sqrt(odd.error2+even.error2) else null
+            if(sec!=null&&secDepth!=null) {
+                require(outsideVar!=null)
+                val den=kotlin.math.sqrt(sec.error2+outsideVar)
+                secSnr=sec.drop.coerceAtLeast(0.0)/den
+                secError=(den/ref*1e6).takeIf{it.isFinite()&&it>0}
+            } else require(outsideVar==null)
+        } else {
+            require(e.getString("status") in setOf("INSUFFICIENT_INPUT_OR_NONPOSITIVE_PERIOD","INVALID_GEOMETRY",
+                "INVALID_CYCLE_PARTITION_INCOMPLETE","INSUFFICIENT_OUTSIDE_ROWS","INVALID_REFERENCE","INVALID_VARIANCE")&&
+                listOf("odd","even","secondary").all{e.has(it)&&e.isNull(it)}&&cadence==null&&cross==null&&power==null&&
+                rho==null&&inflation==null&&outsideVar==null&&pairs==null)
+            when(e.getString("status")) {
+                "INSUFFICIENT_INPUT_OR_NONPOSITIVE_PERIOD","INVALID_GEOMETRY" ->
+                    require(ordered==null&&nPrimary==null&&nSecondary==null&&nOutside==null&&baseline==null&&ref==null&&variance==null)
+                "INVALID_CYCLE_PARTITION_INCOMPLETE" ->
+                    require(ordered!=null&&nPrimary==null&&nSecondary==null&&nOutside==null&&baseline==null&&ref==null&&variance==null)
+                "INSUFFICIENT_OUTSIDE_ROWS" ->
+                    require(nOutside!=null&&nOutside<10&&baseline==null&&ref==null&&variance==null)
+                "INVALID_REFERENCE" ->
+                    require(nOutside!=null&&nOutside>=10&&baseline!=null&&ref!=null&&same(ref,1+baseline)&&
+                        (!ref.isFinite()||ref<=0.0)&&variance==null)
+                "INVALID_VARIANCE" ->
+                    require(nOutside!=null&&nOutside>=10&&baseline!=null&&ref!=null&&ref.isFinite()&&ref>0.0&&
+                        same(ref,1+baseline)&&variance!=null&&!variance.isFinite())
+            }
+        }
+        require(same(oddDepth,raw(e,"oddDepthPpmBits"))&&same(evenDepth,raw(e,"evenDepthPpmBits"))&&
+            same(oddEven,raw(e,"oddEvenSigmaDiffBits"))&&same(secDepth,raw(e,"secondaryDepthPpmBits"))&&
+            same(secSnr,raw(e,"secondarySnrBits"))&&same(secError,raw(e,"secondaryErrorPpmBits"))&&
+            e.get("vetoPass")==com.synthesis.engine.xilon.PlanetHunterPolicy.passesVeto(oddEven,secSnr))
+        true
+    } catch(_:Exception){false}
 }
 
 /** Fixed-A Kotlin alternative review. Geometry comes from the same sealed

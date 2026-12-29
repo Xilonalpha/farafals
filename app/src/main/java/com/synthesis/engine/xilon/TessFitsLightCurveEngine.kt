@@ -2045,18 +2045,44 @@ class TessFitsLightCurveEngine @Inject constructor(
         val secondaryErrorPpm: Double? = null
     )
 
+    /** Raw operands from the original morphology evaluation, not a significance or FAP. */
+    internal data class MorphologyGroupOperands(
+        val groups:Int,val rows:Int,val eligibleEvents:Int,val eligibleRows:Int,
+        val average:Double?=null,val scatter:Double?=null,val propagated:Double?=null,
+        val drop:Double?=null,val error2:Double?=null,val estimable:Boolean=false
+    )
+    internal data class MorphologyOperands(
+        val status:String,val inputRows:Int,val orderedRows:Int?=null,
+        val primaryRows:Int?=null,val secondaryRows:Int?=null,val outsideRows:Int?=null,
+        val baseline:Double?=null,val reference:Double?=null,val variance:Double?=null,
+        val cadence:Double?=null,val cross:Double?=null,val power:Double?=null,
+        val adjacentPairs:Int?=null,val rho:Double?=null,val inflation:Double?=null,
+        val outsideMeanVariance:Double?=null,
+        val odd:MorphologyGroupOperands?=null,val even:MorphologyGroupOperands?=null,
+        val secondary:MorphologyGroupOperands?=null
+    )
+
     internal fun computeOddEvenAndSecondary(
         cadences: List<RawFitsCadence>,
         periodDays: Double,
         epochBtjd: Double,
         durationHours: Double
+    ): OddEvenSecondaryStats = computeOddEvenAndSecondary(cadences,periodDays,epochBtjd,durationHours,null)
+
+    internal fun computeOddEvenAndSecondary(
+        cadences:List<RawFitsCadence>, periodDays:Double, epochBtjd:Double, durationHours:Double,
+        retain:((MorphologyOperands)->Unit)?
     ): OddEvenSecondaryStats {
+        val missing = OddEvenSecondaryStats(null, null, null, null, null)
         if (periodDays <= 0.0 || cadences.size < 20) {
-            return OddEvenSecondaryStats(null, null, null, null, null)
+            retain?.invoke(MorphologyOperands("INSUFFICIENT_INPUT_OR_NONPOSITIVE_PERIOD",cadences.size))
+            return missing
         }
         val half = durationHours / (48.0 * periodDays)
-        val missing = OddEvenSecondaryStats(null, null, null, null, null)
-        if (!half.isFinite() || half <= 0.0 || half >= 0.25 || !epochBtjd.isFinite()) return missing
+        if (!half.isFinite() || half <= 0.0 || half >= 0.25 || !epochBtjd.isFinite()) {
+            retain?.invoke(MorphologyOperands("INVALID_GEOMETRY",cadences.size))
+            return missing
+        }
         val primary = mutableMapOf<Long, MutableList<RawFitsCadence>>()
         val secondary = mutableMapOf<Long, MutableList<RawFitsCadence>>()
         val outside = mutableListOf<RawFitsCadence>()
@@ -2064,7 +2090,10 @@ class TessFitsLightCurveEngine @Inject constructor(
             .distinctBy { it.btjd }.sortedBy { it.btjd }
         for (row in ordered) {
             val cycle = (row.btjd - epochBtjd) / periodDays
-            if (!cycle.isFinite() || abs(cycle) >= 4503599627370496.0) return missing
+            if (!cycle.isFinite() || abs(cycle) >= 4503599627370496.0) {
+                retain?.invoke(MorphologyOperands("INVALID_CYCLE_PARTITION_INCOMPLETE",cadences.size,ordered.size))
+                return missing
+            }
             val k = floor(cycle + 0.5).toLong()
             val j = floor(cycle).toLong()
             val phase = cycle - k
@@ -2075,23 +2104,37 @@ class TessFitsLightCurveEngine @Inject constructor(
                 else -> outside.add(row)
             }
         }
-        if (outside.size < 10) return missing
+        fun partition(status:String,baseline:Double?=null,ref:Double?=null,variance:Double?=null) =
+            MorphologyOperands(status,cadences.size,ordered.size,primary.values.sumOf { it.size },
+                secondary.values.sumOf { it.size },outside.size,baseline,ref,variance)
+        if (outside.size < 10) {
+            if(retain!=null)retain(partition("INSUFFICIENT_OUTSIDE_ROWS"))
+            return missing
+        }
         val baseline = outside.map { it.detrendedFlux }.average()
         val ref = 1.0 + baseline
-        if (!ref.isFinite() || ref <= 0.0) return missing
+        if (!ref.isFinite() || ref <= 0.0) {
+            if(retain!=null)retain(partition("INVALID_REFERENCE",baseline,ref))
+            return missing
+        }
         val variance = outside.sumOf { (it.detrendedFlux - baseline) * (it.detrendedFlux - baseline) } / (outside.size - 1)
-        if (!variance.isFinite()) return missing
+        if (!variance.isFinite()) {
+            if(retain!=null)retain(partition("INVALID_VARIANCE",baseline,ref,variance))
+            return missing
+        }
         // SYN-078: avoid estimating correlation across gaps or excluded events.
         val gaps = ordered.zipWithNext { x, y -> y.btjd - x.btjd }.sorted()
         val cadence = gaps[gaps.size / 2]
         var cross = 0.0
         var power = 0.0
+        var adjacentPairs=0
         for (i in 1 until outside.size) {
             if (outside[i].btjd - outside[i-1].btjd > 1.5 * cadence) continue
             val x = outside[i-1].detrendedFlux - baseline
             val y = outside[i].detrendedFlux - baseline
             cross += 2.0 * x * y
             power += x*x + y*y
+            if(retain!=null)adjacentPairs++
         }
         val rho = if (power > 0.0) (cross / power).coerceIn(0.0, 0.9) else 0.0
         val inflation = (1.0 + rho) / (1.0 - rho)
@@ -2100,19 +2143,27 @@ class TessFitsLightCurveEngine @Inject constructor(
             max(variance, e * e)
         } * inflation / rows.size / rows.size
         data class Estimate(val drop: Double, val error2: Double)
-        fun estimate(groups: Collection<List<RawFitsCadence>>): Estimate? {
+        val evidence=if(retain!=null)linkedMapOf<String,MorphologyGroupOperands>() else null
+        fun estimate(groups:Collection<List<RawFitsCadence>>,tag:String): Estimate? {
             val events = groups.filter { it.size >= 2 }
-            if (events.size < 2) return null
+            if (events.size < 2) {
+                if(evidence!=null)evidence[tag]=MorphologyGroupOperands(groups.size,groups.sumOf{it.size},
+                    events.size,events.sumOf{it.size})
+                return null
+            }
             val means = events.map { rows -> rows.map { it.detrendedFlux }.average() }
             val avg = means.average()
             val scatter = means.sumOf { (it - avg) * (it - avg) } / (events.size - 1) / events.size
             val propagated = events.sumOf { meanVariance(it) } / events.size / events.size
             val error2 = max(scatter, propagated)
-            return if (avg.isFinite() && error2.isFinite() && error2 > 0.0) Estimate(baseline - avg, error2) else null
+            val result=if (avg.isFinite() && error2.isFinite() && error2 > 0.0) Estimate(baseline - avg, error2) else null
+            if(evidence!=null)evidence[tag]=MorphologyGroupOperands(groups.size,groups.sumOf{it.size},
+                events.size,events.sumOf{it.size},avg,scatter,propagated,baseline-avg,error2,result!=null)
+            return result
         }
-        val odd = estimate(primary.filterKeys { it % 2L != 0L }.values)
-        val even = estimate(primary.filterKeys { it % 2L == 0L }.values)
-        val sec = estimate(secondary.values)
+        val odd = estimate(primary.filterKeys { it % 2L != 0L }.values,"ODD")
+        val even = estimate(primary.filterKeys { it % 2L == 0L }.values,"EVEN")
+        val sec = estimate(secondary.values,"SECONDARY")
         fun ppm(e: Estimate?) = e?.let { it.drop.coerceAtLeast(0.0) / ref * 1e6 }
             ?.takeIf { it.isFinite() && it < 1e6 }
         val oddDepth = ppm(odd)
@@ -2120,17 +2171,22 @@ class TessFitsLightCurveEngine @Inject constructor(
         val oddEvenSigma = if (odd != null && even != null && oddDepth != null && evenDepth != null)
             abs(odd.drop - even.drop) / sqrt(odd.error2 + even.error2) else null
         val secDepth = ppm(sec)
-        val secSnr = if (sec != null && secDepth != null)
-            sec.drop.coerceAtLeast(0.0) / sqrt(sec.error2 + meanVariance(outside)) else null
+        val outsideMeanVariance = if (sec != null && secDepth != null) meanVariance(outside) else null
+        val secSnr = if (sec != null && secDepth != null && outsideMeanVariance != null)
+            sec.drop.coerceAtLeast(0.0) / sqrt(sec.error2 + outsideMeanVariance) else null
 
+        if(retain!=null)retain(partition("PARTITION_AND_ESTIMATES_RETURNED",baseline,ref,variance).copy(
+            cadence=cadence,cross=cross,power=power,adjacentPairs=adjacentPairs,rho=rho,inflation=inflation,
+            outsideMeanVariance=outsideMeanVariance,odd=checkNotNull(evidence?.get("ODD")),
+            even=checkNotNull(evidence?.get("EVEN")),secondary=checkNotNull(evidence?.get("SECONDARY"))))
         return OddEvenSecondaryStats(
             oddDepthPpm = oddDepth,
             evenDepthPpm = evenDepth,
             oddEvenSigmaDiff = oddEvenSigma,
             secondaryDepthPpm = secDepth,
             secondarySnr = secSnr,
-            secondaryErrorPpm = if (sec != null && secDepth != null)
-                (sqrt(sec.error2 + meanVariance(outside)) / ref * 1e6).takeIf { it.isFinite() && it > 0.0 } else null
+            secondaryErrorPpm = if (sec != null && secDepth != null && outsideMeanVariance != null)
+                (sqrt(sec.error2 + outsideMeanVariance) / ref * 1e6).takeIf { it.isFinite() && it > 0.0 } else null
         )
     }
 
