@@ -1,0 +1,113 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "external_private_ID_requests": 0,
+  "new_certified_independent_nulls": 0,
+  "new_photometry": 0,
+  "plan_sha256": "cdeeefc0d0526496efa50e7b41a1a6cc8664c2d613658219d1ee08a2f84c2049",
+  "protected_access": false,
+  "public_catalogue_results": [
+    {
+      "namespace": "KIC",
+      "reference_join": {
+        "alias_only_targets": 0,
+        "any_targets": 228,
+        "candidate_multiple_external_ids": 0,
+        "cross_reference_distinct_owner_pair_count_including_existing": 0,
+        "cross_reference_external_ids_shared_including_existing": 0,
+        "direct_primary_targets": 228,
+        "distinct_candidate_external_ids_joined": 228,
+        "existing_alias_additional_candidates": 0,
+        "existing_alias_disagreement": 0,
+        "existing_alias_no_public_result": 93,
+        "existing_alias_reverse_mapped_to_other_tic": 0,
+        "existing_alias_targets": 320,
+        "existing_confirmed_by_exact_public_tic_link": 227,
+        "new_target_alias_namespace": 1,
+        "possible_alias_targets": 0
+      },
+      "reference_join_notes": {
+        "KepID to TIC in catalog": 227,
+        "Single TIC matched to Kepler ID using position and 5 arcsec radius": 1
+      },
+      "source_TIC_multiple_external_ids": 67,
+      "source_distinct_nonempty_TIC": 199921,
+      "source_max_external_ids_per_TIC": 3,
+      "source_missing_TIC": 0,
+      "source_notes": {
+        "KepID to TIC in catalog": 199468,
+        "Kepler ID matched to closest TIC ID using position, 10 arcsec radius and 4 delta mag cut": 7,
+        "Kepler ID matched to closest TIC ID using position, 15 arcsec radius and 4 delta mag cut": 6,
+        "Kepler ID matched to closest TIC ID using position, 5 arcsec radius and 4 delta mag cut": 192,
+        "Kepler ID matched to single TIC ID (type=STAR) using position and 10 arcsec radius": 3,
+        "Kepler ID matched to single TIC ID (type=STAR) using position and 5 arcsec radius": 5,
+        "Matched by hand using MAST": 7,
+        "Single TIC matched to Kepler ID using aliases": 28,
+        "Single TIC matched to Kepler ID using position and 10 arcsec radius": 16,
+        "Single TIC matched to Kepler ID using position and 15 arcsec radius": 5,
+        "Single TIC matched to Kepler ID using position and 5 arcsec radius": 252
+      },
+      "source_rows": 199989,
+      "source_sha256": "9b1848b6d8419fcdb949965be21b63a4aea9c3b86c6bb02dd477084306370733"
+    },
+    {
+      "namespace": "EPIC",
+      "reference_join": {
+        "alias_only_targets": 0,
+        "any_targets": 82,
+        "candidate_multiple_external_ids": 0,
+        "cross_reference_distinct_owner_pair_count_including_existing": 0,
+        "cross_reference_external_ids_shared_including_existing": 0,
+        "direct_primary_targets": 82,
+        "distinct_candidate_external_ids_joined": 82,
+        "existing_alias_additional_candidates": 0,
+        "existing_alias_disagreement": 0,
+        "existing_alias_no_public_result": 0,
+        "existing_alias_reverse_mapped_to_other_tic": 0,
+        "existing_alias_targets": 0,
+        "existing_confirmed_by_exact_public_tic_link": 0,
+        "new_target_alias_namespace": 82,
+        "possible_alias_targets": 0
+      },
+      "reference_join_notes": {
+        "Already matched": 3,
+        "EPIC to TIC via 2MASS match": 63,
+        "Single TIC matched to EPIC ID using aliases": 13,
+        "Single TIC matched to EPIC ID using position and 5 arcsec radius": 3
+      },
+      "source_TIC_multiple_external_ids": 396,
+      "source_distinct_nonempty_TIC": 356106,
+      "source_max_external_ids_per_TIC": 3,
+      "source_missing_TIC": 6357,
+      "source_notes": {
+        "Already matched": 1394,
+        "EPIC ID matched to closest TIC ID using position, 10 arcsec radius and 4 delta mag cut": 11,
+        "EPIC ID matched to closest TIC ID using position, 15 arcsec radius and 4 delta mag cut": 4,
+        "EPIC ID matched to closest TIC ID using position, 5 arcsec radius and 4 delta mag cut": 1787,
+        "EPIC ID matched to single TIC ID (type=STAR) using aliases": 322,
+        "EPIC ID matched to single TIC ID (type=STAR) using position and 10 arcsec radius": 29,
+        "EPIC ID matched to single TIC ID (type=STAR) using position and 5 arcsec radius": 600,
+        "EPIC to TIC via 2MASS match": 299955,
+        "Matched by hand using MAST": 105,
+        "No match by hand using MAST": 1,
+        "No matchs by hand using MAST": 1,
+        "Position search for EPIC ID (type=EXTENDED) did not return any TIC sources in 10 arcsec radius": 5082,
+        "Position search for EPIC ID (type=EXTENDED) did not return any TIC sources in 5 arcsec radius": 13,
+        "Position search for EPIC ID (type=STAR) did not return any TIC sources in 15 arcsec radius": 48,
+        "Position search for EPIC ID (type=null) did not return any TIC sources in 10 arcsec radius": 1189,
+        "Position search for EPIC ID (type=null) did not return any TIC sources in 5 arcsec radius": 23,
+        "Single TIC matched to EPIC ID using aliases": 43323,
+        "Single TIC matched to EPIC ID using position and 10 arcsec radius": 468,
+        "Single TIC matched to EPIC ID using position and 15 arcsec radius": 18,
+        "Single TIC matched to EPIC ID using position and 5 arcsec radius": 8490
+      },
+      "source_rows": 362863,
+      "source_sha256": "b45566820464f76e2f8a02be9f67088663c57c7661c5591cf41dc9fe1ce59ffc"
+    }
+  ],
+  "reference_any_crossmission_target": 310,
+  "reference_both_crossmission_targets": 0,
+  "reference_rows": 10000,
+  "scope": "PUBLIC_CROSSMISSION_ALIAS_METADATA_LOCAL_REFERENCE_JOIN_ONLY"
+}

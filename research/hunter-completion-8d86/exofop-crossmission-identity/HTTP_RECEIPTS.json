@@ -1,0 +1,44 @@
+[
+  {
+    "allowed_response_headers": [
+      {
+        "date": "Tue, 29 Dec 2026 13:58:32 GMT",
+        "status": "HTTP/1.1 200 OK"
+      },
+      {
+        "accept-ranges": "bytes",
+        "content-length": "6127728",
+        "content-type": "application/x-gzip",
+        "date": "Tue, 29 Dec 2026 13:58:32 GMT",
+        "etag": "\"5d8070-5ddb8fd268149\"",
+        "last-modified": "Thu, 28 Apr 2022 15:57:54 GMT",
+        "status": "HTTP/2 200 "
+      }
+    ],
+    "body_sha256": "b45566820464f76e2f8a02be9f67088663c57c7661c5591cf41dc9fe1ce59ffc",
+    "bytes": 6127728,
+    "file": "k2ticxmatch_20210831.csv.gz",
+    "original_headers_sha256": "22eb7225aa49546f2ae700ab056c44d0502d768dd9ca54b5a580e8a5d3afbe80"
+  },
+  {
+    "allowed_response_headers": [
+      {
+        "date": "Tue, 29 Dec 2026 13:58:27 GMT",
+        "status": "HTTP/1.1 200 OK"
+      },
+      {
+        "accept-ranges": "bytes",
+        "content-length": "2893641",
+        "content-type": "application/x-gzip",
+        "date": "Tue, 29 Dec 2026 13:58:28 GMT",
+        "etag": "\"2c2749-5ddb8fc0b7b05\"",
+        "last-modified": "Thu, 28 Apr 2022 15:57:35 GMT",
+        "status": "HTTP/2 200 "
+      }
+    ],
+    "body_sha256": "9b1848b6d8419fcdb949965be21b63a4aea9c3b86c6bb02dd477084306370733",
+    "bytes": 2893641,
+    "file": "keplerticxmatch_20210831.csv.gz",
+    "original_headers_sha256": "757eb26772843ce963d061cfedc1802b937615816bafe7ced92b886223a5fb10"
+  }
+]

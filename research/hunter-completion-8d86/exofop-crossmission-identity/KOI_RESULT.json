@@ -1,0 +1,202 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "external_private_ID_requests": 0,
+  "local_reference_adjudication": {
+    "all_candidate_aliases": {
+      "candidate_and_false_positive_target_overlap": 3,
+      "candidate_hosts": 321,
+      "confirmed_and_false_positive_target_overlap": 0,
+      "disposition_target_counts_nonexclusive": {
+        "CANDIDATE": 119,
+        "CONFIRMED": 1,
+        "FALSE POSITIVE": 21
+      },
+      "distinct_KOI_events": 149,
+      "event_disposition_pair_counts": {
+        "CANDIDATE / CANDIDATE": 125,
+        "CONFIRMED / CANDIDATE": 1,
+        "FALSE POSITIVE / FALSE POSITIVE": 23
+      },
+      "false_positive_flagged_event_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 8,
+        "koi_fpflag_ss": 11
+      },
+      "false_positive_flagged_target_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 6,
+        "koi_fpflag_ss": 11
+      },
+      "reference_targets_with_KOI": 138,
+      "unavailable_or_invalid_flag_event_counts": {
+        "koi_fpflag_co": 0,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 0,
+        "koi_fpflag_ss": 0
+      },
+      "unique_KIC_hosts_with_KOI": 138,
+      "unique_candidate_KICs": 321
+    },
+    "existing_only": {
+      "candidate_and_false_positive_target_overlap": 0,
+      "candidate_hosts": 93,
+      "confirmed_and_false_positive_target_overlap": 0,
+      "disposition_target_counts_nonexclusive": {},
+      "distinct_KOI_events": 0,
+      "event_disposition_pair_counts": {},
+      "false_positive_flagged_event_counts_nonexclusive": {},
+      "false_positive_flagged_target_counts_nonexclusive": {
+        "koi_fpflag_co": 0,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 0,
+        "koi_fpflag_ss": 0
+      },
+      "reference_targets_with_KOI": 0,
+      "unavailable_or_invalid_flag_event_counts": {},
+      "unique_KIC_hosts_with_KOI": 0,
+      "unique_candidate_KICs": 93
+    },
+    "new_public_only": {
+      "candidate_and_false_positive_target_overlap": 0,
+      "candidate_hosts": 1,
+      "confirmed_and_false_positive_target_overlap": 0,
+      "disposition_target_counts_nonexclusive": {},
+      "distinct_KOI_events": 0,
+      "event_disposition_pair_counts": {},
+      "false_positive_flagged_event_counts_nonexclusive": {},
+      "false_positive_flagged_target_counts_nonexclusive": {
+        "koi_fpflag_co": 0,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 0,
+        "koi_fpflag_ss": 0
+      },
+      "reference_targets_with_KOI": 0,
+      "unavailable_or_invalid_flag_event_counts": {},
+      "unique_KIC_hosts_with_KOI": 0,
+      "unique_candidate_KICs": 1
+    },
+    "public_and_existing_agreement": {
+      "candidate_and_false_positive_target_overlap": 3,
+      "candidate_hosts": 227,
+      "confirmed_and_false_positive_target_overlap": 0,
+      "disposition_target_counts_nonexclusive": {
+        "CANDIDATE": 119,
+        "CONFIRMED": 1,
+        "FALSE POSITIVE": 21
+      },
+      "distinct_KOI_events": 149,
+      "event_disposition_pair_counts": {
+        "CANDIDATE / CANDIDATE": 125,
+        "CONFIRMED / CANDIDATE": 1,
+        "FALSE POSITIVE / FALSE POSITIVE": 23
+      },
+      "false_positive_flagged_event_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 8,
+        "koi_fpflag_ss": 11
+      },
+      "false_positive_flagged_target_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 6,
+        "koi_fpflag_ss": 11
+      },
+      "reference_targets_with_KOI": 138,
+      "unavailable_or_invalid_flag_event_counts": {
+        "koi_fpflag_co": 0,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 0,
+        "koi_fpflag_ss": 0
+      },
+      "unique_KIC_hosts_with_KOI": 138,
+      "unique_candidate_KICs": 227
+    },
+    "public_primary_and_possible_alias": {
+      "candidate_and_false_positive_target_overlap": 3,
+      "candidate_hosts": 228,
+      "confirmed_and_false_positive_target_overlap": 0,
+      "disposition_target_counts_nonexclusive": {
+        "CANDIDATE": 119,
+        "CONFIRMED": 1,
+        "FALSE POSITIVE": 21
+      },
+      "distinct_KOI_events": 149,
+      "event_disposition_pair_counts": {
+        "CANDIDATE / CANDIDATE": 125,
+        "CONFIRMED / CANDIDATE": 1,
+        "FALSE POSITIVE / FALSE POSITIVE": 23
+      },
+      "false_positive_flagged_event_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 8,
+        "koi_fpflag_ss": 11
+      },
+      "false_positive_flagged_target_counts_nonexclusive": {
+        "koi_fpflag_co": 4,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 6,
+        "koi_fpflag_ss": 11
+      },
+      "reference_targets_with_KOI": 138,
+      "unavailable_or_invalid_flag_event_counts": {
+        "koi_fpflag_co": 0,
+        "koi_fpflag_ec": 0,
+        "koi_fpflag_nt": 0,
+        "koi_fpflag_ss": 0
+      },
+      "unique_KIC_hosts_with_KOI": 138,
+      "unique_candidate_KICs": 228
+    }
+  },
+  "new_certified_independent_nulls": 0,
+  "new_photometry": 0,
+  "plan_sha256": "0ec21eb89f1e257e84d53524a5b7928387d9916749a625a0e929b252e50ab0e5",
+  "protected_access": false,
+  "public_API_crosscheck": [
+    {
+      "DR2_DR3_strings_exact_integer": true,
+      "body_sha256": "4842e1981106ce9dd37089ca8aba3bce626d87fb028c23cbf3c90a72968943fc",
+      "previous_MAST_candidate_bridge_matches": null,
+      "public_TIC": "15363900"
+    },
+    {
+      "DR2_DR3_strings_exact_integer": true,
+      "body_sha256": "8276c5c9981fec8ffedb50f584c7f1aac85e7f4f8b2e2a877a121891a37b3235",
+      "previous_MAST_candidate_bridge_matches": true,
+      "public_TIC": "231717326"
+    },
+    {
+      "DR2_DR3_strings_exact_integer": true,
+      "body_sha256": "3642d90caa74afd5fa65e2e8b3ff310508290226a87a821ed61f4cb46f223fe8",
+      "previous_MAST_candidate_bridge_matches": true,
+      "public_TIC": "259377017"
+    }
+  ],
+  "public_alias_field_counts": {
+    "epic": {
+      "campaign_nonempty": 82,
+      "k2_nonempty": 0
+    },
+    "kic": {
+      "kepler_nonempty": 1,
+      "koi_nonempty": 138
+    }
+  },
+  "scope": "REFERENCE_CROSSMISSION_KOI_ADJUDICATION_METADATA_ONLY_NOT_FAP",
+  "source_KOI_total": 9564,
+  "source_KOI_unique_KICs": 8214,
+  "source_invalid_binary_flag_values": {
+    "koi_fpflag_co": {},
+    "koi_fpflag_ec": {},
+    "koi_fpflag_nt": {
+      "465": 1
+    },
+    "koi_fpflag_ss": {}
+  }
+}
