@@ -1,0 +1,9 @@
+{
+  "scope": "EXACT_ZERO_COLUMN_PARTIAL_FIXED_A_CONTRASTS_NOT_FAP",
+  "input_sha256": "56580995c5f81b098c293cb0741110737ee7df25e40b0a19f1eb37d1c78231f1",
+  "selection": "All four unique previously NO_ESTIMABLE_JOINT_FIT grouped pass-2 native ranks 1–4, each missing quarter-phase column for all three fixed covariance settings; the standard-direct exact alias is not fitted twice.",
+  "budget": "12 fixed B fits across existing three reference covariance settings, plus exact pre/post mask template coverage with no fit on unmasked B. No new FITS or clocks.",
+  "criterion": "Exact zero quarter-phase column in both original Kotlin and independent profile; all other columns nonzero and full rank after deleting only the structurally zero design column. Original Kotlin normal solver and independent QR/SVD agree in amplitude and conditional error of four estimable phases and three contrasts. Keep the missing coefficient and primary-minus-missing-control contrast null. Full-family score and primary promotion remain unresolved.",
+  "no_protected_access": true,
+  "no_threshold_change": true
+}
