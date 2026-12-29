@@ -1,0 +1,443 @@
+{
+  "cases": {
+    "231717326": {
+      "astrometric_covariance": null,
+      "coordinate_assertions": {
+        "PMRA_PMDEC_binary32_agreement": 8,
+        "event_header_locator_matches_LC_exactly": 8,
+        "primary_locator_matches_LC_exactly": 8
+      },
+      "eligibility": "HEADER_LOCATOR_ONLY_NO_INDEPENDENT_GAIA_NEIGHBOUR_OR_SOURCE_VETTING",
+      "event_rows": [
+        {
+          "event": "s0001-s0069:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "554a7f63ebc27a3eaa1131524de69c3102c8ddf933eb75fb211abfa95285e26f"
+        },
+        {
+          "event": "s0001-s0096:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": true,
+          "source_sha256": "f93db27936e84ca158ffd20cc04be1b8fffa30c6605b295ab2d2b9c8e9114633"
+        },
+        {
+          "event": "s0064-s0064:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "f3d30ec597153a68cd53de39fc8848a6c7e69762dd8ab3328a9aa3fa3b648145"
+        },
+        {
+          "event": "s0067-s0067:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "a891a9cddb35bd4de771b245af5ffb5a9342cad4c6eb06f0d4be1db91e505958"
+        },
+        {
+          "event": "s0087-s0087:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": true,
+          "source_sha256": "f521b18ef4eddba6d3caa407ad9b8444189306572ada35e709bf337fe8851a7d"
+        },
+        {
+          "event": "s0094-s0094:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "155e437e8f37f9b8c8c723686181f98bd895d3bc7fcae15f3628c7777c1c5d5a"
+        },
+        {
+          "event": "s0097-s0097:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "9b2f72065b768291961d30249b4676620de9daaa1d8b2ffcb1ea00f684b02031"
+        },
+        {
+          "event": "s0098-s0098:TCE_1",
+          "event_DEC_OBJ": "-52.7747996005318",
+          "event_RA_OBJ": "80.4974322124742",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 87,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "584a112aab7981165b9005cf58529e3d0140229001c467bb632addba6519e6b4"
+        }
+      ],
+      "events": 8,
+      "lc_primary_checksums_valid": 2,
+      "locators": [
+        {
+          "DEC_OBJ": "-52.7747996005318000",
+          "EQUINOX": "2000.0",
+          "PMDEC": "11.66500000",
+          "PMRA": "14.15720000",
+          "PMTOTAL": "18.34389645",
+          "RADESYS": "ICRS",
+          "RA_OBJ": "80.4974322124742000",
+          "SECTOR": "97",
+          "TICID": "231717326",
+          "TICVER": "8.2"
+        },
+        {
+          "DEC_OBJ": "-52.7747996005318000",
+          "EQUINOX": "2000.0",
+          "PMDEC": "11.66500000",
+          "PMRA": "14.15720000",
+          "PMTOTAL": "18.34389645",
+          "RADESYS": "ICRS",
+          "RA_OBJ": "80.4974322124742000",
+          "SECTOR": "98",
+          "TICID": "231717326",
+          "TICVER": "8.2"
+        }
+      ],
+      "primary_header_distinct_payloads": 1,
+      "reference_epoch_for_proper_motion": null,
+      "sector_assertions": {
+        "primary_sector_inside": 2,
+        "primary_sector_outside": 6
+      }
+    },
+    "259377017": {
+      "astrometric_covariance": null,
+      "coordinate_assertions": {
+        "PMRA_PMDEC_binary32_agreement": 23,
+        "event_header_locator_matches_LC_exactly": 20,
+        "primary_locator_matches_LC_exactly": 23
+      },
+      "eligibility": "HEADER_LOCATOR_ONLY_NO_INDEPENDENT_GAIA_NEIGHBOUR_OR_SOURCE_VETTING",
+      "event_rows": [
+        {
+          "event": "s0001-s0006:TCE_1",
+          "event_DEC_OBJ": "-51.9562",
+          "event_RA_OBJ": "68.4154",
+          "event_coordinate_exact_match": false,
+          "event_coordinate_separation_arcsec": 0.252319694844792,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "deac445b9a661ff84a6d618466c639d2374eb552d74f672da7f0acf0c091595c"
+        },
+        {
+          "event": "s0001-s0036:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "e93d530fb3e95ca8f120378d186c766ef1720e12e4e9ead71d7ab3dcc1f0c9c2"
+        },
+        {
+          "event": "s0003-s0003:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "6da2b6d99795063f78a62e86d69a365e17e512c3e608306aeeeb433c37b03d96"
+        },
+        {
+          "event": "s0004-s0004:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "4d28d24b21b2c8f11f8921285f28eb09ce1c94210d72fdccb5f838b7869189ca"
+        },
+        {
+          "event": "s0005-s0005:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "801621af768a7c5d331c2263fe0f4f2411213acb73579605218404145b17f20e"
+        },
+        {
+          "event": "s0030-s0030:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "b3bb4b1afcbd1c4659e9a8d20570cb775804bea6a25cd8b2b8719c41f59f34fa"
+        },
+        {
+          "event": "s0032-s0032:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "24684d9c70d1fca72967bcccb97b787344dd1bb0eec631cdf8da94ba72965dad"
+        },
+        {
+          "event": "s0097-s0097:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": true,
+          "source_sha256": "dff8024eabdffdd73057aee8c7c26d9850c1c35d49ae381cb4cb2065bd749258"
+        },
+        {
+          "event": "s0098-s0098:TCE_1",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "fcc2812192baed8175b1cb3021a7c29900d354b6246ba919142d78fa45ca52ec"
+        },
+        {
+          "event": "s0001-s0006:TCE_2",
+          "event_DEC_OBJ": "-51.9562",
+          "event_RA_OBJ": "68.4154",
+          "event_coordinate_exact_match": false,
+          "event_coordinate_separation_arcsec": 0.252319694844792,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "08daa579eb57a68b02da73db851eb5f43412dde0104fc3cc0f8a1804854f1125"
+        },
+        {
+          "event": "s0001-s0036:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "145c033168bf8d824bb73b329a853d47b4e14a178e76c9a5a141756bff43a140"
+        },
+        {
+          "event": "s0003-s0003:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "c3ad8de3101f0bb2cae9ea27e31abc54fbc37b7f6308499b054bdd689092293a"
+        },
+        {
+          "event": "s0004-s0004:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "117c0a7a2c4ff735b444b8eabb9cdd328bb2cfd22532d134e83c29a2b8e72895"
+        },
+        {
+          "event": "s0005-s0005:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "166997dc33e9c7703c1312fa33861d3479e7afc7ad2a50c3c97201b5e78ed6d9"
+        },
+        {
+          "event": "s0030-s0030:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "0834e7e6c74f90842f6bb166460fd62ad6fda0a148e5254a44eaabf85513bd06"
+        },
+        {
+          "event": "s0097-s0097:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": true,
+          "source_sha256": "b5a454a142067ce15b3da059201b1f78d2ca8ec722161f00b70e9ba46e7caa35"
+        },
+        {
+          "event": "s0098-s0098:TCE_2",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "9aaaade7bf60e5f0afee62e6fe5aa41ad6f51e7fd84c7224fb8a807b23d67397"
+        },
+        {
+          "event": "s0001-s0006:TCE_3",
+          "event_DEC_OBJ": "-51.9562",
+          "event_RA_OBJ": "68.4154",
+          "event_coordinate_exact_match": false,
+          "event_coordinate_separation_arcsec": 0.252319694844792,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "42d40b7da5a15ddd1746db964372049ecd173ec713ebdbf5cf814228d10cc2fe"
+        },
+        {
+          "event": "s0001-s0036:TCE_3",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "dc491ad2f3510afe8555837bb94545bafbbcdc5e835a86a84c87a904b1bb555f"
+        },
+        {
+          "event": "s0003-s0003:TCE_3",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "26a63555eb09f3045525d9c2dd34866b6e08671129b0937183f7cd77c1ebdbae"
+        },
+        {
+          "event": "s0005-s0005:TCE_3",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "7fe0d31eb559cfed0766608bd9442500a54dfe20b91fb2f625ea4660828fa9f5"
+        },
+        {
+          "event": "s0097-s0097:TCE_3",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": true,
+          "source_sha256": "2b800ba24de4032926205868804e2123a7716c0215c5513c92665bef3f26fa6d"
+        },
+        {
+          "event": "s0098-s0098:TCE_3",
+          "event_DEC_OBJ": "-51.9562322933249",
+          "event_RA_OBJ": "68.4155009405299",
+          "event_coordinate_exact_match": true,
+          "event_coordinate_separation_arcsec": 0.0,
+          "event_specific_header_and_row_identity_verified": true,
+          "primary_displayed_sector": 97,
+          "primary_sector_in_requested_span": false,
+          "source_sha256": "8e684b6b72eddb0c382e8a947ce1ad4970a9d957322f47251608466e7a572301"
+        }
+      ],
+      "events": 23,
+      "lc_primary_checksums_valid": 2,
+      "locators": [
+        {
+          "DEC_OBJ": "-51.9562322933249000",
+          "EQUINOX": "2000.0",
+          "PMDEC": "-269.75500000",
+          "PMRA": "82.94410000",
+          "PMTOTAL": "282.21885789",
+          "RADESYS": "ICRS",
+          "RA_OBJ": "68.4155009405299000",
+          "SECTOR": "97",
+          "TICID": "259377017",
+          "TICVER": "8.2"
+        },
+        {
+          "DEC_OBJ": "-51.9562322933249000",
+          "EQUINOX": "2000.0",
+          "PMDEC": "-269.75500000",
+          "PMRA": "82.94410000",
+          "PMTOTAL": "282.21885789",
+          "RADESYS": "ICRS",
+          "RA_OBJ": "68.4155009405299000",
+          "SECTOR": "98",
+          "TICID": "259377017",
+          "TICVER": "8.2"
+        }
+      ],
+      "primary_header_distinct_payloads": 1,
+      "reference_epoch_for_proper_motion": null,
+      "sector_assertions": {
+        "primary_sector_inside": 3,
+        "primary_sector_outside": 20
+      }
+    }
+  },
+  "certified_nulls": 0,
+  "event_parser_source_sha256": "4fb5cf5f85cb928af79666da7f7e37f25ba61f3a82378b81932a3813c3dc2e04",
+  "fap": null,
+  "metadata_sha256": "9940c749d132b7bd3b540efc3228212e113d4bf1b64eba32971ebb131194f874",
+  "new_provider_requests": 0,
+  "physical_source_uncertainty_propagated": false,
+  "protected_access": false,
+  "scope": "EXACT_RETAINED_PUBLIC_EVENT_METADATA_AND_PRIMARY_FITS_COORDINATE_LOCATOR_NOT_SPATIAL_VETTING"
+}

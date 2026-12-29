@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a1e1e1b875ba/sintesys-recovered-residual/audit_event_header_locator.initial-reject.py", line 46, in <module>
+    coord_equal=all(D(P[k])==D(Dheader[k])==D(a[k]) for k in ['RA_OBJ','DEC_OBJ']);assert coord_equal
+                                                                                          ^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,22 @@
+# Existing Exo.MAST event-header safeguard and authenticated coordinate locators
+
+Research only. The exact actual app residual replay of TIC 231717326 returned `TIC_COORDINATES_UNAVAILABLE` in its offline field vetting. Investigate whether already retained public metadata and FITS supply a legitimate coordinate locator without pretending to have independent Gaia astrometry or contamination evidence. No new FITS, photometric or provider queries; no changes to app, thresholds, or calibration protocol.
+
+Official [Exo.MAST API documentation](https://exo.mast.stsci.edu/docs/getting_started.html) describes separately returned DV Primary and TCE-specific Data Header/row information, with a sector and TCE needed for TESS queries. [TESS Science Data Products Description, Table 12](https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/EXP-TESS-ARC-ICD-TM-0014-Rev-F.pdf#page=36) describes primary astrometric metadata. [FITS keyword definitions](https://heasarc.gsfc.nasa.gov/docs/fcg/standard_dict.html) distinguish coordinate equinox from the date/epoch of a measurement. `EQUINOX=2000` must not be used by itself as a proper-motion reference epoch.
+
+## Exact retained evidence
+
+All 31 event JSONs were checked against their exact prior input-manifest SHA-256, requested TIC, requested TCE extension and sector span; **31/31 event-specific Data Headers and DV Data rows match**. All event-specific timing fields satisfy actual `HunterExoMast.ephemeris` identity predicates (TDB, solar-system reference, BTJD origin). The actual source SHA 4fb5cf5f85cb928af79666da7f7e37f25ba61f3a82378b81932a3813c3dc2e04 already explicitly uses `DV Data Header` rather than `DV Primary Header`. Hence no new timing-parser defect is confirmed on these inputs. The Primary Header is one identical payload per target, and its displayed single sector lies outside the requested event span for **26/31** responses (6/8 for TIC 231717326, 20/23 for TIC 259377017). This is why the existing safeguard is indispensable; do not identify a specific TCE using that Primary Header.
+
+The original S97/S98 light-curve file primary HDUs pass independent exact checksum and TIC/sector identity verification (4/4). Target coordinate headers agree within each two-product pair. All 31 returned DV Primary coordinates match the exact decimal LC header coordinates for their respective TIC; all PMRA/PMDEC values match their respective SPOC FITS header single-precision binary32 encodings. The initial hypothesis that **every event-specific coordinate was identical** failed. Preserve that rejected source/log: 28/31 Data Headers match exactly, while the three TOI-270 S1–6 event headers have RA 68.4154, Dec −51.9562 versus the later LC/header locator RA 68.4155009405299, Dec −51.9562322933249 (0.252319694845 arcsec spherical separation). The three records are three events from one history, not three independent astrometric observations. No explanation of that difference or automatic alias switch is asserted.
+
+| TIC | Retained exact LC locator ICRS RA/Dec (deg) | PMRA/PMDEC (mas/yr, header values) |
+|---|---|---|
+| 231717326 | 80.4974322124742 / −52.7747996005318 | 14.1572 / 11.6650 |
+| 259377017 | 68.4155009405299 / −51.9562322933249 | 82.9441 / −269.7550 |
+
+## Decision
+
+These are authenticated target-coordinate *locators* in the existing publicly authorized observations, not evidence that the actual app completed its field query. For the known TIC 231717326 case, the locator is now independently recovered from original retained data, but source epoch and covariance, Gaia aliases and neighbours, TPF/PRF localization and contamination remain unverified. For TOI-270, its previous coordinate metadata must not be silently overwritten or interpreted as a physical displacement. Do not mark spatial/external vetting complete; no FPP, NFPP or FAP, no extra certified nulls and no equal-FAR claim. No new infrastructure or production fallback is implemented; the existing event-header protection is retained. The smallest future field check, if scientifically needed, can use these authenticated locators to request exact public cross-identification, but not to assert an on-target source.
+
+Reproduce `audit_event_header_locator.py` from the exact prior `residual-public-metadata.zip` and two previously preserved original artifact ZIPs plus the pinned `HunterExoMast.kt` source. The corrected output is byte-identical across two executions; the initial strict assumption rejection is separately retained.
