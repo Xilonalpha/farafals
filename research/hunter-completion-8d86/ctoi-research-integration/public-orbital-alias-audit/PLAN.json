@@ -1,0 +1,8 @@
+{
+  "schema": "EXOFOP_RECIPROCAL_LABEL_PERIOD_CONSISTENCY_V1",
+  "scope": "All reciprocal CTOI/TOI label pairs with exact same numeric TIC across entire public source snapshots; no private/protected membership or FITS. Nominal period ratio and reported error interval overlap direct and simple ratios 1:1, 2:1, 3:1 and inverse (same diagnostic range as existing HunterTceMatcher). These are descriptive, not calibrated confidence or orbital matches; no epoch comparison across unspecified time scales; no masking/exclusion/promotion. Missing/nonpositive errors unavailable. Exact Decimal arithmetic.",
+  "sources": {
+    "ctois.csv": "1282f2a5db08c313126e23ec3fab159c647847843ec133cc2b66b22468896015",
+    "tois.csv": "82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314"
+  }
+}

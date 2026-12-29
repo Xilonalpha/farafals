@@ -1,0 +1,18 @@
+{
+  "angular_bins_arcsec": [
+    0.01,
+    0.1,
+    1,
+    5,
+    21,
+    42,
+    60
+  ],
+  "definition": "All unique catalog TICs, coordinates converted to unit sphere; retain all distinct coordinates per host; bins descriptive only, 21 arcsec approximate TESS pixel for scale; no exclusions or identity matches. No protected membership or new provider requests.",
+  "protocol_unchanged": true,
+  "schema": "EXOFOP_PUBLIC_CATALOGUE_GEOMETRY_V1",
+  "source_sha256": {
+    "CTOI": "1282f2a5db08c313126e23ec3fab159c647847843ec133cc2b66b22468896015",
+    "TOI": "82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314"
+  }
+}

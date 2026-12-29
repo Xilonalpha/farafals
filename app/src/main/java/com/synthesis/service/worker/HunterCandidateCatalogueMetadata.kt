@@ -35,6 +35,49 @@ internal data class HunterReportedCatalogueQuantity(
         .put("limitFlag", limitFlag ?: JSONObject.NULL)
 }
 
+/** Period-only evidence for catalogue review; never reconstruct phase from an
+ * unspecified BJD time scale. Compare the five direct/integer orientations
+ * corresponding to the existing HunterTceMatcher 1..3 heuristic, without
+ * making its tolerance a new veto. A reported interval is descriptive, not
+ * a confidence interval. A missing measurement or local error stays unknown. */
+internal fun candidateCataloguePeriodRelations(
+    first: HunterReportedCatalogueQuantity, second: HunterReportedCatalogueQuantity,
+): JSONObject {
+    fun positive(x: Double?) = x?.takeIf { it.isFinite() && it > 0 }?.let(BigDecimal::valueOf)
+    fun bounds(q: HunterReportedCatalogueQuantity): Pair<BigDecimal, BigDecimal>? {
+        val v = positive(q.value) ?: return null
+        val single = positive(q.reportedSingleError)
+        val minus: BigDecimal
+        val plus: BigDecimal
+        if (single != null && q.limitFlag == null && q.reportedMinusError == null && q.reportedPlusError == null) {
+            minus = single; plus = single
+        } else {
+            if (q.limitFlag != 0) return null
+            minus = positive(q.reportedMinusError?.let { -it }) ?: return null
+            plus = positive(q.reportedPlusError) ?: return null
+        }
+        val lo = v.subtract(minus)
+        return if (lo.signum() > 0) lo to v.add(plus) else null
+    }
+    val a = positive(first.value); val b = positive(second.value)
+    val ax = bounds(first); val bx = bounds(second)
+    val rows = org.json.JSONArray()
+    for ((n,d) in listOf(1 to 1, 2 to 1, 1 to 2, 3 to 1, 1 to 3)) {
+        fun scale(x: BigDecimal, factor: Int) = x.multiply(BigDecimal.valueOf(factor.toLong()))
+        val left = a?.let { scale(it,d) }; val right = b?.let { scale(it,n) }
+        val delta = if (left != null && right != null)
+            left.subtract(right).abs().divide(left.max(right), java.math.MathContext.DECIMAL128).toDouble() else null
+        val overlap = if (ax != null && bx != null)
+            scale(ax.first,d).max(scale(bx.first,n)) <= scale(ax.second,d).min(scale(bx.second,n)) else null
+        rows.put(JSONObject().put("firstToSecondRatioNumerator",n).put("firstToSecondRatioDenominator",d)
+            .put("nominalRelativePeriodDifference",delta ?: JSONObject.NULL)
+            .put("reportedIntervalsOverlap",overlap ?: JSONObject.NULL))
+    }
+    return JSONObject().put("scope","PERIOD_ONLY_NO_PHASE_NO_CALIBRATED_CONFIDENCE")
+        .put("relations",rows).put("canMask",false).put("canSupportExactOrbitalAssociation",false)
+        .put("periodUncertaintyFirstAvailable",ax!=null).put("periodUncertaintySecondAvailable",bx!=null)
+}
+
 internal data class HunterCandidateTimingAnnotation(
     val periodDays: HunterReportedCatalogueQuantity,
     val epochBjd: HunterReportedCatalogueQuantity,

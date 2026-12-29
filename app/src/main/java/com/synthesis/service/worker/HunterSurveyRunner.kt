@@ -613,10 +613,11 @@ internal class HunterSurveyRunner @Inject constructor(
         val ctoi: List<HunterCtoi.Row>?, val ctoiSha: String?,
         val researchMembership: HunterCatalogueMembership? = null,
         val importedCandidateMetadata: JSONObject? = null,
+        val researchCandidateAnnotations: List<HunterCandidateCatalogueAnnotation> = emptyList(),
     ) {
         val membership get() = researchMembership ?: HunterCatalogueMembership(toi, hosts,
             events.count { it.record.optString("source") == "EXOMAST_TCE" }, ctoi?.size)
-        fun coverage(tic: Long) = JSONObject().put("toi",toi).put("confirmed",hosts).put("exoMastTce",membership.tce)
+        fun coverage(tic: Long, localPeriodDays: Double? = null) = JSONObject().put("toi",toi).put("confirmed",hosts).put("exoMastTce",membership.tce)
             .put("nasaRowCountCheck","MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT")
             .put("exofopCtoiCount",ctoi?.size ?: JSONObject.NULL)
             .put("exofopCtoiUrl", HunterCtoi.url(tic)).put("exofopCtoiSha256", ctoiSha ?: JSONObject.NULL)
@@ -627,7 +628,15 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("durationHours",r.durationHours ?: JSONObject.NULL)
             }))
             .put("otherCatalogues","SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE")
-            .also { row -> importedCandidateMetadata?.let { row.put("researchImportedCandidateMetadata", it) } }
+            .also { row -> importedCandidateMetadata?.let {
+                row.put("researchImportedCandidateMetadata", it)
+                if (localPeriodDays != null) row.put("researchLocalPeriodEvidence",
+                    org.json.JSONArray(researchCandidateAnnotations.map { a ->
+                        JSONObject().put("source",a.source.name).put("eventId",a.eventId)
+                            .put("relation",candidateCataloguePeriodRelations(
+                                HunterReportedCatalogueQuantity(localPeriodDays),a.timing.periodDays))
+                    }))
+            } }
     }
     private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
                               val completedGrids: List<JSONObject> = emptyList(), val unvetted: JSONObject? = null,
@@ -745,7 +754,13 @@ internal class HunterSurveyRunner @Inject constructor(
             .put("candidateToiCount", membership.candidateToi ?: JSONObject.NULL)
             .put("standaloneCandidateCtoiCount", membership.candidateCtoi ?: JSONObject.NULL)
             .put("orbitalTimingUse", "ANNOTATIONS_ONLY_BJD_SCALE_UNVERIFIED_NO_MASK")
-        return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second, membership, metadata)
+            .put("reciprocalLabelPeriodEvidence", org.json.JSONArray(ca.orEmpty().mapNotNull { c ->
+                val t = c.relatedEventId?.let(ti::get)
+                    ?.takeIf { it.relatedEventId == c.eventId } ?: return@mapNotNull null
+                JSONObject().put("ctoi",c.eventId).put("toi",t.eventId)
+                    .put("relation",candidateCataloguePeriodRelations(c.timing.periodDays,t.timing.periodDays))
+            }))
+        return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second, membership, metadata, ta + ca.orEmpty())
     }
 
     private class CoherentReviewSliceExpired : Exception()
@@ -2091,7 +2106,7 @@ internal class HunterSurveyRunner @Inject constructor(
 
             state.analysisTrace.note("CATALOG_ASSOCIATION","STARTED_OUTCOME_UNRESOLVED")
             val sources = catalog ?: catalogue(p, state).also { catalog = it }
-            state.analysisTrace.note("CATALOG_ASSOCIATION","RETURNED_CATALOG_COVERAGE",sources.coverage(p.tic))
+            state.analysisTrace.note("CATALOG_ASSOCIATION","RETURNED_CATALOG_COVERAGE",sources.coverage(p.tic, local.periodDays))
             val startBtjd = a.data.first().btjd
             val endBtjd = holdout.data.last().btjd
             val matches = sources.events.mapNotNull { event ->
@@ -2305,7 +2320,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("transitWindowEvidence",samplingEvidence(includePooled = false))
                     .put("postDetectionCatalogAssessmentOnly",assessment.name)
                     .put("catalogAssociationNotIndependentValidation",true)
-                    .put("catalogCoverage",sources.coverage(p.tic))
+                    .put("catalogCoverage",sources.coverage(p.tic, local.periodDays))
                     .put("supportedDirectCatalogAssociations",org.json.JSONArray(
                         trustedMatches.filter{it.second.multiplier==1}.map{JSONObject(it.first.record.toString())}))
                 val reviewScope = HunterEclipseReviewScope.select(native,pass,reason,
@@ -2375,7 +2390,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("scope","RESIDUAL_MASK_DECISION_NOT_A_NEW_PLANET").put("reason",reason).put("pass",pass)
                 .put("dominantTrial",dominantTrialEvidence())
                 .put("localNumericalDecision",failure?.encode() ?: JSONObject.NULL)
-                .put("catalogAssessment",assessment.name).put("catalogCoverage",sources.coverage(p.tic))
+                .put("catalogAssessment",assessment.name).put("catalogCoverage",sources.coverage(p.tic, local.periodDays))
                 .put("trustedCatalogMatches",matchRecords(trustedMatches))
                 .put("maskEligibleMatches",matchRecords(maskEligibleMatches))
                 .put("A_oddEven",af.oddEvenSigmaDiff).put("A_secondary",af.secondarySnr)
@@ -2441,7 +2456,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("A_oddEven", af.oddEvenSigmaDiff).put("B_oddEven", bf.oddEvenSigmaDiff)
                 .put("A_secondary", af.secondarySnr).put("B_secondary", bf.secondarySnr)
                 .put("catalogDisposition", disposition.name).put("signalAssessment", assessment.name)
-                .put("campaign",campaign.name).put("catalogCoverage",sources.coverage(p.tic))
+                .put("campaign",campaign.name).put("catalogCoverage",sources.coverage(p.tic, local.periodDays))
                 .put("catalogs", "NASA TOI; NASA pscomppars; MAST TESS-EBs v1; Exo.MAST TCE; ExoFOP CTOI (see coverage)")
                 .put("fapStatus", "UNAVAILABLE_NOT_ESTIMATED").put("fppStatus","UNAVAILABLE_NOT_ESTIMATED")
                 .put("nfppStatus","UNAVAILABLE_NOT_ESTIMATED")

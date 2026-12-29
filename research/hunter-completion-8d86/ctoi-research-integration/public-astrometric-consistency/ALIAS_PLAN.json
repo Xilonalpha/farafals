@@ -1,0 +1,9 @@
+{
+  "geometry_plan_sha256": "c873dc2ef614e3170b12005acc32bc8d097080d15e787360f901ff604266517c",
+  "public_xmatch_sha256": {
+    "k2ticxmatch_20210831.csv.gz": "b45566820464f76e2f8a02be9f67088663c57c7661c5591cf41dc9fe1ce59ffc",
+    "keplerticxmatch_20210831.csv.gz": "9b1848b6d8419fcdb949965be21b63a4aea9c3b86c6bb02dd477084306370733"
+  },
+  "schema": "EXOFOP_PUBLIC_CROSSMISSION_ALIAS_AUDIT_V1",
+  "scope": "Entire public TOI/CTOI host union, no private list; record direct public KIC/EPIC aliases and reverse TIC associations; shared aliases mean conflict candidates, not definitive same physical star. 2021 snapshots no completeness or current alias certification. No target replacements/exclusions."
+}

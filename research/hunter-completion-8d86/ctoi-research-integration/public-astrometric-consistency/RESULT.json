@@ -1,0 +1,58 @@
+{
+  "all_rows_finite_pm": 11812,
+  "all_rows_positive_pm_uncertainties": 11812,
+  "all_rows_valid_position": 11958,
+  "aperture_contamination_certification_count": 0,
+  "both_catalogues": 834,
+  "cross_catalogue_comparable_hosts": 834,
+  "cross_catalogue_max_separation_cumulative": {
+    "0.01": 834,
+    "0.1": 834,
+    "1": 834,
+    "21": 834,
+    "42": 834,
+    "5": 834,
+    "60": 834
+  },
+  "different_host_close_hosts_cumulative": {
+    "0.01": 34,
+    "0.1": 54,
+    "1": 73,
+    "21": 252,
+    "42": 290,
+    "5": 151,
+    "60": 310
+  },
+  "different_host_close_pairs": {},
+  "different_host_close_pairs_cumulative": {
+    "0.01": 17,
+    "0.1": 27,
+    "1": 37,
+    "21": 132,
+    "42": 151,
+    "5": 79,
+    "60": 161
+  },
+  "different_host_position_equals_exactly": 10,
+  "hosts": 11958,
+  "protected_access": false,
+  "scope": "Geometry only, not a match, source independence, target exclusion, or FAP. No known CSV coordinate reference epoch/covariance transfer.",
+  "source_identity_certification_count": 0,
+  "source_rows": {
+    "CTOI": 5139,
+    "TOI": 8198
+  },
+  "unique_positions_per_host_total": 11958,
+  "valid_astrometric_full_covariance_rows": 0,
+  "within_host_max_sep_arcsec": 0.0,
+  "within_host_multiple_distinct_positions": 0,
+  "within_host_multirecord_max_separation_cumulative": {
+    "0.01": 1167,
+    "0.1": 1167,
+    "1": 1167,
+    "21": 1167,
+    "42": 1167,
+    "5": 1167,
+    "60": 1167
+  }
+}

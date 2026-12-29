@@ -1,0 +1,31 @@
+{
+  "distinct_host_pairs_sharing_public_alias": 0,
+  "exact_coincident_different_tic_pairs_sharing_public_alias": 0,
+  "host_with_any_kic_epic": 411,
+  "host_with_multiple_distinct_aliases_in_one_namespace": 1,
+  "host_with_reverse_conflicting_tic_mapping": 0,
+  "identity_or_independence_certifications": 0,
+  "protected_access": false,
+  "public_host_total": 11958,
+  "public_xmatch_rows": {
+    "epic": {
+      "missing_or_invalid_id": 6357,
+      "total": 362863
+    },
+    "kic": {
+      "missing_or_invalid_id": 0,
+      "total": 199989
+    }
+  },
+  "scope": "2021 public aliases and geometry; no physical identity, independence or contamination certification.",
+  "shared_alias_pairs_within_position_bins": {
+    "0.01": 0,
+    "0.1": 0,
+    "1": 0,
+    "21": 0,
+    "42": 0,
+    "5": 0,
+    "60": 0
+  },
+  "shared_aliases_within_public_host_union": 0
+}

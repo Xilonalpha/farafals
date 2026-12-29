@@ -117,4 +117,26 @@ class HunterCandidateCatalogueMetadataTest {
         assertNull(dto.copy(tfopwgDisp=null).candidateCatalogueAnnotation(tic)!!.isUnconfirmedCandidate)
         assertNull(dto.copy(toi=1234.123).candidateCatalogueAnnotation(tic))
     }
+    @Test fun periodOnlyRelationsNeverResolveBjdOrPromoteAnAlias() {
+        val a = HunterReportedCatalogueQuantity(5.5,reportedSingleError=0.01)
+        val b = HunterReportedCatalogueQuantity(2.75,reportedPlusError=0.001,reportedMinusError=-0.001,limitFlag=0)
+        val result = candidateCataloguePeriodRelations(a,b)
+        assertFalse(result.getBoolean("canMask"))
+        assertFalse(result.getBoolean("canSupportExactOrbitalAssociation"))
+        val rows = result.getJSONArray("relations")
+        assertEquals(5,rows.length())
+        assertFalse(rows.getJSONObject(0).getBoolean("reportedIntervalsOverlap"))
+        assertTrue(rows.getJSONObject(1).getBoolean("reportedIntervalsOverlap"))
+        assertEquals(0.0,rows.getJSONObject(1).getDouble("nominalRelativePeriodDifference"),0.0)
+        val local = candidateCataloguePeriodRelations(HunterReportedCatalogueQuantity(5.5),b)
+        assertFalse(local.getBoolean("periodUncertaintyFirstAvailable"))
+        assertTrue(local.getJSONArray("relations").getJSONObject(1).isNull("reportedIntervalsOverlap"))
+        val limit = candidateCataloguePeriodRelations(a,b.copy(limitFlag=1))
+        assertFalse(limit.getBoolean("periodUncertaintySecondAvailable"))
+        val zero = candidateCataloguePeriodRelations(a,b.copy(reportedMinusError=0.0))
+        assertFalse(zero.getBoolean("periodUncertaintySecondAvailable"))
+        val invalid = candidateCataloguePeriodRelations(a.copy(value=Double.NaN),b)
+        assertTrue(invalid.getJSONArray("relations").getJSONObject(0).isNull("nominalRelativePeriodDifference"))
+    }
+
 }
