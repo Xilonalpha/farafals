@@ -1,0 +1,194 @@
+{
+  "actual_fap": null,
+  "flag2_interpretation": "UNRESOLVED",
+  "groups": {
+    "INJ1": {
+      "groups": {
+        "0": {
+          "distinct_valid_TCE_ID": 0,
+          "nearest_documented_ratio_counts": {},
+          "period_deviation_fraction_summary": {
+            "max": null,
+            "median": null,
+            "min": null,
+            "n": 0
+          },
+          "positive_measured_MES": 0,
+          "positive_period_pair": 0,
+          "rows": 100917,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 0
+        },
+        "1": {
+          "distinct_valid_TCE_ID": 44791,
+          "nearest_documented_ratio_counts": {
+            "1": 44791
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.0018860682735751286,
+            "median": 1.4183307837972659e-05,
+            "min": 0.0,
+            "n": 44791
+          },
+          "positive_measured_MES": 44791,
+          "positive_period_pair": 44791,
+          "rows": 44791,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 44791
+        },
+        "2": {
+          "distinct_valid_TCE_ID": 586,
+          "nearest_documented_ratio_counts": {
+            "1": 4,
+            "1/2": 109,
+            "1/3": 9,
+            "2": 415,
+            "3": 49
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.333329288974527,
+            "median": 2.7909199782750124e-05,
+            "min": 0.0,
+            "n": 586
+          },
+          "positive_measured_MES": 586,
+          "positive_period_pair": 586,
+          "rows": 586,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 586
+        }
+      },
+      "n": 146294,
+      "repeated_valid_TCE_ID_groups_by_flag_set": {},
+      "rows_with_valid_TCE_ID": 45377,
+      "unique_valid_TCE_ID": 45377
+    },
+    "INJ2": {
+      "groups": {
+        "0": {
+          "distinct_valid_TCE_ID": 0,
+          "nearest_documented_ratio_counts": {},
+          "period_deviation_fraction_summary": {
+            "max": null,
+            "median": null,
+            "min": null,
+            "n": 0
+          },
+          "positive_measured_MES": 0,
+          "positive_period_pair": 0,
+          "rows": 15081,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 0
+        },
+        "1": {
+          "distinct_valid_TCE_ID": 18585,
+          "nearest_documented_ratio_counts": {
+            "1": 18585
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.0024285079338895992,
+            "median": 6.844974093328732e-06,
+            "min": 0.0,
+            "n": 18585
+          },
+          "positive_measured_MES": 18585,
+          "positive_period_pair": 18585,
+          "rows": 18585,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 18585
+        },
+        "2": {
+          "distinct_valid_TCE_ID": 312,
+          "nearest_documented_ratio_counts": {
+            "1": 4,
+            "1/2": 68,
+            "1/3": 7,
+            "2": 202,
+            "3": 31
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.33333125522255214,
+            "median": 1.3766968396717305e-05,
+            "min": 0.0,
+            "n": 312
+          },
+          "positive_measured_MES": 312,
+          "positive_period_pair": 312,
+          "rows": 312,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 312
+        }
+      },
+      "n": 33978,
+      "repeated_valid_TCE_ID_groups_by_flag_set": {},
+      "rows_with_valid_TCE_ID": 18897,
+      "unique_valid_TCE_ID": 18897
+    },
+    "INJ3": {
+      "groups": {
+        "0": {
+          "distinct_valid_TCE_ID": 0,
+          "nearest_documented_ratio_counts": {},
+          "period_deviation_fraction_summary": {
+            "max": null,
+            "median": null,
+            "min": null,
+            "n": 0
+          },
+          "positive_measured_MES": 0,
+          "positive_period_pair": 0,
+          "rows": 7114,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 0
+        },
+        "1": {
+          "distinct_valid_TCE_ID": 8008,
+          "nearest_documented_ratio_counts": {
+            "1": 8008
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.002367086251190808,
+            "median": 4.4815383970593665e-06,
+            "min": 0.0,
+            "n": 8008
+          },
+          "positive_measured_MES": 8008,
+          "positive_period_pair": 8008,
+          "rows": 8008,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 8008
+        },
+        "2": {
+          "distinct_valid_TCE_ID": 2494,
+          "nearest_documented_ratio_counts": {
+            "1": 6,
+            "1/2": 4482,
+            "1/3": 6,
+            "2": 90,
+            "3": 6
+          },
+          "period_deviation_fraction_summary": {
+            "max": 0.33333161611626083,
+            "median": 1.512061280819589e-05,
+            "min": 0.0,
+            "n": 4590
+          },
+          "positive_measured_MES": 4590,
+          "positive_period_pair": 4590,
+          "rows": 4590,
+          "rows_sharing_TCE_ID_with_other_flags": 0,
+          "valid_TCE_ID_format": 4590
+        }
+      },
+      "n": 19712,
+      "repeated_valid_TCE_ID_groups_by_flag_set": {
+        "2": 2096
+      },
+      "rows_with_valid_TCE_ID": 12598,
+      "unique_valid_TCE_ID": 10502
+    }
+  },
+  "plan_sha256": "b509dd0d02b80bce799b8d1f4f173709d152e92d5df260f72ddb5d9fe3377283",
+  "protected_access": false,
+  "scope": "PUBLIC_SYNTHETIC_TCE_IDENTITY_BEHAVIOR_NOT_CODE_SEMANTICS_NOT_CALIBRATION"
+}

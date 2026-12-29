@@ -1,0 +1,6 @@
+{
+ "scope":"existing public NASA synthetic PLTI metadata only; no protected roster joins, no photometry, no target IDs in outputs",
+ "question":"what is the observable schema/ephemeris and TCE-identifier behavior of undocumented Recovered=2, relative to 0 and 1? Can it be adjudicated from retained metadata without guessing semantics?",
+ "checks":"count valid/nonempty TCE_ID, positive measured MES, valid recovered period; count exact repeated TCE identities within each group using equality only; compare documented harmonic ratios 1/3,1/2,1,2,3 via descriptive absolute relative period deviation summaries (not orbital match); no arbitrary period tolerance or reclassification",
+ "stop":"observed association patterns cannot define the undocumented code. Do not equate event-row counts with unique TCE or stars. If additional authoritative synthetic Robovetter catalogue metadata is needed, only public synthetic tables may be used for aggregate membership; no contact or protected data. No FAP/FPP/NFPP or threshold."
+}
