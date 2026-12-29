@@ -1,0 +1,332 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all_eight_previously_bound_events": [
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 1.6233274450562638,
+      "direct_histogram_sd_minus_field": -0.442827841963916,
+      "histogram_bins": 1639,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        6.067975913289865e-10,
+        9.238615208895098e-10
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        5.504703792947504e-13,
+        8.645455088594165e-13
+      ],
+      "min_max_positive_histogram_support": [
+        -40.44933,
+        40.94994
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 8.686997,
+      "official_bootstrap_transit_count": 23.0,
+      "official_mesMean_field": -1.5857971,
+      "official_mesStd_field": 1.4388064,
+      "official_observed_MAXMES": 117.58748,
+      "official_significance_field_raw_string_only_not_Hunter": "0.0",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": true,
+      "positive_weight_bins": 358,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 1481.0589239925907,
+      "sector": 97,
+      "source_xml_sha256": "baa9eddefcfe56a88582a4463c2917ffa455d1751b1c7d145a785f0022b38646",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 9.238615208895098e-10,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 8.645455088594165e-13,
+      "stored_weight_sum": 1.0000000013860821,
+      "tce": 1,
+      "tic": "231717326",
+      "weighted_bin_center_excess_kurtosis": 0.12494258582037698,
+      "weighted_bin_center_mean": 0.03753034505626394,
+      "weighted_bin_center_sd": 0.995978558036084,
+      "weighted_bin_center_skew": 0.03364234272792664
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.19058069856478485,
+      "direct_histogram_sd_minus_field": -0.05385144900636052,
+      "histogram_bins": 799,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        1.2600903844528696e-13,
+        2.6352082772512284e-13
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        5.455880862479061e-13,
+        1.1182279432489293e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -19.348372,
+        19.649122
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 6.9035997,
+      "official_bootstrap_transit_count": 10.0,
+      "official_mesMean_field": -0.22774908,
+      "official_mesStd_field": 1.0034646,
+      "official_observed_MAXMES": 30.576216,
+      "official_significance_field_raw_string_only_not_Hunter": "3.062715640137924E-207",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 196,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 0.42245495102386066,
+      "sector": 97,
+      "source_xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 2.6352082772512284e-13,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 1.1182279432489293e-12,
+      "stored_weight_sum": 1.000000005237108,
+      "tce": 1,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.03773861269278411,
+      "weighted_bin_center_mean": -0.037168381435215135,
+      "weighted_bin_center_sd": 0.9496131509936395,
+      "weighted_bin_center_skew": 0.019126659951028635
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.43941138440774596,
+      "direct_histogram_sd_minus_field": -0.13425235009417358,
+      "histogram_bins": 399,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        8.144625420420252e-13,
+        1.6069764862009448e-12
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        8.144625420420252e-13,
+        1.6069764862009448e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -10.050251,
+        9.849246
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 7.182606,
+      "official_bootstrap_transit_count": 5.0,
+      "official_mesMean_field": -0.4680125,
+      "official_mesStd_field": 1.0776955,
+      "official_observed_MAXMES": 25.573322,
+      "official_significance_field_raw_string_only_not_Hunter": "2.6663617287057596E-129",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 172,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 2.5761727398740826,
+      "sector": 97,
+      "source_xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 1.6069764862009448e-12,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 8.144625420420252e-13,
+      "stored_weight_sum": 1.0000000073703188,
+      "tce": 2,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.06625734810032835,
+      "weighted_bin_center_mean": -0.02860111559225403,
+      "weighted_bin_center_sd": 0.9434431499058263,
+      "weighted_bin_center_skew": 0.016127315413846172
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.1688227325655748,
+      "direct_histogram_sd_minus_field": -0.045601129567768295,
+      "histogram_bins": 1199,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        7.527260838387893e-14,
+        1.5881329822800757e-13
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        6.853979172454988e-13,
+        1.4050681159027283e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -29.749582,
+        30.250418
+      ],
+      "observed_MAXMES_above_stored_positive_support": false,
+      "official_bootstrap_threshold_for_desired_Pfa": 6.8287153,
+      "official_bootstrap_transit_count": 17.0,
+      "official_mesMean_field": -0.24257697,
+      "official_mesStd_field": 0.99495083,
+      "official_observed_MAXMES": 10.824918,
+      "official_significance_field_raw_string_only_not_Hunter": "4.812027744076651E-29",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 217,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 0.25459643817919947,
+      "sector": 97,
+      "source_xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 1.5881329822800757e-13,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 6.853979172454988e-13,
+      "stored_weight_sum": 1.0000000018658137,
+      "tce": 3,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.03724662307328952,
+      "weighted_bin_center_mean": -0.07375423743442519,
+      "weighted_bin_center_sd": 0.9493497004322317,
+      "weighted_bin_center_skew": 0.014259098152353414
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.40337995330961385,
+      "direct_histogram_sd_minus_field": -0.10089692266835848,
+      "histogram_bins": 1279,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        7.127818300000318e-12,
+        1.3104766261742115e-11
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        5.870901718672538e-13,
+        1.1061330385448816e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -31.348982,
+        31.949923
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 7.504548,
+      "official_bootstrap_transit_count": 25.0,
+      "official_mesMean_field": -0.2874079,
+      "official_mesStd_field": 1.0949469,
+      "official_observed_MAXMES": 103.53743,
+      "official_significance_field_raw_string_only_not_Hunter": "0.0",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": true,
+      "positive_weight_bins": 282,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 21.00848512459197,
+      "sector": 98,
+      "source_xml_sha256": "2fd13f58e57770ffa41ecff7a4af6894c9073a752eb1aa038e864a45e6396620",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 1.3104766261742115e-11,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 1.1061330385448816e-12,
+      "stored_weight_sum": 1.0000000064009595,
+      "tce": 1,
+      "tic": "231717326",
+      "weighted_bin_center_excess_kurtosis": 0.05043665924536711,
+      "weighted_bin_center_mean": 0.11597205330961383,
+      "weighted_bin_center_sd": 0.9940499773316416,
+      "weighted_bin_center_skew": 0.0012260850417243217
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.970956709393679,
+      "direct_histogram_sd_minus_field": -0.26195599144509407,
+      "histogram_bins": 719,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        4.50357998940366e-11,
+        7.511847987667614e-11
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        6.440442596547036e-13,
+        1.1123284193844607e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -8.523677,
+        18.350975
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 7.9295015,
+      "official_bootstrap_transit_count": 10.0,
+      "official_mesMean_field": -0.95776933,
+      "official_mesStd_field": 1.2477905,
+      "official_observed_MAXMES": 23.675697,
+      "official_significance_field_raw_string_only_not_Hunter": "4.730063987337803E-87",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 186,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 120.42377830715463,
+      "sector": 98,
+      "source_xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 7.511847987667614e-11,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 6.440442596547036e-13,
+      "stored_weight_sum": 1.0000000005770915,
+      "tce": 1,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.07259350740480208,
+      "weighted_bin_center_mean": 0.013187379393678964,
+      "weighted_bin_center_sd": 0.985834508554906,
+      "weighted_bin_center_skew": 0.014386529412160499
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.973034200075921,
+      "direct_histogram_sd_minus_field": -0.30766989644271536,
+      "histogram_bins": 399,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        3.220165017685141e-10,
+        5.191736218325106e-10
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        5.969340341824027e-13,
+        1.0736181043371327e-12
+      ],
+      "min_max_positive_histogram_support": [
+        -8.241206,
+        9.949749
+      ],
+      "observed_MAXMES_above_stored_positive_support": true,
+      "official_bootstrap_threshold_for_desired_Pfa": 8.336032,
+      "official_bootstrap_transit_count": 5.0,
+      "official_mesMean_field": -0.9740017,
+      "official_mesStd_field": 1.3118043,
+      "official_observed_MAXMES": 17.172035,
+      "official_significance_field_raw_string_only_not_Hunter": "8.070758276547318E-44",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 182,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 832.2965166643788,
+      "sector": 98,
+      "source_xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 5.191736218325106e-10,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 1.0736181043371327e-12,
+      "stored_weight_sum": 0.9999999996754035,
+      "tce": 2,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.12026951747167214,
+      "weighted_bin_center_mean": -0.0009674999240790062,
+      "weighted_bin_center_sd": 1.0041344035572846,
+      "weighted_bin_center_skew": 0.019137244098584555
+    },
+    {
+      "calibration_eligible_for_Hunter": false,
+      "direct_histogram_mean_minus_field": 0.6748454386196091,
+      "direct_histogram_sd_minus_field": -0.17904174610552515,
+      "histogram_bins": 1479,
+      "midpoint_bin_ambiguity_band_at_7p1_not_statistical_interval": [
+        9.719769383460625e-12,
+        1.7067399419559406e-11
+      ],
+      "midpoint_bin_ambiguity_band_at_official_threshold_not_statistical_interval": [
+        5.40930918365146e-13,
+        9.730134904879603e-13
+      ],
+      "min_max_positive_histogram_support": [
+        -15.020298,
+        36.74966
+      ],
+      "observed_MAXMES_above_stored_positive_support": false,
+      "official_bootstrap_threshold_for_desired_Pfa": 7.5910764,
+      "official_bootstrap_transit_count": 17.0,
+      "official_mesMean_field": -0.6855249,
+      "official_mesStd_field": 1.161447,
+      "official_observed_MAXMES": 11.496078,
+      "official_significance_field_raw_string_only_not_Hunter": "4.8887344871494084E-26",
+      "official_significance_reported_as_numeric_zero_not_proof_of_zero_probability": false,
+      "positive_weight_bins": 221,
+      "ratio_of_histogram_mass_to_standard_normal_7p1_tail_descriptive": 27.36105319696235,
+      "sector": 98,
+      "source_xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797",
+      "standard_normal_7p1_tail_reference": 6.23784446333164e-13,
+      "stored_histogram_mass_centers_at_or_above_7p1": 1.7067399419559406e-11,
+      "stored_histogram_mass_centers_at_or_above_official_threshold": 9.730134904879603e-13,
+      "stored_weight_sum": 0.9999999950870169,
+      "tce": 3,
+      "tic": "259377017",
+      "weighted_bin_center_excess_kurtosis": 0.07402509411639269,
+      "weighted_bin_center_mean": -0.010679461380390836,
+      "weighted_bin_center_sd": 0.9824052538944748,
+      "weighted_bin_center_skew": 0.011827043887087408
+    }
+  ],
+  "input_event_binding_sha256": "3b378828ab1a34d881fde166b70c8284c942e62f99bcd3badb72854ca74fded3",
+  "new_photometry": false,
+  "no_transfer_of_official_significance": true,
+  "protected_access": false,
+  "scope": "RETROSPECTIVE_OFFICIAL_EVENT_SPECIFIC_SPOC_BOOTSTRAP_HISTOGRAMS_NOT_HUNTER_NULL_LAW"
+}
