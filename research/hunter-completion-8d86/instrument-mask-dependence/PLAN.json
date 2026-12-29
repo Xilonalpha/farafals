@@ -1,0 +1,13 @@
+{
+ "scope": "OBSERVED_INSTRUMENT_CADENCE_CONDITIONING_FEASIBILITY_NOT_FAP",
+ "selection": "The exact four previously conserved S97/S98 light curves and all eight event clocks of the two already-authorized public regressions; no newly selected source and no new photometry.",
+ "hypothesis": "Even different camera/CCD products share instrument-time anomaly masks; conditioning on a fixed mask is not equivalent to independent terminal noise. We measure synchronous flag overlap and residual flux dependence descriptively only.",
+ "fixed_operations": [
+  "Join by integer spacecraft CADENCENO, never by target-dependent barycentric TIME.",
+  "Report each observed quality bit's exact contingency table before selection; no claim that quality zero certifies clean flux.",
+  "Restrict photometric descriptive comparison to common QUALITY=0, finite positive SAP/PDCSAP and corresponding errors; mask each source's already documented event boxes enlarged to plus/minus one T14 around the official fitted event center. Retain the identity of invalid or unavailable rows.",
+  "For each physical orbit, compare paired adjacent-cadence relative SAP/PDCSAP increments, posterior-independent fixed one-hour and three-hour bin mean increments on common observed rows, and empirical lag-zero Pearson coefficient. Report counts and signed coefficients; no p-values, no likelihood, no model fitted on B, no threshold changes.",
+  "No extra targets, null generator promotion or new search. No protected data."
+ ],
+ "budget": "Four existing original FITS, exactly two sector-pairs, eight physical orbit-pairs, four observation-quality scales; stop after a reproducible descriptive run."
+}

@@ -1,0 +1,563 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "no_new_photometry": true,
+  "plan_sha256": "365f015021caadeceefd8fcf909c45e992faf0d4c8f063eec2b59031d6f79b0c",
+  "protected_access": false,
+  "scope": "OBSERVED_PAIR_DESCRIPTIVE_DEPENDENCE_NOT_INDEPENDENT_NULLS_NOT_FAP",
+  "sectors": [
+    {
+      "common_after_known_clock_masks": 25018,
+      "common_finite_time_and_correction": 38316,
+      "common_native_cadence_count": 39335,
+      "common_valid_flux_quality_rows": 29426,
+      "corrected_spacecraft_time_difference_s_max_abs": 0.4399999786983244,
+      "exact_quality_integer_equal": 36946,
+      "first": {
+        "all_HDU_checksums_valid": 3,
+        "camera": 4,
+        "ccd": 1,
+        "native_rows": 39335,
+        "original_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+        "out_of_known_clock_windows_valid": 26912,
+        "sector": 97,
+        "tic": "231717326",
+        "valid_flux_quality_rows": 29426
+      },
+      "orbits": [
+        {
+          "cadence_range": [
+            1948463,
+            1957974
+          ],
+          "common_masked_rows": 6358,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6347,
+                "complete_common_bins": 6358,
+                "pearson_descriptive": 0.0052869594317377115
+              },
+              "30": {
+                "adjacent_bin_increments": 193,
+                "complete_common_bins": 203,
+                "pearson_descriptive": -0.029825206215225625
+              },
+              "90": {
+                "adjacent_bin_increments": 50,
+                "complete_common_bins": 59,
+                "pearson_descriptive": 0.16879067704587492
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6347,
+                "complete_common_bins": 6358,
+                "pearson_descriptive": 0.04499359268869721
+              },
+              "30": {
+                "adjacent_bin_increments": 193,
+                "complete_common_bins": 203,
+                "pearson_descriptive": -0.031656360651528895
+              },
+              "90": {
+                "adjacent_bin_increments": 50,
+                "complete_common_bins": 59,
+                "pearson_descriptive": 0.11295157784181714
+              }
+            }
+          },
+          "orbit_index": 1
+        },
+        {
+          "cadence_range": [
+            1958126,
+            1967822
+          ],
+          "common_masked_rows": 6305,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6295,
+                "complete_common_bins": 6305,
+                "pearson_descriptive": -0.00930733654234203
+              },
+              "30": {
+                "adjacent_bin_increments": 192,
+                "complete_common_bins": 202,
+                "pearson_descriptive": 0.00737272899041603
+              },
+              "90": {
+                "adjacent_bin_increments": 53,
+                "complete_common_bins": 61,
+                "pearson_descriptive": 0.08063365367366553
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6295,
+                "complete_common_bins": 6305,
+                "pearson_descriptive": 0.026527264044612628
+              },
+              "30": {
+                "adjacent_bin_increments": 192,
+                "complete_common_bins": 202,
+                "pearson_descriptive": 0.01380610822688083
+              },
+              "90": {
+                "adjacent_bin_increments": 53,
+                "complete_common_bins": 61,
+                "pearson_descriptive": 0.11819283789473378
+              }
+            }
+          },
+          "orbit_index": 2
+        },
+        {
+          "cadence_range": [
+            1967973,
+            1978054
+          ],
+          "common_masked_rows": 6586,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6549,
+                "complete_common_bins": 6586,
+                "pearson_descriptive": 0.015371623007968623
+              },
+              "30": {
+                "adjacent_bin_increments": 192,
+                "complete_common_bins": 205,
+                "pearson_descriptive": 0.003225191600567863
+              },
+              "90": {
+                "adjacent_bin_increments": 48,
+                "complete_common_bins": 59,
+                "pearson_descriptive": -0.04102100041531615
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 6549,
+                "complete_common_bins": 6586,
+                "pearson_descriptive": 0.08500197853345108
+              },
+              "30": {
+                "adjacent_bin_increments": 192,
+                "complete_common_bins": 205,
+                "pearson_descriptive": 0.16424012209773955
+              },
+              "90": {
+                "adjacent_bin_increments": 48,
+                "complete_common_bins": 59,
+                "pearson_descriptive": 0.027762317938249938
+              }
+            }
+          },
+          "orbit_index": 3
+        },
+        {
+          "cadence_range": [
+            1978206,
+            1987797
+          ],
+          "common_masked_rows": 5769,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5623,
+                "complete_common_bins": 5769,
+                "pearson_descriptive": -0.03182432202979475
+              },
+              "30": {
+                "adjacent_bin_increments": 137,
+                "complete_common_bins": 151,
+                "pearson_descriptive": -0.0693239339845137
+              },
+              "90": {
+                "adjacent_bin_increments": 37,
+                "complete_common_bins": 43,
+                "pearson_descriptive": -0.07480142879122259
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5623,
+                "complete_common_bins": 5769,
+                "pearson_descriptive": 0.11487100334421078
+              },
+              "30": {
+                "adjacent_bin_increments": 137,
+                "complete_common_bins": 151,
+                "pearson_descriptive": -0.03030853602298196
+              },
+              "90": {
+                "adjacent_bin_increments": 37,
+                "complete_common_bins": 43,
+                "pearson_descriptive": 0.009946161048473208
+              }
+            }
+          },
+          "orbit_index": 4
+        }
+      ],
+      "quality_bits": {
+        "13": {
+          "both": 6070,
+          "first_only": 1427,
+          "neither": 31650,
+          "phi_descriptive": 0.8630938831926227,
+          "second_only": 188
+        },
+        "15": {
+          "both": 0,
+          "first_only": 0,
+          "neither": 38084,
+          "phi_descriptive": null,
+          "second_only": 1251
+        },
+        "16": {
+          "both": 5,
+          "first_only": 962,
+          "neither": 38368,
+          "phi_descriptive": 0.07102224115372252,
+          "second_only": 0
+        },
+        "3": {
+          "both": 4,
+          "first_only": 0,
+          "neither": 39331,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        },
+        "4": {
+          "both": 1020,
+          "first_only": 0,
+          "neither": 38315,
+          "phi_descriptive": 0.9999999999999998,
+          "second_only": 0
+        },
+        "5": {
+          "both": 1,
+          "first_only": 0,
+          "neither": 39164,
+          "phi_descriptive": 0.07630647805213521,
+          "second_only": 170
+        },
+        "6": {
+          "both": 36,
+          "first_only": 0,
+          "neither": 39299,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        },
+        "8": {
+          "both": 397,
+          "first_only": 0,
+          "neither": 38938,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        }
+      },
+      "quality_nonzero": {
+        "both": 9031,
+        "first_only": 878,
+        "neither": 29426,
+        "phi_descriptive": 0.9407379055517058,
+        "second_only": 0
+      },
+      "same_camera_ccd": false,
+      "second": {
+        "all_HDU_checksums_valid": 3,
+        "camera": 3,
+        "ccd": 4,
+        "native_rows": 39335,
+        "original_fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+        "out_of_known_clock_windows_valid": 28150,
+        "sector": 97,
+        "tic": "259377017",
+        "valid_flux_quality_rows": 30304
+      },
+      "sector": 97,
+      "time_difference_s_range": [
+        -63.64629242598312,
+        -36.22354084654944
+      ]
+    },
+    {
+      "common_after_known_clock_masks": 21591,
+      "common_finite_time_and_correction": 40278,
+      "common_native_cadence_count": 41332,
+      "common_valid_flux_quality_rows": 25802,
+      "corrected_spacecraft_time_difference_s_max_abs": 0.0,
+      "exact_quality_integer_equal": 37046,
+      "first": {
+        "all_HDU_checksums_valid": 3,
+        "camera": 3,
+        "ccd": 3,
+        "native_rows": 41332,
+        "original_fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+        "out_of_known_clock_windows_valid": 23224,
+        "sector": 98,
+        "tic": "231717326",
+        "valid_flux_quality_rows": 25802
+      },
+      "orbits": [
+        {
+          "cadence_range": [
+            1987948,
+            1998244
+          ],
+          "common_masked_rows": 5637,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5628,
+                "complete_common_bins": 5637,
+                "pearson_descriptive": 0.031175133660628896
+              },
+              "30": {
+                "adjacent_bin_increments": 172,
+                "complete_common_bins": 181,
+                "pearson_descriptive": 0.02612509991538711
+              },
+              "90": {
+                "adjacent_bin_increments": 47,
+                "complete_common_bins": 55,
+                "pearson_descriptive": 0.16832591570343886
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5628,
+                "complete_common_bins": 5637,
+                "pearson_descriptive": 0.034950892908977814
+              },
+              "30": {
+                "adjacent_bin_increments": 172,
+                "complete_common_bins": 181,
+                "pearson_descriptive": 0.013733678876824784
+              },
+              "90": {
+                "adjacent_bin_increments": 47,
+                "complete_common_bins": 55,
+                "pearson_descriptive": 0.2052317453060022
+              }
+            }
+          },
+          "orbit_index": 1
+        },
+        {
+          "cadence_range": [
+            1998396,
+            2008387
+          ],
+          "common_masked_rows": 5266,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5255,
+                "complete_common_bins": 5266,
+                "pearson_descriptive": 0.019335450566428748
+              },
+              "30": {
+                "adjacent_bin_increments": 156,
+                "complete_common_bins": 167,
+                "pearson_descriptive": 0.0803013207497483
+              },
+              "90": {
+                "adjacent_bin_increments": 38,
+                "complete_common_bins": 47,
+                "pearson_descriptive": 0.00782525760260001
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5255,
+                "complete_common_bins": 5266,
+                "pearson_descriptive": 0.025830420789505374
+              },
+              "30": {
+                "adjacent_bin_increments": 156,
+                "complete_common_bins": 167,
+                "pearson_descriptive": 0.14617655818445582
+              },
+              "90": {
+                "adjacent_bin_increments": 38,
+                "complete_common_bins": 47,
+                "pearson_descriptive": 0.05743523375970699
+              }
+            }
+          },
+          "orbit_index": 2
+        },
+        {
+          "cadence_range": [
+            2008538,
+            2018974
+          ],
+          "common_masked_rows": 5454,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5432,
+                "complete_common_bins": 5454,
+                "pearson_descriptive": 0.0421813501011632
+              },
+              "30": {
+                "adjacent_bin_increments": 157,
+                "complete_common_bins": 169,
+                "pearson_descriptive": -0.19409202160650202
+              },
+              "90": {
+                "adjacent_bin_increments": 38,
+                "complete_common_bins": 49,
+                "pearson_descriptive": -0.1687958718175111
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5432,
+                "complete_common_bins": 5454,
+                "pearson_descriptive": 0.07009192759495518
+              },
+              "30": {
+                "adjacent_bin_increments": 157,
+                "complete_common_bins": 169,
+                "pearson_descriptive": -0.07476048029008071
+              },
+              "90": {
+                "adjacent_bin_increments": 38,
+                "complete_common_bins": 49,
+                "pearson_descriptive": -0.0631113722890193
+              }
+            }
+          },
+          "orbit_index": 3
+        },
+        {
+          "cadence_range": [
+            2019126,
+            2029279
+          ],
+          "common_masked_rows": 5234,
+          "flux": {
+            "PDCSAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5199,
+                "complete_common_bins": 5234,
+                "pearson_descriptive": 0.04122030530933586
+              },
+              "30": {
+                "adjacent_bin_increments": 133,
+                "complete_common_bins": 151,
+                "pearson_descriptive": 0.07305657045201334
+              },
+              "90": {
+                "adjacent_bin_increments": 34,
+                "complete_common_bins": 42,
+                "pearson_descriptive": 0.15633190110760287
+              }
+            },
+            "SAP_FLUX": {
+              "1": {
+                "adjacent_bin_increments": 5199,
+                "complete_common_bins": 5234,
+                "pearson_descriptive": 0.09692672068155314
+              },
+              "30": {
+                "adjacent_bin_increments": 133,
+                "complete_common_bins": 151,
+                "pearson_descriptive": 0.10490721611179317
+              },
+              "90": {
+                "adjacent_bin_increments": 34,
+                "complete_common_bins": 42,
+                "pearson_descriptive": 0.21548483046279351
+              }
+            }
+          },
+          "orbit_index": 4
+        }
+      ],
+      "quality_bits": {
+        "13": {
+          "both": 9896,
+          "first_only": 3787,
+          "neither": 27150,
+          "phi_descriptive": 0.7648608480892853,
+          "second_only": 499
+        },
+        "16": {
+          "both": 173,
+          "first_only": 499,
+          "neither": 39989,
+          "phi_descriptive": 0.21544619386505595,
+          "second_only": 671
+        },
+        "3": {
+          "both": 9,
+          "first_only": 0,
+          "neither": 41323,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        },
+        "4": {
+          "both": 1055,
+          "first_only": 0,
+          "neither": 40277,
+          "phi_descriptive": 0.9999999999999998,
+          "second_only": 0
+        },
+        "5": {
+          "both": 1,
+          "first_only": 0,
+          "neither": 41331,
+          "phi_descriptive": 0.9999999999999998,
+          "second_only": 0
+        },
+        "6": {
+          "both": 41,
+          "first_only": 0,
+          "neither": 41291,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        },
+        "8": {
+          "both": 88,
+          "first_only": 0,
+          "neither": 41244,
+          "phi_descriptive": 1.0,
+          "second_only": 0
+        }
+      },
+      "quality_nonzero": {
+        "both": 12414,
+        "first_only": 3116,
+        "neither": 25802,
+        "phi_descriptive": 0.8445253716931164,
+        "second_only": 0
+      },
+      "same_camera_ccd": true,
+      "second": {
+        "all_HDU_checksums_valid": 3,
+        "camera": 3,
+        "ccd": 3,
+        "native_rows": 41332,
+        "original_fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+        "out_of_known_clock_windows_valid": 26904,
+        "sector": 98,
+        "tic": "259377017",
+        "valid_flux_quality_rows": 28918
+      },
+      "sector": 98,
+      "time_difference_s_range": [
+        -36.46198287606239,
+        24.57248792052269
+      ]
+    }
+  ],
+  "source_event_sha256": "3b378828ab1a34d881fde166b70c8284c942e62f99bcd3badb72854ca74fded3"
+}
