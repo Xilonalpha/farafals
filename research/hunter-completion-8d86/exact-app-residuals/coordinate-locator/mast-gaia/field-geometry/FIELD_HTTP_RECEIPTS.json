@@ -1,0 +1,56 @@
+{
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "requests": [
+    {
+      "HTTP_status": 200,
+      "MAXREC": null,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "FIELD_231717326_COUNT.adql",
+      "request_sha256": "ba5097239bc2f69650c55900e86b9265c59caed4a7cfb380e611a608c11b13b8",
+      "response_bytes": 7,
+      "response_file": "FIELD_231717326_COUNT.body",
+      "response_sha256": "f4bd5427a8719a9b15983f02af317cbc27fea393894f83d511e1e70e05219f14",
+      "server_date": "Tue, 29 Dec 2026 09:55:43 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "MAXREC": 1000,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "FIELD_231717326_ROWS.adql",
+      "request_sha256": "82801c939ce026507920a9066af1086143e7da7c9a2d37222ebd880eef3c0107",
+      "response_bytes": 24690,
+      "response_file": "FIELD_231717326_ROWS.body",
+      "response_sha256": "18e982c8c0bb2c40dc3f2b721f333bc36f4e8989623b8b79baf87f28940ef5eb",
+      "server_date": "Tue, 29 Dec 2026 09:55:57 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "MAXREC": null,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "FIELD_259377017_COUNT.adql",
+      "request_sha256": "ea14398bd56494dd2cc21db93a485c91547bd951a3385db939d1e6554f712f77",
+      "response_bytes": 7,
+      "response_file": "FIELD_259377017_COUNT.body",
+      "response_sha256": "48acdc44d4fffe885e419f6382df0c63b222ddf9fd01ed5df40ddac129f57346",
+      "server_date": "Tue, 29 Dec 2026 09:55:47 GMT"
+    },
+    {
+      "HTTP_status": 200,
+      "MAXREC": 1000,
+      "content_type": "text/csv; charset=utf-8",
+      "endpoint": "https://mast.stsci.edu/vo-tap/api/v0.1/gaiadr3/sync",
+      "request_file": "FIELD_259377017_ROWS.adql",
+      "request_sha256": "93d63ee525719ab74302da6f2d6564b262ef56e2371574d75df226b69a55d3f4",
+      "response_bytes": 25905,
+      "response_file": "FIELD_259377017_ROWS.body",
+      "response_sha256": "4c82c49273c6856b13cde299ef73fde3fcdab75ed7065c24ed70fe3138285e40",
+      "server_date": "Tue, 29 Dec 2026 09:56:03 GMT"
+    }
+  ],
+  "retry_count": 0,
+  "scope": "STRICT_TWO_PUBLIC_REFERENCE_EPOCH_CONES"
+}

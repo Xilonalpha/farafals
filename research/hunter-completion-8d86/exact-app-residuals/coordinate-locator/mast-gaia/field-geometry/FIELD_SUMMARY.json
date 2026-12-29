@@ -1,0 +1,133 @@
+{
+  "cases": {
+    "231717326": {
+      "all_sources_retained": true,
+      "complete_reference_epoch_cone_rows": 49,
+      "explicit_unresolved_contamination_review": {
+        "Gaia_G_ratio_to_target_NOT_TESS": 0.01421304130243133,
+        "known_TCE_local_depth_fraction": 0.01057409989999564,
+        "largest_G_flux_ratio_nominal_optimal_neighbour_both_sectors": "4771907132001529216",
+        "membership_scope": "CONDITIONAL_NOMINAL_CENTER_NOT_CAPTURE_FRACTION",
+        "reference_epoch_separation_arcsec": 16.97446914452662,
+        "required_minimum_contaminant_flux_relative_to_all_other_captured_TESS_flux": 0.010687106431039336,
+        "required_minimum_contaminant_fraction_of_total_captured_TESS_flux_for_complete_eclipse": 0.01057409989999564,
+        "status": "UNRESOLVED_REQUIRES_TESS_BAND_AND_SOURCE_SPECIFIC_PRF"
+      },
+      "no_excluded_contaminants": true,
+      "nominal_propagated_sources": 44,
+      "per_sector": {
+        "97": {
+          "brightest_known_nominal_stamp_neighbour_G_mag": 10.774014472961426,
+          "nominal_neighbours_in_optimal_pixels": 3,
+          "nominal_neighbours_inside_stamp": 25,
+          "optimal_G_flux_ratios_NOT_TESS": [
+            0.00027544230394596517,
+            0.00029516449869849824,
+            0.01421304130243133
+          ],
+          "optimal_source_ids": [
+            "4771901256486268928",
+            "4771906925841850624",
+            "4771907132001529216"
+          ],
+          "unresolved_missing_motion_or_parallax": 5
+        },
+        "98": {
+          "brightest_known_nominal_stamp_neighbour_G_mag": 10.774014472961426,
+          "nominal_neighbours_in_optimal_pixels": 2,
+          "nominal_neighbours_inside_stamp": 28,
+          "optimal_G_flux_ratios_NOT_TESS": [
+            0.00029516449869849824,
+            0.01421304130243133
+          ],
+          "optimal_source_ids": [
+            "4771906925841850624",
+            "4771907132001529216"
+          ],
+          "unresolved_missing_motion_or_parallax": 5
+        }
+      },
+      "remaining_limitations": [
+        "GAIA_REFERENCE_EPOCH_CONE_NOT_OBSERVATION_EPOCH_COMPLETE",
+        "GAIA_ONLY_NO_COMPLETENESS_FOR_UNDETECTED_OR_UNRESOLVED_SOURCES",
+        "NO_TESS_PASSBAND_FLUX_MODEL",
+        "NO_PRF_WINGS_OR_OUTSIDE_STAMP_BOUND",
+        "NO_APPARENT_SPACECRAFT_PARALLAX",
+        "NO_TPF_DIFFERENCE_IMAGE_CENTROID"
+      ],
+      "target_row_matches_exact_prior_query": true,
+      "unique_source_ids": 49,
+      "unknown_motion_or_parallax": 5,
+      "valid_covariance_submatrices": 44
+    },
+    "259377017": {
+      "all_sources_retained": true,
+      "complete_reference_epoch_cone_rows": 52,
+      "no_excluded_contaminants": true,
+      "nominal_propagated_sources": 46,
+      "per_sector": {
+        "97": {
+          "brightest_known_nominal_stamp_neighbour_G_mag": 13.439169883728027,
+          "nominal_neighbours_in_optimal_pixels": 3,
+          "nominal_neighbours_inside_stamp": 26,
+          "optimal_G_flux_ratios_NOT_TESS": [
+            0.001969327171858849,
+            0.0003187138624684862,
+            0.0006574424627456683
+          ],
+          "optimal_source_ids": [
+            "4781184360144002304",
+            "4781184364438788736",
+            "4781196111174538624"
+          ],
+          "unresolved_missing_motion_or_parallax": 6
+        },
+        "98": {
+          "brightest_known_nominal_stamp_neighbour_G_mag": 13.439169883728027,
+          "nominal_neighbours_in_optimal_pixels": 2,
+          "nominal_neighbours_inside_stamp": 27,
+          "optimal_G_flux_ratios_NOT_TESS": [
+            0.001969327171858849,
+            0.0003187138624684862
+          ],
+          "optimal_source_ids": [
+            "4781184360144002304",
+            "4781184364438788736"
+          ],
+          "unresolved_missing_motion_or_parallax": 6
+        }
+      },
+      "remaining_limitations": [
+        "GAIA_REFERENCE_EPOCH_CONE_NOT_OBSERVATION_EPOCH_COMPLETE",
+        "GAIA_ONLY_NO_COMPLETENESS_FOR_UNDETECTED_OR_UNRESOLVED_SOURCES",
+        "NO_TESS_PASSBAND_FLUX_MODEL",
+        "NO_PRF_WINGS_OR_OUTSIDE_STAMP_BOUND",
+        "NO_APPARENT_SPACECRAFT_PARALLAX",
+        "NO_TPF_DIFFERENCE_IMAGE_CENTROID"
+      ],
+      "target_row_matches_exact_prior_query": true,
+      "unique_source_ids": 52,
+      "unknown_motion_or_parallax": 6,
+      "valid_covariance_submatrices": 46
+    }
+  },
+  "fap": null,
+  "fpp": null,
+  "full_result_sha256": "a32584da4f89110448b397367821040ec20382b3e13a4b193553cfd09e3d8653",
+  "gzip_sha256": "7fe8f809cbb3570e00f02ebd7bad5a2e974a8be59da26fc6f2315c57a505a3d3",
+  "new_photometry_downloads": 0,
+  "nfpp": null,
+  "protected_access": false,
+  "qualified_independent_nulls": 0,
+  "raw_sha256": {
+    "APERTURE_GEOMETRY.json": "d3d32281deefeba79a9136b459cf09d1664b4a857cda7e3b58d20ddfc19a4b4e",
+    "FIELD_231717326_COUNT.body": "f4bd5427a8719a9b15983f02af317cbc27fea393894f83d511e1e70e05219f14",
+    "FIELD_231717326_ROWS.body": "18e982c8c0bb2c40dc3f2b721f333bc36f4e8989623b8b79baf87f28940ef5eb",
+    "FIELD_259377017_COUNT.body": "48acdc44d4fffe885e419f6382df0c63b222ddf9fd01ed5df40ddac129f57346",
+    "FIELD_259377017_ROWS.body": "4c82c49273c6856b13cde299ef73fde3fcdab75ed7065c24ed70fe3138285e40",
+    "MAST_GAIA_RESULT.json": "e75a4c148a545d741ebaed3cc34058edb252f5febdae2b35280e2f7691069bb1",
+    "aperture_geometry.py": "71428071083119d97464ef09c8809ef01df4ebb757208559bc784a292ca7618b",
+    "audit_mast_gaia_recovery.py": "abeb60f29b332cad55bc953b6f70c2a4476022da8f74f5e04c056133c1d7f6a4"
+  },
+  "scope": "REFERENCE_EPOCH_CONE_ROSTER_AND_CONDITIONAL_BARYCENTRIC_APERTURE_PLACEMENT_NOT_CONTAMINATION_VETTING"
+}
