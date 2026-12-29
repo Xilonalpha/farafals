@@ -1,0 +1,199 @@
+{
+  "archives": 7,
+  "records": [
+    {
+      "archive_sha256": "4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 23,
+      "transitions": 57,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 39,
+      "transitions": 68,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "723c99ba0769ed1339a648472335999b550783b6f26a593fff28cb3c057d0d18",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "7c59abb85df63c854b8a20d5bbc7e75d17ce6eb31858880fded57158724f9383",
+      "status_matches": true,
+      "stored_reasons": [
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 39,
+      "transitions": 68,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "723c99ba0769ed1339a648472335999b550783b6f26a593fff28cb3c057d0d18",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "ce2b5e62067178c9e4b4f996a375557c64a01e50bfe389b8a21337fe6d157a7b",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 23,
+      "transitions": 57,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "b7f964e89a220db0db220a22074fbc90fb9bee8978fc4dbda71a700210a3b551",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "522c23c2a1e84817de2a54793fc3dc79eba1cf24d9121bab2f872d3ef0f7d0ab",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 22,
+      "transitions": 54,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "44c80870a5fd78a5dc51c625227742ae1be07ba5868339d0a071fa4f8ff882e0",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "72e502fd45296d79520e4878dd3474bbd0dabd916053743a06ec460a5a56d3d8",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 39,
+      "transitions": 68,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "44c80870a5fd78a5dc51c625227742ae1be07ba5868339d0a071fa4f8ff882e0",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "3ee89666fa715ec540756f873300de84132a3c43f3e5a5a3005a5b1de96cfd2b",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 23,
+      "transitions": 57,
+      "unresolved_lanes_match": true
+    },
+    {
+      "archive_sha256": "ddcd6f75f05e114c78991cdb1cd545d1cda28064e8357da5635b3adeed32c322",
+      "archived_product_binding_matches": true,
+      "computed_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "computed_status": "UNRESOLVED",
+      "plain_json_reserialization_matches": false,
+      "product_count": 2,
+      "reasons_match": true,
+      "receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "status_matches": true,
+      "stored_reasons": [
+        "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+        "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+        "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+      ],
+      "stored_status": "UNRESOLVED",
+      "trace_lanes": 22,
+      "transitions": 54,
+      "unresolved_lanes_match": true
+    }
+  ],
+  "scope": "HISTORICAL_RECEIPT_BYTES_AND_TRACE_CLOSURE_NOT_REVIEW_RAW_VERIFICATION_NOT_FAP",
+  "unique_receipts": 8
+}
