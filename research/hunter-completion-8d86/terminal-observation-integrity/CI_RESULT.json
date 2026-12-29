@@ -1,0 +1,35 @@
+{
+  "scope": "ACTUAL_COMPILED_APP_AND_UNIT_KOTLIN_RECEIPT_REGRESSION_NOT_SCIENTIFIC_CALIBRATION",
+  "commit": "32568fb5eb0a4123f462fa0989e0cff17cd9b38a",
+  "run_id": 52439795970,
+  "job_id": 162219734883,
+  "workflow_conclusion": "success",
+  "classpath_sha256": "a001f36af2958c36ce4eaabc36e71cbe8ea5063b290fed3227816e36c49ad0d8",
+  "classpath_entries": 141,
+  "absent_optional_outputs": 1,
+  "new_and_prior_named_tests_passed": [
+    "descriptiveTerminalObservationBindsOriginalCountAndAvailability",
+    "reconstructsProductMaskAndAdaptiveOrdinalMetadataButNotOriginalRows",
+    "standardEarlyGateBinaryOnlyWithExactRosterGridAndAllDeclaredLanes"
+  ],
+  "prior_field_regression_passed": 3,
+  "tests_total": 6,
+  "no_apk_no_provider": true,
+  "public_job_log_sha256": "21d10d53afb5397391e29f10f8e53591ed1fc287e5d8fde0de0152d7aa84d2b4",
+  "new_exact_kotlin_suffix_against_retained_public_receipts": {
+    "scope": "EXACT_SELECTED_METHODS_AND_SUFFIX_NOT_WHOLE_VALIDATOR",
+    "originals_accepted": 3,
+    "inconsistent_alert_rejected": 1,
+    "inconsistent_label_rejected": 3,
+    "erased_measured_count_rejected": 3,
+    "unknown_source_as_zero_rejected": 3,
+    "honest_unknown_accepted": 3,
+    "source_sha256": "9aecee9c8a5c2155400c88b263b113124d0707169a7e5b3cac346505cf400d3c",
+    "exact_descriptor_source_sha256": "410c340b8f921b4a0544cb5f7d2ce963df985f7d6e4b1c135772fc785157a662",
+    "original_descriptor_git_blob": "8b9d405f95c6cdbc75960dc87e2e819e875dcf56",
+    "log_sha256": "44e793a020b317804671dfc1aeb7779e0f90b2de50c06d7a919333de57ed0dde"
+  },
+  "scientific_calibration_eligible": false,
+  "fap_fpp_nfpp": "UNAVAILABLE_NOT_ESTIMATED",
+  "new_certified_null_units": 0
+}
