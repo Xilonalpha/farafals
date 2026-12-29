@@ -1,0 +1,13 @@
+{
+  "calibrated_fap": null,
+  "calibrated_fpp": null,
+  "calibrated_nfpp": null,
+  "certified_DEB_mass_interval": null,
+  "complete_paired_cross_method_comparisons": 1,
+  "conditional_roster_enclosure_status": "UNAVAILABLE_MISSING_CERTIFIED_SCENARIO_MASS",
+  "existing_difference_log_mean_evidence": -31.921049984758724,
+  "existing_method_count": 3,
+  "methods_passing_frozen_convergence": 0,
+  "not_new_simulation": true,
+  "source_sha256": "5d97320f0bb838159c10bd2d1d9791693722151a1f11858415c8e7847c580420"
+}

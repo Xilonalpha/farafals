@@ -1,0 +1,10 @@
+{
+  "actual_existing_summary_commit": "2f0af80bf9a40addfaca98ea78f483eb7f453380",
+  "actual_existing_summary_git_blob": "b5e3651f6ed26a48536133a84e1f0eab670abbb4",
+  "method": "FPP=(N+O)/(T+N+O); NFPP=N/(T+N+O); exact rational endpoint oracle over every integer interval box on [0,3] with positive total lower; reject unknown evidence or zero total lower. All thresholds external; no promotion or FAP.",
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "reference": "https://arxiv.org/html/2002.00691 section II.4 equations 4 and 5",
+  "schema": "TRICERATOPS_JOINT_SCENARIO_EVIDENCE_ENVELOPE_V1",
+  "scope": "Mathematical envelope only for a complete fixed mutually exclusive scenario roster and jointly certified unnormalized prior-times-likelihood intervals; no astronomical probability output without evidence. Synthetic integer boxes test exact monotonic extrema and missing bounds, no new simulations, no data/protected access. Actual DEB prior nonconvergence summary read-only exact SHA; no conversion of sample extrema, ESS or MCSE into bounds."
+}

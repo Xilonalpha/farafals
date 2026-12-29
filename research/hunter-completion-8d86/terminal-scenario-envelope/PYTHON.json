@@ -1,0 +1,13 @@
+{
+  "actual_deb_certified_marginal_evidence_interval": false,
+  "actual_fap": null,
+  "actual_fpp": null,
+  "actual_nfpp": null,
+  "integer_points_checked": 7000,
+  "scope": "EXACT_ENVELOPE_ORACLE_NOT_CALIBRATION",
+  "synthetic_boxes_checked": 936,
+  "synthetic_counterexample_correct_upper": "3/13",
+  "synthetic_counterexample_wrong_upper": "3/113",
+  "wrong_nfpp_upper_counterexamples": 504,
+  "zero_lower_normalization_rejected": 64
+}
