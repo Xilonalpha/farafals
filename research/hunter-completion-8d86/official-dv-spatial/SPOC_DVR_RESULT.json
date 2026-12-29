@@ -1,0 +1,557 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "events": [
+    {
+      "conditional_gaia_nominal_geometry_not_source_exclusion": {
+        "distance_to_neighbour_pixels": 0.8503243031264376,
+        "distance_to_target_pixels": 0.06013788342236014
+      },
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.99889755"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        241.3585,
+        365.2511
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 3.0320174e-05,
+          "value": 80.49761410387524
+        },
+        {
+          "uncertainty": 2.9377492e-05,
+          "value": -52.77481024853026
+        }
+      ],
+      "difference_image_transits": 15,
+      "event_header_sha256": "9b2f72065b768291961d30249b4676620de9daaa1d8b2ffcb1ea00f684b02031",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 3.0160832e-05,
+          "value": 2.3328619350988333
+        },
+        "transitDepthPpm": {
+          "uncertainty": 156.07074,
+          "value": 13572.110114093539
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.027933637,
+          "value": 2.593789671242497
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.00038818514,
+          "value": 3934.9501728503255
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 87,
+      "max_pixel_diagonal_error_residual": 2.070627584060958e-06,
+      "max_pixel_difference_rounding_residual": 0.008299999998826024,
+      "observed_transits_by_spoc": 17,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025258033922-s0097-s0097-0000000231717326-01067_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 97,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.105064526,
+        "value": 0.34047976
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.5010843,
+        "value": 2.528634
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.5022247,
+        "value": 0.34047976
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 1,
+      "tic": "231717326",
+      "xml_sha256": "baa9eddefcfe56a88582a4463c2917ffa455d1751b1c7d145a785f0022b38646"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.99532616"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        1260.4786,
+        824.3591
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.00010743513,
+          "value": 68.41798606566584
+        },
+        {
+          "uncertainty": 0.000117591175,
+          "value": -51.95849780664617
+        }
+      ],
+      "difference_image_transits": 7,
+      "event_header_sha256": "dff8024eabdffdd73057aee8c7c26d9850c1c35d49ae381cb4cb2065bd749258",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.0001081295,
+          "value": 5.660618532775812
+        },
+        "transitDepthPpm": {
+          "uncertainty": 102.41348,
+          "value": 3768.0711208653906
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.047612138,
+          "value": 1.6681962617243054
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0005393725,
+          "value": 3936.7172507071123
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 7.377351494142204e-07,
+      "max_pixel_difference_rounding_residual": 0.0108500000104641,
+      "observed_transits_by_spoc": 8,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025258033922-s0097-s0097-0000000259377017-01067_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 97,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.25100404,
+        "value": 3.5825207
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.5355322,
+        "value": 1.7533089
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.514076,
+        "value": 3.5825207
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 1,
+      "tic": "259377017",
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.9871973"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        1260.5336,
+        824.42755
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.00016469695,
+          "value": 68.41771035464157
+        },
+        {
+          "uncertainty": 0.00018033617,
+          "value": -51.95795855413488
+        }
+      ],
+      "difference_image_transits": 4,
+      "event_header_sha256": "b5a454a142067ce15b3da059201b1f78d2ca8ec722161f00b70e9ba46e7caa35",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00037857363,
+          "value": 11.379248316869083
+        },
+        "transitDepthPpm": {
+          "uncertainty": 110.3016,
+          "value": 3071.773620299112
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.089488685,
+          "value": 2.1223425386151025
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0009696534,
+          "value": 3938.7320771286595
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 2.0439229047042318e-06,
+      "max_pixel_difference_rounding_residual": 0.006270000015149435,
+      "observed_transits_by_spoc": 4,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025258033922-s0097-s0097-0000000259377017-01067_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 97,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.4101655,
+        "value": 2.8605816
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.5325084,
+        "value": 0.48324537
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.5303652,
+        "value": 2.8605816
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 2,
+      "tic": "259377017",
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.9659411"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        1260.5408,
+        824.5051
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.0003404305,
+          "value": 68.41714885821676
+        },
+        {
+          "uncertainty": 0.00036583218,
+          "value": -51.957635669856245
+        }
+      ],
+      "difference_image_transits": 9,
+      "event_header_sha256": "2b800ba24de4032926205868804e2123a7716c0215c5513c92665bef3f26fa6d",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00014661209,
+          "value": 3.359877006933005
+        },
+        "transitDepthPpm": {
+          "uncertainty": 78.85523,
+          "value": 1036.4966796383655
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.17559265,
+          "value": 1.3923059065704617
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.001391495,
+          "value": 3934.0982638549867
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 1.2314094188781155e-06,
+      "max_pixel_difference_rounding_residual": 0.007430000013982863,
+      "observed_transits_by_spoc": 12,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025258033922-s0097-s0097-0000000259377017-01067_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 97,
+      "sector_local_tic_offset": {
+        "uncertainty": 1.1549917,
+        "value": 2.4332874
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.695336,
+        "value": 2.1728883
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.744381,
+        "value": 2.4332874
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 3,
+      "tic": "259377017",
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    },
+    {
+      "conditional_gaia_nominal_geometry_not_source_exclusion": {
+        "distance_to_neighbour_pixels": 0.838034832644341,
+        "distance_to_target_pixels": 0.02064041858931469
+      },
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.99317455"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        1749.857,
+        450.11908
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 2.9978455e-05,
+          "value": 80.49755259692401
+        },
+        {
+          "uncertainty": 3.622796e-05,
+          "value": -52.774720718545524
+        }
+      ],
+      "difference_image_transits": 14,
+      "event_header_sha256": "584a112aab7981165b9005cf58529e3d0140229001c467bb632addba6519e6b4",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 2.8631848e-05,
+          "value": 2.3328333077899224
+        },
+        "transitDepthPpm": {
+          "uncertainty": 121.37295,
+          "value": 13909.536418188174
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.02907582,
+          "value": 2.6089127764133573
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.00043357644,
+          "value": 3988.6069851905736
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 87,
+      "max_pixel_diagonal_error_residual": 1.6450133202283723e-06,
+      "max_pixel_difference_rounding_residual": 0.0814899999767249,
+      "observed_transits_by_spoc": 17,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025312234920-s0098-s0098-0000000231717326-01084_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 98,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.068941295,
+        "value": 0.10659442
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.5015814,
+        "value": 4.219924
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.5009294,
+        "value": 0.10659442
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 1,
+      "tic": "231717326",
+      "xml_sha256": "2fd13f58e57770ffa41ecff7a4af6894c9073a752eb1aa038e864a45e6396620"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.9787002"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        455.29272,
+        627.1078
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.00014215645,
+          "value": 68.415942527225
+        },
+        {
+          "uncertainty": 0.00014868309,
+          "value": -51.95803886086616
+        }
+      ],
+      "difference_image_transits": 6,
+      "event_header_sha256": "fcc2812192baed8175b1cb3021a7c29900d354b6246ba919142d78fa45ca52ec",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00012048502,
+          "value": 5.660799694959194
+        },
+        "transitDepthPpm": {
+          "uncertainty": 117.54296,
+          "value": 3652.8314942517068
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.058192447,
+          "value": 1.6671206684715185
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.000609647,
+          "value": 3993.323338261859
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 2.6914359736451843e-06,
+      "max_pixel_difference_rounding_residual": 0.005950000007231893,
+      "observed_transits_by_spoc": 7,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025312234920-s0098-s0098-0000000259377017-01084_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 98,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.3605566,
+        "value": 1.270446
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.5529292,
+        "value": 2.25357
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.5253737,
+        "value": 1.270446
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 1,
+      "tic": "259377017",
+      "xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.9842565"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        455.27097,
+        626.8298
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.00022280362,
+          "value": 68.4154977798626
+        },
+        {
+          "uncertainty": 0.00023996107,
+          "value": -51.959237106289926
+        }
+      ],
+      "difference_image_transits": 2,
+      "event_header_sha256": "9aaaade7bf60e5f0afee62e6fe5aa41ad6f51e7fd84c7224fb8a807b23d67397",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.0007205447,
+          "value": 11.379098341789538
+        },
+        "transitDepthPpm": {
+          "uncertainty": 185.3179,
+          "value": 3162.4322921327994
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.12446351,
+          "value": 2.290897501399717
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0023399468,
+          "value": 3995.6294828350033
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 2.6717524477248844e-06,
+      "max_pixel_difference_rounding_residual": 0.015049999991902041,
+      "observed_transits_by_spoc": 3,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025312234920-s0098-s0098-0000000259377017-01084_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 98,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.79305464,
+        "value": 4.388817
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.6444776,
+        "value": 2.0436075
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.6220038,
+        "value": 4.388817
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 2,
+      "tic": "259377017",
+      "xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797"
+    },
+    {
+      "diff_image_quality": {
+        "attempted": "true",
+        "valid": "true",
+        "value": "0.94574845"
+      },
+      "difference_image_centroid_ccd_col_row": [
+        455.31586,
+        627.1387
+      ],
+      "difference_image_centroid_radec": [
+        {
+          "uncertainty": 0.00029113577,
+          "value": 68.4161424781442
+        },
+        {
+          "uncertainty": 0.00029675098,
+          "value": -51.957790835291966
+        }
+      ],
+      "difference_image_transits": 11,
+      "event_header_sha256": "8e684b6b72eddb0c382e8a947ce1ad4970a9d957322f47251608466e7a572301",
+      "finite_difference_arithmetic_pixels": 121,
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00014493565,
+          "value": 3.359183958988729
+        },
+        "transitDepthPpm": {
+          "uncertainty": 81.5337,
+          "value": 1041.0869140617951
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.15268199,
+          "value": 1.4345839126749513
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0012894919,
+          "value": 3991.223751632988
+        }
+      },
+      "header_epoch_minus_xml_fit_seconds": 1.9789999889326282,
+      "header_primary_sector": 97,
+      "max_pixel_diagonal_error_residual": 9.99338880092182e-07,
+      "max_pixel_difference_rounding_residual": 0.009869999988382006,
+      "observed_transits_by_spoc": 12,
+      "official_url": "https://mast.stsci.edu/api/v0.1/Download/file/?uri=mast:TESS/product/tess2025312234920-s0098-s0098-0000000259377017-01084_dvr.xml",
+      "reported_pixel_count": 121,
+      "sector": 98,
+      "sector_local_tic_offset": {
+        "uncertainty": 0.99302286,
+        "value": 1.5644792
+      },
+      "summary_control_offset_with_systematic": {
+        "uncertainty": 2.7012396,
+        "value": 3.2692304
+      },
+      "summary_tic_offset_with_systematic": {
+        "uncertainty": 2.689721,
+        "value": 1.5644792
+      },
+      "suspected_eb_by_spoc": "false",
+      "tce": 3,
+      "tic": "259377017",
+      "xml_sha256": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797"
+    }
+  ],
+  "no_new_raw_photometry": true,
+  "no_source_exclusion": true,
+  "protected_access": false,
+  "scope": "OFFICIAL_EVENT_SPECIFIC_DV_IMAGES_SAME_OBSERVATIONS_NOT_HUNTER_FAP_NOT_FPP_NOT_INDEPENDENT",
+  "source_sha256": {
+    "LC_CENTROID_RESULT.json": "16319d9495c70fc914a079c201c0e045eab4e95af89f6f0ee47c971743260937",
+    "dvr-metadata/tess2025258033922-s0097-s0097-0000000231717326-01067_dvr.xml": "baa9eddefcfe56a88582a4463c2917ffa455d1751b1c7d145a785f0022b38646",
+    "dvr-metadata/tess2025258033922-s0097-s0097-0000000259377017-01067_dvr.xml": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0",
+    "dvr-metadata/tess2025312234920-s0098-s0098-0000000231717326-01084_dvr.xml": "2fd13f58e57770ffa41ecff7a4af6894c9073a752eb1aa038e864a45e6396620",
+    "dvr-metadata/tess2025312234920-s0098-s0098-0000000259377017-01084_dvr.xml": "5ea24b35baabcef3da53c26c1ed9aab108dd4b9ba4f57f1be397145eaa386797",
+    "dvr-metadata/tesscurl_sector_97_dv.sh": "5f0ece9756c3f0463714c7e4d23dc656f402f5ab0776f282de775ccda19cd913",
+    "dvr-metadata/tesscurl_sector_98_dv.sh": "d3aa59de47014980f6bf95eb5933521889c9707441c3ca479945cef7185bbd73",
+    "residual-public-metadata.zip": "9940c749d132b7bd3b540efc3228212e113d4bf1b64eba32971ebb131194f874"
+  }
+}
