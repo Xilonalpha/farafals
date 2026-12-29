@@ -1,0 +1,7 @@
+"""Verify actual original Kotlin grouped direct fit, and preserve the three exact reference-model checks."""
+import json,numpy as np,hashlib,sys
+from pathlib import Path
+p=Path(sys.argv[1]);H=lambda b:hashlib.sha256(b).hexdigest();raw=(p/'GROUPED_DIRECT_KOTLIN_RESULT.tsv').read_bytes();jraw=(p/'GROUPED_DIRECT_RESULT.json').read_bytes();assert H(jraw)=='5164a1e64ac550c94ee5fee62ffa8a22d60ba26d2c9aff4b91cee96f91d16a85';j=json.loads(jraw);x=j['rows'][0];maxerr=np.zeros(4);seen=set()
+for row in raw.decode().splitlines():
+ f=row.split('\t');k=tuple(map(int,f[:4]));assert k[:3]==(1,2,1) and k[3] not in seen;seen.add(k[3]);m=x['models'][k[3]];assert f[4]==m['status']=='CONDITIONAL_JOINT_FIT_RETURNED' and list(map(int,f[5].split(',')))==x['exact_template_rows_by_phase'];a=np.array(list(map(float,f[6].split(','))));e=np.array(m['phase_depth']+m['conditional_error']+m['primary_minus_control_depth']+m['difference_conditional_error']);assert np.allclose(a,e,rtol=2e-6,atol=2e-10);d=np.abs(a-e);maxerr=np.maximum(maxerr,[max(d[:5]),max(d[5:10]),max(d[10:14]),max(d[14:])])
+assert seen=={0,1,2};print(json.dumps({'scope':'ORIGINAL_KOTLIN_GROUPED_DIRECT_PARITY_NOT_FAP','finite':3,'numeric_values':54,'template_counts':15,'max_absolute_errors':dict(zip(['depth','conditional_error','contrast','contrast_error'],maxerr.tolist())),'raw_kotlin_sha256':H(raw),'python_result_sha256':H(jraw),'FAP':None},sort_keys=True,indent=2))

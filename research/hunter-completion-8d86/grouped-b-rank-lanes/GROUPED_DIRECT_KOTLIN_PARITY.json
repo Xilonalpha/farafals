@@ -1,0 +1,15 @@
+{
+  "FAP": null,
+  "finite": 3,
+  "max_absolute_errors": {
+    "conditional_error": 7.047314121155779e-19,
+    "contrast": 1.2663481374630692e-16,
+    "contrast_error": 9.215718466126788e-19,
+    "depth": 8.199956555779431e-17
+  },
+  "numeric_values": 54,
+  "python_result_sha256": "5164a1e64ac550c94ee5fee62ffa8a22d60ba26d2c9aff4b91cee96f91d16a85",
+  "raw_kotlin_sha256": "a31856245391dbca02a545b4209c0a26cf7d9d3598b5f6fcf26d9cc0738b8263",
+  "scope": "ORIGINAL_KOTLIN_GROUPED_DIRECT_PARITY_NOT_FAP",
+  "template_counts": 15
+}

@@ -1,0 +1,261 @@
+{
+  "FAP": null,
+  "exact_aliases_reused": 1,
+  "kotlin_input_sha256": "050a08985b5986b29177200159f79741c31f5a23938e2fb88986d1dea9c23c8f",
+  "new_direct_geometries": 1,
+  "plan_sha256": "fe18a5ae7d1d454c357cc5404506a86800a04b1c9caa224212aa01854980bc8c",
+  "previous_grouped_result_sha256": "57c8d0c2c00c3dee5ed0ad0d3a91443b05215b09303cc34ed7d1782e292b1642",
+  "protected_access": false,
+  "rows": [
+    {
+      "exact_template_rows_by_phase": [
+        125,
+        109,
+        124,
+        105,
+        116
+      ],
+      "lane": "STANDARD_DIRECT",
+      "models": [
+        {
+          "conditional_error": [
+            6.939197526971212e-05,
+            7.436389975905172e-05,
+            6.977514788826056e-05,
+            7.536991231439672e-05,
+            7.264973895853346e-05
+          ],
+          "dense_coefficient_max_error": 7.535205098774256e-18,
+          "dense_covariance_max_error": 7.754818242684634e-26,
+          "difference_conditional_error": [
+            0.00010002831635825501,
+            9.66695284231123e-05,
+            0.00010077620636307425,
+            9.875656103016426e-05
+          ],
+          "model": 0,
+          "phase_depth": [
+            0.01241915795021833,
+            0.00027396773594768904,
+            0.00011328691567230197,
+            -0.0003513786221761443,
+            -1.7488396209791724e-05
+          ],
+          "primary_exceeds_every_control_depth": true,
+          "primary_minus_control_depth": [
+            0.01214519021427064,
+            0.012305871034546027,
+            0.012770536572394475,
+            0.012436646346428121
+          ],
+          "primary_minus_control_z": [
+            121.41752112244102,
+            127.2983455622596,
+            126.7217434875954,
+            125.93235544754809
+          ],
+          "signed_z": [
+            178.9710971902393,
+            3.6841496591138787,
+            1.6235997930627406,
+            -4.662054278508507,
+            -0.2407220791223164
+          ],
+          "status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "template_coverage": [
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 125
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 109
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 124
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 105
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 16,
+              "template_rows": 116
+            }
+          ]
+        },
+        {
+          "conditional_error": [
+            9.759392610344076e-05,
+            0.00010440047570236554,
+            9.808416696243813e-05,
+            0.00010580841319136147,
+            0.00010211519097453083
+          ],
+          "dense_coefficient_max_error": 7.101524229780054e-18,
+          "dense_covariance_max_error": 1.6543612251060553e-24,
+          "difference_conditional_error": [
+            0.00014103301597936737,
+            0.00013643114821614417,
+            0.00014207747620209135,
+            0.0001393468518027096
+          ],
+          "model": 1,
+          "phase_depth": [
+            0.01177848046662549,
+            0.0002194754821280411,
+            6.358944323008472e-05,
+            -0.00025852169696388645,
+            1.669204882708688e-05
+          ],
+          "primary_exceeds_every_control_depth": true,
+          "primary_minus_control_depth": [
+            0.011559004984497448,
+            0.011714891023395405,
+            0.012037002163589376,
+            0.011761788417798402
+          ],
+          "primary_minus_control_z": [
+            81.95956744049556,
+            85.86668936360354,
+            84.72139627866076,
+            84.40656007392981
+          ],
+          "signed_z": [
+            120.68866308484569,
+            2.102245996979381,
+            0.6483150665329772,
+            -2.443300009578,
+            0.16346293502256823
+          ],
+          "status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "template_coverage": [
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 125
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 109
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 124
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 105
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 16,
+              "template_rows": 116
+            }
+          ]
+        },
+        {
+          "conditional_error": [
+            0.00015896583421331218,
+            0.00016964913591807968,
+            0.00015937533808061188,
+            0.00017187773705090888,
+            0.000165880059012841
+          ],
+          "dense_coefficient_max_error": 8.795590124288655e-18,
+          "dense_covariance_max_error": 5.624828165360588e-23,
+          "difference_conditional_error": [
+            0.00023194524401249687,
+            0.00022455531932129264,
+            0.00023356191383472653,
+            0.00022921878740483936
+          ],
+          "model": 2,
+          "phase_depth": [
+            0.00958756563990285,
+            5.382110177058636e-05,
+            -4.2655936596602796e-05,
+            8.868151263338561e-05,
+            0.00019185997784927161
+          ],
+          "primary_exceeds_every_control_depth": true,
+          "primary_minus_control_depth": [
+            0.009533744538132265,
+            0.009630221576499454,
+            0.009498884127269465,
+            0.00939570566205358
+          ],
+          "primary_minus_control_z": [
+            41.103427572839564,
+            42.88574238903056,
+            40.66966215215671,
+            40.99012026208465
+          ],
+          "signed_z": [
+            60.312114784599196,
+            0.31724948953807547,
+            -0.267644524619157,
+            0.5159569479735402,
+            1.1566186978171948
+          ],
+          "status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "template_coverage": [
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 125
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 109
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 17,
+              "template_rows": 124
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 15,
+              "template_rows": 105
+            },
+            {
+              "covered_windows_at_least_two_group_centers": 16,
+              "template_rows": 116
+            }
+          ]
+        }
+      ],
+      "pass": 1,
+      "status": "NEW_FIXED_A_GROUPED_B_CLOCK"
+    },
+    {
+      "alias": {
+        "durationHours": 2.5750458137248398,
+        "epochBtjd": 3947.0593191023036,
+        "lane": "NATIVE",
+        "pass": 2,
+        "periodDays": 13.733577673199145,
+        "rank": 1,
+        "rank_roster": "e9126557ce667351b87d7b9bdf6612cc0336161e3cc553137c0b5a0ec4eca933",
+        "review_sha256": "7a760f25453eb67ca1cb38580f928363e29596f1e77d34e72b850e28aa6008cf",
+        "seal_sha256": "e6473ac486e50f463703968d8ff1438b68b6876a311dac2716ab1c3f33587e50",
+        "usesHoldoutFlux": false
+      },
+      "lane": "STANDARD_DIRECT",
+      "models": [
+        {
+          "model": 0,
+          "status": "NO_ESTIMABLE_JOINT_FIT"
+        },
+        {
+          "model": 1,
+          "status": "NO_ESTIMABLE_JOINT_FIT"
+        },
+        {
+          "model": 2,
+          "status": "NO_ESTIMABLE_JOINT_FIT"
+        }
+      ],
+      "pass": 2,
+      "status": "EXACT_PRIOR_A_CLOCK_AND_B_INPUT_ALIAS_NOT_REEVALUATED"
+    }
+  ],
+  "scope": "GROUPED_DIRECT_B_SCOPE_COMPLETE_FOR_ARCHIVED_INDEX_ROSTER_ATTEMPT_NOT_FULL_FAMILY"
+}
