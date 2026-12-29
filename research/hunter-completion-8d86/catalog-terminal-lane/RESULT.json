@@ -1,0 +1,26 @@
+{
+  "scope": "REPLAY_ONLY_ACTUAL_ARCHIVED_STANDARD_A_CATALOG_ASSOCIATION_NOT_FAP",
+  "independent_verification": "PASS",
+  "rows": [
+    {
+      "tic": 231717326,
+      "cadences": 6499,
+      "tce_rows": 8,
+      "paired_matches": 8,
+      "pre_holdout_tce_matches": 7,
+      "confirmed_rows": 0,
+      "confirmed_with_documented_BJD_TDB": 0
+    },
+    {
+      "tic": 259377017,
+      "cadences": 59222,
+      "tce_rows": 23,
+      "paired_matches": 5,
+      "pre_holdout_tce_matches": 4,
+      "confirmed_rows": 3,
+      "confirmed_with_documented_BJD_TDB": 0
+    }
+  ],
+  "fap": null,
+  "protectedAccess": false
+}

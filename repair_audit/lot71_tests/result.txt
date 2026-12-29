@@ -1,6 +1,0 @@
-PASS origin
-PASS age
-PASS tiny redshift
-PASS distance duality
-PASS age closure
-PASS density closure

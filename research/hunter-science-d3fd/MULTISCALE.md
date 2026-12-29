@@ -1,7 +1,0 @@
-# Ordinary DEB extension after 52255844854
-
-In the unobserved secondary treatment the first mixture put over 98% of the mass in one sample in two replications. A single pilot at a single set of bandwidths may miss narrow modes. The expanded quadratic also had an absolute discrepancy up to 1.49e-8 in the most negative tail despite small relative differences. Use the original order of dilution, residuals and summation, and require the absolute 1e-8 bound at shared points before estimation.
-
-Keep all 352 labels, prior mass for 353, mask, integral, both secondary treatments and fixed public archive unchanged. Four independent replicate seeds. At the same 28,672 proposed shapes per replication, spend 4 x 4,096 on training using increasingly narrow kernels around diverse high likelihood points from both treatments. Freeze a mixture including 15% uniform mass and all four bandwidths for 12,288 final IID samples. Use the exact joint proposal including truncation. No training weight, no clipping or self-normalization. Count each nonzero geometry and all label terms separately. A conditional shape is more expensive than one original label row. These are exploratory experiments outside the original five-dimensional benchmark.
-
-Report all previously defined local diagnostics, four-seed spread and paired contrast with unchanged criteria. Keep all failures, no fitted probabilities, no model selection and no calibration. Restrictions from the original protocol remain.

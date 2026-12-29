@@ -1,3 +1,0 @@
-PASS synthetic injection period and candidate
-PASS synthetic control
-PASS uniform empirical weights

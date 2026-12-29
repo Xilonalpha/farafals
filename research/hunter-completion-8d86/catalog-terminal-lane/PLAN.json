@@ -1,0 +1,249 @@
+{
+  "fap": null,
+  "protectedAccess": false,
+  "rows": [
+    {
+      "confirmed": "public-regression-231717326/inputs/confirmed.json",
+      "confirmedSHA": "3fbbd4c6d76130399b0c79cdf41758669224a91e05b7b216953f0c9728750865",
+      "coverage": {
+        "confirmed": 0,
+        "exoMastTce": 8,
+        "exofopCtoi": [],
+        "exofopCtoiCount": 0,
+        "exofopCtoiSha256": "27560dfe85cc3ed65173029ac0ab3564012ae4eb19752cfff8359b7b363d971d",
+        "exofopCtoiStatus": "CHECKED_HOST_ROWS",
+        "exofopCtoiUrl": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=231717326&output=pipe",
+        "nasaRowCountCheck": "MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT",
+        "otherCatalogues": "SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE",
+        "toi": 0
+      },
+      "geometry": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "listing": "public-regression-231717326/inputs/list.json",
+      "listingSHA": "e38bd8312852a68a9acfe4c85424aef95dc060be03fd64908dc2d1edbacfecdb",
+      "receipt": "public-regression-231717326/actual-52347294161/terminal-output/custody/terminal-receipt.json",
+      "receiptSHA": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "series": [
+        {
+          "file": "terminal-calibration-review/morphology-lanes/231717326-1-FITS_A.bin",
+          "sha": "ea4e89e78a130794bb6c12372db4a8345f3381d07aa3b8a6c8aa15fda11e4670",
+          "side": "FITS_A"
+        },
+        {
+          "file": "terminal-calibration-review/morphology-lanes/231717326-1-FITS_B.bin",
+          "sha": "b37f458791fd415746c10b4c66baf4bb116e4250dd6c8752587dfa39befa3b2a",
+          "side": "FITS_B"
+        }
+      ],
+      "source_manifest_sha": "4aa729b0ac31cfafffedb2c4351ecd5ee9bf4bb448dbda8569c08ddf0b3885bf",
+      "sources": [
+        {
+          "file": "public-regression-231717326/inputs/s0001-s0069-tce1.json",
+          "label": "s0001-s0069:TCE_1",
+          "sha": "554a7f63ebc27a3eaa1131524de69c3102c8ddf933eb75fb211abfa95285e26f"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0001-s0096-tce1.json",
+          "label": "s0001-s0096:TCE_1",
+          "sha": "f93db27936e84ca158ffd20cc04be1b8fffa30c6605b295ab2d2b9c8e9114633"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0064-s0064-tce1.json",
+          "label": "s0064-s0064:TCE_1",
+          "sha": "f3d30ec597153a68cd53de39fc8848a6c7e69762dd8ab3328a9aa3fa3b648145"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0067-s0067-tce1.json",
+          "label": "s0067-s0067:TCE_1",
+          "sha": "a891a9cddb35bd4de771b245af5ffb5a9342cad4c6eb06f0d4be1db91e505958"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0087-s0087-tce1.json",
+          "label": "s0087-s0087:TCE_1",
+          "sha": "f521b18ef4eddba6d3caa407ad9b8444189306572ada35e709bf337fe8851a7d"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0094-s0094-tce1.json",
+          "label": "s0094-s0094:TCE_1",
+          "sha": "155e437e8f37f9b8c8c723686181f98bd895d3bc7fcae15f3628c7777c1c5d5a"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0097-s0097-tce1.json",
+          "label": "s0097-s0097:TCE_1",
+          "sha": "9b2f72065b768291961d30249b4676620de9daaa1d8b2ffcb1ea00f684b02031"
+        },
+        {
+          "file": "public-regression-231717326/inputs/s0098-s0098-tce1.json",
+          "label": "s0098-s0098:TCE_1",
+          "sha": "584a112aab7981165b9005cf58529e3d0140229001c467bb632addba6519e6b4"
+        }
+      ],
+      "tic": 231717326
+    },
+    {
+      "confirmed": "public-regression-toi270/inputs/confirmed.json",
+      "confirmedSHA": "072ef7139a120e46dbbe099a56805de3c8ce3de51c926b880c0a4dd65fb18e98",
+      "coverage": {
+        "confirmed": 3,
+        "exoMastTce": 23,
+        "exofopCtoi": [],
+        "exofopCtoiCount": null,
+        "exofopCtoiSha256": null,
+        "exofopCtoiStatus": "UNAVAILABLE_OR_INVALID",
+        "exofopCtoiUrl": "https://exofop.ipac.caltech.edu/tess/download_ctoi.php?ctoi=259377017&output=pipe",
+        "nasaRowCountCheck": "MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT",
+        "otherCatalogues": "SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE",
+        "toi": 3
+      },
+      "geometry": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "listing": "public-regression-toi270/inputs/list.json",
+      "listingSHA": "68a8be84fbb61c0cc8221ab6251e7d765a01f333b34e43924304efc919128f0d",
+      "receipt": "public-regression-toi270/actual-52355857752/terminal-output/custody/terminal-receipt.json",
+      "receiptSHA": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "series": [
+        {
+          "file": "terminal-calibration-review/morphology-lanes/259377017-1-FITS_A.bin",
+          "sha": "f3a2000e3de09cad1db1eeeca37b435785fe78a25da2bfbbbb57deaa802f842a",
+          "side": "FITS_A"
+        },
+        {
+          "file": "terminal-calibration-review/morphology-lanes/259377017-1-FITS_B.bin",
+          "sha": "a90faf455b3ecd7ccc1457de4fa67d32c0e54edf5cd955ba6310e55cacfb0064",
+          "side": "FITS_B"
+        }
+      ],
+      "source_manifest_sha": "159d068440f72e6d0450165ca85b02ef25b6659daa785b857e953af29e88c82f",
+      "sources": [
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0006-tce1.json",
+          "label": "s0001-s0006:TCE_1",
+          "sha": "deac445b9a661ff84a6d618466c639d2374eb552d74f672da7f0acf0c091595c"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0036-tce1.json",
+          "label": "s0001-s0036:TCE_1",
+          "sha": "e93d530fb3e95ca8f120378d186c766ef1720e12e4e9ead71d7ab3dcc1f0c9c2"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0003-s0003-tce1.json",
+          "label": "s0003-s0003:TCE_1",
+          "sha": "6da2b6d99795063f78a62e86d69a365e17e512c3e608306aeeeb433c37b03d96"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0004-s0004-tce1.json",
+          "label": "s0004-s0004:TCE_1",
+          "sha": "4d28d24b21b2c8f11f8921285f28eb09ce1c94210d72fdccb5f838b7869189ca"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0005-s0005-tce1.json",
+          "label": "s0005-s0005:TCE_1",
+          "sha": "801621af768a7c5d331c2263fe0f4f2411213acb73579605218404145b17f20e"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0030-s0030-tce1.json",
+          "label": "s0030-s0030:TCE_1",
+          "sha": "b3bb4b1afcbd1c4659e9a8d20570cb775804bea6a25cd8b2b8719c41f59f34fa"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0032-s0032-tce1.json",
+          "label": "s0032-s0032:TCE_1",
+          "sha": "24684d9c70d1fca72967bcccb97b787344dd1bb0eec631cdf8da94ba72965dad"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0097-s0097-tce1.json",
+          "label": "s0097-s0097:TCE_1",
+          "sha": "dff8024eabdffdd73057aee8c7c26d9850c1c35d49ae381cb4cb2065bd749258"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0098-s0098-tce1.json",
+          "label": "s0098-s0098:TCE_1",
+          "sha": "fcc2812192baed8175b1cb3021a7c29900d354b6246ba919142d78fa45ca52ec"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0006-tce2.json",
+          "label": "s0001-s0006:TCE_2",
+          "sha": "08daa579eb57a68b02da73db851eb5f43412dde0104fc3cc0f8a1804854f1125"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0036-tce2.json",
+          "label": "s0001-s0036:TCE_2",
+          "sha": "145c033168bf8d824bb73b329a853d47b4e14a178e76c9a5a141756bff43a140"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0003-s0003-tce2.json",
+          "label": "s0003-s0003:TCE_2",
+          "sha": "c3ad8de3101f0bb2cae9ea27e31abc54fbc37b7f6308499b054bdd689092293a"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0004-s0004-tce2.json",
+          "label": "s0004-s0004:TCE_2",
+          "sha": "117c0a7a2c4ff735b444b8eabb9cdd328bb2cfd22532d134e83c29a2b8e72895"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0005-s0005-tce2.json",
+          "label": "s0005-s0005:TCE_2",
+          "sha": "166997dc33e9c7703c1312fa33861d3479e7afc7ad2a50c3c97201b5e78ed6d9"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0030-s0030-tce2.json",
+          "label": "s0030-s0030:TCE_2",
+          "sha": "0834e7e6c74f90842f6bb166460fd62ad6fda0a148e5254a44eaabf85513bd06"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0097-s0097-tce2.json",
+          "label": "s0097-s0097:TCE_2",
+          "sha": "b5a454a142067ce15b3da059201b1f78d2ca8ec722161f00b70e9ba46e7caa35"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0098-s0098-tce2.json",
+          "label": "s0098-s0098:TCE_2",
+          "sha": "9aaaade7bf60e5f0afee62e6fe5aa41ad6f51e7fd84c7224fb8a807b23d67397"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0006-tce3.json",
+          "label": "s0001-s0006:TCE_3",
+          "sha": "42d40b7da5a15ddd1746db964372049ecd173ec713ebdbf5cf814228d10cc2fe"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0001-s0036-tce3.json",
+          "label": "s0001-s0036:TCE_3",
+          "sha": "dc491ad2f3510afe8555837bb94545bafbbcdc5e835a86a84c87a904b1bb555f"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0003-s0003-tce3.json",
+          "label": "s0003-s0003:TCE_3",
+          "sha": "26a63555eb09f3045525d9c2dd34866b6e08671129b0937183f7cd77c1ebdbae"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0005-s0005-tce3.json",
+          "label": "s0005-s0005:TCE_3",
+          "sha": "7fe0d31eb559cfed0766608bd9442500a54dfe20b91fb2f625ea4660828fa9f5"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0097-s0097-tce3.json",
+          "label": "s0097-s0097:TCE_3",
+          "sha": "2b800ba24de4032926205868804e2123a7716c0215c5513c92665bef3f26fa6d"
+        },
+        {
+          "file": "public-regression-toi270/inputs/s0098-s0098-tce3.json",
+          "label": "s0098-s0098:TCE_3",
+          "sha": "8e684b6b72eddb0c382e8a947ce1ad4970a9d957322f47251608466e7a572301"
+        }
+      ],
+      "tic": 259377017
+    }
+  ],
+  "scope": "REPLAY_ONLY_ACTUAL_ARCHIVED_STANDARD_A_CATALOG_ASSOCIATION_NOT_FAP",
+  "sourceBlobs": {
+    "CatalogEphemerisEvidence.kt": "4de2fcf5f647e32819d0eedd11c36ec7f7d29ae9",
+    "HunterExoMast.kt": "964a08bcfe0eebc772b0512568d7387468a9752a",
+    "HunterTceMatch.kt": "d7078aec6bbab238d564238210d6b308e6048957"
+  }
+}

@@ -1,0 +1,361 @@
+{
+  "result": [
+    {
+      "tce": [
+        {
+          "duration": 2.6467876828872225,
+          "period": 2.3328865438323105,
+          "match": {
+            "periodError": 1.6535632603074962E-4,
+            "allowedPhaseError": 0.09158673484584384,
+            "maxPhaseError": 0.010793580491282206,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3041.4553520199906,
+          "label": "s0001-s0069:TCE_1"
+        },
+        {
+          "duration": 2.6171566556954398,
+          "period": 2.332884756298751,
+          "match": {
+            "periodError": 1.6459021961482545E-4,
+            "allowedPhaseError": 0.09096942177934837,
+            "maxPhaseError": 0.010079624534733433,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3041.4554067034646,
+          "label": "s0001-s0096:TCE_1"
+        },
+        {
+          "duration": 2.635604607626572,
+          "period": 2.3329365107184397,
+          "match": {
+            "periodError": 1.8677080669016045E-4,
+            "allowedPhaseError": 0.09135375411124695,
+            "maxPhaseError": 0.03228756586365922,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3041.4553602443275,
+          "label": "s0064-s0064:TCE_1"
+        },
+        {
+          "duration": 2.6254450592605685,
+          "period": 2.333040588188264,
+          "match": {
+            "periodError": 2.3137270162419793E-4,
+            "allowedPhaseError": 0.09114209685362189,
+            "maxPhaseError": 0.07058651037454489,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3127.7714076397797,
+          "label": "s0067-s0067:TCE_1"
+        },
+        {
+          "duration": 2.558545173867182,
+          "period": 2.3327539107487025,
+          "match": {
+            "periodError": 1.0850885863285974E-4,
+            "allowedPhaseError": 0.08974834924125967,
+            "maxPhaseError": 0.02231059532971358,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3664.3362179653836,
+          "label": "s0087-s0087:TCE_1"
+        },
+        {
+          "duration": 2.6073958814178635,
+          "period": 2.33283688997327,
+          "match": {
+            "periodError": 1.4407509172152306E-4,
+            "allowedPhaseError": 0.09076607231523219,
+            "maxPhaseError": 0.009033778205775889,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3857.9652480810146,
+          "label": "s0094-s0094:TCE_1"
+        },
+        {
+          "duration": 2.593789671242497,
+          "period": 2.3328619350988333,
+          "match": {
+            "periodError": 1.548093391314128E-4,
+            "allowedPhaseError": 0.09048260960324539,
+            "maxPhaseError": 0.008934417670342754,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3934.950195755418,
+          "label": "s0097-s0097:TCE_1"
+        },
+        {
+          "duration": 2.6089127764133573,
+          "period": 2.3328333077899224,
+          "match": {
+            "periodError": 1.4253976245801614E-4,
+            "allowedPhaseError": 0.09079767429430498,
+            "maxPhaseError": 0.009235195231365623,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 47,
+            "ratio": 1
+          },
+          "epoch": 3988.607008095666,
+          "label": "s0098-s0098:TCE_1"
+        }
+      ],
+      "start": 3936.115374393973,
+      "end": 4045.8701587202786,
+      "cadences": 6499,
+      "confirmed": [],
+      "tic": 231717326
+    },
+    {
+      "tce": [
+        {
+          "duration": 1.6404637191020972,
+          "period": 5.660182422910268,
+          "match": null,
+          "epoch": 1383.8424439924866,
+          "label": "s0001-s0006:TCE_1"
+        },
+        {
+          "duration": 1.6631704031277308,
+          "period": 5.660569316030686,
+          "match": {
+            "periodError": 2.8206191767403096E-4,
+            "allowedPhaseError": 0.06780742647463274,
+            "maxPhaseError": 0.05664581933991997,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 20,
+            "ratio": 1
+          },
+          "epoch": 1383.8395606178346,
+          "label": "s0001-s0036:TCE_1"
+        },
+        {
+          "duration": 1.6333619081986517,
+          "period": 11.32026534464794,
+          "match": null,
+          "epoch": 1389.5023100547955,
+          "label": "s0003-s0003:TCE_1"
+        },
+        {
+          "duration": 1.6761421618544423,
+          "period": 5.66006553076352,
+          "match": null,
+          "epoch": 1412.143286633522,
+          "label": "s0004-s0004:TCE_1"
+        },
+        {
+          "duration": 1.6270700570642802,
+          "period": 5.660367339995948,
+          "match": {
+            "periodError": 2.46389486387884E-4,
+            "allowedPhaseError": 0.0670553359316442,
+            "maxPhaseError": 0.06396715563369071,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 20,
+            "ratio": 1
+          },
+          "epoch": 1440.4440482241787,
+          "label": "s0005-s0005:TCE_1"
+        },
+        {
+          "duration": 1.6448530817917897,
+          "period": 5.660606731137384,
+          "match": null,
+          "epoch": 2119.7143292192522,
+          "label": "s0030-s0030:TCE_1"
+        },
+        {
+          "duration": 1.6600006015760067,
+          "period": 5.6605576382032305,
+          "match": {
+            "periodError": 2.7999948242806496E-4,
+            "allowedPhaseError": 0.06774138894230516,
+            "maxPhaseError": 0.05289518965421891,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 20,
+            "ratio": 1
+          },
+          "epoch": 2176.319367915505,
+          "label": "s0032-s0032:TCE_1"
+        },
+        {
+          "duration": 1.6681962617243054,
+          "period": 5.660618532775812,
+          "match": {
+            "periodError": 2.9075405311330764E-4,
+            "allowedPhaseError": 0.0679121318620614,
+            "maxPhaseError": 0.018532402028131223,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 20,
+            "ratio": 1
+          },
+          "epoch": 3936.7172736122047,
+          "label": "s0097-s0097:TCE_1"
+        },
+        {
+          "duration": 1.6671206684715185,
+          "period": 5.660799694959194,
+          "match": {
+            "periodError": 3.2274767936791736E-4,
+            "allowedPhaseError": 0.067889723669295,
+            "maxPhaseError": 0.02006508866730705,
+            "pairedCoverage": true,
+            "localLonger": false,
+            "events": 20,
+            "ratio": 1
+          },
+          "epoch": 3993.3233611669516,
+          "label": "s0098-s0098:TCE_1"
+        },
+        {
+          "duration": 2.1280458674376255,
+          "period": 11.380258572579342,
+          "match": null,
+          "epoch": 1389.6776022061738,
+          "label": "s0001-s0006:TCE_2"
+        },
+        {
+          "duration": 2.235030537459088,
+          "period": 11.379565339630696,
+          "match": null,
+          "epoch": 1389.6793591310498,
+          "label": "s0001-s0036:TCE_2"
+        },
+        {
+          "duration": 2.1485121364537516,
+          "period": 11.37933772727163,
+          "match": null,
+          "epoch": 1389.679130673564,
+          "label": "s0003-s0003:TCE_2"
+        },
+        {
+          "duration": 1.0618908513372827,
+          "period": 7.588584442701635,
+          "match": null,
+          "epoch": 1412.4143816735618,
+          "label": "s0004-s0004:TCE_2"
+        },
+        {
+          "duration": 2.5059585990169215,
+          "period": 11.381225536112712,
+          "match": null,
+          "epoch": 1446.57719352852,
+          "label": "s0005-s0005:TCE_2"
+        },
+        {
+          "duration": 2.1559322930513183,
+          "period": 11.379854415223557,
+          "match": null,
+          "epoch": 2117.9717490991443,
+          "label": "s0030-s0030:TCE_2"
+        },
+        {
+          "duration": 2.1223425386151025,
+          "period": 11.379248316869083,
+          "match": null,
+          "epoch": 3938.732100033752,
+          "label": "s0097-s0097:TCE_2"
+        },
+        {
+          "duration": 2.290897501399717,
+          "period": 11.379098341789538,
+          "match": null,
+          "epoch": 3995.6295057400957,
+          "label": "s0098-s0098:TCE_2"
+        },
+        {
+          "duration": 1.393345439882377,
+          "period": 3.3601372008499752,
+          "match": null,
+          "epoch": 1383.7323638302516,
+          "label": "s0001-s0006:TCE_3"
+        },
+        {
+          "duration": 1.4132449716995308,
+          "period": 3.3601377067762943,
+          "match": null,
+          "epoch": 1383.733236464349,
+          "label": "s0001-s0036:TCE_3"
+        },
+        {
+          "duration": 1.3473144773745398,
+          "period": 3.359996270914788,
+          "match": null,
+          "epoch": 1383.7317937854884,
+          "label": "s0003-s0003:TCE_3"
+        },
+        {
+          "duration": 1.4067787361574506,
+          "period": 3.3601231321982,
+          "match": null,
+          "epoch": 1440.8540310560902,
+          "label": "s0005-s0005:TCE_3"
+        },
+        {
+          "duration": 1.3923059065704617,
+          "period": 3.359877006933005,
+          "match": null,
+          "epoch": 3934.098286760079,
+          "label": "s0097-s0097:TCE_3"
+        },
+        {
+          "duration": 1.4345839126749513,
+          "period": 3.359183958988729,
+          "match": null,
+          "epoch": 3991.2237745380803,
+          "label": "s0098-s0098:TCE_3"
+        }
+      ],
+      "start": 3935.9452719652236,
+      "end": 4045.874041212621,
+      "cadences": 59222,
+      "confirmed": [
+        {
+          "timing": null,
+          "label": "TOI-270 b",
+          "frame": "BJD"
+        },
+        {
+          "timing": null,
+          "label": "TOI-270 c",
+          "frame": "BJD"
+        },
+        {
+          "timing": null,
+          "label": "TOI-270 d",
+          "frame": "BJD"
+        }
+      ],
+      "tic": 259377017
+    }
+  ],
+  "fap": null,
+  "scope": "REPLAY_ONLY_ACTUAL_ARCHIVED_STANDARD_A_CATALOG_ASSOCIATION_NOT_FAP"
+}

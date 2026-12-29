@@ -1,1 +1,0 @@
-One row per fixed covariance scenario: scenario, primary depth, half-phase secondary depth, secondary conditional error, even depth, odd depth, covariance-aware odd-minus-even conditional error, A-selected phase depth, A-selected phase conditional error. Flux fraction, not ppm. Null is unavailable.
