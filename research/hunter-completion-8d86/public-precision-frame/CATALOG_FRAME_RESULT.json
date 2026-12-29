@@ -1,0 +1,63 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "catalog_absence_not_null": true,
+  "catalog_tables": {
+    "KOI": {
+      "candidate_matched_events": 4,
+      "candidate_matched_hosts": 4,
+      "events_by_disposition": {
+        "CANDIDATE": 3,
+        "CONFIRMED": 1
+      },
+      "full_rows": 9564,
+      "rows_sha256": "4abac1461047879eac7f70162b2d01d5aff886dd11dd5cddc4945f69704e16ba"
+    },
+    "pscomppars": {
+      "count_sha256": "91d745592fb10866983e8ef7b17a7024ecc05b15815d0385b6f0c63a35f60465",
+      "full_rows": 6488,
+      "matched_candidate_hosts": 16,
+      "matched_events": 25,
+      "rows_sha256": "88b7aa5efe3a206ee5829ae903e07c68ec8579d4136e618d2692f23307702850",
+      "status": "COMPLETE_COUNT_MATCHED",
+      "transit_flag_counts": {
+        "0": 10,
+        "1": 15
+      }
+    },
+    "toi": {
+      "count_sha256": "261f6bfc19d1fac5565cacb7fe5f7253bf9f203431c347d5b157655f83ece4e9",
+      "disposition_counts": {
+        "APC": 1,
+        "CP": 9,
+        "FP": 5,
+        "KP": 4,
+        "PC": 12
+      },
+      "full_rows": 8183,
+      "matched_candidate_hosts": 23,
+      "matched_events": 31,
+      "rows_sha256": "6d92a86ee20686ed987d4a229d8b6a5a5f76fdd1010caf91b2bf3f4ba62cdd78",
+      "status": "COMPLETE_COUNT_MATCHED"
+    }
+  },
+  "crossmission_candidate_aliases": {
+    "EPIC": {
+      "ambiguous_hosts": 0,
+      "candidate_hosts": 16
+    },
+    "KIC": {
+      "ambiguous_hosts": 0,
+      "candidate_hosts": 4
+    }
+  },
+  "distinct_witness_hosts_with_catalog_event_or_candidate_association": 32,
+  "external_private_ID_requests": 0,
+  "photometry_access": false,
+  "plan_sha256": "a84bf32f14b826065a37102144064faa18cf3f789f0aa18ed935e18a4ac20184",
+  "protected_roster_access": false,
+  "scope": "FROZEN_756_WITNESS_PUBLIC_CATALOG_LABELS_ONLY",
+  "witness_count": 756,
+  "witness_unchanged": true
+}
