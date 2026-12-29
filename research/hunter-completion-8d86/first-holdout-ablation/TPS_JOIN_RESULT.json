@@ -1,0 +1,115 @@
+{
+  "actual_fap": null,
+  "certified_independent_nulls": 0,
+  "groups": {
+    "ALL_A_QUALIFIED": {
+      "n": 38,
+      "release_evidence_fields": {
+        "tps_effective_exact_pair_no_TCE_releases": {
+          "empty": 24,
+          "nonempty": 14
+        },
+        "tps_historical_both_selected_no_TCE_releases": {
+          "empty": 9,
+          "nonempty": 29
+        },
+        "tps_nominal_exact_pair_no_TCE_releases": {
+          "empty": 38,
+          "nonempty": 0
+        },
+        "tps_observed_TCE_releases": {
+          "empty": 38,
+          "nonempty": 0
+        }
+      },
+      "source_match_and_certification_states": {
+        "null": {
+          "NOT_CERTIFIED": 38
+        },
+        "tps_exact_current_Product_SHA_match": {
+          "UNVERIFIED": 38
+        },
+        "tps_exact_processing_and_mask_match": {
+          "UNVERIFIED": 38
+        },
+        "tps_sensitivity": {
+          "UNVERIFIED": 38
+        }
+      }
+    },
+    "CLEAN_B_PARTIAL_FIRST_FAILURE": {
+      "n": 6,
+      "release_evidence_fields": {
+        "tps_effective_exact_pair_no_TCE_releases": {
+          "empty": 3,
+          "nonempty": 3
+        },
+        "tps_historical_both_selected_no_TCE_releases": {
+          "empty": 1,
+          "nonempty": 5
+        },
+        "tps_nominal_exact_pair_no_TCE_releases": {
+          "empty": 6,
+          "nonempty": 0
+        },
+        "tps_observed_TCE_releases": {
+          "empty": 6,
+          "nonempty": 0
+        }
+      },
+      "source_match_and_certification_states": {
+        "null": {
+          "NOT_CERTIFIED": 6
+        },
+        "tps_exact_current_Product_SHA_match": {
+          "UNVERIFIED": 6
+        },
+        "tps_exact_processing_and_mask_match": {
+          "UNVERIFIED": 6
+        },
+        "tps_sensitivity": {
+          "UNVERIFIED": 6
+        }
+      }
+    },
+    "NO_EARLIER_A_WARNING": {
+      "n": 20,
+      "release_evidence_fields": {
+        "tps_effective_exact_pair_no_TCE_releases": {
+          "empty": 13,
+          "nonempty": 7
+        },
+        "tps_historical_both_selected_no_TCE_releases": {
+          "empty": 4,
+          "nonempty": 16
+        },
+        "tps_nominal_exact_pair_no_TCE_releases": {
+          "empty": 20,
+          "nonempty": 0
+        },
+        "tps_observed_TCE_releases": {
+          "empty": 20,
+          "nonempty": 0
+        }
+      },
+      "source_match_and_certification_states": {
+        "null": {
+          "NOT_CERTIFIED": 20
+        },
+        "tps_exact_current_Product_SHA_match": {
+          "UNVERIFIED": 20
+        },
+        "tps_exact_processing_and_mask_match": {
+          "UNVERIFIED": 20
+        },
+        "tps_sensitivity": {
+          "UNVERIFIED": 20
+        }
+      }
+    }
+  },
+  "input_parser_sha256": "65ac8136a2ff23575cee4cabbdbe5b90808db9e4b231f874f5ea781812ff1985",
+  "plan_sha256": "d92636abe8a0013a14b595aa666e0fbd43110a34f2451426ce0032bd13d70898",
+  "protected_access": false,
+  "scope": "HISTORICAL_REFERENCE_AGGREGATE_TPS_CONTEXT_NOT_CALIBRATION"
+}

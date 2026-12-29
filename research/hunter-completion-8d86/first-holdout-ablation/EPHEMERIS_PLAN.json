@@ -1,0 +1,7 @@
+{
+ "scope":"same authorized historical reference-only archived A-qualified population and six B_PARTIAL first failures",
+ "question":"do retained independently fitted B-blind ephemerides geometrically agree with fixed A ephemerides, or do they imply different predicted windows?",
+ "method":"use AfitP/Aepoch/Ahours and BblindP/BblindEpoch/BblindHours, clip periodic box windows at the original B timestamp hull startB/endB. Count A and B intervals and positive-length overlaps; compare interval total and symmetric intersection fractions, without assuming coverage within gaps. Use exact stored BTJD/days/hours, no fit or tolerance.",
+ "subsets":"all 38 A qualifiers with finite valid blind B fits and separately those whose BblindState is SIGNIFICANT_TRANSIT; the six clean partial failures; B-only qualifying subset separately. Missing or structurally unfit does not equal no overlap.",
+ "disposition":"diagnostic geometric consistency only. A B-only fit is not fixed-A validation, intervals do not establish true transits or observed cadences; no new gates, no probability, no target IDs, no new data or protected input. No threshold change."
+}
