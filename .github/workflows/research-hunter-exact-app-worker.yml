@@ -1,0 +1,170 @@
+name: SINTESYS exact Gradle app worker research replay (no APK)
+on:
+  push:
+    branches: [research-hunter-replay-741a316]
+    paths: ['.github/workflows/research-hunter-exact-app-worker.yml']
+permissions:
+  contents: read
+jobs:
+  exact-app-worker:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '43ed84b82ec3366acece77f258bd1de85f470477' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Pin source and verify exact restricted diff
+        run: |
+          set -euo pipefail
+          BASE=43ed84b82ec3366acece77f258bd1de85f470477
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          printf '%s\n' 'app/src/test/java/com/synthesis/service/worker/HunterExactAppTerminalReplayTest.kt' '.github/workflows/research-hunter-exact-app-worker.yml' 'research/hunter-completion-8d86/exact-app-worker/PLAN.md' | sort > "$RUNNER_TEMP/expected"
+          git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
+          cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          cat <<'PINS' | sha256sum -c -
+          7fc3f25d8b99484db2b9f1730d0a470ed334e635c061c71f7cc0eec31ca7679f  research/hunter-science-d3fd/public-terminal-inputs.py
+          e6a56361429f7bab5cdacd1a3c26d5c7a8891e667478d5ed8c3f97385fbd80b3  research/native-window-status-standalone-v1/generate-status-copy.py
+          12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
+          6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
+          bbae9bdee55e6dd09ef0fe210ad8ec0c1e6e0c05fd30e60d894f4567b224ef86  app/src/main/cpp/astropy/bridge.c
+          0c5c414ba1e371a58cc32031bcca60fa85e902533db5f900d361e809e04f2d49  app/src/test/java/com/synthesis/service/worker/HunterExactAppTerminalReplayTest.kt
+          PINS
+      - name: Compile real app and unit test bytecode, then run one prior public fixture
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          cat >"$RUNNER_TEMP/exact-runtime.gradle" <<'GRADLE'
+          import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+          gradle.projectsEvaluated {
+              def app = gradle.rootProject.project(':app')
+              app.tasks.named('researchStandaloneClassPathV1').configure {
+                  doLast {
+                      def j = app.tasks.named('compileDebugJavaWithJavac').get()
+                      def cfg = app.configurations.getByName('debugUnitTestRuntimeClasspath')
+                      def resolved = cfg.incoming.artifactView {
+                          componentFilter { it instanceof ModuleComponentIdentifier }
+                      }.artifacts.artifacts
+                      def rows = resolved.collect { a ->
+                          def id = a.id.componentIdentifier
+                          [group:id.group, module:id.module, version:id.version, file:a.file.canonicalPath]
+                      }.sort { x,y -> (x.group+':'+x.module+':'+x.version+':'+x.file) <=> (y.group+':'+y.module+':'+y.version+':'+y.file) }
+                      if (!rows.any { it.group=='org.conscrypt' && it.module=='conscrypt-openjdk-uber' })
+                          throw new GradleException('ROBOLECTRIC_RUNTIME_CONSCRYPT_MISSING')
+                      def javaClasses = j.destinationDirectory.get().asFile.canonicalPath
+                      if (!new File(javaClasses).isDirectory()) throw new GradleException('ACTUAL_JAVA_CLASSES_MISSING')
+                      new File(System.getenv('RUNNER_TEMP'),'actual-runtime.json').setText(groovy.json.JsonOutput.toJson([javaClasses:javaClasses,external:rows]),'UTF-8')
+                      println('ACTUAL_EXTERNAL_RUNTIME_RESOLUTION_PASS count='+rows.size())
+                  }
+              }
+          }
+          GRADLE
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle' --init-script "$RUNNER_TEMP/exact-runtime.gradle")
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" >"$RUNNER_TEMP/standalone-graph.log" 2>&1 || { tail -n 35 "$RUNNER_TEMP/standalone-graph.log"; exit 1; }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          ! grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"
+          bash ./gradlew "${common[@]}" "$TASK" >"$RUNNER_TEMP/standalone-compile.log" 2>&1 || { grep -E '^e: .*\.kt:|RESEARCH_FORBIDDEN_APK_|ACTUAL_JAVA_CLASSES_MISSING' "$RUNNER_TEMP/standalone-compile.log" | head -35; tail -n 20 "$RUNNER_TEMP/standalone-compile.log"; exit 1; }
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files
+          mkdir "$RUNNER_TEMP/native" "$RUNNER_TEMP/robo" "$RUNNER_TEMP/launcher"
+          # Exact original vendor bridge plus the existing research-only status wrapper.
+          python3 research/native-window-status-standalone-v1/generate-status-copy.py "$RUNNER_TEMP/native"
+          gcc -O2 -fPIC -shared -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            app/src/main/cpp/astropy/bridge.c "$RUNNER_TEMP/native/bridge-status-v1.c" -o "$RUNNER_TEMP/native/libastropy_bls.so" -lm
+          sha256sum "$RUNNER_TEMP/native/libastropy_bls.so" "$RUNNER_TEMP/native/bridge-status-v1.c" > "$RUNNER_TEMP/native-receipt.txt"
+          # Use actual Gradle main Kotlin, generated Java/BuildConfig and unit outputs.
+          # No standalone host repository, BuildConfig, UI, engine or runner jars.
+          python3 - "$RUNNER_TEMP" "$ANDROID_HOME" <<'PYTHON'
+          import hashlib,json,pathlib,sys,zipfile
+          t,sdk=map(pathlib.Path,sys.argv[1:]);m=json.loads((t/'terminal-standalone-classpath.json').read_text());r=json.loads((t/'actual-runtime.json').read_text())
+          H=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          main=pathlib.Path(m['mainClasses']);java=pathlib.Path(r['javaClasses']);unit=pathlib.Path(m['unitClasses'])
+          wanted={'com/synthesis/service/worker/HunterSurveyRunner.class':main,
+                  'com/synthesis/data/repository/xilon/XilonRepository.class':main,
+                  'com/synthesis/engine/xilon/AstropyBls.class':main,
+                  'com/synthesis/AppBuildIdentity.class':main,
+                  'com/synthesis/BuildConfig.class':java,
+                  'com/synthesis/service/worker/HunterExactAppTerminalReplayTest.class':unit}
+          origin={n:{'classFileSha256':H(p/n),'outputKind':('appKotlin' if p==main else 'appJava' if p==java else 'unitKotlin')} for n,p in wanted.items()}
+          out=[str(unit),str(main),str(java)];receipts=[];d=t/'runtime-aar';d.mkdir()
+          for a in r['external']:
+              p=pathlib.Path(a['file']);assert p.is_file()
+              if a['module'].startswith('android-all'):continue
+              if p.suffix=='.jar':out.append(str(p))
+              elif p.suffix=='.aar':
+                  with zipfile.ZipFile(p) as z:
+                      for n in z.namelist():
+                          if n=='classes.jar' or (n.startswith('libs/') and n.endswith('.jar') and n.count('/')==1):
+                              dest=d/(hashlib.sha256((str(p)+':'+n).encode()).hexdigest()+'.jar')
+                              dest.write_bytes(z.read(n));out.append(str(dest))
+              else:raise RuntimeError('Unexpected runtime artifact '+p.suffix)
+              receipts.append({**{k:a[k] for k in ('group','module','version')},'sha256':H(p)})
+          # Compiler-only resources (including generated R class jars) may be needed.
+          missing=[]
+          for x in m['compilerLibraries']:
+              p=pathlib.Path(x)
+              if not p.exists():missing.append(p.name);continue
+              if 'android-all' not in p.name:out.append(str(p))
+          out.append(str(sdk/'platforms/android-36/android.jar'))
+          out=list(dict.fromkeys(out))
+          assert all(pathlib.Path(x).exists() for x in out)
+          assert not any(pathlib.Path(x).name in ('runner.jar','engine.jar','driver.jar') for x in out)
+          (t/'exact-classpath').write_text(':'.join(out))
+          (t/'exact-app-origins.json').write_text(json.dumps({'classes':origin,'runtime':receipts,'missingCompilerOptional':missing,'classpathEntries':len(out)},indent=2,sort_keys=True))
+          PYTHON
+          cp="$(cat "$RUNNER_TEMP/exact-classpath")"
+          export ROBO="$RUNNER_TEMP/robo"
+          name=android-all-instrumented-16-robolectric-13921718-i7.jar
+          url=https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/$name
+          curl --fail --silent --show-error --proto '=https' --max-time 150 --max-filesize 300000000 -o "$ROBO/$name" "$url"
+          printf '%s  %s\n' 16f1f751643d1d3d5592008846bbdfc1e57cff15e6ec303d26584de3b6ac25ec "$ROBO/$name" | sha256sum -c -
+          cat >"$RUNNER_TEMP/launcher/ExactAppTerminal.java" <<'JAVA'
+          import org.junit.runner.*;
+          public class ExactAppTerminal {
+              public static void main(String[] args) throws Exception {
+                  Class<?> c=Class.forName("com.synthesis.service.worker.HunterExactAppTerminalReplayTest");
+                  Result r=new JUnitCore().run(Request.method(c,"exactAppPublicTerminalFixture"));
+                  if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){
+                      for(var f:r.getFailures())f.getException().printStackTrace();
+                      System.err.println("EXACT_APP_PUBLIC_TERMINAL_FIXTURE_FAILED"); System.exit(1);
+                  }
+                  System.exit(0);
+              }
+          }
+          JAVA
+          "$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$RUNNER_TEMP/launcher" "$RUNNER_TEMP/launcher/ExactAppTerminal.java"
+          # One previously authorized public regression only. Reuse the pinned bounded input script.
+          python3 research/hunter-science-d3fd/public-terminal-inputs.py "$RUNNER_TEMP/public-fixture"
+          timeout 750s "$JAVA_HOME/bin/java" -Xmx3100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" \
+            -Dpair.expectedHead="$GITHUB_SHA" -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
+            -Dpair.lib="$RUNNER_TEMP/native/libastropy_bls.so" -cp "$RUNNER_TEMP/launcher:$cp" ExactAppTerminal 2>&1 | tee "$RUNNER_TEMP/exact-app-terminal.log"
+          grep -q '^EXACT_APP_PUBLIC_TERMINAL_FIXTURE_COMPLETE .* NO_FAP$' "$RUNNER_TEMP/exact-app-terminal.log"
+          no_apk_files
+      - name: Retain exact public target evidence and aggregate receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-app-public-terminal-15363900
+          path: |
+            ${{ runner.temp }}/terminal-output
+            ${{ runner.temp }}/exact-app-terminal.log
+            ${{ runner.temp }}/exact-app-origins.json
+            ${{ runner.temp }}/native-receipt.txt
+            ${{ runner.temp }}/public-fixture/source-receipt.json
+            ${{ runner.temp }}/public-fixture/fixture-receipt.json
+          retention-days: 7
+          if-no-files-found: warn
