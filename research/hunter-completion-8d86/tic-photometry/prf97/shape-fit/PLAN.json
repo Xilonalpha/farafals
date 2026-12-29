@@ -1,0 +1,8 @@
+{
+  "scope": "Conditional finite-model difference image shape comparison, not source exclusion or probability",
+  "inputs": "Previously preserved S97 exact SPOC event pixel summary for TIC 231717326 TCE1, exact 4 official PRF nodes and previous nominal target/neighbor projected coordinates. No new data, no protected access.",
+  "hypotheses": "Two discrete source positions; fixed nearest integer centers plus every 81 interleaved phase planes, no phase coordinate mapping assumption. RAWX and consistent RAWX+44 alternatives. Fit nonnegative flux amplitude with diagonal pixel weights; compare also free constant background. All 121 signed pixels required. No empirical prior, no chi-square reference distribution.",
+  "robustness": "For each model variant, profile all 81 phases on each leave-one-pixel subset (121 omissions), retaining all results, compare minima; same subset under both hypotheses. Cross-check scalar weighted sums against direct vector residuals; both hypotheses must have all 121 pixels covered by model finite stamp.",
+  "budget": "2 sources x 2 column conventions x 2 background variants x 81 template planes x 122 subsets; deterministic, no thresholds changed, no extensions after result.",
+  "failure": "Report missing or invalid pixel data/model, no inference when unavailable. No claim of independent observation, astrophysical exclusion, FAP/FPP/NFPP, or exact covariance."
+}
