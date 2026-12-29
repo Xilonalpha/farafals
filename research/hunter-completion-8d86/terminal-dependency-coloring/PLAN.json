@@ -1,0 +1,12 @@
+{
+  "geometry_sha256": "c4769408ba2f2e2d6cc6752be78b5f7471221d688b67ddfe23bf225aa6b43f2a",
+  "hypothetical_math": "If all binary terminal endpoints are from fixed true-null units and observations within each color mutually independent, arbitrary dependence between colors permitted, Holder/Jensen conditional zero-count rate and Chernoff-KL upper at one-sided alpha=.025. No inference from actual zero alerts or incomplete records; evaluate hypothetical counts 0,1,5,22 only, no protocol change.",
+  "photometry_downloads": 0,
+  "protected_access": false,
+  "references": [
+    "https://www2.math.uu.se/~svantejs/papers/sj150.pdf",
+    "https://mathweb.ucsd.edu/~gptesler/154/slides/154_graphcoloring_20-handout.pdf"
+  ],
+  "schema": "HUNTER_REFERENCE_EDGE_COLORING_CONDITIONAL_TAIL_DESIGN_V1",
+  "scope": "Only previously authorized 10000 reference metadata products. No stored search outcomes, catalog labels, protected membership, new data, or selection. For all transferred verified complete A/B pairs preserve multiplicities and edge-color the bipartite graph of exact sector-camera-CCD nodes into matchings, using deterministic regularization and perfect matching; prove equality with maximum degree. Detector-disjoint colors do NOT prove joint terminal independence."
+}
