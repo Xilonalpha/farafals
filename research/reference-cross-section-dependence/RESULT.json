@@ -1,0 +1,83 @@
+{
+  "A_vs_B_blind_SDE": {
+    "available": 9978,
+    "cdpp_covariate_adjusted_descriptive": {
+      "exact_product_and_valid_covariate_rows": 9978,
+      "rank": 3,
+      "within_detector_pair_correlation_after_common_covariates": -0.0264625894555185,
+      "within_detector_pair_correlation_before_covariates": -0.08011295196237753
+    },
+    "detector_centered_pearson": {
+      "cross_centered_correlation": 0.0019150602694665792,
+      "cross_distinct_host_ordered_pairs": 397590,
+      "matched_centered_correlation": -0.08011295196237753
+    },
+    "detector_centered_rank": {
+      "cross_centered_correlation": 0.0025591104161852944,
+      "cross_distinct_host_ordered_pairs": 397590,
+      "matched_centered_correlation": -0.10740823582124545
+    },
+    "detector_pair_singletons": 53,
+    "detector_pair_strata": 517,
+    "missing": 0,
+    "raw_pearson": -0.08698980500230274,
+    "raw_spearman": -0.11595138970463525,
+    "sector_centered_pearson": -0.08698438553942044,
+    "sector_centered_rank_correlation": -0.11536828882610486,
+    "sector_pair_strata": 24,
+    "top_one_percent_rank_diagnostic": {
+      "A_count_including_ties": 100,
+      "B_count_including_ties": 100,
+      "hypothetical_within_detector_pair_expected_overlap": 2.27207288264745,
+      "matched_overlap": 15,
+      "not_a_gate": true
+    }
+  },
+  "A_vs_selected_B_fixed_contrast": {
+    "available": 2770,
+    "cdpp_covariate_adjusted_descriptive": {
+      "exact_product_and_valid_covariate_rows": 2770,
+      "rank": 3,
+      "within_detector_pair_correlation_after_common_covariates": 0.04387610713022499,
+      "within_detector_pair_correlation_before_covariates": -0.003568107139231615
+    },
+    "detector_centered_pearson": {
+      "cross_centered_correlation": 0.0001290622949907323,
+      "cross_distinct_host_ordered_pairs": 34690,
+      "matched_centered_correlation": -0.003568107139231615
+    },
+    "detector_centered_rank": {
+      "cross_centered_correlation": -0.0010069953761799456,
+      "cross_distinct_host_ordered_pairs": 34690,
+      "matched_centered_correlation": 0.014794358388807799
+    },
+    "detector_pair_singletons": 83,
+    "detector_pair_strata": 435,
+    "missing": 7208,
+    "raw_pearson": -0.007103998294363868,
+    "raw_spearman": 0.014601114553484633,
+    "sector_centered_pearson": -0.006370275277185405,
+    "sector_centered_rank_correlation": 0.0016911894816264306,
+    "sector_pair_strata": 24,
+    "top_one_percent_rank_diagnostic": {
+      "A_count_including_ties": 28,
+      "B_count_including_ties": 28,
+      "hypothetical_within_detector_pair_expected_overlap": 0.4318181818181818,
+      "matched_overlap": 0,
+      "not_a_gate": true
+    }
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_nulls": 0,
+  "complete_scoped_pairs": 9978,
+  "exact_CDPP_product_pairs": 9978,
+  "new_photometry": 0,
+  "plan_sha256": "c9e301ef9d482e9ebf5c2d31b8692aac2c3aa11eb464a097648d4ea3e0580f97",
+  "positive_CDPP_and_Tmag_pairs": 9978,
+  "protected_access": false,
+  "reference_roster": 10000,
+  "scope": "AUTHORIZED_REFERENCE_ACTUAL_CROSS_SECTION_PRECURSOR_DEPENDENCE",
+  "unscoped_roster": 22
+}
