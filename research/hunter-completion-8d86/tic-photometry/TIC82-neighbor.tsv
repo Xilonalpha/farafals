@@ -1,0 +1,48 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-29T11:28:13 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-29T11:28:13	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=IV%2f39%2ftic82&-c=80.4975363425475+-52.774747695607616&-c.rs=60&GAIA=4771907132001529216&-out=TIC%2cGAIA%2cTmag%2ce_Tmag%2cGmag%2ce_Gmag%2cBPmag%2cRPmag%2cRAJ2000%2cDEJ2000%2cm_TIC&-out.max=5	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+#INFO	-c=080.497536-52.774748,rs=60.	
+#Constraint -out.max=5
+
+#RESOURCE=yCat_4039
+#Name: IV/39
+#Title: TESS Input Catalog version 8.2 (TIC v8.2) (Paegert+, 2021)
+#INFO	ivoid=ivo://cds.vizier/iv/39	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/iv/39	    IVOID of underlying data collection
+#INFO	creator=Paegert M.	    First author or institution
+#INFO	cites=bibcode:2021arXiv210804778P	    Article or Data origin sources
+#INFO	journal=arXi	    Journal name
+#INFO	original_date=2021	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/IV/39	    Dataset landing page
+#INFO	publication_date=2024-02-20	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	J2000_2000.000:	eq_FK5 J2000
+#Table	IV_39_tic82:
+#Name: IV/39/tic82
+#Title: Transiting Exoplanet Survey Satellite (TESS) Input Catalog - v8.2 (TIC-8.2), outpout (on a total of 1,727,987,580 sources)
+#Column	TIC	(I11)	[1/10005000540] TESS Input Catalog identifier ( ID ) (1)	[ucd=meta.id;meta.main]
+#Column	GAIA	(I19)	? GAIA DR2 identifier	[ucd=meta.id]
+#Column	Tmag	(F6.3)	[-1.8/27.4] TESS magnitude (9)	[ucd=phot.mag;em.opt]
+#Column	e_Tmag	(F6.3)	[0.006/50]? Uncertainty in Tmag	[ucd=stat.error;phot.mag;em.opt]
+#Column	Gmag	(F9.6)	[1.7/23.5]? GAIA DR2 G magnitude (GAIAmag)	[ucd=phot.mag;em.opt]
+#Column	e_Gmag	(F9.6)	[0/2.4]? Uncertainty in Gmag (e_GAIAmag)	[ucd=stat.error;phot.mag]
+#Column	BPmag	(F9.6)	[2.5/25.4]? Gaia Bp magnitude (gaiabp)	[ucd=phot.mag;stat.mean;em.opt.B]
+#Column	RPmag	(F9.6)	[0.001/28.8]? Gaia Rp magnitude (gaiarp)	[ucd=phot.mag;stat.mean;em.opt.R]
+#Column	RAJ2000	(F15.11)	Right Ascension (J2000) (ra) (2)	[ucd=pos.eq.ra;meta.main]
+#Column	DEJ2000	(F15.11)	Declination (J2000) (dec) (2)	[ucd=pos.eq.dec;meta.main]
+#Column	m_TIC	(I11)	[42/10005000536]? TIC ID of the 'other' object in DUPLICATE, or SPLIT set of stars (duplicate_id)	[ucd=meta.code.multip]
+TIC	GAIA	Tmag	e_Tmag	Gmag	e_Gmag	BPmag	RPmag	RAJ2000	DEJ2000	m_TIC
+ 	 	mag	mag	mag	mag	mag	mag	deg	deg	
+-----------	-------------------	------	------	---------	---------	---------	---------	---------------	---------------	-----------
+  231717328	4771907132001529216	15.151	 0.006	15.968400	 0.000568	16.782000	15.079500	080.49230562712	-52.77143063409	
+

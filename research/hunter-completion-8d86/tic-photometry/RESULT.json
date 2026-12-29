@@ -1,0 +1,115 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "Tmag_delta_neighbor_minus_target": 4.2379999999999995,
+  "formal_catalog_rectangular_perturbation_not_confidence_interval": [
+    0.01995262314968881,
+    0.020398583002685617
+  ],
+  "illustrative_0p1mag_each_not_confidence_interval": [
+    0.016780310782909567,
+    0.02425492857109423
+  ],
+  "input_sha256": {
+    "FIELD_BRIDGE_RESULT.json": "6c66afcee9c6b42a17d8178e6ce338e17969f7c536d0c79de0d8e8aa7069e207",
+    "FIELD_RESULT.json": "a32584da4f89110448b397367821040ec20382b3e13a4b193553cfd09e3d8653",
+    "SAP_DEPTH_RESULT.json": "d67e7b3984aae8da10fc0865eadafd82b0d3a008d3fcd614ebd4ec439b397e5b",
+    "TIC_HTTP.body": "87612b3c1a566493ca1d3ca3d3cab08190ca2693afede56ccd0b338d2c914ee2",
+    "dvr-metadata/SPOC_DVR_RESULT.json": "3b378828ab1a34d881fde166b70c8284c942e62f99bcd3badb72854ca74fded3",
+    "tic-photometry/TIC82-neighbor.tsv": "5a3f76c35136a3b6bf9aa0ede9259714e303caa5f3a77f1e5d9fc0d9d59b0b46",
+    "tic-photometry/TIC82-target.tsv": "43ccfeeb5bfeac26112621defb0f54c929a08cb6565ad7de0cae11bde45e868f",
+    "tic-photometry/TIC82.tsv": "0fa4274f61ced265ea8e002f4e70b00d81870efb264d1111e7357c3e031248e9"
+  },
+  "new_photometry": false,
+  "nominal_DR3_G_flux_ratio_not_TESS": 0.01421304130243133,
+  "nominal_total_TESS_flux_ratio": 0.020174370856119252,
+  "protected_access": false,
+  "public_neighbor": {
+    "BPmag": "16.782000",
+    "DEJ2000": "-52.77143063409",
+    "GAIA": "4771907132001529216",
+    "Gmag": "15.968400",
+    "RAJ2000": "080.49230562712",
+    "RPmag": "15.079500",
+    "TIC": "231717328",
+    "Tmag": "15.151",
+    "e_Gmag": "0.000568",
+    "e_Tmag": "0.006",
+    "m_TIC": ""
+  },
+  "public_target": {
+    "BPmag": "11.669000",
+    "DEJ2000": "-52.77479960053",
+    "GAIA": "4771907132001531392",
+    "Gmag": "11.335500",
+    "RAJ2000": "080.49743221247",
+    "RPmag": "10.864100",
+    "TIC": "231717326",
+    "Tmag": "10.913",
+    "e_Gmag": "0.000612",
+    "e_Tmag": "0.006",
+    "m_TIC": ""
+  },
+  "scope": "CONDITIONAL_TESS_BAND_FLUX_BUDGET_NOT_FPP_NOT_NFPP_NOT_SOURCE_EXCLUSION",
+  "sectors": [
+    {
+      "CROWDSAP": 0.88142329,
+      "FLFRCSAP": 0.79740655,
+      "geometry": {
+        "distance_to_neighbour_pixels": 0.8503243031264376,
+        "distance_to_target_pixels": 0.06013788342236014
+      },
+      "local_PDCSAP_median_depth_ppm_separate": 11044.684002459115,
+      "local_SAP_median_depth_ppm": 9704.009684971259,
+      "neighbor_nominal_aperture_pixel": true,
+      "no_source_exclusion": true,
+      "nominal_max_SAP_depth_ppm_if_all_neighbour_flux_and_total_eclipse": 22299.99281255057,
+      "official_physical_fit_depth_ppm_separate": 13572.110114093539,
+      "official_systematic_inflated_TIC_offset": {
+        "uncertainty": 2.5022247,
+        "value": 0.34047976
+      },
+      "original_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "required_neighbour_capture_times_intrinsic_eclipse_nominal": 0.43515752523067114,
+      "required_product_formal_rectangular_perturbation_only": [
+        0.43037446736760143,
+        0.43999374062109486
+      ],
+      "required_product_illustrative_0p1mag_each_not_confidence_interval": [
+        0.3619482642095687,
+        0.5231744160409656
+      ],
+      "sector": 97
+    },
+    {
+      "CROWDSAP": 0.824022,
+      "FLFRCSAP": 0.77852798,
+      "geometry": {
+        "distance_to_neighbour_pixels": 0.838034832644341,
+        "distance_to_target_pixels": 0.02064041858931469
+      },
+      "local_PDCSAP_median_depth_ppm_separate": 11071.788805145256,
+      "local_SAP_median_depth_ppm": 9349.035505138547,
+      "neighbor_nominal_aperture_pixel": true,
+      "no_source_exclusion": true,
+      "nominal_max_SAP_depth_ppm_if_all_neighbour_flux_and_total_eclipse": 21353.27932799679,
+      "official_physical_fit_depth_ppm_separate": 13909.536418188174,
+      "official_systematic_inflated_TIC_offset": {
+        "uncertainty": 2.5009294,
+        "value": 0.10659442
+      },
+      "original_fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "required_neighbour_capture_times_intrinsic_eclipse_nominal": 0.43782668514436596,
+      "required_product_formal_rectangular_perturbation_only": [
+        0.43301428906335726,
+        0.44269256480923197
+      ],
+      "required_product_illustrative_0p1mag_each_not_confidence_interval": [
+        0.36416837472505953,
+        0.5263834520755073
+      ],
+      "sector": 98
+    }
+  ]
+}
