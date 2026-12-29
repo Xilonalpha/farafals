@@ -1,0 +1,200 @@
+{
+  "fap": null,
+  "scope": "ACTUAL_REACHED_RAW_PDCSAP_MODEL_CONTRAST_LANES_NOT_FAP",
+  "rows": [
+    {
+      "index": 0,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 1.6475800962084697,
+          "effectiveFitPeriodDays": 1.1662400725017497,
+          "residualScaleErrorPpm": 24.551134777455562,
+          "outOfTransitRows": 28592,
+          "nominalPeriodDays": 1.166250393142188,
+          "amplitudePpm": 40.44996099866734
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 20.58078296164881,
+          "effectiveFitPeriodDays": 2.295997718452318,
+          "residualScaleErrorPpm": 24.376331035518668,
+          "outOfTransitRows": 28592,
+          "nominalPeriodDays": 2.332500786284376,
+          "amplitudePpm": 501.6839784433137
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 67.38524395099289,
+          "effectiveFitPeriodDays": 4.628355253707465,
+          "residualScaleErrorPpm": 22.895670758580568,
+          "outOfTransitRows": 28592,
+          "nominalPeriodDays": 4.665001572568752,
+          "amplitudePpm": 1542.8303594885658
+        }
+      ],
+      "harmonic": null
+    },
+    {
+      "index": 1,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 7.177052618912878,
+          "effectiveFitPeriodDays": 1.1661356237944434,
+          "residualScaleErrorPpm": 31.354880999457873,
+          "outOfTransitRows": 24935,
+          "nominalPeriodDays": 1.166250393142188,
+          "amplitudePpm": 225.03563079286076
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 74.12934123470151,
+          "effectiveFitPeriodDays": 2.2960156486945404,
+          "residualScaleErrorPpm": 28.476400337751794,
+          "outOfTransitRows": 24935,
+          "nominalPeriodDays": 2.332500786284376,
+          "amplitudePpm": 2110.936797773172
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 49.584481967325544,
+          "effectiveFitPeriodDays": 4.628375355541245,
+          "residualScaleErrorPpm": 29.962673312354653,
+          "outOfTransitRows": 24935,
+          "nominalPeriodDays": 4.665001572568752,
+          "amplitudePpm": 1485.6836345493157
+        }
+      ],
+      "harmonic": null
+    },
+    {
+      "index": 2,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 3.3615055234413016,
+          "effectiveFitPeriodDays": 2.829405214165155,
+          "residualScaleErrorPpm": 11.761093193697477,
+          "outOfTransitRows": 29973,
+          "nominalPeriodDays": 2.8294863424971397,
+          "amplitudePpm": 39.534979732321965
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 3.059284166951157,
+          "effectiveFitPeriodDays": 5.62568179291891,
+          "residualScaleErrorPpm": 11.761442203526203,
+          "outOfTransitRows": 29973,
+          "nominalPeriodDays": 5.658972684994279,
+          "amplitudePpm": 35.981593913758836
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 33.528759330441595,
+          "effectiveFitPeriodDays": 11.284612281810007,
+          "residualScaleErrorPpm": 11.543915177169701,
+          "outOfTransitRows": 29973,
+          "nominalPeriodDays": 11.317945369988559,
+          "amplitudePpm": 387.053153706355
+        }
+      ],
+      "harmonic": {
+        "boxConditionalWhiteErrorPpm": 73.33309013363596,
+        "inTransitRows": 331,
+        "harmonicAmplitudePpm": 48.33692823313409,
+        "harmonicMinusBoxWhiteLogLikelihood": -961.7928619453342,
+        "boxDepthPpm": 3233.2934515791117,
+        "rows": 30304
+      }
+    },
+    {
+      "index": 3,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 9.068100334102617,
+          "effectiveFitPeriodDays": 2.828843483136722,
+          "residualScaleErrorPpm": 12.942032212020552,
+          "outOfTransitRows": 28588,
+          "nominalPeriodDays": 2.8294863424971397,
+          "amplitudePpm": 117.35964662579039
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 5.198889682189819,
+          "effectiveFitPeriodDays": 5.625628987080142,
+          "residualScaleErrorPpm": 12.954319484819232,
+          "outOfTransitRows": 28588,
+          "nominalPeriodDays": 5.658972684994279,
+          "amplitudePpm": 67.34807790941723
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 34.06966076093845,
+          "effectiveFitPeriodDays": 11.284300228043916,
+          "residualScaleErrorPpm": 12.706500430633833,
+          "outOfTransitRows": 28588,
+          "nominalPeriodDays": 11.317945369988559,
+          "amplitudePpm": 432.906159130413
+        }
+      ],
+      "harmonic": {
+        "boxConditionalWhiteErrorPpm": 75.15408425310079,
+        "inTransitRows": 330,
+        "harmonicAmplitudePpm": 117.86948530309986,
+        "harmonicMinusBoxWhiteLogLikelihood": -782.6096243162465,
+        "boxDepthPpm": 3066.568350833072,
+        "rows": 28918
+      }
+    },
+    {
+      "index": 4,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 1.4901581307433864,
+          "effectiveFitPeriodDays": 0.2829544994253362,
+          "residualScaleErrorPpm": 12.332585357361515,
+          "outOfTransitRows": 27395,
+          "nominalPeriodDays": 0.2829689207559896,
+          "amplitudePpm": 18.377502343359094
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 3.7983977075711284,
+          "effectiveFitPeriodDays": 0.5383004136848285,
+          "residualScaleErrorPpm": 12.329804440317096,
+          "outOfTransitRows": 27395,
+          "nominalPeriodDays": 0.5659378415119792,
+          "amplitudePpm": 46.833500920900775
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 2.3965792255766583,
+          "effectiveFitPeriodDays": 1.1042327393417033,
+          "residualScaleErrorPpm": 12.331788744784548,
+          "outOfTransitRows": 27395,
+          "nominalPeriodDays": 1.1318756830239585,
+          "amplitudePpm": 29.554108719950705
+        }
+      ],
+      "harmonic": null
+    },
+    {
+      "index": 5,
+      "sweet": [
+        {
+          "nominalAmplitudeRatioNotCalibrated": 3.760806934580214,
+          "effectiveFitPeriodDays": 0.28294572719460737,
+          "residualScaleErrorPpm": 13.60949678568304,
+          "outOfTransitRows": 26151,
+          "nominalPeriodDays": 0.2829689207559896,
+          "amplitudePpm": 51.18268988774391
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 1.470036564819931,
+          "effectiveFitPeriodDays": 0.5382999834224146,
+          "residualScaleErrorPpm": 13.612525171929908,
+          "outOfTransitRows": 26151,
+          "nominalPeriodDays": 0.5659378415119792,
+          "amplitudePpm": 20.010909742268684
+        },
+        {
+          "nominalAmplitudeRatioNotCalibrated": 4.794652344827429,
+          "effectiveFitPeriodDays": 1.10421858717122,
+          "residualScaleErrorPpm": 13.607590957793391,
+          "outOfTransitRows": 26151,
+          "nominalPeriodDays": 1.1318756830239585,
+          "amplitudePpm": 65.2436678932366
+        }
+      ],
+      "harmonic": null
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "duplicate_short_receipt": [
+    {
+      "geometry": [
+        0.5659378415119792,
+        3936.1586040031375,
+        1.3264168160437013
+      ],
+      "receipt": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "review": {
+        "A": [
+          {
+            "fits": [
+              {
+                "amplitudePpm": 18.377502343359094,
+                "effectiveFitPeriodDays": 0.2829544994253362,
+                "nominalAmplitudeRatioNotCalibrated": 1.4901581307433864,
+                "nominalPeriodDays": 0.2829689207559896,
+                "outOfTransitRows": 27395,
+                "residualScaleErrorPpm": 12.332585357361515
+              },
+              {
+                "amplitudePpm": 46.833500920900775,
+                "effectiveFitPeriodDays": 0.5383004136848285,
+                "nominalAmplitudeRatioNotCalibrated": 3.7983977075711284,
+                "nominalPeriodDays": 0.5659378415119792,
+                "outOfTransitRows": 27395,
+                "residualScaleErrorPpm": 12.329804440317096
+              },
+              {
+                "amplitudePpm": 29.554108719950705,
+                "effectiveFitPeriodDays": 1.1042327393417033,
+                "nominalAmplitudeRatioNotCalibrated": 2.3965792255766583,
+                "nominalPeriodDays": 1.1318756830239585,
+                "outOfTransitRows": 27395,
+                "residualScaleErrorPpm": 12.331788744784548
+              }
+            ],
+            "fitsSha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+            "sector": 97,
+            "status": "EVALUATED"
+          }
+        ],
+        "B": [
+          {
+            "fits": [
+              {
+                "amplitudePpm": 51.18268988774391,
+                "effectiveFitPeriodDays": 0.28294572719460737,
+                "nominalAmplitudeRatioNotCalibrated": 3.760806934580214,
+                "nominalPeriodDays": 0.2829689207559896,
+                "outOfTransitRows": 26151,
+                "residualScaleErrorPpm": 13.60949678568304
+              },
+              {
+                "amplitudePpm": 20.010909742268684,
+                "effectiveFitPeriodDays": 0.5382999834224146,
+                "nominalAmplitudeRatioNotCalibrated": 1.470036564819931,
+                "nominalPeriodDays": 0.5659378415119792,
+                "outOfTransitRows": 26151,
+                "residualScaleErrorPpm": 13.612525171929908
+              },
+              {
+                "amplitudePpm": 65.2436678932366,
+                "effectiveFitPeriodDays": 1.10421858717122,
+                "nominalAmplitudeRatioNotCalibrated": 4.794652344827429,
+                "nominalPeriodDays": 1.1318756830239585,
+                "outOfTransitRows": 26151,
+                "residualScaleErrorPpm": 13.607590957793391
+              }
+            ],
+            "fitsSha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            "sector": 98,
+            "status": "EVALUATED"
+          }
+        ],
+        "method": "EXOVETTER_SWEET_CONSTANT_WEIGHT_SIN_COS",
+        "scope": "RAW_PDCSAP_FIXED_A_DESCRIPTIVE_NO_VETO_OR_FAP",
+        "upstreamCommit": "e752373d025efafd764a2534121ff682e6c4b28c"
+      }
+    }
+  ],
+  "fap": null,
+  "protectedAccess": false,
+  "rows": [
+    {
+      "FITS_sha": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "expected_harmonic": null,
+      "expected_sweet": [
+        {
+          "amplitudePpm": 40.44996099866734,
+          "effectiveFitPeriodDays": 1.1662400725017497,
+          "nominalAmplitudeRatioNotCalibrated": 1.6475800962084697,
+          "nominalPeriodDays": 1.166250393142188,
+          "outOfTransitRows": 28592,
+          "residualScaleErrorPpm": 24.551134777455562
+        },
+        {
+          "amplitudePpm": 501.6839784433137,
+          "effectiveFitPeriodDays": 2.295997718452318,
+          "nominalAmplitudeRatioNotCalibrated": 20.58078296164881,
+          "nominalPeriodDays": 2.332500786284376,
+          "outOfTransitRows": 28592,
+          "residualScaleErrorPpm": 24.376331035518668
+        },
+        {
+          "amplitudePpm": 1542.8303594885658,
+          "effectiveFitPeriodDays": 4.628355253707465,
+          "nominalAmplitudeRatioNotCalibrated": 67.38524395099289,
+          "nominalPeriodDays": 4.665001572568752,
+          "outOfTransitRows": 28592,
+          "residualScaleErrorPpm": 22.895670758580568
+        }
+      ],
+      "geometry": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "harmonic_scope": "INCOMPLETE",
+      "input": "terminal-calibration-review/mono-screen-lane/231717326-97.bin",
+      "input_sha": "41c38fb27724dcc497ff4e63506b9b96a7af02e2a9eca934602d35a81224c697",
+      "receipt_path": "candidateRawJson/transitWindowEvidence",
+      "review": "public-regression-231717326/actual-52347294161/terminal-output/custody/reviews/68/6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6.json",
+      "review_sha": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "sector": 97,
+      "side": "A",
+      "terminal_sha": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "tic": 231717326
+    },
+    {
+      "FITS_sha": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "expected_harmonic": null,
+      "expected_sweet": [
+        {
+          "amplitudePpm": 225.03563079286076,
+          "effectiveFitPeriodDays": 1.1661356237944434,
+          "nominalAmplitudeRatioNotCalibrated": 7.177052618912878,
+          "nominalPeriodDays": 1.166250393142188,
+          "outOfTransitRows": 24935,
+          "residualScaleErrorPpm": 31.354880999457873
+        },
+        {
+          "amplitudePpm": 2110.936797773172,
+          "effectiveFitPeriodDays": 2.2960156486945404,
+          "nominalAmplitudeRatioNotCalibrated": 74.12934123470151,
+          "nominalPeriodDays": 2.332500786284376,
+          "outOfTransitRows": 24935,
+          "residualScaleErrorPpm": 28.476400337751794
+        },
+        {
+          "amplitudePpm": 1485.6836345493157,
+          "effectiveFitPeriodDays": 4.628375355541245,
+          "nominalAmplitudeRatioNotCalibrated": 49.584481967325544,
+          "nominalPeriodDays": 4.665001572568752,
+          "outOfTransitRows": 24935,
+          "residualScaleErrorPpm": 29.962673312354653
+        }
+      ],
+      "geometry": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "harmonic_scope": "INCOMPLETE",
+      "input": "terminal-calibration-review/mono-screen-lane/231717326-98.bin",
+      "input_sha": "84fe1da60624757d7499e6737806d4a36a3ff69ca992313676d555154d700403",
+      "receipt_path": "candidateRawJson/transitWindowEvidence",
+      "review": "public-regression-231717326/actual-52347294161/terminal-output/custody/reviews/68/6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6.json",
+      "review_sha": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "sector": 98,
+      "side": "B",
+      "terminal_sha": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "tic": 231717326
+    },
+    {
+      "FITS_sha": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "expected_harmonic": {
+        "boxConditionalWhiteErrorPpm": 73.33309013363596,
+        "boxDepthPpm": 3233.2934515791117,
+        "harmonicAmplitudePpm": 48.33692823313409,
+        "harmonicMinusBoxWhiteLogLikelihood": -961.7928619453342,
+        "inTransitRows": 331,
+        "rows": 30304
+      },
+      "expected_sweet": [
+        {
+          "amplitudePpm": 39.534979732321965,
+          "effectiveFitPeriodDays": 2.829405214165155,
+          "nominalAmplitudeRatioNotCalibrated": 3.3615055234413016,
+          "nominalPeriodDays": 2.8294863424971397,
+          "outOfTransitRows": 29973,
+          "residualScaleErrorPpm": 11.761093193697477
+        },
+        {
+          "amplitudePpm": 35.981593913758836,
+          "effectiveFitPeriodDays": 5.62568179291891,
+          "nominalAmplitudeRatioNotCalibrated": 3.059284166951157,
+          "nominalPeriodDays": 5.658972684994279,
+          "outOfTransitRows": 29973,
+          "residualScaleErrorPpm": 11.761442203526203
+        },
+        {
+          "amplitudePpm": 387.053153706355,
+          "effectiveFitPeriodDays": 11.284612281810007,
+          "nominalAmplitudeRatioNotCalibrated": 33.528759330441595,
+          "nominalPeriodDays": 11.317945369988559,
+          "outOfTransitRows": 29973,
+          "residualScaleErrorPpm": 11.543915177169701
+        }
+      ],
+      "geometry": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "harmonic_scope": "NOT_ALL_FAVOR_HARMONIC",
+      "input": "terminal-calibration-review/mono-screen-lane/259377017-97.bin",
+      "input_sha": "48719d3f47cdf13c0b3720fb79b74ff4316aa7585ad476b2d94bca51cbc9ee56",
+      "receipt_path": "transitWindowEvidence",
+      "review": "public-regression-toi270/actual-52355857752/terminal-output/custody/reviews/e0/e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5.json",
+      "review_sha": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "sector": 97,
+      "side": "A",
+      "terminal_sha": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "tic": 259377017
+    },
+    {
+      "FITS_sha": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "expected_harmonic": {
+        "boxConditionalWhiteErrorPpm": 75.15408425310079,
+        "boxDepthPpm": 3066.568350833072,
+        "harmonicAmplitudePpm": 117.86948530309986,
+        "harmonicMinusBoxWhiteLogLikelihood": -782.6096243162465,
+        "inTransitRows": 330,
+        "rows": 28918
+      },
+      "expected_sweet": [
+        {
+          "amplitudePpm": 117.35964662579039,
+          "effectiveFitPeriodDays": 2.828843483136722,
+          "nominalAmplitudeRatioNotCalibrated": 9.068100334102617,
+          "nominalPeriodDays": 2.8294863424971397,
+          "outOfTransitRows": 28588,
+          "residualScaleErrorPpm": 12.942032212020552
+        },
+        {
+          "amplitudePpm": 67.34807790941723,
+          "effectiveFitPeriodDays": 5.625628987080142,
+          "nominalAmplitudeRatioNotCalibrated": 5.198889682189819,
+          "nominalPeriodDays": 5.658972684994279,
+          "outOfTransitRows": 28588,
+          "residualScaleErrorPpm": 12.954319484819232
+        },
+        {
+          "amplitudePpm": 432.906159130413,
+          "effectiveFitPeriodDays": 11.284300228043916,
+          "nominalAmplitudeRatioNotCalibrated": 34.06966076093845,
+          "nominalPeriodDays": 11.317945369988559,
+          "outOfTransitRows": 28588,
+          "residualScaleErrorPpm": 12.706500430633833
+        }
+      ],
+      "geometry": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "harmonic_scope": "NOT_ALL_FAVOR_HARMONIC",
+      "input": "terminal-calibration-review/mono-screen-lane/259377017-98.bin",
+      "input_sha": "b6c042d29b0cfc8c2f68cd8c20ac86ae97db417123f8726697f0ea8db3084e91",
+      "receipt_path": "transitWindowEvidence",
+      "review": "public-regression-toi270/actual-52355857752/terminal-output/custody/reviews/e0/e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5.json",
+      "review_sha": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "sector": 98,
+      "side": "B",
+      "terminal_sha": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "tic": 259377017
+    },
+    {
+      "FITS_sha": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "expected_harmonic": null,
+      "expected_sweet": [
+        {
+          "amplitudePpm": 18.377502343359094,
+          "effectiveFitPeriodDays": 0.2829544994253362,
+          "nominalAmplitudeRatioNotCalibrated": 1.4901581307433864,
+          "nominalPeriodDays": 0.2829689207559896,
+          "outOfTransitRows": 27395,
+          "residualScaleErrorPpm": 12.332585357361515
+        },
+        {
+          "amplitudePpm": 46.833500920900775,
+          "effectiveFitPeriodDays": 0.5383004136848285,
+          "nominalAmplitudeRatioNotCalibrated": 3.7983977075711284,
+          "nominalPeriodDays": 0.5659378415119792,
+          "outOfTransitRows": 27395,
+          "residualScaleErrorPpm": 12.329804440317096
+        },
+        {
+          "amplitudePpm": 29.554108719950705,
+          "effectiveFitPeriodDays": 1.1042327393417033,
+          "nominalAmplitudeRatioNotCalibrated": 2.3965792255766583,
+          "nominalPeriodDays": 1.1318756830239585,
+          "outOfTransitRows": 27395,
+          "residualScaleErrorPpm": 12.331788744784548
+        }
+      ],
+      "geometry": [
+        0.5659378415119792,
+        3936.1586040031375,
+        1.3264168160437013
+      ],
+      "harmonic_scope": "NOT_IN_ARCHIVED_SHORT_ROUTE",
+      "input": "terminal-calibration-review/mono-screen-lane/259377017-97.bin",
+      "input_sha": "48719d3f47cdf13c0b3720fb79b74ff4316aa7585ad476b2d94bca51cbc9ee56",
+      "receipt_path": "direct_short_review",
+      "review": "public-regression-toi270/actual-52355857752/terminal-output/custody/reviews/2d/2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb.json",
+      "review_sha": "2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb",
+      "sector": 97,
+      "side": "A",
+      "terminal_sha": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "tic": 259377017
+    },
+    {
+      "FITS_sha": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "expected_harmonic": null,
+      "expected_sweet": [
+        {
+          "amplitudePpm": 51.18268988774391,
+          "effectiveFitPeriodDays": 0.28294572719460737,
+          "nominalAmplitudeRatioNotCalibrated": 3.760806934580214,
+          "nominalPeriodDays": 0.2829689207559896,
+          "outOfTransitRows": 26151,
+          "residualScaleErrorPpm": 13.60949678568304
+        },
+        {
+          "amplitudePpm": 20.010909742268684,
+          "effectiveFitPeriodDays": 0.5382999834224146,
+          "nominalAmplitudeRatioNotCalibrated": 1.470036564819931,
+          "nominalPeriodDays": 0.5659378415119792,
+          "outOfTransitRows": 26151,
+          "residualScaleErrorPpm": 13.612525171929908
+        },
+        {
+          "amplitudePpm": 65.2436678932366,
+          "effectiveFitPeriodDays": 1.10421858717122,
+          "nominalAmplitudeRatioNotCalibrated": 4.794652344827429,
+          "nominalPeriodDays": 1.1318756830239585,
+          "outOfTransitRows": 26151,
+          "residualScaleErrorPpm": 13.607590957793391
+        }
+      ],
+      "geometry": [
+        0.5659378415119792,
+        3936.1586040031375,
+        1.3264168160437013
+      ],
+      "harmonic_scope": "NOT_IN_ARCHIVED_SHORT_ROUTE",
+      "input": "terminal-calibration-review/mono-screen-lane/259377017-98.bin",
+      "input_sha": "b6c042d29b0cfc8c2f68cd8c20ac86ae97db417123f8726697f0ea8db3084e91",
+      "receipt_path": "direct_short_review",
+      "review": "public-regression-toi270/actual-52355857752/terminal-output/custody/reviews/2d/2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb.json",
+      "review_sha": "2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb",
+      "sector": 98,
+      "side": "B",
+      "terminal_sha": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "tic": 259377017
+    }
+  ],
+  "scope": "ACTUAL_REACHED_RAW_PDCSAP_MODEL_CONTRAST_LANES_NOT_FAP",
+  "sourceBlobs": {
+    "HunterFixedBoxHarmonicReview.kt": "dc6f6ccca4bd7c3c3494deb8f9c8ad6dd0a1cca3",
+    "HunterSweetReview.kt": "6a30f169528594a94912169204ff5c19b81eae66"
+  }
+}

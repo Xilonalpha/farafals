@@ -1,0 +1,279 @@
+{
+  "actual_candidate_alert_eligible": false,
+  "actual_candidate_catalog_disposition": "TCE_REDETECTED",
+  "actual_worker_tce_match_rows_verified": 8,
+  "fap": null,
+  "field_receipt_status": "UNAVAILABLE_NOT_A_NEGATIVE_CATALOG_CHECK",
+  "metrics": {
+    "archived_fields": 120,
+    "independent_fields": 120,
+    "max_abs_archive": 0.0,
+    "max_abs_independent": 1.9281287677586079e-10
+  },
+  "pixel_receipts_unavailable": 2,
+  "protectedAccess": false,
+  "rows": [
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 1.1662400725017497,
+          "nominalFixedPeriodAmplitudePpm": 40.450390515301734,
+          "nominalFixedPeriodRatio": 1.6475975930793907,
+          "nominalPeriodDays": 1.166250393142188,
+          "originalAmplitudePpm": 40.44996099866749,
+          "originalRatio": 1.6475800962084868,
+          "periodDifferenceMinutes": -0.014861722231103158,
+          "usedRows": 28592
+        },
+        {
+          "effectivePeriodDays": 2.295997718452318,
+          "nominalFixedPeriodAmplitudePpm": 503.89213029283343,
+          "nominalFixedPeriodRatio": 20.671234378379552,
+          "nominalPeriodDays": 2.332500786284376,
+          "originalAmplitudePpm": 501.68397844330786,
+          "originalRatio": 20.580782961648595,
+          "periodDifferenceMinutes": -52.56441767816341,
+          "usedRows": 28592
+        },
+        {
+          "effectivePeriodDays": 4.628355253707465,
+          "nominalFixedPeriodAmplitudePpm": 1539.0052546988495,
+          "nominalFixedPeriodRatio": 67.19420335267438,
+          "nominalPeriodDays": 4.665001572568752,
+          "originalAmplitudePpm": 1542.8303594885683,
+          "originalRatio": 67.38524395099297,
+          "periodDifferenceMinutes": -52.770699160253116,
+          "usedRows": 28592
+        }
+      ],
+      "harmonic": null,
+      "harmonic_scope": "INCOMPLETE",
+      "periodDays": 2.332500786284376,
+      "rows": 29426,
+      "sector": 97,
+      "side": "A",
+      "tic": 231717326
+    },
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 1.1661356237944434,
+          "nominalFixedPeriodAmplitudePpm": 225.02316752592395,
+          "nominalFixedPeriodRatio": 7.176654700151309,
+          "nominalPeriodDays": 1.166250393142188,
+          "originalAmplitudePpm": 225.03563079285803,
+          "originalRatio": 7.1770526189127875,
+          "periodDifferenceMinutes": -0.1652678607521807,
+          "usedRows": 24935
+        },
+        {
+          "effectivePeriodDays": 2.2960156486945404,
+          "nominalFixedPeriodAmplitudePpm": 2123.2445023763507,
+          "nominalFixedPeriodRatio": 74.55430155118324,
+          "nominalPeriodDays": 2.332500786284376,
+          "originalAmplitudePpm": 2110.936797773159,
+          "originalRatio": 74.129341234701,
+          "periodDifferenceMinutes": -52.53859812936298,
+          "usedRows": 24935
+        },
+        {
+          "effectivePeriodDays": 4.628375355541245,
+          "nominalFixedPeriodAmplitudePpm": 1499.6258714465175,
+          "nominalFixedPeriodRatio": 50.07653368052257,
+          "nominalPeriodDays": 4.665001572568752,
+          "originalAmplitudePpm": 1485.6836345493036,
+          "originalRatio": 49.58448196732514,
+          "periodDifferenceMinutes": -52.74175251961026,
+          "usedRows": 24935
+        }
+      ],
+      "harmonic": null,
+      "harmonic_scope": "INCOMPLETE",
+      "periodDays": 2.332500786284376,
+      "rows": 25802,
+      "sector": 98,
+      "side": "B",
+      "tic": 231717326
+    },
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 2.829405214165155,
+          "nominalFixedPeriodAmplitudePpm": 39.53429284846951,
+          "nominalFixedPeriodRatio": 3.3614470994892462,
+          "nominalPeriodDays": 2.8294863424971397,
+          "originalAmplitudePpm": 39.53497973232189,
+          "originalRatio": 3.3615055234413003,
+          "periodDifferenceMinutes": -0.11682479805813273,
+          "usedRows": 29973
+        },
+        {
+          "effectivePeriodDays": 5.62568179291891,
+          "nominalFixedPeriodAmplitudePpm": 35.9972109022618,
+          "nominalFixedPeriodRatio": 3.060611316503142,
+          "nominalPeriodDays": 5.658972684994279,
+          "originalAmplitudePpm": 35.98159391375881,
+          "originalRatio": 3.0592841669511506,
+          "periodDifferenceMinutes": -47.93888458853161,
+          "usedRows": 29973
+        },
+        {
+          "effectivePeriodDays": 11.284612281810007,
+          "nominalFixedPeriodAmplitudePpm": 386.790497273195,
+          "nominalFixedPeriodRatio": 33.50690639327604,
+          "nominalPeriodDays": 11.317945369988559,
+          "originalAmplitudePpm": 387.05315370635685,
+          "originalRatio": 33.52875933044181,
+          "periodDifferenceMinutes": -47.999646977114026,
+          "usedRows": 29973
+        }
+      ],
+      "harmonic": {
+        "boxConditionalWhiteErrorPpm": 73.33309013363596,
+        "boxDepthPpm": 3233.2934515791117,
+        "harmonicAmplitudePpm": 48.33692823313409,
+        "harmonicMinusBoxWhiteLogLikelihood": -961.7928619453342,
+        "inTransitRows": 331,
+        "rows": 30304
+      },
+      "harmonic_scope": "NOT_ALL_FAVOR_HARMONIC",
+      "periodDays": 5.658972684994279,
+      "rows": 30304,
+      "sector": 97,
+      "side": "A",
+      "tic": 259377017
+    },
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 2.828843483136722,
+          "nominalFixedPeriodAmplitudePpm": 117.3697268384505,
+          "nominalFixedPeriodRatio": 9.068878969710394,
+          "nominalPeriodDays": 2.8294863424971397,
+          "originalAmplitudePpm": 117.35964662578988,
+          "originalRatio": 9.068100334102548,
+          "periodDifferenceMinutes": -0.9257174790012357,
+          "usedRows": 28588
+        },
+        {
+          "effectivePeriodDays": 5.625628987080142,
+          "nominalFixedPeriodAmplitudePpm": 67.4990020375848,
+          "nominalFixedPeriodRatio": 5.210557536529636,
+          "nominalPeriodDays": 5.658972684994279,
+          "originalAmplitudePpm": 67.34807790941677,
+          "originalRatio": 5.198889682189801,
+          "periodDifferenceMinutes": -48.01492499635799,
+          "usedRows": 28588
+        },
+        {
+          "effectivePeriodDays": 11.284300228043916,
+          "nominalFixedPeriodAmplitudePpm": 433.2500278263635,
+          "nominalFixedPeriodRatio": 34.09852325606023,
+          "nominalPeriodDays": 11.317945369988559,
+          "originalAmplitudePpm": 432.90615913041313,
+          "originalRatio": 34.06966076093846,
+          "periodDifferenceMinutes": -48.44900440028539,
+          "usedRows": 28588
+        }
+      ],
+      "harmonic": {
+        "boxConditionalWhiteErrorPpm": 75.15408425310079,
+        "boxDepthPpm": 3066.568350833072,
+        "harmonicAmplitudePpm": 117.86948530309986,
+        "harmonicMinusBoxWhiteLogLikelihood": -782.6096243162465,
+        "inTransitRows": 330,
+        "rows": 28918
+      },
+      "harmonic_scope": "NOT_ALL_FAVOR_HARMONIC",
+      "periodDays": 5.658972684994279,
+      "rows": 28918,
+      "sector": 98,
+      "side": "B",
+      "tic": 259377017
+    },
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 0.2829544994253362,
+          "nominalFixedPeriodAmplitudePpm": 18.377063973195792,
+          "nominalFixedPeriodRatio": 1.4901225823805313,
+          "nominalPeriodDays": 0.2829689207559896,
+          "originalAmplitudePpm": 18.377502343359154,
+          "originalRatio": 1.4901581307433918,
+          "periodDifferenceMinutes": -0.020766716140947494,
+          "usedRows": 27395
+        },
+        {
+          "effectivePeriodDays": 0.5383004136848285,
+          "nominalFixedPeriodAmplitudePpm": 47.93429374499281,
+          "nominalFixedPeriodRatio": 3.8877317938729687,
+          "nominalPeriodDays": 0.5659378415119792,
+          "originalAmplitudePpm": 46.8335009209009,
+          "originalRatio": 3.7983977075711257,
+          "periodDifferenceMinutes": -39.79789607109705,
+          "usedRows": 27395
+        },
+        {
+          "effectivePeriodDays": 1.1042327393417033,
+          "nominalFixedPeriodAmplitudePpm": 29.291851729039625,
+          "nominalFixedPeriodRatio": 2.3753060789800373,
+          "nominalPeriodDays": 1.1318756830239585,
+          "originalAmplitudePpm": 29.554108719950587,
+          "originalRatio": 2.396579225576643,
+          "periodDifferenceMinutes": -39.80583890244745,
+          "usedRows": 27395
+        }
+      ],
+      "harmonic": null,
+      "harmonic_scope": "NOT_IN_ARCHIVED_SHORT_ROUTE",
+      "periodDays": 0.5659378415119792,
+      "rows": 30304,
+      "sector": 97,
+      "side": "A",
+      "tic": 259377017
+    },
+    {
+      "SWEET": [
+        {
+          "effectivePeriodDays": 0.28294572719460737,
+          "nominalFixedPeriodAmplitudePpm": 51.183045455081086,
+          "nominalFixedPeriodRatio": 3.7608330435497717,
+          "nominalPeriodDays": 0.2829689207559896,
+          "originalAmplitudePpm": 51.182689887743734,
+          "originalRatio": 3.7608069345802058,
+          "periodDifferenceMinutes": -0.033398728390441335,
+          "usedRows": 26151
+        },
+        {
+          "effectivePeriodDays": 0.5382999834224146,
+          "nominalFixedPeriodAmplitudePpm": 18.95086766095995,
+          "nominalFixedPeriodRatio": 1.3921559396315786,
+          "nominalPeriodDays": 0.5659378415119792,
+          "originalAmplitudePpm": 20.01090974226859,
+          "originalRatio": 1.4700365648199247,
+          "periodDifferenceMinutes": -39.798515648973094,
+          "usedRows": 26151
+        },
+        {
+          "effectivePeriodDays": 1.10421858717122,
+          "nominalFixedPeriodAmplitudePpm": 66.64114696092685,
+          "nominalFixedPeriodRatio": 4.897379653618092,
+          "nominalPeriodDays": 1.1318756830239585,
+          "originalAmplitudePpm": 65.24366789323706,
+          "originalRatio": 4.7946523448274485,
+          "periodDifferenceMinutes": -39.826218027943376,
+          "usedRows": 26151
+        }
+      ],
+      "harmonic": null,
+      "harmonic_scope": "NOT_IN_ARCHIVED_SHORT_ROUTE",
+      "periodDays": 0.5659378415119792,
+      "rows": 28918,
+      "sector": 98,
+      "side": "B",
+      "tic": 259377017
+    }
+  ],
+  "scope": "ACTUAL_REACHED_RAW_PDCSAP_MODEL_CONTRAST_LANES_NOT_FAP",
+  "source_candidate_sha256": "52de258f013442c13903a1db8811f28641af0d9457f296e60fd8632e858ab8d0"
+}
