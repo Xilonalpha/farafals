@@ -1,0 +1,27 @@
+{
+  "B_flux_in_input": false,
+  "B_uncertainties_in_input": false,
+  "datasets": [
+    {
+      "A_groups": 3272,
+      "B_native_timestamps": 25802,
+      "clocks": [
+        41,
+        42,
+        68
+      ],
+      "dataset": 2
+    },
+    {
+      "A_groups": 30304,
+      "B_native_timestamps": 28918,
+      "clocks": [
+        70,
+        137,
+        139
+      ],
+      "dataset": 4
+    }
+  ],
+  "input_sha256": "5a4905f5ba418091b1af09ab2edb0622d3b64125d1751c35af0a973773468107"
+}

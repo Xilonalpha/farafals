@@ -1,0 +1,1492 @@
+{
+  "B_flux_in_input": false,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "derivative_step_comparison": [
+    {
+      "max_B_sigma_relative_step_change": 1.1018758128145123e-08,
+      "model": 0,
+      "ordinal": 41,
+      "period_sd_relative_step_change": 1.0495331492776927e-08
+    },
+    {
+      "max_B_sigma_relative_step_change": 1.0330456490237339e-08,
+      "model": 1,
+      "ordinal": 41,
+      "period_sd_relative_step_change": 9.596994976490691e-09
+    },
+    {
+      "max_B_sigma_relative_step_change": 9.437997494643469e-09,
+      "model": 2,
+      "ordinal": 41,
+      "period_sd_relative_step_change": 8.395255823856473e-09
+    },
+    {
+      "max_B_sigma_relative_step_change": 1.601245697602227e-05,
+      "model": 0,
+      "ordinal": 42,
+      "period_sd_relative_step_change": 2.1132764962406014e-05
+    },
+    {
+      "max_B_sigma_relative_step_change": 2.000772094001846e-05,
+      "model": 1,
+      "ordinal": 42,
+      "period_sd_relative_step_change": 2.6309018629655512e-05
+    },
+    {
+      "max_B_sigma_relative_step_change": 2.4348228474524447e-05,
+      "model": 2,
+      "ordinal": 42,
+      "period_sd_relative_step_change": 3.1899524509992894e-05
+    },
+    {
+      "max_B_sigma_relative_step_change": 2.5116818402892704e-08,
+      "model": 0,
+      "ordinal": 68,
+      "period_sd_relative_step_change": 7.58483675866728e-09
+    },
+    {
+      "max_B_sigma_relative_step_change": 3.1913290898799573e-08,
+      "model": 1,
+      "ordinal": 68,
+      "period_sd_relative_step_change": 1.3722688319006693e-08
+    },
+    {
+      "max_B_sigma_relative_step_change": 3.822557714805441e-08,
+      "model": 2,
+      "ordinal": 68,
+      "period_sd_relative_step_change": 1.9213388657846053e-08
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.00040472820413162136,
+      "model": 0,
+      "ordinal": 70,
+      "period_sd_relative_step_change": 0.00038797641616750145
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.0005260309335657354,
+      "model": 1,
+      "ordinal": 70,
+      "period_sd_relative_step_change": 0.0005044404698982818
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.0006106108465451232,
+      "model": 2,
+      "ordinal": 70,
+      "period_sd_relative_step_change": 0.0005855624144612825
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.0001144725073010111,
+      "model": 0,
+      "ordinal": 137,
+      "period_sd_relative_step_change": 0.00011308380550434372
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.00012912968893052934,
+      "model": 1,
+      "ordinal": 137,
+      "period_sd_relative_step_change": 0.00013059182342145537
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.00014039929971410015,
+      "model": 2,
+      "ordinal": 137,
+      "period_sd_relative_step_change": 0.0001435136545231419
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.00022601834703539492,
+      "model": 0,
+      "ordinal": 139,
+      "period_sd_relative_step_change": 0.00019790768087712962
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.000291946886527672,
+      "model": 1,
+      "ordinal": 139,
+      "period_sd_relative_step_change": 0.0002552782878234572
+    },
+    {
+      "max_B_sigma_relative_step_change": 0.0003430486951795375,
+      "model": 2,
+      "ordinal": 139,
+      "period_sd_relative_step_change": 0.0002999205344846878
+    }
+  ],
+  "fits": 36,
+  "input_sha256": "5a4905f5ba418091b1af09ab2edb0622d3b64125d1751c35af0a973773468107",
+  "max_covariance_relative_error": 9.133283087670912e-10,
+  "max_kotlin_python_timing_sd_absolute_minutes": 2.2930990439817833e-11,
+  "protected_access": false,
+  "rows": [
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.3649178991374681,
+        0.9611263822208529
+      ],
+      "covariance_days2": [
+        [
+          3.2721325011993757e-10,
+          4.171938990430704e-10,
+          4.238090580680008e-11
+        ],
+        [
+          4.171938990430705e-10,
+          1.544819846758522e-08,
+          6.232160438234883e-11
+        ],
+        [
+          4.238090580680007e-11,
+          6.232160438234883e-11,
+          9.636891075057025e-08
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.4470241305929496,
+      "model": 0,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.18555966842379065,
+      "period_sd_seconds": 1.5628927741900047,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.17897872594916053,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.45638298861602133,
+        1.1995422693829596
+      ],
+      "covariance_days2": [
+        [
+          5.072260415708414e-10,
+          6.977275458712873e-10,
+          8.13272093623585e-11
+        ],
+        [
+          6.977275458712875e-10,
+          2.3721935542787022e-08,
+          1.0610235203351426e-10
+        ],
+        [
+          8.132720936235849e-11,
+          1.061023520335143e-10,
+          1.3468583911943209e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5284737987810317,
+      "model": 1,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.20114536841866767,
+      "period_sd_seconds": 1.945873097425592,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.22178774885354502,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.6301703207768928,
+        1.6532258118158207
+      ],
+      "covariance_days2": [
+        [
+          9.588796587317121e-10,
+          1.4158294938347614e-09,
+          1.9354842370690058e-10
+        ],
+        [
+          1.4158294938347614e-09,
+          4.433706994648432e-08,
+          1.6523767405955848e-10
+        ],
+        [
+          1.9354842370690053e-10,
+          1.6523767405955846e-10,
+          2.3667417331436898e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.7005480467353224,
+      "model": 2,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.21714278702590895,
+      "period_sd_seconds": 2.6754435701853034,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.30321172180677625,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.36491790300376403,
+        0.9611263928112721
+      ],
+      "covariance_days2": [
+        [
+          3.2721325698836065e-10,
+          4.1719391724946753e-10,
+          4.2379986521507506e-11
+        ],
+        [
+          4.1719391724946753e-10,
+          1.5448198596768315e-08,
+          6.232492146233655e-11
+        ],
+        [
+          4.2379986521507506e-11,
+          6.232492146233655e-11,
+          9.636888091334777e-08
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.44702406139034384,
+      "model": 0,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.1855596737982723,
+      "period_sd_seconds": 1.5628927905930825,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.17897872669750106,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.45638299341728283,
+        1.1995422817747787
+      ],
+      "covariance_days2": [
+        [
+          5.072260513065328e-10,
+          6.977275766060743e-10,
+          8.132559174122733e-11
+        ],
+        [
+          6.977275766060742e-10,
+          2.3721935802042555e-08,
+          1.0610784210861134e-10
+        ],
+        [
+          8.13255917412273e-11,
+          1.0610784210861133e-10,
+          1.3468582957646948e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5284737800589232,
+      "model": 1,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.2011453742495454,
+      "period_sd_seconds": 1.9458731161001264,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.22178775006549717,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.6301703273336868,
+        1.653225827418962
+      ],
+      "covariance_days2": [
+        [
+          9.588796748317926e-10,
+          1.4158295588390474e-09,
+          1.935450596835972e-10
+        ],
+        [
+          1.4158295588390472e-09,
+          4.4337070553520405e-08,
+          1.6524867665952355e-10
+        ],
+        [
+          1.9354505968359715e-10,
+          1.652486766595235e-10,
+          2.366742826827415e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.7005482085987607,
+      "model": 2,
+      "ordinal": 41,
+      "period_epoch_correlation": 0.21714279368601674,
+      "period_sd_seconds": 2.675443592646337,
+      "pivot_btjd": 3962.944600234961,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.3032117238824711,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.41761341902677274,
+        1.1011411870570398
+      ],
+      "covariance_days2": [
+        [
+          4.324543336196412e-10,
+          4.833879891284539e-10,
+          -6.397948695631073e-10
+        ],
+        [
+          4.83387989128454e-10,
+          2.1143894843820333e-08,
+          3.3940315605687496e-09
+        ],
+        [
+          -6.397948695631073e-10,
+          3.3940315605687496e-09,
+          1.3420503066148004e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5275296689093847,
+      "model": 0,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.1598575796945949,
+      "period_sd_seconds": 1.7967343438297374,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.20938954211742725,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.5235792186993118,
+        1.3799874560067769
+      ],
+      "covariance_days2": [
+        [
+          6.786316164392256e-10,
+          7.702964909021403e-10,
+          -1.201675541776907e-09
+        ],
+        [
+          7.702964909021404e-10,
+          3.3141597065183785e-08,
+          6.0040072094574986e-09
+        ],
+        [
+          -1.2016755417769071e-09,
+          6.0040072094574986e-09,
+          1.9462737042830235e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.6352789271809098,
+      "model": 1,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.16242547987743128,
+      "period_sd_seconds": 2.250768284709504,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.26214960552014016,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.75848442897297,
+        1.9996585173051915
+      ],
+      "covariance_days2": [
+        [
+          1.424807169525667e-09,
+          1.6234796453889073e-09,
+          -3.0297804467526204e-09
+        ],
+        [
+          1.6234796453889073e-09,
+          6.932131973446544e-08,
+          1.4145042712784939e-08
+        ],
+        [
+          -3.029780446752621e-09,
+          1.4145042712784939e-08,
+          3.8596822952193386e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.8946193160985749,
+      "model": 2,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.16335611299540112,
+      "period_sd_seconds": 3.2613077941559463,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.37913676767281157,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.41760955176302234,
+        1.1011235550811576
+      ],
+      "covariance_days2": [
+        [
+          4.32436055901194e-10,
+          4.834507030888322e-10,
+          -6.398462062230198e-10
+        ],
+        [
+          4.834507030888322e-10,
+          2.1143169049884143e-08,
+          3.3950101204911906e-09
+        ],
+        [
+          -6.398462062230197e-10,
+          3.3950101204911906e-09,
+          1.342057206362846e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5275310249752139,
+      "model": 0,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.15988444224840664,
+      "period_sd_seconds": 1.7966963738651494,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.2093859482912828,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.5235730979032878,
+        1.3799598456028563
+      ],
+      "covariance_days2": [
+        [
+          6.785959086452712e-10,
+          7.704165555478028e-10,
+          -1.2017581416235175e-09
+        ],
+        [
+          7.704165555478029e-10,
+          3.3140185330349375e-08,
+          6.005658618373036e-09
+        ],
+        [
+          -1.2017581416235175e-09,
+          6.005658618373036e-09,
+          1.9462883542467487e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.63528131810766,
+      "model": 1,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.16245853102616584,
+      "period_sd_seconds": 2.2507090692047704,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.2621440220585098,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.7584735287074962,
+        1.999609829162741
+      ],
+      "covariance_days2": [
+        [
+          1.4247162696330697e-09,
+          1.6237801621691977e-09,
+          -3.0299599130444365e-09
+        ],
+        [
+          1.6237801621691972e-09,
+          6.931773307963199e-08,
+          1.4148697879638118e-08
+        ],
+        [
+          -3.0299599130444365e-09,
+          1.4148697879638118e-08,
+          3.859724211106557e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.89462417383785,
+      "model": 2,
+      "ordinal": 42,
+      "period_epoch_correlation": 0.16339579046966055,
+      "period_sd_seconds": 3.261203759988032,
+      "pivot_btjd": 3962.943789969624,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.3791269593604824,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.3400235699104605,
+        0.909732715593853
+      ],
+      "covariance_days2": [
+        [
+          3.0160380730088556e-10,
+          2.1650895791948104e-10,
+          -1.313012334816958e-10
+        ],
+        [
+          2.16508957919481e-10,
+          1.449892863060396e-08,
+          -8.516495865500842e-10
+        ],
+        [
+          -1.3130123348169574e-10,
+          -8.516495865500842e-10,
+          9.245468480003303e-08
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.43785161230872327,
+      "model": 0,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.10353555214489799,
+      "period_sd_seconds": 1.5004867068217627,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.17339255580451074,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.41797285810308804,
+        1.119911652925477
+      ],
+      "covariance_days2": [
+        [
+          4.5781838313470474e-10,
+          3.1585620273317784e-10,
+          -2.1108582030188425e-10
+        ],
+        [
+          3.1585620273317774e-10,
+          2.190538518310947e-08,
+          -1.4528565129267493e-09
+        ],
+        [
+          -2.1108582030188425e-10,
+          -1.4528565129267493e-09,
+          1.286189140480088e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5164341005103662,
+      "model": 1,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.09973953730902164,
+      "period_sd_seconds": 1.848674097120757,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.2131267386221067,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.5692322038438016,
+        1.5282144218157356
+      ],
+      "covariance_days2": [
+        [
+          8.544621363806523e-10,
+          5.559254015753864e-10,
+          -3.8744317901968485e-10
+        ],
+        [
+          5.559254015753864e-10,
+          4.064192457921202e-08,
+          -3.0462414308813043e-09
+        ],
+        [
+          -3.874431790196849e-10,
+          -3.0462414308813043e-09,
+          2.2675399774587912e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.6857091874299592,
+      "model": 2,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.09433719835416603,
+      "period_sd_seconds": 2.525574324702426,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.2903017306311728,
+      "sampled_B_nominal_cycles": 17,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.34002358550402384,
+        0.9097327384434444
+      ],
+      "covariance_days2": [
+        [
+          3.0160381187611686e-10,
+          2.1650916383969105e-10,
+          -1.313025356273003e-10
+        ],
+        [
+          2.1650916383969105e-10,
+          1.449892866074091e-08,
+          -8.516500405210021e-10
+        ],
+        [
+          -1.3130253562730027e-10,
+          -8.516500405210021e-10,
+          9.245465313687397e-08
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.4378515373327149,
+      "model": 0,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.10353564972395977,
+      "period_sd_seconds": 1.5004867182027093,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.1733925559847145,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.41797288029160873,
+        1.1199116886655434
+      ],
+      "covariance_days2": [
+        [
+          4.5781839569970284e-10,
+          3.1585653165549124e-10,
+          -2.110881787579448e-10
+        ],
+        [
+          3.158565316554912e-10,
+          2.1905385371476616e-08,
+          -1.4528573556828916e-09
+        ],
+        [
+          -2.1108817875794478e-10,
+          -1.4528573556828916e-09,
+          1.2861889287858458e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.5164340580103456,
+      "model": 1,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.09973963937697909,
+      "period_sd_seconds": 1.8486741224895353,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.21312673953845848,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        11,
+        35
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        0.5692322381296749,
+        1.5282144802326139
+      ],
+      "covariance_days2": [
+        [
+          8.544621692148792e-10,
+          5.559260480747239e-10,
+          -3.8744835644287007e-10
+        ],
+        [
+          5.559260480747239e-10,
+          4.0641925207189335e-08,
+          -3.0462439833933215e-09
+        ],
+        [
+          -3.8744835644286996e-10,
+          -3.0462439833933215e-09,
+          2.2675405069169316e-07
+        ]
+      ],
+      "dataset": 2,
+      "duration_sd_minutes": 0.6857092674846206,
+      "model": 2,
+      "ordinal": 68,
+      "period_epoch_correlation": 0.09433730551985259,
+      "period_sd_seconds": 2.525574373227267,
+      "pivot_btjd": 3962.9482447674395,
+      "pivot_cycle": 11,
+      "pivot_epoch_sd_minutes": 0.29030173287396654,
+      "sampled_B_nominal_cycles": 17,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.2898786272079377,
+        2.9619525504277187
+      ],
+      "covariance_days2": [
+        [
+          1.8003885405418566e-08,
+          1.4324552915402671e-09,
+          1.8384271276866919e-09
+        ],
+        [
+          1.4324552915402673e-09,
+          1.3703701652056582e-07,
+          -2.982431261407069e-11
+        ],
+        [
+          1.838427127686692e-09,
+          -2.982431261407071e-11,
+          8.243625514250626e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.307439553721322,
+      "model": 0,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.02883892108419742,
+      "period_sd_seconds": 11.593027404264745,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.5330665600626673,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.5866608579697308,
+        3.6448589955560218
+      ],
+      "covariance_days2": [
+        [
+          2.7308597196198732e-08,
+          1.7409649528271872e-09,
+          3.2322241228384343e-09
+        ],
+        [
+          1.7409649528271872e-09,
+          2.100675356103857e-07,
+          -3.865591153341015e-10
+        ],
+        [
+          3.2322241228384343e-09,
+          -3.865591153341015e-10,
+          1.1797687016042985e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.564087075468202,
+      "model": 1,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.022985865565417894,
+      "period_sd_seconds": 14.277870489878234,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6599970013884122,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        2.023390288998874,
+        4.6489559439863015
+      ],
+      "covariance_days2": [
+        [
+          4.445543067046489e-08,
+          2.5757001049288208e-09,
+          5.688042130704162e-09
+        ],
+        [
+          2.5757001049288203e-09,
+          3.430924399045363e-07,
+          -1.2462784778361187e-09
+        ],
+        [
+          5.688042130704162e-09,
+          -1.2462784778361187e-09,
+          1.8859544614332261e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.9775528238780216,
+      "model": 2,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.0208558219487251,
+      "period_sd_seconds": 18.216970432478437,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.843466942675317,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.2893374881529123,
+        2.960753764691261
+      ],
+      "covariance_days2": [
+        [
+          1.7989917949592644e-08,
+          1.4262837894638382e-09,
+          1.888600482498428e-09
+        ],
+        [
+          1.4262837894638384e-09,
+          1.3694081529541065e-07,
+          -6.354587747173699e-11
+        ],
+        [
+          1.888600482498428e-09,
+          -6.354587747173696e-11,
+          8.241596946369158e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.307278678323451,
+      "model": 0,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.028735906398249956,
+      "period_sd_seconds": 11.588529583039907,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.5328794184396349,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.585795213211663,
+        3.642941686975874
+      ],
+      "covariance_days2": [
+        [
+          2.7281053021945676e-08,
+          1.729393706320249e-09,
+          3.3259745384763695e-09
+        ],
+        [
+          1.729393706320249e-09,
+          2.0987360778591798e-07,
+          -4.515927006175625e-10
+        ],
+        [
+          3.3259745384763707e-09,
+          -4.515927006175625e-10,
+          1.1794136854612534e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.5638517251237263,
+      "model": 1,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.02285516680142159,
+      "period_sd_seconds": 14.270668154179173,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6596922866798426,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        2.0221084470553166,
+        4.646117241061793
+      ],
+      "covariance_days2": [
+        [
+          4.4403383054852865e-08,
+          2.554206095104822e-09,
+          5.8624915408527235e-09
+        ],
+        [
+          2.5542060951048217e-09,
+          3.4272326719483423e-07,
+          -1.3680365118001962e-09
+        ],
+        [
+          5.862491540852723e-09,
+          -1.3680365118001962e-09,
+          1.885308973212796e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.97721437554304,
+      "model": 2,
+      "ordinal": 70,
+      "period_epoch_correlation": 0.02070504183373994,
+      "period_sd_seconds": 18.206303259287825,
+      "pivot_btjd": 3959.3570609131825,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.8430130288763088,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.2490074488132314,
+        2.8910462499738365
+      ],
+      "covariance_days2": [
+        [
+          1.7453785454096457e-08,
+          -1.1303805119459101e-09,
+          -6.74531317931406e-09
+        ],
+        [
+          -1.1303805119459101e-09,
+          1.3755256023903855e-07,
+          -1.0017050463748169e-08
+        ],
+        [
+          -6.745313179314058e-09,
+          -1.0017050463748169e-08,
+          8.229275653898304e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.306301113676457,
+      "model": 0,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.023069889047500694,
+      "period_sd_seconds": 11.414543804437033,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.5340683373049467,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.5413924940231647,
+        3.5713375884985368
+      ],
+      "covariance_days2": [
+        [
+          2.6706747313762852e-08,
+          -2.3601110265596585e-09,
+          -1.1206428217110905e-08
+        ],
+        [
+          -2.360111026559658e-09,
+          2.1265911026888984e-07,
+          -1.595505398996442e-08
+        ],
+        [
+          -1.1206428217110906e-08,
+          -1.595505398996442e-08,
+          1.1898236669778035e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.5707381563599876,
+      "model": 1,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.03131698461844798,
+      "period_sd_seconds": 14.119660067698058,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6640556686404913,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        2.006301236812862,
+        4.64658197622922
+      ],
+      "covariance_days2": [
+        [
+          4.516848557237068e-08,
+          -3.657617430785716e-09,
+          -1.9204439162803063e-08
+        ],
+        [
+          -3.657617430785717e-09,
+          3.5901258598924765e-07,
+          -2.5938108637038493e-08
+        ],
+        [
+          -1.920443916280307e-08,
+          -2.5938108637038493e-08,
+          1.963667494084692e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 2.0178852583172358,
+      "model": 2,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.02872272740844517,
+      "period_sd_seconds": 18.362487251413523,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.862814289582239,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.248854324495769,
+        2.890715304660879
+      ],
+      "covariance_days2": [
+        [
+          1.7449838196335324e-08,
+          -1.1299516319498744e-09,
+          -6.756338814260603e-09
+        ],
+        [
+          -1.1299516319498744e-09,
+          1.3750506116838594e-07,
+          -9.935788739952945e-09
+        ],
+        [
+          -6.7563388142606036e-09,
+          -9.935788739952947e-09,
+          8.227961678352677e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.306196820400054,
+      "model": 0,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.02306772735849915,
+      "period_sd_seconds": 11.413253004385531,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.5339761182288634,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.5411802044183025,
+        3.570876422786668
+      ],
+      "covariance_days2": [
+        [
+          2.669977240356699e-08,
+          -2.357587402156974e-09,
+          -1.1226784431956319e-08
+        ],
+        [
+          -2.357587402156974e-09,
+          2.1256433802029248e-07,
+          -1.5797746985342223e-08
+        ],
+        [
+          -1.1226784431956319e-08,
+          -1.5797746985342223e-08,
+          1.189587841518532e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.5705824869050424,
+      "model": 1,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.03129455787058384,
+      "period_sd_seconds": 14.117816155543727,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6639076828286283,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        2.006001335089767,
+        4.6459295993736935
+      ],
+      "covariance_days2": [
+        [
+          4.515552191380091e-08,
+          -3.6516784950435246e-09,
+          -1.9243315733752326e-08
+        ],
+        [
+          -3.6516784950435246e-09,
+          3.588277170396036e-07,
+          -2.5633660437934067e-08
+        ],
+        [
+          -1.9243315733752326e-08,
+          -2.5633660437934067e-08,
+          1.963222250626054e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 2.01765647693015,
+      "model": 2,
+      "ordinal": 137,
+      "period_epoch_correlation": -0.028687592933754374,
+      "period_sd_seconds": 18.35985198376194,
+      "pivot_btjd": 3959.365903058003,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.8625921133730137,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.1864119178043002,
+        2.7450266882592684
+      ],
+      "covariance_days2": [
+        [
+          1.5724103487308228e-08,
+          -9.334653314898848e-10,
+          -6.491063868874187e-09
+        ],
+        [
+          -9.334653314898848e-10,
+          1.2394039716360052e-07,
+          -1.0479704960711567e-08
+        ],
+        [
+          -6.491063868874186e-09,
+          -1.0479704960711567e-08,
+          7.414150402696927e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.239918637452972,
+      "model": 0,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.02114505429300207,
+      "period_sd_seconds": 10.834196027791652,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.506954443277147,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.4153079502218409,
+        3.277822186776562
+      ],
+      "covariance_days2": [
+        [
+          2.2483654096443185e-08,
+          -1.8903296530766548e-09,
+          -9.92293193214187e-09
+        ],
+        [
+          -1.890329653076655e-09,
+          1.7927192319962407e-07,
+          -1.548834078489973e-08
+        ],
+        [
+          -9.92293193214187e-09,
+          -1.548834078489973e-08,
+          1.002976589062977e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.4421415516796503,
+      "model": 1,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.029774738825134938,
+      "period_sd_seconds": 12.955291524461522,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6097034196613469,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.6752491960676859,
+        3.87824629128039
+      ],
+      "covariance_days2": [
+        [
+          3.144993187357811e-08,
+          -2.4439770244469023e-09,
+          -1.388658648133786e-08
+        ],
+        [
+          -2.443977024446902e-09,
+          2.5055411054701415e-07,
+          -2.0848326356633128e-08
+        ],
+        [
+          -1.3886586481337867e-08,
+          -2.0848326356633128e-08,
+          1.3704068399218757e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.6857270310646388,
+      "model": 2,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.02753191995765581,
+      "period_sd_seconds": 15.322287147778741,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.7207974775415689,
+      "sampled_B_nominal_cycles": 7,
+      "step": 0
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.186117705892485,
+        2.74440626186462
+      ],
+      "covariance_days2": [
+        [
+          1.5717880261471177e-08,
+          -9.406673979549157e-10,
+          -6.4991883323921815e-09
+        ],
+        [
+          -9.406673979549155e-10,
+          1.239142326686558e-07,
+          -1.0493819172830505e-08
+        ],
+        [
+          -6.499188332392181e-09,
+          -1.0493819172830505e-08,
+          7.414253850892865e-07
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.2399272875943752,
+      "model": 0,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.021314664857622657,
+      "period_sd_seconds": 10.832051857181623,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.5069009300264942,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.4148539586400406,
+        3.2768652367945412
+      ],
+      "covariance_days2": [
+        [
+          2.247217638419206e-08,
+          -1.9034416732604635e-09,
+          -9.936234636058888e-09
+        ],
+        [
+          -1.903441673260464e-09,
+          1.792228327131968e-07,
+          -1.551204497351308e-08
+        ],
+        [
+          -9.936234636058887e-09,
+          -1.5512044973513076e-08,
+          1.0029958634992862e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.4421554085992672,
+      "model": 1,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.029993029676134875,
+      "period_sd_seconds": 12.951984319822904,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.6096199356271782,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    },
+    {
+      "B_cycle_range": [
+        6,
+        15
+      ],
+      "B_predicted_center_sd_minutes_range": [
+        1.6746177306109296,
+        3.876915863950581
+      ],
+      "covariance_days2": [
+        [
+          3.14310697418186e-08,
+          -2.465680793168164e-09,
+          -1.3907471332306872e-08
+        ],
+        [
+          -2.4656807931681643e-09,
+          2.5047347038493447e-07,
+          -2.088616392289964e-08
+        ],
+        [
+          -1.3907471332306875e-08,
+          -2.088616392289964e-08,
+          1.3704378716396042e-06
+        ]
+      ],
+      "dataset": 4,
+      "duration_sd_minutes": 1.6857461168965755,
+      "model": 2,
+      "ordinal": 139,
+      "period_epoch_correlation": -0.02778922303957549,
+      "period_sd_seconds": 15.317691679227853,
+      "pivot_btjd": 3959.3604934961545,
+      "pivot_cycle": 4,
+      "pivot_epoch_sd_minutes": 0.7206814748487713,
+      "sampled_B_nominal_cycles": 7,
+      "step": 1
+    }
+  ],
+  "scope": "A_ONLY_LOCAL_EPHEMERIS_INFORMATION_PROJECTION_NOT_CONFIDENCE_INTERVAL"
+}
