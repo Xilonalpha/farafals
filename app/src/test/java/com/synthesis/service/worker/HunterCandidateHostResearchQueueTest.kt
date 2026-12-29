@@ -5,6 +5,9 @@ import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 
 /** Synthetic custody fixtures only. No astronomical data or FAP claims. */
 class HunterCandidateHostResearchQueueTest {
@@ -66,4 +69,34 @@ class HunterCandidateHostResearchQueueTest {
         val bytes=f.readBytes();bytes[bytes.lastIndex]=(bytes.last().toInt() xor 1).toByte();f.writeBytes(bytes)
         assertThrows(IllegalArgumentException::class.java) { j.load(verify) }
     }
+    @Test fun retainedManifestRechecksEveryFileAndRejectsChangedMissingOrUnsafeEvidence() {
+        val root = folder.newFolder("package")
+        val receipt = File(root,"terminal-receipt.json").apply { writeText("synthetic receipt") }
+        val fitsBytes = "synthetic bytes, not FITS".toByteArray()
+        val fitsSha = HunterResumableTransport.sha(fitsBytes)
+        val fits = File(root,"fits/$fitsSha.fits").apply { parentFile!!.mkdir(); writeBytes(fitsBytes) }
+        val sidecar = File(root,"review.json").apply { writeText("original sidecar") }
+        fun item(f: File) = JSONObject().put("path", f.relativeTo(root).invariantSeparatorsPath)
+            .put("sha256",HunterResumableTransport.sha(f.readBytes())).put("bytes",f.length())
+        val rows=JSONArray(listOf(item(receipt),item(fits),item(sidecar)))
+        val manifest=JSONObject().put("files",rows)
+            .put("terminalReceiptSha256",HunterResumableTransport.sha(receipt.readBytes()))
+            .put("fitsByFilename",JSONObject().put("synthetic.fits",fitsSha))
+        verifyCandidateHostManifestFiles(root,manifest,1000)
+        // Keep manifest, receipt and file length fixed; alter a linked byte.
+        sidecar.writeText("modified sidecar")
+        assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1000) }
+        sidecar.writeText("original sidecar")
+        verifyCandidateHostManifestFiles(root,manifest,1000)
+        assertTrue(fits.delete())
+        assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1000) }
+        fits.writeBytes(fitsBytes)
+        assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1) }
+        rows.put(item(sidecar))
+        assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1000) }
+        rows.remove(rows.length()-1)
+        rows.put(JSONObject().put("path","../escape").put("sha256",fitsSha).put("bytes",1))
+        assertThrows(IllegalArgumentException::class.java) { verifyCandidateHostManifestFiles(root,manifest,1000) }
+    }
+
 }

@@ -12,6 +12,9 @@ import java.nio.channels.OverlappingFileLockException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.StandardOpenOption
+import java.security.MessageDigest
+import kotlinx.coroutines.ensureActive
+import kotlin.coroutines.coroutineContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -97,6 +100,63 @@ internal class HunterCandidateHostQueueJournal(private val file: File, private v
     }
 }
 
+/** Reopen a committed terminal package without trusting the manifest alone.
+ * The queue can outlive the runner invocation: validate every manifest-bound
+ * byte, not just the terminal JSON. Streaming is bounded by the original cap.
+ * This is custody verification, not a reconstruction of a calibration statistic. */
+internal fun verifyCandidateHostManifestFiles(
+    root: File, manifest: JSONObject, cap: Long, checkActive: () -> Unit = {},
+) {
+    require(cap > 0 && root.isDirectory && !Files.isSymbolicLink(root.toPath()))
+    val hash = Regex("[0-9a-f]{64}")
+    val component = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
+    val rows = manifest.getJSONArray("files")
+    val seen = linkedMapOf<String, String>()
+    var used = 0L
+    for (i in 0 until rows.length()) {
+        checkActive()
+        val entry = rows.getJSONObject(i)
+        val rel = entry.getString("path")
+        val parts = rel.split('/')
+        val expected = entry.getString("sha256")
+        val length = entry.getLong("bytes")
+        require(parts.all { component.matches(it) && it !in setOf(".", "..") } &&
+            hash.matches(expected) && length in 1L..(cap-used) && rel !in seen)
+        var file = root
+        for (part in parts) {
+            file = File(file, part)
+            require(!Files.isSymbolicLink(file.toPath()))
+        }
+        require(Files.isRegularFile(file.toPath(), LinkOption.NOFOLLOW_LINKS) && file.length() == length)
+        val digest = MessageDigest.getInstance("SHA-256")
+        var count = 0L
+        file.inputStream().buffered(16384).use { input ->
+            val block = ByteArray(16384)
+            while (true) {
+                checkActive()
+                val n = input.read(block)
+                if (n < 0) break
+                require(n > 0 && n.toLong() <= length-count)
+                digest.update(block, 0, n)
+                count += n
+            }
+        }
+        require(count == length && file.length() == length &&
+            digest.digest().joinToString("") { "%02x".format(it) } == expected) {
+            "Retained candidate-host evidence changed."
+        }
+        seen[rel] = expected
+        used += count
+    }
+    require(seen["terminal-receipt.json"] == manifest.getString("terminalReceiptSha256"))
+    val fits = manifest.getJSONObject("fitsByFilename")
+    require(fits.length() > 0)
+    for (name in fits.keys()) {
+        val sha = fits.getString(name)
+        require(hash.matches(sha) && seen["fits/$sha.fits"] == sha)
+    }
+}
+
 /** Offline research orchestration only. The existing actual Kotlin A/B runner is
  * the sole detector. One immutable, externally authorized entry at a time; the
  * original single-target custody invariant remains in force. No normal workers,
@@ -112,7 +172,7 @@ internal class HunterCandidateHostResearchQueue(
         require(base.isDirectory && !Files.isSymbolicLink(base.toPath()))
     }
     private fun captureDir(subplan: String) = File(base, "hunter-replay-$subplan")
-    private fun manifestSha(entry: HunterCandidateHostPlanEntry, subplan: String): String {
+    private fun manifestSha(entry: HunterCandidateHostPlanEntry, subplan: String, checkActive: () -> Unit): String {
         val dir = captureDir(subplan)
         require(dir.canonicalFile.parentFile == base.canonicalFile && !Files.isSymbolicLink(dir.toPath()))
         fun bounded(name: String): ByteArray {
@@ -125,6 +185,7 @@ internal class HunterCandidateHostResearchQueue(
             !manifest.getBoolean("calibrationEligible") && manifest.getString("fapStatus") == "UNAVAILABLE_NOT_ESTIMATED" &&
             manifest.has("rankableStatistic") && manifest.isNull("rankableStatistic") && manifest.getInt("verifiedGridCount") > 0 &&
             manifest.getString("researchNativeAbiSha256") == plan.abiSha256)
+        verifyCandidateHostManifestFiles(dir, manifest, entry.cap - bytes.size, checkActive)
         val receipt = bounded("terminal-receipt.json")
         require(HunterResumableTransport.sha(receipt) == manifest.getString("terminalReceiptSha256"))
         val terminal = JSONObject(receipt.toString(Charsets.UTF_8))
@@ -133,16 +194,22 @@ internal class HunterCandidateHostResearchQueue(
             terminal.getString("seedPair") == entry.pair.name)
         return HunterResumableTransport.sha(bytes)
     }
-    private fun verify(entry: HunterCandidateHostPlanEntry, subplan: String, expected: String) {
-        require(manifestSha(entry, subplan) == expected) { "Previously committed terminal manifest changed." }
-    }
     suspend fun runNext(runner: HunterSurveyRunner, sliceMillis: Long?): HunterSurveyRunner.Outcome {
+        val scope = coroutineContext
+        val checkActive = { scope.ensureActive() }
         if (Files.isSymbolicLink(lock.toPath())) return HunterSurveyRunner.Outcome.ABORTED
         FileChannel.open(lock.toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS).use { channel ->
             val acquired = try { channel.tryLock() } catch (_: OverlappingFileLockException) { null }
                 ?: return HunterSurveyRunner.Outcome.BUSY
             acquired.use {
-                val previous = journal.load(::verify)
+                // Hash each completed package once per lock acquisition. Never
+                // reuse this verification cache across runNext/restart.
+                val verified = mutableMapOf<String, String>()
+                val verify: (HunterCandidateHostPlanEntry, String, String) -> Unit = { entry, subplan, expected ->
+                    val actual = verified.getOrPut(subplan) { manifestSha(entry, subplan, checkActive) }
+                    require(actual == expected) { "Previously committed terminal evidence changed." }
+                }
+                val previous = journal.load(verify)
                 if (previous.size == plan.entries.size) return HunterSurveyRunner.Outcome.COMPLETE
                 val ordinal = previous.size; val entry = plan.entries[ordinal]; val subplan = plan.subplan(ordinal)
                 val dir = captureDir(subplan)
@@ -155,8 +222,9 @@ internal class HunterCandidateHostResearchQueue(
                 if (!capture.hasTerminalManifest()) return HunterSurveyRunner.Outcome.ABORTED
                 // Actual runner already verified all linked bytes (also on restart).
                 // The queue binds the resulting manifest and exact receipt, not a second detector.
-                val sha = manifestSha(entry, subplan)
-                journal.append(previous, sha, ::verify)
+                val sha = manifestSha(entry, subplan, checkActive)
+                verified[subplan] = sha
+                journal.append(previous, sha, verify)
                 return if (ordinal + 1 == plan.entries.size) HunterSurveyRunner.Outcome.COMPLETE else HunterSurveyRunner.Outcome.YIELDED
             }
         }
