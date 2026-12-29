@@ -1,0 +1,6 @@
+{
+ "prior_plan_sha256":"dd311570a73836d62c2acd0b8392ebb752273bbbbba733b0dae47fd18d3b7ec3",
+ "prior_result_sha256":"b5ae320ca97d8ec89e39059258799d279765bfed8e6d397a040180cb284471b3",
+ "scope":"Add the only missing existing public worker regression (TIC15363900; 41 previously enumerated routes) after retrieving the identical already-authorized old public archive artifact 18068758099 SHA ddcd6f75f05e114c78991cdb1cd545d1cda28064e8357da5635b3adeed32c322. No new provider or photometry; no selection based on observed scores.",
+ "criteria":"Unchanged fixed-clock white gain reconciliation; all 140 prior registered routes exactly covered, earlier 99 rows must remain identical. No interpretation as FAP or shared null law."
+}
