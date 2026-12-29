@@ -1,0 +1,48 @@
+{
+  "actual_app_and_unit_compiled": true,
+  "actual_classes": {
+    "com/synthesis/AppBuildIdentity.class": {
+      "classFileSha256": "05e76686cdcf0d20a13197f05877e6935caa60dbc844d42c8ed19067f2c757a9",
+      "outputKind": "appKotlin"
+    },
+    "com/synthesis/BuildConfig.class": {
+      "classFileSha256": "9fbdd614f1665a9a1837cc9b1786c8393ba6639c53d161ec1a14c2e007518096",
+      "outputKind": "appJava"
+    },
+    "com/synthesis/data/repository/xilon/XilonRepository.class": {
+      "classFileSha256": "23d943ade6e13b8f3717bbadb401d528a7e6834ce8564134df98ebeb52fcd665",
+      "outputKind": "appKotlin"
+    },
+    "com/synthesis/engine/xilon/AstropyBls.class": {
+      "classFileSha256": "7d9aff7e3e6834f614278f700e4da214ddf77f7b7715477449e54979d60727e0",
+      "outputKind": "appKotlin"
+    },
+    "com/synthesis/service/worker/HunterExactAppTerminalReplayTest.class": {
+      "classFileSha256": "8f89c211eb6b9701fc000b1a80eb41a6085f2daa25412d7592da83cd17a0f25e",
+      "outputKind": "unitKotlin"
+    },
+    "com/synthesis/service/worker/HunterSurveyRunner.class": {
+      "classFileSha256": "8abc7e09b1a061abe28b4acef501e7eb4b23831fef0998d319e98a9f6815ffbd",
+      "outputKind": "appKotlin"
+    }
+  },
+  "actual_hunter_fap": null,
+  "artifact_id": 18123159886,
+  "artifact_sha256": "a6302d9bb37098bf60a1892cd38b69f8d640604d73c6f151605532760f41cadc",
+  "calibration_eligible": false,
+  "classpath_entries": 240,
+  "conclusion": "failure",
+  "first_failure": "MAST sector-11 index source returned HTTP 503; worker not executed",
+  "head": "41de6a42bf3c637ce5613d4bcfe794b8f7c457b4",
+  "job": 162323610789,
+  "native_status_copy_generated": true,
+  "optional_missing_compiler_paths": [
+    "classes"
+  ],
+  "origins_sha256": "50ba621f32c6153052d10150ac74f9eb8f92cc5243b0d392433bc3cd90b0c46b",
+  "raw_job_log_sha256": "07d3533d086bc9124c4be8feb96244967a085382b8b01845e28553a967593aaa",
+  "retained_replay": "reuse exact previously authorized public metadata only and two FITS from existing public artifact 18068758099; zero new catalogue/photometry provider requests; no protected access",
+  "run": 52471376164,
+  "runtime_artifacts": 160,
+  "scope": "ACTUAL_APP_AND_TEST_COMPILED_EXTERNAL_PROVIDER_FAILURE_BEFORE_WORKER"
+}

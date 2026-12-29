@@ -5,9 +5,10 @@ on:
     paths: ['.github/workflows/research-hunter-exact-app-worker.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   exact-app-worker:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '43ed84b82ec3366acece77f258bd1de85f470477' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '41de6a42bf3c637ce5613d4bcfe794b8f7c457b4' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,11 +19,11 @@ jobs:
       - name: Pin source and verify exact restricted diff
         run: |
           set -euo pipefail
-          BASE=43ed84b82ec3366acece77f258bd1de85f470477
+          BASE=41de6a42bf3c637ce5613d4bcfe794b8f7c457b4
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
-          printf '%s\n' 'app/src/test/java/com/synthesis/service/worker/HunterExactAppTerminalReplayTest.kt' '.github/workflows/research-hunter-exact-app-worker.yml' 'research/hunter-completion-8d86/exact-app-worker/PLAN.md' | sort > "$RUNNER_TEMP/expected"
+          printf '%s\n' '.github/workflows/research-hunter-exact-app-worker.yml' 'research/hunter-completion-8d86/exact-app-worker/retained-public-inputs.py' 'research/hunter-completion-8d86/exact-app-worker/retained-public-metadata.zip' 'research/hunter-completion-8d86/exact-app-worker/CI_COMPILE_PARTIAL.json' | sort > "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
@@ -32,7 +33,25 @@ jobs:
           6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
           bbae9bdee55e6dd09ef0fe210ad8ec0c1e6e0c05fd30e60d894f4567b224ef86  app/src/main/cpp/astropy/bridge.c
           0c5c414ba1e371a58cc32031bcca60fa85e902533db5f900d361e809e04f2d49  app/src/test/java/com/synthesis/service/worker/HunterExactAppTerminalReplayTest.kt
+          9ddfeea9314786d7870fbd34becf32814d1540e2e08baf139630e3b09932d414  research/hunter-completion-8d86/exact-app-worker/retained-public-inputs.py
+          33db7fc4103a45ac18d588b408ad6e082705edad5a4b9fee1219af7b64664ecb  research/hunter-completion-8d86/exact-app-worker/retained-public-metadata.zip
           PINS
+      - name: Reuse the exact prior public regression artifact, without provider queries
+        env:
+          GH_ARTIFACT_READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Scoped automatic Actions read token only; no external credentials.
+          # curl drops Authorization when redirected to a different host.
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 --max-filesize 3000000 \
+            -H "Authorization: Bearer $GH_ARTIFACT_READ_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            -o "$RUNNER_TEMP/retained-public-artifact.zip" \
+            'https://api.github.com/repos/Xilonalpha/farafals/actions/artifacts/18068758099/zip'
+          printf '%s  %s\n' ddcd6f75f05e114c78991cdb1cd545d1cda28064e8357da5635b3adeed32c322 "$RUNNER_TEMP/retained-public-artifact.zip" | sha256sum -c -
+          python3 research/hunter-completion-8d86/exact-app-worker/retained-public-inputs.py \
+            research/hunter-completion-8d86/exact-app-worker/retained-public-metadata.zip \
+            "$RUNNER_TEMP/retained-public-artifact.zip" "$RUNNER_TEMP/public-fixture"
       - name: Compile real app and unit test bytecode, then run one prior public fixture
         run: |
           set -euo pipefail
@@ -147,8 +166,7 @@ jobs:
           }
           JAVA
           "$JAVA_HOME/bin/javac" -proc:none -cp "$cp" -d "$RUNNER_TEMP/launcher" "$RUNNER_TEMP/launcher/ExactAppTerminal.java"
-          # One previously authorized public regression only. Reuse the pinned bounded input script.
-          python3 research/hunter-science-d3fd/public-terminal-inputs.py "$RUNNER_TEMP/public-fixture"
+          # Exact retained public fixture was validated before compilation. No new provider calls.
           timeout 750s "$JAVA_HOME/bin/java" -Xmx3100m -Drobolectric.offline=true -Drobolectric.dependency.dir="$ROBO" \
             -Dpair.expectedHead="$GITHUB_SHA" -Dpair.fixture="$RUNNER_TEMP/public-fixture" -Dpair.out="$RUNNER_TEMP/terminal-output" \
             -Dpair.lib="$RUNNER_TEMP/native/libastropy_bls.so" -cp "$RUNNER_TEMP/launcher:$cp" ExactAppTerminal 2>&1 | tee "$RUNNER_TEMP/exact-app-terminal.log"
@@ -166,5 +184,6 @@ jobs:
             ${{ runner.temp }}/native-receipt.txt
             ${{ runner.temp }}/public-fixture/source-receipt.json
             ${{ runner.temp }}/public-fixture/fixture-receipt.json
+            ${{ runner.temp }}/public-fixture/replay-receipt.json
           retention-days: 7
           if-no-files-found: warn
