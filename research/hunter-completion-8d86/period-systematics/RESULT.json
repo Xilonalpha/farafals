@@ -1,0 +1,233 @@
+{
+  "A_band_counts_with_full_band_available": {
+    "ALL": {
+      "DOWNLINK_10_15": {
+        "diagP_in_band": 56,
+        "fitP_in_band": 20,
+        "n": 414
+      },
+      "MOMENTUM_2_6": {
+        "diagP_in_band": 2997,
+        "fitP_in_band": 844,
+        "n": 9978
+      }
+    },
+    "A_NOT_QUALIFIES": {
+      "DOWNLINK_10_15": {
+        "diagP_in_band": 56,
+        "fitP_in_band": 20,
+        "n": 410
+      },
+      "MOMENTUM_2_6": {
+        "diagP_in_band": 2996,
+        "fitP_in_band": 843,
+        "n": 9940
+      }
+    },
+    "A_QUALIFIES": {
+      "DOWNLINK_10_15": {
+        "diagP_in_band": 0,
+        "fitP_in_band": 0,
+        "n": 4
+      },
+      "MOMENTUM_2_6": {
+        "diagP_in_band": 1,
+        "fitP_in_band": 1,
+        "n": 38
+      }
+    },
+    "A_SIGNIFICANT": {
+      "DOWNLINK_10_15": {
+        "diagP_in_band": 20,
+        "fitP_in_band": 20,
+        "n": 72
+      },
+      "MOMENTUM_2_6": {
+        "diagP_in_band": 844,
+        "fitP_in_band": 844,
+        "n": 2780
+      }
+    }
+  },
+  "A_grid_range": {
+    "gridMax": {
+      "finite_positive": 9978,
+      "max": "26.195660508451056",
+      "min": "7.125171659255102"
+    },
+    "gridMin": {
+      "finite_positive": 9978,
+      "max": "0.6",
+      "min": "0.6"
+    }
+  },
+  "A_opportunity": {
+    "ALL": {
+      "DOWNLINK_10_15": {
+        "FULL": 414,
+        "NONE": 414,
+        "PARTIAL": 9150
+      },
+      "MOMENTUM_2_6": {
+        "FULL": 9978
+      }
+    },
+    "A_NOT_QUALIFIES": {
+      "DOWNLINK_10_15": {
+        "FULL": 410,
+        "NONE": 414,
+        "PARTIAL": 9116
+      },
+      "MOMENTUM_2_6": {
+        "FULL": 9940
+      }
+    },
+    "A_QUALIFIES": {
+      "DOWNLINK_10_15": {
+        "FULL": 4,
+        "PARTIAL": 34
+      },
+      "MOMENTUM_2_6": {
+        "FULL": 38
+      }
+    },
+    "A_SIGNIFICANT": {
+      "DOWNLINK_10_15": {
+        "FULL": 72,
+        "NONE": 116,
+        "PARTIAL": 2592
+      },
+      "MOMENTUM_2_6": {
+        "FULL": 2780
+      }
+    }
+  },
+  "A_stored_period_outside_grid": {
+    "diagP": 0,
+    "fitP": 0
+  },
+  "B_grid_bounds_available": false,
+  "actual_downlink_alignment_verified": false,
+  "certified_independent_nulls": 0,
+  "fap": null,
+  "field_counts": {
+    "ALL": {
+      "A_diagP": {
+        "DOWNLINK_10_15": 1307,
+        "MOMENTUM_2_6": 2997,
+        "OTHER": 5674
+      },
+      "A_fitP": {
+        "DOWNLINK_10_15": 577,
+        "MISSING_OR_NONPOSITIVE": 7198,
+        "MOMENTUM_2_6": 844,
+        "OTHER": 1359
+      },
+      "n": 9978
+    },
+    "A_NOT_QUALIFIES": {
+      "A_diagP": {
+        "DOWNLINK_10_15": 1306,
+        "MOMENTUM_2_6": 2996,
+        "OTHER": 5638
+      },
+      "A_fitP": {
+        "DOWNLINK_10_15": 576,
+        "MISSING_OR_NONPOSITIVE": 7198,
+        "MOMENTUM_2_6": 843,
+        "OTHER": 1323
+      },
+      "n": 9940
+    },
+    "A_QUALIFIES": {
+      "A_diagP": {
+        "DOWNLINK_10_15": 1,
+        "MOMENTUM_2_6": 1,
+        "OTHER": 36
+      },
+      "A_fitP": {
+        "DOWNLINK_10_15": 1,
+        "MOMENTUM_2_6": 1,
+        "OTHER": 36
+      },
+      "n": 38
+    },
+    "A_SIGNIFICANT": {
+      "A_diagP": {
+        "DOWNLINK_10_15": 577,
+        "MOMENTUM_2_6": 844,
+        "OTHER": 1359
+      },
+      "A_fitP": {
+        "DOWNLINK_10_15": 577,
+        "MOMENTUM_2_6": 844,
+        "OTHER": 1359
+      },
+      "n": 2780
+    },
+    "B_ALL": {
+      "B_blindDiagP": {
+        "DOWNLINK_10_15": 1461,
+        "MOMENTUM_2_6": 2939,
+        "OTHER": 5578
+      },
+      "B_blindP": {
+        "DOWNLINK_10_15": 654,
+        "MISSING_OR_NONPOSITIVE": 6994,
+        "MOMENTUM_2_6": 894,
+        "OTHER": 1436
+      },
+      "n": 9978
+    },
+    "B_ON_A_QUALIFIES": {
+      "B_blindDiagP": {
+        "MOMENTUM_2_6": 3,
+        "OTHER": 35
+      },
+      "B_blindP": {
+        "MISSING_OR_NONPOSITIVE": 12,
+        "MOMENTUM_2_6": 1,
+        "OTHER": 25
+      },
+      "n": 38
+    },
+    "B_SIGNIFICANT": {
+      "B_blindDiagP": {
+        "DOWNLINK_10_15": 654,
+        "MOMENTUM_2_6": 894,
+        "OTHER": 1436
+      },
+      "B_blindP": {
+        "DOWNLINK_10_15": 654,
+        "MOMENTUM_2_6": 894,
+        "OTHER": 1436
+      },
+      "n": 2984
+    }
+  },
+  "n": 9978,
+  "paired_diagnostic_band_table": {
+    "ALL": {
+      "DOWNLINK_10_15|DOWNLINK_10_15": 311,
+      "DOWNLINK_10_15|MOMENTUM_2_6": 360,
+      "DOWNLINK_10_15|OTHER": 636,
+      "MOMENTUM_2_6|DOWNLINK_10_15": 423,
+      "MOMENTUM_2_6|MOMENTUM_2_6": 986,
+      "MOMENTUM_2_6|OTHER": 1588,
+      "OTHER|DOWNLINK_10_15": 727,
+      "OTHER|MOMENTUM_2_6": 1593,
+      "OTHER|OTHER": 3354
+    },
+    "A_QUALIFIES": {
+      "DOWNLINK_10_15|OTHER": 1,
+      "MOMENTUM_2_6|MOMENTUM_2_6": 1,
+      "OTHER|MOMENTUM_2_6": 2,
+      "OTHER|OTHER": 34
+    }
+  },
+  "plan_sha256": "b77a343902d3229e0eefd7de8c97b96e716c4d2f0880a4b00735c535597093ae",
+  "prior_join_source_sha256": "65ac8136a2ff23575cee4cabbdbe5b90808db9e4b231f874f5ea781812ff1985",
+  "protected_access": false,
+  "scope": "RETROSPECTIVE_REFERENCE_ONLY_PERIOD_BAND_EXPOSURE_NOT_NULL_CALIBRATION",
+  "threshold_changes": false
+}

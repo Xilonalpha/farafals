@@ -1,0 +1,12 @@
+{
+  "scope": "RETROSPECTIVE_REFERENCE_ONLY_PERIOD_BAND_EXPOSURE_NOT_NULL_CALIBRATION",
+  "source": "Taaki et al., A Search for Exoplanet Candidates in TESS 2-min Light Curves using Joint Bayesian Detection, accepted 2026-08-24, arXiv:2504.18706v1, sections III.1 and IV. DOI not assumed.",
+  "bands_days": [[2,6],[10,15]],
+  "band_convention": "lower inclusive, upper exclusive; 2–6 and 10–15 chosen from independent paper, before reading period distributions; complement descriptive",
+  "selection": "Reuse prior exact reference-only A/B metadata join, 9978 complete rows; no target or outcome-dependent restriction except explicitly report A significant and qualifies and B selected significant subsets; do not read FITS or protected cohorts.",
+  "primary": "Counts of A grid interval fully or partly intersecting the two documented bands, and separate raw stored A diagP and fitP and B blind diagnostic and fit period counts; no substitution between fields, no missing-to-zero conversion. For A-only, report band counts among rows whose whole band is permitted; paired A/B diagnostic band agreement only when both values exist. B grid bounds not recorded; do not assert matched opportunity.",
+  "secondary": "Among all A rows, report same period bands by A qualifies vs not, with denominators and grid opportunity separately. No statistical significance or independent-trial claims. Distinguish period association from actual cadence alignment and known physical transits.",
+  "threshold_change": false,
+  "protected_access": false,
+  "stopping_rule": "One aggregate replay; make no algorithm changes or period veto from this retrospective analysis; if actual time-of-downlink masks are unavailable, explicitly leave physical attribution unresolved."
+}
