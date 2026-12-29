@@ -2467,6 +2467,40 @@ internal object HunterTargetOutcomeReceipt {
         return out
     }
 
+    private fun scientificInputUnavailable(decision:String):Boolean =
+        decision in setOf("hunter1|RESIDUAL_INSUFFICIENT","hunter1|RESIDUAL_SPLIT_FAILED",
+                "hunter1|OVERLAPPING","hunter1|B_NO_COVERAGE","hunter1|B_INVALID_PREDICTION",
+                "hunter1|B_CONTROL_UNCOVERED","hunter1|FITS_INVALID","hunter1|FITS_UNVERIFIED","hunter1|FITS_TOO_FEW",
+                "hunter1|CAMPAIGN_UNVERIFIED")||decision.startsWith("hunter1|FITS_GONE|")
+
+    /** Shared derivation for the descriptive operational observation. Unknown
+     * source/coverage is not a measured zero, and this is never a FAP. */
+    private fun descriptiveObservation(record:JSONObject, alertCount:Int?, binding:String?):Pair<Int?,String> {
+        val decision=record.optString("workerScientificDecision")
+        val event=record.optString("event")
+        val count=exactInt(record.opt("workerCandidateCountBeforeHistory"))
+        val standardTested=arrayObjects(record.optJSONArray("completedGrids")).orEmpty().any{g->
+            g.optString("band")=="STANDARD"&&completedGrid(g)&&
+                (g.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS"&&
+                    (!g.has("orderedScoreReadbackStatus")||recordedOrderedGrid(g))||operationalZeroGrid(g))}
+        val descriptive=alertCount?.takeIf{event in setOf("WORKER_RETURNED_PRECOMMIT","CURSOR_COMMITTED")&&
+            decision!="hunter1|CAMPAIGN_OUT_OF_SCOPE"&&record.optString("campaign")!="SINGLE_DIP_REVIEW"&&
+            binding!=null&&standardTested&&count!=null&&it in 0..count&&decision.startsWith("hunter1|")&&
+            !scientificInputUnavailable(decision)&&
+            record.optJSONObject("observedBlsGridScoreEvidence")?.optInt("conflictingScoredGridInputCount",-1)==0}
+        val status=when {
+            descriptive==null -> "UNAVAILABLE_OR_OUT_OF_SCOPE"
+            descriptive>0 -> "WORKER_REVIEW_ALERT_ELIGIBLE_BEFORE_HISTORY"
+            decision=="hunter1|A_BELOW_THRESHOLD" && standardTested ->
+                "OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE"
+            decision in setOf("hunter1|B_NOT_RECOVERED","hunter1|B_PARTIAL","hunter1|B_ONE_EVENT",
+                "hunter1|B_ECLIPSE_WARNING","hunter1|B_CONTROL_ALERT") ->
+                "OBSERVED_FIXED_B_NONPROMOTION_NOT_FULL_FAMILY_NEGATIVE"
+            else -> "OBSERVED_OPERATIONAL_NON_ALERT_NOT_FULL_FAMILY_NEGATIVE"
+        }
+        return descriptive to status
+    }
+
     /** Operational precommit endpoint. Existing science output is never changed.
      * Current source has no frozen homogeneous statistic across BLS, native
      * alternative scores, diagnostic reviews, mono, and adaptive branches.
@@ -2513,25 +2547,14 @@ internal object HunterTargetOutcomeReceipt {
         if((laneRows?:emptyList()).any{it.optString("status")=="REVIEW_RECEIPTS_RETAINED"})
             reasons.add("LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED")
         if(adaptivePlan!=null)reasons.add("ADAPTIVE_METADATA_SCOPE_NOT_COMPLETE_SEARCH_FAMILY")
-        if(decision in setOf("hunter1|RESIDUAL_INSUFFICIENT","hunter1|RESIDUAL_SPLIT_FAILED",
-                "hunter1|OVERLAPPING","hunter1|B_NO_COVERAGE","hunter1|B_INVALID_PREDICTION",
-                "hunter1|B_CONTROL_UNCOVERED","hunter1|FITS_INVALID","hunter1|FITS_UNVERIFIED","hunter1|FITS_TOO_FEW",
-                "hunter1|CAMPAIGN_UNVERIFIED")||decision.startsWith("hunter1|FITS_GONE|"))
+        if(scientificInputUnavailable(decision))
             reasons.add("SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE")
         // A live roster digest is not a frozen independent validation frame,
         // and no actual full-family common raw statistic is defined.
         reasons.add("OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME")
         reasons.add("NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC")
-        val count=exactInt(record.opt("workerCandidateCountBeforeHistory"))
         val terminal=event=="WORKER_RETURNED_PRECOMMIT"||event=="CURSOR_COMMITTED"
-        val standardTested=arrayObjects(record.optJSONArray("completedGrids")).orEmpty().any{g->
-            g.optString("band")=="STANDARD"&&completedGrid(g)&&
-                (g.optString("scoreEvidenceStatus")=="FINITE_UNCENSORED_GRID_STATISTICS"&&
-                    (!g.has("orderedScoreReadbackStatus")||recordedOrderedGrid(g))||operationalZeroGrid(g))}
-        val descriptive=alertEligibleBeforeHistory?.takeIf{terminal&&!excluded&&!mono&&binding!=null&&standardTested&&
-            count!=null&&it in 0..count&&decision.startsWith("hunter1|")&&
-            "SCIENTIFIC_INPUT_OR_COVERAGE_UNAVAILABLE" !in reasons&&
-            "UNRESOLVED_CONFLICTING_GRID_IDENTITIES" !in reasons}
+        val (descriptive,observationStatus)=descriptiveObservation(record,alertEligibleBeforeHistory,binding)
         val incompleteLane=unresolved.any{it.optString("status") in setOf("STARTED_OUTCOME_UNRESOLVED","PENDING_REVIEW",
             "PENDING_GRID","BLOCKED_GRID","GRID_RETURNED_INCOMPLETE","PREPARATION_UNAVAILABLE","GRID_NOT_COMPLETE",
             "UNREPRESENTABLE_REVIEW_GRID","NO_ELIGIBLE_WINDOW")}
@@ -2555,16 +2578,7 @@ internal object HunterTargetOutcomeReceipt {
             .put("unresolvedLanes",JSONArray(unresolved)).put("reasons",JSONArray(reasons.toList()))
             .put("operationalAlertEligibleBeforeHistoryCount",descriptive?:JSONObject.NULL)
             .put("operationalAlertEligibleBeforeHistory",descriptive?.let{it>0}?:JSONObject.NULL)
-            .put("operationalObservationStatus",when {
-                descriptive==null -> "UNAVAILABLE_OR_OUT_OF_SCOPE"
-                descriptive>0 -> "WORKER_REVIEW_ALERT_ELIGIBLE_BEFORE_HISTORY"
-                decision=="hunter1|A_BELOW_THRESHOLD" && standardTested ->
-                    "OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE"
-                decision in setOf("hunter1|B_NOT_RECOVERED","hunter1|B_PARTIAL","hunter1|B_ONE_EVENT",
-                    "hunter1|B_ECLIPSE_WARNING","hunter1|B_CONTROL_ALERT") ->
-                    "OBSERVED_FIXED_B_NONPROMOTION_NOT_FULL_FAMILY_NEGATIVE"
-                else -> "OBSERVED_OPERATIONAL_NON_ALERT_NOT_FULL_FAMILY_NEGATIVE"
-            })
+            .put("operationalObservationStatus",observationStatus)
             .put("operationalDecisionScope","DESCRIPTIVE_NOT_NULL_LABEL_OR_UNCENSORED_STATISTIC")
             .put("rankableStatisticId",JSONObject.NULL).put("completeFamilyMaximum",JSONObject.NULL)
             .put("calibrationEligible",false).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
@@ -3484,12 +3498,19 @@ internal object HunterTargetOutcomeReceipt {
         if(arrayObjects(e.optJSONArray("unresolvedLanes"))==null||arrayObjects(e.optJSONArray("linkedReviewVerification"))==null)
             return false
         if(!e.has("operationalAlertEligibleBeforeHistoryCount")||!e.has("operationalAlertEligibleBeforeHistory"))return false
-        val count=exactInt(e.opt("operationalAlertEligibleBeforeHistoryCount"))
-        if(e.isNull("operationalAlertEligibleBeforeHistoryCount"))return e.isNull("operationalAlertEligibleBeforeHistory")
-        val n=exactInt(record.opt("workerCandidateCountBeforeHistory"))?:return false
-        return count!=null&&n>=0&&count in 0..n&&e.opt("operationalAlertEligibleBeforeHistory")== (count>0)&&
-            e.optString("status")!="OUT_OF_SCOPE"&&productHash!=null&&
-            record.optString("event") in setOf("WORKER_RETURNED_PRECOMMIT","CURSOR_COMMITTED")
+        // A caller cannot turn a catalogued candidate into an eligible alert,
+        // or an unavailable observation into zero, merely by modifying the
+        // descriptive endpoint. Bind it to the worker's pre-history count.
+        if(!record.has("preHistoryOperationalAlertEligibleCount"))return false
+        val raw=record.opt("preHistoryOperationalAlertEligibleCount")
+        val rawCount=exactInt(raw)
+        val candidates=exactInt(record.opt("workerCandidateCountBeforeHistory"))
+        if(raw!=JSONObject.NULL&&(rawCount==null||candidates==null||rawCount !in 0..candidates))return false
+        val (expectedCount,expectedStatus)=descriptiveObservation(record,rawCount,productHash)
+        return (if(expectedCount==null)e.isNull("operationalAlertEligibleBeforeHistoryCount")
+                else exactInt(e.opt("operationalAlertEligibleBeforeHistoryCount"))==expectedCount)&&
+            e.opt("operationalAlertEligibleBeforeHistory")== (expectedCount?.let{it>0}?:JSONObject.NULL)&&
+            e.optString("operationalObservationStatus")==expectedStatus
     }
 
     data class ReadSummary(val directoryPresent: Boolean, var verified: Long = 0, var rejected: Long = 0,

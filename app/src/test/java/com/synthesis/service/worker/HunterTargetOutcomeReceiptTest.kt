@@ -1699,10 +1699,52 @@ class HunterTargetOutcomeReceiptTest {
         val endpoint=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(record,trace,0,adaptive)
         assertTrue(endpoint.isNull("completeFamilyMaximum"))
         assertFalse(endpoint.getBoolean("calibrationEligible"))
+        record.put("preHistoryOperationalAlertEligibleCount",0)
         record.put("terminalFamilyEndpoint",endpoint)
         assertTrue(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(record))
         endpoint.getJSONObject("gridInputMetadataPreimageBinding").put("matchedGridMetadataCount",99)
         assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(record))
+    }
+
+    @Test fun descriptiveTerminalObservationBindsOriginalCountAndAvailability() {
+        val (record,trace,adaptive)=metadataPreimageFixture()
+        // One retained candidate can be a known catalogue signal, not an
+        // alert. This mirrors the public TCE-redetection receipt structure.
+        record.put("workerCandidateCountBeforeHistory",1)
+            .put("preHistoryOperationalAlertEligibleCount",0)
+        val endpoint=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(record,trace,0,adaptive)
+        record.put("terminalFamilyEndpoint",endpoint)
+        assertEquals(0,endpoint.getInt("operationalAlertEligibleBeforeHistoryCount"))
+        assertTrue(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(record))
+        fun changed(edit:(JSONObject,JSONObject)->Unit):JSONObject {
+            val r=JSONObject(record.toString())
+            edit(r,r.getJSONObject("terminalFamilyEndpoint"))
+            return r
+        }
+        val forgedAlert=changed{_,e->e.put("operationalAlertEligibleBeforeHistoryCount",1)
+            .put("operationalAlertEligibleBeforeHistory",true)
+            .put("operationalObservationStatus","WORKER_REVIEW_ALERT_ELIGIBLE_BEFORE_HISTORY")}
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(forgedAlert))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(changed{_,e->
+            e.put("operationalObservationStatus","OBSERVED_FIXED_B_NONPROMOTION_NOT_FULL_FAMILY_NEGATIVE")}))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(changed{_,e->
+            e.put("operationalAlertEligibleBeforeHistoryCount",JSONObject.NULL)
+                .put("operationalAlertEligibleBeforeHistory",JSONObject.NULL)
+                .put("operationalObservationStatus","UNAVAILABLE_OR_OUT_OF_SCOPE")}))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(changed{r,_->
+            r.put("preHistoryOperationalAlertEligibleCount",JSONObject.NULL)}))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(changed{r,_->
+            r.remove("preHistoryOperationalAlertEligibleCount")}))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(changed{r,_->
+            r.put("preHistoryOperationalAlertEligibleCount","0")}))
+        val missing=JSONObject(record.toString()).put("preHistoryOperationalAlertEligibleCount",JSONObject.NULL)
+        missing.put("terminalFamilyEndpoint",HunterTargetOutcomeReceipt.terminalFamilyEndpoint(missing,trace,null,adaptive))
+        assertTrue(missing.getJSONObject("terminalFamilyEndpoint").isNull("operationalAlertEligibleBeforeHistoryCount"))
+        assertTrue(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(missing))
+        val fabricatedZero=JSONObject(missing.toString())
+        fabricatedZero.getJSONObject("terminalFamilyEndpoint").put("operationalAlertEligibleBeforeHistoryCount",0)
+            .put("operationalAlertEligibleBeforeHistory",false)
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(fabricatedZero))
     }
 
     @Test fun reconstructsReturnedSelectedRankOrdinalsAndSealedPayloadsWithoutSearching() {

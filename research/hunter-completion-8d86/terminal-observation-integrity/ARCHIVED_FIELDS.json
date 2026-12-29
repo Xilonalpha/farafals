@@ -1,0 +1,45 @@
+{
+  "scope": "EXISTING_PUBLIC_RECEIPT_FIELD_CROSSCHECK_NOT_FULL_KOTLIN_EXPORT_EXECUTION_NOT_FAP",
+  "rows": [
+    {
+      "public_previous_development_target": 231717326,
+      "original_receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "worker_candidate_count": 1,
+      "worker_eligible_count": 0,
+      "descriptive_count": 0,
+      "observation_status": "OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE",
+      "calibration_eligible": false,
+      "fap_status": "UNAVAILABLE_NOT_ESTIMATED"
+    },
+    {
+      "public_previous_development_target": 259377017,
+      "original_receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "worker_candidate_count": 0,
+      "worker_eligible_count": 0,
+      "descriptive_count": 0,
+      "observation_status": "OBSERVED_FIXED_B_NONPROMOTION_NOT_FULL_FAMILY_NEGATIVE",
+      "calibration_eligible": false,
+      "fap_status": "UNAVAILABLE_NOT_ESTIMATED"
+    },
+    {
+      "public_previous_development_target": 15363900,
+      "original_receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "worker_candidate_count": 0,
+      "worker_eligible_count": 0,
+      "descriptive_count": 0,
+      "observation_status": "OBSERVED_DISCOVERY_GATE_NONDETECTION_NOT_FULL_FAMILY_NEGATIVE",
+      "calibration_eligible": false,
+      "fap_status": "UNAVAILABLE_NOT_ESTIMATED"
+    }
+  ],
+  "executed_exact_original_kotlin_validator_suffix": {
+    "scope": "ONLY_FINAL_PREDICATE_WITH_OTHER_CHECKS_UNCHANGED_NOT_ENTIRE_VALIDATOR",
+    "original_receipts_accepted": 3,
+    "inconsistent_alert_accepted": 1,
+    "inconsistent_status_label_accepted": 3,
+    "erased_measured_count_accepted": 3,
+    "unknown_source_with_zero_accepted": 3,
+    "source_sha256": "44ed9c5bc98b50d72e1e5697ef3ae2cb318c68ba1569acc1cd3ee270349c08b9",
+    "log_sha256": "6830475c567fa4552f5c90c6ee7509932884d17a13215cc874ea50d942ca391d"
+  }
+}
