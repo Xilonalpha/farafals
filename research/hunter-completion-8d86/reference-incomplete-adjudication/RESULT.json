@@ -1,0 +1,37 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "PDCSAP_median_range": [
+    -469453.625,
+    -0.004540745168924332
+  ],
+  "SAP_medians_available": 25,
+  "SAP_positive_medians": 0,
+  "all_incomplete_accounted_for": true,
+  "both_product_hosts": 6,
+  "eligible_nulls_from_incomplete": 0,
+  "incomplete": 22,
+  "native_unusable_hosts": 21,
+  "native_unusable_products": 27,
+  "new_photometry": 0,
+  "nonpositive_PDCSAP_medians": 27,
+  "one_product_hosts": 15,
+  "protected_access": false,
+  "remaining_admitted_pair_replay_guard": {
+    "A_detrended": 613,
+    "A_measured": 12150,
+    "B_detrended": 191,
+    "B_measured": 12485,
+    "pairs": 1,
+    "required_minimum": 200,
+    "verdict": "FROZEN_DETREND_QUALITY_GUARD_B_LT200_NO_NUMERIC_ENDPOINT_NOT_NULL"
+  },
+  "roster": 10000,
+  "scope": "RETROSPECTIVE_REFERENCE_INCOMPLETE_CUSTODY_ADJUDICATION_NOT_NULL",
+  "scoped": 9978,
+  "source_receipt_types": {
+    "generic_initial_assertion_later_nonpositive_median": 2,
+    "original_explicit_nonpositive_median": 25
+  }
+}
