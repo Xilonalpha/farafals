@@ -1,0 +1,75 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actual_timestamp_flags_available": false,
+  "certified_nulls": 0,
+  "full_cadence_masks_available": false,
+  "new_photometry": 0,
+  "plan_sha256": "1e68e9122b6e436ef1d39e2291a09f3a9d620ea630fde082f0ed7458bc8cb105",
+  "protected_access": false,
+  "reference_pairs": 9978,
+  "results": {
+    "A": {
+      "detector": {
+        "descriptive_ratio": 1.1739099728174376,
+        "direct_max_abs_error_days": 0,
+        "direct_verified_groups": 2,
+        "groups": 231,
+        "groups_observed_above_reference": 150,
+        "host_fit_count": 2780,
+        "ideal_uniform_phase_pair_overlap_days": 1428.7486371086784,
+        "max_simultaneous_nominal_windows": 14,
+        "sum_nominal_pair_overlap_days": 1677.2222737511995
+      },
+      "fits": 2780,
+      "missing": {
+        "no_fitted_periodic_clock_NO_SIGNIFICANT_TRANSIT": 4899,
+        "no_fitted_periodic_clock_SINGLE_EVENT_ONLY": 2299
+      },
+      "nominal_windows": 22713,
+      "sector": {
+        "descriptive_ratio": 1.1278507131296722,
+        "direct_max_abs_error_days": 0,
+        "direct_verified_groups": 2,
+        "groups": 24,
+        "groups_observed_above_reference": 24,
+        "host_fit_count": 2780,
+        "ideal_uniform_phase_pair_overlap_days": 9256.234772203203,
+        "max_simultaneous_nominal_windows": 29,
+        "sum_nominal_pair_overlap_days": 10439.650988725052
+      }
+    },
+    "B": {
+      "detector": {
+        "descriptive_ratio": 1.2677477860797004,
+        "direct_max_abs_error_days": 1.1102230246251565e-16,
+        "direct_verified_groups": 2,
+        "groups": 225,
+        "groups_observed_above_reference": 164,
+        "host_fit_count": 2984,
+        "ideal_uniform_phase_pair_overlap_days": 1669.3993360250875,
+        "max_simultaneous_nominal_windows": 13,
+        "sum_nominal_pair_overlap_days": 2116.3773123287265
+      },
+      "fits": 2984,
+      "missing": {
+        "no_fitted_periodic_clock_NO_SIGNIFICANT_TRANSIT": 4685,
+        "no_fitted_periodic_clock_SINGLE_EVENT_ONLY": 2309
+      },
+      "nominal_windows": 23199,
+      "sector": {
+        "descriptive_ratio": 1.213666800222651,
+        "direct_max_abs_error_days": 0,
+        "direct_verified_groups": 2,
+        "groups": 24,
+        "groups_observed_above_reference": 24,
+        "host_fit_count": 2984,
+        "ideal_uniform_phase_pair_overlap_days": 10452.398173695781,
+        "max_simultaneous_nominal_windows": 54,
+        "sum_nominal_pair_overlap_days": 12685.72864612244
+      }
+    }
+  },
+  "scope": "REFERENCE_ONLY_NOMINAL_CLOCK_OVERLAP_SKYE_FEASIBILITY_NOT_ACTUAL_CADENCE_OR_NULL"
+}
