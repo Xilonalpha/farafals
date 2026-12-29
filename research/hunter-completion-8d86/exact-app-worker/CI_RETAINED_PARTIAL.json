@@ -1,0 +1,21 @@
+{
+  "actual_app_and_unit_compiled": true,
+  "actual_hunter_fap": null,
+  "actual_input_receipt_matches_independent_local_replay": true,
+  "actual_origins_sha256": "a401691ad3d8b450552d3cc0a9e4ae64d4252c9911bb16048ba9b0f72a8e9316",
+  "artifact_id": 18125936075,
+  "artifact_sha256": "85792244e7232380e9e42f35f3c744e757df808dd01ad777d4d864911d30959b",
+  "calibration_eligible": false,
+  "conclusion": "failure",
+  "exact_retained_input_receipt_sha256": "24edc736d184c304a3fed7ac8a11b2847d5a655a787720ad8f65eaeca922f836",
+  "first_failure": "Maven Central HTTP 429 on pinned Robolectric instrumented SDK dependency; no astronomy provider requests; worker not executed",
+  "head": "286dbcd3b03d78ceb795ae29189e90d5aa8618c5",
+  "job": 162337334174,
+  "native_status_copy_generated": true,
+  "new_astronomy_provider_requests": 0,
+  "next": "Pinned standard Actions cache, verify SDK before expensive app compilation, download once on cache miss only after cooldown, terminate on rate limit, no mirror rotation. Sonatype official https://central.sonatype.org/faq/429-error/.",
+  "raw_job_log_sha256": "9155c060da3ddd76f1b057a2bd37d5de92626bf0f14d64f792adaf9e1ca95958",
+  "run": 52475566194,
+  "runtime_artifacts": 160,
+  "scope": "ACTUAL_APP_COMPILED_AND_RETAINED_INPUTS_VERIFIED_EXTERNAL_SDK_DEPENDENCY_RATE_LIMIT_BEFORE_WORKER"
+}
