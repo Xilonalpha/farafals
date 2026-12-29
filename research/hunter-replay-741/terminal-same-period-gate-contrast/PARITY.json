@@ -1,0 +1,11 @@
+{
+  "FAP": null,
+  "KOTLIN_tsv_sha256": "349946d66692d5368d4eed9d448293c0dec72a7eeb693ed94049b6fdfeb7e91a",
+  "binary64_exact_operands": 1000,
+  "input_receipt_sha256": "7380dbd86e64665ca1eb4b72ff4aa100f08b01558ec0326284adf08fb86032ce",
+  "max_absolute_error": 0.0,
+  "numeric_operands_matched": 1000,
+  "paired_events": 125,
+  "protectedAccess": false,
+  "scope": "ORIGINAL_KOTLIN_GATE_OBSERVER_PAIRED_MEMBERSHIP_PARITY_NOT_FAP"
+}

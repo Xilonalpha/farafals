@@ -1,0 +1,6 @@
+{
+  "scope": "ALL_EXISTING_SAME_PERIOD_STANDARD_NATIVE_RANK1_PAIRS",
+  "selection": "All four actual standard-direct and native rank-1 routes at bit-identical period, three existing public regressions including the residual pass. No outcome-based inclusion. Original sealed A clocks and depths retained.",
+  "budget": "Eight archived fixed-clock B evaluations, four phases each; no alternative B timings, no new FITS or model optimization.",
+  "criterion": "Independently match original per-phase event counts, compute paired cycle membership intersection and differences, and decompose deficit change exactly into changed window membership and baseline. Preserve measured absence, unvisited phase, and control hit status. No promotion or calibration."
+}

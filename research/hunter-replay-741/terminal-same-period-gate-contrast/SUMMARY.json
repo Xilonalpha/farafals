@@ -1,0 +1,160 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "cases": [
+    {
+      "epoch_shift_minutes": -1.7434474941546796,
+      "native_clock": [
+        3.099462212025698,
+        1573.5390235475777,
+        4.358618735661137,
+        376.1536642053607
+      ],
+      "native_counts": [
+        6,
+        0,
+        0
+      ],
+      "pass": 1,
+      "standard_clock": [
+        3.099462212025698,
+        1573.5402342750042,
+        4.358618735661137,
+        368.1154638704361
+      ],
+      "standard_counts": [
+        6,
+        0,
+        0
+      ],
+      "tic": 15363900
+    },
+    {
+      "epoch_shift_minutes": -5.248126769147348,
+      "native_clock": [
+        2.332500786284376,
+        3937.287091585833,
+        1.7493755897132819,
+        10430.234830417108
+      ],
+      "native_counts": [
+        17,
+        17,
+        0
+      ],
+      "pass": 1,
+      "standard_clock": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819,
+        10574.099899995641
+      ],
+      "standard_counts": [
+        17,
+        17,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "epoch_shift_minutes": 0.0,
+      "native_clock": [
+        13.733577673199145,
+        3947.0593191023036,
+        2.5750458137248398,
+        4685.288994273489
+      ],
+      "native_counts": [
+        4,
+        1,
+        0
+      ],
+      "pass": 2,
+      "standard_clock": [
+        13.733577673199145,
+        3947.0593191023036,
+        2.5750458137248398,
+        4684.981957548826
+      ],
+      "standard_counts": [
+        4,
+        1,
+        0
+      ],
+      "tic": 231717326
+    },
+    {
+      "epoch_shift_minutes": -12.732688541364041,
+      "native_clock": [
+        5.658972684994279,
+        3936.7211701732053,
+        1.591586067654641,
+        3302.6486279015644
+      ],
+      "native_counts": [
+        7,
+        7,
+        0
+      ],
+      "pass": 1,
+      "standard_clock": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412,
+        3132.360857521215
+      ],
+      "standard_counts": [
+        7,
+        7,
+        1
+      ],
+      "tic": 259377017
+    }
+  ],
+  "changed_hit_decisions": [
+    {
+      "common_row_baseline_delta": -6.033200938837524e-06,
+      "common_rows": 40,
+      "cycle": 16,
+      "drop_delta": -0.007759464743301803,
+      "native_added_drop": -0.0013124045175815224,
+      "native_drop_sum": 0.02872715041761109,
+      "native_hit": false,
+      "native_individually_supported_rows": 2,
+      "native_only": 6,
+      "native_required_drop_sum": 0.031340312018059494,
+      "native_rows": 46,
+      "pass": 1,
+      "phase": 75,
+      "residual_arithmetic_error": 0.0,
+      "standard_drop_sum": 0.036486615160912894,
+      "standard_hit": true,
+      "standard_individually_supported_rows": 3,
+      "standard_only": 7,
+      "standard_removed_drop": 0.006441027024781443,
+      "standard_required_drop_sum": 0.03168876778454405,
+      "standard_rows": 47,
+      "state": "PAIRED_COVERED_EVENT",
+      "tic": 259377017
+    }
+  ],
+  "full_result_sha256": "7380dbd86e64665ca1eb4b72ff4aa100f08b01558ec0326284adf08fb86032ce",
+  "input_sha256": "dc09e9c60294a83a76b09904836522d887d60551f8efb3a1d9528912ac05eab8",
+  "paired_clock_cases": 4,
+  "paired_covered_events": 125,
+  "parity": {
+    "FAP": null,
+    "KOTLIN_tsv_sha256": "349946d66692d5368d4eed9d448293c0dec72a7eeb693ed94049b6fdfeb7e91a",
+    "binary64_exact_operands": 1000,
+    "input_receipt_sha256": "7380dbd86e64665ca1eb4b72ff4aa100f08b01558ec0326284adf08fb86032ce",
+    "max_absolute_error": 0.0,
+    "numeric_operands_matched": 1000,
+    "paired_events": 125,
+    "protectedAccess": false,
+    "scope": "ORIGINAL_KOTLIN_GATE_OBSERVER_PAIRED_MEMBERSHIP_PARITY_NOT_FAP"
+  },
+  "phase_pairs": 16,
+  "protected_access": false,
+  "scope": "ACTUAL_SAME_PERIOD_GATE_MEMBERSHIP_DECOMPOSITION_NOT_FAP"
+}
