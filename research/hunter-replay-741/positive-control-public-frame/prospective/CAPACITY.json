@@ -1,0 +1,14 @@
+{
+  "FAP": null,
+  "cohort_selected_for_execution": false,
+  "denominator": 1000000,
+  "exact_optimum": true,
+  "frozen_frame_sha256": "a20bd1c0bb1d1d3fb1f629f86f1d7e01833722823832b74cce95a543719e20b7",
+  "integer_upper": 466,
+  "protectedAccess": false,
+  "rational_dual_numerator": 466000054,
+  "scope": "FROZEN_POSITIVE_FRAME_GEOMETRIC_CAPACITY_NOT_INDEPENDENT_SAMPLE",
+  "solver_status": 0,
+  "triples": 31533,
+  "verified_feasible": 466
+}

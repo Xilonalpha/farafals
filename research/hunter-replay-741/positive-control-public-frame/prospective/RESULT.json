@@ -1,0 +1,84 @@
+{
+  "FAP": null,
+  "alias_closure_iterations": 2,
+  "all_known_development_exclusion_TIC_count_after_alias_closure": 12897,
+  "all_known_development_exclusion_TIC_count_before_alias_closure": 12896,
+  "by_depth": {
+    "120-<300": {
+      "cross_half_hosts": 29,
+      "detector_upper": 109,
+      "distinct_detector_pair_edges": 1665,
+      "distinct_host_witness": 28,
+      "events": 36,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 29,
+      "native_ge2_hosts": 29
+    },
+    "300-<800": {
+      "cross_half_hosts": 131,
+      "detector_upper": 300,
+      "distinct_detector_pair_edges": 5225,
+      "distinct_host_witness": 125,
+      "events": 142,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 131,
+      "native_ge2_hosts": 131
+    },
+    "50-<80": {
+      "cross_half_hosts": 0,
+      "detector_upper": 0,
+      "distinct_host_witness": 0,
+      "events": 0,
+      "hosts": 0,
+      "native_ge2_hosts": 0
+    },
+    "80-<120": {
+      "cross_half_hosts": 5,
+      "detector_upper": 40,
+      "distinct_detector_pair_edges": 639,
+      "distinct_host_witness": 5,
+      "events": 5,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 5,
+      "native_ge2_hosts": 5
+    },
+    "<50": {
+      "cross_half_hosts": 0,
+      "detector_upper": 0,
+      "distinct_host_witness": 0,
+      "events": 0,
+      "hosts": 0,
+      "native_ge2_hosts": 0
+    },
+    ">=800": {
+      "cross_half_hosts": 693,
+      "detector_upper": 567,
+      "distinct_detector_pair_edges": 8994,
+      "distinct_host_witness": 374,
+      "events": 748,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 693,
+      "native_ge2_hosts": 693
+    }
+  },
+  "cohort_selected_for_execution": false,
+  "exclusion_digest": "8739d1f52e4bbf264f4630b2eb9db5a128e4539922f4f0861368074608cf1c72",
+  "frozen_event_declarations": 931,
+  "frozen_frame_hosts": 825,
+  "frozen_frame_sha256": "a20bd1c0bb1d1d3fb1f629f86f1d7e01833722823832b74cce95a543719e20b7",
+  "photometry_downloads": 0,
+  "plan_sha256": "cee9c5dc7d7f6dadae2204d17aa711654692be64e2e11c65ac93968de4affe70",
+  "protected_roster_access": false,
+  "provisional_geometric_capacity": {
+    "cross_half_hosts": 825,
+    "detector_upper": 587,
+    "distinct_detector_pair_edges": 10360,
+    "distinct_host_witness": 421,
+    "events": 931,
+    "exact_geometry_and_distinct_host_maximum_proven": false,
+    "hosts": 825,
+    "native_ge2_hosts": 825
+  },
+  "scientific_eligible_hosts": 0,
+  "scope": "FROZEN_POSITIVE_FRAME_PENDING_BLIND_CHECK"
+}

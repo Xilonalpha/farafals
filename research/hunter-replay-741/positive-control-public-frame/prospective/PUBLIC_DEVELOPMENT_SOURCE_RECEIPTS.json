@@ -1,0 +1,345 @@
+{
+  "KIC_count": 7,
+  "TIC_count": 511,
+  "private_receipt_sha256": "b695980cabd2134903ae14ab9d8af54a0bf5e5ebeb237b9c529e549f8e5dc2d0",
+  "ref": "b571c60b484048da5e8e2164a6a294bc89a4c2a4",
+  "scope": "PUBLIC_PRIOR_DEVELOPMENT_IDENTITY_ONLY",
+  "sources": [
+    {
+      "blob": "f87918950b0b0bdb4e2550fb523980b87c831496",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/cross-trend-review-20261222/initial-metadata-selection.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "a53b3afcd520de6a67ac8429c68efd77a1d1c4f3",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/cross-trend-review-20261222/manifest.tsv",
+      "rows": 18,
+      "unique": 18
+    },
+    {
+      "blob": "33652a07d9ba241de2fa4cad937a069b1f35d7af",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/cross-trend-review-20261222/selection.tsv",
+      "rows": 18,
+      "unique": 18
+    },
+    {
+      "blob": "7766fc45935fa018326e3239ed60d48a55748e70",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/ffi-cadence-manifest.tsv",
+      "rows": 12,
+      "unique": 2
+    },
+    {
+      "blob": "a12fbde523ba1ce0a13b5c667fbd0b8595132c32",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/ffi-targeted-match-manifest.tsv",
+      "rows": 4,
+      "unique": 1
+    },
+    {
+      "blob": "470f0cafe5dbb32d40f95d9cc09fa486413f2dbd",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/final-sensitivity/adaptive-phase/manifest.tsv",
+      "rows": 52,
+      "unique": 26
+    },
+    {
+      "blob": "6c7bff6374c38f1f9be60b13745ee356f481c9e7",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/final-sensitivity/independent/paired-manifest.tsv",
+      "rows": 12,
+      "unique": 6
+    },
+    {
+      "blob": "f89d25bb71b6d352719ff5e7c57153b148ec9641",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/fixed-ephemeris-manifest.tsv",
+      "rows": 10,
+      "unique": 3
+    },
+    {
+      "blob": "651d1f101d04c4878e8fab1657adb56956040ffa",
+      "namespace": "KIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/eccentric-eb-secondary/manifest.tsv",
+      "rows": 4,
+      "unique": 1
+    },
+    {
+      "blob": "c30a552ac77ab30002a6927465f79b884c2a4e99",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/expanded-blind/roster.json",
+      "rows": 4,
+      "unique": 4
+    },
+    {
+      "blob": "651d1f101d04c4878e8fab1657adb56956040ffa",
+      "namespace": "KIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/kepler-weak/eb/manifest.tsv",
+      "rows": 4,
+      "unique": 1
+    },
+    {
+      "blob": "edca13040c1b3afdfc4f862dc34051ff0c05c81b",
+      "namespace": "KIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/kepler-weak/manifest.tsv",
+      "rows": 24,
+      "unique": 6
+    },
+    {
+      "blob": "ea50cc9bec96308f0034dd36eab28e5041006378",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/masked-holdout/stress-selection.tsv",
+      "rows": 4,
+      "unique": 4
+    },
+    {
+      "blob": "b282791aef3fab0630ba4b8baaec9e312d591347",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/masked-holdout/sweet-selection.tsv",
+      "rows": 16,
+      "unique": 16
+    },
+    {
+      "blob": "468a657afe80f928a8548326e9db50d8483fca1d",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/orbit-study/roster.tsv",
+      "rows": 360,
+      "unique": 360
+    },
+    {
+      "blob": "b282791aef3fab0630ba4b8baaec9e312d591347",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/sweet-independent/selection.tsv",
+      "rows": 16,
+      "unique": 16
+    },
+    {
+      "blob": "ea50cc9bec96308f0034dd36eab28e5041006378",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/sweet-independent/stress/selection.tsv",
+      "rows": 4,
+      "unique": 4
+    },
+    {
+      "blob": "a25789b6836d8f9886b89b6c020f9838c92a2fa4",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/tls-tess-original/manifest.tsv",
+      "rows": 40,
+      "unique": 10
+    },
+    {
+      "blob": "e36673e091d99c25040fa4141a0bb42463cbee5e",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/weak-injection-sensitivity/A-receipts.tsv",
+      "rows": 20,
+      "unique": 10
+    },
+    {
+      "blob": "f48ad432fe5a9bc54645aea4286817e82c615eff",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/weak-injection-sensitivity/B-receipts.tsv",
+      "rows": 20,
+      "unique": 10
+    },
+    {
+      "blob": "f03230853ae8219bc87c3b99bc768367575f5743",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/weak-multisector/extended/manifest.tsv",
+      "rows": 9,
+      "unique": 1
+    },
+    {
+      "blob": "a25789b6836d8f9886b89b6c020f9838c92a2fa4",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/hunter-sensitivity-20261222/weak-multisector/manifest.tsv",
+      "rows": 40,
+      "unique": 10
+    },
+    {
+      "blob": "bf0cda6e03e3a29598c6bb597c9886d279e5a375",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/fresh/manifest.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "71c63d21ea5c334a92913712f98473390c254f9b",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/fresh/selection.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "014f94e2baf28984ae381050952ac9e3e696ac70",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/historical/manifest.tsv",
+      "rows": 3,
+      "unique": 3
+    },
+    {
+      "blob": "3de1dd594355a83de1070922451f5be299ac0deb",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/manifest.tsv",
+      "rows": 5,
+      "unique": 5
+    },
+    {
+      "blob": "6c27d0aeb4534a60a7f3f980f3f40be1d2f890c7",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/regression/manifest.tsv",
+      "rows": 4,
+      "unique": 4
+    },
+    {
+      "blob": "f195ee833102d9a69498d4358d357a1ce951aec2",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/weak/manifest.tsv",
+      "rows": 3,
+      "unique": 3
+    },
+    {
+      "blob": "21cbdd03afefed56e4301c2e1a59794066e53044",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/independent-astropy-grid-20261222/weak/selection.tsv",
+      "rows": 3,
+      "unique": 3
+    },
+    {
+      "blob": "054ac469593097057501a8a4f08d4a5c3397931d",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/individual-noise-20261222/cohort/manifest.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "ec7ff57eeb8a26b8de369bb8d86b4f7418fd4d46",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/individual-noise-20261222/cohort/multi-manifest.tsv",
+      "rows": 6,
+      "unique": 6
+    },
+    {
+      "blob": "2457f4c7fe001be344e2bec72df14fef6057437b",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/individual-noise-20261222/cohort/selection.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "19114310dc2dccf843f34521b4375b998aa94b4a",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/population-manifest.tsv",
+      "rows": 12,
+      "unique": 12
+    },
+    {
+      "blob": "90580f8469c7d072a578e488ee14cea8b5017934",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/priority-hunter-20261222/celerite-sho/manifest.tsv",
+      "rows": 3,
+      "unique": 3
+    },
+    {
+      "blob": "e17a06eca9871fcb81cb7a90c717eebfbe50c4ed",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/priority-hunter-20261222/fa-panel/roster.tsv",
+      "rows": 9,
+      "unique": 9
+    },
+    {
+      "blob": "a819dcd324b84eb2f5cb6a5ddce177d5dd36fe2f",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/priority-hunter-20261222/sho-blind/manifest.tsv",
+      "rows": 7,
+      "unique": 7
+    },
+    {
+      "blob": "650fe01abb8497d0a22084c972cb5e9860789acb",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/priority-hunter-20261222/wotan-blind/manifest.tsv",
+      "rows": 15,
+      "unique": 15
+    },
+    {
+      "blob": "a46eb6512d122ebb946bcb55fc28d3a2cc6ed742",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/scientific-acceptance-20261222/fap/roster.tsv",
+      "rows": 3,
+      "unique": 3
+    },
+    {
+      "blob": "744df033021c3716c7e2f28c2c62709fd1c9c3e4",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/scientific-acceptance-20261222/sensitivity/injection-manifest.tsv",
+      "rows": 2,
+      "unique": 2
+    },
+    {
+      "blob": "8c01be432c5553a9e7744b5fdff097cd51a9e1f7",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/secondary-physics-20261222/cohort/manifest.tsv",
+      "rows": 16,
+      "unique": 16
+    },
+    {
+      "blob": "fcc94a36fd36fa598d38d9dfb2ca1656aad1b9d8",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/secondary-physics-20261222/cohort/regression-manifest.tsv",
+      "rows": 2,
+      "unique": 2
+    },
+    {
+      "blob": "9a8819d127fd25d64e2b146d73431f66a8ea0d56",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/secondary-physics-20261222/cohort/selection.tsv",
+      "rows": 16,
+      "unique": 16
+    },
+    {
+      "blob": "45932f995576c46f3235b43d35a98f157cd2b4bc",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/third-paired/holdout/manifest.tsv",
+      "rows": 9,
+      "unique": 9
+    },
+    {
+      "blob": "c86f4709b41f64f9b56470f0f6013f3e24b84e43",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/third-paired/holdout/selection.tsv",
+      "rows": 9,
+      "unique": 9
+    },
+    {
+      "blob": "1c5b0676d4fbdb56241cdbc023f99ac9bc384a1b",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/third-paired/manifest.tsv",
+      "rows": 10,
+      "unique": 10
+    },
+    {
+      "blob": "b7716c0e6d063d232bb18c125a400b6ba97b9869",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/third-paired/selection.tsv",
+      "rows": 10,
+      "unique": 10
+    },
+    {
+      "blob": "eb0c5bc5aacad9568bc3b5c18e4de084bad85f81",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/unified-engine-20261222/native/manifest.tsv",
+      "rows": 4,
+      "unique": 4
+    },
+    {
+      "blob": "aab4b49c0199c8f4f91feb12e71f638622932c53",
+      "namespace": "TIC",
+      "path": "repair_audit/planet_hunter/unified-engine-20261222/tls-qats/manifest.tsv",
+      "rows": 8,
+      "unique": 8
+    }
+  ]
+}

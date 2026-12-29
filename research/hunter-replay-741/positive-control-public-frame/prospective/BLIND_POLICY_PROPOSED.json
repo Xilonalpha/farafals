@@ -1,0 +1,6 @@
+{
+  "scope": "ONE_BLIND_IDENTITY_ONLY_FILTER_OF_FROZEN_POSITIVE_FRAME_PENDING_OWNER_APPROVAL",
+  "frozen_whole_frame_sha256": "a20bd1c0bb1d1d3fb1f629f86f1d7e01833722823832b74cce95a543719e20b7",
+  "candidate_hosts": 825,
+  "rule": "After explicit permission, only read authenticated protected identity-only manifests and public alias mapping necessary to compare all 825 frozen candidate hosts, not protected photometry or outcomes. Exact TIC overlap, previously documented possible TIC identity, KIC/EPIC reverse aliases, and the complete 5,492-parent frame conservatively flag the prospective host as barred. Missing alias resolution stays unresolved and does not become proof of independence. Compare every candidate under one fixed rule, no individual requests, substitutions, retrospective selection, or exposed IDs. Do not edit the protected lists. Output only aggregate counts by conflict type and count of surviving members of the original frozen frame, preserving any filtered prospective roster privately and its SHA. Never treat passing this blind check as astronomical qualification. No photometry or validation execution."
+}
