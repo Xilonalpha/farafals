@@ -1,0 +1,8 @@
+{
+  "scope": "AUTHORIZED_REFERENCE_ONLY_HISTORICAL_A_QUALIFIED_HOLDOUT_ABLATION_DESCRIPTIVE",
+  "archive": "same pinned 9978 historical scoped A/B pairs from reference 10000; original parser prefix only",
+  "subset": "all and only qualifiesA=true; no replacement, 38 expected from preceding aggregate",
+  "endpoints": ["original BfixedStatus and firstFailure counts", "exact supported and covered counts and control flags", "whether changing solely equality supported==covered can possibly affect failure for positive coverage, with all other archived controls retained", "original fixed B depth, contrast and controls availability and descriptive finite ranges", "original blind B detection and ratio fields (not independent validation of A)"],
+  "rules": "no alternative threshold, no ephemeris fitting, no counterfactual promotion, no FAP or null labels; distinguish missing/censored from measured zero; do not infer physical planetary signal from fitted depth; exact archived scope only",
+  "privacy": "no individual identifiers, exact candidate ephemerides, product names, or protected files; aggregate output only"
+}

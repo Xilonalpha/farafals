@@ -1,0 +1,201 @@
+{
+  "actual_fap": null,
+  "audit": {
+    "all_covered_support": 1,
+    "at_least_one_supported": 18,
+    "controls_complete_no_hits": 19,
+    "drop_only_equality_literal_status_unchanged": 0,
+    "enough_covered": 37,
+    "no_support": 20,
+    "nonzero_control_or_uncovered": 19,
+    "positive_partial_support_enough_coverage_and_no_control_hits": 8,
+    "reconstructed_existing_repeat": 0
+  },
+  "blind_qualifies": {
+    "false": 22,
+    "true": 16
+  },
+  "blind_state": {
+    "NO_SIGNIFICANT_TRANSIT": 5,
+    "SIGNIFICANT_TRANSIT": 26,
+    "SINGLE_EVENT_ONLY": 7
+  },
+  "certified_independent_nulls": 0,
+  "clean_partial_only": {
+    "Bblind_ratio_to_A": {
+      "finite": 6,
+      "max": 1.2005353307416202,
+      "median": 1.0002246550798126,
+      "min": 0.4177741668704302,
+      "missing": 0,
+      "negative": 0,
+      "positive": 6,
+      "zero": 0
+    },
+    "blind_qualified": 5,
+    "covered_total": 169,
+    "fixedB_depth": {
+      "finite": 6,
+      "max": 85797.8160487976,
+      "median": 4140.907372600308,
+      "min": 47.19126101648775,
+      "missing": 0,
+      "negative": 0,
+      "positive": 6,
+      "zero": 0
+    },
+    "fixedB_weighted_contrast": {
+      "finite": 6,
+      "max": 22.925883384399917,
+      "median": 11.39327533531328,
+      "min": 1.8241622719183084,
+      "missing": 0,
+      "negative": 0,
+      "positive": 6,
+      "zero": 0
+    },
+    "masked_repeat": 0,
+    "n": 6,
+    "split_diagnostic": 0,
+    "supported_total": 24
+  },
+  "complete_pair_count": 9978,
+  "control_coverage": {
+    "true": 38
+  },
+  "first_failure": {
+    "A_ECLIPSE_WARNING": 18,
+    "B_CONTROL_ALERT": 6,
+    "B_NOT_RECOVERED": 8,
+    "B_PARTIAL": 6
+  },
+  "fixedBControls_nonempty": 38,
+  "gate_intersections": {
+    "CONTROL_HIT+STATUS_NOT_REPEATED": 1,
+    "COVERAGE_LT3+NOT_ALL_SUPPORTED+STATUS_NOT_REPEATED": 1,
+    "NOT_ALL_SUPPORTED+CONTROL_HIT+STATUS_NOT_REPEATED": 18,
+    "NOT_ALL_SUPPORTED+STATUS_NOT_REPEATED": 18
+  },
+  "incomplete_reference_unknown": 22,
+  "masked_repeat": {
+    "false": 38
+  },
+  "masked_state": {
+    "BASELINE_MORPHOLOGY_VETO": 2,
+    "MASKED_PRIMARY_OR_MORPHOLOGY_NOT_REPEATED": 5,
+    "MASKED_PRIMARY_TREND_UNAVAILABLE": 1,
+    "NOT_APPLICABLE_BASELINE_NOT_CLEAN_PARTIAL": 30
+  },
+  "measured_summaries": {
+    "BblindRatioToA": {
+      "finite": 26,
+      "max": 4.993679965811548,
+      "median": 0.9996999888534319,
+      "min": 0.4177741668704302,
+      "missing": 12,
+      "negative": 0,
+      "positive": 26,
+      "zero": 0
+    },
+    "fixedBDepthPpm": {
+      "finite": 38,
+      "max": 85797.8160487976,
+      "median": 389.18067341105314,
+      "min": -1271.1745938780323,
+      "missing": 0,
+      "negative": 6,
+      "positive": 32,
+      "zero": 0
+    },
+    "fixedBWeightedContrast": {
+      "finite": 38,
+      "max": 323.79012350610844,
+      "median": 5.815635592285427,
+      "min": -6.849851211195277,
+      "missing": 0,
+      "negative": 6,
+      "positive": 32,
+      "zero": 0
+    }
+  },
+  "n": 38,
+  "original_A_warning_vs_B_status": {
+    "A_WARNING": {
+      "CONTROL_ALERT": 13,
+      "NOT_RECOVERED": 3,
+      "PARTIAL": 2
+    },
+    "NO_A_WARNING_FIRST_FAILURE": {
+      "CONTROL_ALERT": 6,
+      "NOT_RECOVERED": 8,
+      "PARTIAL": 6
+    }
+  },
+  "plan_sha256": "4b52299c57bc7a0623c4e8d52b6fcd726089b021f98a9acaad318c50367f44c4",
+  "prior_parser_sha256": "65ac8136a2ff23575cee4cabbdbe5b90808db9e4b231f874f5ea781812ff1985",
+  "protected_access": false,
+  "scope": "HISTORICAL_SCOPED_REFERENCE_DESCRIPTIVE_NO_FAP",
+  "split_diagnostic": {
+    "false": 38
+  },
+  "status": {
+    "CONTROL_ALERT": 19,
+    "NOT_RECOVERED": 11,
+    "PARTIAL": 8
+  },
+  "subsets": {
+    "A_WARNING": {
+      "any_supported": 9,
+      "blind_qualified": 7,
+      "fixedB_depth": {
+        "finite": 18,
+        "max": 32963.8372658501,
+        "median": 2462.7262916941654,
+        "min": -1024.747416347893,
+        "missing": 0,
+        "negative": 2,
+        "positive": 16,
+        "zero": 0
+      },
+      "fixedB_weighted_contrast": {
+        "finite": 18,
+        "max": 323.79012350610844,
+        "median": 8.226878739999473,
+        "min": -6.849851211195277,
+        "missing": 0,
+        "negative": 2,
+        "positive": 16,
+        "zero": 0
+      },
+      "n": 18,
+      "partial_with_other_necessary_conditions": 2
+    },
+    "NO_A_WARNING_FIRST_FAILURE": {
+      "any_supported": 9,
+      "blind_qualified": 9,
+      "fixedB_depth": {
+        "finite": 20,
+        "max": 85797.8160487976,
+        "median": 199.2619679001674,
+        "min": -1271.1745938780323,
+        "missing": 0,
+        "negative": 4,
+        "positive": 16,
+        "zero": 0
+      },
+      "fixedB_weighted_contrast": {
+        "finite": 20,
+        "max": 33.24530570548585,
+        "median": 2.5737717855354174,
+        "min": -5.7529234804772775,
+        "missing": 0,
+        "negative": 4,
+        "positive": 16,
+        "zero": 0
+      },
+      "n": 20,
+      "partial_with_other_necessary_conditions": 6
+    }
+  },
+  "threshold_changes": false
+}
