@@ -1,0 +1,23 @@
+{
+  "actual_fap": null,
+  "actual_operational_binary": 0,
+  "actual_operational_endpoint": "COMPLETE_FIXED_OPERATIONAL_POLICY",
+  "calibrationEligible": false,
+  "native_ranks_exact_raw_words": 12,
+  "prior_operational_endpoint": "INCOMPLETE",
+  "raw_archives_byte_identical": {
+    "coherent-original-grid-v1": 1,
+    "ordered-grid-v1": 4,
+    "ordered-window-counts-v1": 4
+  },
+  "reviews_exact_after_explicit_writer_identity_and_review_reference_rebinding": 7,
+  "scientific_decision": "hunter1|A_BELOW_THRESHOLD",
+  "scientific_family_reasons": [
+    "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+    "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+    "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+  ],
+  "scope": "EXACT_ACTUAL_APP_VERSUS_PREVIOUS_HOST_PUBLIC_REGRESSION_NOT_CALIBRATION",
+  "unresolved_declared_lanes": 0,
+  "verified_review_reference_rebindings": 4
+}

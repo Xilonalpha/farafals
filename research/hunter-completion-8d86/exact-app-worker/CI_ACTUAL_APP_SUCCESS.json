@@ -1,0 +1,29 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "actualNativeAndroidBinary": false,
+  "actualWorkManagerDeviceExecuted": false,
+  "actualWorkerCompleted": true,
+  "artifactId": 18127518335,
+  "artifactSha256": "b7f964e89a220db0db220a22074fbc90fb9bee8978fc4dbda71a700210a3b551",
+  "conclusion": "success",
+  "exactAppCleanBuild": true,
+  "head": "5dff56ed0ac060376a1dd0ab2d8df57b7070b37f",
+  "independentCalibrationNullsAdded": 0,
+  "job": 162358313375,
+  "newAstronomyProviderRequests": 0,
+  "rawJobLogSha256": "21f7dd9ec6af5f5a82f21fd8cca042df05162da07d7e1e4a25f5eef6a76058b9",
+  "resultFiles": {
+    "ACTUAL_APP_COHERENT_RESULT.json": "09b28474a0ece3ac85751fb47a58b32880046f80038aa47e5a0487f8e19f5f52",
+    "ACTUAL_APP_CUSTODY_RESULT.json": "3d59b7cba6f998e533346a58a8625a5fae17e1211a073a1505d94763e4605a6d",
+    "ACTUAL_APP_FIXED_B_RESULT.json": "5f2d11d758d3ca145d2a5fe731f469e7f2464b8a2dc8c7f61410d5b149b0eb72",
+    "ACTUAL_APP_NUMERIC_RESULT.json": "dcb59e5bf339f014ec87a51cb4b24465af49e33fc4e18c31ffec67464e21eb51",
+    "ACTUAL_APP_PARITY_RESULT.json": "7ed4c15356dbd2ff62f4ff49a514c66914191251121a3c6fa038beab408720f5"
+  },
+  "resumedWithoutAdditionalSourceCalls": true,
+  "run": 52481904684,
+  "scientificFamilyComplete": false,
+  "scope": "ACTUAL_GRADLE_APP_ROBOLECTRIC_PUBLIC_REGRESSION_SOURCE_PARITY_NOT_FAP",
+  "terminalReceiptSha256": "522c23c2a1e84817de2a54793fc3dc79eba1cf24d9121bab2f872d3ef0f7d0ab"
+}

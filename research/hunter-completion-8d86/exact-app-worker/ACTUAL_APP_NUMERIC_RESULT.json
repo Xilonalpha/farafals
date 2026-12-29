@@ -1,0 +1,121 @@
+{
+  "scope": "INDEPENDENT_ORIGINAL_PUBLIC_FITS_NUMERICAL_REPLAY_NOT_NULL_OR_FAP",
+  "input_cadences": {
+    "FITS_A": 14833,
+    "FITS_B": 11700
+  },
+  "prepared_A": "5275071e3eb642f681c7c0b7ee333819832637ad0ad6cac2823fe9b3ff8617f5",
+  "grids": [
+    {
+      "band": "SHORT_REVIEW_ONLY",
+      "periods": 1311,
+      "finite": 8390400,
+      "maximum_abs_difference": 4.0657581468206416e-19,
+      "sde_abs_difference": 2.6645352591003757e-15,
+      "first_maximum_ordinal": 210
+    },
+    {
+      "band": "ULTRA_REVIEW_ONLY",
+      "periods": 2721,
+      "finite": 17400505,
+      "maximum_abs_difference": 7.250602028496811e-19,
+      "sde_abs_difference": 6.217248937900877e-15,
+      "first_maximum_ordinal": 2336
+    },
+    {
+      "band": "STANDARD",
+      "periods": 2852,
+      "finite": 18252800,
+      "maximum_abs_difference": 4.946672411965114e-19,
+      "sde_abs_difference": 9.769962616701378e-15,
+      "first_maximum_ordinal": 1255
+    },
+    {
+      "band": "DENSE_PHASE_REVIEW_ONLY",
+      "periods": 5703,
+      "finite": 145993825,
+      "maximum_abs_difference": 1.1384122811097797e-18,
+      "sde_abs_difference": 6.661338147750939e-15,
+      "first_maximum_ordinal": 2509
+    }
+  ],
+  "native": [
+    {
+      "rank": 10,
+      "period_days": 4.516737436696855,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 2,
+      "period_days": 4.970266890249442,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 6,
+      "period_days": 3.093090968529485,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 8,
+      "period_days": 6.049556978111577,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 12,
+      "period_days": 7.146764387901731,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 5,
+      "period_days": 10.719119338128879,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 7,
+      "period_days": 3.1090436926201295,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 11,
+      "period_days": 10.118981967687793,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 4,
+      "period_days": 3.1058465792043695,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 9,
+      "period_days": 3.0962749515046473,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 3,
+      "period_days": 3.102652753466495,
+      "word_count": 7,
+      "exact_words": true
+    },
+    {
+      "rank": 1,
+      "period_days": 3.099462212025698,
+      "word_count": 7,
+      "exact_words": true
+    }
+  ],
+  "periods": 12587,
+  "finite_windows": 190037530,
+  "terminalFamilyMaximum": null,
+  "FAP": null,
+  "calibrationEligible": false
+}

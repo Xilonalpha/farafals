@@ -1,0 +1,89 @@
+{
+  "scope": "ACTUAL_PUBLIC_SINGLE_TARGET_RAW_CUSTODY_RECONSTRUCTION_NOT_FAP",
+  "receipt": "522c23c2a1e84817de2a54793fc3dc79eba1cf24d9121bab2f872d3ef0f7d0ab",
+  "files": 32,
+  "bytes": 4548612,
+  "grids": [
+    {
+      "passNumber": 1,
+      "band": "SHORT_REVIEW_ONLY",
+      "periods": 1311,
+      "finiteWindows": 8390400,
+      "sde": 4.266157264814565,
+      "scoreArchive": "065c73fb342c2d3857a7bc14bfbed61d55bd24bef43a8c479da06fc92a4134ac",
+      "statusArchive": "32448cc576c6af35deb1bb92e692682ea81d35ecb37e000788d670de69675a7e",
+      "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+      "local_raw_maximum": 8.024012435673325e-05,
+      "positiveFiniteOrdinals": 1311,
+      "estimableZeroOrdinals": 0,
+      "noEstimableWindowOrdinals": 0
+    },
+    {
+      "passNumber": 1,
+      "band": "ULTRA_REVIEW_ONLY",
+      "periods": 2721,
+      "finiteWindows": 17400505,
+      "sde": 4.3157060113539405,
+      "scoreArchive": "880b11252fb8e09d6acaf9682e5f294d8e28847f9bea72f5a99c5ed5855366e9",
+      "statusArchive": "cdeeededb6e4ef42a3b777b8d3fc7ce5eb7ee4a07a8df1505cba84e4cf408e0f",
+      "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+      "local_raw_maximum": 7.791280328008143e-05,
+      "positiveFiniteOrdinals": 2721,
+      "estimableZeroOrdinals": 0,
+      "noEstimableWindowOrdinals": 0
+    },
+    {
+      "passNumber": 1,
+      "band": "STANDARD",
+      "periods": 2852,
+      "finiteWindows": 18252800,
+      "sde": 3.700548030529365,
+      "scoreArchive": "808a83693ffd32b4bdb93196fb818b17a1141afdf13af0b3e488a5eaa0586687",
+      "statusArchive": "b19970d051ce916edd7491553bfaf7be14bd4f56efb496b101d31abf38aba9a5",
+      "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+      "local_raw_maximum": 8.743569197337025e-05,
+      "positiveFiniteOrdinals": 2852,
+      "estimableZeroOrdinals": 0,
+      "noEstimableWindowOrdinals": 0
+    },
+    {
+      "passNumber": 1,
+      "band": "DENSE_PHASE_REVIEW_ONLY",
+      "periods": 5703,
+      "finiteWindows": 145993825,
+      "sde": 3.88969038446751,
+      "scoreArchive": "12ef6d1c9b00ead5fb1aa21cfd4e644e093f1d46177f3803da8ce0adf8c313b5",
+      "statusArchive": "cc10d7dc1627192d84c31a98a60ae907e7245beac341725ded7894eb2e7068d1",
+      "local_score_status": "MEASURED_POSITIVE_RAW_MAXIMUM",
+      "local_raw_maximum": 8.938747928901462e-05,
+      "positiveFiniteOrdinals": 5703,
+      "estimableZeroOrdinals": 0,
+      "noEstimableWindowOrdinals": 0
+    }
+  ],
+  "native": [
+    {
+      "requested": 12,
+      "measured": 12,
+      "unresolved": 0
+    }
+  ],
+  "coherent": [
+    {
+      "periods": 6,
+      "finiteInformation": 3072,
+      "unresolved": 0,
+      "maximum": 31.675098980994076
+    }
+  ],
+  "workerDecision": "hunter1|A_BELOW_THRESHOLD",
+  "terminalStatus": "UNRESOLVED",
+  "unresolvedLanes": 0,
+  "reasons": [
+    "LINKED_REVIEW_COMPLETENESS_AND_COMPARABLE_SCORE_NOT_CERTIFIED",
+    "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME",
+    "NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC"
+  ],
+  "completeFamilyMaximum": null,
+  "calibrationEligible": false
+}
