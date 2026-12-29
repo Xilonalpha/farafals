@@ -1,0 +1,13 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "fits": 39,
+  "kotlin_sha256": "bb57748e17908466267c9901cf657463d56e7c9c90261a393a558c5cb5f9daea",
+  "max_abs_error": 9.947598300641403e-13,
+  "max_abs_prediction_error": 9.947598300641403e-13,
+  "numeric_values": 846,
+  "python_sha256": "54a4abf4a7842e41be13854a75f00068448917708d6c5b745df6a326891631c4",
+  "scope": "ORIGINAL_KOTLIN_SOLVER_VS_INDEPENDENT_QR_JOINT_COMPANION_B",
+  "template_counts": 261
+}

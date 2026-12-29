@@ -1,0 +1,119 @@
+{
+  "A_official_events": [
+    {
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.0001081295,
+          "value": 5.660618532775812
+        },
+        "transitDepthPpm": {
+          "uncertainty": 102.41348,
+          "value": 3768.0711208653906
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.047612138,
+          "value": 1.6681962617243054
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0005393725,
+          "value": 3936.7172507071123
+        }
+      },
+      "tce": 1,
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    },
+    {
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00037857363,
+          "value": 11.379248316869083
+        },
+        "transitDepthPpm": {
+          "uncertainty": 110.3016,
+          "value": 3071.773620299112
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.089488685,
+          "value": 2.1223425386151025
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.0009696534,
+          "value": 3938.7320771286595
+        }
+      },
+      "tce": 2,
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    },
+    {
+      "fit": {
+        "orbitalPeriodDays": {
+          "uncertainty": 0.00014661209,
+          "value": 3.359877006933005
+        },
+        "transitDepthPpm": {
+          "uncertainty": 78.85523,
+          "value": 1036.4966796383655
+        },
+        "transitDurationHours": {
+          "uncertainty": 0.17559265,
+          "value": 1.3923059065704617
+        },
+        "transitEpochBtjd": {
+          "uncertainty": 0.001391495,
+          "value": 3934.0982638549867
+        }
+      },
+      "tce": 3,
+      "xml_sha256": "856ca0265c791575628ba091aadb64fb6d4b682b096aeaf3e153a583ac1ff8a0"
+    }
+  ],
+  "A_sector": 97,
+  "B_fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+  "B_prepared_sha256": "b9c25ff0fd594c8b48c7080aca1320704dc77af0eb27ebea7d8b73a6b8f0e703",
+  "FAP": null,
+  "budget": "12 model variants x 3 fixed covariance settings; both nominal repeated with original hit raw rows omitted = 3 additional fits (39 total). All amplitudes report signed; no B ephemeris/noise or shape fitting; no gate or candidate promotion changed.",
+  "covariance_models": [
+    [
+      0,
+      0.02
+    ],
+    [
+      0.0004,
+      0.02
+    ],
+    [
+      0.001,
+      0.08
+    ]
+  ],
+  "heldout_window": {
+    "center_btjd": 4031.5178047916797,
+    "cycle": 16,
+    "original_drop_sum": 0.036486615160912894,
+    "original_required_drop_sum": 0.03168876778454403,
+    "phase": 0.75,
+    "retained_rows": 47,
+    "scope": "previously diagnosed control alert; omit exactly original window for nuisance amplitude prediction; selection posthoc development, not independent final"
+  },
+  "local_A_clock": [
+    5.658972684994279,
+    3936.7300123180257,
+    1.5915860676546412,
+    3132.360857521215
+  ],
+  "official_source_sha256": "3b378828ab1a34d881fde166b70c8284c942e62f99bcd3badb72854ca74fded3",
+  "original_control_plan_sha256": "2b60a318aaf32fab39a276fa5cf76b3d73fbf0b9d879a52ad409e867f85f1f72",
+  "original_control_result_sha256": "14e7146f4b6a3522f989850806973fa9e0ac9ea8a17127f4b748f1d48cfb3f74",
+  "original_review_sha256": "bc0db68480932b646fc59e17576a32fa2a4c9e5114933dcf441e4acb1f3e0918",
+  "phase_order": [
+    0,
+    0.125,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "protected_access": false,
+  "scope": "POSTHOC_DEVELOPMENT_JOINT_FIXED_A_COMPANION_MODEL_ON_REAL_B_NO_PROMOTION",
+  "selection": "TCE1 same primary orbital signal; retain local A-only primary and all four existing controls; TCE2 and TCE3 distinct A observed orbital clocks. Nominal model variants baseline; add TCE2; add TCE3; add both. For both, eight fixed corners TCE3 period/epoch/duration \u00b1 published individual uncertainties, TCE2 nominal. No timing optimization on B, no alternative selection by B.",
+  "target": 259377017
+}
