@@ -2,6 +2,10 @@ package com.synthesis.service.worker
 
 import com.synthesis.engine.xilon.AstropyBls
 import com.synthesis.engine.xilon.RawFitsCadence
+import com.synthesis.engine.xilon.HunterGateWindowMeasurement
+import com.synthesis.engine.xilon.SectorCheck
+import java.security.MessageDigest
+import java.nio.ByteBuffer
 import com.synthesis.engine.xilon.predictSector
 import java.io.File
 import java.io.FileOutputStream
@@ -736,6 +740,44 @@ private fun validFixedBResult(b: JSONObject, lane: String): Boolean {
     }
     if (strongest != control ||
         b.opt(if(native) "B_controlCoverage" else "hasControlCoverage") != completeControls) return false
+    if(b.has("B_gateWindowEvidence")) {
+        val evidence=b.optJSONObject("B_gateWindowEvidence")?:return false
+        if(evidence.optString("scope")!="ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP" ||
+            evidence.optString("layout")!="BIG_ENDIAN_PERCENT32_CYCLE64_ROW32_HIT32_SEVEN_RAW_BINARY64_SUPPORT8_V1" ||
+            evidence.opt("calibrationEligible")!=false || !evidence.has("completeFamilyStatistic") ||
+            !evidence.isNull("completeFamilyStatistic"))return false
+        val phases=evidence.optJSONArray("phases")?:return false
+        if(phases.length()!=4)return false
+        for(i in 0..3) {
+            val p=phases.optJSONObject(i)?:return false
+            if(rankCount(p,"percent")!=i*25)return false
+            val ctl=if(i==0)null else controls.optJSONObject(i-1)
+            val ec=if(i==0)covered else ctl?.let{rankCount(it,"covered")}
+            val es=if(i==0)supported else ctl?.let{rankCount(it,"hits")}
+            if(!p.has("gateCovered") || !p.has("gateSupported") ||
+                (if(ec==null)!p.isNull("gateCovered") else rankCount(p,"gateCovered")!=ec) ||
+                (if(es==null)!p.isNull("gateSupported") else rankCount(p,"gateSupported")!=es))return false
+            when(p.optString("status")) {
+                "UNAVAILABLE_NO_GATE_OPERANDS" -> if(p.has("operandsSha256")||(es?:0)>0)return false
+                "ACTUAL_GATE_OPERANDS_DIGEST" -> {
+                    val n=rankCount(p,"allEventsIncludingSingletons")?:return false
+                    val f=rankCount(p,"finiteConditionalRatios")?:return false
+                    val missing=rankCount(p,"nonrepresentableConditionalRatios")?:return false
+                    if(ec==null||es==null||n<=0||ec>n||f>n||missing!=n-f||
+                        !p.optString("operandsSha256").matches(Regex("[0-9a-f]{64}")))return false
+                    if(!p.has("maxSignedDeficitOverConditionalScale")||!p.has("minSignedDeficitOverConditionalScale"))return false
+                    if(f==0) {
+                        if(!p.isNull("maxSignedDeficitOverConditionalScale")||!p.isNull("minSignedDeficitOverConditionalScale"))return false
+                    } else {
+                        val max=rankNumber(p,"maxSignedDeficitOverConditionalScale")?:return false
+                        val min=rankNumber(p,"minSignedDeficitOverConditionalScale")?:return false
+                        if(max<min)return false
+                    }
+                }
+                else -> return false
+            }
+        }
+    }
     return when(b.optString(if(native) "fixedBStatus" else "holdoutStatus")) {
         "INVALID_PREDICTION","NO_COVERAGE" -> covered == 0 && supported == 0 &&
             controls.length() == 0
@@ -750,6 +792,70 @@ private fun validFixedBResult(b: JSONObject, lane: String): Boolean {
 }
 
 
+/** Compact digest of operands emitted by the actual B gate. This is custody
+ * and conditional numerical evidence, not an uncensored family or FAP. */
+internal class HunterFixedBGateCapture {
+    private class Phase {
+        val digest=MessageDigest.getInstance("SHA-256")
+        var events=0
+        var covered=0
+        var supported=0
+        var finite=0
+        var maximum:Double?=null
+        var minimum:Double?=null
+    }
+    private val byPhase=linkedMapOf<Int,Phase>()
+    fun retain(percent:Int, value:HunterGateWindowMeasurement) {
+        require(percent in setOf(0,25,50,75) && value.rows>0 && value.hits in 0..value.rows)
+        val p=byPhase.getOrPut(percent){Phase()}
+        // Fixed-width signed IEEE-754 preimage in the actual event iteration order.
+        val raw=ByteBuffer.allocate(77).putInt(percent).putLong(value.cycle)
+            .putInt(value.rows).putInt(value.hits)
+        for(v in doubleArrayOf(value.baseline,value.noise,value.amplitude,value.rho,value.deficit,value.variance,value.inflation))
+            raw.putLong(v.toRawBits())
+        raw.put(if(value.supported)1.toByte() else 0.toByte())
+        check(!raw.hasRemaining())
+        p.digest.update(raw.array());p.events++
+        if(value.rows>=2)p.covered++
+        if(value.supported)p.supported++
+        val denominator=kotlin.math.sqrt(value.variance*value.inflation)
+        if(denominator.isFinite()&&denominator>0&&value.deficit.isFinite()) {
+            val score=value.deficit/denominator
+            if(score.isFinite()){
+                p.finite++
+                p.maximum=p.maximum?.let{maxOf(it,score)}?:score
+                p.minimum=p.minimum?.let{minOf(it,score)}?:score
+            }
+        }
+    }
+    fun receipt(check:SectorCheck):JSONObject {
+        val phases=org.json.JSONArray()
+        for(percent in listOf(0,25,50,75)) {
+            val gateControl=check.controls.singleOrNull{it.percent==percent}
+            val covered=if(percent==0)check.covered else gateControl?.covered
+            val supported=if(percent==0)check.supported else gateControl?.hits
+            val p=byPhase[percent]
+            if(p==null) {
+                phases.put(JSONObject().put("percent",percent).put("status","UNAVAILABLE_NO_GATE_OPERANDS")
+                    .put("gateCovered",covered?:JSONObject.NULL).put("gateSupported",supported?:JSONObject.NULL))
+                continue
+            }
+            // Never silently accept a digest for different gate counts.
+            require(p.covered==covered && p.supported==supported)
+            phases.put(JSONObject().put("percent",percent).put("status","ACTUAL_GATE_OPERANDS_DIGEST")
+                .put("gateCovered",p.covered).put("gateSupported",p.supported)
+                .put("allEventsIncludingSingletons",p.events).put("finiteConditionalRatios",p.finite)
+                .put("nonrepresentableConditionalRatios",p.events-p.finite)
+                .put("maxSignedDeficitOverConditionalScale",p.maximum?:JSONObject.NULL)
+                .put("minSignedDeficitOverConditionalScale",p.minimum?:JSONObject.NULL)
+                .put("operandsSha256",p.digest.digest().joinToString(""){ "%02x".format(it) }))
+        }
+        return JSONObject().put("scope","ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")
+            .put("layout","BIG_ENDIAN_PERCENT32_CYCLE64_ROW32_HIT32_SEVEN_RAW_BINARY64_SUPPORT8_V1")
+            .put("phases",phases).put("completeFamilyStatistic",JSONObject.NULL).put("calibrationEligible",false)
+    }
+}
+
 /** Fixed-A Kotlin alternative review. Geometry comes from the same sealed
  * result as the native path; A and B morphology predicates are unchanged. */
 internal fun evaluateSealedKotlinTrial(
@@ -757,12 +863,21 @@ internal fun evaluateSealedKotlinTrial(
     discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
     checkActive: () -> Unit,
     morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
+): JSONObject = evaluateSealedKotlinTrial(geometry,discovery,holdout,checkActive,false,morphologyPass)
+
+internal fun evaluateSealedKotlinTrial(
+    geometry: JSONObject,
+    discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
+    checkActive: () -> Unit,
+    captureWindowEvidence: Boolean,
+    morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
 ): JSONObject {
     val period = geometry.getDouble("periodDays")
     val epoch = geometry.getDouble("epochBtjd")
     val hours = geometry.getDouble("durationHours")
     val depth = geometry.getDouble("depthPpm")
-    val check = predictSector(holdout, epoch, period, hours, depth/1e6)
+    val capture=if(captureWindowEvidence) HunterFixedBGateCapture() else null
+    val check = predictSector(holdout, epoch, period, hours, depth/1e6,capture?.let { it::retain })
     checkActive()
     val av = morphologyPass(discovery,period,epoch,hours)
     checkActive()
@@ -775,6 +890,7 @@ internal fun evaluateSealedKotlinTrial(
         .put("holdoutStatus",check.status).put("holdoutCovered",check.covered).put("holdoutSupported",check.supported)
         .put("A_morphologyPass",av).put("B_morphologyPass",bv)
         .put("pooledConditionalEvidenceStatus","NOT_EVALUATED_IN_ALTERNATIVE_RANK_RECEIPT")
+        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(check)) }
 }
 
 /** Fixed-A native review from a sealed JSON geometry; no call to the fitter. */
@@ -783,12 +899,21 @@ internal fun evaluateSealedNativeTrial(
     discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
     check: () -> Unit,
     morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
+): JSONObject = evaluateSealedNativeTrial(geometry,discovery,holdout,check,false,morphologyPass)
+
+internal fun evaluateSealedNativeTrial(
+    geometry: JSONObject,
+    discovery: List<RawFitsCadence>, holdout: List<RawFitsCadence>,
+    check: () -> Unit,
+    captureWindowEvidence: Boolean,
+    morphologyPass: (List<RawFitsCadence>, Double, Double, Double) -> Boolean
 ): JSONObject {
     val period = geometry.getDouble("periodDays")
     val epoch = geometry.getDouble("epochBtjd")
     val hours = geometry.getDouble("durationHours")
     val depth = geometry.getDouble("relativeDepth")
-    val validation = predictSector(holdout, epoch, period, hours, depth)
+    val capture=if(captureWindowEvidence) HunterFixedBGateCapture() else null
+    val validation = predictSector(holdout, epoch, period, hours, depth,capture?.let { it::retain })
     check()
     val av = morphologyPass(discovery, period, epoch, hours)
     check()
@@ -800,6 +925,7 @@ internal fun evaluateSealedNativeTrial(
         .put("B_controlCoverage",validation.hasControlCoverage)
         .put("B_phaseControls",fixedRankHoldoutControls(validation))
         .put("A_morphologyPass",av).put("B_morphologyPass",bv)
+        .also { if(capture!=null)it.put("B_gateWindowEvidence",capture.receipt(validation)) }
 }
 
 /** The full A-nominated shortlist remains review evidence. B results are recorded,

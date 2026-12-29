@@ -15,10 +15,10 @@ public final class CtoiResearchJUnit {
   }
   public static void main(String[] args) throws Exception {
     String pkg="com.synthesis.service.worker.";
-    for(String name:new String[]{"HunterDiscoveryCampaign","HunterCandidateCatalogueMetadataKt","HunterCandidateHostResearchQueue","HunterCandidateHostQueueJournal"})
+    for(String name:new String[]{"HunterDiscoveryCampaign","HunterCandidateCatalogueMetadataKt","HunterCandidateHostResearchQueue","HunterCandidateHostQueueJournal","HunterFixedBGateCapture"})
       origin(Class.forName(pkg+name,false,CtoiResearchJUnit.class.getClassLoader()),Path.of(args[0]));
-    String[] tests={"HunterDiscoveryCampaignTest","HunterCandidateCatalogueMetadataTest","HunterCandidateHostCampaignPolicyTest","HunterCandidateHostResearchQueueTest"};
-    int[] counts={5,7,1,6}; int total=0;
+    String[] tests={"HunterDiscoveryCampaignTest","HunterCandidateCatalogueMetadataTest","HunterCandidateHostCampaignPolicyTest","HunterCandidateHostResearchQueueTest","HunterFixedBGateCaptureTest"};
+    int[] counts={5,7,1,6,3}; int total=0;
     origin(org.json.JSONObject.class,Path.of(args[2]));origin(org.junit.Test.class,Path.of(args[3]));
     for(int i=0;i<tests.length;i++) {
       Class<?> c=Class.forName(pkg+tests[i]); origin(c,Path.of(args[1]));

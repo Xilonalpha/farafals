@@ -1835,7 +1835,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         },
                         evaluateB = { geometry ->
                             checkResources()
-                            evaluateSealedNativeTrial(geometry,residualA,availableB,ensureCurrent) { data, p0, t0, d0 ->
+                            evaluateSealedNativeTrial(geometry,residualA,availableB,ensureCurrent,state.researchCapture!=null) { data, p0, t0, d0 ->
                                 val morphology = engine.computeOddEvenAndSecondary(data,p0,t0,d0)
                                 PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
                             }
@@ -1915,7 +1915,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         },
                         evaluateB = { geometry ->
                             checkResources()
-                            evaluateSealedKotlinTrial(geometry,residualA,availableB,ensureCurrent) { data,p0,t0,d0 ->
+                            evaluateSealedKotlinTrial(geometry,residualA,availableB,ensureCurrent,state.researchCapture!=null) { data,p0,t0,d0 ->
                                 val morphology=engine.computeOddEvenAndSecondary(data,p0,t0,d0)
                                 PlanetHunterPolicy.passesVeto(morphology.oddEvenSigmaDiff,morphology.secondarySnr)
                             }

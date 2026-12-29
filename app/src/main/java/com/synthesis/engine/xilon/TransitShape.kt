@@ -12,7 +12,12 @@ data class TransitShape(val boxR2: Double, val waveR2: Double, val harmonic: Int
 }
 
 internal fun phaseControls(rows: List<RawFitsCadence>, epoch: Double, period: Double,
-                           hours: Double, depth: Double): List<PhaseControl> {
+                           hours: Double, depth: Double): List<PhaseControl> =
+    phaseControls(rows,epoch,period,hours,depth,null)
+
+internal fun phaseControls(rows: List<RawFitsCadence>, epoch: Double, period: Double,
+                           hours: Double, depth: Double,
+                           retain: ((Int,HunterGateWindowMeasurement) -> Unit)?): List<PhaseControl> {
     val half = hours / (48.0 * period)
     if (!half.isFinite() || half <= 0.0 || half >= 0.125 || !epoch.isFinite() ||
         !period.isFinite() || period <= 0.0 || !depth.isFinite() || depth <= 0 || depth >= 1)
@@ -31,7 +36,8 @@ internal fun phaseControls(rows: List<RawFitsCadence>, epoch: Double, period: Do
             else outside++
         }
         val covered = if (outside >= 5) counts.values.count { it >= 2 } else 0
-        val hits = if (covered > 0) supportedEpochs(valid,center,period,hours,depth) else 0
+        val hits = if (covered > 0) supportedEpochs(valid,center,period,hours,depth,
+            retain?.let { sink -> { value -> sink(step*25,value) } }) else 0
         PhaseControl(step*25,covered,hits)
     }
 }

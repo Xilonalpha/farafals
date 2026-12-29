@@ -2170,8 +2170,20 @@ class TessFitsLightCurveEngine @Inject constructor(
     }
 }
 
+/** Actual screening operands, not a significance or calibrated probability. */
+internal data class HunterGateWindowMeasurement(
+    val cycle: Long, val rows: Int, val hits: Int, val baseline: Double,
+    val noise: Double, val amplitude: Double, val rho: Double,
+    val deficit: Double, val variance: Double, val inflation: Double, val supported: Boolean,
+)
+
 internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: Double,
-                             hours: Double, depth: Double): Int {
+                             hours: Double, depth: Double): Int =
+    supportedEpochs(rows,epoch,period,hours,depth,null)
+
+internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: Double,
+                             hours: Double, depth: Double,
+                             retain: ((HunterGateWindowMeasurement) -> Unit)?): Int {
     if (!period.isFinite() || period <= 0.0 || !epoch.isFinite() ||
         !hours.isFinite() || hours <= 0.0 || hours >= 24.0 * period ||
         !depth.isFinite() || depth <= 0.0 || depth >= 1.0) return 0
@@ -2214,7 +2226,7 @@ internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: 
         pairs++
     }
     val rho = if (pairs >= 20 && power > 0) (cross / power).coerceIn(0.0, 1.0) else 0.0
-    return inside.groupBy({ it.first }, { it.second }).values.count { event ->
+    return inside.groupBy({ it.first }, { it.second }).entries.count { (cycle,event) ->
         var hits = 0
         var deficit = 0.0
         var variance = 0.0
@@ -2233,8 +2245,11 @@ internal fun supportedEpochs(rows: List<RawFitsCadence>, epoch: Double, period: 
             inflation += 2.0 * (1.0 - lag.toDouble() / event.size) * correlation
             correlation *= rho
         }
-        hits >= 2 && deficit.isFinite() && deficit > 0.0 &&
+        val supported = hits >= 2 && deficit.isFinite() && deficit > 0.0 &&
             deficit >= 3.0 * sqrt(variance * inflation)
+        retain?.invoke(HunterGateWindowMeasurement(cycle,event.size,hits,base,noise,amplitude,rho,
+            deficit,variance,inflation,supported))
+        supported
     }
 }
 
@@ -2411,7 +2426,12 @@ internal fun summarizeSectors(results: List<SectorCheck>): SectorCheck {
 }
 
 internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Double,
-                           hours: Double, depth: Double): SectorCheck {
+                           hours: Double, depth: Double): SectorCheck =
+    predictSector(rows,epoch,period,hours,depth,null)
+
+internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Double,
+                           hours: Double, depth: Double,
+                           retain: ((Int,HunterGateWindowMeasurement) -> Unit)?): SectorCheck {
     if (!epoch.isFinite() || !period.isFinite() || period <= 0.0 || !hours.isFinite() ||
         hours <= 0.0 || hours >= 6 * period || !depth.isFinite() || depth <= 0.0 || depth >= 1.0)
         return SectorCheck("INVALID_PREDICTION")
@@ -2426,9 +2446,10 @@ internal fun predictSector(rows: List<RawFitsCadence>, epoch: Double, period: Do
     }
     val covered = counts.values.count { it >= 2 }
     if (covered == 0 || valid.size - counts.values.sum() < 5) return SectorCheck("NO_COVERAGE")
-    val supported = supportedEpochs(valid, epoch, period, hours, depth)
+    val supported = supportedEpochs(valid, epoch, period, hours, depth,
+        retain?.let { sink -> { value -> sink(0,value) } })
     // Strongest off-phase window, including a possible secondary eclipse.
-    val controls = phaseControls(valid, epoch, period, hours, depth)
+    val controls = phaseControls(valid, epoch, period, hours, depth,retain)
     val control = controls.maxOfOrNull { it.hits } ?: 0
     val status = when {
         control > 0 -> "CONTROL_ALERT"
