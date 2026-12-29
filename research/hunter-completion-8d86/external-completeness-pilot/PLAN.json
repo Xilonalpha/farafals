@@ -1,0 +1,7 @@
+{
+ "scope":"public NASA Kepler artificial injection outcome metadata, aggregate-only, not real transit discoveries or protected target data",
+ "question":"does published external DR25 pixel-level injection performance justify a uniform completeness lower bound for all Hunter non-null alternatives, or only restricted injection strata?",
+ "source":"KSCI-19110-001 and official INJ1/INJ2/INJ3 Average Detection Efficiency tables, one bounded public request each; no IDs retained in outputs, no protected roster joins, no photometry",
+ "bins":"expected MES [0,5),[5,7.1),[7.1,10),[10,20),[20,infinity); valid transit counts <3 or >=3; period [0.5,1),[1,3),[3,12),[12,30),[30,100),[100,500], outside; depth [0,100),[100,300),[300,800),[800,30000),[30000,infinity); retain invalid or missing separately",
+ "policy":"report descriptive TCE recovery counts only; group3 primary/secondary not independent, treat rows as injected events, no false-null labels, no mission transfer, no confidence under unproved independent sampling, no actual c, L or FAP. No protected data or protocol change."
+}

@@ -1,0 +1,407 @@
+{
+  "actual_certified_null_prevalence_lower": null,
+  "actual_external_sensitivity_lower": null,
+  "actual_hunter_fap": null,
+  "full_result_gzip_sha256": "1421f4f50353a85fb229100e20401384d994ec2772772f0c8a6d852c70498c5c",
+  "full_result_json_sha256": "7a72f7974b20d4ba43880dad1ed485bff6d8b45b156a938f7438ea5e7ce63968",
+  "groups": {
+    "INJ1": {
+      "MES": {
+        "0-5": {
+          "descriptive_fraction_bounds": [
+            0.0006591957811470006,
+            0.0007910349373764008
+          ],
+          "documented_not_recovered_0": 37895,
+          "documented_recovered_1": 25,
+          "injected_rows": 37925,
+          "undocumented_flag_2": 5
+        },
+        "10-20": {
+          "descriptive_fraction_bounds": [
+            0.7221231620022224,
+            0.7284285603535158
+          ],
+          "documented_not_recovered_0": 10509,
+          "documented_recovered_1": 27944,
+          "injected_rows": 38697,
+          "undocumented_flag_2": 244
+        },
+        "20+": {
+          "descriptive_fraction_bounds": [
+            0.827621309806583,
+            0.8466236851034951
+          ],
+          "documented_not_recovered_0": 452,
+          "documented_recovered_1": 2439,
+          "injected_rows": 2947,
+          "undocumented_flag_2": 56
+        },
+        "5-7.1": {
+          "descriptive_fraction_bounds": [
+            0.04119106699751861,
+            0.04233870967741935
+          ],
+          "documented_not_recovered_0": 30875,
+          "documented_recovered_1": 1328,
+          "injected_rows": 32240,
+          "undocumented_flag_2": 37
+        },
+        "7.1-10": {
+          "descriptive_fraction_bounds": [
+            0.3789770088248955,
+            0.38606014862981886
+          ],
+          "documented_not_recovered_0": 21149,
+          "documented_recovered_1": 13055,
+          "injected_rows": 34448,
+          "undocumented_flag_2": 244
+        },
+        "INVALID_OR_MISSING": {
+          "descriptive_fraction_bounds": [
+            0.0,
+            0.0
+          ],
+          "documented_not_recovered_0": 37,
+          "documented_recovered_1": 0,
+          "injected_rows": 37,
+          "undocumented_flag_2": 0
+        }
+      },
+      "bytes": 47257124,
+      "descriptive_recovery_fraction_bounds": [
+        0.3061711348380658,
+        0.3101767673315379
+      ],
+      "documented_not_recovered_0": 100917,
+      "documented_recovered_1": 44791,
+      "independent_token_checks": 146294,
+      "injected_depth_ppm": {
+        "0-100": {
+          "descriptive_fraction_bounds": [
+            0.18293755496921724,
+            0.18469656992084432
+          ],
+          "documented_not_recovered_0": 7416,
+          "documented_recovered_1": 1664,
+          "injected_rows": 9096,
+          "undocumented_flag_2": 16
+        },
+        "100-300": {
+          "descriptive_fraction_bounds": [
+            0.25342196928813226,
+            0.2563655987832998
+          ],
+          "documented_not_recovered_0": 30315,
+          "documented_recovered_1": 10331,
+          "injected_rows": 40766,
+          "undocumented_flag_2": 120
+        },
+        "300-800": {
+          "descriptive_fraction_bounds": [
+            0.32554761020806766,
+            0.329147229261836
+          ],
+          "documented_not_recovered_0": 41560,
+          "documented_recovered_1": 20168,
+          "injected_rows": 61951,
+          "undocumented_flag_2": 223
+        },
+        "30000+": {
+          "descriptive_fraction_bounds": [
+            0.2222222222222222,
+            0.23148148148148148
+          ],
+          "documented_not_recovered_0": 83,
+          "documented_recovered_1": 24,
+          "injected_rows": 108,
+          "undocumented_flag_2": 1
+        },
+        "800-30000": {
+          "descriptive_fraction_bounds": [
+            0.36668315247432576,
+            0.3732580804701364
+          ],
+          "documented_not_recovered_0": 21543,
+          "documented_recovered_1": 12604,
+          "injected_rows": 34373,
+          "undocumented_flag_2": 226
+        }
+      },
+      "injected_rows": 146294,
+      "invalid_or_missing_bin_counts": {
+        "MES": 37
+      },
+      "nonempty_cross_cells": 175,
+      "sha256": "6b9f2d8b597902aa4037b4a05d4dfd255f281f8f25f6b970e5a88fc8f0652979",
+      "undocumented_flag_2": 586,
+      "zero_upper_cross_cells": 65
+    },
+    "INJ2": {
+      "MES": {
+        "0-5": {
+          "descriptive_fraction_bounds": [
+            0.0012022120702091848,
+            0.0012022120702091848
+          ],
+          "documented_not_recovered_0": 4154,
+          "documented_recovered_1": 5,
+          "injected_rows": 4159,
+          "undocumented_flag_2": 0
+        },
+        "10-20": {
+          "descriptive_fraction_bounds": [
+            0.6739348874598071,
+            0.6864951768488746
+          ],
+          "documented_not_recovered_0": 3120,
+          "documented_recovered_1": 6707,
+          "injected_rows": 9952,
+          "undocumented_flag_2": 125
+        },
+        "20+": {
+          "descriptive_fraction_bounds": [
+            0.7999389126450824,
+            0.811087354917532
+          ],
+          "documented_not_recovered_0": 2474,
+          "documented_recovered_1": 10476,
+          "injected_rows": 13096,
+          "undocumented_flag_2": 146
+        },
+        "5-7.1": {
+          "descriptive_fraction_bounds": [
+            0.047323759791122716,
+            0.0489556135770235
+          ],
+          "documented_not_recovered_0": 2914,
+          "documented_recovered_1": 145,
+          "injected_rows": 3064,
+          "undocumented_flag_2": 5
+        },
+        "7.1-10": {
+          "descriptive_fraction_bounds": [
+            0.3382869494731154,
+            0.34801405025668736
+          ],
+          "documented_not_recovered_0": 2413,
+          "documented_recovered_1": 1252,
+          "injected_rows": 3701,
+          "undocumented_flag_2": 36
+        },
+        "INVALID_OR_MISSING": {
+          "descriptive_fraction_bounds": [
+            0.0,
+            0.0
+          ],
+          "documented_not_recovered_0": 6,
+          "documented_recovered_1": 0,
+          "injected_rows": 6,
+          "undocumented_flag_2": 0
+        }
+      },
+      "bytes": 10979055,
+      "descriptive_recovery_fraction_bounds": [
+        0.5469715698393078,
+        0.5561539819883454
+      ],
+      "documented_not_recovered_0": 15081,
+      "documented_recovered_1": 18585,
+      "independent_token_checks": 33978,
+      "injected_depth_ppm": {
+        "0-100": {
+          "descriptive_fraction_bounds": [
+            0.22207792207792207,
+            0.22337662337662337
+          ],
+          "documented_not_recovered_0": 598,
+          "documented_recovered_1": 171,
+          "injected_rows": 770,
+          "undocumented_flag_2": 1
+        },
+        "100-300": {
+          "descriptive_fraction_bounds": [
+            0.34809377219985793,
+            0.3504617570447549
+          ],
+          "documented_not_recovered_0": 2743,
+          "documented_recovered_1": 1470,
+          "injected_rows": 4223,
+          "undocumented_flag_2": 10
+        },
+        "300-800": {
+          "descriptive_fraction_bounds": [
+            0.5234927673952064,
+            0.5289832119100412
+          ],
+          "documented_not_recovered_0": 4461,
+          "documented_recovered_1": 4958,
+          "injected_rows": 9471,
+          "undocumented_flag_2": 52
+        },
+        "30000+": {
+          "descriptive_fraction_bounds": [
+            0.1935483870967742,
+            0.22580645161290322
+          ],
+          "documented_not_recovered_0": 24,
+          "documented_recovered_1": 6,
+          "injected_rows": 31,
+          "undocumented_flag_2": 1
+        },
+        "800-30000": {
+          "descriptive_fraction_bounds": [
+            0.6148950366986604,
+            0.6276240825334908
+          ],
+          "documented_not_recovered_0": 7255,
+          "documented_recovered_1": 11980,
+          "injected_rows": 19483,
+          "undocumented_flag_2": 248
+        }
+      },
+      "injected_rows": 33978,
+      "invalid_or_missing_bin_counts": {
+        "MES": 6
+      },
+      "nonempty_cross_cells": 155,
+      "sha256": "44c6508b3367e525d522811b2d1bafe97d1ba7b77de0608ac4711be8ad52b22b",
+      "undocumented_flag_2": 312,
+      "zero_upper_cross_cells": 62
+    },
+    "INJ3": {
+      "MES": {
+        "0-5": {
+          "descriptive_fraction_bounds": [
+            0.0013673655423883319,
+            0.009571558796718322
+          ],
+          "documented_not_recovered_0": 2173,
+          "documented_recovered_1": 3,
+          "injected_rows": 2194,
+          "undocumented_flag_2": 18
+        },
+        "10-20": {
+          "descriptive_fraction_bounds": [
+            0.47978314885927265,
+            0.7429410435961148
+          ],
+          "documented_not_recovered_0": 1138,
+          "documented_recovered_1": 2124,
+          "injected_rows": 4427,
+          "undocumented_flag_2": 1165
+        },
+        "20+": {
+          "descriptive_fraction_bounds": [
+            0.53940811552934,
+            0.8329095901555985
+          ],
+          "documented_not_recovered_0": 1643,
+          "documented_recovered_1": 5304,
+          "injected_rows": 9833,
+          "undocumented_flag_2": 2886
+        },
+        "5-7.1": {
+          "descriptive_fraction_bounds": [
+            0.028523489932885907,
+            0.11577181208053691
+          ],
+          "documented_not_recovered_0": 1054,
+          "documented_recovered_1": 34,
+          "injected_rows": 1192,
+          "undocumented_flag_2": 104
+        },
+        "7.1-10": {
+          "descriptive_fraction_bounds": [
+            0.2712287712287712,
+            0.47952047952047955
+          ],
+          "documented_not_recovered_0": 1042,
+          "documented_recovered_1": 543,
+          "injected_rows": 2002,
+          "undocumented_flag_2": 417
+        },
+        "INVALID_OR_MISSING": {
+          "descriptive_fraction_bounds": [
+            0.0,
+            0.0
+          ],
+          "documented_not_recovered_0": 64,
+          "documented_recovered_1": 0,
+          "injected_rows": 64,
+          "undocumented_flag_2": 0
+        }
+      },
+      "bytes": 6371137,
+      "descriptive_recovery_fraction_bounds": [
+        0.40625,
+        0.6391030844155844
+      ],
+      "documented_not_recovered_0": 7114,
+      "documented_recovered_1": 8008,
+      "independent_token_checks": 19712,
+      "injected_depth_ppm": {
+        "0-100": {
+          "descriptive_fraction_bounds": [
+            0.0518444666001994,
+            0.07776669990029911
+          ],
+          "documented_not_recovered_0": 925,
+          "documented_recovered_1": 52,
+          "injected_rows": 1003,
+          "undocumented_flag_2": 26
+        },
+        "100-300": {
+          "descriptive_fraction_bounds": [
+            0.2541726275631855,
+            0.37672865999046257
+          ],
+          "documented_not_recovered_0": 1307,
+          "documented_recovered_1": 533,
+          "injected_rows": 2097,
+          "undocumented_flag_2": 257
+        },
+        "300-800": {
+          "descriptive_fraction_bounds": [
+            0.3817931667048842,
+            0.6014675533134602
+          ],
+          "documented_not_recovered_0": 1738,
+          "documented_recovered_1": 1665,
+          "injected_rows": 4361,
+          "undocumented_flag_2": 958
+        },
+        "30000+": {
+          "descriptive_fraction_bounds": [
+            0.2222222222222222,
+            0.4444444444444444
+          ],
+          "documented_not_recovered_0": 5,
+          "documented_recovered_1": 2,
+          "injected_rows": 9,
+          "undocumented_flag_2": 2
+        },
+        "800-30000": {
+          "descriptive_fraction_bounds": [
+            0.4701846103577847,
+            0.7435876490769482
+          ],
+          "documented_not_recovered_0": 3139,
+          "documented_recovered_1": 5756,
+          "injected_rows": 12242,
+          "undocumented_flag_2": 3347
+        }
+      },
+      "injected_rows": 19712,
+      "invalid_or_missing_bin_counts": {
+        "MES": 64
+      },
+      "nonempty_cross_cells": 135,
+      "sha256": "9e010edf24f880928ae4d7da695f087bb4797825f78144e004985e03441e24f6",
+      "undocumented_flag_2": 4590,
+      "zero_upper_cross_cells": 47
+    }
+  },
+  "protected_access": false,
+  "scope": "NASA_DR25_PUBLIC_SYNTHETIC_INJECTION_METADATA_ONLY_NOT_FAP"
+}
