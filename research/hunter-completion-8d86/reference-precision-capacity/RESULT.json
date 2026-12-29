@@ -1,0 +1,1280 @@
+{
+  "A_nodes": 242,
+  "B_nodes": 237,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "admitted_complete_native_pairs": 9979,
+  "all_native_pair_edges": 517,
+  "certified_independent_nulls": 0,
+  "configurations": 140,
+  "design_rows": [
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 70,
+      "exact_max_detector_disjoint_pairs": 58,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 129
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 159,
+      "exact_max_detector_disjoint_pairs": 113,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 368
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 282,
+      "exact_max_detector_disjoint_pairs": 180,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 844
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 465,
+      "exact_max_detector_disjoint_pairs": 224,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 3576
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 498,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 6462
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 93,
+      "exact_max_detector_disjoint_pairs": 73,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 168
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 228,
+      "exact_max_detector_disjoint_pairs": 157,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 556
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 370,
+      "exact_max_detector_disjoint_pairs": 206,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 1438
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 484,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 4632
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 501,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 6853
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 109,
+      "exact_max_detector_disjoint_pairs": 87,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 209
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 300,
+      "exact_max_detector_disjoint_pairs": 186,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 813
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 420,
+      "exact_max_detector_disjoint_pairs": 215,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 1968
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 491,
+      "exact_max_detector_disjoint_pairs": 229,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 5539
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 500,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 7099
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 143,
+      "exact_max_detector_disjoint_pairs": 112,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 269
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 338,
+      "exact_max_detector_disjoint_pairs": 197,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 1020
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 432,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 2323
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 491,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 5868
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 500,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "BELOW_STANDARD_PERIOD_EXPLORATORY_ONLY",
+      "period_days": 0.35,
+      "proxy_eligible_pairs": 7204
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 35,
+      "exact_max_detector_disjoint_pairs": 32,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 43
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 111,
+      "exact_max_detector_disjoint_pairs": 88,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 214
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 200,
+      "exact_max_detector_disjoint_pairs": 137,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 472
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 448,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 2704
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 493,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 5959
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 45,
+      "exact_max_detector_disjoint_pairs": 40,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 64
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 137,
+      "exact_max_detector_disjoint_pairs": 102,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 288
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 277,
+      "exact_max_detector_disjoint_pairs": 178,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 757
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 466,
+      "exact_max_detector_disjoint_pairs": 224,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 3674
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 497,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 6520
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 54,
+      "exact_max_detector_disjoint_pairs": 46,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 76
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 200,
+      "exact_max_detector_disjoint_pairs": 145,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 416
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 349,
+      "exact_max_detector_disjoint_pairs": 200,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 1139
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 482,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 4616
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 499,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 6845
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 60,
+      "exact_max_detector_disjoint_pairs": 51,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 84
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 227,
+      "exact_max_detector_disjoint_pairs": 160,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 525
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 381,
+      "exact_max_detector_disjoint_pairs": 209,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 1384
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 486,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 5090
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 499,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 0.6,
+      "proxy_eligible_pairs": 6986
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 14,
+      "exact_max_detector_disjoint_pairs": 13,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 17
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 61,
+      "exact_max_detector_disjoint_pairs": 53,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 108
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 138,
+      "exact_max_detector_disjoint_pairs": 100,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 289
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 416,
+      "exact_max_detector_disjoint_pairs": 215,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 1973
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 488,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 5215
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 14,
+      "exact_max_detector_disjoint_pairs": 14,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 17
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 84,
+      "exact_max_detector_disjoint_pairs": 69,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 148
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 191,
+      "exact_max_detector_disjoint_pairs": 134,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 421
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 448,
+      "exact_max_detector_disjoint_pairs": 221,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 2781
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 493,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 6055
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 19,
+      "exact_max_detector_disjoint_pairs": 18,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 21
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 96,
+      "exact_max_detector_disjoint_pairs": 78,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 177
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 251,
+      "exact_max_detector_disjoint_pairs": 168,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 624
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 465,
+      "exact_max_detector_disjoint_pairs": 223,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 3641
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 497,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 6525
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 25,
+      "exact_max_detector_disjoint_pairs": 22,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 28
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 122,
+      "exact_max_detector_disjoint_pairs": 98,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 222
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 295,
+      "exact_max_detector_disjoint_pairs": 183,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 786
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 472,
+      "exact_max_detector_disjoint_pairs": 224,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 4095
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 498,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 1,
+      "proxy_eligible_pairs": 6691
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 4,
+      "exact_max_detector_disjoint_pairs": 4,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 4
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 23,
+      "exact_max_detector_disjoint_pairs": 21,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 26
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 77,
+      "exact_max_detector_disjoint_pairs": 65,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 139
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 306,
+      "exact_max_detector_disjoint_pairs": 187,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 994
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 474,
+      "exact_max_detector_disjoint_pairs": 224,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 3997
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 3,
+      "exact_max_detector_disjoint_pairs": 3,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 4
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 27,
+      "exact_max_detector_disjoint_pairs": 26,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 34
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 94,
+      "exact_max_detector_disjoint_pairs": 74,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 173
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 396,
+      "exact_max_detector_disjoint_pairs": 209,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 1629
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 488,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 5085
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 2,
+      "exact_max_detector_disjoint_pairs": 2,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 2
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 34,
+      "exact_max_detector_disjoint_pairs": 30,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 40
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 116,
+      "exact_max_detector_disjoint_pairs": 91,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 224
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 433,
+      "exact_max_detector_disjoint_pairs": 218,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 2208
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 491,
+      "exact_max_detector_disjoint_pairs": 229,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 5868
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 5,
+      "exact_max_detector_disjoint_pairs": 5,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 5
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 44,
+      "exact_max_detector_disjoint_pairs": 37,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 53
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 152,
+      "exact_max_detector_disjoint_pairs": 119,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 287
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 435,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 2560
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 495,
+      "exact_max_detector_disjoint_pairs": 230,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 2,
+      "proxy_eligible_pairs": 6146
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 4,
+      "exact_max_detector_disjoint_pairs": 4,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 4
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 21,
+      "exact_max_detector_disjoint_pairs": 19,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 24
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 169,
+      "exact_max_detector_disjoint_pairs": 119,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 388
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 443,
+      "exact_max_detector_disjoint_pairs": 218,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 2561
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 3,
+      "exact_max_detector_disjoint_pairs": 3,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 4
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 20,
+      "exact_max_detector_disjoint_pairs": 19,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 25
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 235,
+      "exact_max_detector_disjoint_pairs": 164,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 593
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 461,
+      "exact_max_detector_disjoint_pairs": 224,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 3515
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 4,
+      "exact_max_detector_disjoint_pairs": 4,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 4
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 31,
+      "exact_max_detector_disjoint_pairs": 28,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 36
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 307,
+      "exact_max_detector_disjoint_pairs": 189,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 868
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 481,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 4426
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 6,
+      "exact_max_detector_disjoint_pairs": 6,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 6
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 37,
+      "exact_max_detector_disjoint_pairs": 31,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 42
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 347,
+      "exact_max_detector_disjoint_pairs": 198,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 1089
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 484,
+      "exact_max_detector_disjoint_pairs": 228,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 5,
+      "proxy_eligible_pairs": 4932
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 5,
+      "exact_max_detector_disjoint_pairs": 5,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 6
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 107,
+      "exact_max_detector_disjoint_pairs": 84,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 208
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 391,
+      "exact_max_detector_disjoint_pairs": 209,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 1707
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 4,
+      "exact_max_detector_disjoint_pairs": 4,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 5
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 136,
+      "exact_max_detector_disjoint_pairs": 101,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 282
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 442,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 2457
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 6,
+      "exact_max_detector_disjoint_pairs": 6,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 7
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 192,
+      "exact_max_detector_disjoint_pairs": 143,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 397
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 453,
+      "exact_max_detector_disjoint_pairs": 222,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 3242
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 8,
+      "exact_max_detector_disjoint_pairs": 8,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 8
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 230,
+      "exact_max_detector_disjoint_pairs": 161,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 510
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 464,
+      "exact_max_detector_disjoint_pairs": 223,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 10,
+      "proxy_eligible_pairs": 3671
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 2,
+      "exact_max_detector_disjoint_pairs": 2,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 2
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 68,
+      "exact_max_detector_disjoint_pairs": 59,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 119
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 0.5,
+      "eligible_detector_edges": 321,
+      "exact_max_detector_disjoint_pairs": 191,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 1105
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 1,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 1,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 1,
+      "eligible_detector_edges": 1,
+      "exact_max_detector_disjoint_pairs": 1,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 1
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 1,
+      "eligible_detector_edges": 88,
+      "exact_max_detector_disjoint_pairs": 71,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 162
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 1,
+      "eligible_detector_edges": 399,
+      "exact_max_detector_disjoint_pairs": 211,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 1733
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 2,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 2,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 2,
+      "eligible_detector_edges": 2,
+      "exact_max_detector_disjoint_pairs": 2,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 2
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 2,
+      "eligible_detector_edges": 102,
+      "exact_max_detector_disjoint_pairs": 83,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 194
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 2,
+      "eligible_detector_edges": 432,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 2351
+    },
+    {
+      "depth_ppm": 50,
+      "duration_hours": 3,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 80,
+      "duration_hours": 3,
+      "eligible_detector_edges": 0,
+      "exact_max_detector_disjoint_pairs": 0,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 0
+    },
+    {
+      "depth_ppm": 120,
+      "duration_hours": 3,
+      "eligible_detector_edges": 3,
+      "exact_max_detector_disjoint_pairs": 3,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 3
+    },
+    {
+      "depth_ppm": 300,
+      "duration_hours": 3,
+      "eligible_detector_edges": 132,
+      "exact_max_detector_disjoint_pairs": 106,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 252
+    },
+    {
+      "depth_ppm": 800,
+      "duration_hours": 3,
+      "eligible_detector_edges": 437,
+      "exact_max_detector_disjoint_pairs": 219,
+      "geometry_scope": "CONTEXTUAL_STANDARD_PERIOD_RANGE_ONLY",
+      "period_days": 20,
+      "proxy_eligible_pairs": 2705
+    }
+  ],
+  "matching_cardinality_and_cover_checks": 141,
+  "new_photometry": 0,
+  "plan_sha256": "5b7d8f3b2a3e3c3245df1e2e94e9a7788c44534e423879787ae3381a9685cdaf",
+  "protected_access": false,
+  "reference_products": 20000,
+  "scope": "REFERENCE_PRECISION_GEOMETRIC_CAPACITY_DESIGN_NOT_INDEPENDENT_SAMPLE",
+  "unrestricted_exact_max_detector_disjoint_pairs": 233
+}
