@@ -1,0 +1,7 @@
+{
+  "scope":"prospective mathematical feasibility only; no protocol change or astronomical probability",
+  "hypothesis":"conditionally on a fully exchangeable/invariant complete synchronized score matrix, interval-certified incomplete entries may support a conservative upper rank without assuming missingness randomness",
+  "method":"per-lane inclusive rank lower/upper by pairwise interval comparison; minimum across fixed lanes; outer inclusive rank envelope with self contribution counted exactly once",
+  "test":"exhaust all 3-row 2-lane matrices with scores 0,1,2 and every enclosing closed interval using the same domain; compare every anchor's exact rank with the envelope, confirm complete data equality; test whole unknown, structural bottom, nonrepresentable, ties and malformed input",
+  "stop":"never call this a scientific FAP without an independently justified complete joint null law and comparable lanes; do not evaluate incompatible archived targets against each other; no protected access, no data acquisition; publish integer mechanics only"
+}

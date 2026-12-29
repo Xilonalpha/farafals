@@ -1,0 +1,71 @@
+{
+  "FAP": null,
+  "anchor_checks": 3000000,
+  "calibrationEligible": false,
+  "complete_matrix_completions": 1000000,
+  "complete_matrix_exact_equality": 729,
+  "interval_matrices": 46656,
+  "plan_sha256": "5389a53a37941be810d182d6485770b513583cace0dadb612203be0da6dd2f30",
+  "protectedAccess": false,
+  "rejected": [
+    [
+      "reversed",
+      "REVERSED_INTERVAL"
+    ],
+    [
+      "malformed",
+      "UNRESOLVED_BOUND"
+    ],
+    [
+      "absent_lane",
+      "INCOMPLETE_MATRIX"
+    ],
+    [
+      "actual_unverified",
+      "ASTRONOMICAL_ORBIT_NOT_CERTIFIED"
+    ]
+  ],
+  "scope": "EXACT_MATHEMATICAL_MECHANICS_NOT_ASTRONOMICAL_CALIBRATION",
+  "special_cases": [
+    {
+      "kind": "all_unknown",
+      "lower": [
+        1,
+        1,
+        1
+      ],
+      "upper": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "kind": "verified_structural_bottom_distinct_from_zero",
+      "lower": [
+        3,
+        2,
+        1
+      ],
+      "upper": [
+        3,
+        2,
+        1
+      ]
+    },
+    {
+      "kind": "known_anchor_top_with_one_unknown_control",
+      "lower": [
+        1,
+        2,
+        1
+      ],
+      "upper": [
+        3,
+        3,
+        3
+      ]
+    }
+  ],
+  "upper_bounds_not_sharp_anchor_cases": 3534
+}
