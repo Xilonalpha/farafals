@@ -1,0 +1,569 @@
+{
+  "mirror_entries": [
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018206190146-s0001-s0001-00366_rms-cdpp.csv",
+      "prior_cdpp_sha256": "2a5e60f02fbea429857338372c5a6f4056115209dc2e4dfc358210643f3d6bb2",
+      "sector": 1
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018235142537-s0002-s0002-00372_rms-cdpp.csv",
+      "prior_cdpp_sha256": "76ccd8bca8a49a7430267e58c291b59bf42a7985326708e36291d1f3bafa6c3d",
+      "sector": 2
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018263124742-s0003-s0003-00405_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 3
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018292093535-s0004-s0004-00407_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 4
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018319112537-s0005-s0005-00413_rms-cdpp.csv",
+      "prior_cdpp_sha256": "70cdf3bc33ad94f268e6c662ad288d230e83a89db301000690ef3a4ed34b31eb",
+      "sector": 5
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018349182740-s0006-s0006-00415_rms-cdpp.csv",
+      "prior_cdpp_sha256": "f99e1ed21bc0d9090939c933841e3975866a13171e294a66a32b7f2885eb00e1",
+      "sector": 6
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019008025933-s0007-s0007-00396_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 7
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019033200937-s0008-s0008-00401_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 8
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019059170937-s0009-s0009-00403_rms-cdpp.csv",
+      "prior_cdpp_sha256": "1403855d285a671e4b9e66e2a968c9344e25d8177c16a687cf57a90d3e6225bb",
+      "sector": 9
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019085221931-s0010-s0010-00446_rms-cdpp.csv",
+      "prior_cdpp_sha256": "5b06683fe03b53bced63c6799ccfd4c99916e9bb01225793d0b3159ce3b8ab17",
+      "sector": 10
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019113062936-s0011-s0011-00442_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 11
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019141104532-s0012-s0012-00437_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 12
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019170095526-s0013-s0013-00439_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 13
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019199201928-s0014-s0014-00745_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 14
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019227203528-s0015-s0015-00752_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 15
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019255032925-s0016-s0016-00754_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 16
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019281041529-s0017-s0017-00758_rms-cdpp.csv",
+      "prior_cdpp_sha256": "235635bf55b4f4fd0911bb922fb0ec300ecfbb6e458aa885a348dfad117ab7d9",
+      "sector": 17
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019307033524-s0018-s0018-00759_rms-cdpp.csv",
+      "prior_cdpp_sha256": "6954881ac95dfe02ab80ae5bef39f25aa3625b59153768c921daffe18cd35282",
+      "sector": 18
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019332134924-s0019-s0019-00760_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 19
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019358235519-s0020-s0020-00761_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 20
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020021221518-s0021-s0021-00763_rms-cdpp.csv",
+      "prior_cdpp_sha256": "b9752453cb01ef67bea60c0ca5be1dc03d6e891d26b6c73371366ecf0c589ab8",
+      "sector": 21
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020050191126-s0022-s0022-00765_rms-cdpp.csv",
+      "prior_cdpp_sha256": "cdc5624c5139dece05f0b6faae08d815acc8bcd592029034401cb21e22ca4413",
+      "sector": 22
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020079142124-s0023-s0023-00766_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 23
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020107065516-s0024-s0024-00769_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 24
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020135030118-s0025-s0025-00771_rms-cdpp.csv",
+      "prior_cdpp_sha256": "02c3259a0cc1e4066107178ca685294c6526aaaf22afb9f1bd445e0842f375d1",
+      "sector": 25
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020161181522-s0026-s0026-00773_rms-cdpp.csv",
+      "prior_cdpp_sha256": "cda2dec25d107975c69797e3de0f6a4fab5e293ede0c247df050496e0fcce3da",
+      "sector": 26
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020187183111-s0027-s0027-00360_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 27
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020213081515-s0028-s0028-00364_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 28
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020239173517-s0029-s0029-00382_rms-cdpp.csv",
+      "prior_cdpp_sha256": "42af083fd601a16a40c1af8eb95458184499e42771c991399858447ad0ee749a",
+      "sector": 29
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020267090510-s0030-s0030-00393_rms-cdpp.csv",
+      "prior_cdpp_sha256": "3fd1771b0a24455511e4a520114cd1a4b583df52a145828d152d407cff4cd7a0",
+      "sector": 30
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020296001109-s0031-s0031-00411_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 31
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020325171308-s0032-s0032-00419_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 32
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2020353052505-s0033-s0033-00430_rms-cdpp.csv",
+      "prior_cdpp_sha256": "a6cc4777e00886b19785ddcbbc862bc65090f1eba41246fbddbc63fc803aa560",
+      "sector": 33
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021014055106-s0034-s0034-00444_rms-cdpp.csv",
+      "prior_cdpp_sha256": "209a676d39992981bb50cfeb8d8ea7b0d37a51727499a3277c78b1f9bb139512",
+      "sector": 34
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021040113517-s0035-s0035-00453_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 35
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021066093111-s0036-s0036-00459_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 36
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021092173456-s0037-s0037-00478_rms-cdpp.csv",
+      "prior_cdpp_sha256": "f711dbfe8abb9f2c037c98d80db5ec9c7ea175b81d9c4e5cf4a6bd8c7b63161d",
+      "sector": 37
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021119082113-s0038-s0038-00488_rms-cdpp.csv",
+      "prior_cdpp_sha256": "f8129efe2de7c344aef384b8a816ead3b9393c4c9091eedd4803f2fd5a1cb9fa",
+      "sector": 38
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021147062059-s0039-s0039-00491_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 39
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021176033111-s0040-s0040-00503_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 40
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021205113456-s0041-s0041-00511_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 41
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021233042458-s0042-s0042-00516_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 42
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021259155052-s0043-s0043-00521_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 43
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021285162106-s0044-s0044-00532_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 44
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021311000057-s0045-s0045-00542_rms-cdpp.csv",
+      "prior_cdpp_sha256": "50b51bf8879ef3f1878dd6d81def63df38796c9a86e65c46d04f5c79f48d870d",
+      "sector": 45
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021337012458-s0046-s0046-00546_rms-cdpp.csv",
+      "prior_cdpp_sha256": "ce7b22b16ebca3cb2cd785486b2ba2f1b733efce6e3a8afc82834e529aa16a5e",
+      "sector": 46
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2021365070456-s0047-s0047-00559_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 47
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022028101447-s0048-s0048-00779_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 48
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022057231102-s0049-s0049-00781_rms-cdpp.csv",
+      "prior_cdpp_sha256": "620274991bb1d94a4b85cb7e0bea608c990fe5e5ad9d11e241f845bf8051cb64",
+      "sector": 49
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022085182059-s0050-s0050-00782_rms-cdpp.csv",
+      "prior_cdpp_sha256": "23a613a98202ab45c8b105ff1ed766c0bf5e597cf6f0aec818551e9cdb3ad34a",
+      "sector": 50
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022113103449-s0051-s0051-00783_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 51
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022139030449-s0052-s0052-00784_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 52
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022164114447-s0053-s0053-00786_rms-cdpp.csv",
+      "prior_cdpp_sha256": "3d6b632abbf9336d6afbf8875e57d9b6e13eb42ccafc6e8a66923c58291cd428",
+      "sector": 53
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022190092451-s0054-s0054-00799_rms-cdpp.csv",
+      "prior_cdpp_sha256": "012e4a032cc4fd2423dc45fb35815ebbaf0f0d1b70fe72452cd5d71a0f772732",
+      "sector": 54
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022217141454-s0055-s0055-00788_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 55
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022245180036-s0056-s0056-00789_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 56
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022273202052-s0057-s0057-00790_rms-cdpp.csv",
+      "prior_cdpp_sha256": "d00b017437e8173ca8a42a37023aaf69289fc313b70e1bd0f060444bc9a53d36",
+      "sector": 57
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022302194440-s0058-s0058-00791_rms-cdpp.csv",
+      "prior_cdpp_sha256": "f3338be214c02d02dcdbf846a7334fec95c64123ba1897a83ca2b4c15fb446ae",
+      "sector": 58
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022330181048-s0059-s0059-00793_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 59
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2022357093050-s0060-s0060-00794_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 60
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023018070043-s0061-s0061-00795_rms-cdpp.csv",
+      "prior_cdpp_sha256": "7b2d222f041f1c3e6a2d159fd2ce1be7c9e3b1e1b4d99752924715b6c9455d61",
+      "sector": 61
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023043222437-s0062-s0062-00796_rms-cdpp.csv",
+      "prior_cdpp_sha256": "acda161d3425cca2973b0b24a0b1409819c513cdf17e45b4add46754d673cdd8",
+      "sector": 62
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023069204033-s0063-s0063-00797_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 63
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023096143435-s0064-s0064-00720_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 64
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023124053435-s0065-s0065-00798_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 65
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023153040043-s0066-s0066-00749_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 66
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023182031440-s0067-s0067-00756_rms-cdpp.csv",
+      "prior_cdpp_sha256": "ae9f1e3a8e0e1f10e3398c78f2f2157a85e2eac94edd8d47c9b534ce4159af35",
+      "sector": 67
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023210023043-s0068-s0068-00777_rms-cdpp.csv",
+      "prior_cdpp_sha256": "e24aa025184383cb3a2f2fa1d287b85ccd23b10cb988cdd3e94eee383c841729",
+      "sector": 68
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023237202031-s0069-s0069-00803_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 69
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023263202031-s0070-s0070-00809_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 70
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023289124019-s0071-s0071-00816_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 71
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023315161425-s0072-s0072-00827_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 72
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2023341070022-s0073-s0073-00835_rms-cdpp.csv",
+      "prior_cdpp_sha256": "d6863a917f7985f515f3520afae75b3592aaca463cfe174d98bd3c4524809c38",
+      "sector": 73
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024003083435-s0074-s0074-00841_rms-cdpp.csv",
+      "prior_cdpp_sha256": "69ab5fdd445134f572db072b78c179a3bc68032a8e9e3d2e23c451244c554737",
+      "sector": 74
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024030064019-s0075-s0075-00848_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 75
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024058043428-s0076-s0076-00856_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 76
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024085233022-s0077-s0077-00867_rms-cdpp.csv",
+      "prior_cdpp_sha256": "2ac5d119d7aa3ca0739aeca30d8e51e6e833d3bc5712d7b8952bfb3bcc436a89",
+      "sector": 77
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024124181749-s0078-s0078-00875_rms-cdpp.csv",
+      "prior_cdpp_sha256": "cdd392cf21f1eb980b50ce53384838243368e91bee5df7c7ef9c49924ce29ef5",
+      "sector": 78
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024143004536-s0079-s0079-00890_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 79
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024170090944-s0080-s0080-00899_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 80
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024197010538-s0081-s0081-00910_rms-cdpp.csv",
+      "prior_cdpp_sha256": "399a322fbe701209b983bd377a53c273478783ed2d0809b064526bd9d344ab79",
+      "sector": 81
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024223211543-s0082-s0082-00919_rms-cdpp.csv",
+      "prior_cdpp_sha256": "42ea3c268f7781ca7fae28e6199cd2f0df8ccc9f116b0730e927df20a98d168a",
+      "sector": 82
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024249220538-s0083-s0083-00927_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 83
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024275015925-s0084-s0084-00942_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 84
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024301010930-s0085-s0085-00946_rms-cdpp.csv",
+      "prior_cdpp_sha256": "ca14493f5f52c8a8a4adebaa2f96ca6658220f6a2065612a5ac9f9394db65c9e",
+      "sector": 85
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024326180531-s0086-s0086-00952_rms-cdpp.csv",
+      "prior_cdpp_sha256": "986c8ea6aecddc032bab7c47a325e38af9ea57c9efbbb8f5387de9a5ac78f5e8",
+      "sector": 86
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2024353124928-s0087-s0087-00961_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 87
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025014152925-s0088-s0088-00969_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 88
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025042150923-s0089-s0089-00976_rms-cdpp.csv",
+      "prior_cdpp_sha256": "9a3d396b67e981601263230f440c8e1ea9648a81fcc8f34b2fe36000a9d169fa",
+      "sector": 89
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025071153929-s0090-s0090-00989_rms-cdpp.csv",
+      "prior_cdpp_sha256": "c251b4abae186319c2c1e48059301f08c2a240a9bd238564a46c917fa4514e7e",
+      "sector": 90
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025099184928-s0091-s0091-01000_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 91
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025127110927-s0092-s0092-01014_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 92
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025154082526-s0093-s0093-01019_rms-cdpp.csv",
+      "prior_cdpp_sha256": "458f3116984d29d175f5ba5f3f50169c047565cba1ec6c8ecfeaa67fd4fa6c4f",
+      "sector": 93
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025180180925-s0094-s0094-01025_rms-cdpp.csv",
+      "prior_cdpp_sha256": "48eccef0dce8993828a45f7dcb001c72bd677f9e988cef3e1e17759df73935b8",
+      "sector": 94
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025206194924-s0095-s0095-01037_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 95
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025232062523-s0096-s0096-01048_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 96
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025258033922-s0097-s0097-01067_rms-cdpp.csv",
+      "prior_cdpp_sha256": "45c662f7ad0bba200d37e18ae25c34c90243a23de2004ecc2e2ebea22214e214",
+      "sector": 97
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2025312234920-s0098-s0098-01083_rms-cdpp.csv",
+      "prior_cdpp_sha256": "6dc50314fc6473046e072eaee1663e0c03891cb325219fe67b8dc2bb7e76a1a5",
+      "sector": 98
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026005143517-s0099-s0099-01089_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 99
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026033114116-s0100-s0100-01101_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 100
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026060041115-s0101-s0101-01111_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 101
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026086122114-s0102-s0102-01118_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 102
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026111123513-s0103-s0103-01130_rms-cdpp.csv",
+      "prior_cdpp_sha256": "447e3c67e6873bac27d0616e2cd2ad7e078907aecefc85338207bd4d40354d1a",
+      "sector": 103
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026138015512-s0104-s0104-01137_rms-cdpp.csv",
+      "prior_cdpp_sha256": "396f3beea71126e03543cdf39ac3ac392041cf9f34f12866c7a346b54f64aab9",
+      "sector": 104
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026164215111-s0105-s0105-01146_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 105
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026192221110-s0106-s0106-01162_rms-cdpp.csv",
+      "prior_cdpp_sha256": null,
+      "sector": 106
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026221140108-s0107-s0107-01170_rms-cdpp.csv",
+      "prior_cdpp_sha256": "155c02b4a55e33d56a6f5c7520aaaf9ba84fb8451c8965df8373eeb4b51822a3",
+      "sector": 107
+    },
+    {
+      "cdpp_url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2026250113507-s0108-s0108-01181_rms-cdpp.csv",
+      "prior_cdpp_sha256": "81e4e52e5d2ec3cf02fd63bde6cba697f512753dfb255402735f88ee03138b11",
+      "sector": 108
+    }
+  ],
+  "original_plan_sha256": "7815b1468d5ff0e69640a114cf4011ffd6653a72d6160f12778bf1f7ec9e6db1",
+  "primary_attempt_receipts": [
+    {
+      "curl_exit": 28,
+      "http_code": "000",
+      "sector": 1
+    },
+    {
+      "curl_exit": 22,
+      "http_code": "503",
+      "sector": 2
+    },
+    {
+      "curl_exit": 22,
+      "http_code": "503",
+      "sector": 3
+    },
+    {
+      "curl_exit": 28,
+      "http_code": "000",
+      "sector": 4
+    }
+  ],
+  "reason": "Primary STScI catalog endpoint stopped after four in-flight timeouts or 503; no rate limit or Retry-After. Previous official reference acquisition had verified stdatu.stsci.edu as mirror. One distinct alternate endpoint attempt per missing sector, max two concurrent, stop on 429 or three consecutive failures. No retry of primary, no protected data and no individual source ID queries.",
+  "scope": "DISTINCT_OFFICIAL_MAST_MIRROR_FALLBACK_METADATA_ONLY"
+}

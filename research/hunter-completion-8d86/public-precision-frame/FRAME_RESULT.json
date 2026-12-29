@@ -1,0 +1,1735 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "both_pair_available": 1,
+  "both_schema_valid_sectors": 3,
+  "cdpp_schema_valid_sectors": 3,
+  "certified_independent_nulls": 0,
+  "design_aggregate": {
+    "120": {
+      "contextual_candidate_pair_instances": 202,
+      "deterministic_witness_sha256": "32dd936100a4d412c90b0aefa1d3ebe148d6f13a83bb44672b3b7d7d3da1cc32",
+      "geometry_upper_sum_per_sector_pair": 9,
+      "globally_unique_TIC_geometry_witness": 9,
+      "pair_configurations": 1,
+      "unique_public_TIC_candidates": 202
+    },
+    "300": {
+      "contextual_candidate_pair_instances": 1832,
+      "deterministic_witness_sha256": "966dc0feb2c349604ef8465f8dadd954be4c304f13bbe4afe5c0ca2c82715632",
+      "geometry_upper_sum_per_sector_pair": 10,
+      "globally_unique_TIC_geometry_witness": 10,
+      "pair_configurations": 1,
+      "unique_public_TIC_candidates": 1832
+    },
+    "50": {
+      "contextual_candidate_pair_instances": 6,
+      "deterministic_witness_sha256": "c2d0ccee9a4c5a2ce3e7ba3b61411ab2333f5c662bf14057db88a5eaaa0604da",
+      "geometry_upper_sum_per_sector_pair": 4,
+      "globally_unique_TIC_geometry_witness": 4,
+      "pair_configurations": 1,
+      "unique_public_TIC_candidates": 6
+    },
+    "80": {
+      "contextual_candidate_pair_instances": 56,
+      "deterministic_witness_sha256": "8b7ae1923c339527210ed84478fac49ce230b69b88eb625a4ffd982333507703",
+      "geometry_upper_sum_per_sector_pair": 8,
+      "globally_unique_TIC_geometry_witness": 8,
+      "pair_configurations": 1,
+      "unique_public_TIC_candidates": 56
+    },
+    "800": {
+      "contextual_candidate_pair_instances": 5264,
+      "deterministic_witness_sha256": "07bfc893025ae370ed0d27c9921b1be9021a7cd3121cdb4713e7011de7b9f79c",
+      "geometry_upper_sum_per_sector_pair": 10,
+      "globally_unique_TIC_geometry_witness": 10,
+      "pair_configurations": 1,
+      "unique_public_TIC_candidates": 5264
+    }
+  },
+  "new_photometry": 0,
+  "pair_aggregates": [
+    {
+      "common_precision_and_unique_detector": 7074,
+      "common_unique_detector_assignment": 7083,
+      "depth_design": [
+        {
+          "candidate_pair_instances": 6,
+          "depth_ppm": 50,
+          "detector_edges": 4,
+          "geometry_upper": 4,
+          "unique_TIC_witness": 4
+        },
+        {
+          "candidate_pair_instances": 56,
+          "depth_ppm": 80,
+          "detector_edges": 15,
+          "geometry_upper": 8,
+          "unique_TIC_witness": 8
+        },
+        {
+          "candidate_pair_instances": 202,
+          "depth_ppm": 120,
+          "detector_edges": 17,
+          "geometry_upper": 9,
+          "unique_TIC_witness": 9
+        },
+        {
+          "candidate_pair_instances": 1832,
+          "depth_ppm": 300,
+          "detector_edges": 24,
+          "geometry_upper": 10,
+          "unique_TIC_witness": 10
+        },
+        {
+          "candidate_pair_instances": 5264,
+          "depth_ppm": 800,
+          "detector_edges": 24,
+          "geometry_upper": 10,
+          "unique_TIC_witness": 10
+        }
+      ],
+      "planned_common_TICs": 7083,
+      "precision_pair_available": true,
+      "sectors": [
+        1,
+        2
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 7423,
+      "planned_common_TICs": 7423,
+      "precision_pair_available": false,
+      "sectors": [
+        3,
+        4
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 9160,
+      "planned_common_TICs": 9160,
+      "precision_pair_available": false,
+      "sectors": [
+        5,
+        6
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 8963,
+      "planned_common_TICs": 8963,
+      "precision_pair_available": false,
+      "sectors": [
+        7,
+        8
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 9367,
+      "planned_common_TICs": 9367,
+      "precision_pair_available": false,
+      "sectors": [
+        9,
+        10
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 9188,
+      "planned_common_TICs": 9188,
+      "precision_pair_available": false,
+      "sectors": [
+        11,
+        12
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 0,
+      "planned_common_TICs": 0,
+      "precision_pair_available": false,
+      "sectors": [
+        13,
+        14
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 0,
+      "unrestricted_unique_TIC_witness": 0
+    },
+    {
+      "common_unique_detector_assignment": 11841,
+      "planned_common_TICs": 11841,
+      "precision_pair_available": false,
+      "sectors": [
+        15,
+        16
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 13,
+      "unrestricted_unique_TIC_witness": 13
+    },
+    {
+      "common_unique_detector_assignment": 9652,
+      "planned_common_TICs": 9652,
+      "precision_pair_available": false,
+      "sectors": [
+        17,
+        18
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 9458,
+      "planned_common_TICs": 9458,
+      "precision_pair_available": false,
+      "sectors": [
+        19,
+        20
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 9320,
+      "planned_common_TICs": 9320,
+      "precision_pair_available": false,
+      "sectors": [
+        21,
+        22
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 9,
+      "unrestricted_unique_TIC_witness": 9
+    },
+    {
+      "common_unique_detector_assignment": 8797,
+      "planned_common_TICs": 8797,
+      "precision_pair_available": false,
+      "sectors": [
+        23,
+        24
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 9,
+      "unrestricted_unique_TIC_witness": 9
+    },
+    {
+      "common_unique_detector_assignment": 12461,
+      "planned_common_TICs": 12461,
+      "precision_pair_available": false,
+      "sectors": [
+        25,
+        26
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 13,
+      "unrestricted_unique_TIC_witness": 13
+    },
+    {
+      "common_unique_detector_assignment": 9039,
+      "planned_common_TICs": 9039,
+      "precision_pair_available": false,
+      "sectors": [
+        27,
+        28
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 8249,
+      "planned_common_TICs": 8249,
+      "precision_pair_available": false,
+      "sectors": [
+        29,
+        30
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 7911,
+      "planned_common_TICs": 7911,
+      "precision_pair_available": false,
+      "sectors": [
+        31,
+        32
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 9,
+      "unrestricted_unique_TIC_witness": 9
+    },
+    {
+      "common_unique_detector_assignment": 8232,
+      "planned_common_TICs": 8232,
+      "precision_pair_available": false,
+      "sectors": [
+        33,
+        34
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 8720,
+      "planned_common_TICs": 8720,
+      "precision_pair_available": false,
+      "sectors": [
+        35,
+        36
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 8444,
+      "planned_common_TICs": 8444,
+      "precision_pair_available": false,
+      "sectors": [
+        37,
+        38
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 0,
+      "planned_common_TICs": 0,
+      "precision_pair_available": false,
+      "sectors": [
+        39,
+        40
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 0,
+      "unrestricted_unique_TIC_witness": 0
+    },
+    {
+      "common_unique_detector_assignment": 0,
+      "planned_common_TICs": 0,
+      "precision_pair_available": false,
+      "sectors": [
+        41,
+        42
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 0,
+      "unrestricted_unique_TIC_witness": 0
+    },
+    {
+      "common_unique_detector_assignment": 11196,
+      "planned_common_TICs": 11196,
+      "precision_pair_available": false,
+      "sectors": [
+        43,
+        44
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 13572,
+      "planned_common_TICs": 13572,
+      "precision_pair_available": false,
+      "sectors": [
+        45,
+        46
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 8620,
+      "planned_common_TICs": 8620,
+      "precision_pair_available": false,
+      "sectors": [
+        47,
+        48
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 9,
+      "unrestricted_unique_TIC_witness": 9
+    },
+    {
+      "common_unique_detector_assignment": 8880,
+      "planned_common_TICs": 8880,
+      "precision_pair_available": false,
+      "sectors": [
+        49,
+        50
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 9217,
+      "planned_common_TICs": 9217,
+      "precision_pair_available": false,
+      "sectors": [
+        51,
+        52
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 8326,
+      "planned_common_TICs": 8326,
+      "precision_pair_available": false,
+      "sectors": [
+        53,
+        54
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 3354,
+      "planned_common_TICs": 3354,
+      "precision_pair_available": false,
+      "sectors": [
+        55,
+        56
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 4322,
+      "planned_common_TICs": 4322,
+      "precision_pair_available": false,
+      "sectors": [
+        57,
+        58
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 4375,
+      "planned_common_TICs": 4375,
+      "precision_pair_available": false,
+      "sectors": [
+        59,
+        60
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 4756,
+      "planned_common_TICs": 4756,
+      "precision_pair_available": false,
+      "sectors": [
+        61,
+        62
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 4651,
+      "planned_common_TICs": 4651,
+      "precision_pair_available": false,
+      "sectors": [
+        63,
+        64
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 4500,
+      "planned_common_TICs": 4500,
+      "precision_pair_available": false,
+      "sectors": [
+        65,
+        66
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 4477,
+      "planned_common_TICs": 4477,
+      "precision_pair_available": false,
+      "sectors": [
+        67,
+        68
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 210,
+      "planned_common_TICs": 210,
+      "precision_pair_available": false,
+      "sectors": [
+        69,
+        70
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 2,
+      "unrestricted_unique_TIC_witness": 2
+    },
+    {
+      "common_unique_detector_assignment": 5291,
+      "planned_common_TICs": 5291,
+      "precision_pair_available": false,
+      "sectors": [
+        71,
+        72
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 8,
+      "unrestricted_unique_TIC_witness": 8
+    },
+    {
+      "common_unique_detector_assignment": 4150,
+      "planned_common_TICs": 4150,
+      "precision_pair_available": false,
+      "sectors": [
+        73,
+        74
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 9,
+      "unrestricted_unique_TIC_witness": 9
+    },
+    {
+      "common_unique_detector_assignment": 5430,
+      "planned_common_TICs": 5430,
+      "precision_pair_available": false,
+      "sectors": [
+        75,
+        76
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 13,
+      "unrestricted_unique_TIC_witness": 13
+    },
+    {
+      "common_unique_detector_assignment": 5363,
+      "planned_common_TICs": 5363,
+      "precision_pair_available": false,
+      "sectors": [
+        77,
+        78
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 13,
+      "unrestricted_unique_TIC_witness": 13
+    },
+    {
+      "common_unique_detector_assignment": 3925,
+      "planned_common_TICs": 3925,
+      "precision_pair_available": false,
+      "sectors": [
+        79,
+        80
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 6762,
+      "planned_common_TICs": 6762,
+      "precision_pair_available": false,
+      "sectors": [
+        81,
+        82
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 3400,
+      "planned_common_TICs": 3400,
+      "precision_pair_available": false,
+      "sectors": [
+        83,
+        84
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 7043,
+      "planned_common_TICs": 7043,
+      "precision_pair_available": false,
+      "sectors": [
+        85,
+        86
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 7914,
+      "planned_common_TICs": 7914,
+      "precision_pair_available": false,
+      "sectors": [
+        87,
+        88
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 7537,
+      "planned_common_TICs": 7537,
+      "precision_pair_available": false,
+      "sectors": [
+        89,
+        90
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 10,
+      "unrestricted_unique_TIC_witness": 10
+    },
+    {
+      "common_unique_detector_assignment": 2669,
+      "planned_common_TICs": 2669,
+      "precision_pair_available": false,
+      "sectors": [
+        91,
+        92
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 4,
+      "unrestricted_unique_TIC_witness": 4
+    },
+    {
+      "common_unique_detector_assignment": 7643,
+      "planned_common_TICs": 7643,
+      "precision_pair_available": false,
+      "sectors": [
+        93,
+        94
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 8266,
+      "planned_common_TICs": 8266,
+      "precision_pair_available": false,
+      "sectors": [
+        95,
+        96
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 3022,
+      "planned_common_TICs": 3022,
+      "precision_pair_available": false,
+      "sectors": [
+        97,
+        98
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 6,
+      "unrestricted_unique_TIC_witness": 6
+    },
+    {
+      "common_unique_detector_assignment": 5578,
+      "planned_common_TICs": 5578,
+      "precision_pair_available": false,
+      "sectors": [
+        99,
+        100
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 11,
+      "unrestricted_unique_TIC_witness": 11
+    },
+    {
+      "common_unique_detector_assignment": 7217,
+      "planned_common_TICs": 7217,
+      "precision_pair_available": false,
+      "sectors": [
+        101,
+        102
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 5336,
+      "planned_common_TICs": 5336,
+      "precision_pair_available": false,
+      "sectors": [
+        103,
+        104
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 6806,
+      "planned_common_TICs": 6806,
+      "precision_pair_available": false,
+      "sectors": [
+        105,
+        106
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    },
+    {
+      "common_unique_detector_assignment": 4454,
+      "planned_common_TICs": 4454,
+      "precision_pair_available": false,
+      "sectors": [
+        107,
+        108
+      ],
+      "target_pair_available": true,
+      "unrestricted_geometry_upper": 12,
+      "unrestricted_unique_TIC_witness": 12
+    }
+  ],
+  "plan_sha256": "7815b1468d5ff0e69640a114cf4011ffd6653a72d6160f12778bf1f7ec9e6db1",
+  "protected_access": false,
+  "scope": "PUBLIC_METADATA_FRAME_DESIGN_ONLY_NO_PROTECTED_ROSTER_NO_PHOTOMETRY",
+  "sector_aggregates": [
+    {
+      "TIC_join_count": 15889,
+      "cdpp_downloaded": true,
+      "cdpp_invalid_1h": 0,
+      "cdpp_unique_TICs": 15889,
+      "sector": 1,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 15899,
+      "target_unique_TICs": 15899,
+      "targetlist_downloaded": true
+    },
+    {
+      "TIC_join_count": 15994,
+      "cdpp_downloaded": true,
+      "cdpp_invalid_1h": 0,
+      "cdpp_unique_TICs": 15994,
+      "sector": 2,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 16000,
+      "target_unique_TICs": 16000,
+      "targetlist_downloaded": true
+    },
+    {
+      "TIC_join_count": 15993,
+      "cdpp_downloaded": true,
+      "cdpp_invalid_1h": 0,
+      "cdpp_unique_TICs": 15993,
+      "sector": 3,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 16000,
+      "target_unique_TICs": 16000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 4,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 5,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 6,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 7,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 8,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 9,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 10,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 11,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 12,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 13,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 14,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 15,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 16,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 17,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 18,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 19,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 20,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 21,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 22,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 23,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 24,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 19999,
+      "target_unique_TICs": 19999,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 25,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 26,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 27,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 28,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 29,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 30,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 31,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 32,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 33,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 34,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 35,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 36,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 37,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 38,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 39,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 40,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 41,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 42,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 43,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 44,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 45,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 46,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 47,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 48,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 49,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 50,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 51,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 52,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 53,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 54,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 55,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 20000,
+      "target_unique_TICs": 20000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 56,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 57,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 58,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 59,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 60,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 61,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12216,
+      "target_unique_TICs": 12216,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 62,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 11234,
+      "target_unique_TICs": 11234,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 63,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 11058,
+      "target_unique_TICs": 11058,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 64,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12108,
+      "target_unique_TICs": 12108,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 65,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12194,
+      "target_unique_TICs": 12194,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 66,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12816,
+      "target_unique_TICs": 12816,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 67,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 68,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 10577,
+      "target_unique_TICs": 10577,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 69,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 10545,
+      "target_unique_TICs": 10545,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 70,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12803,
+      "target_unique_TICs": 12803,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 71,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 72,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 12103,
+      "target_unique_TICs": 12103,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 73,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 10652,
+      "target_unique_TICs": 10652,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 74,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 11778,
+      "target_unique_TICs": 11778,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 75,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 11850,
+      "target_unique_TICs": 11850,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 76,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 9955,
+      "target_unique_TICs": 9955,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 77,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 9687,
+      "target_unique_TICs": 9687,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 78,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 9928,
+      "target_unique_TICs": 9928,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 79,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 11717,
+      "target_unique_TICs": 11717,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 80,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 81,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 82,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 83,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 84,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 85,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 86,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 87,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 88,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 89,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 90,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 91,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 92,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 93,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 94,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 95,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 96,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 97,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 98,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 99,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 100,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 101,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 102,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 103,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 104,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 105,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 106,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 107,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 13000,
+      "target_unique_TICs": 13000,
+      "targetlist_downloaded": true
+    },
+    {
+      "cdpp_downloaded": false,
+      "sector": 108,
+      "target_invalid_assignment_rows": 0,
+      "target_multiple_detector_or_invalid": 0,
+      "target_rows": 10802,
+      "target_unique_TICs": 10802,
+      "targetlist_downloaded": true
+    }
+  ],
+  "target_pair_available": 54,
+  "targetlist_schema_valid_sectors": 108,
+  "unrestricted_planned_geometry": {
+    "candidate_pair_instances": 361570,
+    "geometry_upper_sum_per_sector_pair": 527,
+    "globally_unique_TIC_geometry_witness": 527,
+    "unique_public_TIC_candidates": 156661,
+    "witness_sha256": "dd4e3971efddaa89091c76b053ca085afbc65a8fb20e501aa4a3fc618dc65366"
+  }
+}

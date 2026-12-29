@@ -1,0 +1,2966 @@
+{
+  "plan_sha256": "7815b1468d5ff0e69640a114cf4011ffd6653a72d6160f12778bf1f7ec9e6db1",
+  "results": [
+    {
+      "curl_exit": 28,
+      "elapsed_s": 35.015,
+      "headers_sha256": "e4e69cfbb26bceafa3d860134d2424fe30f3d7609283bf3fd970836565f5f457",
+      "http_code": "000",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:16 GMT"
+      ],
+      "sector": 1,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2018206190146-s0001-s0001-00366_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 22,
+      "elapsed_s": 6.292,
+      "headers_sha256": "f97132a85830e599ef853bb3a8dd9dbd97081fa0d58cd397991f9d0dd43833c5",
+      "http_code": "503",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:16 GMT",
+        "HTTP/2 503 ",
+        "content-type: text/html",
+        "content-length: 3907",
+        "date: Tue, 29 Dec 2026 14:22:17 GMT"
+      ],
+      "sector": 2,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2018235142537-s0002-s0002-00372_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 22,
+      "elapsed_s": 34.632,
+      "headers_sha256": "694c468786ad20df6579dbb8c9f97f26f01ead03683157dcadf2fa082d6cb368",
+      "http_code": "503",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:20 GMT",
+        "HTTP/2 503 ",
+        "content-type: text/html",
+        "content-length: 3907",
+        "date: Tue, 29 Dec 2026 14:22:51 GMT"
+      ],
+      "sector": 3,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2018263124742-s0003-s0003-00405_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 28,
+      "elapsed_s": 35.013,
+      "headers_sha256": "d2e83e2f5ce452171a2c0bc7d831d94b81b4604a8f7b96dd98c787750711e23b",
+      "http_code": "000",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:50 GMT"
+      ],
+      "sector": 4,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://archive.stsci.edu/missions/tess/catalogs/cdpp/tess2018292093535-s0004-s0004-00407_rms-cdpp.csv"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 5,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 6,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 7,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 8,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 9,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 10,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 11,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 12,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 13,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 14,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 15,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 16,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 17,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 18,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 19,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 20,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 21,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 22,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 23,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 24,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 25,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 26,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 27,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 28,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 29,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 30,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 31,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 32,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 33,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 34,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 35,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 36,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 37,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 38,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 39,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 40,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 41,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 42,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 43,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 44,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 45,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 46,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 47,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 48,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 49,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 50,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 51,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 52,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 53,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 54,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 55,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 56,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 57,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 58,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 59,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 60,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 61,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 62,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 63,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 64,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 65,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 66,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 67,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 68,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 69,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 70,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 71,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 72,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 73,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 74,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 75,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 76,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 77,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 78,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 79,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 80,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 81,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 82,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 83,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 84,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 85,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 86,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 87,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 88,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 89,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 90,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 91,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 92,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 93,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 94,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 95,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 96,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 97,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 98,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 99,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 100,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 101,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 102,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 103,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 104,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 105,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 106,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 107,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 108,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "bytes": 585057,
+      "curl_exit": 0,
+      "elapsed_s": 4.545,
+      "headers_sha256": "a1d4ef89ef7d714c48b80336b67f94cde6838fd57b4da3976af6eafdafc70e6b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:14 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:15 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 585057",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-8ed61\""
+      ],
+      "sector": 1,
+      "sha256": "baea1b11782e1fb7082e19e0677e2a0d53e5478bbc94c83b3e23385ed32acf91",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S001_v1.csv"
+    },
+    {
+      "bytes": 583330,
+      "curl_exit": 0,
+      "elapsed_s": 4.228,
+      "headers_sha256": "b5070f2bab30dcdca43273236b4671f6fd6b1fb727cd3f5198b99071df9abaa8",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:14 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:14 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 583330",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-8e6a2\""
+      ],
+      "sector": 2,
+      "sha256": "e67a035d7d1b55c85a54e725b8e69b14071ecb4e25c09e3ed10e6dee5f64531d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S002_v1.csv"
+    },
+    {
+      "bytes": 579637,
+      "curl_exit": 0,
+      "elapsed_s": 3.976,
+      "headers_sha256": "2e762d3a71b6ae6104fc27e8096d28f18e1cf0bf8ffc97e84719ac714d551935",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:18 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:18 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 579637",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-8d835\""
+      ],
+      "sector": 3,
+      "sha256": "4b323c92c1dad49eadb7c399f93c9e545986213d3807016d6d60913e15968df0",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S003_v1.csv"
+    },
+    {
+      "bytes": 723345,
+      "curl_exit": 0,
+      "elapsed_s": 4.067,
+      "headers_sha256": "6f2a1a6dfbd128b7a707dc19aba2fec64e65132829ac759972fa29a3dc5b53b8",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:18 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:19 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 723345",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b0991\""
+      ],
+      "sector": 4,
+      "sha256": "54a69172bc4387b3f032cb05b329629b2019fed2552b3ae53a4c35d72bbcc92d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S004_v1.csv"
+    },
+    {
+      "bytes": 721059,
+      "curl_exit": 0,
+      "elapsed_s": 8.144,
+      "headers_sha256": "3ef1335baff412e06bf751fe7e4b8ecf8a255ee4c2d45cd3830ffe1986d307f4",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:26 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:26 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 721059",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b00a3\""
+      ],
+      "sector": 5,
+      "sha256": "002cccee92fdbefb9936ea4635e91c78fb8f5e1d89dc05ea76fc33d808886e28",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S005_v1.csv"
+    },
+    {
+      "bytes": 725017,
+      "curl_exit": 0,
+      "elapsed_s": 7.766,
+      "headers_sha256": "a5d99dbcb555c2a7ac73c153138336e6c76e502bedffce6bc0b9c123ec9bff7f",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:26 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:26 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 725017",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b1019\""
+      ],
+      "sector": 6,
+      "sha256": "96a8a466ba7456ea521515b9d22d1e27c0f46d582e5bce5f4366c80c8ffd2665",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S006_v1.csv"
+    },
+    {
+      "bytes": 734576,
+      "curl_exit": 0,
+      "elapsed_s": 2.889,
+      "headers_sha256": "116d340ba4148a83695b8e9fe6729e70d57871434ac2f038faad88908187c8c0",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 734576",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b3570\""
+      ],
+      "sector": 7,
+      "sha256": "78144956331f6e41ba1487663532560c844930acb65f0f2d9697e6334f51a7a4",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S007_v1.csv"
+    },
+    {
+      "bytes": 735400,
+      "curl_exit": 0,
+      "elapsed_s": 2.887,
+      "headers_sha256": "bccc1ca28368cea5dfa2ced421087cc8b649d17dbeb139fde53ab722c6a10a21",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 735400",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b38a8\""
+      ],
+      "sector": 8,
+      "sha256": "951a3055b5199d5fa005df5cedc1c6144de199d3de2044c508874e94cd7820cc",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S008_v1.csv"
+    },
+    {
+      "bytes": 738868,
+      "curl_exit": 0,
+      "elapsed_s": 2.662,
+      "headers_sha256": "b7234157c86845e5a9740690588b9849a13296ae91e9b3d9c6feb2238087a41e",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:32 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:32 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 738868",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b4634\""
+      ],
+      "sector": 9,
+      "sha256": "6bceeab1e9deaed834df636113e26f8b45118108822853b80efaa2a303fb59eb",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S009_v1.csv"
+    },
+    {
+      "bytes": 741119,
+      "curl_exit": 0,
+      "elapsed_s": 2.673,
+      "headers_sha256": "4061a23b6e9a20811dbf79730471529deda7f266c5abd263ed2674fd6f9f082e",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:32 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:32 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 741119",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b4eff\""
+      ],
+      "sector": 10,
+      "sha256": "bd31c5bb5f861df26ee411b0572b18972d3f5da4cf4782b67e5f3298b3b1b2af",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S010_v1.csv"
+    },
+    {
+      "bytes": 741040,
+      "curl_exit": 0,
+      "elapsed_s": 4.421,
+      "headers_sha256": "1c94e5ad18d2a9edecf8afe30a30fcf14d6ef12c0d3c710c8cb81a8b2f3e81ef",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:36 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:36 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 741040",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b4eb0\""
+      ],
+      "sector": 11,
+      "sha256": "1b98810a78786a8bc1c9f7366feae87fdf5e71fdc9a405e4550bb9d3925ef772",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S011_v1.csv"
+    },
+    {
+      "bytes": 740965,
+      "curl_exit": 0,
+      "elapsed_s": 4.394,
+      "headers_sha256": "faf6f850d8f44cddce3d3cf1b0b5629973f3aaf561460e4156b9b1ffe939158a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:36 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:36 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 740965",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b4e65\""
+      ],
+      "sector": 12,
+      "sha256": "2bf16fdb7b8520d0fad19122a8043f9240ee379b0306c13b494b50399f5ebd2b",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S012_v1.csv"
+    },
+    {
+      "bytes": 740388,
+      "curl_exit": 0,
+      "elapsed_s": 2.59,
+      "headers_sha256": "54110ce62fad21f121e077ccc0711a6ae62f9d599970b48b12e82f53a79cc74e",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:39 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:39 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 740388",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b4c24\""
+      ],
+      "sector": 13,
+      "sha256": "b52f6334520c3e9db485f5279b56d5ca8189dfe3d48534d5b643d90f12220c5c",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S013_v1.csv"
+    },
+    {
+      "bytes": 729571,
+      "curl_exit": 0,
+      "elapsed_s": 2.549,
+      "headers_sha256": "ddd0041ce6bd1cc276c3e5b855e9935c969a28e9aedda2e643f67ea7ea1ae931",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:39 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:39 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 729571",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b21e3\""
+      ],
+      "sector": 14,
+      "sha256": "758a98097572804493704d3f427530c6bcbf94055476b00ba81dc1c265fb5a18",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S014_v1.csv"
+    },
+    {
+      "bytes": 730080,
+      "curl_exit": 0,
+      "elapsed_s": 3.977,
+      "headers_sha256": "8800582ca264d1b22caa7c032d099a8995e099000fa655b69d9b310ad6ce176a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:43 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:43 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 730080",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b23e0\""
+      ],
+      "sector": 15,
+      "sha256": "70bf8035af9252ef82bb94b0ef9f8a99bb885dea6f01f15d5ee1c5fcb06497aa",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S015_v1.csv"
+    },
+    {
+      "bytes": 731040,
+      "curl_exit": 0,
+      "elapsed_s": 3.996,
+      "headers_sha256": "446ee9728011e6f0d76da5638256e8b4c7120b6c04a51fb09f695da13ab010fa",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:43 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:43 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 731040",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b27a0\""
+      ],
+      "sector": 16,
+      "sha256": "25d595e877d23ecd2f04a400384124c61ddc441f6a3356c027232340ffbf9693",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S016_v1.csv"
+    },
+    {
+      "bytes": 721139,
+      "curl_exit": 0,
+      "elapsed_s": 2.609,
+      "headers_sha256": "e4cdef0518acc95a7ca133bf27ac25ce9059d8d3d1a9c7766522cb247fe3bf6b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:45 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:46 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 721139",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b00f3\""
+      ],
+      "sector": 17,
+      "sha256": "3755f7451e41e317fd719f7429c4643fcede26634143bbc67196dbded117275d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S017_v1.csv"
+    },
+    {
+      "bytes": 720464,
+      "curl_exit": 0,
+      "elapsed_s": 2.606,
+      "headers_sha256": "38fd2f1d391f521b7e6352431ec464d85b342a0509f5c2aec17d69e53d50544b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:45 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:45 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 720464",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-afe50\""
+      ],
+      "sector": 18,
+      "sha256": "e3ac2b671394506b9d0f2f7cebe07941ee3637ec196065b0b525c869e413b795",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S018_v1.csv"
+    },
+    {
+      "bytes": 721077,
+      "curl_exit": 0,
+      "elapsed_s": 3.863,
+      "headers_sha256": "7fa6fd257418f3c520232f9dc289f9feb80a9ee041c5e21b42d0a5fcc502469b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:49 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:49 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 721077",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b00b5\""
+      ],
+      "sector": 19,
+      "sha256": "6f7cfb128ba58d88eeddf3092acfec1b40b91e314d007241a4de3456b2c38fee",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S019_v1.csv"
+    },
+    {
+      "bytes": 726313,
+      "curl_exit": 0,
+      "elapsed_s": 3.776,
+      "headers_sha256": "5bc4e9ddbc739483e615ffa841e9f2d4795b40998071b03e50ddb4be51e5f62f",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:49 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:49 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 726313",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b1529\""
+      ],
+      "sector": 20,
+      "sha256": "55497ab8d84c8c5b2dca36fd0bdbc35f34b042256a7958f4a763ad381d80723d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S020_v1.csv"
+    },
+    {
+      "bytes": 728239,
+      "curl_exit": 0,
+      "elapsed_s": 3.366,
+      "headers_sha256": "2fe22ff9542d6db7719d7847198c1bbaf1f08a4af6b2743bd84ee22d88dc4517",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:53 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:53 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 728239",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b1caf\""
+      ],
+      "sector": 21,
+      "sha256": "d28dc72bd74d71001ecf1a7684fa5b434d11b7523b3c0a458d58e3d5db013ded",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S021_v1.csv"
+    },
+    {
+      "bytes": 728938,
+      "curl_exit": 0,
+      "elapsed_s": 3.37,
+      "headers_sha256": "7797edb76fd36e15ee284663efcce63da3a4e48e21160b8e42be0042687effb5",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:53 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:53 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 728938",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b1f6a\""
+      ],
+      "sector": 22,
+      "sha256": "21c4138a91b446293cc2bd5b79bdc1d6f1d6e94724c6da8d12edcf224582c015",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S022_v1.csv"
+    },
+    {
+      "bytes": 728535,
+      "curl_exit": 0,
+      "elapsed_s": 4.28,
+      "headers_sha256": "07a42c4c5e1901e5a4aeb750a935a86bd50f1c1ee81d46b65bd735f709105411",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:57 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:57 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 728535",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b1dd7\""
+      ],
+      "sector": 23,
+      "sha256": "74ed0c72004376cc191c2164860a4de385667170672786c71c11c691026917b1",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S023_v1.csv"
+    },
+    {
+      "bytes": 729430,
+      "curl_exit": 0,
+      "elapsed_s": 4.177,
+      "headers_sha256": "f357cf82354443365eb86ac0c4a9ad6b9d4ed857f124f7f913c6747ec581231f",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:57 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:22:57 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 729430",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b2156\""
+      ],
+      "sector": 24,
+      "sha256": "9c5688df88fecbe882c9ff40eb394cf2816326ec890a1a0622c6a6e7090c45ab",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S024_v1.csv"
+    },
+    {
+      "bytes": 726436,
+      "curl_exit": 0,
+      "elapsed_s": 2.642,
+      "headers_sha256": "ccde0fec8f895a19f89aaa5e19525e3994d0b80547c94c879ef78348d325b3e0",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:59 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:00 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 726436",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b15a4\""
+      ],
+      "sector": 25,
+      "sha256": "f80c75324a8b9ff0df4cfbf46a32c4896523c0452dbc0dfe1163754e68d65c7b",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S025_v1.csv"
+    },
+    {
+      "bytes": 727034,
+      "curl_exit": 0,
+      "elapsed_s": 2.535,
+      "headers_sha256": "ec55f56d7a492d6cf2103f5c8e036eb4c9e2a00868b7741b4d3eab672e6e03ec",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:22:59 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:00 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 727034",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b17fa\""
+      ],
+      "sector": 26,
+      "sha256": "69e57cb88f28e568d81b6dd8462531b084d948e6429123886cb4653dcd6ac234",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S026_v1.csv"
+    },
+    {
+      "bytes": 742512,
+      "curl_exit": 0,
+      "elapsed_s": 2.443,
+      "headers_sha256": "efa44c6efdbf4792dc93cf20114725a516c96d08ddd01addff3c67999571cf87",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:02 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:02 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 742512",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b5470\""
+      ],
+      "sector": 27,
+      "sha256": "b48ffc0f89a28dd3065afdcee18cae8209dc8c443c5a653c8bdc48aeacae9f1f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S027_v1.csv"
+    },
+    {
+      "bytes": 740303,
+      "curl_exit": 0,
+      "elapsed_s": 2.436,
+      "headers_sha256": "fa03aa20c40fd0597fe8633e37ccfeebe95e7b1da29f7502c22c90c89b9c8835",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:02 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:02 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 740303",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b4bcf\""
+      ],
+      "sector": 28,
+      "sha256": "01cb5b1dbbbdccef64197c6affed7faa2c2078f21ac9f2d0e41e0b37e91325d4",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S028_v1.csv"
+    },
+    {
+      "bytes": 731111,
+      "curl_exit": 0,
+      "elapsed_s": 2.676,
+      "headers_sha256": "0ac467293456896755ea7ca0e85924a399cd82f93a7a36a1f12c7953e9a5dde0",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:04 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:05 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 731111",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b27e7\""
+      ],
+      "sector": 29,
+      "sha256": "d3ca27f3770f17233a05c1281260ba52587eeb56113c767fbe629c5a983a7383",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S029_v1.csv"
+    },
+    {
+      "bytes": 727907,
+      "curl_exit": 0,
+      "elapsed_s": 2.647,
+      "headers_sha256": "1ac9fcd0cdd6a106e8f48ee0d4805df8c023b4caf54872d9df1f90f7d1eb53e8",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:04 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:05 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 727907",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b1b63\""
+      ],
+      "sector": 30,
+      "sha256": "80a13a82f666389549bb1ff18a243a762c8c2375f728d8b842615a33fa86815f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S030_v1.csv"
+    },
+    {
+      "bytes": 724180,
+      "curl_exit": 0,
+      "elapsed_s": 2.965,
+      "headers_sha256": "c151f56afd2b7f785753073d7465b910b2cd4a1c7bdf9b72d88e5c4622e85a32",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:08 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:08 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 724180",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b0cd4\""
+      ],
+      "sector": 31,
+      "sha256": "b877e6b6a11f084d8fa0295f96e23387fa857a12f26cb911abc0e79c5e73f74f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S031_v1.csv"
+    },
+    {
+      "bytes": 720833,
+      "curl_exit": 0,
+      "elapsed_s": 2.995,
+      "headers_sha256": "79570d7157c0b875ff82d9256069bccb8610471fd2e87bea420c084c9178d9a4",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:08 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:08 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 720833",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-affc1\""
+      ],
+      "sector": 32,
+      "sha256": "bce2eca8d562ad7eac293b1a9d2e4de69dbd3ba7d25a2bbceae369f436c0bfcf",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S032_v1.csv"
+    },
+    {
+      "bytes": 727087,
+      "curl_exit": 0,
+      "elapsed_s": 2.514,
+      "headers_sha256": "92de4d4eb53250db7ab7adadd444f4b83c56e375e27f1c3f921f74939d27d29d",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:10 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:10 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 727087",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b182f\""
+      ],
+      "sector": 33,
+      "sha256": "aa34e4eff87aaf58c65710f7bca57b8f53ea27c4cc3c37865b0ee7f3058294ff",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S033_v1.csv"
+    },
+    {
+      "bytes": 735917,
+      "curl_exit": 0,
+      "elapsed_s": 2.503,
+      "headers_sha256": "7ab1143a9447d02b586b6effa3bf8cc0b055a3592d1ff15ea4f0d0c73ca7dc82",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:10 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:10 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 735917",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b3aad\""
+      ],
+      "sector": 34,
+      "sha256": "3d4f8b9795e9ff2c75e222420601ec34852e12e59d38b2af719938fd7ff2ac36",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S034_v1.csv"
+    },
+    {
+      "bytes": 737255,
+      "curl_exit": 0,
+      "elapsed_s": 3.359,
+      "headers_sha256": "9f9fde7fa0c1974e03f3275629a6b7b278e7610ee5f141b9693b3518c89974ca",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:13 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:13 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 737255",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b3fe7\""
+      ],
+      "sector": 35,
+      "sha256": "2f4b616bb427d239fc47980d1164d6cb96bb31ebdec70804e12b573728ffd0ec",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S035_v1.csv"
+    },
+    {
+      "bytes": 742456,
+      "curl_exit": 0,
+      "elapsed_s": 3.328,
+      "headers_sha256": "bf889ec7f8b31cb30bcca5bd8b6d176dda590f5b3df060cabe96d953da6ed92a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:13 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:13 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 742456",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b5438\""
+      ],
+      "sector": 36,
+      "sha256": "640c19fb87634240b908b30c948ab9794294aa7f84aac564c4c4982e119d2b11",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S036_v1.csv"
+    },
+    {
+      "bytes": 743917,
+      "curl_exit": 0,
+      "elapsed_s": 2.917,
+      "headers_sha256": "409ef78e45157f499c1192390d8963166d1d3c0c3b33ffc02dc70917be9a62fe",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:16 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:16 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 743917",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b59ed\""
+      ],
+      "sector": 37,
+      "sha256": "b39e8e3949e1f2657003cc2ec369cea3080abe84dac2b9b24362e23235ba939d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S037_v1.csv"
+    },
+    {
+      "bytes": 743357,
+      "curl_exit": 0,
+      "elapsed_s": 2.909,
+      "headers_sha256": "36e66c2507dbf25d0936480a6d3858cd4abae4f6566ebc4699b6c6017b477b7b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:16 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:16 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 743357",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b57bd\""
+      ],
+      "sector": 38,
+      "sha256": "fe1ef20d8d83882934d10aa08ba9a6c416cdbe26f3e7113003385e0e91c2a440",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S038_v1.csv"
+    },
+    {
+      "bytes": 744417,
+      "curl_exit": 0,
+      "elapsed_s": 2.491,
+      "headers_sha256": "18f125bd2112b82b22af1ec84b24ca5b1ec24a6a9831ebb2b5a46d134297f730",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:19 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:19 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 744417",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b5be1\""
+      ],
+      "sector": 39,
+      "sha256": "4ca71460b20c2124dfc7f8eaf1f04482dfb69dc095d1a87904d6a1de97410089",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S039_v1.csv"
+    },
+    {
+      "bytes": 731492,
+      "curl_exit": 0,
+      "elapsed_s": 2.442,
+      "headers_sha256": "432c091f399c6fca402c0c17f86921bdc732c2e11f0069785d103992ddefd6fd",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:19 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:19 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 731492",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b2964\""
+      ],
+      "sector": 40,
+      "sha256": "7fff73f63b4864f41f67b0385cb480915aa3c9ca50adec198279c98a4cfcb0e7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S040_v1.csv"
+    },
+    {
+      "bytes": 732389,
+      "curl_exit": 0,
+      "elapsed_s": 2.201,
+      "headers_sha256": "bd8b7159f84b52ba24744ee03919825d102dbb43d7d5d3a293220771b8e3800c",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:21 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:21 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 732389",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b2ce5\""
+      ],
+      "sector": 41,
+      "sha256": "fffeb31e50cb7eb8557bed5a06241aa854589831adfbfc8eca184820fc76a544",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S041_v1.csv"
+    },
+    {
+      "bytes": 710138,
+      "curl_exit": 0,
+      "elapsed_s": 2.195,
+      "headers_sha256": "4e3cbbc4e0acd02f00c9de987ccb58c619d05bc389735f582f57f03a0f835d2b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:21 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:21 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 710138",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-ad5fa\""
+      ],
+      "sector": 42,
+      "sha256": "7edad7571e1c236a468f5b40cd6d0a72b95a9ad551b8628ab21b6033bbc08bde",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S042_v1.csv"
+    },
+    {
+      "bytes": 702897,
+      "curl_exit": 0,
+      "elapsed_s": 3.22,
+      "headers_sha256": "147260eb91eef8115f78b169de09a3c4cffc11708553161e5effc103e8181afa",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:24 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:24 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 702897",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-ab9b1\""
+      ],
+      "sector": 43,
+      "sha256": "7ab9b5a5c1cd7d283ca484c71f157d709f68d630962201eb000a577ebb084bc2",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S043_v1.csv"
+    },
+    {
+      "bytes": 713147,
+      "curl_exit": 0,
+      "elapsed_s": 3.123,
+      "headers_sha256": "045b29f4e83f54ac1966e33bc275eb46de21f87d84b331b4d613c43daf0275bb",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:24 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:24 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 713147",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-ae1bb\""
+      ],
+      "sector": 44,
+      "sha256": "65105060d353df0c25ae5aeff7286e61c69429ad8110b46f5c003e000681bcd6",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S044_v1.csv"
+    },
+    {
+      "bytes": 719449,
+      "curl_exit": 0,
+      "elapsed_s": 4.477,
+      "headers_sha256": "d1dd16cdb779e7776d289f44852de8bcc6120ace9de704f096366eaccb3217c1",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 719449",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-afa59\""
+      ],
+      "sector": 45,
+      "sha256": "92e8a780f1a81f406d6616642c499dece6d8cfca90c326d887f38dbd1d05ba36",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S045_v1.csv"
+    },
+    {
+      "bytes": 724031,
+      "curl_exit": 0,
+      "elapsed_s": 4.313,
+      "headers_sha256": "cf2baccce4a68bf18f6480a75eefbefd27619f5b04923ddafbf9523ccc09bb3a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 724031",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b0c3f\""
+      ],
+      "sector": 46,
+      "sha256": "514b1a08c058f01cd9d4af78a546d8fd135cc1303e5c00c1048f1593db4e0afc",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S046_v1.csv"
+    },
+    {
+      "bytes": 730730,
+      "curl_exit": 0,
+      "elapsed_s": 4.658,
+      "headers_sha256": "fcd40038bf71a32cff71c43e345c99a084123166490eabeaa7e360a8fa0cae5d",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:33 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:33 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 730730",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b266a\""
+      ],
+      "sector": 47,
+      "sha256": "873c4924a54d25d8c4060b2d2bf3bdb265bb7016d3af31317a40db3f1095fad7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S047_v1.csv"
+    },
+    {
+      "bytes": 730486,
+      "curl_exit": 0,
+      "elapsed_s": 4.546,
+      "headers_sha256": "52e232e81e075ca09dce8c89316b5c445022024c9d9e37a0b9b6949db6b6066e",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:33 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:33 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 730486",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b2576\""
+      ],
+      "sector": 48,
+      "sha256": "e9ace415d3919438655d02039ff958350d17603f1245c151c1a0d67bb28f978f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S048_v1.csv"
+    },
+    {
+      "bytes": 731731,
+      "curl_exit": 0,
+      "elapsed_s": 6.662,
+      "headers_sha256": "42bb6fa72789f6dc49f04e8b550123733ca0e0bf5d2061097e0fe8dcd902a10f",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:40 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:40 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 731731",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b2a53\""
+      ],
+      "sector": 49,
+      "sha256": "c705a0f4c8954a87747956c675cebaaca2acee760630d9663873a25b7f3071e7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S049_v1.csv"
+    },
+    {
+      "bytes": 731031,
+      "curl_exit": 0,
+      "elapsed_s": 6.635,
+      "headers_sha256": "ea7ca8fb48677ee453b6a132d1ede903edc5710fd9f18dc1022e39d6e988a9f5",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:40 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:40 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 731031",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b2797\""
+      ],
+      "sector": 50,
+      "sha256": "88dd8dfbdd0205bd9a982d456d43d81c32f9a041fbd73eedcdd8ba4796b1ea87",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S050_v1.csv"
+    },
+    {
+      "bytes": 729995,
+      "curl_exit": 0,
+      "elapsed_s": 4.777,
+      "headers_sha256": "ab2f25ab55c7e30fc76dc25d08bbed1046d642947660ed08e53540bf560385a6",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:44 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:45 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 729995",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b238b\""
+      ],
+      "sector": 51,
+      "sha256": "4f748a23264b0759e5c7b4cf8ddb754655ebbf98dea0c9fa92dde49eab108d3b",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S051_v1.csv"
+    },
+    {
+      "bytes": 728865,
+      "curl_exit": 0,
+      "elapsed_s": 4.705,
+      "headers_sha256": "4430fbb667d202c9a929dceff5d6acb9ab7aef5c571b3453dbdbefaa2bf5d6c5",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:44 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:45 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 728865",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-b1f21\""
+      ],
+      "sector": 52,
+      "sha256": "969bd2aa67dfbdfdf45c52b40a48e586e073cca1f6a9435f46271b518068ef4a",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S052_v1.csv"
+    },
+    {
+      "bytes": 730654,
+      "curl_exit": 0,
+      "elapsed_s": 2.896,
+      "headers_sha256": "c7433fee7ca140f601beab4b0568eef8614cb5d9f36a74de16f9078d709c97db",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:47 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:47 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 730654",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-b261e\""
+      ],
+      "sector": 53,
+      "sha256": "1990e975208895a5805810c02dfc4faf978ba270f6515a2482433f53d56da73f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S053_v1.csv"
+    },
+    {
+      "bytes": 730364,
+      "curl_exit": 0,
+      "elapsed_s": 2.772,
+      "headers_sha256": "abc5afbc5a799569433b2b19f362797fb576939d625a47f20f74a47418dad67d",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:47 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:47 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 730364",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-b24fc\""
+      ],
+      "sector": 54,
+      "sha256": "7cb7cb2c72737a3100037e49a4283d360184d8ed17bf903d2a009076da7d5a76",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S054_v1.csv"
+    },
+    {
+      "bytes": 729790,
+      "curl_exit": 0,
+      "elapsed_s": 4.344,
+      "headers_sha256": "b0eaba84867d87b07f3359a39b65a090d8d43161d12a11809f0cba27dca345d9",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:52 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:52 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 729790",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-b22be\""
+      ],
+      "sector": 55,
+      "sha256": "87e159d0e3a20b51e3ba3ada1695a9c51f94c13b2fe36569d96380421fcdcd40",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S055_v1.csv"
+    },
+    {
+      "bytes": 473900,
+      "curl_exit": 0,
+      "elapsed_s": 4.335,
+      "headers_sha256": "8b8a997a94271d959be1c763a052933d11e72b8b6f35c9e76ebfa2cb4bb1a58a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:52 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:52 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 473900",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-73b2c\""
+      ],
+      "sector": 56,
+      "sha256": "1fbc0568130af3c568fa86b3705d1f0ca0ae0de73df569e647bd2d5476057d9e",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S056_v1.csv"
+    },
+    {
+      "bytes": 468634,
+      "curl_exit": 0,
+      "elapsed_s": 5.011,
+      "headers_sha256": "ecb68147f0ee7640c1c25ceedaf2fb10f43e43240775bbff428c6e83fadd41ac",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:57 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:57 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 468634",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-7269a\""
+      ],
+      "sector": 57,
+      "sha256": "2ad31c58d1a05a9197afd132f99c19284e7771cdddadbaa4f97248647b79e5dd",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S057_v1.csv"
+    },
+    {
+      "bytes": 466590,
+      "curl_exit": 0,
+      "elapsed_s": 4.97,
+      "headers_sha256": "3c5ca3a06140eb4c42c6a0da3017ff57f66f7c7d60f244e558aac06a4c720f97",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:57 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:23:57 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 466590",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-71e9e\""
+      ],
+      "sector": 58,
+      "sha256": "00848b68bd1706a4541e8a57c90e68accf82622af94d2b74e2886b29a1a19924",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S058_v1.csv"
+    },
+    {
+      "bytes": 466709,
+      "curl_exit": 0,
+      "elapsed_s": 4.037,
+      "headers_sha256": "b7270ba4fd7180c26022ff9df15a7c9069dde7fbf835a6f71d3d548ee69839e9",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:01 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:01 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 466709",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-71f15\""
+      ],
+      "sector": 59,
+      "sha256": "fba9b6995f419121d9e9771247bbb41f47781def069d468511aae51c099dddb8",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S059_v1.csv"
+    },
+    {
+      "bytes": 470870,
+      "curl_exit": 0,
+      "elapsed_s": 4.006,
+      "headers_sha256": "73bca0296b945cc8b469e19ce32c5dada900f425650aaa569d8fc8d2d250308c",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:01 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:01 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 470870",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-72f56\""
+      ],
+      "sector": 60,
+      "sha256": "983550e82ae1ad783444be6d6cdb8eefb831599384e58ed25ae3ffada0ccc477",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S060_v1.csv"
+    },
+    {
+      "bytes": 449634,
+      "curl_exit": 0,
+      "elapsed_s": 5.847,
+      "headers_sha256": "2c3468a2db95777eb6f02ee7412c0c3d930bcc78ba3829713be445d400f9ef5a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:07 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:07 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 449634",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-6dc62\""
+      ],
+      "sector": 61,
+      "sha256": "860c99646fecbea14cc28e809f889bf0ca25b9fc7ec04696df643c3406d4b7bb",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S061_v1.csv"
+    },
+    {
+      "bytes": 414075,
+      "curl_exit": 0,
+      "elapsed_s": 5.743,
+      "headers_sha256": "26e4ec13cbe0b654add99d7c2131a031c718f17e72100e8943151438cbd76785",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:07 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:07 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 414075",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-6517b\""
+      ],
+      "sector": 62,
+      "sha256": "c1c83c5f0417ffb578e83bff005b8c24e6956ae9b97decf6d063d80bcaaa9254",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S062_v1.csv"
+    },
+    {
+      "bytes": 410857,
+      "curl_exit": 0,
+      "elapsed_s": 2.831,
+      "headers_sha256": "1905f68f7c5b133add2d2f77b545e52c7be7dd1cd8969e554baacaa0d6ee949a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:09 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:09 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 410857",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-644e9\""
+      ],
+      "sector": 63,
+      "sha256": "eb45d31ad6b928c350ab253388298697cf94736c7d35fe0ef4730b68bb4a2884",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S063_v1.csv"
+    },
+    {
+      "bytes": 450500,
+      "curl_exit": 0,
+      "elapsed_s": 2.771,
+      "headers_sha256": "267748d278f2807d6c3771d1a3b7d3072454530e9bcd23c0f2467224eea0d915",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:09 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:09 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 450500",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-6dfc4\""
+      ],
+      "sector": 64,
+      "sha256": "50f8d2be9be910892044d4832bfc7ccc12e5e44accb794e8d063003330c903f5",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S064_v1.csv"
+    },
+    {
+      "bytes": 453754,
+      "curl_exit": 0,
+      "elapsed_s": 2.797,
+      "headers_sha256": "0e888c1092d08a0dfa24709fe0fc460ff3897b4f44b4da3d92130deec1edee00",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:12 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:12 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 453754",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-6ec7a\""
+      ],
+      "sector": 65,
+      "sha256": "cea4acd771aa01d02090c307eccb57e4a42412ec00c576e8e2628fd15e599bb7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S065_v1.csv"
+    },
+    {
+      "bytes": 477651,
+      "curl_exit": 0,
+      "elapsed_s": 2.783,
+      "headers_sha256": "b2028c4b074f6dc1165378575e2b4dcaa61e0c3918ad9f161b163045a1d40b5a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:12 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:12 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 477651",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-749d3\""
+      ],
+      "sector": 66,
+      "sha256": "26c2ea9b65f85bc5f6c2e4f5f91a8e412e6cc545c53c7f770315e68f05af3379",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S066_v1.csv"
+    },
+    {
+      "bytes": 484616,
+      "curl_exit": 0,
+      "elapsed_s": 2.773,
+      "headers_sha256": "168cd354f2a89e3b765c4a87125368ccc6d0569156c31698db21c6e31a22c8fc",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:15 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:15 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 484616",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-76508\""
+      ],
+      "sector": 67,
+      "sha256": "d21733e1096f3e4c953259686b4627b39ae1fe63c6b5657355d8969fda6cf466",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S067_v1.csv"
+    },
+    {
+      "bytes": 392000,
+      "curl_exit": 0,
+      "elapsed_s": 2.631,
+      "headers_sha256": "c31d17e02c927fe566f5e278978c401434d3aaf1adfb3012c5d91e0310c97e3b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:15 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:15 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 392000",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-5fb40\""
+      ],
+      "sector": 68,
+      "sha256": "1dffdb415518cd1f37a0376cef4cb1a47a53e666fa839ae0ed6271ebd2ffecdd",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S068_v1.csv"
+    },
+    {
+      "bytes": 385549,
+      "curl_exit": 0,
+      "elapsed_s": 5.109,
+      "headers_sha256": "88c8c3589270d76865477f8f24436fa7b438d072bacf01c03d7bf23ca5c65917",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:20 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:20 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 385549",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-5e20d\""
+      ],
+      "sector": 69,
+      "sha256": "0534d038a790ab04789f5920300a7f25df9dbd465a5e1364c30f857df63bad78",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S069_v1.csv"
+    },
+    {
+      "bytes": 454154,
+      "curl_exit": 0,
+      "elapsed_s": 5.102,
+      "headers_sha256": "f92f9780fa6d1609c2df2ab592bba755701b15d6a70da7cc60548aec092b1e8a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:20 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:20 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 454154",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-6ee0a\""
+      ],
+      "sector": 70,
+      "sha256": "3cb186c0dee1a1cebfd22cc0081d873aebf56ae2c0fa9c7c2f600b7c5ed51003",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S070_v1.csv"
+    },
+    {
+      "bytes": 461074,
+      "curl_exit": 0,
+      "elapsed_s": 3.4,
+      "headers_sha256": "1e3ac04329d2735ff91aae82a3ddf06ec011a7205fb64d94198da9bfbf2a43d2",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:23 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:23 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 461074",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-70912\""
+      ],
+      "sector": 71,
+      "sha256": "d66563d5844d8a3f3724efd29e3080abee575ec15068b51e4f523ee14283c4b7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S071_v1.csv"
+    },
+    {
+      "bytes": 435626,
+      "curl_exit": 0,
+      "elapsed_s": 3.297,
+      "headers_sha256": "8632a616c3db598006af7db8a94e3f8a4f1cd68497e46bfd4a081089ed0bf4d8",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:23 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:23 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 435626",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-6a5aa\""
+      ],
+      "sector": 72,
+      "sha256": "e859047b32bb9c09df4d59a64aaa0823d3cd6f4f8a0e4687270f1fa1c3bb9853",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S072_v1.csv"
+    },
+    {
+      "bytes": 384740,
+      "curl_exit": 0,
+      "elapsed_s": 2.342,
+      "headers_sha256": "aa61c01187b640e246f92bace40db324021b774a4d603dc3044dad0c9889e66a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:26 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:26 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 384740",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-5dee4\""
+      ],
+      "sector": 73,
+      "sha256": "ab26770deae0543dbc10e81f73146a74037058a93e2ce072f26cc5e376b2cc15",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S073_v1.csv"
+    },
+    {
+      "bytes": 431723,
+      "curl_exit": 0,
+      "elapsed_s": 2.495,
+      "headers_sha256": "32a7d4b30c0e2082944b981fb5dec6bc0e9be9a0b3b256b7734a487bd6109774",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:26 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:26 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 431723",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-6966b\""
+      ],
+      "sector": 74,
+      "sha256": "6b6d78629134691c8f8bc3bf32c34028c9ab0d741d31949d620da10f895e1bc4",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S074_v1.csv"
+    },
+    {
+      "bytes": 434240,
+      "curl_exit": 0,
+      "elapsed_s": 3.109,
+      "headers_sha256": "01cf01fef668f87298d908226fc1d662d4ddaeef78aa0caac36536ae17c066f1",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 434240",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-6a040\""
+      ],
+      "sector": 75,
+      "sha256": "092641b2cf1936d2282946a00b7b64e261e670a8b2ae00a6d87e278915fdeb49",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S075_v1.csv"
+    },
+    {
+      "bytes": 365290,
+      "curl_exit": 0,
+      "elapsed_s": 2.852,
+      "headers_sha256": "dbae2f06688fd2fa2d3b83ffc3b7cdd117d90055b7b3fb50ccf4909873b0ff16",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:29 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:29 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 365290",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-592ea\""
+      ],
+      "sector": 76,
+      "sha256": "03d034a26336fd72e8064240fb1311b22780e01269b957b43745325a75fbd9ad",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S076_v1.csv"
+    },
+    {
+      "bytes": 355625,
+      "curl_exit": 0,
+      "elapsed_s": 6.269,
+      "headers_sha256": "2d9aff5292f88b88608d75e8fd5def0595962b0c7c83a09b6370847442a9accb",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:35 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:35 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 355625",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-56d29\""
+      ],
+      "sector": 77,
+      "sha256": "bdf443ab282e10930f27901460270ba4dd50db3078e2f4f26e8d62f69c188df4",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S077_v1.csv"
+    },
+    {
+      "bytes": 363267,
+      "curl_exit": 0,
+      "elapsed_s": 6.167,
+      "headers_sha256": "9bac7e981a8e6112ad21fd26eb850fef9e2a59328c848111c05749786df1109a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:35 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:35 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 363267",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-58b03\""
+      ],
+      "sector": 78,
+      "sha256": "dea9398c8020848b3dfadb2ad159dcdffc973ca6bd2f431a6f0d98fd243c7a87",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S078_v1.csv"
+    },
+    {
+      "bytes": 429089,
+      "curl_exit": 0,
+      "elapsed_s": 3.998,
+      "headers_sha256": "63db99f8e53972b64d85e74ebc16361215e439fa1c2c8f602422044e6dcd84f9",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:39 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:39 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 429089",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-68c21\""
+      ],
+      "sector": 79,
+      "sha256": "05a0a45b5ea4deec1686b863520e0500f6f9c19f1c1d285c0d70a63093da623e",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S079_v1.csv"
+    },
+    {
+      "bytes": 473153,
+      "curl_exit": 0,
+      "elapsed_s": 3.929,
+      "headers_sha256": "a666db12a67ff43e477708f02a0ee312a255c05b949c30b324e6b0f2bdd060ff",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:39 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:39 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 473153",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-73841\""
+      ],
+      "sector": 80,
+      "sha256": "6e48bff2c39efdb9f7e1741e6da17602f158320dc9e9113cb93ee224218ba7d9",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S080_v1.csv"
+    },
+    {
+      "bytes": 474596,
+      "curl_exit": 0,
+      "elapsed_s": 5.134,
+      "headers_sha256": "8b627fd9636b13be030871ff6c286758e61cdeb7c7ed500164680fc7a735e41f",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:44 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:44 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 474596",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-73de4\""
+      ],
+      "sector": 81,
+      "sha256": "a11116b4f25e77dedb66a15d739edbac963894ca937c2b9c59fcda4c5f65cc4c",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S081_v1.csv"
+    },
+    {
+      "bytes": 475983,
+      "curl_exit": 0,
+      "elapsed_s": 5.149,
+      "headers_sha256": "331963ceec636bb25ed14c2c59ebf2ad3e1515dfce3db5a4e903780a14aaf972",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:44 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:44 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 475983",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-7434f\""
+      ],
+      "sector": 82,
+      "sha256": "3145fd3da6d51cd257983de49373c36e639aeb7d3540681a50668fa49535b786",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S082_v1.csv"
+    },
+    {
+      "bytes": 476819,
+      "curl_exit": 0,
+      "elapsed_s": 3.806,
+      "headers_sha256": "c8e25f2363ba5d961b318d64d81bff6f80567ceceeaaa6c6c36b841994ee3fd5",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:48 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:48 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 476819",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-74693\""
+      ],
+      "sector": 83,
+      "sha256": "a9f7ac1f05db35419b209548870421716edf3d5c754194d4d2ec1b4ce81d51e7",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S083_v1.csv"
+    },
+    {
+      "bytes": 472617,
+      "curl_exit": 0,
+      "elapsed_s": 3.752,
+      "headers_sha256": "fa5e993a85da325e654c39d9c7e22d7048e9f46cb14006b3d7320707a544ca72",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:48 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:48 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 472617",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-73629\""
+      ],
+      "sector": 84,
+      "sha256": "52c70b927d09e0debce0cf731dd569577e1b79b382ecf7ae536c4f195dc08b6e",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S084_v1.csv"
+    },
+    {
+      "bytes": 470511,
+      "curl_exit": 0,
+      "elapsed_s": 11.52,
+      "headers_sha256": "2a4bcf3cc9e897c6237085df75d8dfc9d801854ee755e91d49c46a8f5ad0fe9a",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:59 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:59 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 470511",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-72def\""
+      ],
+      "sector": 85,
+      "sha256": "c433a338d010a540321895a10e086b70d1ca20108942f0d3e7eeb6815ae39178",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S085_v1.csv"
+    },
+    {
+      "bytes": 469736,
+      "curl_exit": 0,
+      "elapsed_s": 11.518,
+      "headers_sha256": "26796c514b41708d636c926dbf938eba5255309236cb0be3cbe2b40c873edc35",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:59 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:24:59 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 469736",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-72ae8\""
+      ],
+      "sector": 86,
+      "sha256": "daf4e8488dbb7a958257091dbc90c6c130fd0c6d2c4e7b878d2495d751f8953f",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S086_v1.csv"
+    },
+    {
+      "bytes": 475651,
+      "curl_exit": 0,
+      "elapsed_s": 3.331,
+      "headers_sha256": "7e2f2c483ec1fa84359de6077da72d7b5c2094b131306d60a5831af7c7e546db",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:03 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:03 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 475651",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-74203\""
+      ],
+      "sector": 87,
+      "sha256": "62d78fa60d131b4612a559928ce8b111f29ce97d0fbb277773a614b46ad4d4d3",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S087_v1.csv"
+    },
+    {
+      "bytes": 478713,
+      "curl_exit": 0,
+      "elapsed_s": 3.293,
+      "headers_sha256": "a97f1b4ba69ce4ce3862e9cd43025b33933cc7918e83b38499dc965cc0ce2f97",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:03 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:03 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 478713",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-74df9\""
+      ],
+      "sector": 88,
+      "sha256": "132c35f774af80b81a700121be259d6ed3c1ab36fbeddfcc9f8f95a104f58a31",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S088_v1.csv"
+    },
+    {
+      "bytes": 479553,
+      "curl_exit": 0,
+      "elapsed_s": 2.638,
+      "headers_sha256": "0197f56e66120506d586a5a2e3bf478abf00b34f7bd80c9873f07760e62d5a63",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:05 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:05 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 479553",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-75141\""
+      ],
+      "sector": 89,
+      "sha256": "0ce4e76d1600238d86decd155791eef447eed9f3a32e03291a136c67289e9102",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S089_v1.csv"
+    },
+    {
+      "bytes": 481479,
+      "curl_exit": 0,
+      "elapsed_s": 2.597,
+      "headers_sha256": "54e12be7690ba0af3e9bdc4ddf97bad187285c3436ffde9fa498c6c72b0df6b3",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:05 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:05 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 481479",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-758c7\""
+      ],
+      "sector": 90,
+      "sha256": "e75226aa191858287a116336f103a019006133171ac8cef0d9364fca9e4888de",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S090_v1.csv"
+    },
+    {
+      "bytes": 484776,
+      "curl_exit": 0,
+      "elapsed_s": 3.139,
+      "headers_sha256": "bb201c58fe4a4ffe39111f76b24ac4b424c8e292d17d556e15d41a52badc2ddb",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:08 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:08 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 484776",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-765a8\""
+      ],
+      "sector": 91,
+      "sha256": "f4af5aeafcc3f3b5cc76fe7c9379534e39e71a01c225f6ff9b602aec071b3304",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S091_v1.csv"
+    },
+    {
+      "bytes": 488214,
+      "curl_exit": 0,
+      "elapsed_s": 3.194,
+      "headers_sha256": "586cf96ec0b398ac337b371afcec970574aa656af2a2c6f90ef0dd8ab0ce4701",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:08 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:08 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 488214",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-77316\""
+      ],
+      "sector": 92,
+      "sha256": "2f0a85ba26885e8ae7e4da8c91d904779858cf8d914206c51f0f3d99370cbad9",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S092_v1.csv"
+    },
+    {
+      "bytes": 481489,
+      "curl_exit": 0,
+      "elapsed_s": 4.384,
+      "headers_sha256": "fd1df1cc720947b2ee3c729f9062db2a11d52dc6bb5030a0257c7ae3de08348d",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:13 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:13 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 481489",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-758d1\""
+      ],
+      "sector": 93,
+      "sha256": "09b042b05d4ceaf4779d31d6bc59420a82abedce3fe10ef11870edb7ca686e7b",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S093_v1.csv"
+    },
+    {
+      "bytes": 481207,
+      "curl_exit": 0,
+      "elapsed_s": 4.247,
+      "headers_sha256": "a21532280935ba9a77c780576dff3bd94b484358557ee25e49e12b74e3764244",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:13 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:13 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 481207",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-757b7\""
+      ],
+      "sector": 94,
+      "sha256": "f326aa063065a8cb5e5d1fedc890a3051c36f2586f25346a1fbd0d6bf849885e",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S094_v1.csv"
+    },
+    {
+      "bytes": 479858,
+      "curl_exit": 0,
+      "elapsed_s": 3.482,
+      "headers_sha256": "6e844a89d2a0ed07f62a68d250cd9507d6840745eeb110dafe2c07038f21a80d",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:16 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:16 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 479858",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-75272\""
+      ],
+      "sector": 95,
+      "sha256": "b69d4d4bcd697d5365dcab1d22b9159cf9afb1f7ee85ae4d881b888217058cb9",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S095_v1.csv"
+    },
+    {
+      "bytes": 476977,
+      "curl_exit": 0,
+      "elapsed_s": 3.443,
+      "headers_sha256": "a9a0e84e15c553e220d3a306d99b4f8b3a28391be68153dca0374fd4785e23c4",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:16 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:16 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 476977",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-74731\""
+      ],
+      "sector": 96,
+      "sha256": "572defc0b4c9099653c12ddccdb4aa279a893a9c9d027e60bc2ff3567e9f70a0",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S096_v1.csv"
+    },
+    {
+      "bytes": 476126,
+      "curl_exit": 0,
+      "elapsed_s": 2.628,
+      "headers_sha256": "bf60636c96e69a29f60346bb6ccf90c8274b5ebfa9bc22f926661758a29b9ec0",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:19 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:19 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 476126",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-743de\""
+      ],
+      "sector": 97,
+      "sha256": "aed95fe0d060e2f52c92a89b5141340d9c5914874677ead3bd5d95260b7f5889",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S097_v1.csv"
+    },
+    {
+      "bytes": 470439,
+      "curl_exit": 0,
+      "elapsed_s": 2.974,
+      "headers_sha256": "7c013fae4b67aec500718fd45955422dfd6f3d7b6876717e8bc9021ebc835d1e",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:19 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:19 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 470439",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-72da7\""
+      ],
+      "sector": 98,
+      "sha256": "25e2ab85fc29700b594ca9c30c3dc4672c7b2d8f6df3bc28f654db2bdf942c92",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S098_v1.csv"
+    },
+    {
+      "bytes": 485228,
+      "curl_exit": 0,
+      "elapsed_s": 2.693,
+      "headers_sha256": "549c2828c171fb607ae76b12e3564f77e8a919c62fda0307442dee8db1b61f00",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:21 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:22 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 485228",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-7676c\""
+      ],
+      "sector": 99,
+      "sha256": "39cf8d8e933bd949a7cb3aa54df7eb379afc249a458acf5098c8365d355924e9",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S099_v1.csv"
+    },
+    {
+      "bytes": 486451,
+      "curl_exit": 0,
+      "elapsed_s": 2.324,
+      "headers_sha256": "51efd64bf16ae6d7284ad7d2fbc4d1fe340f8b0fbcebe342efb6200e15830cd9",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:21 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:22 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 486451",
+        "last-modified: Tue, 29 Dec 2026 05:10:08 GMT",
+        "etag: \"6b3340b0-76c33\""
+      ],
+      "sector": 100,
+      "sha256": "ee7908bc46656d1c0370c1762c5a7a83b04c14a8d1b2fe0cf7bb0690a157d7c0",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S100_v1.csv"
+    },
+    {
+      "bytes": 489451,
+      "curl_exit": 0,
+      "elapsed_s": 2.897,
+      "headers_sha256": "469bbe9832676a26234720c772224b0af012b952f212cbdb5bec89d5c4fa1c8c",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:24 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:24 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 489451",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-777eb\""
+      ],
+      "sector": 101,
+      "sha256": "c6b227cca469c33292f3eab321088edb1145e08138f5a436ee93740433407b69",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S101_v1.csv"
+    },
+    {
+      "bytes": 491141,
+      "curl_exit": 0,
+      "elapsed_s": 2.815,
+      "headers_sha256": "9412293e10484d3e7a8f5e71bde8b58832743f25373a5556db6643775558c87b",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:24 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:24 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 491141",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-77e85\""
+      ],
+      "sector": 102,
+      "sha256": "0e7af6fc70746d86c7c460e0eb2b9813c4c8ef28b779ba89f98c2236104b9001",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S102_v1.csv"
+    },
+    {
+      "bytes": 488808,
+      "curl_exit": 0,
+      "elapsed_s": 8.737,
+      "headers_sha256": "4230ac667ba16436f2f96f8b775deefb00b911cbb350f9631949d9d879bc3b26",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:33 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:33 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 488808",
+        "last-modified: Tue, 29 Dec 2026 05:10:11 GMT",
+        "etag: \"6b3340b3-77568\""
+      ],
+      "sector": 103,
+      "sha256": "62d7110e5645ee4eb766d339dea0f8a965cc84690bc1f20d31d7b96fb0dfb62b",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S103_v1.csv"
+    },
+    {
+      "bytes": 486338,
+      "curl_exit": 0,
+      "elapsed_s": 8.738,
+      "headers_sha256": "d555fd269563075b4cae272edfbd161c4c6c6659bf108bab266ab680790d3000",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:33 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:33 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 486338",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-76bc2\""
+      ],
+      "sector": 104,
+      "sha256": "e5034ddaaf500046f0cc4b76061c2a8fef9343911d6d5e8ed9cda5f5c976f552",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S104_v1.csv"
+    },
+    {
+      "bytes": 482423,
+      "curl_exit": 0,
+      "elapsed_s": 3.814,
+      "headers_sha256": "7e69d0cd2f0ce3cab96c15e7ec31f34c24dd3c36aa5a1124fc72b4aea24529bd",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:37 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:37 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 482423",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-75c77\""
+      ],
+      "sector": 105,
+      "sha256": "33c5913544446d3e52fd181c099a966c09e58a415ed2e98d750e0c507db49a69",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S105_v1.csv"
+    },
+    {
+      "bytes": 477565,
+      "curl_exit": 0,
+      "elapsed_s": 3.673,
+      "headers_sha256": "1e6ac425f3cf9b4a073b6626957429768177cbaaa8fc83973e076dd2bcee12d9",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:37 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:37 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 477565",
+        "last-modified: Tue, 29 Dec 2026 05:10:09 GMT",
+        "etag: \"6b3340b1-7497d\""
+      ],
+      "sector": 106,
+      "sha256": "dc8eb3f1d0777a907da6ba36e7d136bb5ed57e96b6f6eaedb049bbde3b34e14a",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S106_v1.csv"
+    },
+    {
+      "bytes": 473121,
+      "curl_exit": 0,
+      "elapsed_s": 3.942,
+      "headers_sha256": "385bdf6688b75d4d504e6211a1063916513dc6fd4ac6def602de01c16fa2e224",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:41 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:41 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 473121",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-73821\""
+      ],
+      "sector": 107,
+      "sha256": "b03ff304e6fc2a1353512a7aeca19afe77dde8067df6695f46af7c9bfbf2c498",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S107_v1.csv"
+    },
+    {
+      "bytes": 395049,
+      "curl_exit": 0,
+      "elapsed_s": 3.757,
+      "headers_sha256": "6087498e9c186fdb139f37f902e4b1cec347515b3b4342dfc50f0242cb28e0e0",
+      "http_code": "200",
+      "provider": "targetlist",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:41 GMT",
+        "HTTP/2 200 ",
+        "date: Tue, 29 Dec 2026 14:25:41 GMT",
+        "content-type: application/octet-stream",
+        "content-length: 395049",
+        "last-modified: Tue, 29 Dec 2026 05:10:10 GMT",
+        "etag: \"6b3340b2-60729\""
+      ],
+      "sector": 108,
+      "sha256": "0f9e31c61c3bf4fdc808238672bf6b81a70c55534be2598b24486ad3f8c48e3d",
+      "status": "DOWNLOADED",
+      "url": "https://tess.mit.edu/public/target_lists/2m/all_targets_S108_v1.csv"
+    }
+  ],
+  "scope": "PUBLIC_METADATA_FRAME_DESIGN_ONLY_NO_PROTECTED_ROSTER_NO_PHOTOMETRY"
+}

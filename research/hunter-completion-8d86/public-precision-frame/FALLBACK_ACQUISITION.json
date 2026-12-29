@@ -1,0 +1,641 @@
+{
+  "plan_sha256": "61cba94c4c959b1f29fcf49be23707ba05205f10355b29a01ce09999067bb6da",
+  "results": [
+    {
+      "bytes": 2131092,
+      "curl_exit": 0,
+      "elapsed_s": 18.104,
+      "headers_sha256": "72f5398a97ebc68c318a9c59415ff80a27e2f505dbe511eadb47b0c69f46e06b",
+      "http_code": "200",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:51 GMT",
+        "HTTP/2 200 ",
+        "content-type: text/csv",
+        "content-length: 2131092",
+        "date: Tue, 29 Dec 2026 14:24:03 GMT",
+        "last-modified: Fri, 04 Apr 2025 21:44:37 GMT",
+        "etag: \"208494-631facaf67b40\""
+      ],
+      "sector": 1,
+      "sha256": "2a5e60f02fbea429857338372c5a6f4056115209dc2e4dfc358210643f3d6bb2",
+      "status": "DOWNLOADED",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018206190146-s0001-s0001-00366_rms-cdpp.csv"
+    },
+    {
+      "bytes": 2139174,
+      "curl_exit": 0,
+      "elapsed_s": 5.538,
+      "headers_sha256": "2be155bae160301b14323683339c57a9a76761b15240745a3348d6dd306b79ea",
+      "http_code": "200",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:51 GMT",
+        "HTTP/2 200 ",
+        "content-type: text/csv",
+        "content-length: 2139174",
+        "date: Tue, 29 Dec 2026 14:23:51 GMT",
+        "last-modified: Fri, 04 Apr 2025 21:44:44 GMT",
+        "etag: \"20a426-631facb614b00\""
+      ],
+      "sector": 2,
+      "sha256": "76ccd8bca8a49a7430267e58c291b59bf42a7985326708e36291d1f3bafa6c3d",
+      "status": "DOWNLOADED",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018235142537-s0002-s0002-00372_rms-cdpp.csv"
+    },
+    {
+      "bytes": 2141707,
+      "curl_exit": 0,
+      "elapsed_s": 34.095,
+      "headers_sha256": "8e59b94ea75097f37be49ea46e0da5f22ed9021b888aa5e9f306377e97661a6f",
+      "http_code": "200",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:23:56 GMT",
+        "HTTP/2 200 ",
+        "content-type: text/csv",
+        "content-length: 2141707",
+        "date: Tue, 29 Dec 2026 14:24:25 GMT",
+        "last-modified: Fri, 04 Apr 2025 21:44:51 GMT",
+        "etag: \"20ae0b-631facbcc1ac0\""
+      ],
+      "sector": 3,
+      "sha256": "9678ff6ea6a33afdef5068476ab1a8a3485330f05abec66c1063fbabb449fa53",
+      "status": "DOWNLOADED",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018263124742-s0003-s0003-00405_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 28,
+      "elapsed_s": 35.017,
+      "headers_sha256": "5f82e106803cfb87db032a4646996b5106d47fd494dae42d5d7207a981d10d3a",
+      "http_code": "000",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:12 GMT"
+      ],
+      "sector": 4,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018292093535-s0004-s0004-00407_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 22,
+      "elapsed_s": 34.068,
+      "headers_sha256": "9075c70e97e9eab7f69b738fe480b716ff08578c69e1cbbd7dccd4ff11aed580",
+      "http_code": "503",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:31 GMT",
+        "HTTP/2 503 ",
+        "content-type: text/html",
+        "content-length: 3907",
+        "date: Tue, 29 Dec 2026 14:25:02 GMT"
+      ],
+      "sector": 5,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018319112537-s0005-s0005-00413_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 28,
+      "elapsed_s": 35.013,
+      "headers_sha256": "1febbb0e74a70ad40a7a56a9cb08efe534f227a599e91d3dffdf2aad7436e296",
+      "http_code": "000",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:24:43 GMT"
+      ],
+      "sector": 6,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2018349182740-s0006-s0006-00415_rms-cdpp.csv"
+    },
+    {
+      "curl_exit": 22,
+      "elapsed_s": 34.017,
+      "headers_sha256": "13a70a3efc5918898a1ef2b533401a0e71ceb2bd244343d8f3030cc4311c1c4d",
+      "http_code": "503",
+      "provider": "cdpp",
+      "safe_response_headers": [
+        "HTTP/1.1 200 OK",
+        "date: Tue, 29 Dec 2026 14:25:05 GMT",
+        "HTTP/2 503 ",
+        "content-type: text/html",
+        "content-length: 3907",
+        "date: Tue, 29 Dec 2026 14:25:35 GMT"
+      ],
+      "sector": 7,
+      "status": "UNAVAILABLE_OR_INVALID",
+      "url": "https://stdatu.stsci.edu/missions/tess/catalogs/cdpp/tess2019008025933-s0007-s0007-00396_rms-cdpp.csv"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 8,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 9,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 10,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 11,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 12,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 13,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 14,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 15,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 16,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 17,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 18,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 19,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 20,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 21,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 22,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 23,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 24,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 25,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 26,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 27,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 28,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 29,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 30,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 31,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 32,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 33,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 34,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 35,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 36,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 37,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 38,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 39,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 40,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 41,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 42,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 43,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 44,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 45,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 46,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 47,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 48,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 49,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 50,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 51,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 52,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 53,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 54,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 55,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 56,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 57,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 58,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 59,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 60,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 61,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 62,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 63,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 64,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 65,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 66,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 67,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 68,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 69,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 70,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 71,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 72,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 73,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 74,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 75,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 76,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 77,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 78,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 79,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 80,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 81,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 82,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 83,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 84,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 85,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 86,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 87,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 88,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 89,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 90,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 91,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 92,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 93,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 94,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 95,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 96,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 97,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 98,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 99,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 100,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 101,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 102,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 103,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 104,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 105,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 106,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 107,
+      "status": "DEFERRED_PROVIDER_STOP"
+    },
+    {
+      "provider": "cdpp",
+      "sector": 108,
+      "status": "DEFERRED_PROVIDER_STOP"
+    }
+  ],
+  "scope": "DISTINCT_OFFICIAL_MAST_MIRROR_FALLBACK_METADATA_ONLY"
+}
