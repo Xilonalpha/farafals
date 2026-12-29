@@ -1,0 +1,137 @@
+{
+  "FAP": null,
+  "NASA_transiting_host_corrob_events": 1367,
+  "NASA_transiting_host_corrob_hosts": 1227,
+  "all_CP_KP_rows": 1438,
+  "all_complete": {
+    "cross_half_hosts": 939,
+    "detector_upper": 604,
+    "distinct_detector_pair_edges": 11108,
+    "distinct_host_witness": 472,
+    "events": 1420,
+    "exact_geometry_and_distinct_host_maximum_proven": false,
+    "hosts": 1280,
+    "native_ge2_hosts": 1138
+  },
+  "by_depth": {
+    "120-<300": {
+      "cross_half_hosts": 34,
+      "detector_upper": 143,
+      "distinct_detector_pair_edges": 2606,
+      "distinct_host_witness": 33,
+      "events": 52,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 43,
+      "native_ge2_hosts": 43
+    },
+    "300-<800": {
+      "cross_half_hosts": 143,
+      "detector_upper": 326,
+      "distinct_detector_pair_edges": 6055,
+      "distinct_host_witness": 135,
+      "events": 180,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 164,
+      "native_ge2_hosts": 159
+    },
+    "50-<80": {
+      "cross_half_hosts": 0,
+      "detector_upper": 0,
+      "distinct_host_witness": 0,
+      "events": 0,
+      "hosts": 0,
+      "native_ge2_hosts": 0
+    },
+    "80-<120": {
+      "cross_half_hosts": 5,
+      "detector_upper": 40,
+      "distinct_detector_pair_edges": 639,
+      "distinct_host_witness": 5,
+      "events": 5,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 5,
+      "native_ge2_hosts": 5
+    },
+    "<50": {
+      "cross_half_hosts": 0,
+      "detector_upper": 0,
+      "distinct_host_witness": 0,
+      "events": 0,
+      "hosts": 0,
+      "native_ge2_hosts": 0
+    },
+    ">=800": {
+      "cross_half_hosts": 751,
+      "detector_upper": 578,
+      "distinct_detector_pair_edges": 9825,
+      "distinct_host_witness": 405,
+      "events": 1106,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 1038,
+      "native_ge2_hosts": 913
+    }
+  },
+  "by_period": {
+    "0.6-<2": {
+      "cross_half_hosts": 121,
+      "detector_upper": 273,
+      "distinct_detector_pair_edges": 3504,
+      "distinct_host_witness": 108,
+      "events": 165,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 165,
+      "native_ge2_hosts": 147
+    },
+    "2-<8": {
+      "cross_half_hosts": 537,
+      "detector_upper": 536,
+      "distinct_detector_pair_edges": 8283,
+      "distinct_host_witness": 329,
+      "events": 787,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 758,
+      "native_ge2_hosts": 662
+    },
+    "<0.6": {
+      "cross_half_hosts": 20,
+      "detector_upper": 62,
+      "distinct_detector_pair_edges": 886,
+      "distinct_host_witness": 20,
+      "events": 24,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 24,
+      "native_ge2_hosts": 23
+    },
+    ">=8": {
+      "cross_half_hosts": 287,
+      "detector_upper": 438,
+      "distinct_detector_pair_edges": 8603,
+      "distinct_host_witness": 229,
+      "events": 391,
+      "exact_geometry_and_distinct_host_maximum_proven": false,
+      "hosts": 343,
+      "native_ge2_hosts": 326
+    }
+  },
+  "certified_independent_controls": 0,
+  "cohort_selected": false,
+  "complete_geometry_rows": 1420,
+  "complete_hosts": 1280,
+  "host_corrob_only": {
+    "cross_half_hosts": 909,
+    "detector_upper": 601,
+    "distinct_detector_pair_edges": 11067,
+    "distinct_host_witness": 463,
+    "events": 1367,
+    "exact_geometry_and_distinct_host_maximum_proven": false,
+    "hosts": 1227,
+    "native_ge2_hosts": 1096
+  },
+  "missing_required_positive_period_depth_duration": 18,
+  "native_join_unresolved_rows": 0,
+  "outside_original_fixed_shape_duration_geometry": 0,
+  "photometry_downloads": 0,
+  "plan_sha256": "51fab275183d2f311b7defb09ac0c33b1776d5dcc218ff237178a0c8ae0d9cc2",
+  "protected_roster_access": false,
+  "scope": "PUBLIC_CONFIRMED_TRANSIT_SENSITIVITY_FRAME_CAPACITY_ONLY"
+}

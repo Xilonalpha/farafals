@@ -1,0 +1,40 @@
+{
+  "FAP": null,
+  "protectedAccess": false,
+  "result": {
+    "120-<300": {
+      "checked_triples": 3317,
+      "denominator": 1000000,
+      "dual_verified": true,
+      "independent_optimum_certificate": true,
+      "integer_upper": 33,
+      "lp_status": 0,
+      "nonzero_dual_weights": 33,
+      "rational_dual_numerator": 33000000,
+      "verified_feasible": 33
+    },
+    "300-<800": {
+      "checked_triples": 12159,
+      "denominator": 1000000,
+      "dual_verified": true,
+      "independent_optimum_certificate": true,
+      "integer_upper": 139,
+      "lp_status": 0,
+      "nonzero_dual_weights": 139,
+      "rational_dual_numerator": 139000000,
+      "verified_feasible": 139
+    },
+    "all": {
+      "checked_triples": 39953,
+      "denominator": 1000000,
+      "dual_verified": true,
+      "independent_optimum_certificate": true,
+      "integer_upper": 511,
+      "lp_status": 0,
+      "nonzero_dual_weights": 511,
+      "rational_dual_numerator": 511000011,
+      "verified_feasible": 511
+    }
+  },
+  "scope": "PUBLIC_POSITIVE_CONTROL_RESOURCE_DUAL_CERTIFICATE_NOT_INDEPENDENCE"
+}

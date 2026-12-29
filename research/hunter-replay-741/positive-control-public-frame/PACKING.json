@@ -1,0 +1,33 @@
+{
+  "FAP": null,
+  "photometry_downloads": 0,
+  "plan_sha256": "5b3332d4bc6c72d97affdbcb9b299c99d4acaeeb32091215360058e98d4fc227",
+  "protectedAccess": false,
+  "result": {
+    "120-<300": {
+      "exact_optimum": true,
+      "gap": 0.0,
+      "integer_upper_bound": 33,
+      "solver_status": 0,
+      "triples": 3317,
+      "verified_feasible": 33
+    },
+    "300-<800": {
+      "exact_optimum": true,
+      "gap": 0.0,
+      "integer_upper_bound": 139,
+      "solver_status": 0,
+      "triples": 12159,
+      "verified_feasible": 139
+    },
+    "all": {
+      "exact_optimum": true,
+      "gap": 0.0,
+      "integer_upper_bound": 511,
+      "solver_status": 0,
+      "triples": 39953,
+      "verified_feasible": 511
+    }
+  },
+  "scope": "PUBLIC_POSITIVE_CONTROL_3WAY_PACKING_NOT_INDEPENDENCE"
+}

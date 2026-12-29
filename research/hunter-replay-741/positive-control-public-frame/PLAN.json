@@ -1,0 +1,8 @@
+{
+  "scope": "PUBLIC_CONFIRMED_TRANSIT_SENSITIVITY_FRAME_CAPACITY_ONLY",
+  "purpose": "Evaluate an outcome-blind prospective positive-control frame for comparing fixed A-only refinements. Not a null cohort or a selection for photometry.",
+  "event_rule": "All public ExoFOP TOI event declarations CP/KP with finite positive period, duration, depth; separately mark exact TIC host in NASA confirmed-transiting PSCompPars snapshot. This is host corroboration, not orbital association or source identity proof. No epoch time-scale assumption.",
+  "strata": "Depth ppm <50, 50 to <80, 80 to <120, 120 to <300, 300 to <800, >=800. Period <0.6, 0.6 to <2, 2 to <8, >=8 days. Descriptive only. No gate change.",
+  "geometry": "Use all 100 pinned native 120-second index shards and prior 108 public planned detector metadata; select no actual public roster here. Chronological halves S1-54 and S55-100. Per stratum count hosts and exact maximum matching of detector vertices; calculate a distinct-TIC witness cardinality only. No protected roster or photometry access, no private source queries. Candidate event labels not a proof of current observation or independence.",
+  "pins": {"toi":"82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314","ps_composite":"88b7aa5efe3a206ee5829ae903e07c68ec8579d4136e618d2692f23307702850","native_acquisition":"b902bf8a18b182dd8822dbf551a250a7b08b47bde445e6086f73815632cf94f4"}
+}
