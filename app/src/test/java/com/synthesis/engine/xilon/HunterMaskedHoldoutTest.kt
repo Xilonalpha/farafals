@@ -61,4 +61,39 @@ class HunterMaskedHoldoutTest {
             }
         }
     }
+    @Test fun researchObserverRecordsOnlyExistingVisitedGateCalls() {
+        val receipts=linkedMapOf<String,SectorCheck>()
+        val counts=linkedMapOf<Pair<String,Int>,MutableList<HunterGateWindowMeasurement>>()
+        val observer=object:HunterMaskedHoldout.GateObserver {
+            override fun retain(route:String,phase:Int,value:HunterGateWindowMeasurement) {
+                counts.getOrPut(route to phase){mutableListOf()}.add(value)
+            }
+            override fun complete(route:String,rows:List<RawFitsCadence>,epoch:Double,result:SectorCheck) {
+                assertNull(receipts.put(route,result))
+                for(phase in listOf(0,25,50,75)) {
+                    val values=counts[route to phase].orEmpty()
+                    val ctl=result.controls.singleOrNull { it.percent==phase }
+                    val covered=if(phase==0)result.covered else ctl?.covered
+                    val supported=if(phase==0)result.supported else ctl?.hits
+                    if(values.isNotEmpty()){
+                        assertEquals(covered,values.count{it.rows>=2})
+                        assertEquals(supported,values.count{it.supported})
+                    }
+                }
+            }
+        }
+        val rows=artificial()
+        val expected=evaluate(rows)
+        val actual=HunterMaskedHoldout.evaluate(rows,epoch,period,hours,depth,true,{true},observer,{})
+        assertEquals(expected,actual)
+        assertTrue(actual.applied)
+        assertEquals(listOf("BASELINE","MASKED_PRIMARY","MASKED_CONTROL_25","MASKED_CONTROL_50",
+            "MASKED_CONTROL_75","BASELINE_EXTRA_125","MASKED_EXTRA_125"),receipts.keys.toList())
+        assertEquals(actual.baseline,receipts["BASELINE"])
+        receipts.clear();counts.clear()
+        val early=HunterMaskedHoldout.evaluate(rows,epoch,period,hours,depth,false,{true},observer,{})
+        assertEquals(evaluate(rows,false),early)
+        assertEquals(listOf("BASELINE"),receipts.keys.toList())
+    }
+
 }

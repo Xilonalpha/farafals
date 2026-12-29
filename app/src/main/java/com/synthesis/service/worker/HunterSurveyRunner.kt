@@ -1648,15 +1648,64 @@ internal class HunterSurveyRunner @Inject constructor(
             }
             // Use the frozen A timing and original admitted B FITS errors only on
             // the validated review scope; residual and multisector paths are unchanged.
+            // Actual gate operand custody for fixed direct and masked paths.
+            // Reuse the existing streamed series identity writer under a distinct domain.
+            fun bindGateCapture(capture:HunterFixedBGateCapture,result:SectorCheck,route:String,
+                points:List<RawFitsCadence>,epoch:Double,period:Double,hours:Double,depth:Double,
+                check:()->Unit):JSONObject {
+                val domain="HUNTER_FIXED_GATE_RESEARCH_V1:$route:${epoch.toRawBits()}:${hours.toRawBits()}:${depth.toRawBits()}"
+                val series=HunterBlsCheckpoint.identity(domain,pass,period,period,1,points,checkActive=check)
+                return capture.receipt(result)
+                    .put("scope",if(route=="COHERENT_FIXED_A") "ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP" else "ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")
+                    .put("route",route).put("gateStatus",result.status)
+                    .put("epochBits",epoch.toRawBits().toString()).put("periodBits",period.toRawBits().toString())
+                    .put("durationHoursBits",hours.toRawBits().toString()).put("relativeDepthBits",depth.toRawBits().toString())
+                    .put("inputSeriesSha256",series.joinToString(""){ "%02x".format(it) })
+                    .put("inputSeriesScope","REUSED_IDENTITY_WRITER_FIXED_GATE_DOMAIN_NOT_A_BLS_GRID")
+                    .put("inputRows",points.size)
+            }
+            fun directGate(route:String,points:List<RawFitsCadence>,epoch:Double,period:Double,
+                hours:Double,depth:Double,check:()->Unit):Pair<SectorCheck,JSONObject?> {
+                val cap=if(state.researchCapture!=null)HunterFixedBGateCapture() else null
+                val result=predictSector(points,epoch,period,hours,depth,cap?.let { c -> { phase,value -> c.retain(phase,value) } })
+                return result to cap?.let { bindGateCapture(it,result,route,points,epoch,period,hours,depth,check) }
+            }
+            val maskedGateReceipts=java.util.IdentityHashMap<HunterMaskedHoldout.Review,JSONObject>()
             fun maskedHoldout(period: Double, epoch: Double, hours: Double, depth: Double,
-                              independent: List<RawFitsCadence>, check: () -> Unit): HunterMaskedHoldout.Review =
-                HunterMaskedHoldout.evaluate(independent,epoch,period,hours,depth,
+                              independent: List<RawFitsCadence>, check: () -> Unit): HunterMaskedHoldout.Review {
+                val captures=linkedMapOf<String,HunterFixedBGateCapture>()
+                val receipts=linkedMapOf<String,JSONObject>()
+                val observer=if(state.researchCapture!=null)object:HunterMaskedHoldout.GateObserver {
+                    override fun retain(route:String,phase:Int,value:com.synthesis.engine.xilon.HunterGateWindowMeasurement) {
+                        check()
+                        require(route !in receipts)
+                        captures.getOrPut(route){HunterFixedBGateCapture()}.retain(phase,value)
+                    }
+                    override fun complete(route:String,rows:List<RawFitsCadence>,epoch:Double,result:SectorCheck) {
+                        require(route !in receipts)
+                        receipts[route]=bindGateCapture(captures.remove(route)?:HunterFixedBGateCapture(),
+                            result,route,rows,epoch,period,hours,depth,check)
+                    }
+                } else null
+                val review=HunterMaskedHoldout.evaluate(independent,epoch,period,hours,depth,
                     native && pass == 1 && holdout.sectors.size == 1 &&
                         holdout.sectors.single().observation.excludedErrors == 0,
                     morphologyPass = { b ->
                         val shape = engine.computeOddEvenAndSecondary(b,period,epoch,hours)
                         PlanetHunterPolicy.passesVeto(shape.oddEvenSigmaDiff,shape.secondarySnr)
-                    }, checkActive = check)
+                    }, observer=observer, checkActive = check)
+                if(observer!=null) {
+                    require(captures.isEmpty() && "BASELINE" in receipts)
+                    val routes=listOf("BASELINE","MASKED_PRIMARY","MASKED_CONTROL_25","MASKED_CONTROL_50",
+                        "MASKED_CONTROL_75","BASELINE_EXTRA_125","MASKED_EXTRA_125")
+                    require(receipts.keys.all { it in routes })
+                    maskedGateReceipts[review]=JSONObject().put("scope","ACTUAL_MASKED_GATE_VISITS_NOT_FAP")
+                        .put("status",review.status).put("calibrationEligible",false)
+                        .put("routes",org.json.JSONArray(routes.map { route -> receipts[route] ?:
+                            JSONObject().put("route",route).put("status","NOT_VISITED_BY_EXISTING_SHORT_CIRCUIT") }))
+                }
+                return review
+            }
 
             fun maskedReceipt(review: HunterMaskedHoldout.Review): JSONObject {
                 fun describe(s: SectorCheck) = JSONObject().put("status",s.status)
@@ -1671,6 +1720,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     })).put("extraControl",review.extraControl?.let { ctl ->
                         JSONObject().put("phase",ctl.phase).put("covered",ctl.covered).put("hits",ctl.hits)
                     } ?: JSONObject.NULL).put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                    .also { json -> maskedGateReceipts[review]?.let { json.put("researchGateWindowEvidence",it) } }
             }
 
             // Native discovery campaigns cover a separate short band without changing
@@ -1888,7 +1938,7 @@ internal class HunterSurveyRunner @Inject constructor(
                 // Even a censored A trial can have useful blinded B evidence. No change
                 // to the admission gate or candidate/notification classification.
                 bls.diagnosticBox?.let { box ->
-                    val h = predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
+                    val (h,gateEvidence) = directGate("STANDARD_DIAGNOSTIC_B",availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6,ensureCurrent)
                     val av = engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
                     val bv = engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
                     trace.put("transitCoverageReview", coverageReview(box.periodDays,box.epochBtjd,box.durationHours,ensureCurrent))
@@ -1897,7 +1947,8 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("supported",h.supported).put("control",h.control)
                         .put("A_morphologyPass",PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr))
                         .put("B_morphologyPass",PlanetHunterPolicy.passesVeto(bv.oddEvenSigmaDiff,bv.secondarySnr))
-                        .put("pooledConditionalEvidence",pooledEvidence(box.periodDays,box.epochBtjd,box.durationHours,residualA,availableB,ensureCurrent)))
+                        .put("pooledConditionalEvidence",pooledEvidence(box.periodDays,box.epochBtjd,box.durationHours,residualA,availableB,ensureCurrent))
+                        .also { json -> gateEvidence?.let { json.put("B_gateWindowEvidence",it) } })
                 }
                 // Ranking and trial shape depend only on A; B only scores a frozen box.
                 val periods = bls.shadowRegionTrials
@@ -1969,7 +2020,7 @@ internal class HunterSurveyRunner @Inject constructor(
                     if(denseCount==denseWindow.gridPoints && box!=null) {
                         val reviewContext=currentCoroutineContext()
                         val checked={reviewContext.ensureActive();state.checkActive()}
-                        val h=predictSector(availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6)
+                        val (h,gateEvidence)=directGate("DENSE_FIXED_B",availableB,box.epochBtjd,box.periodDays,box.durationHours,box.depthPpm/1e6,checked)
                         val av=engine.computeOddEvenAndSecondary(residualA,box.periodDays,box.epochBtjd,box.durationHours)
                         val bv=engine.computeOddEvenAndSecondary(availableB,box.periodDays,box.epochBtjd,box.durationHours)
                         val aVeto=PlanetHunterPolicy.passesVeto(av.oddEvenSigmaDiff,av.secondarySnr)
@@ -1981,6 +2032,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("A_morphologyPass",aVeto).put("B_morphologyPass",bVeto)
                             .put("jointControlStack",jointControlEvidence(box.periodDays,box.epochBtjd,box.durationHours,box.depthPpm/1e6,checked))
                             .put("fapStatus","UNAVAILABLE_NOT_ESTIMATED")
+                        gateEvidence?.let { receipt.put("B_gateWindowEvidence",it) }
                         retainPassReview(receipt,"DENSE_PHASE_FIXED_B_REVIEW")
                     } else state.analysisTrace.note("DENSE_PHASE_FIXED_B_REVIEW",
                         if(denseCount==denseWindow.gridPoints)"NO_ESTIMABLE_NOMINATION" else "GRID_NOT_COMPLETE",
@@ -2052,7 +2104,7 @@ internal class HunterSurveyRunner @Inject constructor(
                         val epoch = box.midTransitBtjd
                         val hours = box.durationDays * 24
                         val depth = box.commonDepth
-                        val ac = predictSector(residualA, epoch, period, hours, depth)
+                        val (ac,gateEvidenceA) = directGate("COHERENT_FIXED_A",residualA,epoch,period,hours,depth,::checkCoherent)
                         val shapeA = engine.computeOddEvenAndSecondary(residualA, period, epoch, hours)
                         val aVeto = PlanetHunterPolicy.passesVeto(shapeA.oddEvenSigmaDiff, shapeA.secondarySnr)
                         val aQualified = HunterResiduals.coveragePass(1, ac.supported) && aVeto &&
@@ -2063,6 +2115,7 @@ internal class HunterSurveyRunner @Inject constructor(
                             .put("conditionalWhiteImprovementNotSde", box.improvement)
                             .put("A_supported", ac.supported).put("A_covered", ac.covered)
                             .put("A_morphologyPass", aVeto).put("A_seedQualifiedReview", aQualified)
+                        gateEvidenceA?.let { nomination.put("A_gateWindowEvidence",it) }
                         // Seal the A-only nomination even when B subsequently cannot
                         // be checked. The linked second receipt may not refit it.
                         val frozen = retainPassReview(nomination, "COHERENT_A_ONLY_NOMINATION")
@@ -2261,7 +2314,8 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("thirdAliasConflictResult",aliasEvaluation ?: JSONObject.NULL)
                 .put("thirdAliasScope","SHORT_CIRCUIT_POLICY_RESULT_NOT_ALL_OFFSETS_CERTIFIED")
                 .put("B_phaseControls",fixedRankHoldoutControls(held))
-                .put("gateFailure",failure?.encode() ?: JSONObject.NULL))
+                .put("gateFailure",failure?.encode() ?: JSONObject.NULL)
+                .also { json -> maskedGateReceipts[maskedReview]?.let { json.put("B_researchGateWindowEvidence",it) } })
             val firstHoldoutSector = holdout.sectors.minOf { it.product.sector }
             val maskEligibleMatches = trustedMatches.filter { (event, _) ->
                 HunterWindowEvidence.catalogFitPredatesHoldout(event.fitLastSector, firstHoldoutSector)

@@ -66,12 +66,31 @@ internal object HunterMaskedHoldout {
     /** Do not re-normalize residual-pass rows or multi-sector/mixed-cadence populations here.
      * Callers explicitly vouch for a single verified first-pass 120s PDCSAP product.
      * Return old strict evidence unless the fixed-mask method satisfies every gate. */
+    // Optional research observer receives only actually visited gate calls.
+    // The existing ordinary overload preserves the previous evaluation path.
+    interface GateObserver {
+        fun retain(route: String, phase: Int, value: HunterGateWindowMeasurement)
+        fun complete(route: String, rows: List<RawFitsCadence>, epoch: Double, result: SectorCheck)
+    }
+
     fun evaluate(rows: List<RawFitsCadence>, epoch: Double, period: Double, hours: Double,
                  depth: Double, eligibleNativeFirstPass120: Boolean,
                  morphologyPass: (List<RawFitsCadence>) -> Boolean,
-                 checkActive: () -> Unit = {}): Review {
+                 checkActive: () -> Unit = {}): Review =
+        evaluate(rows,epoch,period,hours,depth,eligibleNativeFirstPass120,morphologyPass,null,checkActive)
+
+    fun evaluate(rows: List<RawFitsCadence>, epoch: Double, period: Double, hours: Double,
+                 depth: Double, eligibleNativeFirstPass120: Boolean,
+                 morphologyPass: (List<RawFitsCadence>) -> Boolean,
+                 observer: GateObserver?, checkActive: () -> Unit): Review {
         checkActive()
-        val baseline=predictSector(rows,epoch,period,hours,depth)
+        fun gate(route:String,points:List<RawFitsCadence>,at:Double):SectorCheck {
+            val result=predictSector(points,at,period,hours,depth,
+                observer?.let { sink -> { percent,value -> sink.retain(route,percent,value) } })
+            observer?.complete(route,points,at,result)
+            return result
+        }
+        val baseline=gate("BASELINE",rows,epoch)
         fun unchanged(status: String) = Review(baseline,baseline,status=status)
         if (!eligibleNativeFirstPass120) return unchanged("NOT_ELIGIBLE_NATIVE_SINGLE_SECTOR_FIRST_PASS_120")
         if (baseline.status!="PARTIAL" || baseline.covered<3 || baseline.control!=0 || !baseline.hasControlCoverage)
@@ -87,7 +106,7 @@ internal object HunterMaskedHoldout {
             source.add(Source(r.btjd,r.rawFlux,err))
         }
         val primaryRows=flatten(source,epoch,period,hours,120.0,checkActive=checkActive)?:return unchanged("MASKED_PRIMARY_TREND_UNAVAILABLE")
-        val primary=predictSector(primaryRows,epoch,period,hours,depth)
+        val primary=gate("MASKED_PRIMARY",primaryRows,epoch)
         if (primary.covered!=baseline.covered || primary.supported!=primary.covered ||
             primary.control!=0 || !primary.hasControlCoverage || !morphologyPass(primaryRows))
             return Review(baseline,baseline,primary,status="MASKED_PRIMARY_OR_MORPHOLOGY_NOT_REPEATED")
@@ -97,7 +116,7 @@ internal object HunterMaskedHoldout {
             val controlEpoch=epoch+period*step/4
             val ctl=flatten(source,controlEpoch,period,hours,120.0,checkActive=checkActive)
                 ?:return Review(baseline,baseline,primary,controls,status="MASKED_PHASE_CONTROL_UNAVAILABLE")
-            val result=predictSector(ctl,controlEpoch,period,hours,depth)
+            val result=gate("MASKED_CONTROL_"+(step*25),ctl,controlEpoch)
             controls+=PhaseControl(step*25,result.covered,result.supported)
             val original=baseline.controls[step-1]
             if(result.covered!=original.covered||result.covered<=0||result.supported!=0)
@@ -106,10 +125,10 @@ internal object HunterMaskedHoldout {
         // Existing strict LHS regression also checks +1/8; retain the same
         // extra control for every attempt, no special-case timing for that TIC.
         val extraEpoch=epoch+period/8
-        val oldExtra=predictSector(rows,extraEpoch,period,hours,depth)
+        val oldExtra=gate("BASELINE_EXTRA_125",rows,extraEpoch)
         val extraRows=flatten(source,extraEpoch,period,hours,120.0,checkActive=checkActive)
             ?:return Review(baseline,baseline,primary,controls,status="MASKED_EXTRA_CONTROL_UNAVAILABLE")
-        val extra=predictSector(extraRows,extraEpoch,period,hours,depth)
+        val extra=gate("MASKED_EXTRA_125",extraRows,extraEpoch)
         val supplemental=ExtraControl(.125,extra.covered,extra.supported)
         if(oldExtra.covered<=0||oldExtra.supported!=0||extra.covered!=oldExtra.covered||extra.supported!=0)
             return Review(baseline,baseline,primary,controls,supplemental,"EXTRA_CONTROL_NOT_CLEAN")

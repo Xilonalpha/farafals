@@ -1,4 +1,4 @@
-name: Research fixed B gate operand custody (no APK)
+name: Research direct and masked gate operand custody (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compile-research-candidate-host:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '595596fe14d7a4308845cb43bc5b82151c24a0a4' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '7b517c14dbc401e2936748bedfbde4bc5abbf238' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,41 +18,39 @@ jobs:
       - name: Verify exact branch scope and immutable inputs
         run: |
           set -euo pipefail
-          BASE=595596fe14d7a4308845cb43bc5b82151c24a0a4
+          BASE=7b517c14dbc401e2936748bedfbde4bc5abbf238
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           cat > "$RUNNER_TEMP/expected" <<'PATHS'
           .github/workflows/research-ctoi-candidate-host-integration.yml
-          app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-          app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt
-          app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
+          app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
           app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          app/src/test/java/com/synthesis/service/worker/HunterFixedBGateCaptureTest.kt
+          app/src/test/java/com/synthesis/engine/xilon/HunterMaskedHoldoutTest.kt
           research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          research/hunter-completion-8d86/terminal-gate-window-capture/LOCAL.log
-          research/hunter-completion-8d86/terminal-gate-window-capture/PLAN.json
-          research/hunter-completion-8d86/terminal-gate-window-capture/REPORT.md
-          research/hunter-completion-8d86/terminal-gate-window-capture/RunActual.kt
-          research/hunter-completion-8d86/terminal-gate-window-capture/extract.py
-          research/hunter-completion-8d86/terminal-gate-window-capture/prepare.py
+          research/hunter-completion-8d86/terminal-direct-gate-capture/LOCAL_DIRECT.log
+          research/hunter-completion-8d86/terminal-direct-gate-capture/PLAN.json
+          research/hunter-completion-8d86/terminal-direct-gate-capture/PREPARED.json
+          research/hunter-completion-8d86/terminal-direct-gate-capture/REPORT.md
+          research/hunter-completion-8d86/terminal-direct-gate-capture/RunActualDirect.kt
+          research/hunter-completion-8d86/terminal-direct-gate-capture/extract.py
+          research/hunter-completion-8d86/terminal-direct-gate-capture/prepare.py
           PATHS
           sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
-          335a6dc123ab6ebd8a97f7efd878c447905f39ebc85b54f855e857c66050d1a6  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-          741a51c903be0e8ea4f6364033f102ae0895db981db77f516d8f71c36ab3d02d  app/src/main/java/com/synthesis/engine/xilon/TransitShape.kt
-          950e05a33dc2f5ee46925259b0d6701c341f3daf8f537edc058fd14ec11461a8  app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
-          9e3e0b0c2657635ab03c442777ed685c2f86e20c2fa5b9b3c24f3fa5565e16be  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          1b1c5fcaff30ba968e1c19a387832d8f708cda19f8ff9781c0b1cee4f6c1077e  app/src/test/java/com/synthesis/service/worker/HunterFixedBGateCaptureTest.kt
-          f0b628ae35b2ceba8e85d648f43b5f8de4be644dc7268d767d00fd0edf101fde  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          7bb2eed6bfdb3b5c5bfde6d7949f61409e2c6d82aaef0617820f862be7c4142e  research/hunter-completion-8d86/terminal-gate-window-capture/LOCAL.log
-          71089f1fb373c9fcb2bb3c88f9f79faf3ed40449bc5b12b1397ced285307ab93  research/hunter-completion-8d86/terminal-gate-window-capture/PLAN.json
-          e7a8c4e572b7b29d8e736c676ee774738a752dbeba0edbed522bbf783bd26190  research/hunter-completion-8d86/terminal-gate-window-capture/REPORT.md
-          a69db395485fb02a0cd4d03d43beabc87186802cc117326e518e2bb1b204575c  research/hunter-completion-8d86/terminal-gate-window-capture/RunActual.kt
-          8b648ba353ab55d6502ed5f1158a09c90e7e59b27444e3ddfe2fa35e16d8ef4e  research/hunter-completion-8d86/terminal-gate-window-capture/extract.py
-          6059114190006f659678b59da9507af2bf78f9355de296ffe8bffe91a307c789  research/hunter-completion-8d86/terminal-gate-window-capture/prepare.py
+          45c3b664f7f7743acc07d9a00194591a8926cdd7f4d26b4a0bfdf5c88e2d7d2a  app/src/main/java/com/synthesis/engine/xilon/HunterMaskedHoldout.kt
+          794f5c8141a1ca80346a8337b1e019af6928b53990797be82efa8448865ef258  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          ce812f20e1ada69472cb6140879755a9f82f5564d10f0462c46fcf974014af92  app/src/test/java/com/synthesis/engine/xilon/HunterMaskedHoldoutTest.kt
+          d7eceaaf8b9dbe0a63dbda38bca6a0c418c2ac3b3a4e72c9aba76b403e14c1e5  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          813f0d3450850860ffbb6c43682664e4689f2bb73e806582a58e912de9ae4b43  research/hunter-completion-8d86/terminal-direct-gate-capture/LOCAL_DIRECT.log
+          4d50cb9af8118240fa98f2033fd5e743a106fa34b2a64de960c74d109bc9ef35  research/hunter-completion-8d86/terminal-direct-gate-capture/PLAN.json
+          ec94dfbe32e44954dbe1f65c3a03062ac0800de2f028fb9dbd43cb21e2252dcf  research/hunter-completion-8d86/terminal-direct-gate-capture/PREPARED.json
+          8dfc5dd3a6dcb8d44e2f99626a29688f93a90491871e01875451f6406a472818  research/hunter-completion-8d86/terminal-direct-gate-capture/REPORT.md
+          c488783eb180e9f6e85bf002cad6471a04df038fec72dd42f276979a86dbb348  research/hunter-completion-8d86/terminal-direct-gate-capture/RunActualDirect.kt
+          a2668e58547ad7271f0389d8472638aeaae1b7897307cf82dd1db0b16fbdb9bd  research/hunter-completion-8d86/terminal-direct-gate-capture/extract.py
+          fce91f84e2aaa111cd2589e737e4b10939cbe79becb4a1497b7a93447f745b45  research/hunter-completion-8d86/terminal-direct-gate-capture/prepare.py
           PINS
       - name: Compile real app and unit Kotlin, run focused regression tests
         run: |
