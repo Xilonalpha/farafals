@@ -1,0 +1,21 @@
+{
+  "actual_app_and_unit_compiled": true,
+  "actual_hunter_fap": null,
+  "actual_origins_sha256": "ee6772f98ac735cbb0a6bc8565de7b75ba1a083d517808de83078e63abeef2f4",
+  "actual_sdk_pinned_and_cached": true,
+  "artifact_id": 18127821620,
+  "artifact_sha256": "a36d8936027e87c211eb1662999f6a8b396ba6d42d8e860c9c9cb58477799fd9",
+  "calibration_eligible": false,
+  "conclusion": "failure",
+  "correction": "require exact com.syntesys.debug, DEBUG and BUILD_TYPE debug, retain CLEAN and matching actual HEAD; report only explicit public compiled BuildConfig identity fields, and bind receipt to exact SHA, debug application ID and CLEAN. No fabricated BuildConfig, no weakened identity requirement.",
+  "exact_retained_input_receipt_sha256": "24edc736d184c304a3fed7ac8a11b2847d5a655a787720ad8f65eaeca922f836",
+  "first_failure": "ACTUAL_APP_IDENTITY_UNVERIFIED at test line39; test incorrectly required release application ID but compileDebugKotlin uses documented debug suffix .debug. Actual failed identity fields not emitted then; this is a confirmed test expectation discrepancy, not yet proof all other identity fields pass.",
+  "head": "761edd28660a2b18f4db0be039b6dd4ec55dd896",
+  "job": 162350646241,
+  "new_astronomy_provider_requests": 0,
+  "raw_job_log_sha256": "bb8011a31521ab9a0b568b094949bc581441dc2056378c6bb758aef7823c7c8b",
+  "robolectric_entered_real_test": true,
+  "run": 52479608186,
+  "scope": "ACTUAL_APP_COMPILED_AND_ROBOLECTRIC_ENTERED_TEST_IDENTITY_ASSERTION_FAILED_BEFORE_WORKER",
+  "worker_invoked": false
+}

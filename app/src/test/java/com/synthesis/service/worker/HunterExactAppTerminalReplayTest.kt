@@ -36,7 +36,12 @@ class HunterExactAppTerminalReplayTest {
         val expectedHead=checkNotNull(System.getProperty("pair.expectedHead"))
         check(expectedHead.matches(Regex("[0-9a-f]{40}")))
         val build=com.synthesis.AppBuildIdentity.current
-        check(build.exactCommit==expectedHead && build.sourceState=="CLEAN" && build.applicationId=="com.syntesys") { "ACTUAL_APP_IDENTITY_UNVERIFIED" }
+        check(build.exactCommit==expectedHead && build.sourceState=="CLEAN" &&
+            build.applicationId=="com.syntesys.debug" && com.synthesis.BuildConfig.DEBUG &&
+            com.synthesis.BuildConfig.BUILD_TYPE=="debug") {
+            "ACTUAL_APP_IDENTITY_UNVERIFIED head=${build.head} state=${build.sourceState} applicationId=${build.applicationId} expected=${expectedHead}"
+        }
+        println("ACTUAL_APP_IDENTITY_VERIFIED ${build.applicationId} ${build.sourceState} ${build.exactCommit}")
         val tic=15363900L
         val app=RuntimeEnvironment.getApplication()
         val base=app.noBackupFilesDir
@@ -156,7 +161,10 @@ class HunterExactAppTerminalReplayTest {
         val terminal=terminalFile.readBytes()
         val record=JSONObject(terminal.toString(Charsets.UTF_8))
         check(record.getLong("tic")==tic && record.getString("event")=="CURSOR_COMMITTED")
-        check(record.getJSONObject("receiptWriterBuild").getString("source_exact_git_commit")==expectedHead) { "TERMINAL_RECEIPT_SOURCE_NOT_EXACT" }
+        val writer=record.getJSONObject("receiptWriterBuild")
+        check(writer.getString("source_exact_git_commit")==expectedHead &&
+            writer.getString("app_application_id")=="com.syntesys.debug" &&
+            writer.getString("source_git_state")=="CLEAN") { "TERMINAL_RECEIPT_SOURCE_NOT_EXACT" }
         val manifestJson=JSONObject(manifest.toString(Charsets.UTF_8))
         check(manifestJson.getString("terminalReceiptSha256")==hash(terminal))
         check(!manifestJson.getBoolean("calibrationEligible")&&manifestJson.isNull("completeFamilyMaximum"))
