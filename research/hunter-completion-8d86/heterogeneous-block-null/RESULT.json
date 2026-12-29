@@ -1,0 +1,36 @@
+{
+  "active_blocks": 3,
+  "actual_fap": null,
+  "actual_fpp": null,
+  "actual_nfpp": null,
+  "aggregate_sha256": "bfd57ae75fe2e3088b81051dee01d6892d5233b2c72f1362cde36cc7a6bdebeb",
+  "alpha": "1/40",
+  "blocks": 517,
+  "exact_grid_checks": 46656,
+  "hypothetical_average_risk": "1/100",
+  "independent_nulls_certified": 0,
+  "largest_block": 164,
+  "maximum_hypothetical_per_block_risk_cap_bracket": [
+    "0.010529036843199719",
+    "0.010529036844100119"
+  ],
+  "maximum_hypothetical_per_block_risk_cap_exact_bracket": [
+    "578839921919/54975581388800",
+    "1157679843937/109951162777600"
+  ],
+  "protected_access": false,
+  "scope": "HETEROGENEOUS_BLOCK_RISK_CONDITIONAL_MATHEMATICAL_BOUND_ONLY",
+  "sharp_maximum_all_zero": "0.464956968814561262",
+  "single_largest_block_witness_probability_all_zero": "0.391585365853658537",
+  "targets": 9978,
+  "uniform_risk_probability_all_zero": "0.005538543957847930",
+  "upper_endpoint_bracket": [
+    "0.033897095459731936",
+    "0.033897095459731937"
+  ],
+  "upper_endpoint_exact_bracket": [
+    "39080690299236065/1152921504606846976",
+    "19540345149618033/576460752303423488"
+  ],
+  "water_level_exact": "16861/150"
+}
