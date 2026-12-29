@@ -1,0 +1,1282 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "events": [
+    {
+      "period_days": 2.3328333077899224,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 24642,
+          "donor_box_rows_both_quality_zero": 1133,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 573,
+          "quality_donor_only": 573
+        },
+        {
+          "aligned_box_rows": 55,
+          "aligned_fraction": 0.04778453518679409,
+          "both_quality_zero": 24616,
+          "donor_box_rows_both_quality_zero": 1151,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 599,
+          "quality_donor_only": 599
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 24774,
+          "donor_box_rows_both_quality_zero": 1286,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 585,
+          "quality_donor_only": 607
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 24774,
+          "donor_box_rows_both_quality_zero": 1134,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 607,
+          "quality_donor_only": 585
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 24906,
+          "donor_box_rows_both_quality_zero": 1287,
+          "mapped_rows": 39978,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 619,
+          "quality_donor_only": 619
+        },
+        {
+          "aligned_box_rows": 55,
+          "aligned_fraction": 0.044861337683523655,
+          "both_quality_zero": 24748,
+          "donor_box_rows_both_quality_zero": 1226,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 611,
+          "quality_donor_only": 633
+        },
+        {
+          "aligned_box_rows": 55,
+          "aligned_fraction": 0.04552980132450331,
+          "both_quality_zero": 24616,
+          "donor_box_rows_both_quality_zero": 1208,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 599,
+          "quality_donor_only": 599
+        },
+        {
+          "aligned_box_rows": 55,
+          "aligned_fraction": 0.042735042735042736,
+          "both_quality_zero": 24748,
+          "donor_box_rows_both_quality_zero": 1287,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 633,
+          "quality_donor_only": 611
+        },
+        {
+          "aligned_box_rows": 110,
+          "aligned_fraction": 0.08972267536704731,
+          "both_quality_zero": 24590,
+          "donor_box_rows_both_quality_zero": 1226,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 625,
+          "quality_donor_only": 625
+        }
+      ],
+      "sector": 98,
+      "synthetic_box_original_good_rows": 1289,
+      "tce": 1,
+      "tic": "231717326"
+    },
+    {
+      "period_days": 2.3328619350988333,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28262,
+          "donor_box_rows_both_quality_zero": 1194,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 906,
+          "quality_donor_only": 906
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28195,
+          "donor_box_rows_both_quality_zero": 1183,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 913,
+          "quality_donor_only": 1078
+        },
+        {
+          "aligned_box_rows": 7,
+          "aligned_fraction": 0.005658852061438965,
+          "both_quality_zero": 28205,
+          "donor_box_rows_both_quality_zero": 1237,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 901,
+          "quality_donor_only": 963
+        },
+        {
+          "aligned_box_rows": 7,
+          "aligned_fraction": 0.005932203389830509,
+          "both_quality_zero": 28205,
+          "donor_box_rows_both_quality_zero": 1180,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 963,
+          "quality_donor_only": 901
+        },
+        {
+          "aligned_box_rows": 14,
+          "aligned_fraction": 0.011447260834014717,
+          "both_quality_zero": 28148,
+          "donor_box_rows_both_quality_zero": 1223,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 958,
+          "quality_donor_only": 958
+        },
+        {
+          "aligned_box_rows": 7,
+          "aligned_fraction": 0.005714285714285714,
+          "both_quality_zero": 28138,
+          "donor_box_rows_both_quality_zero": 1225,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 1075,
+          "quality_donor_only": 968
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28195,
+          "donor_box_rows_both_quality_zero": 1236,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 1078,
+          "quality_donor_only": 913
+        },
+        {
+          "aligned_box_rows": 7,
+          "aligned_fraction": 0.005723630417007359,
+          "both_quality_zero": 28138,
+          "donor_box_rows_both_quality_zero": 1223,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 968,
+          "quality_donor_only": 1075
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28128,
+          "donor_box_rows_both_quality_zero": 1225,
+          "mapped_rows": 37816,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 1085,
+          "quality_donor_only": 1085
+        }
+      ],
+      "sector": 97,
+      "synthetic_box_original_good_rows": 1238,
+      "tce": 1,
+      "tic": "231717326"
+    },
+    {
+      "period_days": 5.660618532775812,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29208,
+          "donor_box_rows_both_quality_zero": 348,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 641,
+          "quality_donor_only": 641
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 348,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 841
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 348,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 338,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28930,
+          "donor_box_rows_both_quality_zero": 338,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 919,
+          "quality_donor_only": 919
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 323,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 982,
+          "quality_donor_only": 917
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 323,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 841,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 338,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 917,
+          "quality_donor_only": 982
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29018,
+          "donor_box_rows_both_quality_zero": 323,
+          "mapped_rows": 37816,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 980,
+          "quality_donor_only": 980
+        }
+      ],
+      "sector": 97,
+      "synthetic_box_original_good_rows": 348,
+      "tce": 1,
+      "tic": "259377017"
+    },
+    {
+      "period_days": 11.379248316869083,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29208,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 641,
+          "quality_donor_only": 641
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 255,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 841
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28930,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 919,
+          "quality_donor_only": 919
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 255,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 982,
+          "quality_donor_only": 917
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 841,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 256,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 917,
+          "quality_donor_only": 982
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29018,
+          "donor_box_rows_both_quality_zero": 255,
+          "mapped_rows": 37816,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 980,
+          "quality_donor_only": 980
+        }
+      ],
+      "sector": 97,
+      "synthetic_box_original_good_rows": 256,
+      "tce": 2,
+      "tic": "259377017"
+    },
+    {
+      "period_days": 3.359877006933005,
+      "permutations": [
+        {
+          "aligned_box_rows": 114,
+          "aligned_fraction": 0.28287841191067,
+          "both_quality_zero": 29208,
+          "donor_box_rows_both_quality_zero": 403,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 641,
+          "quality_donor_only": 641
+        },
+        {
+          "aligned_box_rows": 57,
+          "aligned_fraction": 0.1383495145631068,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 841
+        },
+        {
+          "aligned_box_rows": 57,
+          "aligned_fraction": 0.141439205955335,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 403,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 57,
+          "aligned_fraction": 0.1383495145631068,
+          "both_quality_zero": 29069,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 780,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28930,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37606,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 919,
+          "quality_donor_only": 919
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 982,
+          "quality_donor_only": 917
+        },
+        {
+          "aligned_box_rows": 57,
+          "aligned_fraction": 0.141439205955335,
+          "both_quality_zero": 29113,
+          "donor_box_rows_both_quality_zero": 403,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 841,
+          "quality_donor_only": 780
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28974,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37711,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 917,
+          "quality_donor_only": 982
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 29018,
+          "donor_box_rows_both_quality_zero": 412,
+          "mapped_rows": 37816,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 980,
+          "quality_donor_only": 980
+        }
+      ],
+      "sector": 97,
+      "synthetic_box_original_good_rows": 453,
+      "tce": 3,
+      "tic": "259377017"
+    },
+    {
+      "period_days": 5.660799694959194,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27652,
+          "donor_box_rows_both_quality_zero": 329,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 679,
+          "quality_donor_only": 679
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 329,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 325,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 632,
+          "quality_donor_only": 654
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 333,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 654,
+          "quality_donor_only": 632
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28034,
+          "donor_box_rows_both_quality_zero": 329,
+          "mapped_rows": 39978,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 607,
+          "quality_donor_only": 607
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 326,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 663,
+          "quality_donor_only": 685
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 330,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 333,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 685,
+          "quality_donor_only": 663
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27590,
+          "donor_box_rows_both_quality_zero": 330,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 741,
+          "quality_donor_only": 741
+        }
+      ],
+      "sector": 98,
+      "synthetic_box_original_good_rows": 334,
+      "tce": 1,
+      "tic": "259377017"
+    },
+    {
+      "period_days": 11.379098341789538,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27652,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 679,
+          "quality_donor_only": 679
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 153,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 632,
+          "quality_donor_only": 654
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 654,
+          "quality_donor_only": 632
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28034,
+          "donor_box_rows_both_quality_zero": 153,
+          "mapped_rows": 39978,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 607,
+          "quality_donor_only": 607
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 663,
+          "quality_donor_only": 685
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 153,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 685,
+          "quality_donor_only": 663
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27590,
+          "donor_box_rows_both_quality_zero": 154,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 741,
+          "quality_donor_only": 741
+        }
+      ],
+      "sector": 98,
+      "synthetic_box_original_good_rows": 154,
+      "tce": 2,
+      "tic": "259377017"
+    },
+    {
+      "period_days": 3.359183958988729,
+      "permutations": [
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27652,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            1,
+            4,
+            3
+          ],
+          "quality_destination_only": 679,
+          "quality_donor_only": 679
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 472,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            2,
+            3,
+            4,
+            1
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            2,
+            4,
+            1,
+            3
+          ],
+          "quality_destination_only": 632,
+          "quality_donor_only": 654
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27843,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            1,
+            4,
+            2
+          ],
+          "quality_destination_only": 654,
+          "quality_donor_only": 632
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 28034,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39978,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            1,
+            2
+          ],
+          "quality_destination_only": 607,
+          "quality_donor_only": 607
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 472,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            3,
+            4,
+            2,
+            1
+          ],
+          "quality_destination_only": 663,
+          "quality_donor_only": 685
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27621,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            1,
+            2,
+            3
+          ],
+          "quality_destination_only": 710,
+          "quality_donor_only": 710
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27812,
+          "donor_box_rows_both_quality_zero": 473,
+          "mapped_rows": 39834,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            1,
+            2
+          ],
+          "quality_destination_only": 685,
+          "quality_donor_only": 663
+        },
+        {
+          "aligned_box_rows": 0,
+          "aligned_fraction": 0.0,
+          "both_quality_zero": 27590,
+          "donor_box_rows_both_quality_zero": 472,
+          "mapped_rows": 39690,
+          "permutation_destination_to_donor": [
+            4,
+            3,
+            2,
+            1
+          ],
+          "quality_destination_only": 741,
+          "quality_donor_only": 741
+        }
+      ],
+      "sector": 98,
+      "synthetic_box_original_good_rows": 516,
+      "tce": 3,
+      "tic": "259377017"
+    }
+  ],
+  "no_new_photometry": true,
+  "official_ranges": {
+    "97": [
+      [
+        1948463,
+        1957974
+      ],
+      [
+        1958126,
+        1967822
+      ],
+      [
+        1967973,
+        1978054
+      ],
+      [
+        1978206,
+        1987797
+      ]
+    ],
+    "98": [
+      [
+        1987948,
+        1998244
+      ],
+      [
+        1998396,
+        2008387
+      ],
+      [
+        2008538,
+        2018974
+      ],
+      [
+        2019126,
+        2029279
+      ]
+    ]
+  },
+  "original_synthetic_box_rows": 24,
+  "original_synthetic_commensurate_box_exactly_unchanged": true,
+  "plan_sha256": "09207f651b19f3b762ede0fc5a4a56bd270265ee43e72e0638c16d458c2d62a0",
+  "products": [
+    {
+      "finite_time_by_orbit": [
+        10147,
+        9842,
+        10286,
+        10003
+      ],
+      "fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "good_outside_official_ranges": 0,
+      "quality_zero_by_orbit": [
+        6613,
+        6264,
+        6515,
+        6410
+      ],
+      "sector": 98,
+      "tic": "231717326"
+    },
+    {
+      "finite_time_by_orbit": [
+        9361,
+        9547,
+        9966,
+        9442
+      ],
+      "fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "good_outside_official_ranges": 0,
+      "quality_zero_by_orbit": [
+        7588,
+        7373,
+        7616,
+        6849
+      ],
+      "sector": 97,
+      "tic": "231717326"
+    },
+    {
+      "finite_time_by_orbit": [
+        9361,
+        9547,
+        9966,
+        9442
+      ],
+      "fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "good_outside_official_ranges": 0,
+      "quality_zero_by_orbit": [
+        7707,
+        7708,
+        7798,
+        7091
+      ],
+      "sector": 97,
+      "tic": "259377017"
+    },
+    {
+      "finite_time_by_orbit": [
+        10147,
+        9842,
+        10286,
+        10003
+      ],
+      "fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "good_outside_official_ranges": 0,
+      "quality_zero_by_orbit": [
+        7255,
+        7008,
+        7337,
+        7318
+      ],
+      "sector": 98,
+      "tic": "259377017"
+    }
+  ],
+  "protected_access": false,
+  "scope": "GEOMETRY_ONLY_SYNTHETIC_BOX_ON_NATIVE_TIMESTAMPS_NOT_HUNTER_SEARCH_NOT_NULL_NOT_FAP",
+  "source_pipeline_sha256": "932628d258be5966ed9547194887fc60b7cd980f834fdffe00ef3456b8ac3857",
+  "source_two_orbit_unsupported_sectors": [
+    97,
+    98
+  ]
+}

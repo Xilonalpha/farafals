@@ -1,0 +1,15 @@
+{
+  "scope": "ORBIT_SCRAMBLE_FEASIBILITY_ONLY_NOT_NULL_CALIBRATION",
+  "source": "https://arxiv.org/abs/2611.21758",
+  "source_pipeline_blob":"19781ad890e61a8233b9cb540b171665e27b5a02",
+  "source_pipeline_sha256":"932628d258be5966ed9547194887fc60b7cd980f834fdffe00ef3456b8ac3857",
+  "case_selection": "All eight exact public event-specific SPOC fits already bound in cdfbc30e; no new target selection.",
+  "frozen_operations": [
+    "Execute the original two-orbit function on a mathematically commensurate synthetic periodic box, not observations.",
+    "Apply all nine derangements of four actual spacecraft orbits as a geometry-only extension, mapping the first min(lengths) rows in each destination/donor pair and retaining destination QUALITY as in original code.",
+    "Use only native cadence/time/QUALITY from four previously conserved FITS; use DRN table 1 inclusive cadence bounds. Do not fetch new photometry.",
+    "Use a synthetic box indicator from documented P, epoch and T14; count donor and destination valid rows and surviving donor box rows aligned at the original epoch. No fitted flux, no selection based on result, no inference of FAP."
+  ],
+  "budget": "Four existing original FITS, eight event clocks, nine permutations each, one synthetic original-code test; stop after this feasibility pass.",
+  "success": "Only characterize signal leakage and incomplete exchangeability; no calibration or production promotion."
+}
