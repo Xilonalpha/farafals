@@ -1,0 +1,2 @@
+PUBLIC_CTOI_CSV_PROJECTED_TO_PIPE hosts=4936 rows=5139 triplets=3769 tripletsWithThreeErrors=1456 promoted=830 standaloneDeclared=4259 declaredTrue=4827 declaredFalse=270 unresolved=42 knownOrConfirmedLabels=190
+UNKNOWN_TIME_SCALE_NO_MASK_NO_EXACT_ORBITAL_ASSOCIATION_ALL_ROWS_PASS

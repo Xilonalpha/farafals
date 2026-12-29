@@ -1,6 +1,7 @@
 package com.synthesis.service.worker
 
 import com.synthesis.engine.xilon.AstropyBls
+import com.synthesis.engine.xilon.HunterSectorPair
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -19,10 +20,13 @@ internal class HunterResearchCustodyCapture private constructor(
     private val maxBytes: Long,
     private val expectedNativeAbiSha256: String?,
     private val resumePlan:String?, reopen:Boolean,
+    private val candidateHostPair: HunterSectorPair? = null,
 ) {
     constructor(targetTic:Long,root:File,maxBytes:Long,expectedNativeAbiSha256:String?=null):
         this(targetTic,root,maxBytes,expectedNativeAbiSha256,null,false)
     fun requirePublicPlan(plan:String) { require(plan==resumePlan) }
+    data class CandidateHostScope(val tic: Long, val planSha256: String, val pair: HunterSectorPair)
+    fun candidateHostScopeOrNull() = candidateHostPair?.let { CandidateHostScope(targetTic, requireNotNull(resumePlan), it) }
 
     private val shaPattern = Regex("[0-9a-f]{64}")
     private val namePattern = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -44,13 +48,14 @@ internal class HunterResearchCustodyCapture private constructor(
     // of legacy directories and reconcile interrupted writes only against verified originals.
     companion object {
         fun openResumable(base:File, name:String, tic:Long, cap:Long, abi:String,
-                          plan:String, reopen:Boolean):HunterResearchCustodyCapture {
+                          plan:String, reopen:Boolean, candidateHostPair: HunterSectorPair? = null):HunterResearchCustodyCapture {
             require(name.matches(Regex("hunter-replay-[a-zA-Z0-9_-]+")) && base.isDirectory &&
                 !Files.isSymbolicLink(base.toPath()) && plan.matches(Regex("[0-9a-f]{64}")) &&
                 abi.matches(Regex("[0-9a-f]{64}")))
             val dir=File(base,name)
             require(dir.canonicalFile.parentFile==base.canonicalFile && !Files.isSymbolicLink(dir.toPath()))
-            return HunterResearchCustodyCapture(tic,dir,cap,abi,plan,reopen).also { x ->
+            if (candidateHostPair != null) require(com.synthesis.BuildConfig.APPLICATION_ID == "com.synthesis.research.offline")
+            return HunterResearchCustodyCapture(tic,dir,cap,abi,plan,reopen,candidateHostPair).also { x ->
                 x.requireAppPrivateRoot(base)
                 x.requireNativeResearchAbi()
                 if(reopen)x.restoreIndex() else x.publishIndex()

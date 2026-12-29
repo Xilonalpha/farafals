@@ -303,8 +303,14 @@ internal class HunterSurveyRunner @Inject constructor(
     ): Outcome {
         if (wait) mutex.lock() else if (!mutex.tryLock()) return Outcome.BUSY
         try {
-            val prefs = Settings.prefs(context)
+            val candidateScope = researchCapture?.candidateHostScopeOrNull()
+            if (candidateScope != null && (session != null || BuildConfig.APPLICATION_ID != "com.synthesis.research.offline"))
+                return Outcome.ABORTED
+            val prefs = candidateScope?.let { Settings.candidateHostResearchPrefs(context, it.planSha256, it.pair) }
+                ?: Settings.prefs(context)
             if (!Settings.current(prefs, session)) return Outcome.ABORTED
+            val requestedCampaign = session?.campaign ?: Settings.selectedCampaign(prefs)
+            if (requestedCampaign.researchOnly != (candidateScope != null)) return Outcome.ABORTED
             val state = State(prefs, session, source, observationGoal, researchCapture, progress)
             val started = SystemClock.elapsedRealtime()
             state.publish(state.current)
@@ -605,8 +611,10 @@ internal class HunterSurveyRunner @Inject constructor(
     private data class Catalogue(
         val listUrl: String, val events: List<CatalogueEvent>, val toi: Int, val hosts: Int,
         val ctoi: List<HunterCtoi.Row>?, val ctoiSha: String?,
+        val researchMembership: HunterCatalogueMembership? = null,
+        val importedCandidateMetadata: JSONObject? = null,
     ) {
-        val membership get() = HunterCatalogueMembership(toi, hosts,
+        val membership get() = researchMembership ?: HunterCatalogueMembership(toi, hosts,
             events.count { it.record.optString("source") == "EXOMAST_TCE" }, ctoi?.size)
         fun coverage(tic: Long) = JSONObject().put("toi",toi).put("confirmed",hosts).put("exoMastTce",membership.tce)
             .put("nasaRowCountCheck","MATCHED_INDEPENDENT_TAP_COUNTS_NOT_TRANSACTIONAL_SNAPSHOT")
@@ -619,15 +627,18 @@ internal class HunterSurveyRunner @Inject constructor(
                     .put("durationHours",r.durationHours ?: JSONObject.NULL)
             }))
             .put("otherCatalogues","SEPARATE_POSITIONAL_VETTING_RECEIPT_IF_ELIGIBLE")
+            .also { row -> importedCandidateMetadata?.let { row.put("researchImportedCandidateMetadata", it) } }
     }
     private data class Search(val status: HunterStatus, val rows: List<JSONObject> = emptyList(),
                               val completedGrids: List<JSONObject> = emptyList(), val unvetted: JSONObject? = null,
                               val monoScreen: JSONObject? = null, val campaignSelection: JSONObject? = null)
 
-    private suspend fun catalogue(p: HunterPair, state: State): Catalogue {
+    private suspend fun catalogue(p: HunterPair, state: State, experimentalCandidateHost: Boolean = false): Catalogue {
         val expected=p.tic
         state.data(HunterDownloadProduct.NASA_TOI, expected)
-        val toi=withTimeout(35_000) { archiveApi.queryToiTable("SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected") }
+        val toiQuery = if (experimentalCandidateHost) "SELECT $NASA_UNCONFIRMED_TIMING_COLUMNS FROM toi WHERE tid=$expected"
+            else "SELECT tid,toi,tfopwg_disp FROM toi WHERE tid=$expected"
+        val toi=withTimeout(35_000) { archiveApi.queryToiTable(toiQuery) }
         state.data(HunterDownloadProduct.NASA_CONFIRMED, expected)
         val hosts=withTimeout(35_000) { archiveApi.queryConfirmedTable("SELECT pl_name,hostname,tic_id,$NASA_CONFIRMED_TIMING_COLUMNS FROM pscomppars WHERE tic_id='TIC $expected' OR tic_id='$expected'") }
         require(toi.all { it.tid == expected } && hosts.all {
@@ -690,7 +701,8 @@ internal class HunterSurveyRunner @Inject constructor(
             kotlinx.coroutines.withTimeoutOrNull(25_000) {
                 val body = bytes(HunterCtoi.url(expected), 128 * 1024, state,
                     HunterDownloadProduct.EXOFOP_CTOI, tic = expected)
-                HunterCtoi.parse(body.toString(Charsets.UTF_8), expected) to sha(body)
+                (if (experimentalCandidateHost) HunterCtoi.parseExperimental(body.toString(Charsets.UTF_8), expected)
+                    else HunterCtoi.parse(body.toString(Charsets.UTF_8), expected)) to sha(body)
             }
         } catch (e: CancellationException) {
             throw e
@@ -699,7 +711,41 @@ internal class HunterSurveyRunner @Inject constructor(
         } catch (_: IllegalArgumentException) {
             null
         }
-        return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second)
+        if (!experimentalCandidateHost) return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second)
+        val ta = toi.mapNotNull { it.candidateCatalogueAnnotation(expected) }
+        val ca = ctoi?.first?.map { it.candidateCatalogueAnnotation(expected) }
+        val ti = ta.associateBy { it.eventId }
+        val ci = ca.orEmpty().associateBy { it.eventId }
+        val toiComplete = ta.size == toi.size && ti.size == ta.size &&
+            ta.all { it.isUnconfirmedCandidate != null && it.aliasStatus != HunterCatalogueAliasStatus.UNRESOLVED }
+        val ctoiComplete = ca != null && ci.size == ca.size &&
+            ca.all { it.isUnconfirmedCandidate != null && it.aliasStatus != HunterCatalogueAliasStatus.UNRESOLVED }
+        // A TOI alias need not correspond to a real community submission. Only an
+        // actual linked CTOI row requires reciprocal label and disposition agreement.
+        val reciprocal = ca != null && ca.all { c -> c.relatedEventId?.let { id ->
+            ti[id]?.let { t -> t.relatedEventId == c.eventId && t.isUnconfirmedCandidate == c.isUnconfirmedCandidate } == true
+        } ?: true } && ta.all { t -> t.relatedEventId?.let { id ->
+            ci[id]?.let { c -> c.relatedEventId == t.eventId && c.isUnconfirmedCandidate == t.isUnconfirmedCandidate } ?: true
+        } ?: true }
+        val membership = HunterCatalogueMembership(toi.size, hosts.size,
+            compared.count { it.record.optString("source") == "EXOMAST_TCE" }, ctoi?.first?.size,
+            candidateToi = if (toiComplete) ta.count { it.isUnconfirmedCandidate == true } else null,
+            candidateCtoi = if (ctoiComplete && toiComplete && reciprocal)
+                ca!!.count { it.relatedEventId == null && it.isUnconfirmedCandidate == true } else null,
+            knownCandidateHostLabels = ta.count { it.isKnownOrConfirmed } + ca.orEmpty().count { it.isKnownOrConfirmed })
+        val toiRows = org.json.JSONArray(ta.map { it.toJson() })
+        val metadata = JSONObject().put("scope", "IMPORTED_CANDIDATE_CATALOG_ANNOTATIONS_NOT_DETECTIONS")
+            .put("nasaToiQuery", toiQuery)
+            .put("nasaDecodedRowsSha256", sha(toiRows.toString().toByteArray(Charsets.UTF_8)))
+            .put("nasaSourceBytesStatus", "DECODED_ROWS_NOT_RAW_RESPONSE")
+            .put("toi", toiRows).put("ctoi", org.json.JSONArray(ca.orEmpty().map { it.toJson() }))
+            .put("ctoiRawSha256", ctoi?.second ?: JSONObject.NULL)
+            .put("toiAnnotationComplete", toiComplete).put("ctoiAnnotationComplete", ctoiComplete)
+            .put("reciprocalAliasConsistency", reciprocal)
+            .put("candidateToiCount", membership.candidateToi ?: JSONObject.NULL)
+            .put("standaloneCandidateCtoiCount", membership.candidateCtoi ?: JSONObject.NULL)
+            .put("orbitalTimingUse", "ANNOTATIONS_ONLY_BJD_SCALE_UNVERIFIED_NO_MASK")
+        return Catalogue(tceListUrl, compared, toi.size, hosts.size, ctoi?.first, ctoi?.second, membership, metadata)
     }
 
     private class CoherentReviewSliceExpired : Exception()
@@ -746,7 +792,7 @@ internal class HunterSurveyRunner @Inject constructor(
         state.analysisTrace.note("MONO_SCREEN","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
         val preflight = if (campaign != HunterDiscoveryCampaign.INDEX_ROSTER) {
             state.analysisTrace.note("CAMPAIGN_PREFLIGHT","STARTED_OUTCOME_UNRESOLVED",atPass=0)
-            catalogue(p, state).also { state.analysisTrace.note("CAMPAIGN_PREFLIGHT","RETURNED_CATALOG_COVERAGE",it.coverage(p.tic),0) }
+            catalogue(p, state, campaign.researchOnly).also { state.analysisTrace.note("CAMPAIGN_PREFLIGHT","RETURNED_CATALOG_COVERAGE",it.coverage(p.tic),0) }
         } else {
             state.analysisTrace.note("CAMPAIGN_PREFLIGHT","NOT_APPLICABLE_TO_DECLARED_POLICY",atPass=0)
             null
@@ -2424,6 +2470,17 @@ internal class HunterSurveyRunner @Inject constructor(
                 .put("masks", org.json.JSONArray(masks.map { e -> JSONObject().put("periodDays", e.periodDays)
                     .put("epochBtjd", e.epochBtjd).put("durationHours", e.durationHours) }))
                 .put("review", "LOCAL_REPEATED_SIGNAL_ONLY_NOT_A_CONFIRMED_PLANET")
+                .also { row -> if (campaign.researchOnly) row.put("candidateHostResearch", JSONObject()
+                    .put("scope", "EXPERIMENTAL_UNCONFIRMED_HOST_SEARCH")
+                    .put("status", when (assessment) {
+                        HunterSignalAssessment.EXACT_CONFIRMED_RECOVERY,
+                        HunterSignalAssessment.EXACT_UNCONFIRMED_TCE_RECOVERY -> "CATALOG_EVENT_RECOVERED_INDEPENDENTLY"
+                        HunterSignalAssessment.HARMONIC_REVIEW -> "HARMONIC_REVIEW_NOT_ADDITIONAL"
+                        else -> if (pass > 1) "RESIDUAL_SIGNAL_ASSOCIATION_INCOMPLETE" else "HOST_SIGNAL_ASSOCIATION_INCOMPLETE"
+                    })
+                    .put("numericalGatesPassed", true)
+                    .put("scientificValidation", "UNAVAILABLE_NEW_SEARCH_FAMILY_NOT_CALIBRATED")
+                    .put("notificationPolicy", "DISABLED")) }
 
             if(failure==null){
                 val candidate=rows.last()
@@ -2556,12 +2613,15 @@ internal class HunterSurveyRunner @Inject constructor(
     ): Outcome {
         val pair = state.session?.pair ?: Settings.selected(prefs)
         val campaign = state.session?.campaign ?: Settings.selectedCampaign(prefs)
+        val experiment = if (campaign.researchOnly)
+            state.researchCapture?.candidateHostScopeOrNull() ?: return Outcome.ABORTED else null
         // Preserve the historical strict-intersection cursor and outcomes.
         // Multi-group periodic campaigns now admit a target with at least one
         // actual seed product in each fixed chronological A/B group.
         val broaden = pair.multi && campaign != HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
         val scope = campaign.checkpoint(HunterResiduals.checkpointScope(pair)) +
-            if (broaden) HunterSurveyCoverage.PAIRED_ROSTER_POLICY + "_" else ""
+            (if (broaden) HunterSurveyCoverage.PAIRED_ROSTER_POLICY + "_" else "") +
+            (experiment?.let { "research_${it.planSha256}_${it.tic}_" } ?: "")
         val tokenKey = state.session?.let { "manual_${it.token}_digest" }
         val pendingOutcomeKey = scope + "pending_outcome_commit"
         val researchHandoffKey = scope + "research_terminal_handoff_v1"
@@ -2671,15 +2731,23 @@ internal class HunterSurveyRunner @Inject constructor(
         val coverageRoster = HunterSurveyCoverage.roster(indexesAll.map { it.first.keys })
         val common = coverageRoster.matchingSeedTics
         val mono = campaign == HunterDiscoveryCampaign.SINGLE_DIP_REVIEW
-        val roster = when {
+        val indexRoster = when {
             mono -> indexesAll.asSequence().flatMap { it.first.keys.asSequence() }.toSet()
             broaden -> HunterSurveyCoverage.pairedRoster(ixA.map { it.first.keys }, ixB.map { it.first.keys })
             else -> common
         }
+        val roster = experiment?.let { if (it.tic in indexRoster) setOf(it.tic) else emptySet() } ?: indexRoster
         val rosterScope = when {
+            experiment != null -> "EXACT_RESEARCH_CANDIDATE_HOST_FROM_NATIVE_AB_ROSTER"
             mono -> "SELECTED_INDEX_UNION"
             broaden -> "AT_LEAST_ONE_PRODUCT_PER_CONFIGURED_AB_GROUP"
             else -> "SELECTED_INDEX_INTERSECTION"
+        }
+        if (experiment != null && roster.isEmpty()) {
+            Settings.commitWhileCurrent(prefs, state.session) {
+                it.putString(Settings.STATUS, HunterStatus.of(Kind.CAMPAIGN_UNVERIFIED).encode())
+            }
+            return Outcome.ABORTED
         }
         require(roster.isNotEmpty())
         val eb = bytes(EB_CSV, 6 * 1024 * 1024, state, HunterDownloadProduct.ECLIPSING_BINARY_CATALOGUE)
@@ -2689,7 +2757,9 @@ internal class HunterSurveyRunner @Inject constructor(
             HunterSectorPlanner.CADENCE_INDEX_SHA256)
             else emptyList()
         val rosterPolicy = if (broaden) listOf(HunterSurveyCoverage.PAIRED_ROSTER_POLICY) else emptyList()
-        val digest = (indexesAll.map { it.second } + ebSha + planningDigest + rosterPolicy).joinToString(":")
+        val digest = (indexesAll.map { it.second } + ebSha + planningDigest + rosterPolicy +
+            (experiment?.let { listOf("CANDIDATE_HOST_RESEARCH_V1", it.planSha256, it.tic.toString()) }
+                ?: emptyList())).joinToString(":")
         val pinned = tokenKey?.let { prefs.getString(it, null) }
         if (pinned != null && pinned != digest) {
             Settings.commitWhileCurrent(prefs, state.session) {
@@ -2734,7 +2804,7 @@ internal class HunterSurveyRunner @Inject constructor(
         val legacyScopes = when (campaign) {
             HunterDiscoveryCampaign.INDEX_ROSTER -> HunterResiduals.previousCheckpointScopes(pair) +
                 campaign.previousCheckpoint(HunterResiduals.checkpointScope(pair))
-            HunterDiscoveryCampaign.SINGLE_DIP_REVIEW -> emptyList()
+            HunterDiscoveryCampaign.SINGLE_DIP_REVIEW, HunterDiscoveryCampaign.UNCONFIRMED_HOST_RESIDUALS_RESEARCH -> emptyList()
             else -> listOf(campaign.previousCheckpoint(HunterResiduals.checkpointScope(pair)))
         }
         val exactLegacyScopes = legacyScopes.filter { prefs.getString(it + "digest", null) == digest }
@@ -3106,7 +3176,7 @@ internal class HunterSurveyRunner @Inject constructor(
             if (!finishPendingOutcome()) return Outcome.ABORTED
             targetCheckpoints.deleteRecursively()
             // Persist the signal receipt first; explicit STOP prevents a later alert.
-            saved.filter { row ->
+            if (!campaign.researchOnly) saved.filter { row ->
                 val kind = Kind.valueOf(row.getString("catalogDisposition"))
                 HunterExoMast.needsManualReview(kind) && !HunterSignalHistory.previouslyAlertable(row, completeHistory)
             }.forEach { row ->

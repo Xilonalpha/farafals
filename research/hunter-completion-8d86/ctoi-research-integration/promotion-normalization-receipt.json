@@ -1,0 +1,10 @@
+{
+  "astronomical_identity_certification": false,
+  "data_protected": false,
+  "exact_reciprocal_label_pairs_same_tic_id": 830,
+  "namespace_normalization": "Previous CTOI is a TIC-prefixed label; strip exact TIC-space prefix, never compare floating-point values. The previous receipt literal unnormalized comparison is exactly zero because all 830 promoted records use this prefix.",
+  "no_individual_identifiers_written": true,
+  "original_receipt_sha256": "16d638f54b098b969feb305a04832c4a6b5505cf26372f179d91e3e9e262cec5",
+  "scientific_orbital_match": false,
+  "unresolved_after_this_label_only_conversion": 0
+}

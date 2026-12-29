@@ -1,0 +1,39 @@
+"""Run exact Gradle-compiled Kotlin tests; no APK, no provider and no real photometry."""
+from pathlib import Path
+import hashlib,os,subprocess
+root=Path.cwd().resolve(); original=root/'research/native-window-status-standalone-v1/run-grid-ledger.py'; raw=original.read_text()
+a=raw.index('fixtures=[\n');b=raw.index('\nfor fixture in fixtures:',a);end=raw.index('# Exact prior vendor source, native host ABI, no Android packaging.')
+prefix=raw[:a]+'fixtures=[]'+raw[b:end]; ns={'__name__':'__main__'};exec(compile(prefix,'PINNED_EXISTING_CLASSPATH_PREFIX','exec'),ns)
+temp,java,main,unit,junit,jsonjar=map(ns.get,['temp','java','main','unit','junit','jsonjar']); paths=ns['paths'];cp=os.pathsep.join(map(str,paths));assert len(cp.encode())<=100000
+launcher=temp/'ctoi-research-junit';launcher.mkdir(exist_ok=False);source=launcher/'CtoiResearchJUnit.java';source.write_text('''
+import java.nio.file.*;
+import org.junit.runner.*;
+public final class CtoiResearchJUnit {
+  static void origin(Class<?> c,Path expected) throws Exception {
+    Path actual=Path.of(c.getProtectionDomain().getCodeSource().getLocation().toURI()).toRealPath();
+    if(!actual.equals(expected.toRealPath()))throw new IllegalStateException("CLASS_ORIGIN_"+c.getName());
+  }
+  public static void main(String[] args) throws Exception {
+    String pkg="com.synthesis.service.worker.";
+    for(String name:new String[]{"HunterDiscoveryCampaign","HunterCandidateCatalogueMetadataKt","HunterCandidateHostResearchQueue","HunterCandidateHostQueueJournal"})
+      origin(Class.forName(pkg+name,false,CtoiResearchJUnit.class.getClassLoader()),Path.of(args[0]));
+    String[] tests={"HunterDiscoveryCampaignTest","HunterCandidateCatalogueMetadataTest","HunterCandidateHostCampaignPolicyTest","HunterCandidateHostResearchQueueTest"};
+    int[] counts={5,6,1,3}; int total=0;
+    origin(org.json.JSONObject.class,Path.of(args[2]));origin(org.junit.Test.class,Path.of(args[3]));
+    for(int i=0;i<tests.length;i++) {
+      Class<?> c=Class.forName(pkg+tests[i]); origin(c,Path.of(args[1]));
+      Result r=new JUnitCore().run(c);
+      if(!r.wasSuccessful()||r.getRunCount()!=counts[i]||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){r.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("TEST_FAILED_"+tests[i]);}
+      total+=r.getRunCount();System.out.println("ACTUAL_COMPILED_CTOI_TEST "+tests[i]+" "+r.getRunCount()+" PASS");
+    }
+    Class<?> prior=Class.forName(pkg+"HunterTargetOutcomeReceiptTest");origin(prior,Path.of(args[1]));
+    Result r=new JUnitCore().run(Request.method(prior,"standardEarlyGateBinaryOnlyWithExactRosterGridAndAllDeclaredLanes"));
+    if(!r.wasSuccessful()||r.getRunCount()!=1||r.getIgnoreCount()!=0||r.getAssumptionFailureCount()!=0){r.getFailures().forEach(x->System.err.println(x));throw new IllegalStateException("PRIOR_TERMINAL_GATE_REGRESSION_FAILED");}
+    System.out.println("ACTUAL_COMPILED_CTOI_RESEARCH_"+total+"_TESTS_AND_PRIOR_TERMINAL_GATE_PASS");
+  }
+}
+''')
+subprocess.run([str(java/'javac'),'-cp',cp,'-d',str(launcher),str(source)],check=True,timeout=60)
+try:subprocess.run([str(java/'java'),'-cp',str(launcher)+os.pathsep+cp,'CtoiResearchJUnit',str(main),str(unit),str(jsonjar),str(junit)],check=True,timeout=240)
+finally:assert ns['before']==ns['manifest']()
+print('NO_APK_NO_PROVIDER_NO_PROTECTED_FITS_NOT_ANDROID_RUNTIME_NOT_SCIENTIFIC_CALIBRATION')

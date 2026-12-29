@@ -73,7 +73,21 @@ internal object AutonomousPlanetHunterSettings {
     fun selectedCampaign(p: SharedPreferences): HunterDiscoveryCampaign =
         HunterDiscoveryCampaign.fromStored(p.getString(CAMPAIGN, null))
     fun selectCampaign(c: Context, campaign: HunterDiscoveryCampaign) {
+        require(!campaign.researchOnly)
         prefs(c).edit().putString(CAMPAIGN, campaign.name).apply()
+    }
+    // Dedicated, immutable per-plan preferences, never the normal settings or WorkManager scheduler.
+    fun candidateHostResearchPrefs(c: Context, plan: String, pair: HunterSectorPair): SharedPreferences = synchronized(gate) {
+        require(com.synthesis.BuildConfig.APPLICATION_ID == "com.synthesis.research.offline")
+        require(plan.matches(Regex("[0-9a-f]{64}")))
+        val p = c.getSharedPreferences("candidate_host_research_$plan", Context.MODE_PRIVATE)
+        check(activeSession(p) == null)
+        check(p.getString(PAIR, null) in listOf(null, pair.name))
+        check(p.getString(CAMPAIGN, null) in listOf(null, HunterDiscoveryCampaign.UNCONFIRMED_HOST_RESIDUALS_RESEARCH.name))
+        check(p.edit().putString(PAIR, pair.name)
+            .putString(CAMPAIGN, HunterDiscoveryCampaign.UNCONFIRMED_HOST_RESIDUALS_RESEARCH.name)
+            .putBoolean(ENABLED, true).putBoolean(ALERTS, false).commit())
+        p
     }
     fun setAlerts(c: Context, enabled: Boolean) { prefs(c).edit().putBoolean(ALERTS, enabled).apply() }
 
@@ -186,6 +200,7 @@ internal object AutonomousPlanetHunterSettings {
     fun runOnce(c: Context) {
         val p = prefs(c)
         val session = synchronized(gate) {
+            if (selectedCampaign(p).researchOnly) return
             val prior = activeSession(p)
             // A retry/explicit start for the same scope preserves the cursor rather than duplicating a run.
             if (prior != null) return@synchronized prior

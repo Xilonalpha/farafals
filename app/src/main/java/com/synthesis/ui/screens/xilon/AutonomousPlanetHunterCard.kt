@@ -112,12 +112,13 @@ internal fun AutonomousPlanetHunterCard() {
                 }
             }
             FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                HunterDiscoveryCampaign.entries.forEach { option ->
+                HunterDiscoveryCampaign.operationalEntries.forEach { option ->
                     val label = when (option) {
                         HunterDiscoveryCampaign.INDEX_ROSTER -> R.string.hunter_campaign_index
                         HunterDiscoveryCampaign.NO_RECORDED_EVENTS -> R.string.hunter_campaign_no_events
                         HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS -> R.string.hunter_campaign_known
                         HunterDiscoveryCampaign.SINGLE_DIP_REVIEW -> R.string.hunter_campaign_mono
+                        HunterDiscoveryCampaign.UNCONFIRMED_HOST_RESIDUALS_RESEARCH -> error("Research-only campaign is not selectable")
                     }
                     FilterChip(campaign == option,
                         onClick = { campaign = option; Settings.selectCampaign(context, option) },

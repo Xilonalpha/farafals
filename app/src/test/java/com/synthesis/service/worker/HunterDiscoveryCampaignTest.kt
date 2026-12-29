@@ -29,7 +29,7 @@ class HunterDiscoveryCampaignTest {
         assertEquals(CampaignEligibility.OUT_OF_SCOPE,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS.eligibility(noEvents))
         assertEquals("legacy_physical_depth_v1_", HunterDiscoveryCampaign.INDEX_ROSTER.previousCheckpoint("legacy_"))
         assertEquals("legacy_physical_depth_v1_dense_phase_coherent_controls_review_v3_", HunterDiscoveryCampaign.INDEX_ROSTER.checkpoint("legacy_"))
-        assertEquals(4,HunterDiscoveryCampaign.entries.map { it.checkpoint("legacy_") }.distinct().size)
+        assertEquals(4,HunterDiscoveryCampaign.operationalEntries.map { it.checkpoint("legacy_") }.distinct().size)
         assertEquals("legacy_campaign_SINGLE_DIP_REVIEW_", HunterDiscoveryCampaign.SINGLE_DIP_REVIEW.checkpoint("legacy_"))
         for (c in listOf(HunterDiscoveryCampaign.NO_RECORDED_EVENTS,HunterDiscoveryCampaign.KNOWN_HOST_RESIDUALS)) {
             assertNotEquals("legacy_campaign_${c.name}_",c.checkpoint("legacy_"))
@@ -79,4 +79,5 @@ class HunterDiscoveryCampaignTest {
         assertEquals(HunterSignalAssessment.INCOMPLETE_CHECKS,result(checked=false))
         assertEquals(HunterSignalAssessment.UNMATCHED_IN_CHECKED_SOURCES,result())
     }
+
 }

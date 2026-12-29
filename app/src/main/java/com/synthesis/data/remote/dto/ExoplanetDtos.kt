@@ -34,7 +34,14 @@ data class TessObjectOfInterestDto(
     @SerializedName("pl_tranmidlim") val epochLimit: Int? = null,
     @SerializedName("pl_orbpererr1") val periodErrorPlus: Double? = null,
     @SerializedName("pl_orbpererr2") val periodErrorMinus: Double? = null,
-    @SerializedName("pl_orbperlim") val periodLimit: Int? = null
+    @SerializedName("pl_orbperlim") val periodLimit: Int? = null,
+    @SerializedName("ctoi_alias") val ctoiAlias: String? = null,
+    @SerializedName("pl_trandurherr1") val durationErrorPlus: Double? = null,
+    @SerializedName("pl_trandurherr2") val durationErrorMinus: Double? = null,
+    @SerializedName("pl_trandurhlim") val durationLimit: Int? = null,
+    @SerializedName("pl_trandeperr1") val depthErrorPlus: Double? = null,
+    @SerializedName("pl_trandeperr2") val depthErrorMinus: Double? = null,
+    @SerializedName("pl_trandeplim") val depthLimit: Int? = null
 )
 
 data class KeplerKoiDto(

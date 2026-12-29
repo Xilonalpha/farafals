@@ -1,0 +1,95 @@
+name: CTOI candidate-host research queue and annotations (no APK)
+on:
+  push:
+    branches: [research-hunter-replay-741a316]
+    paths: ['.github/workflows/research-ctoi-candidate-host-integration.yml']
+permissions:
+  contents: read
+jobs:
+  compile-research-candidate-host:
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '0a49ed7a2ebf7a517da1c3bad2358bc95e3d6203' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact branch scope and immutable inputs
+        run: |
+          set -euo pipefail
+          BASE=0a49ed7a2ebf7a517da1c3bad2358bc95e3d6203
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          cat > "$RUNNER_TEMP/expected" <<'PATHS'
+          .github/workflows/research-ctoi-candidate-host-integration.yml
+          app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
+          app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt
+          app/src/main/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadata.kt
+          app/src/main/java/com/synthesis/service/worker/HunterCandidateHostResearchQueue.kt
+          app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt
+          app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          app/src/main/java/com/synthesis/ui/screens/xilon/AutonomousPlanetHunterCard.kt
+          app/src/test/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadataTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterCandidateHostCampaignPolicyTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterCandidateHostResearchQueueTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterDiscoveryCampaignTest.kt
+          research/hunter-completion-8d86/ctoi-research-integration/CTOI_POLICY_JUNIT.log
+          research/hunter-completion-8d86/ctoi-research-integration/PUBLIC_CTOI_PROJECTION.log
+          research/hunter-completion-8d86/ctoi-research-integration/PublicCtoiProjectionCheck.kt
+          research/hunter-completion-8d86/ctoi-research-integration/REPORT.md
+          research/hunter-completion-8d86/ctoi-research-integration/promotion-normalization-receipt.json
+          research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          PATHS
+          sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
+          git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
+          cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
+          cat <<'PINS' | sha256sum -c -
+          2f0ccab87567270a6c106b52568013008329c0edf5f4a0ea3af33a1a302a03df  app/src/main/java/com/synthesis/data/remote/dto/ExoplanetDtos.kt
+          8f099249e2105b859e7242868c0717bff25268e62013c2278f94e9ec7d40f969  app/src/main/java/com/synthesis/service/worker/AutonomousPlanetHunterSettings.kt
+          ecf78e9c60ed05b50acfcc7beb912f21c446684ca2589870e069d83fab1ee4f7  app/src/main/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadata.kt
+          2a283ad28d0abcfcf38046076facd1249c2263965f56266e5eb422e4cd5e5f2a  app/src/main/java/com/synthesis/service/worker/HunterCandidateHostResearchQueue.kt
+          7292d80c91e06e3dc2b19943f315e27741e5681e69a87de7e1d8136986228b29  app/src/main/java/com/synthesis/service/worker/HunterDiscoveryCampaign.kt
+          c1b7136bc1333e193d61367c9924dcc9f411fd64adc1a8ea0f5a5e73fad67d0c  app/src/main/java/com/synthesis/service/worker/HunterResearchCustodyCapture.kt
+          623f24344e1a648a6e65da74a59f4a2f600243ce6315b1ea19b61f3dc897fb79  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          348717259087b6953ad0000c80c560eedbc60d7e90aed03d3fbc536a3c9b4b39  app/src/main/java/com/synthesis/ui/screens/xilon/AutonomousPlanetHunterCard.kt
+          004dac070ed1a3a21c44d08efe6adb9eaac591871997dc809de73d76bcf3ed95  app/src/test/java/com/synthesis/service/worker/HunterCandidateCatalogueMetadataTest.kt
+          59884a7878d0a78a30137c753f1d127b717912b6357903416f58bacbec1ce0b3  app/src/test/java/com/synthesis/service/worker/HunterCandidateHostCampaignPolicyTest.kt
+          9dd767be3248e53f18a192193033a80e08c04a740d636dd41742c522a61abdf8  app/src/test/java/com/synthesis/service/worker/HunterCandidateHostResearchQueueTest.kt
+          5d95c2d5696500f36c5ee1e370abc2e4cee7cef982120431e362932089773871  app/src/test/java/com/synthesis/service/worker/HunterDiscoveryCampaignTest.kt
+          2bee448e1a1053975fd8c8b308450840f33bd712e86f12db81c95ca0bef3b3a1  research/hunter-completion-8d86/ctoi-research-integration/CTOI_POLICY_JUNIT.log
+          ae5d0fe5356f771feaf947d5ea41a107e63ab689913a92dcb4266f20cb0cbd4d  research/hunter-completion-8d86/ctoi-research-integration/PUBLIC_CTOI_PROJECTION.log
+          8582727a2f906d24e06de02f9c4584d45fbc8a3a45d20675c87cba70791f5224  research/hunter-completion-8d86/ctoi-research-integration/PublicCtoiProjectionCheck.kt
+          2a422e07dbb158fdb0030ec8e645c276e1f789e07552997d39d335ad362f02a4  research/hunter-completion-8d86/ctoi-research-integration/REPORT.md
+          9844386258f4f9c922bfefbd1bc1a67cb1277788ac06efbc8779988d8bc6f2da  research/hunter-completion-8d86/ctoi-research-integration/promotion-normalization-receipt.json
+          bc7d2826366a96851d0d757a1cf844ec9b04fc459dcf89bdafacf271b24453c5  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          cd38e0a987b5aea297fd8c75b49b57d94b8ec2302a89b048a6b444f0942730bd  research/native-window-status-standalone-v1/run-grid-ledger.py
+          6542fdccf4e06219fb9aed214ce84f518f9ca95d5e35fe935bc4a7a7bba8251f  research/terminal-score-standalone-v1/capture-classpath.gradle
+          12516baaba06f71195d9de1c156e740eb6b07f3d610d4881cd8191c6cf3c07bc  research/terminal-score-capture-v1/no-apk.gradle
+          PINS
+      - name: Compile real app and unit Kotlin, run focused regression tests
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="${JAVA_HOME_21_X64:?}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -d "${ANDROID_HOME:?}/platforms/android-36"
+          no_apk_files() {
+            local found
+            found=$(find . -type f \( -iname '*.apk' -o -iname '*.aab' -o -iname '*.apks' \) -print -quit) || return 1
+            test -z "$found"
+          }
+          no_apk_files
+          trap 'rc=$?; trap - EXIT; if ! no_apk_files; then echo UNEXPECTED_APK_OR_SCAN_FAILURE; rc=1; fi; exit "$rc"' EXIT
+          common=(--no-daemon --no-configuration-cache --console=plain --init-script 'research/terminal-score-capture-v1/no-apk.gradle' --init-script 'research/terminal-score-standalone-v1/capture-classpath.gradle')
+          TASK=:app:researchStandaloneClassPathV1
+          bash ./gradlew "${common[@]}" --dry-run "$TASK" > "$RUNNER_TEMP/standalone-graph.log" 2>&1 || { tail -n 25 "$RUNNER_TEMP/standalone-graph.log"; exit 1; }
+          grep -Fxq RESEARCH_TASK_GRAPH_NO_APK_PACKAGE_SIGN_INSTALL_PASS "$RUNNER_TEMP/standalone-graph.log"
+          grep -Eq '^:app:compileDebugUnitTestKotlin SKIPPED$' "$RUNNER_TEMP/standalone-graph.log"
+          ! grep -Eq '^:app:testDebugUnitTest ' "$RUNNER_TEMP/standalone-graph.log"
+          bash ./gradlew "${common[@]}" "$TASK" > "$RUNNER_TEMP/standalone-compile.log" 2>&1 || { tail -n 80 "$RUNNER_TEMP/standalone-compile.log"; exit 1; }
+          grep -Fxq ACTUAL_COMPILED_CLASSPATH_CAPTURE_PASS "$RUNNER_TEMP/standalone-compile.log"
+          no_apk_files
+          python3 research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          no_apk_files
