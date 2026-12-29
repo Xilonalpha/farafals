@@ -1,0 +1,997 @@
+{
+  "input_sha256": "34ce70758aa2c918b3c5c58ae0743294061977e785227d99c2fb87b6cc61d58b",
+  "route_count": 99,
+  "route_mapping": [
+    {
+      "clock": [
+        "4002a8f62c17e2ac",
+        "40aec292fdab1838",
+        "3ffbfd714223d402"
+      ],
+      "dataset": 2,
+      "geometry": 1,
+      "ordinal": 41
+    },
+    {
+      "clock": [
+        "4002ad5d2917867a",
+        "40aec286783f5af6",
+        "3fff848d3557b2ee"
+      ],
+      "dataset": 2,
+      "geometry": 2,
+      "ordinal": 42
+    },
+    {
+      "clock": [
+        "4002a49038bb1262",
+        "40aec29d287d1bef",
+        "40017a47352f613c"
+      ],
+      "dataset": 2,
+      "geometry": 3,
+      "ordinal": 43
+    },
+    {
+      "clock": [
+        "4002b1c52ff8a91d",
+        "40aec27e219622ef",
+        "4006c8a852770e1b"
+      ],
+      "dataset": 2,
+      "geometry": 4,
+      "ordinal": 44
+    },
+    {
+      "clock": [
+        "4002a02b4ec27908",
+        "40aec2a9a2683729",
+        "400a313ce6c17a32"
+      ],
+      "dataset": 2,
+      "geometry": 5,
+      "ordinal": 45
+    },
+    {
+      "clock": [
+        "4012ab3a7f3dd7b0",
+        "40aec28cbdd1a9b4",
+        "3ffc00d7bedcc388"
+      ],
+      "dataset": 2,
+      "geometry": 6,
+      "ordinal": 46
+    },
+    {
+      "clock": [
+        "4012a6d403180c69",
+        "40aec2985186d96b",
+        "3ffbfa3e04a4129e"
+      ],
+      "dataset": 2,
+      "geometry": 7,
+      "ordinal": 47
+    },
+    {
+      "clock": [
+        "401bffaf1f3c5c9d",
+        "40aec28f7205f4be",
+        "3fff7fa50323e831"
+      ],
+      "dataset": 2,
+      "geometry": 8,
+      "ordinal": 48
+    },
+    {
+      "clock": [
+        "4002b62e40fa04b5",
+        "40aec27208d3bf6a",
+        "400f936e0da5e7f2"
+      ],
+      "dataset": 2,
+      "geometry": 9,
+      "ordinal": 49
+    },
+    {
+      "clock": [
+        "401bf915aaee073c",
+        "40aec29b7bf1878b",
+        "3fff7838604bc824"
+      ],
+      "dataset": 2,
+      "geometry": 10,
+      "ordinal": 50
+    },
+    {
+      "clock": [
+        "3ff2ab1893907063",
+        "40aec2866ca917c2",
+        "3ff180670a57695d"
+      ],
+      "dataset": 2,
+      "geometry": 11,
+      "ordinal": 51
+    },
+    {
+      "clock": [
+        "40029bc76def88d5",
+        "40aec2b77b985805",
+        "400f66e0898436e6"
+      ],
+      "dataset": 2,
+      "geometry": 12,
+      "ordinal": 52
+    },
+    {
+      "clock": [
+        "402b77977e26eea5",
+        "40aed61e5f12c8d8",
+        "400499b19e9d32fc"
+      ],
+      "dataset": 3,
+      "geometry": 13,
+      "ordinal": 53
+    },
+    {
+      "clock": [
+        "402b5abf27972c1b",
+        "40aed674cdaa6ca6",
+        "4004840f5db16114"
+      ],
+      "dataset": 3,
+      "geometry": 14,
+      "ordinal": 54
+    },
+    {
+      "clock": [
+        "402b3e051bcf2e32",
+        "40aed6ca6e954964",
+        "40046e83d4db62a6"
+      ],
+      "dataset": 3,
+      "geometry": 15,
+      "ordinal": 55
+    },
+    {
+      "clock": [
+        "402b3849ec6cca5b",
+        "40aed6db763395da",
+        "40046a37715197c4"
+      ],
+      "dataset": 3,
+      "geometry": 16,
+      "ordinal": 56
+    },
+    {
+      "clock": [
+        "402b21693aff2688",
+        "40aed71f4324091b",
+        "4004590eec3f5ce6"
+      ],
+      "dataset": 3,
+      "geometry": 17,
+      "ordinal": 57
+    },
+    {
+      "clock": [
+        "402b1bb41066703e",
+        "40aed730220b5893",
+        "400454c70c4cd42e"
+      ],
+      "dataset": 3,
+      "geometry": 18,
+      "ordinal": 58
+    },
+    {
+      "clock": [
+        "402aff3c39579125",
+        "40aed786b6382315",
+        "40043f6d2b01acdc"
+      ],
+      "dataset": 3,
+      "geometry": 19,
+      "ordinal": 59
+    },
+    {
+      "clock": [
+        "402ae2e247b9af8f",
+        "40aed7dc7b3b4c05",
+        "40042a29b5cb43ac"
+      ],
+      "dataset": 3,
+      "geometry": 20,
+      "ordinal": 60
+    },
+    {
+      "clock": [
+        "402ac6a61c276955",
+        "40aed82ec4f17113",
+        "400414fc951d8f00"
+      ],
+      "dataset": 3,
+      "geometry": 21,
+      "ordinal": 61
+    },
+    {
+      "clock": [
+        "402ac10409bb38ed",
+        "40aed841cf143241",
+        "400410c3074c6ab2"
+      ],
+      "dataset": 3,
+      "geometry": 22,
+      "ordinal": 62
+    },
+    {
+      "clock": [
+        "402aa4eb6f5a580c",
+        "40aed895d18e0a66",
+        "4003fbb09383c209"
+      ],
+      "dataset": 3,
+      "geometry": 23,
+      "ordinal": 63
+    },
+    {
+      "clock": [
+        "402a835b3f7e36de",
+        "40aed8f90dce3581",
+        "4003e2846f9ea926"
+      ],
+      "dataset": 3,
+      "geometry": 24,
+      "ordinal": 64
+    },
+    {
+      "clock": [
+        "40242598274326a5",
+        "40aec3c5ae1928a0",
+        "3ffe38643ae4b9f8"
+      ],
+      "dataset": 3,
+      "geometry": 25,
+      "ordinal": 65
+    },
+    {
+      "clock": [
+        "4001f1ebc5f5e796",
+        "40aec3b597ae819d",
+        "401507804bfc2b64"
+      ],
+      "dataset": 3,
+      "geometry": 26,
+      "ordinal": 66
+    },
+    {
+      "clock": [
+        "4011e26ae5e916ac",
+        "40aec87de83af4bd",
+        "4024f555456d2692"
+      ],
+      "dataset": 3,
+      "geometry": 27,
+      "ordinal": 67
+    },
+    {
+      "clock": [
+        "4002a8f62c17e2ac",
+        "40aec294db5d4fd4",
+        "3ffbfd714223d402"
+      ],
+      "dataset": 2,
+      "geometry": 28,
+      "ordinal": 68
+    },
+    {
+      "clock": [
+        "402b77977e26eea5",
+        "40aed61e5f12c8d8",
+        "400499b19e9d32fc"
+      ],
+      "dataset": 3,
+      "geometry": 13,
+      "ordinal": 69
+    },
+    {
+      "clock": [
+        "4016a2c9bc4c07ed",
+        "40aec1713d378989",
+        "3ff97722f3d588ea"
+      ],
+      "dataset": 4,
+      "geometry": 29,
+      "ordinal": 70
+    },
+    {
+      "clock": [
+        "4016a82212a75d73",
+        "40aec169acf9ee91",
+        "3ff97d2654fc4922"
+      ],
+      "dataset": 4,
+      "geometry": 30,
+      "ordinal": 71
+    },
+    {
+      "clock": [
+        "40169d72a8c05358",
+        "40aec17e712a8af5",
+        "3ff97120fdd85dc3"
+      ],
+      "dataset": 4,
+      "geometry": 31,
+      "ordinal": 72
+    },
+    {
+      "clock": [
+        "4016ad7bac1e8dcd",
+        "40aec15c6db4d6e7",
+        "4001021cc116ea5a"
+      ],
+      "dataset": 4,
+      "geometry": 32,
+      "ordinal": 73
+    },
+    {
+      "clock": [
+        "4030fbb5db2e0450",
+        "40aec16dfd91577e",
+        "3ff97990c8c50678"
+      ],
+      "dataset": 4,
+      "geometry": 33,
+      "ordinal": 74
+    },
+    {
+      "clock": [
+        "4026a3c910654d3c",
+        "40aeccc4550acdbd",
+        "3ff0fad6cc4bf9ed"
+      ],
+      "dataset": 4,
+      "geometry": 34,
+      "ordinal": 75
+    },
+    {
+      "clock": [
+        "4016981cd7b817c8",
+        "40aec184d790d357",
+        "40052e9b0a3c964c"
+      ],
+      "dataset": 4,
+      "geometry": 35,
+      "ordinal": 76
+    },
+    {
+      "clock": [
+        "4006a1ca73725241",
+        "40aec17521a11f36",
+        "3ff97603c1e09c8a"
+      ],
+      "dataset": 4,
+      "geometry": 36,
+      "ordinal": 77
+    },
+    {
+      "clock": [
+        "4026a921a30b37fd",
+        "40aeccb9c6bd3a47",
+        "4000fed93a4869fe"
+      ],
+      "dataset": 4,
+      "geometry": 37,
+      "ordinal": 78
+    },
+    {
+      "clock": [
+        "4006a7228d85ba80",
+        "40aec16a2cc97372",
+        "3ff97c06df3671d0"
+      ],
+      "dataset": 4,
+      "geometry": 38,
+      "ordinal": 79
+    },
+    {
+      "clock": [
+        "40269e71c09d3cab",
+        "40aeccc814845a89",
+        "4000f6d55075ed80"
+      ],
+      "dataset": 4,
+      "geometry": 39,
+      "ordinal": 80
+    },
+    {
+      "clock": [
+        "4026be9090434004",
+        "40aec57f2685097f",
+        "40010eec6c327003"
+      ],
+      "dataset": 4,
+      "geometry": 40,
+      "ordinal": 81
+    },
+    {
+      "clock": [
+        "4030fbb5db2e0450",
+        "40aec16a9806920e",
+        "3ff97990c8c50678"
+      ],
+      "dataset": 4,
+      "geometry": 41,
+      "ordinal": 82
+    },
+    {
+      "clock": [
+        "4026a3c910654d3c",
+        "40aeccc21176b27f",
+        "3ff0fad6cc4bf9ed"
+      ],
+      "dataset": 4,
+      "geometry": 42,
+      "ordinal": 83
+    },
+    {
+      "clock": [
+        "4006a1ca73725241",
+        "40aec175b2796219",
+        "3ff97603c1e09c8a"
+      ],
+      "dataset": 4,
+      "geometry": 43,
+      "ordinal": 84
+    },
+    {
+      "clock": [
+        "4020faf652477199",
+        "40aec16a86d14557",
+        "3ff978717b6b2a66"
+      ],
+      "dataset": 4,
+      "geometry": 44,
+      "ordinal": 85
+    },
+    {
+      "clock": [
+        "3ffe32a15f7b0705",
+        "40aec16c8ce1ba2b",
+        "3ff6a5f9079c4544"
+      ],
+      "dataset": 4,
+      "geometry": 45,
+      "ordinal": 86
+    },
+    {
+      "clock": [
+        "400b2a2247308ebb",
+        "40aec17142e53212",
+        "3ff9778022bd85d0"
+      ],
+      "dataset": 4,
+      "geometry": 46,
+      "ordinal": 87
+    },
+    {
+      "clock": [
+        "3ff6a62313a5d02b",
+        "40aec16d8151564d",
+        "3ff97ae7761a8a30"
+      ],
+      "dataset": 4,
+      "geometry": 47,
+      "ordinal": 88
+    },
+    {
+      "clock": [
+        "4010fa36d1d0f96d",
+        "40aec172f2b8239b",
+        "3ff977523ab97624"
+      ],
+      "dataset": 4,
+      "geometry": 48,
+      "ordinal": 89
+    },
+    {
+      "clock": [
+        "3ff21a5cccf34d21",
+        "40aec177e6e67de1",
+        "3ff9751280362476"
+      ],
+      "dataset": 4,
+      "geometry": 49,
+      "ordinal": 90
+    },
+    {
+      "clock": [
+        "400e2cd5e9f87066",
+        "40aec53d2d1a3955",
+        "3ffc4a088b58e960"
+      ],
+      "dataset": 4,
+      "geometry": 50,
+      "ordinal": 91
+    },
+    {
+      "clock": [
+        "40397adf70437085",
+        "40aec1622dc774e0",
+        "40031c2794329464"
+      ],
+      "dataset": 4,
+      "geometry": 51,
+      "ordinal": 92
+    },
+    {
+      "clock": [
+        "401b2b54b07cd80f",
+        "40aec16deefbdffe",
+        "3ff4607f845da20b"
+      ],
+      "dataset": 4,
+      "geometry": 52,
+      "ordinal": 93
+    },
+    {
+      "clock": [
+        "3fee314cce750aa4",
+        "40aec16e5eab29c5",
+        "3ff97998ce32c0fa"
+      ],
+      "dataset": 4,
+      "geometry": 53,
+      "ordinal": 94
+    },
+    {
+      "clock": [
+        "3fe6a523a5071f83",
+        "40aec003d2ea00fe",
+        "3ff86a0a6debadf9"
+      ],
+      "dataset": 4,
+      "geometry": 54,
+      "ordinal": 95
+    },
+    {
+      "clock": [
+        "3fe9e2524141d5be",
+        "40aec16b79cbfbf0",
+        "3ff369bdb0f1604e"
+      ],
+      "dataset": 4,
+      "geometry": 55,
+      "ordinal": 96
+    },
+    {
+      "clock": [
+        "3ffb28efeb63eff4",
+        "40aec1713164b382",
+        "3ffe8e0de8d06df2"
+      ],
+      "dataset": 4,
+      "geometry": 56,
+      "ordinal": 97
+    },
+    {
+      "clock": [
+        "40021b28ffabe72b",
+        "40aec1700cd0b9bc",
+        "3ffe8dd52f721618"
+      ],
+      "dataset": 4,
+      "geometry": 57,
+      "ordinal": 98
+    },
+    {
+      "clock": [
+        "4000f97759ca3ca4",
+        "40aec1771f82756f",
+        "3ff9763306af5af6"
+      ],
+      "dataset": 4,
+      "geometry": 58,
+      "ordinal": 99
+    },
+    {
+      "clock": [
+        "40036702dc4d3b41",
+        "40aec171ba6a851b",
+        "3ff5d3e337d6e2aa"
+      ],
+      "dataset": 4,
+      "geometry": 59,
+      "ordinal": 100
+    },
+    {
+      "clock": [
+        "3fe41fd58127c6d4",
+        "40aec02ed111d938",
+        "3ff5b2522f3ee25d"
+      ],
+      "dataset": 4,
+      "geometry": 60,
+      "ordinal": 101
+    },
+    {
+      "clock": [
+        "3ff9dd5ab4af8445",
+        "40aec3111983713a",
+        "3ffaac458a550066"
+      ],
+      "dataset": 4,
+      "geometry": 61,
+      "ordinal": 102
+    },
+    {
+      "clock": [
+        "4013e515733df818",
+        "40aec6f1700a7b24",
+        "3ff661b821a5b71b"
+      ],
+      "dataset": 4,
+      "geometry": 62,
+      "ordinal": 103
+    },
+    {
+      "clock": [
+        "3feff7fe67ccaefb",
+        "40aec16e97dc3233",
+        "3ff9799ebab71b70"
+      ],
+      "dataset": 4,
+      "geometry": 63,
+      "ordinal": 104
+    },
+    {
+      "clock": [
+        "3ff4e7399ef3dfda",
+        "40aec16d389bdf38",
+        "3ff979ce39b938d2"
+      ],
+      "dataset": 4,
+      "geometry": 64,
+      "ordinal": 105
+    },
+    {
+      "clock": [
+        "4005741c6bf5122d",
+        "40aec16b81b69325",
+        "3ff8229ff973b473"
+      ],
+      "dataset": 4,
+      "geometry": 65,
+      "ordinal": 106
+    },
+    {
+      "clock": [
+        "3ffcc1f5a929eec9",
+        "40aec30cc9cd16a7",
+        "3ffaf5d64e974fdd"
+      ],
+      "dataset": 4,
+      "geometry": 66,
+      "ordinal": 107
+    },
+    {
+      "clock": [
+        "40002a3b8d2afc91",
+        "40aec1740ff1c6d4",
+        "3ffe4f2fa8b09990"
+      ],
+      "dataset": 4,
+      "geometry": 67,
+      "ordinal": 108
+    },
+    {
+      "clock": [
+        "3ff8b30c9d7c1f07",
+        "40aec16f2b79b8ae",
+        "3ff727dbd3a45d17"
+      ],
+      "dataset": 4,
+      "geometry": 68,
+      "ordinal": 109
+    },
+    {
+      "clock": [
+        "3ff089fe96c16a8a",
+        "40aec15b356fdd30",
+        "400361b658aaa8da"
+      ],
+      "dataset": 4,
+      "geometry": 69,
+      "ordinal": 110
+    },
+    {
+      "clock": [
+        "3fe5beace9c061d8",
+        "40aec0095a6912af",
+        "3ff97b72a1ed72aa"
+      ],
+      "dataset": 4,
+      "geometry": 70,
+      "ordinal": 111
+    },
+    {
+      "clock": [
+        "4007f0f872c1c87a",
+        "40aec5777a8d9b4e",
+        "3fff6c46169e5720"
+      ],
+      "dataset": 4,
+      "geometry": 71,
+      "ordinal": 112
+    },
+    {
+      "clock": [
+        "3ff366280b023fd2",
+        "40aec1754c0c44ab",
+        "3ff7a480cd6abdc8"
+      ],
+      "dataset": 4,
+      "geometry": 72,
+      "ordinal": 113
+    },
+    {
+      "clock": [
+        "3ff0fcb9d7fe1007",
+        "40aec1710e27f9bf",
+        "3ff97b16c3fd180a"
+      ],
+      "dataset": 4,
+      "geometry": 73,
+      "ordinal": 114
+    },
+    {
+      "clock": [
+        "3febdd896fdc1b4f",
+        "40aec091445e908d",
+        "3ff63489852365c3"
+      ],
+      "dataset": 4,
+      "geometry": 74,
+      "ordinal": 115
+    },
+    {
+      "clock": [
+        "3ff420b880db18f3",
+        "40aec02baf412bf9",
+        "3ff4c1be44e1f1ba"
+      ],
+      "dataset": 4,
+      "geometry": 75,
+      "ordinal": 116
+    },
+    {
+      "clock": [
+        "3fe7a04967f10129",
+        "40aebff2beddc1e3",
+        "3ff85d4bb3308932"
+      ],
+      "dataset": 4,
+      "geometry": 76,
+      "ordinal": 117
+    },
+    {
+      "clock": [
+        "3feb2e27251dba87",
+        "40aec16825ceeafd",
+        "3ff8351add0e7a20"
+      ],
+      "dataset": 4,
+      "geometry": 77,
+      "ordinal": 118
+    },
+    {
+      "clock": [
+        "3fec981654d227b7",
+        "40aec16eef645483",
+        "3fface94ef85053b"
+      ],
+      "dataset": 4,
+      "geometry": 78,
+      "ordinal": 119
+    },
+    {
+      "clock": [
+        "3ff7d3bb6bcd17c1",
+        "40aec0dcaca41619",
+        "3fef45e5fd7d2f2e"
+      ],
+      "dataset": 4,
+      "geometry": 79,
+      "ordinal": 120
+    },
+    {
+      "clock": [
+        "3fe8279c2fb516cb",
+        "40aec0acc3f22d7d",
+        "3ff6a5226cb9c55e"
+      ],
+      "dataset": 4,
+      "geometry": 80,
+      "ordinal": 121
+    },
+    {
+      "clock": [
+        "3fe56d29568e1290",
+        "40aec018e02dee9b",
+        "3ff91bec716e7dc0"
+      ],
+      "dataset": 4,
+      "geometry": 81,
+      "ordinal": 122
+    },
+    {
+      "clock": [
+        "3ff187343c1c12b0",
+        "40aec16e5cc72964",
+        "3ff701748ee4d887"
+      ],
+      "dataset": 4,
+      "geometry": 82,
+      "ordinal": 123
+    },
+    {
+      "clock": [
+        "3ff5bfa230c8af33",
+        "40aec005f61d4d26",
+        "3ff66d9f424ef4ac"
+      ],
+      "dataset": 4,
+      "geometry": 83,
+      "ordinal": 124
+    },
+    {
+      "clock": [
+        "3fe4e15fa93e00c6",
+        "40aec03052b5a3b7",
+        "3ff8781c1a54a8e8"
+      ],
+      "dataset": 4,
+      "geometry": 84,
+      "ordinal": 125
+    },
+    {
+      "clock": [
+        "3fe73cbdc1c21620",
+        "40aec121502f3eee",
+        "3ff6dfcacabb0dc8"
+      ],
+      "dataset": 4,
+      "geometry": 85,
+      "ordinal": 126
+    },
+    {
+      "clock": [
+        "3ff2c407f2ee425d",
+        "40aec105acea972a",
+        "3ff6dee9b01260e1"
+      ],
+      "dataset": 4,
+      "geometry": 86,
+      "ordinal": 127
+    },
+    {
+      "clock": [
+        "3fe8b1f60ef96275",
+        "40aec16e5481200a",
+        "3ffcf08c598c3f60"
+      ],
+      "dataset": 4,
+      "geometry": 87,
+      "ordinal": 128
+    },
+    {
+      "clock": [
+        "3fe92d8e2336ff08",
+        "40aec170882e8b8e",
+        "3ff79ab541038f18"
+      ],
+      "dataset": 4,
+      "geometry": 88,
+      "ordinal": 129
+    },
+    {
+      "clock": [
+        "3fe369e1bb5a7a4f",
+        "40aec032d8d4ea0c",
+        "3ff0615676145733"
+      ],
+      "dataset": 4,
+      "geometry": 89,
+      "ordinal": 130
+    },
+    {
+      "clock": [
+        "3fe4848d5831a415",
+        "40aec058ac93c686",
+        "3ff528b1c2f33136"
+      ],
+      "dataset": 4,
+      "geometry": 90,
+      "ordinal": 131
+    },
+    {
+      "clock": [
+        "3feda41531d6de34",
+        "40aec0686fee97a4",
+        "3ff4d75ee70b143d"
+      ],
+      "dataset": 4,
+      "geometry": 91,
+      "ordinal": 132
+    },
+    {
+      "clock": [
+        "3fe62b80f260a9cc",
+        "40aec0470d181c0c",
+        "3ff1aaaac125074f"
+      ],
+      "dataset": 4,
+      "geometry": 92,
+      "ordinal": 133
+    },
+    {
+      "clock": [
+        "3fe3c1b542937a66",
+        "40aec02d7309f080",
+        "3ff54cd76bc6fff6"
+      ],
+      "dataset": 4,
+      "geometry": 93,
+      "ordinal": 134
+    },
+    {
+      "clock": [
+        "3fe21c29ad1b9be9",
+        "40aec051348b3cfb",
+        "3ff53900d6dc5ab5"
+      ],
+      "dataset": 4,
+      "geometry": 94,
+      "ordinal": 135
+    },
+    {
+      "clock": [
+        "3fd218fb4cca1a9b",
+        "40aec0555f366e0e",
+        "3fe535467dfcd72e"
+      ],
+      "dataset": 4,
+      "geometry": 95,
+      "ordinal": 136
+    },
+    {
+      "clock": [
+        "4016a2c9bc4c07ed",
+        "40aec175c42caf32",
+        "3ff97722f3d588eb"
+      ],
+      "dataset": 4,
+      "geometry": 96,
+      "ordinal": 137
+    },
+    {
+      "clock": [
+        "4016a575bf1afb60",
+        "40aec16d758db961",
+        "3ff53b1e63294baa"
+      ],
+      "dataset": 4,
+      "geometry": 97,
+      "ordinal": 138
+    },
+    {
+      "clock": [
+        "4016a42f5715f144",
+        "40aec17033ec54ec",
+        "3ff978b541f8af6c"
+      ],
+      "dataset": 4,
+      "geometry": 98,
+      "ordinal": 139
+    }
+  ],
+  "unique_geometries": 98
+}

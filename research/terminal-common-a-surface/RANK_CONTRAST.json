@@ -1,0 +1,518 @@
+{
+  "FAP": null,
+  "common_A_only_maxima": [
+    {
+      "A_max_signed_z": 181.29766962308116,
+      "group": [
+        231717326,
+        1,
+        0
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 174.44819818866637,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": true,
+          "lane": "NATIVE",
+          "ordinal": 41
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 120.54258298193098,
+      "group": [
+        231717326,
+        1,
+        1
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 117.0699815100664,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": true,
+          "lane": "NATIVE",
+          "ordinal": 41
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 61.20691928477056,
+      "group": [
+        231717326,
+        1,
+        2
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 57.20777670738775,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": true,
+          "lane": "NATIVE",
+          "ordinal": 41
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 19.87959161116556,
+      "group": [
+        231717326,
+        2,
+        0
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": -1.2462394777850199,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "NATIVE",
+          "ordinal": 61
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 13.501140469552642,
+      "group": [
+        231717326,
+        2,
+        1
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": -0.6964683683303293,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "NATIVE",
+          "ordinal": 58
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 5.772933168503138,
+      "group": [
+        231717326,
+        2,
+        2
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": -0.3728917364537746,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "NATIVE",
+          "ordinal": 57
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 46.21516655344063,
+      "group": [
+        259377017,
+        1,
+        0
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 44.47901672109612,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "COHERENT_DIRECT",
+          "ordinal": 139
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 27.87644657450978,
+      "group": [
+        259377017,
+        1,
+        1
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 27.16464588186552,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "COHERENT_DIRECT",
+          "ordinal": 139
+        }
+      ]
+    },
+    {
+      "A_max_signed_z": 16.064152088213383,
+      "group": [
+        259377017,
+        1,
+        2
+      ],
+      "winners": [
+        {
+          "B_primary_signed_z": 15.202701012899773,
+          "B_status": "CONDITIONAL_JOINT_FIT_RETURNED",
+          "actual_repeat_and_morphology_pass": false,
+          "lane": "COHERENT_DIRECT",
+          "ordinal": 139
+        }
+      ]
+    }
+  ],
+  "input_sha256": "b5f3b4674690095624a0428ffbd2a5a18a128516a5adddd235043be72b62b3cc",
+  "protected_access": false,
+  "scope": "A_ONLY_RANK_CONTRAST_DESCRIPTIVE_NO_NEW_SELECTION_RULE",
+  "within_lane_groups": [
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 3
+      },
+      "group": [
+        231717326,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        0
+      ],
+      "physical_A_max_ordinals": [
+        41
+      ],
+      "raw_max_ordinals": [
+        41
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 5
+      },
+      "group": [
+        231717326,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        1
+      ],
+      "physical_A_max_ordinals": [
+        41
+      ],
+      "raw_max_ordinals": [
+        41
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 15
+      },
+      "group": [
+        231717326,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        2
+      ],
+      "physical_A_max_ordinals": [
+        41
+      ],
+      "raw_max_ordinals": [
+        41
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 3,
+        "strict_inversions": 0
+      },
+      "group": [
+        231717326,
+        2,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        0
+      ],
+      "physical_A_max_ordinals": [
+        65
+      ],
+      "raw_max_ordinals": [
+        65
+      ],
+      "routes": 3
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 3,
+        "strict_inversions": 0
+      },
+      "group": [
+        231717326,
+        2,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        1
+      ],
+      "physical_A_max_ordinals": [
+        65
+      ],
+      "raw_max_ordinals": [
+        65
+      ],
+      "routes": 3
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 3,
+        "strict_inversions": 1
+      },
+      "group": [
+        231717326,
+        2,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        2
+      ],
+      "physical_A_max_ordinals": [
+        65
+      ],
+      "raw_max_ordinals": [
+        65
+      ],
+      "routes": 3
+    },
+    {
+      "counts": {
+        "one_tie": 66,
+        "pairs": 66,
+        "strict_inversions": 0
+      },
+      "group": [
+        231717326,
+        2,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        0
+      ],
+      "physical_A_max_ordinals": [
+        61
+      ],
+      "raw_max_ordinals": [
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 66,
+        "pairs": 66,
+        "strict_inversions": 0
+      },
+      "group": [
+        231717326,
+        2,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        1
+      ],
+      "physical_A_max_ordinals": [
+        58
+      ],
+      "raw_max_ordinals": [
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 66,
+        "pairs": 66,
+        "strict_inversions": 0
+      },
+      "group": [
+        231717326,
+        2,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        2
+      ],
+      "physical_A_max_ordinals": [
+        57
+      ],
+      "raw_max_ordinals": [
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 1378,
+        "strict_inversions": 17
+      },
+      "group": [
+        259377017,
+        1,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        0
+      ],
+      "physical_A_max_ordinals": [
+        82
+      ],
+      "raw_max_ordinals": [
+        82
+      ],
+      "routes": 53
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 1378,
+        "strict_inversions": 48
+      },
+      "group": [
+        259377017,
+        1,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        1
+      ],
+      "physical_A_max_ordinals": [
+        82
+      ],
+      "raw_max_ordinals": [
+        82
+      ],
+      "routes": 53
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 1378,
+        "strict_inversions": 186
+      },
+      "group": [
+        259377017,
+        1,
+        "KOTLIN_ALTERNATE",
+        "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+        2
+      ],
+      "physical_A_max_ordinals": [
+        82
+      ],
+      "raw_max_ordinals": [
+        82
+      ],
+      "routes": 53
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 6
+      },
+      "group": [
+        259377017,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        0
+      ],
+      "physical_A_max_ordinals": [
+        70
+      ],
+      "raw_max_ordinals": [
+        70
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 11
+      },
+      "group": [
+        259377017,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        1
+      ],
+      "physical_A_max_ordinals": [
+        70
+      ],
+      "raw_max_ordinals": [
+        70
+      ],
+      "routes": 12
+    },
+    {
+      "counts": {
+        "one_tie": 0,
+        "pairs": 66,
+        "strict_inversions": 15
+      },
+      "group": [
+        259377017,
+        1,
+        "NATIVE",
+        "ASTROPY_FIXED_LOGLIKELIHOOD_V1",
+        2
+      ],
+      "physical_A_max_ordinals": [
+        70
+      ],
+      "raw_max_ordinals": [
+        70
+      ],
+      "routes": 12
+    }
+  ],
+  "within_original_score_lane": {
+    "disjoint_maxima_groups": 0,
+    "multi_route_groups": 15,
+    "one_tie": 198,
+    "pairs": 4737,
+    "strict_inversions": 307
+  }
+}
