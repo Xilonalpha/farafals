@@ -1,0 +1,567 @@
+{
+  "A97_to_B98_transfer": [
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 15,
+      "fractionalRmsImprovement": 0.00013537639744165553,
+      "heldoutBaselineRmsPpm": 540.499759602193,
+      "heldoutPeerRmsPpm": 540.42658869192,
+      "intercept": -12.789827475911888,
+      "predictTic": 231717326,
+      "slope": 0.01667711214203956,
+      "testBlocks": 508,
+      "trainingBlocks": 577
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 15,
+      "fractionalRmsImprovement": 0.0001208180956910887,
+      "heldoutBaselineRmsPpm": 439.84240086190044,
+      "heldoutPeerRmsPpm": 439.7892599406241,
+      "intercept": 0.7826746070729602,
+      "predictTic": 259377017,
+      "slope": 0.008538615526908024,
+      "testBlocks": 508,
+      "trainingBlocks": 577
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 15,
+      "fractionalRmsImprovement": 0.0015109522530769581,
+      "heldoutBaselineRmsPpm": 446.65235220295204,
+      "heldoutPeerRmsPpm": 445.97748182504887,
+      "intercept": 2.1201272742568897,
+      "predictTic": 231717326,
+      "slope": 0.06559921797776408,
+      "testBlocks": 508,
+      "trainingBlocks": 577
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 15,
+      "fractionalRmsImprovement": 0.0015426997126525288,
+      "heldoutBaselineRmsPpm": 456.1914710641704,
+      "heldoutPeerRmsPpm": 455.48770461284516,
+      "intercept": -0.20195437749004988,
+      "predictTic": 259377017,
+      "slope": 0.049530434298883534,
+      "testBlocks": 508,
+      "trainingBlocks": 577
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 30,
+      "fractionalRmsImprovement": 9.218411300937479e-05,
+      "heldoutBaselineRmsPpm": 402.707424500123,
+      "heldoutPeerRmsPpm": 402.6703012733932,
+      "intercept": 8.898598966344865,
+      "predictTic": 231717326,
+      "slope": -0.04428870607374157,
+      "testBlocks": 232,
+      "trainingBlocks": 269
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 30,
+      "fractionalRmsImprovement": -0.00010059579754950754,
+      "heldoutBaselineRmsPpm": 331.1163784204342,
+      "heldoutPeerRmsPpm": 331.1496873366031,
+      "intercept": -7.345977948458446,
+      "predictTic": 259377017,
+      "slope": -0.03771125504154392,
+      "testBlocks": 232,
+      "trainingBlocks": 269
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 30,
+      "fractionalRmsImprovement": -7.524369211076021e-05,
+      "heldoutBaselineRmsPpm": 333.7664453353232,
+      "heldoutPeerRmsPpm": 333.79155915497296,
+      "intercept": 7.847363773993561,
+      "predictTic": 231717326,
+      "slope": 0.009753832232072084,
+      "testBlocks": 232,
+      "trainingBlocks": 269
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 30,
+      "fractionalRmsImprovement": -8.839991135656255e-05,
+      "heldoutBaselineRmsPpm": 343.5155627797307,
+      "heldoutPeerRmsPpm": 343.54592952503003,
+      "intercept": -5.41988629914596,
+      "predictTic": 259377017,
+      "slope": 0.0113720038327524,
+      "testBlocks": 232,
+      "trainingBlocks": 269
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 60,
+      "fractionalRmsImprovement": 0.002463937680236894,
+      "heldoutBaselineRmsPpm": 318.2109195821839,
+      "heldoutPeerRmsPpm": 317.42686770716256,
+      "intercept": -29.829841107216854,
+      "predictTic": 231717326,
+      "slope": -0.08060279479128865,
+      "testBlocks": 103,
+      "trainingBlocks": 120
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 60,
+      "fractionalRmsImprovement": 0.0018176728855363589,
+      "heldoutBaselineRmsPpm": 255.22214881869908,
+      "heldoutPeerRmsPpm": 254.758238439003,
+      "intercept": 0.6557348914755318,
+      "predictTic": 259377017,
+      "slope": -0.08562695491281608,
+      "testBlocks": 103,
+      "trainingBlocks": 120
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 60,
+      "fractionalRmsImprovement": 0.0004327150867868834,
+      "heldoutBaselineRmsPpm": 264.8203892727192,
+      "heldoutPeerRmsPpm": 264.7057974949921,
+      "intercept": -18.956837700396118,
+      "predictTic": 231717326,
+      "slope": -0.007538842983395433,
+      "testBlocks": 103,
+      "trainingBlocks": 120
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 60,
+      "fractionalRmsImprovement": 0.0008093045480100924,
+      "heldoutBaselineRmsPpm": 257.60017407700474,
+      "heldoutPeerRmsPpm": 257.39169708455603,
+      "intercept": 13.41097846062688,
+      "predictTic": 259377017,
+      "slope": -0.014216309761430568,
+      "testBlocks": 103,
+      "trainingBlocks": 120
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 120,
+      "fractionalRmsImprovement": -0.0049564800678982834,
+      "heldoutBaselineRmsPpm": 320.6048038291284,
+      "heldoutPeerRmsPpm": 322.19387514897994,
+      "intercept": -43.66930356847159,
+      "predictTic": 231717326,
+      "slope": -0.12966843127125538,
+      "testBlocks": 45,
+      "trainingBlocks": 49
+    },
+    {
+      "column": "PDCSAP_FLUX",
+      "durationCadences": 120,
+      "fractionalRmsImprovement": -0.0008077998225639593,
+      "heldoutBaselineRmsPpm": 326.2901204002892,
+      "heldoutPeerRmsPpm": 326.55369750165295,
+      "intercept": -72.07229636092838,
+      "predictTic": 259377017,
+      "slope": -0.078890425765059,
+      "testBlocks": 45,
+      "trainingBlocks": 49
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 120,
+      "fractionalRmsImprovement": 5.1574536388376835e-05,
+      "heldoutBaselineRmsPpm": 283.42070406314616,
+      "heldoutPeerRmsPpm": 283.4060867717312,
+      "intercept": -3.895719965235956,
+      "predictTic": 231717326,
+      "slope": 0.0028796026692755276,
+      "testBlocks": 45,
+      "trainingBlocks": 49
+    },
+    {
+      "column": "SAP_FLUX",
+      "durationCadences": 120,
+      "fractionalRmsImprovement": 7.815213290329748e-05,
+      "heldoutBaselineRmsPpm": 325.3913247209869,
+      "heldoutPeerRmsPpm": 325.36589469493174,
+      "intercept": -65.09224694921504,
+      "predictTic": 259377017,
+      "slope": 0.006157520128488517,
+      "testBlocks": 45,
+      "trainingBlocks": 49
+    }
+  ],
+  "alignment": [
+    {
+      "a_only_coverage_exclusion_not_null": true,
+      "detectors": [
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "joined": 29426,
+      "max_spacecraft_time_difference_seconds": 0.4399999786983244,
+      "n_segments": 216,
+      "same_detector": false,
+      "sector": 97,
+      "transit_center_masked": 1165
+    },
+    {
+      "a_only_coverage_exclusion_not_null": true,
+      "detectors": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "joined": 25802,
+      "max_spacecraft_time_difference_seconds": 0.0,
+      "n_segments": 59,
+      "same_detector": true,
+      "sector": 98,
+      "transit_center_masked": 1149
+    }
+  ],
+  "blocks": [
+    {
+      "all_nonoverlapping_triplets": 621,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": 0.011933124011758332,
+          "spearman": 0.02359209179644944
+        },
+        "POS_CORR1": {
+          "pearson": -0.8045146451531097,
+          "spearman": -0.8049051841146287
+        },
+        "POS_CORR2": {
+          "pearson": -0.9407370198571662,
+          "spearman": -0.9088858221441294
+        },
+        "SAP_BKG": {
+          "pearson": 0.46893243580137184,
+          "spearman": 0.09078516078671249
+        },
+        "SAP_FLUX": {
+          "pearson": 0.057001383808691686,
+          "spearman": 0.06783536128285549
+        }
+      },
+      "durationCadences": 15,
+      "excluded_fixed_transit_overlap": 44,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 577,
+      "sector": 97
+    },
+    {
+      "all_nonoverlapping_triplets": 304,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.0408678686770774,
+          "spearman": -0.013091913419272903
+        },
+        "POS_CORR1": {
+          "pearson": -0.820634389522881,
+          "spearman": -0.8182069824360231
+        },
+        "POS_CORR2": {
+          "pearson": -0.8641444425924909,
+          "spearman": -0.8145209516235427
+        },
+        "SAP_BKG": {
+          "pearson": 0.810096711932134,
+          "spearman": 0.3104323487888932
+        },
+        "SAP_FLUX": {
+          "pearson": 0.01053188575361261,
+          "spearman": 0.0452341760836462
+        }
+      },
+      "durationCadences": 30,
+      "excluded_fixed_transit_overlap": 35,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 269,
+      "sector": 97
+    },
+    {
+      "all_nonoverlapping_triplets": 149,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.083076903381389,
+          "spearman": -0.07458156816445585
+        },
+        "POS_CORR1": {
+          "pearson": -0.5841466720192199,
+          "spearman": -0.7953468990902145
+        },
+        "POS_CORR2": {
+          "pearson": 0.12904965934979926,
+          "spearman": -0.6090006250434058
+        },
+        "SAP_BKG": {
+          "pearson": 0.9343141884128884,
+          "spearman": 0.4190985485103132
+        },
+        "SAP_FLUX": {
+          "pearson": -0.010352513081118857,
+          "spearman": 0.06678936037224806
+        }
+      },
+      "durationCadences": 60,
+      "excluded_fixed_transit_overlap": 29,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 120,
+      "sector": 97
+    },
+    {
+      "all_nonoverlapping_triplets": 73,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.10114147394257526,
+          "spearman": -0.018673469387755104
+        },
+        "POS_CORR1": {
+          "pearson": -0.8715303310397948,
+          "spearman": -0.7357142857142855
+        },
+        "POS_CORR2": {
+          "pearson": 0.8693846137503992,
+          "spearman": -0.3783673469387755
+        },
+        "SAP_BKG": {
+          "pearson": 0.9353137426868192,
+          "spearman": 0.2726530612244898
+        },
+        "SAP_FLUX": {
+          "pearson": 0.004210844499398334,
+          "spearman": 0.02551020408163265
+        }
+      },
+      "durationCadences": 120,
+      "excluded_fixed_transit_overlap": 24,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 49,
+      "sector": 97
+    },
+    {
+      "all_nonoverlapping_triplets": 552,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": 0.026161676028867965,
+          "spearman": 0.02835875912739491
+        },
+        "POS_CORR1": {
+          "pearson": 0.9885287082737101,
+          "spearman": 0.9835902549707009
+        },
+        "POS_CORR2": {
+          "pearson": 0.9736275014612478,
+          "spearman": 0.9567531898226279
+        },
+        "SAP_BKG": {
+          "pearson": 0.38565886326327853,
+          "spearman": 0.14019255689898832
+        },
+        "SAP_FLUX": {
+          "pearson": 0.062251954905937254,
+          "spearman": 0.06276529984849882
+        }
+      },
+      "durationCadences": 15,
+      "excluded_fixed_transit_overlap": 44,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 508,
+      "sector": 98
+    },
+    {
+      "all_nonoverlapping_triplets": 267,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.014158643687388154,
+          "spearman": -0.0049020832652621905
+        },
+        "POS_CORR1": {
+          "pearson": 0.9934019844116511,
+          "spearman": 0.9627447437866259
+        },
+        "POS_CORR2": {
+          "pearson": 0.9607890557725592,
+          "spearman": 0.952930006208088
+        },
+        "SAP_BKG": {
+          "pearson": 0.8541880959947068,
+          "spearman": 0.3694091168562087
+        },
+        "SAP_FLUX": {
+          "pearson": 0.003084350820872056,
+          "spearman": 0.028246801296971488
+        }
+      },
+      "durationCadences": 30,
+      "excluded_fixed_transit_overlap": 35,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 232,
+      "sector": 98
+    },
+    {
+      "all_nonoverlapping_triplets": 127,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.06833925351632084,
+          "spearman": -0.07338663620788123
+        },
+        "POS_CORR1": {
+          "pearson": 0.9653313297226749,
+          "spearman": 0.938079339278654
+        },
+        "POS_CORR2": {
+          "pearson": 0.9885952748469012,
+          "spearman": 0.9634933883934457
+        },
+        "SAP_BKG": {
+          "pearson": 0.8697151627296408,
+          "spearman": 0.4033519307648377
+        },
+        "SAP_FLUX": {
+          "pearson": -0.05729007591226841,
+          "spearman": -0.06723630452927998
+        }
+      },
+      "durationCadences": 60,
+      "excluded_fixed_transit_overlap": 24,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 103,
+      "sector": 98
+    },
+    {
+      "all_nonoverlapping_triplets": 59,
+      "correlations": {
+        "PDCSAP_FLUX": {
+          "pearson": -0.1386341603536473,
+          "spearman": -0.13504611330698285
+        },
+        "POS_CORR1": {
+          "pearson": 0.8882447268091567,
+          "spearman": 0.9205533596837944
+        },
+        "POS_CORR2": {
+          "pearson": 0.9987660971192484,
+          "spearman": 0.9765480895915678
+        },
+        "SAP_BKG": {
+          "pearson": 0.9165459182767712,
+          "spearman": 0.4260869565217391
+        },
+        "SAP_FLUX": {
+          "pearson": -0.02109982407081747,
+          "spearman": 0.03768115942028985
+        }
+      },
+      "durationCadences": 120,
+      "excluded_fixed_transit_overlap": 14,
+      "excluded_invalid_telemetry_or_flux": 0,
+      "paired_blocks": 45,
+      "sector": 98
+    }
+  ],
+  "calibrationEligible": false,
+  "compact_result_SHA256": "52f46240a68e9c4ce21f8bcbe0fb6ea788dcb9286e38ce3e2e122d4af5b86fd2",
+  "fap": null,
+  "full_result_SHA256": "271c4da833b5add35d65dfac87012d893a8fb9dacd45ac9cdf59231a5820c62a",
+  "planSHA": "64e727a764ea06ddf4b00318cec62f5801897289f7493379aeb3c2a152db04e6",
+  "products": [
+    {
+      "CFITSIO_verified_fields": {
+        "CADENCENO": 39335,
+        "PDCSAP_FLUX": 39335,
+        "PDCSAP_FLUX_ERR": 39335,
+        "POS_CORR1": 39335,
+        "POS_CORR2": 39335,
+        "QUALITY": 39335,
+        "SAP_BKG": 39335,
+        "SAP_FLUX": 39335,
+        "TIME": 39335,
+        "TIMECORR": 39335
+      },
+      "camera": 4,
+      "ccd": 1,
+      "hash": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "rows": 29426,
+      "sector": 97,
+      "tic": 231717326
+    },
+    {
+      "CFITSIO_verified_fields": {
+        "CADENCENO": 41332,
+        "PDCSAP_FLUX": 41332,
+        "PDCSAP_FLUX_ERR": 41332,
+        "POS_CORR1": 41332,
+        "POS_CORR2": 41332,
+        "QUALITY": 41332,
+        "SAP_BKG": 41332,
+        "SAP_FLUX": 41332,
+        "TIME": 41332,
+        "TIMECORR": 41332
+      },
+      "camera": 3,
+      "ccd": 3,
+      "hash": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "rows": 25802,
+      "sector": 98,
+      "tic": 231717326
+    },
+    {
+      "CFITSIO_verified_fields": {
+        "CADENCENO": 39335,
+        "PDCSAP_FLUX": 39335,
+        "PDCSAP_FLUX_ERR": 39335,
+        "POS_CORR1": 39335,
+        "POS_CORR2": 39335,
+        "QUALITY": 39335,
+        "SAP_BKG": 39335,
+        "SAP_FLUX": 39335,
+        "TIME": 39335,
+        "TIMECORR": 39335
+      },
+      "camera": 3,
+      "ccd": 4,
+      "hash": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "rows": 30304,
+      "sector": 97,
+      "tic": 259377017
+    },
+    {
+      "CFITSIO_verified_fields": {
+        "CADENCENO": 41332,
+        "PDCSAP_FLUX": 41332,
+        "PDCSAP_FLUX_ERR": 41332,
+        "POS_CORR1": 41332,
+        "POS_CORR2": 41332,
+        "QUALITY": 41332,
+        "SAP_BKG": 41332,
+        "SAP_FLUX": 41332,
+        "TIME": 41332,
+        "TIMECORR": 41332
+      },
+      "camera": 3,
+      "ccd": 3,
+      "hash": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "rows": 28918,
+      "sector": 98,
+      "tic": 259377017
+    }
+  ],
+  "protectedAccess": false,
+  "scope": "DEVELOPMENT_CROSS_SOURCE_SHARED_DETECTOR_DIAGNOSTIC_NOT_NULL"
+}

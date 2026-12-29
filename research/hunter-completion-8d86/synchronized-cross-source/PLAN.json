@@ -1,0 +1,82 @@
+{
+  "A_only_ephemerides": {
+    "231717326": [
+      2.332500786284376,
+      3937.2907361183115,
+      1.7493755897132819
+    ],
+    "259377017": [
+      5.658972684994279,
+      3936.7300123180257,
+      1.5915860676546412
+    ]
+  },
+  "cadence_seconds": 120,
+  "calibrationEligible": false,
+  "columns": [
+    "TIME",
+    "TIMECORR",
+    "CADENCENO",
+    "QUALITY",
+    "PDCSAP_FLUX",
+    "PDCSAP_FLUX_ERR",
+    "SAP_FLUX",
+    "SAP_BKG",
+    "POS_CORR1",
+    "POS_CORR2"
+  ],
+  "durations": [
+    15,
+    30,
+    60,
+    120
+  ],
+  "fap": null,
+  "geometry": "Join on exact integral CADENCENO and compare recorded spacecraft TIME-TIMECORR; reject alignment if separation exceeds 0.1 cadence. Same detector verified by sector-camera-CCD from ORIGINAL primary headers; do not infer independence from different detectors. Require consecutive cadence IDs and spacecraft time gaps <=1.5 cadence. Partition each joint contiguous sequence from its first row into nonoverlapping 3N blocks, central N and two N flanks. Compare all-positive finite local means; exclude any block containing a fixed A-selected transit center window (both sources) using per-source original BTJD. Never remove other astrophysical variability or claim null. Fixed representation PDC, SAP, and pointing difference; no phase/lag optimization. Compute descriptive paired Pearson and rank correlation, not p values. Train an intercept+peer contrast least-squares coefficient on all eligible S97 blocks, evaluate RMS on S98 without B fit in both directions. No threshold adjustment, transfer claim, or promotion. Sample counts are not independent units. Both sectors use same matched procedure.",
+  "inputs": [
+    {
+      "digest": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "filename": "231717326-97.bin",
+      "input_sha256": "41c38fb27724dcc497ff4e63506b9b96a7af02e2a9eca934602d35a81224c697",
+      "rawCadences": 29426,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "root": "public-regression-231717326/actual-52347294161",
+      "sector": 97,
+      "tic": 231717326
+    },
+    {
+      "digest": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "filename": "231717326-98.bin",
+      "input_sha256": "84fe1da60624757d7499e6737806d4a36a3ff69ca992313676d555154d700403",
+      "rawCadences": 25802,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "root": "public-regression-231717326/actual-52347294161",
+      "sector": 98,
+      "tic": 231717326
+    },
+    {
+      "digest": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "filename": "259377017-97.bin",
+      "input_sha256": "48719d3f47cdf13c0b3720fb79b74ff4316aa7585ad476b2d94bca51cbc9ee56",
+      "rawCadences": 30304,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "root": "public-regression-toi270/actual-52355857752",
+      "sector": 97,
+      "tic": 259377017
+    },
+    {
+      "digest": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "filename": "259377017-98.bin",
+      "input_sha256": "b6c042d29b0cfc8c2f68cd8c20ac86ae97db417123f8726697f0ea8db3084e91",
+      "rawCadences": 28918,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "root": "public-regression-toi270/actual-52355857752",
+      "sector": 98,
+      "tic": 259377017
+    }
+  ],
+  "prior_catalog_plan_sha": "00eecbce7c05aabbbc35ceb97562cf1b447363de3c4adec6bc25c7965543397f",
+  "prior_plan_sha": "e6ba1229ac454fb291138b37ae1851143926d4f935cf93d5dd3bcf959ccc3ecc",
+  "protectedAccess": false,
+  "scope": "DEVELOPMENT_CROSS_SOURCE_SHARED_DETECTOR_DIAGNOSTIC_NOT_NULL"
+}
