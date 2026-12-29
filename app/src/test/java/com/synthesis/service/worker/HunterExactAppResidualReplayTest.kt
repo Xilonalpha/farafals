@@ -172,7 +172,109 @@ class HunterExactAppResidualReplayTest {
             .put("resumedWithoutAdditionalSourceCalls",true).put("fullWorkerRunnerExecuted",true).put("actualWorkManagerDeviceExecuted",false).put("actualGradleAppBytecode",true).put("exactWriterCommit",expectedHead).put("actualNativeAndroidBinary",false)
         File(output,"result.json").writeText(status.toString())
         for(f in dir.walkTopDown().filter{it.isFile&&it.extension!="fits"}){val to=File(output,"custody/"+f.relativeTo(dir).path);checkNotNull(to.parentFile).mkdirs();f.copyTo(to)}
+        // Preserve the actual runtime outputs above even if any new assertion fails.
+        val audit=verifyCumulativeCustody(tic,record,dir)
+        status.put("cumulativeCustody",audit)
+        File(output,"result.json").writeText(status.toString())
         db.close()
+        println("EXACT_APP_CUMULATIVE_CUSTODY "+audit.toString()+" NO_FAP")
         println("EXACT_APP_RESIDUAL_TERMINAL_COMPLETE "+hash(terminal)+" GRIDS="+grids.length()+" PASSES="+passes.joinToString(",")+" DECISION="+record.getString("workerScientificDecision")+" NO_FAP")
     }
+    private fun verifyCumulativeCustody(tic:Long,record:JSONObject,dir:File):JSONObject {
+        val known=tic==231717326L
+        check(record.getString("workerScientificDecision")==if(known)"hunter1|A_BELOW_THRESHOLD" else "hunter1|B_CONTROL_ALERT")
+        check(record.getInt("workerCandidateCountBeforeHistory")==if(known)1 else 0)
+        check(record.getInt("preHistoryOperationalAlertEligibleCount")==0)
+        val grids=record.getJSONArray("completedGrids")
+        val actual=(0 until grids.length()).map{g->
+            val row=grids.getJSONObject(g);Triple(row.getInt("pass"),row.getString("band"),row.getInt("requestedGridPoints"))
+        }
+        check(actual==if(known)listOf(Triple(1,"STANDARD",4096),Triple(2,"STANDARD",4096)) else
+            listOf(Triple(1,"SHORT_REVIEW_ONLY",2823),Triple(1,"ULTRA_REVIEW_ONLY",5860),
+                   Triple(1,"STANDARD",4096),Triple(1,"DENSE_PHASE_REVIEW_ONLY",8191)))
+        val lanes=record.getJSONObject("analysisLaneTrace").getJSONArray("lanes")
+        val laneRows=(0 until lanes.length()).map{lanes.getJSONObject(it)}
+        val mask=laneRows.filter{it.getString("lane")=="RESIDUAL_CONTINUATION"&&it.getString("status")=="MASK_DATA_POLICY_EVALUATED"}
+        check(mask.size==if(known)1 else 0)
+        check(verifyResidualTransitionBindings(record))
+        if(known) {
+            val m=mask.single().getJSONObject("detail").getJSONObject("maskResearchEvidence")
+            val a=m.getJSONObject("A");val b=m.getJSONObject("B")
+            check(a.getInt("originalRows")==3272&&a.getInt("remainingRows")==3084&&
+                b.getInt("originalRows")==3227&&b.getInt("remainingRows")==3011)
+            check(a.getString("membershipSha256")=="852883736ecbc257da409780fef21163350311fca011eb3a3a8144a84203c162"&&
+                b.getString("membershipSha256")=="db7da2f7dabf4884243f6faec4801d0fb745e07c1fb57e03c94ad9c914ad7f0e")
+            check(a.getString("remainingCadenceOrderSha256")=="5e0d5ec07ab26f266933f555677a2a8118a9db096a7041cb001781e6e1d064f8"&&
+                b.getString("remainingCadenceOrderSha256")=="d5123c7bcc56ebc110c90b39e653d44c1fb4707f9a77a0a40d702735e6edb480")
+        }
+        val standard=laneRows.single{it.getString("lane")=="STANDARD_FIXED_B_AND_MORPHOLOGY"&&it.getString("status")=="NUMERICAL_GATE_RETURNED"}
+            .getJSONObject("detail")
+        check(standard.getString("B_status")==if(known)"REPEATED" else "CONTROL_ALERT")
+        check(standard.getInt("B_covered")==if(known)17 else 7)
+        check(standard.getInt("B_supported")==if(known)17 else 7)
+        check(standard.getBoolean("A_morphologyPass")&&standard.getBoolean("B_morphologyPass"))
+        val morphology=standard.getJSONArray("morphologyResearchEvidence")
+        check(morphology.length()==2)
+        for(i in 0..1) {
+            val m=morphology.getJSONObject(i)
+            check(m.getString("route")==if(i==0)"STANDARD_A" else "STANDARD_B")
+            check(validMorphologyOperandsReceipt(m)&&m.getBoolean("vetoPass"))
+        }
+        check(standard.getBoolean("thirdAliasEvaluationReached")==known)
+        if(known) {
+            check(!standard.getBoolean("thirdAliasConflictResult"))
+            val a=standard.getJSONObject("thirdAliasResearchGateEvidence").getJSONArray("routes")
+            check(a.length()==4&&a.getJSONObject(0).getString("route")=="A_THIRD_ALIAS_1")
+            check(a.getJSONObject(0).has("inputSeriesSha256"))
+            check((0 until a.length()).any{a.getJSONObject(it).optString("status")=="NOT_VISITED_BY_EXISTING_GATE"})
+        }else check(!standard.has("thirdAliasResearchGateEvidence"))
+        check(standard.getJSONObject("B_researchGateWindowEvidence").getJSONArray("routes").length()==7)
+        val counts=linkedMapOf<String,Int>()
+        val routeSets=linkedMapOf<String,MutableSet<String>>()
+        var unavailableGaia=0
+        fun count(k:String){counts[k]=(counts[k]?:0)+1}
+        fun visit(v:Any?) {
+            when(v) {
+                is JSONArray->for(i in 0 until v.length())visit(v.opt(i))
+                is JSONObject->{
+                    val scope=v.optString("scope")
+                    if(scope=="ACTUAL_MORPHOLOGY_OPERANDS_NOT_FAP"){
+                        check(validMorphologyOperandsReceipt(v)&&v.optString("inputSeriesSha256").matches(Regex("[0-9a-f]{64}")))
+                        count("observedMorphologyReceiptOccurrences")
+                        routeSets.getOrPut("morphology"){linkedSetOf()}.add(v.getString("route"))
+                    }
+                    if(scope in setOf("ACTUAL_FIXED_A_GATE_OPERANDS_NOT_FAP","ACTUAL_FIXED_B_GATE_OPERANDS_NOT_FAP")){
+                        check(v.opt("calibrationEligible")==false&&v.getJSONArray("phases").length()==4)
+                        count("fixedGateReceiptOccurrences")
+                    }
+                    if(scope=="ACTUAL_REVIEW_GATE_VISITS_NOT_FAP")count("splitOrThirdAliasReviewOccurrences")
+                    if(scope=="GAIA_G_POSITIONAL_PROXY_NOT_CALIBRATION"){
+                        check(v.opt("calibrationEligible")==false)
+                        if(v.has("rows"))check(validHunterGaiaFieldOperands(v)) else {
+                            check(v.getString("status").startsWith("UNAVAILABLE_"));unavailableGaia++
+                        }
+                        count("gaiaFieldReceiptOccurrences")
+                    }
+                    for(k in v.keys()) {
+                        val item=v.opt(k)
+                        if(k=="candidateRawJson"&&item is String) {
+                            check(hash(item.toByteArray(Charsets.UTF_8))==v.getString("candidateBytesSha256"))
+                            visit(JSONObject(item))
+                        }else visit(item)
+                    }
+                }
+            }
+        }
+        visit(record)
+        for(file in File(dir,"reviews").walkTopDown().filter{it.isFile&&it.extension=="json"})visit(JSONObject(file.readText()))
+        check((counts["observedMorphologyReceiptOccurrences"]?:0)>2)
+        check((counts["fixedGateReceiptOccurrences"]?:0)>0)
+        check((counts["splitOrThirdAliasReviewOccurrences"]?:0)>0)
+        if(known)check(unavailableGaia>0)
+        return JSONObject().put("scope","ACTUAL_PUBLIC_FIXTURE_CUMULATIVE_CUSTODY_NOT_CALIBRATION")
+            .put("calibrationEligible",false).put("maskTransitions",mask.size).put("unavailableGaiaOccurrences",unavailableGaia)
+            .put("receiptOccurrences",JSONObject(counts))
+            .put("morphologyRoutes",JSONArray(routeSets["morphology"]?.sorted().orEmpty()))
+    }
+
 }
