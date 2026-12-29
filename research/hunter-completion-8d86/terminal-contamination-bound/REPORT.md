@@ -1,0 +1,33 @@
+# Partial identification of terminal false alarms: prospective feasibility only
+
+## Question
+
+The existing 10,000-unit protocol requires independently qualified null controls. No unit currently meets that contract. Could a different, but still rigorous, design use a mixture of null and unknown astrophysical signals without needing to certify each source individually? This is a feasibility study, NOT an amendment to the frozen protocol or permission to access protected populations.
+
+For an outcome-blind independently sampled target from a specified population, let N indicate the physical null, f=P(N), Y the binary exceedance of a frozen **whole-Hunter terminal statistic** at one prespecified threshold. Let q=P(Y=1|N), c=P(Y=1|not N). Then r=P(Y=1)=f q+(1-f)c. If an external, defensible lower bound f>=f0>0 is available, q<=min(1,r/f0), even if non-null signals are never promoted. The bound is sharp: at f=f0 and r<=f0 take c=0, q=r/f0; otherwise q=1, c=(r-f0)/(1-f0). This is an upper bound, not a point FAP estimate, and the target population, measurement pipeline, physical null definition and adaptive search family must match the intended deployment. It does NOT identify FPP or NFPP. The framework is related to the epsilon-contamination model (Huber, 1964, https://doi.org/10.1214/aoms/1177703732).
+
+For iid mixed units, invert the binomial CDF for a one-sided upper confidence limit U_r (Clopper and Pearson, 1934, https://doi.org/10.1093/biomet/26.4.404). Then U_q=min(1,U_r/f0). A deterministic externally established f0 uses alpha=0.025 for 97.5% one-sided coverage. If f0 itself is a lower confidence bound, allocate alpha=0.0125 to each bound via the union bound, preserving at least 97.5% joint coverage without needing independence between the two estimators. With zero exceedances U_r=1-alpha^(1/n).
+
+For a *fixed* finite cohort with at least m independently measured true-null units (unknown positions), zero total events implies zero null events. Even different null exceedance probabilities q_i are permitted: P(no null events)=prod_i(1-q_i)<=(1-mean(q_i))^m by AM-GM. Thus the same zero-count upper bound holds for the mean of that fixed null subgroup, not automatically for an external population. Nonzero-count binomial inversion in the iid mixture example must NOT be generalized to arbitrary heterogeneous correlated outcomes. Independence cannot be inferred merely from distinct targets or detector-time geometry; shared latent Bernoulli noise illustrates why even infinitely many identical outcomes add no independent evidence.
+
+## Numerical design (conditional hypothetical, not measured FAP)
+
+The existing metadata provides upper limits of 233 geometrically disjoint pairs in the observed archive, 880 across the full native archive. Neither is certified independent. Even with zero exceedances and all null, n=233 gives a one-sided 97.5% upper bound 1.570743%, so cannot demonstrate the 1% target. If **880 genuinely independent outcome-blind mixed units** could be qualified, zero exceedances gives 0.418313% before correction for non-null prevalence. Joint 97.5% with an estimated external prevalence bound would require a null fraction lower bound of at least 49.671982%; the mixed event rate upper is 0.496720%. This is merely a mathematical design condition. For f0=50%, that joint split requires at least 875 iid mixed units with zero exceedances; for f0=75%, 583. Even 10,000 independent mixed units with 22 hypothetical events (all incompletes pessimistically counted positive) would require f0>=35.037540% at the same joint confidence. This scenario uses the historical count only as a **design illustration**; an incomplete or non-terminal record is not itself a certified exceedance or null, and no independence is assumed for that archive. The frozen 10,000 calibration and 12,000/290 protected holdouts are unchanged.
+
+All ten independently inverted binomial values agree with a separate scipy beta-quantile calculation within 2.96e-15; 42 mixture sharpness examples reconstruct exactly within floating-point tolerance. Repeated output is byte-identical. These are mathematical checks, not astronomical calibration.
+
+This only gives a tail bound at a prespecified terminal threshold. A full event-score FAP map would need a simultaneous confidence construction for the prespecified score family; pointwise bounds cannot be used to select a threshold retrospectively. Sensitivity at matched false alarm rate, via separately predeclared independent positives and injection-recovery, remains indispensable. FPP/NFPP require separate astrophysical scenario evidence.
+
+## New external noise-template lead, and why not to download it yet
+
+MAST SMARTS DR1 (https://archive.stsci.edu/hlsp/smarts) is a useful precedent for realistic *synthetic stellar rotation signals* injected into real TESS galaxy noise templates. Claytor et al. (2022, https://doi.org/10.3847/1538-4357/ac498f) used roughly 2,000 galaxies, split by source, with interpolated missing cadences; this is an FFI-based noise-model training resource, not native 120-second SPOC stellar null data, and simulated outputs sharing a template are dependent. The authors describe the limitations of stellar-noise coverage and systematics. Even the total number of simulated light curves is not the independent number of real noise templates. It is not evidence for a lower null fraction or terminal Hunter exchangeability; no new light curves accessed. Do not mix these with existing TESS stellar controls or count them toward 10,000 certified controls.
+
+## Exact gates before a possible alternate protocol
+
+1. An outcome-blind cohort with exact source identities, provenance, detector-time coverage and defensible joint independence for terminal results (not just raw photometry).
+2. A separately justified external confidence lower bound on fraction of the defined physical null in the same population; a non-detection or absence of known events cannot supply this bound alone.
+3. Full terminal Hunter replay of all units on a frozen configuration, accounting for all adaptive searches, all invalid/unknown outcomes and appropriate confidence correction; no selective omission of difficult targets.
+4. Prespecified independent sensitivity and false-positive adjudication, comparison at comparable false-alarm control; protected holdouts remain sealed.
+5. Explicit approval before substituting this prospective design for the original protocol.
+
+Without these conditions q can be anywhere up to one. No probabilities activated, no new observation, no production changes and no protected access. The current certification count remains zero.

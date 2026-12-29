@@ -1,0 +1,204 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "arbitrary_dependence_counterexample": {
+    "all_zero_prob_any_n": 0.99,
+    "marginal_rate_hypothetical": 0.01,
+    "one_sided_97_5_upper_after_all_zero": 0.975
+  },
+  "certified_independent_nulls": 0,
+  "independent_numerical_parity_cases": 10,
+  "max_abs_independent_beta_inversion_error": 2.9503309517675547e-15,
+  "minimum_sample_design": [
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 368,
+      "minimum_iid_mixed_zero_exceedance_units": 368,
+      "null_prevalence_lower_hypothetical": 1.0
+    },
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 409,
+      "minimum_iid_mixed_zero_exceedance_units": 409,
+      "null_prevalence_lower_hypothetical": 0.9
+    },
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 491,
+      "minimum_iid_mixed_zero_exceedance_units": 491,
+      "null_prevalence_lower_hypothetical": 0.75
+    },
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 736,
+      "minimum_iid_mixed_zero_exceedance_units": 736,
+      "null_prevalence_lower_hypothetical": 0.5
+    },
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 1472,
+      "minimum_iid_mixed_zero_exceedance_units": 1474,
+      "null_prevalence_lower_hypothetical": 0.25
+    },
+    {
+      "alpha_rate": 0.025,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 3680,
+      "minimum_iid_mixed_zero_exceedance_units": 3688,
+      "null_prevalence_lower_hypothetical": 0.1
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 437,
+      "minimum_iid_mixed_zero_exceedance_units": 437,
+      "null_prevalence_lower_hypothetical": 1.0
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 486,
+      "minimum_iid_mixed_zero_exceedance_units": 485,
+      "null_prevalence_lower_hypothetical": 0.9
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 583,
+      "minimum_iid_mixed_zero_exceedance_units": 583,
+      "null_prevalence_lower_hypothetical": 0.75
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 874,
+      "minimum_iid_mixed_zero_exceedance_units": 875,
+      "null_prevalence_lower_hypothetical": 0.5
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 1748,
+      "minimum_iid_mixed_zero_exceedance_units": 1751,
+      "null_prevalence_lower_hypothetical": 0.25
+    },
+    {
+      "alpha_rate": 0.0125,
+      "minimum_fixed_independent_null_subset_zero_exceedance_units": 4370,
+      "minimum_iid_mixed_zero_exceedance_units": 4380,
+      "null_prevalence_lower_hypothetical": 0.1
+    }
+  ],
+  "new_photometry": 0,
+  "plan_sha256": "5a7e689f16c9c54c7c33c3892635626eff00a822a0a78f2bc285d2f127f489f0",
+  "protected_access": false,
+  "scenarios": [
+    {
+      "alpha_rate": 0.025,
+      "confidence_design": "DETERMINISTIC_NULL_PREVALENCE_LOWER",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": null,
+      "min_null_prevalence_for_one_percent": null,
+      "mixed_rate_upper_conditional": 0.015707431746468693,
+      "n_hypothetical": 233,
+      "possible_at_one_percent_even_if_all_null": false,
+      "scope": "OBSERVED_GEOMETRY_UPPER_HYPOTHETICAL_ZERO"
+    },
+    {
+      "alpha_rate": 0.0125,
+      "confidence_design": "BONFERRONI_WITH_EXTERNAL_PREVALENCE_BOUND",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": null,
+      "min_null_prevalence_for_one_percent": null,
+      "mixed_rate_upper_conditional": 0.018631233478887205,
+      "n_hypothetical": 233,
+      "possible_at_one_percent_even_if_all_null": false,
+      "scope": "OBSERVED_GEOMETRY_UPPER_HYPOTHETICAL_ZERO"
+    },
+    {
+      "alpha_rate": 0.025,
+      "confidence_design": "DETERMINISTIC_NULL_PREVALENCE_LOWER",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.5816865313813739,
+      "min_null_prevalence_for_one_percent": 0.4183134686186261,
+      "mixed_rate_upper_conditional": 0.004183134686186261,
+      "n_hypothetical": 880,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "FULL_ARCHIVE_GEOMETRY_UPPER_HYPOTHETICAL_ZERO"
+    },
+    {
+      "alpha_rate": 0.0125,
+      "confidence_design": "BONFERRONI_WITH_EXTERNAL_PREVALENCE_BOUND",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.5032801812483325,
+      "min_null_prevalence_for_one_percent": 0.4967198187516675,
+      "mixed_rate_upper_conditional": 0.004967198187516675,
+      "n_hypothetical": 880,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "FULL_ARCHIVE_GEOMETRY_UPPER_HYPOTHETICAL_ZERO"
+    },
+    {
+      "alpha_rate": 0.025,
+      "confidence_design": "DETERMINISTIC_NULL_PREVALENCE_LOWER",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.9630367042854774,
+      "min_null_prevalence_for_one_percent": 0.03696329571452266,
+      "mixed_rate_upper_conditional": 0.00036963295714522663,
+      "n_hypothetical": 9978,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "HISTORICAL_COMPLETE_HYPOTHETICAL_INDEPENDENT_ZERO"
+    },
+    {
+      "alpha_rate": 0.0125,
+      "confidence_design": "BONFERRONI_WITH_EXTERNAL_PREVALENCE_BOUND",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.9560927585613119,
+      "min_null_prevalence_for_one_percent": 0.04390724143868804,
+      "mixed_rate_upper_conditional": 0.0004390724143868804,
+      "n_hypothetical": 9978,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "HISTORICAL_COMPLETE_HYPOTHETICAL_INDEPENDENT_ZERO"
+    },
+    {
+      "alpha_rate": 0.025,
+      "confidence_design": "DETERMINISTIC_NULL_PREVALENCE_LOWER",
+      "exceedance_count_hypothetical": 22,
+      "max_non_null_prevalence_for_one_percent": 0.6671057120005652,
+      "min_null_prevalence_for_one_percent": 0.33289428799943477,
+      "mixed_rate_upper_conditional": 0.003328942879994348,
+      "n_hypothetical": 10000,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "HISTORICAL_WORST_CASE_MISSING_AS_POSITIVE_HYPOTHETICAL_INDEPENDENCE"
+    },
+    {
+      "alpha_rate": 0.0125,
+      "confidence_design": "BONFERRONI_WITH_EXTERNAL_PREVALENCE_BOUND",
+      "exceedance_count_hypothetical": 22,
+      "max_non_null_prevalence_for_one_percent": 0.64962460254628,
+      "min_null_prevalence_for_one_percent": 0.35037539745372,
+      "mixed_rate_upper_conditional": 0.0035037539745372,
+      "n_hypothetical": 10000,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "HISTORICAL_WORST_CASE_MISSING_AS_POSITIVE_HYPOTHETICAL_INDEPENDENCE"
+    },
+    {
+      "alpha_rate": 0.025,
+      "confidence_design": "DETERMINISTIC_NULL_PREVALENCE_LOWER",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.9631180085381238,
+      "min_null_prevalence_for_one_percent": 0.03688199146187623,
+      "mixed_rate_upper_conditional": 0.0003688199146187623,
+      "n_hypothetical": 10000,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "FROZEN_SIZE_HYPOTHETICAL_ZERO"
+    },
+    {
+      "alpha_rate": 0.0125,
+      "confidence_design": "BONFERRONI_WITH_EXTERNAL_PREVALENCE_BOUND",
+      "exceedance_count_hypothetical": 0,
+      "max_non_null_prevalence_for_one_percent": 0.9561893333297222,
+      "min_null_prevalence_for_one_percent": 0.04381066667027778,
+      "mixed_rate_upper_conditional": 0.00043810666670277785,
+      "n_hypothetical": 10000,
+      "possible_at_one_percent_even_if_all_null": true,
+      "scope": "FROZEN_SIZE_HYPOTHETICAL_ZERO"
+    }
+  ],
+  "scope": "CONDITIONAL_DESIGN_ONLY_NOT_CALIBRATION",
+  "sharpness_constructed_cases": 42
+}
