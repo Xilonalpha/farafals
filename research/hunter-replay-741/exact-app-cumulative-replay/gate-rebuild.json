@@ -1,0 +1,35 @@
+{
+  "FAP": null,
+  "artifactSha256": "723c99ba0769ed1339a648472335999b550783b6f26a593fff28cb3c057d0d18",
+  "protectedAccess": false,
+  "results": {
+    "231717326": {
+      "mismatches": [],
+      "occurrences": 34,
+      "scopeCounts": {
+        "eventInstances": 1084,
+        "exact": 120,
+        "measured": 115,
+        "unavailable": 5
+      },
+      "uniqueReceipts": 30
+    },
+    "259377017": {
+      "mismatches": [],
+      "occurrences": 129,
+      "scopeCounts": {
+        "eventInstances": 8663,
+        "exact": 292,
+        "measured": 292
+      },
+      "uniqueReceipts": 73
+    }
+  },
+  "scope": "ACTUAL_CAPTURED_GATE_PREIMAGE_RECONSTRUCTION_NOT_FAP",
+  "sourcePins": {
+    "audit_sap_depth.py": "0dfc03840cc9848a7ad7a39a22b9263382cbe3583ff48532fda9f3940166a505",
+    "terminal-gate-window-capture/independent_digest.py": "37885d15aec06b6882c8bee4d450e7b403cd1a1cbff5499423a2068cf4028e79",
+    "upstream_physical.py": "f32e16d92e6da3e06604fe40088443d97c12f6875a80104f1f50f6b7d484943c",
+    "upstream_residual_raw.py": "dfbad29c91823bba5ceb71665537e04e1583fbf2ab6d5e6dd2bebb3e8605543d"
+  }
+}

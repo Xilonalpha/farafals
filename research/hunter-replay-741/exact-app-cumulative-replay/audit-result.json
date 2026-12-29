@@ -1,0 +1,86 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "exactHead": "f2e297322167b79c278256315239c035c7225bde",
+  "independentNullsCertified": 0,
+  "newArtifactSha256": "723c99ba0769ed1339a648472335999b550783b6f26a593fff28cb3c057d0d18",
+  "oldArtifactSha256": "44c80870a5fd78a5dc51c625227742ae1be07ba5868339d0a071fa4f8ff882e0",
+  "protectedAccess": false,
+  "results": {
+    "231717326": {
+      "gridCount": 2,
+      "manifestSha256": "890b064c77b2ef5f4eb445ff9f6891f433ac5a25ccb38a073e52b9e907d911e6",
+      "morphologyRoutes": [
+        "RANK_A",
+        "RANK_B",
+        "STANDARD_A",
+        "STANDARD_B",
+        "STANDARD_DIAGNOSTIC_A",
+        "STANDARD_DIAGNOSTIC_B"
+      ],
+      "receiptOccurrences": {
+        "fixedGateReceiptOccurrences": 34,
+        "gaiaReceiptOccurrences": 1,
+        "morphologyReceiptOccurrences": 64,
+        "residualTransitions": 1,
+        "splitOrThirdAliasReviewOccurrences": 1,
+        "unavailableGaiaOccurrences": 1
+      },
+      "resumedWithoutAdditionalSourceCalls": true,
+      "scientificDecision": "hunter1|A_BELOW_THRESHOLD",
+      "terminalReceiptSha256": "7c59abb85df63c854b8a20d5bbc7e75d17ce6eb31858880fded57158724f9383",
+      "unchangedRawArchives": {
+        "coherent-original-grid-v1": 0,
+        "native-rank-status-v2": 24,
+        "ordered-grid-v1": 2,
+        "ordered-window-counts-v1": 2
+      },
+      "verifiedFiles": 34
+    },
+    "259377017": {
+      "gridCount": 4,
+      "manifestSha256": "fe47990df5bea2e6b026ab2f49e6a3874f5d44ab9beef4a80e6ca37aa48ac418",
+      "morphologyRoutes": [
+        "COHERENT_FIXED_A",
+        "COHERENT_FIXED_B",
+        "DENSE_FIXED_A",
+        "DENSE_FIXED_B",
+        "RANK_A",
+        "RANK_B",
+        "REFERENCE_CROSS_TREND_0",
+        "REFERENCE_CROSS_TREND_1",
+        "REFERENCE_CROSS_TREND_2",
+        "REFERENCE_CROSS_TREND_3",
+        "SHORT_FIXED_B_REVIEW_A",
+        "SHORT_FIXED_B_REVIEW_B",
+        "STANDARD_A",
+        "STANDARD_B",
+        "STANDARD_DIAGNOSTIC_A",
+        "STANDARD_DIAGNOSTIC_B",
+        "ULTRA_FIXED_B_REVIEW_A",
+        "ULTRA_FIXED_B_REVIEW_B",
+        "WOTAN_CROSS_TREND_0",
+        "WOTAN_CROSS_TREND_1",
+        "WOTAN_CROSS_TREND_2",
+        "WOTAN_CROSS_TREND_3"
+      ],
+      "receiptOccurrences": {
+        "fixedGateReceiptOccurrences": 129,
+        "morphologyReceiptOccurrences": 276,
+        "splitOrThirdAliasReviewOccurrences": 1
+      },
+      "resumedWithoutAdditionalSourceCalls": true,
+      "scientificDecision": "hunter1|B_CONTROL_ALERT",
+      "terminalReceiptSha256": "ce2b5e62067178c9e4b4f996a375557c64a01e50bfe389b8a21337fe6d157a7b",
+      "unchangedRawArchives": {
+        "coherent-original-grid-v1": 1,
+        "native-rank-status-v2": 12,
+        "ordered-grid-v1": 4,
+        "ordered-window-counts-v1": 4
+      },
+      "verifiedFiles": 32
+    }
+  },
+  "scope": "ACTUAL_CUMULATIVE_WORKER_REGRESSION_NOT_CALIBRATION"
+}
