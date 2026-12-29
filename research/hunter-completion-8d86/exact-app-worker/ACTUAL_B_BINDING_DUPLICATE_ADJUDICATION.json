@@ -1,0 +1,6 @@
+{
+  "scope": "CORRECTION_OF_EXACT_CLOCK_MULTIPLICITY_NOT_THRESHOLD_OR_FAP",
+  "initial_observation": "The strict predeclared 41-distinct-clock check rejected: KOTLIN_ALTERNATE rank 1 and NATIVE rank 2 use the identical binary64 period, epoch and duration under the same retained B input and reference model specifications.",
+  "rule": "Keep all original route/rank instances and their separately sealed A provenance. For the conditional B geometry summary only, group by exact same source, admitted B input identity, binary64 period/epoch/duration and same model configuration. Reuse an invariant score once only if all previously verified conditional model summaries are exactly identical; otherwise fail closed and retain the conflict. Never count grouped clocks as independent trials, do not mix A-score metrics or alter gate conditions.",
+  "historical_correction": "The earlier 111 unique visited native geometries statement is corrected to 111 route instances, 110 exact distinct clocks, with 333 evaluated model fits and equivalently 330 distinct geometry-model specifications. Counts of evaluations remain valid. No scientific probabilities or results changed."
+}

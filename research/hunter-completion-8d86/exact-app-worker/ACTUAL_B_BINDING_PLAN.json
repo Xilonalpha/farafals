@@ -1,0 +1,36 @@
+{
+  "actualAppHead": "5dff56ed0ac060376a1dd0ab2d8df57b7070b37f",
+  "actualFAP": null,
+  "actualReceiptSha256": "522c23c2a1e84817de2a54793fc3dc79eba1cf24d9121bab2f872d3ef0f7d0ab",
+  "newPhotometry": false,
+  "pins": {
+    "../fixed-b-direct-lanes/DIRECT_PLAN.json": "733077dfe352c131fb325c62f9b72b3fb13c4f4c2afe8c0f9c0d2f250f7a93ba",
+    "../fixed-b-direct-lanes/DIRECT_RESULT.json": "b40c7ddc07e10fcd06b6d4fef22df7f433e89677257e10e13b052780138d73f8",
+    "../fixed-b-rank-lanes/B_RANK_PLAN.json": "d5ec97f0c2883e122f128c47aa118cc56f24eb16ac696aea09fb57635a1f782a",
+    "../fixed-b-rank-lanes/FIXED_B_RANK_RESULT.json": "191f61a53c8053fa9fcfb28aae1f80a36d211b4f70f69108d5515086b4bd4606",
+    "ACTUAL_APP_CUSTODY_RESULT.json": "3d59b7cba6f998e533346a58a8625a5fae17e1211a073a1505d94763e4605a6d",
+    "ACTUAL_APP_FIXED_B_RESULT.json": "5f2d11d758d3ca145d2a5fe731f469e7f2464b8a2dc8c7f61410d5b149b0eb72",
+    "ACTUAL_APP_PARITY_RESULT.json": "7ed4c15356dbd2ff62f4ff49a514c66914191251121a3c6fa038beab408720f5"
+  },
+  "protectedAccess": false,
+  "purpose": "Reuse all 36 prior sealed rank clocks and five original direct lane clocks, verified against actual exact clean app receipt; no new fit or review selection. Same A-fixed epoch/period/duration, same admitted B bytes, same three reference covariance models. Do not equate any diagnostic with calibrated probability or independent trial.",
+  "scope": "RETROSPECTIVE_EXACT_PUBLIC_APP_CONDITIONAL_B_VECTOR_BINDING_NOT_CALIBRATION",
+  "source_sha256_and_blobs": {
+    "ExactRawFitsCadence.kt": {
+      "blob": "7403bc6cae8852bc49d16bf1916efda4d65c45be",
+      "path": "app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt",
+      "sha256": "6203d17c606d2038e7c487f6f56910553a7918bdcd17b6cb2b744aef9becd0d7"
+    },
+    "HunterCorrelatedTransitDiagnostic.kt": {
+      "blob": "ebe1cb567e22129d1debe695eb55c1065b652c61",
+      "path": "app/src/main/java/com/synthesis/engine/xilon/HunterCorrelatedTransitDiagnostic.kt",
+      "sha256": "c781336f584b8aaa27ba165369aac5899eb5fd3236d6c55f61104231c8ea7494"
+    },
+    "HunterJointTransitDiagnostic.kt": {
+      "blob": "4e39771963b7b5e67193feaa27e5cc38840cd3c8",
+      "path": "app/src/main/java/com/synthesis/engine/xilon/HunterJointTransitDiagnostic.kt",
+      "sha256": "b2975213a75a6f436ae3b553081758b03cfae359be3083d954867b21dfbab6a2"
+    }
+  },
+  "summary": "For each of three reference covariance scenarios independently, report the range and maximum of signed primary conditional depth/error over all 41 clocks. Report range and maximum of the minimum of four signed primary-minus-control standardized contrasts, plus count whose four contrasts are positive. Descriptive only, no decision/gate, no across-model pooling, no new p-value. Report explicit separate A-score units and scientific terminal unresolved reasons; no incomplete lane assigned zero. Previously analyzed data, not independent validation."
+}
