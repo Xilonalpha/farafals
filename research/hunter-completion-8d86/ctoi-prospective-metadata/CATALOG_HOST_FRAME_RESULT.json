@@ -1,0 +1,65 @@
+{
+  "BJD_time_scale": "UNKNOWN_NOT_FOR_MASKING",
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "alias_conflicts": 0,
+  "candidate_ctoi_hosts": 4100,
+  "candidate_toi_hosts": 5145,
+  "hosts_in_both_candidate_lists": 24,
+  "individual_identity_requests": 0,
+  "known_confirmed_host_exclusions": 298,
+  "photometry_downloads": 0,
+  "plan_sha256": "f914a69d7ab89e85c6efe1765afc3e3947a44835fdb6537ce2e92705e7c9c546",
+  "protected_population_access": false,
+  "public_ctoi_rows": 5139,
+  "public_toi_rows": 8198,
+  "reciprocal_ctoi_promoted_to_toi_aliases": 830,
+  "scientific_candidates_validated": 0,
+  "scope": "PUBLIC_CTOI_TOI_UNCONFIRMED_HOST_NATIVE_OBSERVATION_FEASIBILITY",
+  "strata": {
+    "both_without_known_confirmed": {
+      "hosts": 22,
+      "max_native_sectors": 21,
+      "native_0_sectors": 1,
+      "native_1_sector": 1,
+      "native_both_halves": 11,
+      "native_ge_2_sectors": 20,
+      "native_ge_3_sectors": 13,
+      "other_documented_FP_or_FA_host": 1
+    },
+    "ctoi_only_without_known_confirmed": {
+      "hosts": 3998,
+      "max_native_sectors": 44,
+      "native_0_sectors": 2099,
+      "native_1_sector": 555,
+      "native_both_halves": 802,
+      "native_ge_2_sectors": 1344,
+      "native_ge_3_sectors": 903,
+      "other_documented_FP_or_FA_host": 1
+    },
+    "toi_only_without_known_confirmed": {
+      "hosts": 4903,
+      "max_native_sectors": 45,
+      "native_0_sectors": 870,
+      "native_1_sector": 876,
+      "native_both_halves": 1304,
+      "native_ge_2_sectors": 3157,
+      "native_ge_3_sectors": 2271,
+      "other_documented_FP_or_FA_host": 9
+    },
+    "union_without_known_confirmed": {
+      "hosts": 8923,
+      "max_native_sectors": 45,
+      "native_0_sectors": 2970,
+      "native_1_sector": 1432,
+      "native_both_halves": 2117,
+      "native_ge_2_sectors": 4521,
+      "native_ge_3_sectors": 3187,
+      "other_documented_FP_or_FA_host": 11
+    }
+  },
+  "unconfirmed_ctoi_candidate_rows": 4259,
+  "unconfirmed_toi_candidate_rows": 5282,
+  "union_candidate_hosts": 9221
+}

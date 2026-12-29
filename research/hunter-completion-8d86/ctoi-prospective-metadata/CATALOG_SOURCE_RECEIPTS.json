@@ -1,0 +1,23 @@
+{
+  "ctois": {
+    "bytes": 1741020,
+    "content_type": "text/csv",
+    "date": "Tue, 29 Dec 2026 15:12:34 GMT",
+    "http_status": 200,
+    "no_private_id_requests": true,
+    "row_count": 5139,
+    "sha256": "1282f2a5db08c313126e23ec3fab159c647847843ec133cc2b66b22468896015",
+    "url": "https://exofop.ipac.caltech.edu/tess/json/ctois.csv"
+  },
+  "promotion_alias_verification": "See CATALOG_HOST_FRAME_RESULT.json; exact reciprocal labels normalized by removing the literal TIC prefix, separate from orbital identity.",
+  "tois": {
+    "bytes": 3690898,
+    "content_type": "text/csv",
+    "date": "Tue, 29 Dec 2026 15:12:46 GMT",
+    "http_status": 200,
+    "no_private_id_requests": true,
+    "row_count": 8198,
+    "sha256": "82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314",
+    "url": "https://exofop.ipac.caltech.edu/tess/json/tois.csv"
+  }
+}
