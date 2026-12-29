@@ -1,0 +1,25 @@
+{
+  "scope": "SHARP_HYPOTHETICAL_DEPENDENCY_GRAPH_ZERO_EVENT_BOUND_NOT_CALIBRATION",
+  "assumption": "Common marginal Bernoulli exceedance p and independence for collections of edges with no shared vertices. Not demonstrated for Hunter.",
+  "reference_aggregate_sha256": "1332236f9b8560f70e94924cd165f8abe4c57eb2a9c47b02bef287afcafe2c00",
+  "archived_scoped_pairs": 9978,
+  "matching_equals_minimum_cover": 233,
+  "hypothetical_p": "1/100",
+  "alpha": "1/40",
+  "sharp_worst_case_probability_all_zero": "0.096161303393148760",
+  "exact_comparison_probability_exceeds_alpha": true,
+  "best_nonrandomized_all_zero_one_sided_upper_bound": "0.015707431746468694",
+  "maximum_randomized_rejection_probability_at_zero": "0.259979837188658408",
+  "min_disjoint_independent_units_for_one_percent_zero_event_bound": 368,
+  "finite_exact_verification": {
+    "graphs": 512,
+    "minimum_covers": 1479,
+    "independent_subset_checks": 16620,
+    "exact_joint_bernoulli_mass_checks": 53937,
+    "parallel_edge_check": true
+  },
+  "actual_certified_null_units": 0,
+  "actual_fap": null,
+  "protected_access": false,
+  "protocol_changed": false
+}
