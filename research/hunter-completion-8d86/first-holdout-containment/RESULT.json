@@ -1,0 +1,93 @@
+{
+  "scope": "SOURCE_CONTAINMENT_OF_FIXED_POLICY_GLOBAL_NULL_ALERT_EVENT_NOT_MAXIMUM_CALIBRATION",
+  "pins": {
+    "runner": "b86a8337583276d374931bcd3bf751d26fc3a7c45e2bf20da5aa4f40292d2795",
+    "residuals": "8f09a2beb4f923ac7951571ff44aca6807d6295d97d51b3f707d2b16bb89fdb8",
+    "policy": "b19ec47893541522ac2d6e658648d559d7723b7f4a30e2311f04bb9f8c67bb80"
+  },
+  "runner_lines": {
+    "starts_empty": 802,
+    "first_pass": 866,
+    "period_window_uses_B_span": 882,
+    "standard_A_search": 1644,
+    "A_qualification": 2003,
+    "fixed_ephemeris": 2018,
+    "B_gate_failure": 2112,
+    "native_continue_only_on_no_failure": 2153,
+    "stop_before_append": 2255,
+    "only_candidate_append": 2381,
+    "native_mask_A": 2463,
+    "increment": 2514,
+    "prehistory_count": 2812,
+    "history_can_only_filter": 2967,
+    "notification_from_saved": 3109
+  },
+  "conditional_policy_logic_cases": 4096,
+  "excluded_index_counterexample": {
+    "first_B_repeat": false,
+    "first_trusted_earlier_mask": true,
+    "second_pass_all_gates": true
+  },
+  "prior_public_development_receipts": [
+    {
+      "previous_public_receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "campaign": "INDEX_ROSTER",
+      "candidate_count": 1,
+      "eligible_count": 0,
+      "first_pass": {
+        "STANDARD_FIXED_B_AND_MORPHOLOGY": {
+          "status": "NUMERICAL_GATE_RETURNED",
+          "B_status": "REPEATED",
+          "B_covered": 17,
+          "B_supported": 17,
+          "gateFailure": null
+        },
+        "RESIDUAL_CONTINUATION": {
+          "status": "MASK_DATA_POLICY_EVALUATED"
+        },
+        "PREHISTORY_CANDIDATE": {
+          "status": "CANDIDATE_RETURNED",
+          "alertEligible": false
+        }
+      }
+    },
+    {
+      "previous_public_receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "campaign": "KNOWN_HOST_RESIDUALS",
+      "candidate_count": 0,
+      "eligible_count": 0,
+      "first_pass": {
+        "STANDARD_FIXED_B_AND_MORPHOLOGY": {
+          "status": "NUMERICAL_GATE_RETURNED",
+          "B_status": "CONTROL_ALERT",
+          "B_covered": 7,
+          "B_supported": 7,
+          "gateFailure": "hunter1|B_CONTROL_ALERT"
+        },
+        "RESIDUAL_CONTINUATION": {
+          "status": "POLICY_SKIPPED_AFTER_LOCAL_B_GATE",
+          "reason": "B_CONTROL_ALERT"
+        }
+      }
+    },
+    {
+      "previous_public_receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "campaign": "NO_RECORDED_EVENTS",
+      "candidate_count": 0,
+      "eligible_count": 0,
+      "first_pass": {
+        "STANDARD_FIXED_B_AND_MORPHOLOGY": {
+          "status": "POLICY_SKIPPED_AFTER_DISCOVERY_GATE",
+          "reason": "A_BELOW_THRESHOLD"
+        },
+        "RESIDUAL_CONTINUATION": {
+          "status": "POLICY_SKIPPED_AFTER_DISCOVERY_GATE",
+          "reason": "A_BELOW_THRESHOLD"
+        }
+      }
+    }
+  ],
+  "actual_independent_null_count": 0,
+  "actual_fap": null,
+  "protocol_changed": false
+}
