@@ -1,0 +1,416 @@
+{
+  "no_FAP_FPP_NFPP": true,
+  "no_source_excluded": true,
+  "scope": "LC_MOMENT_CENTROID_FIXED_A_GEOMETRY_DESCRIPTIVE_NO_PRF_NO_DIFFERENCE_IMAGE_NO_FAP",
+  "sectors": [
+    {
+      "PSF_valid_cadences": 0,
+      "common_moment_and_motion_cadences": 29426,
+      "conditional_target_neighbor_distance_pixels": 0.91045856223812,
+      "phase_diagnostics": [
+        {
+          "adjusted_median_shift_pixels": [
+            0.00011787705977894802,
+            0.0002611691327842891
+          ],
+          "adjusted_projection_signs": {
+            "negative": 12,
+            "positive": 4,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": -0.00032620285078351264,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 0,
+              "closer_to_target": 16,
+              "median_distance_to_neighbor_pixels": 0.956135740732075,
+              "median_distance_to_target_pixels": 0.2017539347273936,
+              "median_raw_pixel": [
+                241.57812734651384,
+                365.2401917186821
+              ],
+              "positive_loss_events": 16,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 0,
+              "closer_to_target": 16,
+              "median_distance_to_neighbor_pixels": 0.881694744037087,
+              "median_distance_to_target_pixels": 0.21663987319492656,
+              "median_raw_pixel": [
+                241.53974895888774,
+                365.17954097021584
+              ],
+              "positive_loss_events": 16,
+              "ties": 0
+            }
+          },
+          "estimable_events": 16,
+          "median_SAP_relative_mean_loss": 0.009412676294550549,
+          "motion_median_shift_pixels": [
+            -0.00010150317951447205,
+            -6.686919299663668e-05
+          ],
+          "phase": 0,
+          "raw_median_shift_pixels": [
+            4.137879462007277e-05,
+            0.00026756667236327303
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            0.0001360414136968302,
+            -9.32025291717764e-05
+          ],
+          "adjusted_projection_signs": {
+            "negative": 7,
+            "positive": 8,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": 1.8420805764265487e-05,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 4,
+              "closer_to_target": 4,
+              "median_distance_to_neighbor_pixels": 1.6437793382531627,
+              "median_distance_to_target_pixels": 2.151416577874322,
+              "median_raw_pixel": [
+                241.41449282284378,
+                365.01415289010953
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 4,
+              "closer_to_target": 4,
+              "median_distance_to_neighbor_pixels": 2.6584297194161532,
+              "median_distance_to_target_pixels": 2.132347888131239,
+              "median_raw_pixel": [
+                241.2565601132033,
+                364.4171235125641
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            }
+          },
+          "estimable_events": 15,
+          "median_SAP_relative_mean_loss": 3.8210007004390044e-05,
+          "motion_median_shift_pixels": [
+            -3.232048362670353e-05,
+            0.00013432895874082584
+          ],
+          "phase": 0.25,
+          "raw_median_shift_pixels": [
+            6.769206493117963e-05,
+            5.143955439734782e-05
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            5.3353232800645856e-05,
+            -8.543089541035442e-05
+          ],
+          "adjusted_projection_signs": {
+            "negative": 7,
+            "positive": 10,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": 2.878723766511638e-05,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 1,
+              "closer_to_target": 7,
+              "median_distance_to_neighbor_pixels": 1.6809566113051297,
+              "median_distance_to_target_pixels": 1.105157081988137,
+              "median_raw_pixel": [
+                241.05037698284838,
+                365.6333383812243
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 3,
+              "closer_to_target": 5,
+              "median_distance_to_neighbor_pixels": 2.10769732127942,
+              "median_distance_to_target_pixels": 1.5393436563903926,
+              "median_raw_pixel": [
+                241.91209891878268,
+                365.5826441240522
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            }
+          },
+          "estimable_events": 17,
+          "median_SAP_relative_mean_loss": -2.3598812231791214e-06,
+          "motion_median_shift_pixels": [
+            -1.246601745073534e-05,
+            -2.479937759211799e-05
+          ],
+          "phase": 0.5,
+          "raw_median_shift_pixels": [
+            -0.00010993878802878498,
+            3.139336922686198e-05
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            4.683167453833903e-05,
+            4.5131858286140414e-05
+          ],
+          "adjusted_projection_signs": {
+            "negative": 15,
+            "positive": 5,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": -3.670273140117494e-05,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 4,
+              "closer_to_target": 7,
+              "median_distance_to_neighbor_pixels": 1.4143344820052233,
+              "median_distance_to_target_pixels": 1.0974679193640111,
+              "median_raw_pixel": [
+                241.2229010394384,
+                364.90434716221836
+              ],
+              "positive_loss_events": 11,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 4,
+              "closer_to_target": 7,
+              "median_distance_to_neighbor_pixels": 1.5409086708722028,
+              "median_distance_to_target_pixels": 0.7261427578111072,
+              "median_raw_pixel": [
+                241.80298581463578,
+                364.8988529101682
+              ],
+              "positive_loss_events": 11,
+              "ties": 0
+            }
+          },
+          "estimable_events": 20,
+          "median_SAP_relative_mean_loss": 1.904363076127525e-05,
+          "motion_median_shift_pixels": [
+            2.4692251052223647e-05,
+            -4.936786020635214e-05
+          ],
+          "phase": 0.75,
+          "raw_median_shift_pixels": [
+            3.959713922085939e-05,
+            6.369766106217867e-05
+          ]
+        }
+      ],
+      "sector": 97
+    },
+    {
+      "PSF_valid_cadences": 0,
+      "common_moment_and_motion_cadences": 25802,
+      "conditional_target_neighbor_distance_pixels": 0.8451438855034121,
+      "phase_diagnostics": [
+        {
+          "adjusted_median_shift_pixels": [
+            0.0007178223615937895,
+            0.00032781818259763895
+          ],
+          "adjusted_projection_signs": {
+            "negative": 12,
+            "positive": 3,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": -0.00018041236274494836,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 0,
+              "closer_to_target": 15,
+              "median_distance_to_neighbor_pixels": 0.8676934994636404,
+              "median_distance_to_target_pixels": 0.05687187316904304,
+              "median_raw_pixel": [
+                1749.8739604742364,
+                450.0998089151676
+              ],
+              "positive_loss_events": 15,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 0,
+              "closer_to_target": 15,
+              "median_distance_to_neighbor_pixels": 0.8636028758319997,
+              "median_distance_to_target_pixels": 0.06100255723775199,
+              "median_raw_pixel": [
+                1749.896400721718,
+                450.1140527971859
+              ],
+              "positive_loss_events": 15,
+              "ties": 0
+            }
+          },
+          "estimable_events": 15,
+          "median_SAP_relative_mean_loss": 0.009058819394690667,
+          "motion_median_shift_pixels": [
+            -3.0361228654178507e-05,
+            2.443747821571224e-05
+          ],
+          "phase": 0,
+          "raw_median_shift_pixels": [
+            0.0008496514506077801,
+            0.00040415209133470853
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            8.532686092621589e-05,
+            0.00015613027483141195
+          ],
+          "adjusted_projection_signs": {
+            "negative": 3,
+            "positive": 12,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": 8.643955855455806e-05,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 1,
+              "closer_to_target": 7,
+              "median_distance_to_neighbor_pixels": 2.1387633184578605,
+              "median_distance_to_target_pixels": 1.3894998876515134,
+              "median_raw_pixel": [
+                1749.7892088733545,
+                449.7229468669212
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 2,
+              "closer_to_target": 6,
+              "median_distance_to_neighbor_pixels": 1.5463734047318514,
+              "median_distance_to_target_pixels": 1.075049550834212,
+              "median_raw_pixel": [
+                1749.4061013710616,
+                449.37882573813124
+              ],
+              "positive_loss_events": 8,
+              "ties": 0
+            }
+          },
+          "estimable_events": 15,
+          "median_SAP_relative_mean_loss": 6.104425802866195e-05,
+          "motion_median_shift_pixels": [
+            -0.00010009787619622013,
+            -6.798597840765308e-06
+          ],
+          "phase": 0.25,
+          "raw_median_shift_pixels": [
+            8.052534258240485e-05,
+            4.282236136532447e-05
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            6.725860771439329e-05,
+            -1.6032828909828822e-05
+          ],
+          "adjusted_projection_signs": {
+            "negative": 6,
+            "positive": 7,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": 2.8315797206908762e-05,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 2,
+              "closer_to_target": 2,
+              "median_distance_to_neighbor_pixels": 1.4827396430127102,
+              "median_distance_to_target_pixels": 1.5432732160730132,
+              "median_raw_pixel": [
+                1748.6549597921203,
+                450.3332931430523
+              ],
+              "positive_loss_events": 4,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 1,
+              "closer_to_target": 3,
+              "median_distance_to_neighbor_pixels": 1.366408804205907,
+              "median_distance_to_target_pixels": 0.780848967985051,
+              "median_raw_pixel": [
+                1749.2771150848525,
+                449.55665079897017
+              ],
+              "positive_loss_events": 4,
+              "ties": 0
+            }
+          },
+          "estimable_events": 13,
+          "median_SAP_relative_mean_loss": -0.0001644045995309063,
+          "motion_median_shift_pixels": [
+            8.90079516066497e-05,
+            3.6152889624980686e-05
+          ],
+          "phase": 0.5,
+          "raw_median_shift_pixels": [
+            -4.695431061918498e-05,
+            0.00016914834810677348
+          ]
+        },
+        {
+          "adjusted_median_shift_pixels": [
+            2.1540361103689065e-05,
+            -7.661183417440043e-06
+          ],
+          "adjusted_projection_signs": {
+            "negative": 7,
+            "positive": 7,
+            "zero": 0
+          },
+          "adjusted_projection_toward_neighbor_median_pixels": 2.626823144682734e-06,
+          "conditional_inverse_moment_comparison": {
+            "minus_position_correction": {
+              "closer_to_neighbor": 3,
+              "closer_to_target": 6,
+              "median_distance_to_neighbor_pixels": 1.419775485248995,
+              "median_distance_to_target_pixels": 1.8075268903376325,
+              "median_raw_pixel": [
+                1749.6875818810709,
+                449.7194447937
+              ],
+              "positive_loss_events": 9,
+              "ties": 0
+            },
+            "raw": {
+              "closer_to_neighbor": 4,
+              "closer_to_target": 5,
+              "median_distance_to_neighbor_pixels": 1.3425752874102748,
+              "median_distance_to_target_pixels": 1.4722509041084073,
+              "median_raw_pixel": [
+                1749.441093627196,
+                450.65989149427423
+              ],
+              "positive_loss_events": 9,
+              "ties": 0
+            }
+          },
+          "estimable_events": 14,
+          "median_SAP_relative_mean_loss": 6.841755460722461e-05,
+          "motion_median_shift_pixels": [
+            2.4177629306156023e-05,
+            8.678286495810567e-05
+          ],
+          "phase": 0.75,
+          "raw_median_shift_pixels": [
+            8.891803770438855e-05,
+            6.028664927271166e-06
+          ]
+        }
+      ],
+      "sector": 98
+    }
+  ],
+  "source_result_sha256": "16319d9495c70fc914a079c201c0e045eab4e95af89f6f0ee47c971743260937"
+}
