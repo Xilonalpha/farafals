@@ -1,0 +1,105 @@
+{
+  "best_case_one_phase_rows": [
+    {
+      "certified_prevalence_lower_design": "1/20",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 8762,
+      "native_upper_880_enough_for_one": false,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 17524
+    },
+    {
+      "certified_prevalence_lower_design": "1/10",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 4380,
+      "native_upper_880_enough_for_one": false,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 8760
+    },
+    {
+      "certified_prevalence_lower_design": "1/4",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 1751,
+      "native_upper_880_enough_for_one": false,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 3502
+    },
+    {
+      "certified_prevalence_lower_design": "1/2",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 875,
+      "native_upper_880_enough_for_one": true,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 1750
+    },
+    {
+      "certified_prevalence_lower_design": "3/4",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 583,
+      "native_upper_880_enough_for_one": true,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 1166
+    },
+    {
+      "certified_prevalence_lower_design": "9/10",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 485,
+      "native_upper_880_enough_for_one": true,
+      "native_upper_880_enough_for_two": false,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 970
+    },
+    {
+      "certified_prevalence_lower_design": "1",
+      "minimum_independent_n_best_case_zero_at_98_75pct": 437,
+      "native_upper_880_enough_for_one": true,
+      "native_upper_880_enough_for_two": true,
+      "reference_matching_233_enough_for_one": false,
+      "twice_n": 874
+    }
+  ],
+  "calibrationEligible": false,
+  "conditions": "Only the hypothetical CP+Bonferroni proposed design with two separately evaluated mixed samples, a shared prevalence audit within total geometric capacity and simultaneous 97.5% confidence; not a theorem about every possible design or actual astronomical independence. FFI not accepted. No change to frozen original protocol.",
+  "confidence_joint": "97.5%",
+  "fap": null,
+  "ffi_capacity_upper_different_cadence_not_interchangeable": 896,
+  "known_perfect_prevalence_two_phase_minimum": 874,
+  "native_generous_capacity_upper": 880,
+  "native_normal_capacity_upper": 872,
+  "prior_geometry_SHA256": "1dfebb4d2d46939d87f1878616c5691ad83eb2b0af87f52aaadfb4cae95c899c",
+  "protectedAccess": false,
+  "scope": "UNADOPTED_DESIGN_CAPACITY_FEASIBILITY_NOT_FAP",
+  "strict_reference_matching": 233,
+  "target": "1%",
+  "unknown_prevalence_joint_all_success_capacity_tangent_certificates": [
+    {
+      "capacity": 872,
+      "certified_lower_bound": 0.026281442647,
+      "derivative_at_x": -2.5631732151950743e-05,
+      "exact_positive_gap_floor_1e12": 1281442647,
+      "f_at_x": 0.026281704168105838,
+      "global_tangent_lower_bound_floor_1e12": 26281442647,
+      "strictly_above_joint_error_budget": true,
+      "tangent_x": "989797/1000000"
+    },
+    {
+      "capacity": 880,
+      "certified_lower_bound": 0.025211187759,
+      "derivative_at_x": 4.042468410158855e-05,
+      "exact_positive_gap_floor_1e12": 211187759,
+      "f_at_x": 0.025251201930982844,
+      "global_tangent_lower_bound_floor_1e12": 25211187759,
+      "strictly_above_joint_error_budget": true,
+      "tangent_x": "197969/200000"
+    },
+    {
+      "capacity": 896,
+      "certified_lower_bound": 0.023285962911,
+      "derivative_at_x": 2.410973183786497e-05,
+      "exact_positive_gap_floor_1e12": -1714037089,
+      "f_at_x": 0.023309830026939975,
+      "global_tangent_lower_bound_floor_1e12": 23285962911,
+      "strictly_above_joint_error_budget": false,
+      "tangent_x": "989937/1000000"
+    }
+  ]
+}
