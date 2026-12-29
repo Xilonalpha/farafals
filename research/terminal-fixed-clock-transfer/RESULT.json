@@ -1,0 +1,947 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "headers": [
+    {
+      "fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "metadata": {
+        "CAMERA": "4",
+        "CCD": "1",
+        "CROWDSAP": "0.88142329",
+        "DATA_REL": "132",
+        "FLFRCSAP": "0.79740655",
+        "PDCMETHD": "MAP",
+        "SECTOR": "97",
+        "TIMESYS": "TDB",
+        "TSTART": "3933.660457096393",
+        "TSTOP": "3988.286387534059"
+      },
+      "section": "A",
+      "tic": 231717326
+    },
+    {
+      "fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "metadata": {
+        "CAMERA": "3",
+        "CCD": "3",
+        "CROWDSAP": "0.82402200",
+        "DATA_REL": "134",
+        "FLFRCSAP": "0.77852798",
+        "PDCMETHD": "msMAP",
+        "SECTOR": "98",
+        "TIMESYS": "TDB",
+        "TSTART": "3988.501661079836",
+        "TSTOP": "4045.900019112939"
+      },
+      "section": "B",
+      "tic": 231717326
+    },
+    {
+      "fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "metadata": {
+        "CAMERA": "3",
+        "CCD": "4",
+        "CROWDSAP": "0.98200625",
+        "DATA_REL": "132",
+        "FLFRCSAP": "0.90479195",
+        "PDCMETHD": "msMAP",
+        "SECTOR": "97",
+        "TIMESYS": "TDB",
+        "TSTART": "3933.675082885151",
+        "TSTOP": "3988.286806780320"
+      },
+      "section": "A",
+      "tic": 259377017
+    },
+    {
+      "fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "metadata": {
+        "CAMERA": "3",
+        "CCD": "3",
+        "CROWDSAP": "0.98396045",
+        "DATA_REL": "134",
+        "FLFRCSAP": "0.90744913",
+        "PDCMETHD": "msMAP",
+        "SECTOR": "98",
+        "TIMESYS": "TDB",
+        "TSTART": "3988.502083023911",
+        "TSTOP": "4045.899734700412"
+      },
+      "section": "B",
+      "tic": 259377017
+    }
+  ],
+  "input_sha256": "ad07c806aeac523e62438456b8049544d5de13a84e175af865b166ad9c6f5264",
+  "max_kotlin_python_absolute_error": 5.773159728050814e-14,
+  "max_previous_beta_absolute_error": 2.688821387764051e-17,
+  "pair_model_records": 36,
+  "protected_access": false,
+  "rows": [
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.0025685577588530923,
+      "a_to_b_transfer": 0.798952611509361,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0009899457785082864,
+      "b_to_a_transfer": 0.9008649474478155,
+      "beta_a": 0.01234735230764137,
+      "beta_b": 0.010854895149924495,
+      "cosine": 0.8483798691510045,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          -35.21580530927167,
+          29.78687539070961
+        ],
+        "b_rows_positive": 955,
+        "shared_native_rows": 743
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.00026882795989087785,
+      "a_to_b_transfer": 0.987077997274132,
+      "b": 68,
+      "b_residual_after_a_projection": 6.451154658165467e-05,
+      "b_to_a_transfer": 0.9858159834860689,
+      "beta_a": 0.01234735230764137,
+      "beta_b": 0.012252311334046431,
+      "cosine": 0.9864467885599596,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 809
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.0012192247817240966,
+      "a_to_b_transfer": 0.8878880174617458,
+      "b": 68,
+      "b_residual_after_a_projection": 0.0026143799996248517,
+      "b_to_a_transfer": 0.7864369509959338,
+      "beta_a": 0.010854895149924495,
+      "beta_b": 0.012252311334046431,
+      "cosine": 0.8356242847586706,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 955,
+        "b_clock_minus_a_clock_minutes_range": [
+          -24.538748621562263,
+          40.46393207841902
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 734
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.0031889220883695307,
+      "a_to_b_transfer": 0.7591336493090155,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0013557172217640648,
+      "b_to_a_transfer": 0.8341086679427139,
+      "beta_a": 0.011776818615330078,
+      "beta_b": 0.010295896514469934,
+      "cosine": 0.7957386235540124,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          -35.21580530927167,
+          29.78687539070961
+        ],
+        "b_rows_positive": 955,
+        "shared_native_rows": 743
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.0003545180803410618,
+      "a_to_b_transfer": 0.9809186813550111,
+      "b": 68,
+      "b_residual_after_a_projection": 0.00011650461818396227,
+      "b_to_a_transfer": 0.9788916114059864,
+      "beta_a": 0.011776818615330078,
+      "beta_b": 0.01166860600489069,
+      "cosine": 0.9799046222208783,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 809
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.0016066350558887645,
+      "a_to_b_transfer": 0.8199109379083168,
+      "b": 68,
+      "b_residual_after_a_projection": 0.0032268878371046767,
+      "b_to_a_transfer": 0.744670053555602,
+      "beta_a": 0.010295896514469934,
+      "beta_b": 0.01166860600489069,
+      "cosine": 0.781385386376665,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 955,
+        "b_clock_minus_a_clock_minutes_range": [
+          -24.538748621562263,
+          40.46393207841902
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 734
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.0048473668084128944,
+      "a_to_b_transfer": 0.6097856818498602,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0021793121317961357,
+      "b_to_a_transfer": 0.6123701379706722,
+      "beta_a": 0.009866032480591723,
+      "beta_b": 0.008195477475126627,
+      "cosine": 0.6110765435908494,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          -35.21580530927167,
+          29.78687539070961
+        ],
+        "b_rows_positive": 955,
+        "shared_native_rows": 743
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.0005864669241423346,
+      "a_to_b_transfer": 0.9599893605266311,
+      "b": 68,
+      "b_residual_after_a_projection": 0.00023599619517235965,
+      "b_to_a_transfer": 0.955938559036242,
+      "beta_a": 0.009866032480591723,
+      "beta_b": 0.00970728240715058,
+      "cosine": 0.957961818650384,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 850,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 809
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.002480754034693315,
+      "a_to_b_transfer": 0.5937050939513865,
+      "b": 68,
+      "b_residual_after_a_projection": 0.004841585682804054,
+      "b_to_a_transfer": 0.5887047683112352,
+      "beta_a": 0.008195477475126627,
+      "beta_b": 0.00970728240715058,
+      "cosine": 0.5911996446039621,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 16,
+        "a_rows_positive": 955,
+        "b_clock_minus_a_clock_minutes_range": [
+          -24.538748621562263,
+          40.46393207841902
+        ],
+        "b_rows_positive": 852,
+        "shared_native_rows": 734
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 0.0004525211842054586,
+      "a_to_b_transfer": 0.8947731265821764,
+      "b": 137,
+      "b_residual_after_a_projection": 0.00031735239135568085,
+      "b_to_a_transfer": 0.8945499334374999,
+      "beta_a": 0.0036897782522511044,
+      "beta_b": 0.00361886681451732,
+      "cosine": 0.8946615230497788,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 291
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 1.9004001814766202e-05,
+      "a_to_b_transfer": 0.9633338964578512,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0002535228708587618,
+      "b_to_a_transfer": 0.9639609577608831,
+      "beta_a": 0.0036897782522511044,
+      "beta_b": 0.0038080113316652582,
+      "cosine": 0.963647376104472,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          -2.9146044239314506,
+          14.764824358644546
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 313
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": 3.795274128070734e-05,
+      "a_to_b_transfer": 0.9395171688483678,
+      "b": 139,
+      "b_residual_after_a_projection": 0.00040802382765063464,
+      "b_to_a_transfer": 0.9403632923725216,
+      "beta_a": 0.00361886681451732,
+      "beta_b": 0.0038080113316652582,
+      "cosine": 0.939940135401591,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 8,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          -15.647292965295492,
+          2.032135817280505
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 309
+      },
+      "model": 0,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 0.0006999098366743187,
+      "a_to_b_transfer": 0.8176737793826748,
+      "b": 137,
+      "b_residual_after_a_projection": 0.0005494485630720813,
+      "b_to_a_transfer": 0.8181047679664594,
+      "beta_a": 0.003471957072140594,
+      "beta_b": 0.003388376824103687,
+      "cosine": 0.8178892452857668,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 291
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 2.422530537521221e-05,
+      "a_to_b_transfer": 0.9341296213143424,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0004411303385722077,
+      "b_to_a_transfer": 0.9357677588219495,
+      "beta_a": 0.003471957072140594,
+      "beta_b": 0.003684388283590554,
+      "cosine": 0.9349483312924403,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          -2.9146044239314506,
+          14.764824358644546
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 313
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": 8.404267196872317e-05,
+      "a_to_b_transfer": 0.8957493154512081,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0006492520629089379,
+      "b_to_a_transfer": 0.8968474269804116,
+      "beta_a": 0.003388376824103687,
+      "beta_b": 0.003684388283590554,
+      "cosine": 0.8962982030451032,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 8,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          -15.647292965295492,
+          2.032135817280505
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 309
+      },
+      "model": 1,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 0.0011587920288614632,
+      "a_to_b_transfer": 0.6310402736446687,
+      "b": 137,
+      "b_residual_after_a_projection": 0.0009771334884408405,
+      "b_to_a_transfer": 0.6326033130167921,
+      "beta_a": 0.0029575973566324273,
+      "beta_b": 0.0028434965337009164,
+      "cosine": 0.6318213099877531,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 291
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 8.675754230167126e-06,
+      "a_to_b_transfer": 0.8641082133039818,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0008412635336986106,
+      "b_to_a_transfer": 0.8681092150318127,
+      "beta_a": 0.0029575973566324273,
+      "beta_b": 0.0033969477012108368,
+      "cosine": 0.8661064038291495,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 334,
+        "b_clock_minus_a_clock_minutes_range": [
+          -2.9146044239314506,
+          14.764824358644546
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 313
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": 0.0001556761540786795,
+      "a_to_b_transfer": 0.7895498102507468,
+      "b": 139,
+      "b_residual_after_a_projection": 0.001151865552578622,
+      "b_to_a_transfer": 0.7912457347118319,
+      "beta_a": 0.0028434965337009164,
+      "beta_b": 0.0033969477012108368,
+      "cosine": 0.790397317621612,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 8,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          -15.647292965295492,
+          2.032135817280505
+        ],
+        "b_rows_positive": 338,
+        "shared_native_rows": 309
+      },
+      "model": 2,
+      "section": "A"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.01066827659046142,
+      "a_to_b_transfer": 0.23908581956437538,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0025107448965743665,
+      "b_to_a_transfer": 0.26082107553695855,
+      "beta_a": 0.012076186080955505,
+      "beta_b": 0.005397989742951516,
+      "cosine": 0.24971708112264887,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          32.88224113835895,
+          107.17101908063341
+        ],
+        "b_rows_positive": 972,
+        "shared_native_rows": 327
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": -0.00013936198842498873,
+      "a_to_b_transfer": 0.9881857034312735,
+      "b": 68,
+      "b_residual_after_a_projection": 0.0004844637856063951,
+      "b_to_a_transfer": 0.9836986222901819,
+      "beta_a": 0.012076186080955505,
+      "beta_b": 0.012417978222782365,
+      "cosine": 0.9859396102359403,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 839
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.0018488632558534006,
+      "a_to_b_transfer": 0.31321023824625027,
+      "b": 68,
+      "b_residual_after_a_projection": 0.010727272569341705,
+      "b_to_a_transfer": 0.2858055009781536,
+      "beta_a": 0.005397989742951516,
+      "beta_b": 0.012417978222782365,
+      "cosine": 0.299194266411401,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 972,
+        "b_clock_minus_a_clock_minutes_range": [
+          -101.92289231148607,
+          -27.634114369211602
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 370
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.010633908312554334,
+      "a_to_b_transfer": 0.16422430142126876,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0024969691176248182,
+      "b_to_a_transfer": 0.1750961220534223,
+      "beta_a": 0.011398893542627523,
+      "beta_b": 0.004368944446638235,
+      "cosine": 0.16957310613949517,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          32.88224113835895,
+          107.17101908063341
+        ],
+        "b_rows_positive": 972,
+        "shared_native_rows": 327
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": -0.00011006252331994225,
+      "a_to_b_transfer": 0.9814904397938536,
+      "b": 68,
+      "b_residual_after_a_projection": 0.0005892739726386913,
+      "b_to_a_transfer": 0.9772251960504234,
+      "beta_a": 0.011398893542627523,
+      "beta_b": 0.011777179008955497,
+      "cosine": 0.979355495950865,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 839
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.0018950737770460765,
+      "a_to_b_transfer": 0.224939765269766,
+      "b": 68,
+      "b_residual_after_a_projection": 0.010794429670652044,
+      "b_to_a_transfer": 0.21005630191330196,
+      "beta_a": 0.004368944446638235,
+      "beta_b": 0.011777179008955497,
+      "cosine": 0.2173706862615409,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 972,
+        "b_clock_minus_a_clock_minutes_range": [
+          -101.92289231148607,
+          -27.634114369211602
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 370
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": 0.009130593382314646,
+      "a_to_b_transfer": -0.12398375663378274,
+      "b": 42,
+      "b_residual_after_a_projection": 0.0015537626964812357,
+      "b_to_a_transfer": -0.12220930345445256,
+      "beta_a": 0.009078262675887834,
+      "beta_b": 0.00042820558621640525,
+      "cosine": -0.12309333262967963,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          32.88224113835895,
+          107.17101908063341
+        ],
+        "b_rows_positive": 972,
+        "shared_native_rows": 327
+      },
+      "model": 2,
+      "section": "B"
+    },
+    {
+      "a": 41,
+      "a_residual_after_b_projection": -8.096798048720828e-05,
+      "a_to_b_transfer": 0.9585116953754664,
+      "b": 68,
+      "b_residual_after_a_projection": 0.0008846861957596108,
+      "b_to_a_transfer": 0.9554493214659746,
+      "beta_a": 0.009078262675887834,
+      "beta_b": 0.009586307144288677,
+      "cosine": 0.9569792834558595,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 883,
+        "b_clock_minus_a_clock_minutes_range": [
+          5.248126769147348,
+          5.248126769147348
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 839
+      },
+      "model": 2,
+      "section": "B"
+    },
+    {
+      "a": 42,
+      "a_residual_after_b_projection": 0.0012025764772635717,
+      "a_to_b_transfer": -0.07987795125477706,
+      "b": 68,
+      "b_residual_after_a_projection": 0.009620511329231494,
+      "b_to_a_transfer": -0.08077885252284249,
+      "beta_a": 0.00042820558621640525,
+      "beta_b": 0.009586307144288677,
+      "cosine": -0.08032713890234383,
+      "dataset": 2,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 17,
+        "a_rows_positive": 972,
+        "b_clock_minus_a_clock_minutes_range": [
+          -101.92289231148607,
+          -27.634114369211602
+        ],
+        "b_rows_positive": 882,
+        "shared_native_rows": 370
+      },
+      "model": 2,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": -0.00023985210611966908,
+      "a_to_b_transfer": 0.8955169832345957,
+      "b": 137,
+      "b_residual_after_a_projection": 0.0008691041489424503,
+      "b_to_a_transfer": 0.894924165725477,
+      "beta_a": 0.0027088811966797777,
+      "beta_b": 0.0032949532661340464,
+      "cosine": 0.8952205254093634,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 337,
+        "shared_native_rows": 293
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": -1.7626578818718402e-05,
+      "a_to_b_transfer": 0.7323916606156228,
+      "b": 139,
+      "b_residual_after_a_projection": 0.001774410342859212,
+      "b_to_a_transfer": 0.7254490849199032,
+      "beta_a": 0.0027088811966797777,
+      "beta_b": 0.00375837234090595,
+      "cosine": 0.7289121071820469,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          16.729205334049766,
+          34.4086341172806
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 250
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": -4.507702810621758e-05,
+      "a_to_b_transfer": 0.896601507862678,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0008041122741531083,
+      "b_to_a_transfer": 0.8886906328804971,
+      "beta_a": 0.0032949532661340464,
+      "beta_b": 0.00375837234090595,
+      "cosine": 0.8926373067848393,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 337,
+        "b_clock_minus_a_clock_minutes_range": [
+          3.996516792685725,
+          21.675945575916558
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 294
+      },
+      "model": 0,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": -0.00020323689047560762,
+      "a_to_b_transfer": 0.8221337859043505,
+      "b": 137,
+      "b_residual_after_a_projection": 0.0011266118234738408,
+      "b_to_a_transfer": 0.820644979202502,
+      "beta_a": 0.0022172364605277995,
+      "beta_b": 0.0029494768290127225,
+      "cosine": 0.821389045236878,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 337,
+        "shared_native_rows": 293
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": 1.6202184437692866e-05,
+      "a_to_b_transfer": 0.6094819192513846,
+      "b": 139,
+      "b_residual_after_a_projection": 0.002290240154144684,
+      "b_to_a_transfer": 0.604413125677033,
+      "beta_a": 0.0022172364605277995,
+      "beta_b": 0.0036416056875413143,
+      "cosine": 0.6069422310717606,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          16.729205334049766,
+          34.4086341172806
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 250
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": -4.343299937852518e-05,
+      "a_to_b_transfer": 0.8272570440813192,
+      "b": 139,
+      "b_residual_after_a_projection": 0.001201630204385907,
+      "b_to_a_transfer": 0.8218654311285296,
+      "beta_a": 0.0029494768290127225,
+      "beta_b": 0.0036416056875413143,
+      "cosine": 0.8245568307812424,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 337,
+        "b_clock_minus_a_clock_minutes_range": [
+          3.996516792685725,
+          21.675945575916558
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 294
+      },
+      "model": 1,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": -0.00029476565390820515,
+      "a_to_b_transfer": 0.6419994176659745,
+      "b": 137,
+      "b_residual_after_a_projection": 0.0014015747865554064,
+      "b_to_a_transfer": 0.6347195239451456,
+      "beta_a": 0.001003933757117378,
+      "beta_b": 0.002046099673999977,
+      "cosine": 0.6383490931723864,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          12.732688541364041,
+          12.732688541364041
+        ],
+        "b_rows_positive": 337,
+        "shared_native_rows": 293
+      },
+      "model": 2,
+      "section": "B"
+    },
+    {
+      "a": 70,
+      "a_residual_after_b_projection": -7.876256132370932e-06,
+      "a_to_b_transfer": 0.3179824294944958,
+      "b": 139,
+      "b_residual_after_a_projection": 0.0030019307073957564,
+      "b_to_a_transfer": 0.3046552390900607,
+      "beta_a": 0.001003933757117378,
+      "beta_b": 0.003321164002535477,
+      "cosine": 0.3112475109684959,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 338,
+        "b_clock_minus_a_clock_minutes_range": [
+          16.729205334049766,
+          34.4086341172806
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 250
+      },
+      "model": 2,
+      "section": "B"
+    },
+    {
+      "a": 137,
+      "a_residual_after_b_projection": -9.462317994038925e-05,
+      "a_to_b_transfer": 0.6651380899254885,
+      "b": 139,
+      "b_residual_after_a_projection": 0.001960225173573968,
+      "b_to_a_transfer": 0.6445700520378016,
+      "beta_a": 0.002046099673999977,
+      "beta_b": 0.003321164002535477,
+      "cosine": 0.654773314388725,
+      "dataset": 4,
+      "geometry": {
+        "a_nominal_centres_with_sampled_profile": 7,
+        "a_rows_positive": 337,
+        "b_clock_minus_a_clock_minutes_range": [
+          3.996516792685725,
+          21.675945575916558
+        ],
+        "b_rows_positive": 331,
+        "shared_native_rows": 294
+      },
+      "model": 2,
+      "section": "B"
+    }
+  ],
+  "scope": "FIXED_A_CLOCK_TEMPLATE_TRANSFER_DIAGNOSTIC_NOT_CALIBRATION"
+}

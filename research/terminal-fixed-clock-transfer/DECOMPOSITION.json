@@ -1,0 +1,368 @@
+{
+  "FAP": null,
+  "input_sha256": "2c897f975bdd371f5aad4de07366860d60d05999d5baee1643fd3f7332f4235a",
+  "protected_access": false,
+  "rows": [
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -6912.87252549369,
+      "model": 0,
+      "reference_depth_change_ppm": -64.83199954536906,
+      "residual_change_ppm": 1520.7991180660802,
+      "target_depth_B_minus_A_ppm": -5456.905406972978
+    },
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6947.609120944056,
+      "model": 0,
+      "reference_depth_change_ppm": -1423.275937350137,
+      "residual_change_ppm": 8099.7188316083275,
+      "target_depth_B_minus_A_ppm": -271.1662266858643
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": 13.677238175569755,
+      "model": 0,
+      "reference_depth_change_ppm": -267.962588464375,
+      "residual_change_ppm": 419.95223902474044,
+      "target_depth_B_minus_A_ppm": 165.6668887359339
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -25.942568578636553,
+      "model": 0,
+      "reference_depth_change_ppm": 162.966290208639,
+      "residual_change_ppm": -408.18994831586656,
+      "target_depth_B_minus_A_ppm": -271.1662266858643
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -6238.067038375662,
+      "model": 0,
+      "reference_depth_change_ppm": -1709.158642605258,
+      "residual_change_ppm": 8112.892569716853,
+      "target_depth_B_minus_A_ppm": 165.6668887359339
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6133.8923892329485,
+      "model": 0,
+      "reference_depth_change_ppm": 47.348508130665614,
+      "residual_change_ppm": 629.6384741293041,
+      "target_depth_B_minus_A_ppm": -5456.905406972978
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": 2.7446660988889406,
+      "model": 0,
+      "reference_depth_change_ppm": -878.4099720689321,
+      "residual_change_ppm": 551.7517575867694,
+      "target_depth_B_minus_A_ppm": -323.91354838327356
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": 1.354296807881075,
+      "model": 0,
+      "reference_depth_change_ppm": -289.87806205408003,
+      "residual_change_ppm": -692.3732903251276,
+      "target_depth_B_minus_A_ppm": -980.8970555713267
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -852.1256393368999,
+      "model": 0,
+      "reference_depth_change_ppm": -718.4008234228588,
+      "residual_change_ppm": 1520.8874720004503,
+      "target_depth_B_minus_A_ppm": -49.638990759308214
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -908.2559145151545,
+      "model": 0,
+      "reference_depth_change_ppm": -36.010560422687675,
+      "residual_change_ppm": -36.630580633484605,
+      "target_depth_B_minus_A_ppm": -980.8970555713267
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -155.3060613641884,
+      "model": 0,
+      "reference_depth_change_ppm": -290.42137589759363,
+      "residual_change_ppm": 396.08844650247363,
+      "target_depth_B_minus_A_ppm": -49.638990759308214
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -196.7700728829096,
+      "model": 0,
+      "reference_depth_change_ppm": -44.11370611343877,
+      "residual_change_ppm": -83.02976938692493,
+      "target_depth_B_minus_A_ppm": -323.91354838327356
+    },
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -7006.139482638294,
+      "model": 1,
+      "reference_depth_change_ppm": -62.06448105415934,
+      "residual_change_ppm": 1141.2518958607534,
+      "target_depth_B_minus_A_ppm": -5926.952067831699
+    },
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6785.124974213514,
+      "model": 1,
+      "reference_depth_change_ppm": -1037.786322673843,
+      "residual_change_ppm": 7444.986224184803,
+      "target_depth_B_minus_A_ppm": -377.9250727025552
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": 6.733495426032367,
+      "model": 1,
+      "reference_depth_change_ppm": -370.92984581595505,
+      "residual_change_ppm": 472.76935445472907,
+      "target_depth_B_minus_A_ppm": 108.57300406480648
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -19.444744224564477,
+      "model": 1,
+      "reference_depth_change_ppm": 106.10027518301392,
+      "residual_change_ppm": -464.58060366100403,
+      "target_depth_B_minus_A_ppm": -377.9250727025552
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -6125.761622579345,
+      "model": 1,
+      "reference_depth_change_ppm": -1333.2072069032167,
+      "residual_change_ppm": 7567.541833547367,
+      "target_depth_B_minus_A_ppm": 108.57300406480648
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6238.197232710483,
+      "model": 1,
+      "reference_depth_change_ppm": 22.80644372147115,
+      "residual_change_ppm": 288.43872115731205,
+      "target_depth_B_minus_A_ppm": -5926.952067831699
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": 15.484951184724991,
+      "model": 1,
+      "reference_depth_change_ppm": -1031.548206677449,
+      "residual_change_ppm": 577.1632604017595,
+      "target_depth_B_minus_A_ppm": -438.89999509096447
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": 8.607192880534678,
+      "model": 1,
+      "reference_depth_change_ppm": -360.18107734340276,
+      "residual_change_ppm": -903.1467271499263,
+      "target_depth_B_minus_A_ppm": -1254.7206116127948
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -1127.1628851316789,
+      "model": 1,
+      "reference_depth_change_ppm": -764.7295264900372,
+      "residual_change_ppm": 1849.1098155724762,
+      "target_depth_B_minus_A_ppm": -42.7825960492398
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -1220.8391280725766,
+      "model": 1,
+      "reference_depth_change_ppm": -25.85836260269891,
+      "residual_change_ppm": -8.023120937519344,
+      "target_depth_B_minus_A_ppm": -1254.7206116127948
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -232.077624939952,
+      "model": 1,
+      "reference_depth_change_ppm": -363.0831125862568,
+      "residual_change_ppm": 552.3781414769691,
+      "target_depth_B_minus_A_ppm": -42.7825960492398
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -276.2627869969097,
+      "model": 1,
+      "reference_depth_change_ppm": -35.1615367468062,
+      "residual_change_ppm": -127.47567134724835,
+      "target_depth_B_minus_A_ppm": -438.89999509096447
+    },
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -7239.393113345171,
+      "model": 2,
+      "reference_depth_change_ppm": 97.67065974984956,
+      "residual_change_ppm": -625.5494353149,
+      "target_depth_B_minus_A_ppm": -7767.271888910222
+    },
+    {
+      "a": 41,
+      "b": 42,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6020.22926589071,
+      "model": 2,
+      "reference_depth_change_ppm": 949.2328872850683,
+      "residual_change_ppm": 4283.226573901752,
+      "target_depth_B_minus_A_ppm": -787.7698047038892
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -14.578692376828947,
+      "model": 2,
+      "reference_depth_change_ppm": -755.086571072325,
+      "residual_change_ppm": 648.6900005872511,
+      "target_depth_B_minus_A_ppm": -120.97526286190298
+    },
+    {
+      "a": 41,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -4.749167258774023,
+      "model": 2,
+      "reference_depth_change_ppm": -115.58573281557311,
+      "residual_change_ppm": -667.4349046295429,
+      "target_depth_B_minus_A_ppm": -787.7698047038892
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -5520.334674614313,
+      "model": 2,
+      "reference_depth_change_ppm": 620.4337653249709,
+      "residual_change_ppm": 4778.92564642744,
+      "target_depth_B_minus_A_ppm": -120.97526286190298
+    },
+    {
+      "a": 42,
+      "b": 68,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -6498.866574398111,
+      "model": 2,
+      "reference_depth_change_ppm": 9.772242917633765,
+      "residual_change_ppm": -1278.1775574297433,
+      "target_depth_B_minus_A_ppm": -7767.271888910222
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": 32.41273538836784,
+      "model": 2,
+      "reference_depth_change_ppm": -1254.250893203873,
+      "residual_change_ppm": 424.4412981145658,
+      "target_depth_B_minus_A_ppm": -797.3968597009394
+    },
+    {
+      "a": 70,
+      "b": 137,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": 6.017438439353369,
+      "model": 2,
+      "reference_depth_change_ppm": -506.1233551847344,
+      "residual_change_ppm": -1453.5576827696684,
+      "target_depth_B_minus_A_ppm": -1953.663599515049
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -1615.220174583748,
+      "model": 2,
+      "reference_depth_change_ppm": -621.230697788757,
+      "residual_change_ppm": 2160.6671736971457,
+      "target_depth_B_minus_A_ppm": -75.78369867535959
+    },
+    {
+      "a": 70,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -1914.0236883134407,
+      "model": 2,
+      "reference_depth_change_ppm": -23.087900839070794,
+      "residual_change_ppm": -16.55201036253806,
+      "target_depth_B_minus_A_ppm": -1953.663599515049
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "a_to_b",
+      "fixed_geometry_transfer_change_ppm": -353.76429549663976,
+      "model": 2,
+      "reference_depth_change_ppm": -530.3790241740656,
+      "residual_change_ppm": 808.3596209953461,
+      "target_depth_B_minus_A_ppm": -75.78369867535959
+    },
+    {
+      "a": 137,
+      "b": 139,
+      "direction": "b_to_a",
+      "fixed_geometry_transfer_change_ppm": -498.2496230830774,
+      "model": 2,
+      "reference_depth_change_ppm": -48.84790259879361,
+      "residual_change_ppm": -250.29933401906874,
+      "target_depth_B_minus_A_ppm": -797.3968597009394
+    }
+  ],
+  "scope": "ALGEBRAIC_DECOMPOSITION_NOT_CAUSAL_IDENTIFICATION"
+}

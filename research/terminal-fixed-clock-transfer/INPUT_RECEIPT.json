@@ -1,0 +1,49 @@
+{
+  "datasets": [
+    {
+      "data_id": 1,
+      "dataset": 2,
+      "ordinals": [
+        41,
+        42,
+        68
+      ],
+      "rows": 3272,
+      "section": "A"
+    },
+    {
+      "data_id": 2,
+      "dataset": 4,
+      "ordinals": [
+        70,
+        137,
+        139
+      ],
+      "rows": 30304,
+      "section": "A"
+    },
+    {
+      "data_id": 3,
+      "dataset": 2,
+      "ordinals": [
+        41,
+        42,
+        68
+      ],
+      "rows": 3227,
+      "section": "B"
+    },
+    {
+      "data_id": 4,
+      "dataset": 4,
+      "ordinals": [
+        70,
+        137,
+        139
+      ],
+      "rows": 28918,
+      "section": "B"
+    }
+  ],
+  "input_sha256": "ad07c806aeac523e62438456b8049544d5de13a84e175af865b166ad9c6f5264"
+}
