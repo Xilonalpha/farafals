@@ -1,0 +1,554 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "all_early_to_late": {
+    "detector_edges": 257,
+    "detector_pair_upper": 22,
+    "distinct_host_witness_count": 22,
+    "early_detector_nodes": 22,
+    "exact_distinct_host_geometry": true,
+    "hosts": 1792,
+    "late_detector_nodes": 22,
+    "triples": 8646
+  },
+  "catalog_direct_method": 199404,
+  "certified_independent_nulls": 0,
+  "crossmatch_rows": 199989,
+  "direct_known_or_ambiguous_label_hosts": 8188,
+  "distinct_KOI_hosts": 8214,
+  "full_native_fit_identity_verified": 0,
+  "kepler_TPS_exact_effective_coverage_verified": 0,
+  "native_index_records": 1644081,
+  "paper_first_three_to_26": {
+    "detector_edges": 7,
+    "detector_pair_upper": 2,
+    "distinct_host_witness_count": 2,
+    "early_detector_nodes": 4,
+    "exact_distinct_host_geometry": true,
+    "hosts": 215,
+    "late_detector_nodes": 2,
+    "triples": 252
+  },
+  "paper_sector_to_late": {
+    "detector_edges": 101,
+    "detector_pair_upper": 9,
+    "distinct_host_witness_count": 9,
+    "early_detector_nodes": 9,
+    "exact_distinct_host_geometry": true,
+    "hosts": 433,
+    "late_detector_nodes": 22,
+    "triples": 2206
+  },
+  "per_sector": [
+    {
+      "provisional_indexed": 0,
+      "sector": 1,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 2,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 3,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 4,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 5,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 6,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 7,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 8,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 9,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 10,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 11,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 12,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 13,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 969,
+      "sector": 14,
+      "unique_planned_geometry": 969
+    },
+    {
+      "provisional_indexed": 560,
+      "sector": 15,
+      "unique_planned_geometry": 560
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 16,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 17,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 18,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 19,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 20,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 21,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 22,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 23,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 24,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 25,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 237,
+      "sector": 26,
+      "unique_planned_geometry": 237
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 27,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 28,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 29,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 30,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 31,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 32,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 33,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 34,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 35,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 36,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 37,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 38,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 39,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 1286,
+      "sector": 40,
+      "unique_planned_geometry": 1286
+    },
+    {
+      "provisional_indexed": 1948,
+      "sector": 41,
+      "unique_planned_geometry": 1948
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 42,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 43,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 44,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 45,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 46,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 47,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 48,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 49,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 50,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 51,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 52,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 1416,
+      "sector": 53,
+      "unique_planned_geometry": 1416
+    },
+    {
+      "provisional_indexed": 2786,
+      "sector": 54,
+      "unique_planned_geometry": 2786
+    },
+    {
+      "provisional_indexed": 1741,
+      "sector": 55,
+      "unique_planned_geometry": 1741
+    },
+    {
+      "provisional_indexed": 103,
+      "sector": 56,
+      "unique_planned_geometry": 103
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 57,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 58,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 59,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 60,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 61,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 62,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 63,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 64,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 65,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 66,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 67,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 68,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 69,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 70,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 71,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 72,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 6,
+      "sector": 73,
+      "unique_planned_geometry": 6
+    },
+    {
+      "provisional_indexed": 301,
+      "sector": 74,
+      "unique_planned_geometry": 301
+    },
+    {
+      "provisional_indexed": 253,
+      "sector": 75,
+      "unique_planned_geometry": 253
+    },
+    {
+      "provisional_indexed": 49,
+      "sector": 76,
+      "unique_planned_geometry": 49
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 77,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 78,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 1,
+      "sector": 79,
+      "unique_planned_geometry": 1
+    },
+    {
+      "provisional_indexed": 239,
+      "sector": 80,
+      "unique_planned_geometry": 239
+    },
+    {
+      "provisional_indexed": 389,
+      "sector": 81,
+      "unique_planned_geometry": 389
+    },
+    {
+      "provisional_indexed": 314,
+      "sector": 82,
+      "unique_planned_geometry": 314
+    },
+    {
+      "provisional_indexed": 49,
+      "sector": 83,
+      "unique_planned_geometry": 49
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 84,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 85,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 86,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 87,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 88,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 89,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 90,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 91,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 92,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 93,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 94,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 95,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 96,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 97,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 98,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 99,
+      "unique_planned_geometry": 0
+    },
+    {
+      "provisional_indexed": 0,
+      "sector": 100,
+      "unique_planned_geometry": 0
+    }
+  ],
+  "photometry_downloads": 0,
+  "plan_sha256": "9195d3a35a66f1b5f0ac5132746a4ba7f1c65d301d91eff965cee8507dc1e1b1",
+  "protected_access": false,
+  "provisional_no_KOI_hosts": 191216,
+  "provisional_on_paper_sector_geometry": 1050,
+  "provisional_with_any_native_planned_geometry": 4776,
+  "provisional_with_two_or_more_native_planned_geometries": 3275,
+  "reciprocal_single_ids": 199854,
+  "scope": "WHOLE_PUBLIC_KEPLER_TESS_NATIVE_METADATA_FEASIBILITY_NOT_CERTIFIED_NULLS"
+}
