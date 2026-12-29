@@ -1,0 +1,79 @@
+{
+  "cadence_seconds": 120,
+  "calibrationEligible": false,
+  "columns": [
+    "TIME",
+    "TIMECORR",
+    "CADENCENO",
+    "QUALITY",
+    "POS_CORR1",
+    "POS_CORR2",
+    "MOM_CENTR1",
+    "MOM_CENTR2",
+    "SAP_BKG",
+    "PDCSAP_FLUX_ERR"
+  ],
+  "durations_cadences": [
+    15,
+    30,
+    60,
+    120
+  ],
+  "fap": null,
+  "features": "For each window compute median of 6 physical columns (two position corrections, two measured centroid components, background, uncertainty). Three representations, without picking winner: absolute medians; subtract each segment/partition median of the four position/centroid columns only (metadata-only recentering diagnostic, not established physical invariance); four position/centroid within-window ranges with background/error medians unchanged. Compare test vectors to all-finite training empirical 6D axis-aligned rectangle plus pairwise 2D convex hulls for both position and centroid. Use numerical roundoff only in hull checks, independently compare half-space and oriented-edge implementation. Missing or degenerate support remains unavailable, no threshold relaxation.",
+  "gap_max_cadences": 1.5,
+  "hypothesis": "Comparable observed pointing, centroid, background and measurement-error regimes may enable a justified conditional noise model; lack of empirical interpolation support is a reason to abstain. A necessary descriptive screen is not proof of covariate distribution overlap, weighted exchangeability, stationary noise, astronomical null or eligible independent controls.",
+  "inputs": [
+    {
+      "digest": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "filename": "231717326-97.bin",
+      "input_sha256": "41c38fb27724dcc497ff4e63506b9b96a7af02e2a9eca934602d35a81224c697",
+      "rawCadences": 29426,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "root": "public-regression-231717326/actual-52347294161",
+      "sector": 97,
+      "tic": 231717326
+    },
+    {
+      "digest": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "filename": "231717326-98.bin",
+      "input_sha256": "84fe1da60624757d7499e6737806d4a36a3ff69ca992313676d555154d700403",
+      "rawCadences": 25802,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "root": "public-regression-231717326/actual-52347294161",
+      "sector": 98,
+      "tic": 231717326
+    },
+    {
+      "digest": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "filename": "259377017-97.bin",
+      "input_sha256": "48719d3f47cdf13c0b3720fb79b74ff4316aa7585ad476b2d94bca51cbc9ee56",
+      "rawCadences": 30304,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "root": "public-regression-toi270/actual-52355857752",
+      "sector": 97,
+      "tic": 259377017
+    },
+    {
+      "digest": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "filename": "259377017-98.bin",
+      "input_sha256": "b6c042d29b0cfc8c2f68cd8c20ac86ae97db417123f8726697f0ea8db3084e91",
+      "rawCadences": 28918,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "root": "public-regression-toi270/actual-52355857752",
+      "sector": 98,
+      "tic": 259377017
+    }
+  ],
+  "major_gap_days": 0.25,
+  "prior_inputs_sha256": "05612f06d8b19700dd7abcc5640b2d8da4fdbcb8f91f9f46ad0bba7cd4786c74",
+  "protectedAccess": false,
+  "references": [
+    "https://arxiv.org/abs/1904.06019",
+    "https://arxiv.org/abs/1903.04684",
+    "https://iopscience.iop.org/article/10.3847/2515-5172/adef3a"
+  ],
+  "scope": "METADATA_ONLY_CALIBRATION_REGIME_SCREEN_NOT_NULL_ELIGIBILITY",
+  "split": "From admitted native timestamps in each already pinned public product, use spacecraft TIME-TIMECORR. Split at every gap >0.25 d; compare every consecutive pair of such segments and every segment chronological midpoint half, including insufficient blocks with explicit status. Never choose by flux or score. Contiguous windows require successive timestamps within 1.5 nominal cadences and exact window length. Same durations as previous pilot.",
+  "stop_rule": "Report every comparison and representation. No new photometric generator or weights unless original astronomical/independence and same-family requirements are separately met. Do not select or use a preferred representation based on this diagnostic. Never treat overlapping windows as independent trials. No new target IDs or protected data."
+}
