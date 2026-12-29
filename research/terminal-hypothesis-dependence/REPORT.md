@@ -1,0 +1,14 @@
+# Fixed-clock conditional score dependence differs between A and B
+
+All 98 bit-distinct observed A-sealed clock geometries (99 route instances) on three exact previous prepared datasets (13, 15, and 70 unique clocks) are retained. The input explicitly strips *all* A and B flux, retaining only reported errors, observation times, and native exposure membership. The original residual mask is unchanged. For each of three previous fixed covariance references, form exact exposure profiles, whiten them, project out the baseline intercept and slope, and unit-normalize the nonzero columns. Their Gram matrix is the correlation matrix of signed fixed-template scores under the assumed Gaussian error law **for a fixed deterministic clock set**. It is not the actual distribution conditional on A's adaptive selection, a search-family FAP, or a measurement of astrophysical noise independence. The covariance references themselves remain uncalibrated.
+
+18 matrices (three datasets, two sections, three models) and 16,176 upper-triangle elements were computed by Kotlin original profile and exact grouped innovations, independently by Python analytic profile and QR. Maximum numerical correlation error 9.898e-14. All template vectors estimable, unit diagonal and positive semidefinite within machine rounding. No flux or new B clock choice.
+
+The descriptive Gram participation ratio tr(G)^2/tr(G²) is a measure of how dispersed matrix eigenvalues are. It is *not* an independent-trials count, nor a correction to p-values. On white reference, it changes:
+- 13-clock main dataset: A 2.413 versus B 7.022.
+- 15-clock residual dataset: A 1.484 versus B 11.847. Median pairwise correlation changes from 0.99721 to -0.01197. The median absolute pair change is 0.92193. Under OU1000, the median absolute change is 0.99267.
+- 70-clock dataset: A 16.550 versus B 35.168; OU1000 A24.891, B46.947.
+
+One residual-clock pair changes from 0.996992 under A to -0.0732445 under B in the OU1000 reference, a change of 1.070237. The nearly collinear A hypotheses become physically distinguishable in B because the fixed ephemerides drift and the sampled windows differ. This is precisely why collapsing similar A clocks, treating all observed routes as independent, or applying FAP computed in one section/score method to the other would be unjustified. The complete adaptive search and selection law still needs calibration on independent eligible nulls. No gate changed, no candidate promoted, no actual FAP/FPP/NFPP, no protected access.
+
+Reproduce prepare.py, compile RunGram.kt with the exact existing Kotlin grouped engine sources, run gram.jar INPUT.bin, then verify.py (single BLAS thread). KOTLIN.tsv.gz and RESULT.json.gz preserve all matrix entries and exact digests. Source and reports are research only; no production modification.

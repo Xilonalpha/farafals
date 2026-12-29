@@ -1,0 +1,49 @@
+{
+  "A_flux_in_input": false,
+  "B_flux_in_input": false,
+  "datasets": [
+    {
+      "dataset": 2,
+      "geometries": 13,
+      "id": 1,
+      "rows": 3272,
+      "section": "A"
+    },
+    {
+      "dataset": 3,
+      "geometries": 15,
+      "id": 2,
+      "rows": 3084,
+      "section": "A"
+    },
+    {
+      "dataset": 4,
+      "geometries": 70,
+      "id": 3,
+      "rows": 30304,
+      "section": "A"
+    },
+    {
+      "dataset": 2,
+      "geometries": 13,
+      "id": 4,
+      "rows": 3227,
+      "section": "B"
+    },
+    {
+      "dataset": 3,
+      "geometries": 15,
+      "id": 5,
+      "rows": 3011,
+      "section": "B"
+    },
+    {
+      "dataset": 4,
+      "geometries": 70,
+      "id": 6,
+      "rows": 28918,
+      "section": "B"
+    }
+  ],
+  "input_sha256": "74fcf9f7f948498f204a08088687ef252fe52f40277bf05d3d8798a44ca37688"
+}
