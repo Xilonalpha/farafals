@@ -1,0 +1,129 @@
+{
+  "calibrationEligible": false,
+  "engine_sha256": "53b26fec27528a20370b86dc8141771f5e0aeec217c3792c4473f1f1af9f0f3b",
+  "fap": null,
+  "morphology_receipt_sha256": "b403c97d9f54184ec2dbe5097013383493a0cfe5a638fa211494a6e27e788cb9",
+  "original_git_blobs": {
+    "HunterResiduals.kt": "3092c48b66071a314d7f2709732da6948956d6e4",
+    "HunterThirdAlias.kt": "24501b9457225f40ede013129dc1470a8540f396",
+    "PlanetHunterPolicy.kt": "e133e5e7ffbc73472ee846c29c455804723a16be",
+    "TransitShape.kt": "325d7841f1b8358905bfb99edd4c8d2a358a8c20"
+  },
+  "protectedAccess": false,
+  "rows": [
+    {
+      "depth": 0.00036263923515979446,
+      "geometry": [
+        3.0975757714029477,
+        1573.55102619907,
+        4.3559659285353955
+      ],
+      "lane": "COHERENT_DIRECT",
+      "nomination_sha256": "1b58e8c8303448634672f04e6f1f8b6bb5c59da4426a0f7f40a28cabc8608f8c",
+      "pass_number": 1,
+      "reached": true,
+      "receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "review_sha256": "15481b1be489d34eb8fc842ebf984f71c4e5aff9c94762681c9410b625bc061b",
+      "tic": 15363900,
+      "worker_result": false
+    },
+    {
+      "depth": 0.01057409989999564,
+      "geometry": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 1,
+      "reached": true,
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "tic": 231717326,
+      "worker_result": false
+    },
+    {
+      "depth": 0.0031323608575212153,
+      "geometry": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 1,
+      "reached": false,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "tic": 259377017,
+      "worker_result": null
+    },
+    {
+      "depth": 0.003356196987956816,
+      "geometry": [
+        5.660336838449727,
+        3936.7191461423554,
+        1.5919697358139855
+      ],
+      "lane": "COHERENT_DIRECT",
+      "nomination_sha256": "1bbb56393e511a835346be2d030f959c16e45861efb94ea36a8cf0dd53ed2c68",
+      "pass_number": 1,
+      "reached": true,
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "review_sha256": "d055716040c51494c140b5fe6ea535c2e306ba42123358df4aec5f2faaacacde",
+      "tic": 259377017,
+      "worker_result": false
+    }
+  ],
+  "scope": "ACTUAL_THIRD_ALIAS_SHORT_CIRCUIT_AND_COUNTERFACTUAL_OFFSETS_NOT_FAP",
+  "series": [
+    {
+      "filename": "15363900-1-FITS_A.bin",
+      "pass": 1,
+      "rows": 14833,
+      "seriesSha256": "a02355ed39b8807a73ae081ceb5cb194226e7b1e005f675cbc818e1f51b253ed",
+      "side": "FITS_A",
+      "tic": 15363900
+    },
+    {
+      "filename": "15363900-1-FITS_B.bin",
+      "pass": 1,
+      "rows": 11700,
+      "seriesSha256": "63f090786c6b6cb66abbaf6d0ccaebd6b2e953ab048372e87445acca3bebe5ec",
+      "side": "FITS_B",
+      "tic": 15363900
+    },
+    {
+      "filename": "231717326-1-FITS_A.bin",
+      "pass": 1,
+      "rows": 3272,
+      "seriesSha256": "ea4e89e78a130794bb6c12372db4a8345f3381d07aa3b8a6c8aa15fda11e4670",
+      "side": "FITS_A",
+      "tic": 231717326
+    },
+    {
+      "filename": "231717326-1-FITS_B.bin",
+      "pass": 1,
+      "rows": 3227,
+      "seriesSha256": "b37f458791fd415746c10b4c66baf4bb116e4250dd6c8752587dfa39befa3b2a",
+      "side": "FITS_B",
+      "tic": 231717326
+    },
+    {
+      "filename": "259377017-1-FITS_A.bin",
+      "pass": 1,
+      "rows": 30304,
+      "seriesSha256": "f3a2000e3de09cad1db1eeeca37b435785fe78a25da2bfbbbb57deaa802f842a",
+      "side": "FITS_A",
+      "tic": 259377017
+    },
+    {
+      "filename": "259377017-1-FITS_B.bin",
+      "pass": 1,
+      "rows": 28918,
+      "seriesSha256": "a90faf455b3ecd7ccc1457de4fa67d32c0e54edf5cd955ba6310e55cacfb0064",
+      "side": "FITS_B",
+      "tic": 259377017
+    }
+  ],
+  "source_commit": "bc52c2fb786a62cb09e96e7bc8c07284e76cd484"
+}
