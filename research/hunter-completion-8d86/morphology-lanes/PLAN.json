@@ -1,0 +1,2623 @@
+{
+  "calibrationEligible": false,
+  "direct_plan_sha256": "733077dfe352c131fb325c62f9b72b3fb13c4f4c2afe8c0f9c0d2f250f7a93ba",
+  "engine_sha256": "53b26fec27528a20370b86dc8141771f5e0aeec217c3792c4473f1f1af9f0f3b",
+  "fap": null,
+  "inputs": [
+    {
+      "mask": null,
+      "products": {
+        "FITS_A": {
+          "digest": "9eb1387ea84ed9f0f1685a7ca2b09aac3a0fd2b9e9a12b5cccbe7c2fc1649449",
+          "rawRows": 14833,
+          "retained": 14833,
+          "sector": 10,
+          "trend": "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
+        },
+        "FITS_B": {
+          "digest": "ab7a076a8b54e87df0713fd03d01e735bfec9a0725669e8a67d2aa16b9b2f2c8",
+          "rawRows": 11700,
+          "retained": 11700,
+          "sector": 11,
+          "trend": "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
+        }
+      },
+      "receipt_sha256": "fdb7de7c6a46cfddf2bc3a70a2cf9c6b4415ac068ef7006738d6375ddbb7a56f",
+      "root": "public-terminal-audit/actual-52339825259",
+      "tic": 15363900
+    },
+    {
+      "mask": {
+        "gateA": "WITHIN",
+        "gateB": "WITHIN",
+        "mask": {
+          "durationHours": 1.7493755897132819,
+          "epochBtjd": 3937.2907361183115,
+          "periodDays": 2.332500786284376
+        },
+        "maskBasis": "LOCAL_A_EPHEMERIS",
+        "maskBits": {
+          "durationHoursBits": "4610557306426610690",
+          "epochBits": "4660876608966315988",
+          "periodBits": "4612434743635993260",
+          "tic": 231717326
+        },
+        "remainingA": 3084,
+        "remainingB": 3011
+      },
+      "products": {
+        "FITS_A": {
+          "digest": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+          "rawRows": 29426,
+          "retained": 3272,
+          "sector": 97,
+          "trend": "LEGACY_GROUPED_MEDIAN_V1"
+        },
+        "FITS_B": {
+          "digest": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+          "rawRows": 25802,
+          "retained": 3227,
+          "sector": 98,
+          "trend": "LEGACY_GROUPED_MEDIAN_V1"
+        }
+      },
+      "receipt_sha256": "435209a7fed91e6b480e1d64a1c3a8a10000c08fb7e070a0b8dd2d93282f17be",
+      "root": "public-regression-231717326/actual-52347294161",
+      "tic": 231717326
+    },
+    {
+      "mask": null,
+      "products": {
+        "FITS_A": {
+          "digest": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+          "rawRows": 30304,
+          "retained": 30304,
+          "sector": 97,
+          "trend": "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
+        },
+        "FITS_B": {
+          "digest": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+          "rawRows": 28918,
+          "retained": 28918,
+          "sector": 98,
+          "trend": "NATIVE_GROUPED_MEDIAN_TREND_WHEN_OVER_3600_V1"
+        }
+      },
+      "receipt_sha256": "d46a9f3c2128c82c29950cc3bf73553713054b8d197522bf6cdc1075ab0f0a31",
+      "root": "public-regression-toi270/actual-52355857752",
+      "tic": 259377017
+    }
+  ],
+  "policy_git_blob": "e133e5e7ffbc73472ee846c29c455804723a16be",
+  "protectedAccess": false,
+  "rank_plan_sha256": "d5ec97f0c2883e122f128c47aa118cc56f24eb16ac696aea09fb57635a1f782a",
+  "rows": [
+    {
+      "geometry": [
+        4.970266890249442,
+        1576.0605258549667,
+        0.4659625209608852
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 1,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "81d633c9e3bfb74d8f087b2a77c65f9612e4493980fd19b13c7617c92206a7e8",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        10.719119338128879,
+        1571.8936518118128,
+        4.01966975179833
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 2,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "46b6be2e92d13024b8c989bbaafba81b4fd2d48d196e23410f026a22af558a3f",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        7.146764387901731,
+        1571.8797414396672,
+        4.690064129560511
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 3,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "908808477ce74ebe12be7a468b206ccf15e5f1a319a1a42896b471cda9c2f7c5",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.234577999407591,
+        1572.0851343074978,
+        1.0474584372223084
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 4,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "9835fe05e707356f11a8adcee1f7f6ded074bd2bdb88783288296ead356bc689",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.7600774157784094,
+        1571.8724642612149,
+        0.9900435463753552
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 5,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "6150a70eed1a50c4c36a03926bc940ffd14713d689613e80581915d7d1b1e65a",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.967570989875167,
+        1573.4912160191195,
+        4.83547714391036
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 6,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "64e9604bb53a234af08f8b8fe6d3ddc63d0da07a890fe3d684a4615e3139e7f8",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6691367143183918,
+        1571.861679845093,
+        1.2546313393469848
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 7,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "b1860a6149eaaad3448da0ce877a9e5d7b6d38f97e0a2b0f2365dcb2f9cd395d",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.922909519544384,
+        1572.164863719842,
+        4.326546418974864
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 8,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "c57bce9051145bce21b5d15806ce22742044b390d21f20c4d8b2425b794fbec9",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.4843835684720736,
+        1573.5795856502225,
+        0.6987328786327707
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 9,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "979fc0c56c12f1c930a666ed5b43e7fe82aee366d7364185fa4d27fb5825aa53",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8177979680937938,
+        1572.1003772682943,
+        1.380034071158277
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 10,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "23beab0c4d93d86c053f42d25dc5436ebd4a585ea39a85afc57d4c156fcd3229",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.135490959885128,
+        1571.823655470138,
+        1.3838796073599997
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 11,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "c1a8ce1e276faeb86f2526875cf59c00373ac4e3a9d85ca906b813c6e4740b39",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6494667037187466,
+        1571.4837928377042,
+        0.5479875312626925
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 12,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "967d4599d1b6992af69f1d14cc712e60102c704d74aafa014d2bbc239115986f",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.0436236394778242,
+        1572.387935201636,
+        1.6632751754177826
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 13,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "7fb9c7571ed05e3a0771bae4cf41f2ddfb48ecc7e1bf15844d9664f1af5d6aae",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.4209927370551743,
+        1572.2099291425084,
+        0.39965420729676776
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 14,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "8b910ad0a5554098742d2d0b2a84c01958aa4e4696f3101ec61fdf9741a187df",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8824928354502182,
+        1571.823821416467,
+        0.08273370332345795
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 15,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "42c0263b29f26cfa49d48c4a1b42af069d90252dc42b3c47a656536879db77b6",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.9912942403776236,
+        1571.4260432809763,
+        0.9293383503540222
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 16,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "932c9a5d2dabd39a22191b8ccb207bbd0c05d37de1f174bf3cb90ed6fa9f45cc",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.2572438056620059,
+        1572.1499593739895,
+        1.5322658881505697
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 17,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "c2d1ccda0d197d20a112e8e6e7005693eb28ee3b5094235d3a83091c9e636b0d",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7333012377838222,
+        1571.512932556142,
+        0.7562169014645665
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 18,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "a2ce76409b08bbe0d3009cd3c1649dc9e95749e584b159374edf6bb3a318ca7b",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.5540527770772372,
+        1571.4670745760936,
+        0.145692447850991
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 19,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "fd807d1547410c75737b1f8ac2c4d2adef9c43c2bc6bcdd2f786312e7b5cb7af",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7888730136266163,
+        1572.1153538670656,
+        0.5916547602199622
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 20,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "2b8438a8f6898b6527e769a23355e4bc7ee7a15ba4f7a75b09fb9cbc696f8a0e",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.9415887431387859,
+        1571.8325628161842,
+        0.5296436680155671
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 21,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "f0f28f9b902553a3ced70c4926879ced84171d78891d85ef2b6a63d0c7395d10",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7051849110036713,
+        1571.8512160621256,
+        1.1899995373186953
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 22,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "a9618c4ef9a5697418fe534c47f8670869afb78f28162d1353f8444e4a0072fb",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6226399813292026,
+        1571.5359082447485,
+        0.05837249824961274
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 23,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "ae7b5d0ce3eae9111777c9132c9ffec7856e5f0eded03ac8c5a1c227cbec54cb",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6049588889287069,
+        1571.4833547985731,
+        0.11342979167413253
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 24,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "d2652b27265dd836c91a5bafe1fe2b336490e10cf89cfed44f931c41f313bc09",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.099462212025698,
+        1573.5390235475777,
+        4.358618735661137
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 1,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "35bfb99b931e0b3b81b505d9830a332b8f8a6de68769f05861094ed2426de9f1",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        4.970266890249442,
+        1576.0605258549667,
+        0.4659625209608852
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 2,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "7e9a833ed64c3439845a2081b435befcd7ae00ffabddb0b262cabcf1d53662f2",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        3.102652753466495,
+        1573.5279027820416,
+        4.653979130199742
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 3,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "494d52a09fb1acb48b49aba3aa186f6937acd178e1600408cc1407296ae2e3b7",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.1058465792043695,
+        1573.516756845481,
+        4.658769868806554
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 4,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "057eac09c98ff299f581363ec440bc71d2821bbb1f4c159e545e6d373cd747f5",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        10.719119338128879,
+        1571.8936518118128,
+        4.019669751798331
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 5,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "f2aa8e3cf95c248a92e4dfde65d2cf34a79e36e226447b52f2ac370d7529c2bb",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        3.093090968529485,
+        1573.5575650094681,
+        4.059681896194949
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 6,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "aba9f0943bf1dfe41219c419a3ecf44943be940fa912da64d81331059317f3ae",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.1090436926201295,
+        1573.5043712276656,
+        4.3720926927470565
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 7,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "c59ff63054599c166af2346c737c17a36f4be7142900ba75265c4b7c966085d4",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        6.049556978111577,
+        1571.8756302727259,
+        3.970021766885723
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 8,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "ee17763a35d8afd71969fa3a43fc9efa93b1c863acf6251074d5099bd8b29c60",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        3.0962749515046473,
+        1573.5428622876532,
+        4.354136650553411
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 9,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "92eb5d6a4bf18d128846cb01cea32d073676805aef27b946b80afef3c92a839f",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        4.516737436696855,
+        1571.946963519619,
+        5.504773750974293
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 10,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "2717ebfa77f170e8b91d684d7865af1f93fe1571886d8df2c727b74a071a5f57",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        10.118981967687793,
+        1571.9643385558516,
+        8.537891035236575
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 11,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "ba6c79bce9bf8b0ad474bd3d7a7f2dc3b9920ef0789f7d4a243005f987a692d4",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        7.146764387901731,
+        1571.8825331445062,
+        4.690064129560511
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 12,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "da15d47347a90cf1b311b21919e8cdc310a1fecb7265974fc36f3ce9514d8501",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        3.0975757714029477,
+        1573.55102619907,
+        4.3559659285353955
+      ],
+      "lane": "COHERENT_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "15481b1be489d34eb8fc842ebf984f71c4e5aff9c94762681c9410b625bc061b",
+      "seal_sha256": "1b58e8c8303448634672f04e6f1f8b6bb5c59da4426a0f7f40a28cabc8608f8c",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.1010570724201263,
+        1573.5352833343159,
+        4.360861508090803
+      ],
+      "lane": "DENSE_PHASE_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "fa17c3470ea404c82fa23628a8563d43a6f292f6420330e863bd136357b08166",
+      "seal_sha256": "f295302aea03a6f6df736ca43b7f5e35d653a81345bda83e0a8b744c6605c2fd",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.550334148247012,
+        1571.8738103439373,
+        0.98028270156499
+      ],
+      "lane": "SHORT_REVIEW_ONLY",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "7b8e9c41ca10f571870ac823281fb267e716bd8c669dce5e08b2d6d93107d275",
+      "seal_sha256": "065c73fb342c2d3857a7bc14bfbed61d55bd24bef43a8c479da06fc92a4134ac",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.099462212025698,
+        1573.5402342750042,
+        4.358618735661137
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "4794d193ed2561f1efbc374be55dde04dd3cfe75bfe2076c959e78bd4b79d0e9",
+      "seal_sha256": "808a83693ffd32b4bdb93196fb818b17a1141afdf13af0b3e488a5eaa0586687",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.21644185611075326,
+        1571.4934956888903,
+        0.24349708812459742
+      ],
+      "lane": "ULTRA_REVIEW_ONLY",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "e408a7ded13863f0c0714b03326de97eb7b6613db17af8ee9af227827865523c",
+      "seal_sha256": "880b11252fb8e09d6acaf9682e5f294d8e28847f9bea72f5a99c5ed5855366e9",
+      "tic": 15363900,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.332500786284376,
+        3937.287091585833,
+        1.7493755897132819
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 1,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "04e27392b83d0848c3ff767df48edb7c4128ff2459b97c72bb84677689ad81e3",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.3346503458313324,
+        3937.2626361654793,
+        1.9698612292951867
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 2,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "91e19b7c4ea8ac52074274edb13f9553a87bb0f4e3f15d325ddd0b755ce9908e",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.3303532058801446,
+        3937.3069495293234,
+        2.1847061305126356
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 3,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "661fe9558cbce8934cd9ea72453d4d6cd9df26c63ca94f601ffdb457b03ec391",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.336801886344928,
+        3937.2463499944347,
+        2.847977298982881
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 4,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "ae20755eaee1bc09f29b5e428625639491198d82deeec6f001288c97008e69f7",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.3282076027964003,
+        3937.331317192777,
+        3.2740419414324373
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 5,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "77a5e83c3242192227a96f0c0e0a9c6caebdfe84fcb7079929cbfccfcc93ef47",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        4.667215335988587,
+        3937.274885704008,
+        1.75020575099572
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 6,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "c546a7ae623ebf060cf59d7a48f85fbbc9c48ca736ddb26042bc742ebc1daf45",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        4.662918136923602,
+        3937.297496999779,
+        1.7485943013463507
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 7,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "b55c4a1c762364b7f04538b0b291e11312539dbfef7dac49ba983d6191066583",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        6.999691474970999,
+        3937.28016680348,
+        1.9686632273355935
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 8,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "a78a532cf6f21c96d97604173678c997a0eff15fd3eb2e7dc3c5080f53aa1040",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.3389554096507603,
+        3937.22272359573,
+        3.9469872537856583
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 9,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "c4fa6d63c281a12b004e114c4d02c3514bee0085828880881f476a91c656b3f6",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        6.993246718195049,
+        3937.3036799886663,
+        1.9668506394923577
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 10,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "7b1377d4d0e5b76ceb6529c826246c516e1e6a491d62220fe66423e1385b9204",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        1.1667714847781319,
+        3937.2625477639676,
+        1.0938482669794987
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 11,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "f7f033798b376601d39865029aa9d91a8799e7c7cf9b93b8b7716d9d06fd449c",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.3260639752125862,
+        3937.358364830727,
+        3.9252329581712386
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 12,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": "1a17a9876b64eca00d48514edb1c945c34ecaf546ec1fc54cbb1612ed2c710f5",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        10.073426463076723,
+        3937.886093889436,
+        1.8887674618268857
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 2,
+      "rank": 1,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "d77f815877aecdaea8c1da95b89dcd45effaaa07ec70df2497ac1bca542fb982",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.2431254830998553,
+        3937.8546728642673,
+        5.257325351015286
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 2,
+      "rank": 2,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "3f6298a92323e673297c642060186cd4c5119d940ace2be126ced3165900c8e4",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        4.47111090884361,
+        3940.2459124015572,
+        10.47916619260221
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 2,
+      "rank": 3,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "5802d7ec7df28d86aa11e6099441815f0500a062ece19e4831d000f631e9c976",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.733577673199145,
+        3947.0593191023036,
+        2.5750458137248398
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 1,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "e6473ac486e50f463703968d8ff1438b68b6876a311dac2716ab1c3f33587e50",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.677239644244812,
+        3947.228131604922,
+        2.564482433295902
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 2,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "b8ba7b6a56545890d3e3bcb19336a69550712a883ce26fe9b6e2304cfb2ac027",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.62113272575434,
+        3947.3953749324883,
+        2.553962386078939
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 3,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "d354983e82897cedc81f700eebee0d10b00f9b19d380bad5220064455f8df686",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.60993899181374,
+        3947.428636180918,
+        2.551863560965076
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 4,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "7cb1fe154957454e914789b8e2c1ead7f2a0d2dbe255592a187f74c063ffaae8",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.565255969663909,
+        3947.561059118377,
+        2.543485494311983
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 5,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "4262486a1bd2396529205c374d2ced29f98782e15eac43c570626aa8d60f2419",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.554108154778188,
+        3947.594009737551,
+        2.54139527902091
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 6,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "40c1ee723890add0df5a109f7b3e4504a7f849e402d3c4d6bfbcf22d7b11469b",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.498506347598388,
+        3947.763108972819,
+        2.530969940174698
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 7,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "192bee6924422e5aea36e76019bb847d038dd3b6b430c0bac63ef8a94a75d9df",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        13.443132630745621,
+        3947.930627682714,
+        2.5205873682648043
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 8,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "87b4f69ac59310109efb2b323707c65d79eeee605c487dd04e328bd8a7a7421f",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        13.387986068545311,
+        3948.0913463068514,
+        2.510247387852246
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 9,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "a0cbf0f285a864b79ea1529ad72570ccc69ffcbc16e97c41502a0a9a92ff72be",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        13.376983932594579,
+        3948.1285330115647,
+        2.5081844873614836
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 10,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "eeb24c7c9911b5fb2b8a4814f9da5631de2970cc19f41aa6a1818ae44ffeeba6",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        13.322108726290047,
+        3948.2926144015973,
+        2.497895386179384
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 11,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "d71b5c9fa42cf28fb5d3e3336484abff4dbe2cfe1a651c7154410d3d65b27438",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        13.256555542141935,
+        3948.486433452636,
+        2.4856041641516127
+      ],
+      "lane": "NATIVE",
+      "pass_number": 2,
+      "rank": 12,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": "ac8992f56f2f367fdebd21fdc9184feb0a730569781df326c02b26e76e447d43",
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        13.733577673199145,
+        3947.0593191023036,
+        2.5750458137248398
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 2,
+      "rank": null,
+      "review_sha256": "cd1782ef766db7f5568a717bf9822cb38a5c2a402d48735a6107a2fe5a086e87",
+      "seal_sha256": null,
+      "tic": 231717326,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.332500786284376,
+        3937.2907361183115,
+        1.7493755897132819
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "6820980cc24b128d89f27cb46f181d118e5d1c5a2abe2e3bb3961aa14ec221a6",
+      "seal_sha256": null,
+      "tic": 231717326,
+      "worker_measured": [
+        0.9467879907566249,
+        0,
+        1.7965220222659342,
+        0
+      ],
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        16.98324365495165,
+        3936.7081911137857,
+        1.5921790926517172
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 1,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "81fd87ddfcaddefda3f7211b27a9c6e6c42f8341b64061f2ab1fe2a8fa5ed39f",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        11.319893371931009,
+        3942.3790394871608,
+        1.061240003618532
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 2,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "f31cfe3a969d8e6827d225141d45839ab331ea366561bf5ad552eb6dae6e0539",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.8289994258177846,
+        3936.7298772747276,
+        1.591312177022504
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 3,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "6c8222a04cf454e491a4e559f38ada6dae46dd5955f1d346ec7400f43ae63745",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        8.49016053316227,
+        3936.708059825625,
+        1.5919050999679256
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 4,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "05d38a17639c9ae6ed0dbdd7de61e16daa365ade390073b605b371a6408dd205",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        1.8873609285078043,
+        3936.7120123424297,
+        1.4155206963808533
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 5,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "c62edeb99d9ea5825e6e0509a7ffcd792fd53467e87bc5f8d3fb3de4689af779",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.3955731927579484,
+        3936.7212134956,
+        1.5916749341052885
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 6,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "6e40a0f4bd1043951f5ae4692739fe9d50ba41dd7260ed9b5b8110d77063c4d0",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.4155607955444889,
+        3936.7138772409294,
+        1.59250589498755
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 7,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "09a9005446226116f6918da3ccfd07e05c00b892590fae3ad0213320acd48d7a",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        4.24434974515894,
+        3936.724508051249,
+        1.5916311544346025
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 8,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "e7ac8722567aaafa386d6cbc2447af56b0544c77a91562714dc1b3b47eda7228",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.13143615778683,
+        3936.7341835049306,
+        1.5910820968877295
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 9,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "6a6ba0eb959e2a908f0f9b147d0cc8e37f13d9f99a0d913cb434c8191ab49a7b",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        3.7718923834745963,
+        3938.6194847292886,
+        1.768074554753717
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 10,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "4189104b69dbb522cf527955a2658ccdb98f0d7daa699432525345f1f18509ac",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        25.47997190138314,
+        3936.691755517022,
+        2.3887473657546696
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 11,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "47461f10402abaa458bf760ba6b4ed1a3e69c5a89dd8d155e121d5de2e388e14",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        6.792315251941559,
+        3936.7147139273575,
+        1.2735591097390422
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 12,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "015ebd694f5475eab4660b52cfb69b4a2e8d28b8a8807710fe7b8852e4259634",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.9435180694930136,
+        3936.7155660141457,
+        1.5921867422694604
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 13,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "53a88df5407a1d413c333c7dbd5ecda09a7ddf154abaaddd0c43d492e820254b",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.707658598251314,
+        3936.0074685217105,
+        1.5258888524793959
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 14,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "3ceb9c4aca1a002a78a96a6ed492d77e4229a8b45aef3e18b0b76187ad67e46f",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8088771128229195,
+        3936.709913610939,
+        1.2133156692343792
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 15,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "6e45c67b6eabacaea20a05ab93764c02d117fe966978733327e7362d6200e360",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.6974944300591206,
+        3936.7210799664617,
+        1.9096812338165106
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 16,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "517f7345d1a3e63291697ad12d7b2d86ccd9a82dfbac2219bb689593ec7d49cd",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.2632617925964005,
+        3936.7188477732398,
+        1.9096271375032128
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 17,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "fba86aacfecd69c8234a976c6ac194234f03be88fbf166ae795e402c9b12e59a",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.1218096747248456,
+        3936.7326622742034,
+        1.5913572560436342
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 18,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "f5310038a2a4873bca2a0e124a4ded1765f6cb7c264185ed4e5fc4b6a79f7cdc",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.4252984248227283,
+        3936.7221253669245,
+        1.3642303639627849
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 19,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "77f0ae93903f9cf41ad27ec204251b93f9de79e08ff77748a7ba3a3446ace1d5",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6288859865728349,
+        3936.091438825384,
+        1.3560354085476753
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 20,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "d570a53a97371b95f282766b9af858c0f0e3b776b80dbc563974e599c3c8a40d",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.616541581919834,
+        3937.533397777149,
+        1.6670585063548287
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 21,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "8ce4550ee90a5bc296598ad659847d2f8f9a9aaa7419ef6ea4e62a62bd9fdd16",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        4.973714638383193,
+        3939.471557929546,
+        1.398857242045273
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 22,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "9ec44ce70b100f14c5e7e977674222dd5207cc4e6aaea5307aef728e36bf5577",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.9990226771674026,
+        3936.716002350929,
+        1.5921923917355478
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 23,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "cfeea546ef5a97bca7e3e3f82e0012aea03b3e115b9768f2ca193699bc822fb2",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.3064514359557422,
+        3936.71332251644,
+        1.5922376875710609
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 24,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "4233164e91411572c14542aa85660fd9d60c9ff36c849ff207b36a8cc0c510af",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.6816948351063474,
+        3936.709974008047,
+        1.5084533447473205
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 25,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "667d484b9a3df7fce4ee4a88880d375da5adbdac9e7060bad16b2ceb87c1c9f4",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.7973534210167819,
+        3937.524977120414,
+        1.6850188322032331
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 26,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "61fc4830f0c4f7eba5b5d4bba8682ff25037f9ba75af2870a80fba235bfcd1e5",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.0206213978522745,
+        3936.7266841464243,
+        1.8943325604865073
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 27,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "482dedd121ab310477332fe4a25dd1a632a9df04073342065ff6fbc9fab6231c",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.543713202643575,
+        3936.7171285665454,
+        1.4472311274783516
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 28,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "19f8b187a2adee34d65d39dfdaf4727f7d290cb4c4540d5eb5388f4e92db0a8d",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.0336900605094876,
+        3936.6781420667176,
+        2.422711079319112
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 29,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "50ef5735ac7cc432395d7f5a9282156139f9acffae6c290c858ae0dd6c8d6362",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6795258107622955,
+        3936.0182679019267,
+        1.5926386189741302
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 30,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "76604e5f8da5d21c3b9c9e1a0e4ee59b2f11a52c226f77bbaabbdf710a27fe9e",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.9926613774669564,
+        3938.73335688134,
+        1.96393402896269
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 31,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "5e60a6fb35369809cdb80598f2b0841bb048e0fb8dec802eff6d3e4083c93965",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.2124405317335811,
+        3936.7290958246062,
+        1.477661898050302
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 32,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "eb544329776baf2f49214daaa2d6efdf3d1400fd3a17782318011e319407bf4f",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.0617006718830468,
+        3936.7208111278883,
+        1.5925510078245702
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 33,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "546491324ea6e3be0eba90924d3f71a4627c029d14e9a0688d683a27c2effc2e",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8707930741082722,
+        3936.2837247420744,
+        1.3878264618600589
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 34,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "beab1fec053f7cef7b520948e4073c48829cb6bb838cb6869d467d1358eb1209",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.2579884560996646,
+        3936.085321461313,
+        1.297300595352779
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 35,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "c65c1a781b6e447cfea776e7fc5309e8314ab6c1e149882af8630d9edcb9b1ff",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.738316252718538,
+        3935.9741124438456,
+        1.5227772712319845
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 36,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "e586e78ab845d91e00d8ac9cb02da73ea25e91182d4dafdc4810078ca2c4fd56",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8493839001583446,
+        3936.7034134542323,
+        1.5129650721570513
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 37,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "b00ff3c84d7318cd263cdce7095071099931fb8877258bdba490d26ab3e004d6",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.8935653359087529,
+        3936.7166701653637,
+        1.6754350048289115
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 38,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "6197cc2430a9921be71be0cbf2434baee77edf5fece767d4663f829b668567c1",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.4891924105627228,
+        3936.4310046460128,
+        0.9772825194317869
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 39,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "dd84fe280876f1dfab8287ccc1bfc6ea885379babae415f6009306b21192f0c0",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7548352176460978,
+        3936.337432449391,
+        1.4153160330864334
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 40,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "e51542c986a78d392c35e51965ad7c52088af984115cb0e752e505f60fff2c92",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6695753756071827,
+        3936.048585353257,
+        1.5693172865793343
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 41,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "ef633576a12066f8b14180f4d0a747a629081c7bc0a5a1e9f206fff929ae4a96",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.095508799365387,
+        3936.7155515897775,
+        1.4378552991670703
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 42,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "eb5895f3da4a188d4886e2e94e2e998d53a8d373853b1f97694e868c41bb9c77",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.359285536348534,
+        3936.0116433293033,
+        1.4017632093594257
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 43,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "23ac2d6face4feb26d1846b3aca1434d7ca5f6fdbf579435a024b34dae768055",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6525114350806909,
+        3936.094381023631,
+        1.5293236759703692
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 44,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "5226c57eed7fc9f4a79ecae36319debf702a6fd456950c5f9c20930366fa48c0",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7261647018755788,
+        3936.5650648845976,
+        1.4296367568175459
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 45,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "34cde3219d85010c7f51a7b988113c073ce621d5f1981838e0b6d264784d7b65",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        1.1728591432075952,
+        3936.5110848722006,
+        1.4294220807842566
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 46,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "022aa487aad9bd6f74d5cef51d5a616a7bd7f3565158fa109081c0a284c51ccc",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7717237751449618,
+        3936.71548846737,
+        1.808727597996004
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 47,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "a545a6891406591f7139ccfe59c4c5ee360cb740698e530f6511d5e0fb2c0248",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.7868109405316952,
+        3936.7197889848094,
+        1.4752705134969286
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 48,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "ee779507b2d2e37db773b5d31322fa99d3ba2c5befccc051267b9448ac20c50a",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.606675020146051,
+        3936.0993105445577,
+        1.0237640964964612
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 49,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "d45dafef5bba1091d7591ec339f1e79269cce2d31682d9aba22618870a684913",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6411806795632652,
+        3936.173191659912,
+        1.3224351515992345
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 50,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "132c1103efd81a53490f622b69712e3ff6e139d08f3dfa2fbe51cb96075d26e0",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.9262796376633049,
+        3936.203978973399,
+        1.3025807404640226
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 51,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "58043e2c40d69428434690b687437eec1cfc5345336f307761a0a94ceed0e5f8",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.692810510057194,
+        3936.1387717756497,
+        1.104166750403653
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 52,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "139245e0cc1510ba07a4e7c86d2e25fcb397fc0336671fe47e02cf2b04cabae8",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.6173960018457592,
+        3936.08876830159,
+        1.3312601289799182
+      ],
+      "lane": "KOTLIN_ALTERNATE",
+      "pass_number": 1,
+      "rank": 53,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "b747bed2ecb3dddb836643f1b08cddb0120ac7aee394988b6dc53f4b1f5ca8de",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        5.658972684994279,
+        3936.7211701732053,
+        1.591586067654641
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 1,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "aaaa6e6363f74be0b06af9820a98df38c69ef6bb62f4fee55c774a6560ac479b",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        5.66419247766986,
+        3936.7063978294104,
+        1.5930541343446483
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 2,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "27d1cb826e117077550aaf5a170af9fb877b53e7f87d3602868844d6a0eae246",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        5.653757702578183,
+        3936.7469571394563,
+        1.590119353850114
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 3,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "82076b3b711e2776e090c34aaf3f1f20ba5f4d1943fe237df89ee1cfc32e5463",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        5.669417085041869,
+        3936.68052449344,
+        2.126031406890701
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 4,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "c49e9afebdca0e9a1ef9ec767522e50de6ce7ca0056ffe0bb44426216bf5d47c",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        16.98324365495165,
+        3936.7148251933386,
+        1.5921790926517172
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 5,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "c0f7a42cbc115d7a12ca2232806682d6fe8087d58c6501178c9260882e8be297",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        11.319893371931009,
+        3942.3834613205095,
+        1.061240003618532
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 6,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "59eee9093789cc89785cb693972d6177c81853074e0961b7dd94f8ae9ec35e83",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        5.648547525988711,
+        3936.759457135962,
+        2.6477566528072085
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 7,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "7b697119be00e2621b2aa4fe103616aa8efeecc9a322c6cdc9a227ea3bf0df7d",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        2.8289994258177846,
+        3936.728772196827,
+        1.591312177022504
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 8,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "a4c6e17ef9bedfa8007eeeb2618b96c058b1dbb776b10ea282cf847c8c1ab687",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        11.33033475410411,
+        3942.3628443845405,
+        2.1244377663945206
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 9,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "9b0606fe92c86e532a7071ec344e5ba939147f9d323d63a137bf6517a0fa66f8",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        2.831608873027392,
+        3936.707372947066,
+        1.592779991077908
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 10,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "9a31fd71abe0e3d080cb89d3cc482f85cbf41c368fb5a8d09dd802b9ce7f3a6b",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        11.309461611932724,
+        3942.390781532337,
+        2.1205240522373856
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 11,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "1e5c45b02e919f6371de622930f5f277b56317bb4691333de978cb11a7ac97ee",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        false,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        11.372196682175861,
+        3938.7483407568066,
+        2.132286877907974
+      ],
+      "lane": "NATIVE",
+      "pass_number": 1,
+      "rank": 12,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "30c8624577a922bec12760b6b393fb575ae4a4547c23f5115b8e91e518de1940",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        5.660336838449727,
+        3936.7191461423554,
+        1.5919697358139855
+      ],
+      "lane": "COHERENT_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "d055716040c51494c140b5fe6ea535c2e306ba42123358df4aec5f2faaacacde",
+      "seal_sha256": "1bbb56393e511a835346be2d030f959c16e45861efb94ea36a8cf0dd53ed2c68",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        5.661581979772421,
+        3936.7137874878686,
+        1.3269332765091613
+      ],
+      "lane": "DENSE_PHASE_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "aef5c7a68ee40a6422c0ab3ba9518721fb150fa02735ba29ca09829e530a089b",
+      "seal_sha256": "ff9ca5e85f2be8ef9a42d66597bce8a474467a4d32926a22e6872f2f04e813cf",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.5659378415119792,
+        3936.1586040031375,
+        1.3264168160437013
+      ],
+      "lane": "SHORT_REVIEW_ONLY",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "2dab3d9b70aaef5d38ee87bc07f615d27a49ab9a72a422990967ad5e030444bb",
+      "seal_sha256": "044082d7b0385bb833de001e665660217cac3154a2f9872b881a2be20db3b32b",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        false
+      ]
+    },
+    {
+      "geometry": [
+        5.658972684994279,
+        3936.7300123180257,
+        1.5915860676546412
+      ],
+      "lane": "STANDARD_DIRECT",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "e02819dc2a97a3b777375b6842043be6a10f2c2e416cd8c6040046de44948fc5",
+      "seal_sha256": "8ac05a93ad0c7cdf71ea52dada43aa8b132c78804112ea88183cb1d62855b7d3",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    },
+    {
+      "geometry": [
+        0.28277475832911997,
+        3936.166742039618,
+        0.662753339833875
+      ],
+      "lane": "ULTRA_REVIEW_ONLY",
+      "pass_number": 1,
+      "rank": null,
+      "review_sha256": "35d905283a31a14b3a06c5784903170d95652b5bf88cc4e6a8954c1951560977",
+      "seal_sha256": "67ad28b1b4a4daf10471166cbaadff62e8dc8c7171b7f3acedc4bd0e5c4f7c54",
+      "tic": 259377017,
+      "worker_measured": null,
+      "worker_veto": [
+        true,
+        true
+      ]
+    }
+  ],
+  "scope": "ACTUAL_A_FROZEN_MORPHOLOGY_ALL_VISITED_RANKS_AND_DIRECT_CLOCKS_NOT_FAP",
+  "source_commit": "004540b223d7a3ff6ee79613a7b3294c53f46d58"
+}
