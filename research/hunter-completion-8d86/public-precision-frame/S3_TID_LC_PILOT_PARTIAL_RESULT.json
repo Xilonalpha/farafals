@@ -1,0 +1,103 @@
+{
+  "complete_listing": false,
+  "counts": {
+    "fast_lc": 979,
+    "native_120s_lc": 3549,
+    "other": 2919,
+    "target_pixel": 3553
+  },
+  "execution_interruption": "NETWORK_POLICY_BLOCKED; NO_RETRY",
+  "external_private_ID_requests": 0,
+  "keys": 11000,
+  "native_multiple_revision_TICs_seen": 0,
+  "native_not_in_planned_seen": 0,
+  "native_planned_join_lower_bound": 3549,
+  "native_unique_TICs_lower_bound": 3549,
+  "native_unique_product_names_seen": 3549,
+  "no_absence_claim": true,
+  "original_plan_sha256": "ec1394c3b7ee4989d3b566dec6b862b9b2c33a68c057f46a7848034abfb02d94",
+  "pages": 11,
+  "photometry_downloads": 0,
+  "planned_TICs": 13000,
+  "protected_access": false,
+  "receipts": [
+    {
+      "bytes": 387145,
+      "key_count": 1000,
+      "page": 0,
+      "sha256": "f5827f961191443c67c9bb41ad6cad43f52b2b963350c5abacf900605c263e6a",
+      "truncated": true
+    },
+    {
+      "bytes": 386995,
+      "key_count": 1000,
+      "page": 1,
+      "sha256": "297ddaf2b0b1b5f582894afdb9f1722eb96e4a24f0d4fe2fde99380f2aaaac8c",
+      "truncated": true
+    },
+    {
+      "bytes": 387463,
+      "key_count": 1000,
+      "page": 2,
+      "sha256": "fd6cf653bd9c4864f123ff852c418306385688c3905bbeb49e202f0098ba9a36",
+      "truncated": true
+    },
+    {
+      "bytes": 387505,
+      "key_count": 1000,
+      "page": 3,
+      "sha256": "fa494021b9c28766ec2cf315be0749ee52dcb37f03ff907d60dfea1eb4e7fecf",
+      "truncated": true
+    },
+    {
+      "bytes": 387169,
+      "key_count": 1000,
+      "page": 4,
+      "sha256": "5abc48c80a156f51dc1e418303c6a8b5c469c97c41ffeecf188fb363cb81ed4f",
+      "truncated": true
+    },
+    {
+      "bytes": 387454,
+      "key_count": 1000,
+      "page": 5,
+      "sha256": "f2e805efebc33e8e2bac3c834cf91715530c89e0367278c32b1a67d6e6d6b2ca",
+      "truncated": true
+    },
+    {
+      "bytes": 387128,
+      "key_count": 1000,
+      "page": 6,
+      "sha256": "4545776c0f8e142bdc5703cc28561c328e7261ea42d235672f915266f14f9c68",
+      "truncated": true
+    },
+    {
+      "bytes": 387063,
+      "key_count": 1000,
+      "page": 7,
+      "sha256": "c7a3344a667c53f3842f31d39bbdf2c1b112129f2b560069d3d9b7bfb886a84e",
+      "truncated": true
+    },
+    {
+      "bytes": 387089,
+      "key_count": 1000,
+      "page": 8,
+      "sha256": "14e8ef97f9e41f4368eafebf7729a54266b943757a0dfd6416b8e7b803d98b11",
+      "truncated": true
+    },
+    {
+      "bytes": 386999,
+      "key_count": 1000,
+      "page": 9,
+      "sha256": "d881748188f179d290b8cb503cc571885c8d70e511a12c652e33eb7d0714131b",
+      "truncated": true
+    },
+    {
+      "bytes": 386908,
+      "key_count": 1000,
+      "page": 10,
+      "sha256": "97713806e2b21bab02b72c8c95b5b2e32a02e93b4a9ce2cffe5ed99a6075c4e2",
+      "truncated": true
+    }
+  ],
+  "scope": "OFFICIAL_AWS_TID_S101_PARTIAL_READBACK"
+}

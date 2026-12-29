@@ -1,0 +1,30 @@
+{
+  "photometry_downloads": 0,
+  "plan_sha256": "71f61d6db75faf1a2ad0e0577baff8eb84e4b4849cfc71cde2e5a6bed2e32a30",
+  "protected_access": false,
+  "receipts": [
+    {
+      "body": "S3_NATIVE_PREFIX_1.xml",
+      "bytes": 285,
+      "common_prefix_count": 0,
+      "key_count": 0,
+      "object_count": 0,
+      "prefix": "tess/public/lc/s0101/",
+      "sha256": "2ad3e9e6acc2328157b2ebe2dffb04b9993ad633414f000961d255687ea05e8e",
+      "status": 200,
+      "truncated": false
+    },
+    {
+      "body": "S3_NATIVE_PREFIX_2.xml",
+      "bytes": 285,
+      "common_prefix_count": 0,
+      "key_count": 0,
+      "object_count": 0,
+      "prefix": "tess/public/lc/s0108/",
+      "sha256": "dfa461be4805d67227630a3cdb91d6c4024bbe29fd21a5d157f647ba613ebd84",
+      "status": 200,
+      "truncated": false
+    }
+  ],
+  "scope": "OFFICIAL_AWS_NATIVE_PRODUCT_PREFIX_FEASIBILITY"
+}

@@ -1,0 +1,35 @@
+{
+  "all_receipts": [
+    {
+      "complete": false,
+      "error": "TimeoutError",
+      "sector": 101,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_101_lc.sh"
+    },
+    {
+      "complete": false,
+      "error": "TimeoutError",
+      "sector": 102,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_102_lc.sh"
+    },
+    {
+      "complete": false,
+      "error": "TimeoutError",
+      "sector": 103,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_103_lc.sh"
+    },
+    {
+      "complete": false,
+      "error": "TimeoutError",
+      "sector": 104,
+      "url": "https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_104_lc.sh"
+    }
+  ],
+  "deferred": 4,
+  "photometry_downloads": 0,
+  "plan_sha256": "a3e554eee70250f956d01e6e0066cec5d3ccd2e4b9c79d18edb7aa2c2b36dcc6",
+  "protected_roster_access": false,
+  "requested": 4,
+  "scope": "PUBLIC_NATIVE_PRODUCT_INDEX_EXTENSION_S101_S108",
+  "verified": 0
+}

@@ -1,0 +1,20 @@
+{
+  "bytes": 908,
+  "common_prefixes": [
+    "tess/public/engineering/",
+    "tess/public/ffi/",
+    "tess/public/footprints/",
+    "tess/public/hats/",
+    "tess/public/mast/",
+    "tess/public/models/",
+    "tess/public/pixel_list/",
+    "tess/public/staged_cutouts/",
+    "tess/public/tid/"
+  ],
+  "key_count": 9,
+  "prefix": "tess/public/",
+  "scope": "AWS_PUBLIC_TESS_DIRECTORY_METADATA_ONLY",
+  "sha256": "6744649a9fe21934a2f129b89ad939b4a0307ca37d87e793c905b11fa15acb78",
+  "status": 200,
+  "truncated": false
+}

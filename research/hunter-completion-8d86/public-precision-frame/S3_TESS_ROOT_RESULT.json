@@ -1,0 +1,12 @@
+{
+  "bytes": 331,
+  "common_prefixes": [
+    "tess/public/"
+  ],
+  "key_count": 1,
+  "prefix": "tess/",
+  "scope": "AWS_PUBLIC_TESS_ROOT_METADATA_ONLY",
+  "sha256": "d963d16a2f9757b173d7cf06f615da4747a7fdcc5b71217e3e609518749b40e5",
+  "status": 200,
+  "truncated": false
+}

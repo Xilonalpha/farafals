@@ -1,0 +1,12 @@
+{
+  "bytes": 279,
+  "key_count": 0,
+  "other_common_prefixes": 0,
+  "prefix": "tess/public/lc/",
+  "scope": "OFFICIAL_AWS_NATIVE_LC_SECTOR_INVENTORY_NOT_MAST_COMPLETE",
+  "sector_prefix_count": 0,
+  "sector_prefixes": [],
+  "sha256": "297a0f135c99d0b288d1c32958c392795535ddbd19c265ea9c2cc79b9b56ae38",
+  "status": 200,
+  "truncated": false
+}
