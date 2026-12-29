@@ -2507,15 +2507,13 @@ internal object HunterTargetOutcomeReceipt {
         return descriptive to status
     }
 
-    /** Operational precommit endpoint. Existing science output is never changed.
-     * Current source has no frozen homogeneous statistic across BLS, native
-     * alternative scores, diagnostic reviews, mono, and adaptive branches.
-     * Retain observed uncensored GRID values elsewhere. Do NOT manufacture a
-     * terminal family maximum, or a zero from no promotion / early exit. */
-    fun terminalFamilyEndpoint(record:JSONObject, trace:JSONObject,
-        alertEligibleBeforeHistory:Int?, adaptivePlan:JSONObject?, reviewRoot:File?=null,
-        checkActive:()->Unit={},reviewTimeAvailable:()->Boolean={true},
-        reviewResourcesAvailable:(Int)->Boolean={true}):JSONObject {
+    private data class TerminalClosure(val status:String,val reasons:List<String>,val unresolved:List<JSONObject>)
+
+    /** The trace-derived status and reasons are deterministic, including explicit
+     * incomplete or unvisited lanes. Linked review bytes are checked separately;
+     * this derives only the closure represented by the supplied verification rows. */
+    private fun terminalClosure(record:JSONObject,trace:JSONObject,adaptivePlan:JSONObject?,
+        links:JSONArray,binding:String?,bindingStatus:String):TerminalClosure {
         val reasons=linkedSetOf<String>()
         val event=record.optString("event")
         val decision=record.optString("workerScientificDecision")
@@ -2527,7 +2525,6 @@ internal object HunterTargetOutcomeReceipt {
         if(mono)reasons.add("MONO_SCREEN_NOT_PERIODIC_SCORE_FAMILY")
         if(record.optString("inputIdentitySha256")!=hashText(record.optString("inputIdentity")))
             reasons.add("TARGET_INPUT_IDENTITY_DIGEST_MISMATCH")
-        val (binding,bindingStatus)=productBinding(record)
         if(binding==null)reasons.add(bindingStatus)
         val gridEvidence=record.optJSONObject("observedBlsGridScoreEvidence")
         if(gridEvidence==null||(gridEvidence.optInt("missingOrInvalidGridScoreReceiptCount",-1)!=0))
@@ -2547,7 +2544,6 @@ internal object HunterTargetOutcomeReceipt {
                 "NO_ESTIMABLE_NOMINATION","NO_VALID_FIXED_B_GEOMETRY")
         }.map{JSONObject(it.toString())}
         if(unresolved.isNotEmpty())reasons.add("REQUIRED_OR_CONDITIONAL_LANES_UNRESOLVED")
-        val links=linkedReviewChecks(record,reviewRoot,checkActive,reviewTimeAvailable,reviewResourcesAvailable)
         if((arrayObjects(links)?:emptyList()).any{it.optString("status")!="CONTENT_AND_OPERATING_SCOPE_MATCHED_NOT_SCIENTIFIC_COMPLETENESS"})
             reasons.add("LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED")
         if((laneRows?:emptyList()).any{it.optString("status")=="REVIEW_RECEIPTS_RETAINED"})
@@ -2560,7 +2556,6 @@ internal object HunterTargetOutcomeReceipt {
         reasons.add("OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME")
         reasons.add("NO_APPROVED_HOMOGENEOUS_UNCENSORED_FULL_FAMILY_STATISTIC")
         val terminal=event=="WORKER_RETURNED_PRECOMMIT"||event=="CURSOR_COMMITTED"
-        val (descriptive,observationStatus)=descriptiveObservation(record,alertEligibleBeforeHistory,binding)
         val incompleteLane=unresolved.any{it.optString("status") in setOf("STARTED_OUTCOME_UNRESOLVED","PENDING_REVIEW",
             "PENDING_GRID","BLOCKED_GRID","GRID_RETURNED_INCOMPLETE","PREPARATION_UNAVAILABLE","GRID_NOT_COMPLETE",
             "UNREPRESENTABLE_REVIEW_GRID","NO_ELIGIBLE_WINDOW")}
@@ -2570,6 +2565,23 @@ internal object HunterTargetOutcomeReceipt {
                 "PENDING_GRID_OR_REVIEW" in reasons->"INCOMPLETE"
             else->"UNRESOLVED"
         }
+        return TerminalClosure(status,reasons.toList(),unresolved)
+    }
+
+    /** Operational precommit endpoint. Existing science output is never changed.
+     * Current source has no frozen homogeneous statistic across BLS, native
+     * alternative scores, diagnostic reviews, mono, and adaptive branches.
+     * Retain observed uncensored GRID values elsewhere. Do NOT manufacture a
+     * terminal family maximum, or a zero from no promotion / early exit. */
+    fun terminalFamilyEndpoint(record:JSONObject, trace:JSONObject,
+        alertEligibleBeforeHistory:Int?, adaptivePlan:JSONObject?, reviewRoot:File?=null,
+        checkActive:()->Unit={},reviewTimeAvailable:()->Boolean={true},
+        reviewResourcesAvailable:(Int)->Boolean={true}):JSONObject {
+        val (binding,bindingStatus)=productBinding(record)
+        val links=linkedReviewChecks(record,reviewRoot,checkActive,reviewTimeAvailable,reviewResourcesAvailable)
+        val (status,reasons,unresolved)=terminalClosure(record,trace,adaptivePlan,links,binding,bindingStatus)
+        val decision=record.optString("workerScientificDecision")
+        val (descriptive,observationStatus)=descriptiveObservation(record,alertEligibleBeforeHistory,binding)
         return JSONObject().put("schema","SINTESYS_HUNTER_TERMINAL_FAMILY_ENDPOINT_V1")
             .put("scope","ACTUAL_OPERATIONAL_ATTEMPT_NOT_CERTIFIED_FROZEN_CALIBRATION_FAMILY")
             .put("status",status).put("workerScientificDecision",decision.takeIf{it.isNotBlank()}?:JSONObject.NULL)
@@ -3508,6 +3520,17 @@ internal object HunterTargetOutcomeReceipt {
             "OPERATIONAL_ROSTER_NOT_FROZEN_CALIBRATION_FRAME" !in why)return false
         if(arrayObjects(e.optJSONArray("unresolvedLanes"))==null||arrayObjects(e.optJSONArray("linkedReviewVerification"))==null)
             return false
+        // A modern endpoint's trace-derived closure must be reproducible. A
+        // caller must not suppress missing lanes, change incomplete status or
+        // erase a documented reason. The stored link statuses do not prove the
+        // underlying review bytes; those still require independent custody.
+        if(e.has("gridInputMetadataPreimageBinding")) {
+            val trace=record.optJSONObject("analysisLaneTrace")?:return false
+            val links=e.optJSONArray("linkedReviewVerification")?:return false
+            val closure=terminalClosure(record,trace,e.optJSONObject("adaptivePlan"),links,productHash,productStatus)
+            if(e.optString("status")!=closure.status||why!=closure.reasons||
+                !sameGridValue(e.optJSONArray("unresolvedLanes"),JSONArray(closure.unresolved)))return false
+        }
         if(!e.has("operationalAlertEligibleBeforeHistoryCount")||!e.has("operationalAlertEligibleBeforeHistory"))return false
         // A caller cannot turn a catalogued candidate into an eligible alert,
         // or an unavailable observation into zero, merely by modifying the
