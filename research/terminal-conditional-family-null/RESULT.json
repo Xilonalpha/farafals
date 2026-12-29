@@ -1,0 +1,1788 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "Kotlin_expected": [
+    {
+      "group": 0,
+      "independent": [
+        95,
+        9,
+        1,
+        1
+      ],
+      "shared": [
+        98,
+        93,
+        44,
+        42
+      ]
+    },
+    {
+      "group": 1,
+      "independent": [
+        103,
+        11,
+        2,
+        1
+      ],
+      "shared": [
+        98,
+        92,
+        48,
+        47
+      ]
+    },
+    {
+      "group": 2,
+      "independent": [
+        119,
+        5,
+        0,
+        0
+      ],
+      "shared": [
+        114,
+        107,
+        63,
+        61
+      ]
+    },
+    {
+      "group": 3,
+      "independent": [
+        143,
+        11,
+        0,
+        0
+      ],
+      "shared": [
+        116,
+        41,
+        30,
+        25
+      ]
+    },
+    {
+      "group": 4,
+      "independent": [
+        140,
+        12,
+        1,
+        1
+      ],
+      "shared": [
+        126,
+        39,
+        32,
+        29
+      ]
+    },
+    {
+      "group": 5,
+      "independent": [
+        171,
+        11,
+        2,
+        1
+      ],
+      "shared": [
+        130,
+        33,
+        29,
+        22
+      ]
+    },
+    {
+      "group": 6,
+      "independent": [
+        444,
+        12,
+        7,
+        5
+      ],
+      "shared": [
+        454,
+        412,
+        338,
+        333
+      ]
+    },
+    {
+      "group": 7,
+      "independent": [
+        459,
+        18,
+        15,
+        9
+      ],
+      "shared": [
+        470,
+        419,
+        349,
+        335
+      ]
+    },
+    {
+      "group": 8,
+      "independent": [
+        464,
+        12,
+        9,
+        5
+      ],
+      "shared": [
+        493,
+        432,
+        353,
+        344
+      ]
+    }
+  ],
+  "Kotlin_input_sha256": "18ab85a020c7705b5f97a434a519d8298fb9a5a7a7cba99524f50109d06c32e4",
+  "NFPP": null,
+  "astronomical_observations_generated": false,
+  "conditional_single_score_threshold": 2.3263478740408408,
+  "plan_sha256": "7238dbe11c696be15caac2e9adf690e1d84e60fef2a396405cffd5984c7a956e",
+  "protected_access": false,
+  "results": [
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0005034413185300641,
+              0.0009894001674813962
+            ],
+            "conditional_simulation_fraction": 0.0007171630859375,
+            "count": 47
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009333424312389463,
+              0.011108008751634799
+            ],
+            "conditional_simulation_fraction": 0.01019287109375,
+            "count": 668
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.09742448852088108,
+              0.10269387945068255
+            ],
+            "conditional_simulation_fraction": 0.10003662109375,
+            "count": 6556
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0008424454806136579,
+              0.0014433468368372996
+            ],
+            "conditional_simulation_fraction": 0.0011138916015625,
+            "count": 73
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.04471290038159281,
+              0.048416959613719716
+            ],
+            "conditional_simulation_fraction": 0.046539306640625,
+            "count": 3050
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.09094195062356965,
+              0.09605460456373931
+            ],
+            "conditional_simulation_fraction": 0.093475341796875,
+            "count": 6126
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.09831423231652191,
+              0.10360457049010542
+            ],
+            "conditional_simulation_fraction": 0.1009368896484375,
+            "count": 6615
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.04601552363683533,
+              0.04976921185262494
+            ],
+            "conditional_simulation_fraction": 0.0478668212890625,
+            "count": 3137
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 0,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 0,
+      "replicate": 0,
+      "root_max_abs_error": [
+        9.992007221626409e-16,
+        1.7208456881689926e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.011895640930731975,
+        0.009455364376490362
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0005034413185300641,
+              0.0009894001674813962
+            ],
+            "conditional_simulation_fraction": 0.0007171630859375,
+            "count": 47
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009581805212046742,
+              0.011378389277488197
+            ],
+            "conditional_simulation_fraction": 0.0104522705078125,
+            "count": 685
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.09855552998733257,
+              0.10385152633613677
+            ],
+            "conditional_simulation_fraction": 0.1011810302734375,
+            "count": 6631
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0010158778176512814,
+              0.0016664715102835878
+            ],
+            "conditional_simulation_fraction": 0.001312255859375,
+            "count": 86
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.04335082837521186,
+              0.0470020930896468
+            ],
+            "conditional_simulation_fraction": 0.0451507568359375,
+            "count": 2959
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.08991714604464568,
+              0.09500433184492481
+            ],
+            "conditional_simulation_fraction": 0.092437744140625,
+            "count": 6058
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.09725861132432476,
+              0.10252408235741418
+            ],
+            "conditional_simulation_fraction": 0.0998687744140625,
+            "count": 6545
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.044952432798261006,
+              0.04866568014754301
+            ],
+            "conditional_simulation_fraction": 0.046783447265625,
+            "count": 3066
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 0,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 0,
+      "replicate": 1,
+      "root_max_abs_error": [
+        9.992007221626409e-16,
+        1.7208456881689926e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.011895640930731975,
+        0.009455364376490362
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0004906904541442725,
+              0.0009716601824549868
+            ],
+            "conditional_simulation_fraction": 0.000701904296875,
+            "count": 46
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009377245826779833,
+              0.011155733348781012
+            ],
+            "conditional_simulation_fraction": 0.0102386474609375,
+            "count": 671
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.10125536850781704,
+              0.10661402409870986
+            ],
+            "conditional_simulation_fraction": 0.103912353515625,
+            "count": 6810
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.000882282314592108,
+              0.0014950198634152158
+            ],
+            "conditional_simulation_fraction": 0.00115966796875,
+            "count": 76
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.04905649402394795,
+              0.05292295162532461
+            ],
+            "conditional_simulation_fraction": 0.05096435546875,
+            "count": 3340
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.09667051973461455,
+              0.10192205601421724
+            ],
+            "conditional_simulation_fraction": 0.099273681640625,
+            "count": 6506
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.10262813374903014,
+              0.1080182008098515
+            ],
+            "conditional_simulation_fraction": 0.1053009033203125,
+            "count": 6901
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.05049528702896873,
+              0.05441367702306794
+            ],
+            "conditional_simulation_fraction": 0.05242919921875,
+            "count": 3436
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 1,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 1,
+      "replicate": 0,
+      "root_max_abs_error": [
+        2.4424906541753444e-15,
+        2.6645352591003757e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.018421998130198576,
+        0.01572807164602087
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0004526065595211749,
+              0.0009182765242801092
+            ],
+            "conditional_simulation_fraction": 0.0006561279296875,
+            "count": 43
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009201987053407643,
+              0.010964807735420795
+            ],
+            "conditional_simulation_fraction": 0.0100555419921875,
+            "count": 659
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.10404630820154286,
+              0.10946851587577146
+            ],
+            "conditional_simulation_fraction": 0.1067352294921875,
+            "count": 6995
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0009622991158106856,
+              0.001598028953758055
+            ],
+            "conditional_simulation_fraction": 0.001251220703125,
+            "count": 82
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.047797911820135125,
+              0.05161820537878073
+            ],
+            "conditional_simulation_fraction": 0.0496826171875,
+            "count": 3256
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.09486119000086782,
+              0.10006948445337661
+            ],
+            "conditional_simulation_fraction": 0.097442626953125,
+            "count": 6386
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.10143638405030318,
+              0.1067991987021627
+            ],
+            "conditional_simulation_fraction": 0.104095458984375,
+            "count": 6822
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.04922133365718032,
+              0.0530937859665589
+            ],
+            "conditional_simulation_fraction": 0.0511322021484375,
+            "count": 3351
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 1,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 1,
+      "replicate": 1,
+      "root_max_abs_error": [
+        2.4424906541753444e-15,
+        2.6645352591003757e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.018421998130198576,
+        0.01572807164602087
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.000723711071591519,
+              0.0012875667662746158
+            ],
+            "conditional_simulation_fraction": 0.0009765625,
+            "count": 64
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009012206855516286,
+              0.010757888364829146
+            ],
+            "conditional_simulation_fraction": 0.009857177734375,
+            "count": 646
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1107167529822779,
+              0.11628607537062587
+            ],
+            "conditional_simulation_fraction": 0.1134796142578125,
+            "count": 7437
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0009756769748552999,
+              0.0016151561302484678
+            ],
+            "conditional_simulation_fraction": 0.0012664794921875,
+            "count": 83
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.054919163994626485,
+              0.058991967019100346
+            ],
+            "conditional_simulation_fraction": 0.0569305419921875,
+            "count": 3731
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.10667184127736917,
+              0.11215274006866424
+            ],
+            "conditional_simulation_fraction": 0.1093902587890625,
+            "count": 7169
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.11162248935194334,
+              0.11721128985151413
+            ],
+            "conditional_simulation_fraction": 0.1143951416015625,
+            "count": 7497
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.05589441050283924,
+              0.06000024901371505
+            ],
+            "conditional_simulation_fraction": 0.05792236328125,
+            "count": 3796
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 2,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 2,
+      "replicate": 0,
+      "root_max_abs_error": [
+        1.7763568394002505e-15,
+        2.886579864025407e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.03969017913760294,
+        0.03675299308276641
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.13,
+      "dataset": 1,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.000554702908471394,
+              0.0010601092245925321
+            ],
+            "conditional_simulation_fraction": 0.0007781982421875,
+            "count": 51
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.008793340907657606,
+              0.010519024291291644
+            ],
+            "conditional_simulation_fraction": 0.0096282958984375,
+            "count": 631
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.11286042095627616,
+              0.1184756577588319
+            ],
+            "conditional_simulation_fraction": 0.1156463623046875,
+            "count": 7579
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0008424454806136579,
+              0.0014433468368372996
+            ],
+            "conditional_simulation_fraction": 0.0011138916015625,
+            "count": 73
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.053944090585945535,
+              0.05798351198975261
+            ],
+            "conditional_simulation_fraction": 0.055938720703125,
+            "count": 3666
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.10716984494858942,
+              0.1126617593383291
+            ],
+            "conditional_simulation_fraction": 0.109893798828125,
+            "count": 7202
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.11243770074888604,
+              0.11804393422849829
+            ],
+            "conditional_simulation_fraction": 0.1152191162109375,
+            "count": 7551
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.05517421192225048,
+              0.059255688078378964
+            ],
+            "conditional_simulation_fraction": 0.05718994140625,
+            "count": 3748
+          }
+        }
+      },
+      "geometries": 13,
+      "group": 2,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0013000000000000002,
+      "model": 2,
+      "replicate": 1,
+      "root_max_abs_error": [
+        1.7763568394002505e-15,
+        2.886579864025407e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.03969017913760294,
+        0.03675299308276641
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0002670405628648947,
+              0.0006466741561340267
+            ],
+            "conditional_simulation_fraction": 0.00042724609375,
+            "count": 28
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.00927500267388076,
+              0.011044368923402392
+            ],
+            "conditional_simulation_fraction": 0.0101318359375,
+            "count": 664
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1286149843857585,
+              0.1345491249007038
+            ],
+            "conditional_simulation_fraction": 0.131561279296875,
+            "count": 8622
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0010696287319357455,
+              0.0017347446396446678
+            ],
+            "conditional_simulation_fraction": 0.001373291015625,
+            "count": 90
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.024002727202312897,
+              0.02677122921975985
+            ],
+            "conditional_simulation_fraction": 0.025360107421875,
+            "count": 1662
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.0388489943995119,
+              0.04231867055886101
+            ],
+            "conditional_simulation_fraction": 0.040557861328125,
+            "count": 2658
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1290381342430941,
+              0.13498041884928516
+            ],
+            "conditional_simulation_fraction": 0.131988525390625,
+            "count": 8650
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.028777240858526235,
+              0.03179227107952492
+            ],
+            "conditional_simulation_fraction": 0.0302581787109375,
+            "count": 1983
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 3,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 0,
+      "replicate": 0,
+      "root_max_abs_error": [
+        3.219646771412954e-15,
+        3.9968028886505635e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -1.3170944860146213e-15,
+        0.212811687362595
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.00023124178047484513,
+              0.0005910945666364145
+            ],
+            "conditional_simulation_fraction": 0.0003814697265625,
+            "count": 25
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009494125103588356,
+              0.011282977083298451
+            ],
+            "conditional_simulation_fraction": 0.0103607177734375,
+            "count": 679
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.12713404164191536,
+              0.13303951433587544
+            ],
+            "conditional_simulation_fraction": 0.13006591796875,
+            "count": 8524
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0014362009713173919,
+              0.0021918889928352263
+            ],
+            "conditional_simulation_fraction": 0.0017852783203125,
+            "count": 117
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.023245316089830787,
+              0.025972338074164558
+            ],
+            "conditional_simulation_fraction": 0.0245819091796875,
+            "count": 1611
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.03727995630170715,
+              0.04068355012553399
+            ],
+            "conditional_simulation_fraction": 0.0389556884765625,
+            "count": 2553
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1276176007339932,
+              0.13353246244455147
+            ],
+            "conditional_simulation_fraction": 0.13055419921875,
+            "count": 8556
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.02769043136126682,
+              0.030651430088245696
+            ],
+            "conditional_simulation_fraction": 0.029144287109375,
+            "count": 1910
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 3,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 0,
+      "replicate": 1,
+      "root_max_abs_error": [
+        3.219646771412954e-15,
+        3.9968028886505635e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -1.3170944860146213e-15,
+        0.212811687362595
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.00020771323937215496,
+              0.0005537212397089677
+            ],
+            "conditional_simulation_fraction": 0.0003509521484375,
+            "count": 23
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009391853999060628,
+              0.011171640549177662
+            ],
+            "conditional_simulation_fraction": 0.01025390625,
+            "count": 672
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1287358832911591,
+              0.13467235279683934
+            ],
+            "conditional_simulation_fraction": 0.131683349609375,
+            "count": 8630
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0012046878368430925,
+              0.0019047559975480192
+            ],
+            "conditional_simulation_fraction": 0.00152587890625,
+            "count": 100
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.023156232060093627,
+              0.02587832774112467
+            ],
+            "conditional_simulation_fraction": 0.0244903564453125,
+            "count": 1605
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.03669736590630281,
+              0.040076024602953085
+            ],
+            "conditional_simulation_fraction": 0.038360595703125,
+            "count": 2514
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.12864520903296978,
+              0.13457993195386497
+            ],
+            "conditional_simulation_fraction": 0.131591796875,
+            "count": 8624
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.027630896364438013,
+              0.030588902056645124
+            ],
+            "conditional_simulation_fraction": 0.029083251953125,
+            "count": 1906
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 4,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 1,
+      "replicate": 0,
+      "root_max_abs_error": [
+        2.6645352591003757e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -4.000084283757094e-16,
+        0.2650323187051479
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0002912018524878626,
+              0.0006834455697950562
+            ],
+            "conditional_simulation_fraction": 0.000457763671875,
+            "count": 30
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.00915818383081861,
+              0.010917064886456525
+            ],
+            "conditional_simulation_fraction": 0.010009765625,
+            "count": 656
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.12820695682112704,
+              0.13413322451106743
+            ],
+            "conditional_simulation_fraction": 0.1311492919921875,
+            "count": 8595
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0013542422704704983,
+              0.00209079292527118
+            ],
+            "conditional_simulation_fraction": 0.0016937255859375,
+            "count": 111
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.023854187841862853,
+              0.026614611250677263
+            ],
+            "conditional_simulation_fraction": 0.02520751953125,
+            "count": 1652
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.0372948959342388,
+              0.04069912628656526
+            ],
+            "conditional_simulation_fraction": 0.038970947265625,
+            "count": 2554
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1298391246479453,
+              0.13579676850974795
+            ],
+            "conditional_simulation_fraction": 0.1327972412109375,
+            "count": 8703
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.02889637665640733,
+              0.03191726138701012
+            ],
+            "conditional_simulation_fraction": 0.0303802490234375,
+            "count": 1991
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 4,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 1,
+      "replicate": 1,
+      "root_max_abs_error": [
+        2.6645352591003757e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -4.000084283757094e-16,
+        0.2650323187051479
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.00035247825844624507,
+              0.0007745377552539337
+            ],
+            "conditional_simulation_fraction": 0.0005340576171875,
+            "count": 35
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009611035802812595,
+              0.011410189462519593
+            ],
+            "conditional_simulation_fraction": 0.0104827880859375,
+            "count": 687
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.13715548977863906,
+              0.14325007515523608
+            ],
+            "conditional_simulation_fraction": 0.1401824951171875,
+            "count": 9187
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.001137042367516723,
+              0.001819864530744062
+            ],
+            "conditional_simulation_fraction": 0.0014495849609375,
+            "count": 95
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.024790202077241905,
+              0.02760108837716164
+            ],
+            "conditional_simulation_fraction": 0.0261688232421875,
+            "count": 1715
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.03733971525357365,
+              0.040745854348154066
+            ],
+            "conditional_simulation_fraction": 0.0390167236328125,
+            "count": 2557
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.13289228945887244,
+              0.13890780550525092
+            ],
+            "conditional_simulation_fraction": 0.1358795166015625,
+            "count": 8905
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.02906019890521947,
+              0.03208911254065615
+            ],
+            "conditional_simulation_fraction": 0.030548095703125,
+            "count": 2002
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 5,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 2,
+      "replicate": 0,
+      "root_max_abs_error": [
+        4.440892098500626e-15,
+        2.7755575615628914e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -1.0565163410905433e-15,
+        0.5216184198413987
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.15,
+      "dataset": 2,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0002790937393034555,
+              0.0006650861058376314
+            ],
+            "conditional_simulation_fraction": 0.0004425048828125,
+            "count": 29
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.008749582361556643,
+              0.010471236866555213
+            ],
+            "conditional_simulation_fraction": 0.00958251953125,
+            "count": 628
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.1335876374056639,
+              0.1396161866930443
+            ],
+            "conditional_simulation_fraction": 0.1365814208984375,
+            "count": 8951
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0011100480550796882,
+              0.0017858449982130359
+            ],
+            "conditional_simulation_fraction": 0.0014190673828125,
+            "count": 93
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.024686175441299682,
+              0.027491504840458765
+            ],
+            "conditional_simulation_fraction": 0.02606201171875,
+            "count": 1708
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.0372948959342388,
+              0.04069912628656526
+            ],
+            "conditional_simulation_fraction": 0.038970947265625,
+            "count": 2554
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.13466094405389054,
+              0.14070950545551356
+            ],
+            "conditional_simulation_fraction": 0.137664794921875,
+            "count": 9022
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.029775199984441676,
+              0.03283886822662583
+            ],
+            "conditional_simulation_fraction": 0.031280517578125,
+            "count": 2050
+          }
+        }
+      },
+      "geometries": 15,
+      "group": 5,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.0015,
+      "model": 2,
+      "replicate": 1,
+      "root_max_abs_error": [
+        4.440892098500626e-15,
+        2.7755575615628914e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        -1.0565163410905433e-15,
+        0.5216184198413987
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0031394691494855275,
+              0.004211096825729207
+            ],
+            "conditional_simulation_fraction": 0.0036468505859375,
+            "count": 239
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.008749582361556643,
+              0.010471236866555213
+            ],
+            "conditional_simulation_fraction": 0.00958251953125,
+            "count": 628
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4390664463734442,
+              0.447780747587192
+            ],
+            "conditional_simulation_fraction": 0.44342041015625,
+            "count": 29060
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.005557135422312466,
+              0.006950356745719834
+            ],
+            "conditional_simulation_fraction": 0.0062255859375,
+            "count": 408
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.31521097994523356,
+              0.32338970232481395
+            ],
+            "conditional_simulation_fraction": 0.3192901611328125,
+            "count": 20925
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.39099665032688474,
+              0.39957300820298663
+            ],
+            "conditional_simulation_fraction": 0.3952789306640625,
+            "count": 25905
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4410480343951224,
+              0.44976622125938964
+            ],
+            "conditional_simulation_fraction": 0.445404052734375,
+            "count": 29190
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3247766330773398,
+              0.3330185241069026
+            ],
+            "conditional_simulation_fraction": 0.328887939453125,
+            "count": 21554
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 6,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 0,
+      "replicate": 0,
+      "root_max_abs_error": [
+        7.66053886991358e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.0013989567046871995,
+        0.0016935431159722427
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.003167789103827072,
+              0.004243804108625965
+            ],
+            "conditional_simulation_fraction": 0.0036773681640625,
+            "count": 241
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.008983017765777191,
+              0.01072604676927875
+            ],
+            "conditional_simulation_fraction": 0.00982666015625,
+            "count": 644
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.43886829143317313,
+              0.44758219635811547
+            ],
+            "conditional_simulation_fraction": 0.4432220458984375,
+            "count": 29047
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.006047969055643462,
+              0.007497029647404399
+            ],
+            "conditional_simulation_fraction": 0.006744384765625,
+            "count": 442
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3080494463562191,
+              0.31617826667100807
+            ],
+            "conditional_simulation_fraction": 0.312103271484375,
+            "count": 20454
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.3858798471591237,
+              0.39443648275936677
+            ],
+            "conditional_simulation_fraction": 0.3901519775390625,
+            "count": 25569
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.43679532804192894,
+              0.4455050029012472
+            ],
+            "conditional_simulation_fraction": 0.4411468505859375,
+            "count": 28911
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3175071652494584,
+              0.32570141162770616
+            ],
+            "conditional_simulation_fraction": 0.32159423828125,
+            "count": 21076
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 6,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 0,
+      "replicate": 1,
+      "root_max_abs_error": [
+        7.66053886991358e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.0013989567046871995,
+        0.0016935431159722427
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0031111585076350834,
+              0.004178380286214924
+            ],
+            "conditional_simulation_fraction": 0.0036163330078125,
+            "count": 237
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009143583788523849,
+              0.010901149573845702
+            ],
+            "conditional_simulation_fraction": 0.0099945068359375,
+            "count": 655
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4507893198716442,
+              0.45952456981099776
+            ],
+            "conditional_simulation_fraction": 0.4551544189453125,
+            "count": 29829
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.005629244315104606,
+              0.007030822094075417
+            ],
+            "conditional_simulation_fraction": 0.0063018798828125,
+            "count": 413
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.32398575752878106,
+              0.33222257501756897
+            ],
+            "conditional_simulation_fraction": 0.328094482421875,
+            "count": 21502
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.399830383795372,
+              0.408438472955538
+            ],
+            "conditional_simulation_fraction": 0.4041290283203125,
+            "count": 26485
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4487311611084956,
+              0.45746308758102316
+            ],
+            "conditional_simulation_fraction": 0.453094482421875,
+            "count": 29694
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3337509536898436,
+              0.34204855999484524
+            ],
+            "conditional_simulation_fraction": 0.337890625,
+            "count": 22144
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 7,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 1,
+      "replicate": 0,
+      "root_max_abs_error": [
+        2.886579864025407e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.00277324962971156,
+        0.0032959736014445307
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0030121463197210776,
+              0.004063797796630696
+            ],
+            "conditional_simulation_fraction": 0.003509521484375,
+            "count": 230
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.008487136539652006,
+              0.010184407108900116
+            ],
+            "conditional_simulation_fraction": 0.009307861328125,
+            "count": 610
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.447557282046856,
+              0.45628724548391136
+            ],
+            "conditional_simulation_fraction": 0.4519195556640625,
+            "count": 29617
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.005283364690135161,
+              0.006644346232930894
+            ],
+            "conditional_simulation_fraction": 0.0059356689453125,
+            "count": 389
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.32088322071527486,
+              0.3290998767177969
+            ],
+            "conditional_simulation_fraction": 0.324981689453125,
+            "count": 21298
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.3984747680042125,
+              0.4070781772937535
+            ],
+            "conditional_simulation_fraction": 0.40277099609375,
+            "count": 26396
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.448807387868689,
+              0.45753944011686
+            ],
+            "conditional_simulation_fraction": 0.4531707763671875,
+            "count": 29699
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3303587658241772,
+              0.3386357114137297
+            ],
+            "conditional_simulation_fraction": 0.3344879150390625,
+            "count": 21921
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 7,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 1,
+      "replicate": 1,
+      "root_max_abs_error": [
+        2.886579864025407e-15,
+        3.3306690738754696e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.00277324962971156,
+        0.0032959736014445307
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0037074971715833132,
+              0.004863622819623285
+            ],
+            "conditional_simulation_fraction": 0.0042572021484375,
+            "count": 279
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009055994451998225,
+              0.01080564680517037
+            ],
+            "conditional_simulation_fraction": 0.0099029541015625,
+            "count": 649
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4671200381840291,
+              0.47587633673030816
+            ],
+            "conditional_simulation_fraction": 0.47149658203125,
+            "count": 30900
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.0060768763596010245,
+              0.007529152256216441
+            ],
+            "conditional_simulation_fraction": 0.00677490234375,
+            "count": 444
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.33171256981716873,
+              0.33999781882678365
+            ],
+            "conditional_simulation_fraction": 0.335845947265625,
+            "count": 22010
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.4100062047131018,
+              0.4186472458834889
+            ],
+            "conditional_simulation_fraction": 0.4143218994140625,
+            "count": 27153
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.46617452736159415,
+              0.47492986427988626
+            ],
+            "conditional_simulation_fraction": 0.470550537109375,
+            "count": 30838
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3429856059531364,
+              0.35133703388388904
+            ],
+            "conditional_simulation_fraction": 0.3471527099609375,
+            "count": 22751
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 8,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 2,
+      "replicate": 0,
+      "root_max_abs_error": [
+        5.329070518200751e-15,
+        2.220446049250313e-15
+      ],
+      "seed": 82031,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.006081769429497457,
+        0.0069501475193997015
+      ],
+      "synthetic_draws": 65536
+    },
+    {
+      "arbitrary_coupling_same_index_union_bound": 0.7000000000000001,
+      "dataset": 3,
+      "events": {
+        "independent_sections": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.00397839020057201,
+              0.005172498683338786
+            ],
+            "conditional_simulation_fraction": 0.004547119140625,
+            "count": 298
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.009961951095400072,
+              0.011791643789125289
+            ],
+            "conditional_simulation_fraction": 0.0108489990234375,
+            "count": 711
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.46573227770676345,
+              0.47448715401679686
+            ],
+            "conditional_simulation_fraction": 0.4701080322265625,
+            "count": 30809
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.006699238274927964,
+              0.008218936172006662
+            ],
+            "conditional_simulation_fraction": 0.0074310302734375,
+            "count": 487
+          }
+        },
+        "shared_latent_example": {
+          "A_argmax_and_its_B": {
+            "MC_97_5_two_sided_interval": [
+              0.33078467754882446,
+              0.3390642437267997
+            ],
+            "conditional_simulation_fraction": 0.3349151611328125,
+            "count": 21949
+          },
+          "B_at_A_argmax": {
+            "MC_97_5_two_sided_interval": [
+              0.4093663513221437,
+              0.4180054331933823
+            ],
+            "conditional_simulation_fraction": 0.4136810302734375,
+            "count": 27111
+          },
+          "any_B": {
+            "MC_97_5_two_sided_interval": [
+              0.4674860466016035,
+              0.476242708934507
+            ],
+            "conditional_simulation_fraction": 0.47186279296875,
+            "count": 30924
+          },
+          "any_same_index_A_and_B": {
+            "MC_97_5_two_sided_interval": [
+              0.3423617933728855,
+              0.35070969626100446
+            ],
+            "conditional_simulation_fraction": 0.346527099609375,
+            "count": 22710
+          }
+        }
+      },
+      "geometries": 70,
+      "group": 8,
+      "independent_B_at_A_argmax_analytic_tail": 0.01,
+      "independent_same_index_union_bound": 0.007,
+      "model": 2,
+      "replicate": 1,
+      "root_max_abs_error": [
+        5.329070518200751e-15,
+        2.220446049250313e-15
+      ],
+      "seed": 441079,
+      "single_score_analytic_tail": 0.01,
+      "smallest_eigenvalue": [
+        0.006081769429497457,
+        0.0069501475193997015
+      ],
+      "synthetic_draws": 65536
+    }
+  ],
+  "scope": "SYNTHETIC_GAUSSIAN_FIXED_FAMILY_NULL_FALSIFIER_NOT_CALIBRATION"
+}
