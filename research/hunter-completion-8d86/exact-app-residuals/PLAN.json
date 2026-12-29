@@ -1,0 +1,36 @@
+{
+  "budget": "one Gradle compilation, 2 isolated host-JNI app regressions, max 750 s each, no APK, no provider requests; no retries of service failures",
+  "fap": null,
+  "independent_nulls": 0,
+  "new_metadata_bytes": 73867,
+  "new_metadata_sha256": "9940c749d132b7bd3b540efc3228212e113d4bf1b64eba32971ebb131194f874",
+  "parent": "3b3b9fed0370690bc7d8cb9080d4b655747e9546",
+  "prior_metadata_sha256": "33db7fc4103a45ac18d588b408ad6e082705edad5a4b9fee1219af7b64664ecb",
+  "protected_access": false,
+  "records": [
+    {
+      "artifactBytes": 5032157,
+      "artifactId": 18071918422,
+      "artifactSha256": "cec3f599f28d527463127e935f89907997e77f823d65b83a046ec22ea2673a32",
+      "campaign": "INDEX_ROSTER",
+      "fileCount": 16,
+      "fitsCount": 2,
+      "inputManifestSha256": "4aa729b0ac31cfafffedb2c4351ecd5ee9bf4bb448dbda8569c08ddf0b3885bf",
+      "tces": 8,
+      "tic": 231717326
+    },
+    {
+      "artifactBytes": 5157496,
+      "artifactId": 18074932990,
+      "artifactSha256": "4bf4a64596436808c388661d3135554506e96690c2e037f8b955f7fdbf933675",
+      "campaign": "KNOWN_HOST_RESIDUALS",
+      "fileCount": 30,
+      "fitsCount": 2,
+      "inputManifestSha256": "159d068440f72e6d0450165ca85b02ef25b6659daa785b857e953af29e88c82f",
+      "tces": 23,
+      "tic": 259377017
+    }
+  ],
+  "scope": "EXACT_APP_RESIDUAL_ROUTE_VALIDATION_REUSE_TWO_PUBLIC_HOST_REGRESSIONS_NO_NEW_ACQUISITION",
+  "stopping": "actual worker result and source identity, preserve failures; no scientific calibration claim"
+}
