@@ -1,0 +1,178 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "finite_model_instances": 282,
+  "frontier_order": {
+    "both_morphology_pass": {
+      "counts": {
+        "eligible_model_instances": 192,
+        "families_eligible": 27,
+        "families_wrongly_emptied": 3,
+        "filtered_frontier_instances": 27,
+        "gate_first_frontier_instances": 33,
+        "newly_retained_frontier_instances": 6
+      },
+      "witnesses": [
+        {
+          "dominated_by_ineligible_original_frontier": [
+            84
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            0
+          ],
+          "route": 86
+        },
+        {
+          "dominated_by_ineligible_original_frontier": [
+            82
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            1
+          ],
+          "route": 86
+        },
+        {
+          "dominated_by_ineligible_original_frontier": [
+            82
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            1
+          ],
+          "route": 95
+        },
+        {
+          "dominated_by_ineligible_original_frontier": [
+            82
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            2
+          ],
+          "route": 86
+        },
+        {
+          "dominated_by_ineligible_original_frontier": [
+            82
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            2
+          ],
+          "route": 95
+        },
+        {
+          "dominated_by_ineligible_original_frontier": [
+            82
+          ],
+          "family": [
+            259377017,
+            1,
+            "KOTLIN_ALTERNATE",
+            "KOTLIN_FIXED_SIGNAL_RESIDUE_V1",
+            "NATIVE_PRIOR_KOTLIN_REFERENCE_REBOUND_EXACT_A_SEAL",
+            "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+            2
+          ],
+          "route": 101
+        }
+      ]
+    },
+    "repeat_and_morphology_pass": {
+      "counts": {
+        "eligible_model_instances": 12,
+        "families_eligible": 9,
+        "filtered_frontier_instances": 9,
+        "gate_first_frontier_instances": 9
+      },
+      "witnesses": []
+    }
+  },
+  "fullLedgerSha256": "da2af6c3d09c281a2b8869bffa1a956d90cd6b9d9115e588815de0c2e1242d83",
+  "inputRowsForKotlin": 594,
+  "kotlinOutputSha256": "fade85de12f30576f07ad6641cece9fd4195e275b625763aad8dfd8aa3135669",
+  "kotlinPythonExactGroups": 72,
+  "per_target": {
+    "231717326": {
+      "B_repeat": 4,
+      "both": 3,
+      "both_morphology_pass": 10,
+      "lanes": {
+        "KOTLIN_ALTERNATE": {
+          "not_both": 3
+        },
+        "NATIVE": {
+          "not_both": 22,
+          "repeat_and_morphology_pass": 2
+        },
+        "STANDARD_DIRECT": {
+          "not_both": 1,
+          "repeat_and_morphology_pass": 1
+        }
+      },
+      "routes": 29
+    },
+    "259377017": {
+      "B_repeat": 1,
+      "both": 1,
+      "both_morphology_pass": 54,
+      "lanes": {
+        "COHERENT_DIRECT": {
+          "not_both": 1
+        },
+        "DENSE_PHASE_DIRECT": {
+          "not_both": 1
+        },
+        "KOTLIN_ALTERNATE": {
+          "not_both": 53
+        },
+        "NATIVE": {
+          "not_both": 11,
+          "repeat_and_morphology_pass": 1
+        },
+        "SHORT_REVIEW_ONLY": {
+          "not_both": 1
+        },
+        "STANDARD_DIRECT": {
+          "not_both": 1
+        },
+        "ULTRA_REVIEW_ONLY": {
+          "not_both": 1
+        }
+      },
+      "routes": 70
+    }
+  },
+  "protectedAccess": false,
+  "route_count": 99,
+  "scope": "ACTUAL_SAME_ROUTE_GATE_AWARE_FRONTIER_NOT_A_CALIBRATION_STATISTIC",
+  "unestimable_model_instances": 15
+}
