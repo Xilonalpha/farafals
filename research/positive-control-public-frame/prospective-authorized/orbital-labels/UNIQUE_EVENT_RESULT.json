@@ -1,0 +1,8 @@
+{
+  "duplicate_NASA_key_groups": 0,
+  "protected_access": false,
+  "scope": "DESCRIPTION_ONLY_NO_EVENT_IDENTITY_CERTIFICATION",
+  "unique_NASA_event_keys": 523,
+  "unique_period_event_rows": 523,
+  "unique_period_hosts": 496
+}

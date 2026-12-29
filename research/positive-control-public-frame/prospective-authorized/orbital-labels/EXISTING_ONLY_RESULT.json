@@ -1,0 +1,90 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "archived_NASA_orbital_parameters_available": false,
+  "by_depth": {
+    "120-<300": {
+      "NASA_multiple_transiting_planets": 20,
+      "all_four_positive_errors": 36,
+      "declared_sector_intersects_A": 36,
+      "declared_sector_intersects_B": 29,
+      "declared_sector_intersects_both": 29,
+      "depth_error_positive": 36,
+      "duration_error_positive": 36,
+      "epoch_error_positive": 36,
+      "epoch_positive": 36,
+      "events": 36,
+      "period_error_positive": 36,
+      "sector_list_parseable": 36
+    },
+    "300-<800": {
+      "NASA_multiple_transiting_planets": 56,
+      "all_four_positive_errors": 137,
+      "declared_sector_intersects_A": 136,
+      "declared_sector_intersects_B": 108,
+      "declared_sector_intersects_both": 107,
+      "depth_error_positive": 137,
+      "duration_error_positive": 137,
+      "epoch_error_positive": 137,
+      "epoch_positive": 137,
+      "events": 137,
+      "period_error_positive": 137,
+      "sector_list_parseable": 137
+    },
+    "80-<120": {
+      "NASA_multiple_transiting_planets": 3,
+      "all_four_positive_errors": 5,
+      "declared_sector_intersects_A": 5,
+      "declared_sector_intersects_B": 4,
+      "declared_sector_intersects_both": 4,
+      "depth_error_positive": 5,
+      "duration_error_positive": 5,
+      "epoch_error_positive": 5,
+      "epoch_positive": 5,
+      "events": 5,
+      "period_error_positive": 5,
+      "sector_list_parseable": 5
+    },
+    ">=800": {
+      "NASA_multiple_transiting_planets": 146,
+      "all_four_positive_errors": 732,
+      "declared_sector_intersects_A": 730,
+      "declared_sector_intersects_B": 523,
+      "declared_sector_intersects_both": 519,
+      "depth_error_positive": 735,
+      "duration_error_positive": 735,
+      "epoch_error_positive": 735,
+      "epoch_positive": 735,
+      "events": 735,
+      "period_error_positive": 732,
+      "sector_list_parseable": 735
+    }
+  },
+  "event_level_orbital_associations_certified": 0,
+  "events": {
+    "NASA_multiple_transiting_planets": 225,
+    "all_four_positive_errors": 910,
+    "declared_sector_intersects_A": 907,
+    "declared_sector_intersects_B": 664,
+    "declared_sector_intersects_both": 659,
+    "depth_error_positive": 913,
+    "duration_error_positive": 913,
+    "epoch_error_positive": 913,
+    "epoch_positive": 913,
+    "events": 913,
+    "period_error_positive": 910,
+    "sector_list_parseable": 913
+  },
+  "hosts": {
+    "hosts": 811,
+    "multiple_NASA_transiting_planets": 123,
+    "multiple_frozen_TOI_events": 80
+  },
+  "new_catalogue_requests_in_this_analysis": 0,
+  "photometry_downloads": 0,
+  "plan_sha256": "76c589c244f072f29748f26ce96218e35ee7c5b84abbf4fe97899981a4d58f9c",
+  "protected_access": false,
+  "scientific_eligible_hosts": 0,
+  "scope": "SURVIVOR_PUBLIC_EXISTING_METADATA_ONLY"
+}

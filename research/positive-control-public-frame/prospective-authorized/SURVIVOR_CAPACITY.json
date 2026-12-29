@@ -1,0 +1,14 @@
+{
+  "FAP": null,
+  "cohort_selected_for_execution": false,
+  "denominator": 1000000,
+  "exact_optimum": true,
+  "frozen_frame_sha256": "c8170e4ec2c4ecb75124f8bccde44bffb0fcebfc75acdfe64e785dc7f3c7e040",
+  "integer_upper": 458,
+  "protectedAccess": false,
+  "rational_dual_numerator": 458000010,
+  "scope": "BLIND_FILTER_SURVIVORS_GEOMETRIC_CAPACITY_NOT_INDEPENDENT_SAMPLE",
+  "solver_status": 0,
+  "triples": 31418,
+  "verified_feasible": 458
+}

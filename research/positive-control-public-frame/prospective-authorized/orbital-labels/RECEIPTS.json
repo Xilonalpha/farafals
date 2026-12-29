@@ -1,0 +1,24 @@
+[
+  {
+    "bytes": 7,
+    "complete": true,
+    "content_type": "text/plain",
+    "date": "Tue, 29 Dec 2026 20:06:36 GMT",
+    "kind": "count",
+    "query": "SELECT COUNT(*) AS n FROM ps WHERE default_flag=1 AND tran_flag=1",
+    "retry_after": null,
+    "sha256": "a3c941a133e8712c2cda6d88410f14b82e3e29a26531917d1fbcd1f0252d51ad",
+    "status": 200
+  },
+  {
+    "bytes": 1218223,
+    "complete": true,
+    "content_type": "text/plain",
+    "date": "Tue, 29 Dec 2026 20:06:38 GMT",
+    "kind": "rows",
+    "query": "SELECT tic_id,pl_name,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tsystemref,ttv_flag,pl_refname FROM ps WHERE default_flag=1 AND tran_flag=1 ORDER BY pl_name",
+    "retry_after": null,
+    "sha256": "24f2b992d9bd695fb86a588b9273f792108e5157763452082e43f351be88f8a0",
+    "status": 200
+  }
+]

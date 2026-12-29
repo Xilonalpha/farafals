@@ -1,0 +1,13 @@
+{
+  "FAP": null,
+  "cohort_modified": false,
+  "denominator": 1000000,
+  "exact_optimum": true,
+  "hosts_with_at_least_one_same_event_pair": 582,
+  "integer_upper": 349,
+  "protectedAccess": false,
+  "rational_dual_numerator": 349000003,
+  "scope": "SAME_EVENT_DECLARED_SECTOR_OVERLAP_DIAGNOSTIC_NOT_COVERAGE_GATE",
+  "triples": 18060,
+  "verified_feasible": 349
+}

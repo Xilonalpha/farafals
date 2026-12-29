@@ -1,0 +1,13 @@
+{
+  "FAP": null,
+  "cohort_modified": false,
+  "denominator": 1000000,
+  "exact_optimum": true,
+  "hosts_with_at_least_one_same_event_pair": 350,
+  "integer_upper": 244,
+  "protectedAccess": false,
+  "rational_dual_numerator": 244000011,
+  "scope": "UNIQUE_PERIOD_COMPATIBLE_DECLARED_SECTOR_GEOMETRY_NOT_ELIGIBILITY",
+  "triples": 10849,
+  "verified_feasible": 244
+}

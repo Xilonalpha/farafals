@@ -1,0 +1,11 @@
+{
+ "scope":"PUBLIC_WHOLE_CATALOGUE_ORBITAL_LABEL_QUALIFICATION_METADATA_ONLY",
+ "source":"https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html",
+ "rule":"Request the entire public default confirmed transiting planet metadata table, not selected TICs. Verify count, header, uniqueness and exact TIC join using the existing immutable ExoFOP snapshot and the frozen prospective survivors. For each event, compare positive period with published asymmetric signed uncertainties; direct interval intersection and harmonic intersections at 2 or 3 (and inverse) are descriptive compatibility, not a significance threshold or identity proof. Missing errors stay unresolved; preserve all hosts. Report only aggregates, no candidates or protected information, no photometry, no promotion. Explicit BJD-TDB on both inputs and consistent same-reference period/epoch would be required for phase projection; no assumption based on BJD alone.",
+ "query_count":"SELECT COUNT(*) AS n FROM ps WHERE default_flag=1 AND tran_flag=1",
+ "query_rows":"SELECT tic_id,pl_name,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_orbperlim,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tranmidlim,pl_tsystemref,ttv_flag,pl_refname FROM ps WHERE default_flag=1 AND tran_flag=1 ORDER BY pl_name",
+ "max_bytes":8388608,
+ "budget":"One count and one whole-catalogue retrieval, stop on any error or rate limit. No per-target requests.",
+ "frozen_survivor_sha256":"c8170e4ec2c4ecb75124f8bccde44bffb0fcebfc75acdfe64e785dc7f3c7e040",
+ "exofop_sha256":"82017171c8532badec83f53cb60b6e8be99b4bfaf236ea347629bcc678ca8314"
+}
