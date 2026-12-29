@@ -1,0 +1,589 @@
+{
+  "A_ephemeris": {
+    "PDCSAP_local_depth_ppm": 10574.099899995641,
+    "duration_days": 0.07289064957138675,
+    "epoch_btjd": 3937.2907361183115,
+    "period_days": 2.332500786284376
+  },
+  "new_photometry_downloads": 0,
+  "protected_access": false,
+  "scope": "PAIRED_RAW_SAP_PDCSAP_FIXED_A_DESCRIPTIVE_NO_NEW_FIT_NO_FAP",
+  "sectors": [
+    {
+      "CROWDSAP": 0.88142329,
+      "FLFRCSAP": 0.79740655,
+      "all_HDU_checksums_valid": 3,
+      "common_valid_cadences": 29426,
+      "conditional_ideal_SAP_depth_ppm_from_A_PDCSAP": 9320.257922642828,
+      "conditional_ideal_minimum_contaminant_relative_other": 0.009407942372071898,
+      "estimable_events": 16,
+      "events": [
+        {
+          "center_btjd": 3934.958235332027,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": -1,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.860609782860915,
+          "center_btjd": 3937.2907361183115,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11125.514484119136,
+            "SAP_FLUX": 9574.726604393734
+          },
+          "in_count": 53,
+          "left_count": 52,
+          "ordinal": 0,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8600083001913525,
+          "center_btjd": 3939.623236904596,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11624.019135921593,
+            "SAP_FLUX": 9996.752938475684
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 1,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8776198572745993,
+          "center_btjd": 3941.95573769088,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10601.886221685008,
+            "SAP_FLUX": 9304.425872716738
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 2,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.7963344136592112,
+          "center_btjd": 3944.2882384771647,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11684.861429212879,
+            "SAP_FLUX": 9305.05727492137
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 3,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8610588311911225,
+          "center_btjd": 3946.620739263449,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10556.489285140191,
+            "SAP_FLUX": 9089.75832534442
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 4,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 3948.9532400497333,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 5,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8997862134157495,
+          "center_btjd": 3951.285740836018,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10432.589060250686,
+            "SAP_FLUX": 9387.099806645538
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 6,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8877472592395748,
+          "center_btjd": 3953.6182416223023,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11368.821402670259,
+            "SAP_FLUX": 10092.64004100474
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 7,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8577736550370951,
+          "center_btjd": 3955.9507424085864,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11858.963099226405,
+            "SAP_FLUX": 10172.306122573471
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 8,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8586516673711956,
+          "center_btjd": 3958.283243194871,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 12498.518378821544,
+            "SAP_FLUX": 10731.873645644651
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 9,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 3960.6157439811554,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 10,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 3962.9482447674395,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 11,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8844684103943922,
+          "center_btjd": 3965.280745553724,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11214.449392901948,
+            "SAP_FLUX": 9918.826227988342
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 12,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 3967.6132463400086,
+          "in_count": 0,
+          "left_count": 16,
+          "ordinal": 13,
+          "right_count": 53,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8716344615048824,
+          "center_btjd": 3969.9457471262926,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10354.029166449009,
+            "SAP_FLUX": 9024.928636903629
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 14,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.9293142542592236,
+          "center_btjd": 3972.278247912577,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10581.235271578948,
+            "SAP_FLUX": 9833.292765548784
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 15,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 3974.6107486988617,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 16,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 3976.9432494851458,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 17,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8356334169417373,
+          "center_btjd": 3979.2757502714303,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10813.718364157454,
+            "SAP_FLUX": 9036.304426486508
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 18,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.9111437761609547,
+          "center_btjd": 3981.608251057715,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10963.853520799094,
+            "SAP_FLUX": 9989.646898216464
+          },
+          "in_count": 47,
+          "left_count": 40,
+          "ordinal": 19,
+          "right_count": 40,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8597032835030587,
+          "center_btjd": 3983.940751843999,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10746.598393434837,
+            "SAP_FLUX": 9238.885925324625
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 20,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.862905759213551,
+          "center_btjd": 3986.2732526302834,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11572.865735592797,
+            "SAP_FLUX": 9986.292493848192
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 21,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        }
+      ],
+      "fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "median_depth_ppm": {
+        "PDCSAP_FLUX": 11044.684002459115,
+        "SAP_FLUX": 9704.009684971259
+      },
+      "median_event_SAP_PDCSAP_ratio": 0.8619822952023367,
+      "sector": 97
+    },
+    {
+      "CROWDSAP": 0.824022,
+      "FLFRCSAP": 0.77852798,
+      "all_HDU_checksums_valid": 3,
+      "common_valid_cadences": 25802,
+      "conditional_ideal_SAP_depth_ppm_from_A_PDCSAP": 8713.290947794208,
+      "conditional_ideal_minimum_contaminant_relative_other": 0.00878987972725389,
+      "estimable_events": 15,
+      "events": [
+        {
+          "center_btjd": 3988.605753416568,
+          "in_count": 52,
+          "left_count": 0,
+          "ordinal": 22,
+          "right_count": 52,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 3990.938254202852,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 23,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 3993.2707549891365,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 24,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 3995.603255775421,
+          "in_count": 28,
+          "left_count": 52,
+          "ordinal": 25,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8193923597388553,
+          "center_btjd": 3997.935756561705,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10881.531686459,
+            "SAP_FLUX": 8916.243926140765
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 26,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8316864570217909,
+          "center_btjd": 4000.2682573479897,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11689.511840818122,
+            "SAP_FLUX": 9722.008687204298
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 27,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8198073564559073,
+          "center_btjd": 4002.600758134274,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10409.852324561598,
+            "SAP_FLUX": 8534.073515295226
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 28,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 4004.9332589205583,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 29,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 4007.265759706843,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 30,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8352605916633198,
+          "center_btjd": 4009.5982604931273,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11822.950809794342,
+            "SAP_FLUX": 9875.244888595147
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 31,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8328019307471006,
+          "center_btjd": 4011.9307612794114,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 12384.516720503225,
+            "SAP_FLUX": 10313.849436204837
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 32,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.828432127288726,
+          "center_btjd": 4014.263262065696,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 12380.298847767479,
+            "SAP_FLUX": 10256.237310926175
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 33,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8503590729907019,
+          "center_btjd": 4016.5957628519805,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10994.220914534502,
+            "SAP_FLUX": 9349.035505138547
+          },
+          "in_count": 53,
+          "left_count": 52,
+          "ordinal": 34,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 4018.9282636382645,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 35,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 4021.260764424549,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 36,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8197241887423399,
+          "center_btjd": 4023.5932652108336,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11289.602064657456,
+            "SAP_FLUX": 9254.359893675179
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 37,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.829231871265948,
+          "center_btjd": 4025.9257659971177,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10720.99856093789,
+            "SAP_FLUX": 8890.193698526062
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 38,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.825845976686227,
+          "center_btjd": 4028.258266783402,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11587.418424681806,
+            "SAP_FLUX": 9569.422886203327
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 39,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8081255702865401,
+          "center_btjd": 4030.5907675696867,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10975.037743159666,
+            "SAP_FLUX": 8869.208635107207
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 40,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "center_btjd": 4032.923268355971,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 41,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "center_btjd": 4035.2557691422553,
+          "in_count": 0,
+          "left_count": 0,
+          "ordinal": 42,
+          "right_count": 0,
+          "status": "MISSING_IN_OR_FLANK"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8471076742692495,
+          "center_btjd": 4037.58826992854,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11339.052924978832,
+            "SAP_FLUX": 9605.398751694749
+          },
+          "in_count": 51,
+          "left_count": 52,
+          "ordinal": 43,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.830695154661105,
+          "center_btjd": 4039.920770714824,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11022.179230972928,
+            "SAP_FLUX": 9156.070880975476
+          },
+          "in_count": 52,
+          "left_count": 52,
+          "ordinal": 44,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8655798597336875,
+          "center_btjd": 4042.2532715011084,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 11071.788805145256,
+            "SAP_FLUX": 9583.51740095864
+          },
+          "in_count": 53,
+          "left_count": 53,
+          "ordinal": 45,
+          "right_count": 53,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        },
+        {
+          "SAP_over_PDCSAP_if_nonzero": 0.8390410870792778,
+          "center_btjd": 4044.585772287393,
+          "depth_ppm": {
+            "PDCSAP_FLUX": 10099.166341960508,
+            "SAP_FLUX": 8473.615506152999
+          },
+          "in_count": 53,
+          "left_count": 52,
+          "ordinal": 46,
+          "right_count": 52,
+          "status": "ESTIMABLE_LOCAL_MEDIANS_NOT_FULL_TRANSIT"
+        }
+      ],
+      "fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "median_depth_ppm": {
+        "PDCSAP_FLUX": 11071.788805145256,
+        "SAP_FLUX": 9349.035505138547
+      },
+      "median_event_SAP_PDCSAP_ratio": 0.830695154661105,
+      "sector": 98
+    }
+  ],
+  "source_candidate_sha256": "700bf6c63a0fedbf6d6cab7bab454cbfdd18fcc12769a3ee5299f60e6764bda4"
+}

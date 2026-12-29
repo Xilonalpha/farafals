@@ -1,0 +1,38 @@
+{
+  "DR3_missing_bridge": [
+    "4771900908592757248",
+    "4771907200721446912",
+    "4781183952121945984"
+  ],
+  "DR3_multiple_bridges": {
+    "4781184398799863552": 2
+  },
+  "DR3_one_to_one_both_directions": 97,
+  "TIC_bulk_query_status": "ERROR",
+  "TIC_cone_outcome": "TIMEOUT_60S_NO_BODY_FIRST_FIELD_SECOND_NOT_RUN",
+  "changed_source_pairs": [
+    {
+      "angular_distance": "491.1724548339844",
+      "dr2_source_id": "4781184398798515712",
+      "dr3_source_id": "4781184398799863552",
+      "magnitude_difference": "0.10223579406738281",
+      "proper_motion_propogation": "0"
+    }
+  ],
+  "exact_row_sets_equal": true,
+  "forward_rows": 99,
+  "neighbor_4771907132001529216": [
+    {
+      "angular_distance": "0.08433608710765839",
+      "dr2_source_id": "4771907132001529216",
+      "dr3_source_id": "4771907132001529216",
+      "magnitude_difference": "-0.01648998260498047",
+      "proper_motion_propogation": "1"
+    }
+  ],
+  "no_source_excluded": true,
+  "protected_access": false,
+  "reverse_rows": 99,
+  "scope": "PUBLIC_ALREADY_STUDIED_GAIA_FIELD_METADATA_NO_NEW_PHOTOMETRY_NO_CALIBRATION",
+  "source_total": 101
+}
