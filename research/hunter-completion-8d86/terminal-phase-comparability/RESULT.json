@@ -1,0 +1,251 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "controls": 285,
+  "groups": {
+    "KOTLIN_ALTERNATE": {
+      "control_hit_instances": 91,
+      "controls": 168,
+      "controls_no_coverage": 0,
+      "counts": {
+        "control_no_possible_known_overlap": 43,
+        "same_count_and_control_clean": 12,
+        "same_covered_count": 46,
+        "same_raw_and_both_clean": 0,
+        "same_retained_count_multiset": 2,
+        "same_retained_raw_flagged_multiset": 2,
+        "same_rows_and_control_clean": 0
+      },
+      "covered_count_difference_histogram": {
+        "-5": 1,
+        "-4": 2,
+        "-3": 6,
+        "-2": 13,
+        "-1": 21,
+        "0": 46,
+        "1": 38,
+        "2": 27,
+        "3": 9,
+        "4": 5
+      },
+      "hit_instances_among_equal_count": 22,
+      "hit_instances_among_equal_raw": 2,
+      "routes": 56
+    },
+    "NATIVE": {
+      "control_hit_instances": 17,
+      "controls": 108,
+      "controls_no_coverage": 4,
+      "counts": {
+        "control_no_possible_known_overlap": 93,
+        "same_count_and_control_clean": 20,
+        "same_covered_count": 23,
+        "same_raw_and_both_clean": 0,
+        "same_retained_count_multiset": 4,
+        "same_retained_raw_flagged_multiset": 2,
+        "same_rows_and_control_clean": 3
+      },
+      "covered_count_difference_histogram": {
+        "-4": 4,
+        "-3": 8,
+        "-2": 18,
+        "-1": 22,
+        "0": 23,
+        "1": 21,
+        "2": 6,
+        "3": 6
+      },
+      "hit_instances_among_equal_count": 3,
+      "hit_instances_among_equal_raw": 1,
+      "routes": 36
+    },
+    "STANDARD_DIRECT": {
+      "control_hit_instances": 1,
+      "controls": 9,
+      "controls_no_coverage": 1,
+      "counts": {
+        "control_no_possible_known_overlap": 8,
+        "same_count_and_control_clean": 2,
+        "same_covered_count": 2,
+        "same_raw_and_both_clean": 0,
+        "same_retained_count_multiset": 0,
+        "same_retained_raw_flagged_multiset": 0,
+        "same_rows_and_control_clean": 0
+      },
+      "covered_count_difference_histogram": {
+        "-4": 1,
+        "-2": 3,
+        "-1": 1,
+        "0": 2,
+        "1": 2
+      },
+      "hit_instances_among_equal_count": 0,
+      "hit_instances_among_equal_raw": 0,
+      "routes": 3
+    },
+    "all": {
+      "control_hit_instances": 109,
+      "controls": 285,
+      "controls_no_coverage": 5,
+      "counts": {
+        "control_no_possible_known_overlap": 144,
+        "same_count_and_control_clean": 34,
+        "same_covered_count": 71,
+        "same_raw_and_both_clean": 0,
+        "same_retained_count_multiset": 6,
+        "same_retained_raw_flagged_multiset": 4,
+        "same_rows_and_control_clean": 3
+      },
+      "covered_count_difference_histogram": {
+        "-5": 1,
+        "-4": 7,
+        "-3": 14,
+        "-2": 34,
+        "-1": 44,
+        "0": 71,
+        "1": 61,
+        "2": 33,
+        "3": 15,
+        "4": 5
+      },
+      "hit_instances_among_equal_count": 25,
+      "hit_instances_among_equal_raw": 3,
+      "routes": 95
+    }
+  },
+  "new_photometry": 0,
+  "plan_sha256": "cebedaa55d4f08b86c10a8403dbba604a0802b6b6ec9308702aefbd7754f3bc2",
+  "protected_access": false,
+  "route_match_histograms": {
+    "KOTLIN_ALTERNATE": {
+      "control_no_possible_known_overlap": {
+        "0": 33,
+        "1": 9,
+        "2": 8,
+        "3": 6
+      },
+      "same_count_and_control_clean": {
+        "0": 48,
+        "1": 5,
+        "2": 2,
+        "3": 1
+      },
+      "same_covered_count": {
+        "0": 21,
+        "1": 25,
+        "2": 9,
+        "3": 1
+      },
+      "same_raw_and_both_clean": {
+        "0": 56
+      },
+      "same_retained_count_multiset": {
+        "0": 54,
+        "1": 2
+      },
+      "same_retained_raw_flagged_multiset": {
+        "0": 54,
+        "1": 2
+      },
+      "same_rows_and_control_clean": {
+        "0": 56
+      }
+    },
+    "NATIVE": {
+      "control_no_possible_known_overlap": {
+        "1": 3,
+        "2": 9,
+        "3": 24
+      },
+      "same_count_and_control_clean": {
+        "0": 16,
+        "1": 20
+      },
+      "same_covered_count": {
+        "0": 16,
+        "1": 18,
+        "2": 1,
+        "3": 1
+      },
+      "same_raw_and_both_clean": {
+        "0": 36
+      },
+      "same_retained_count_multiset": {
+        "0": 32,
+        "1": 4
+      },
+      "same_retained_raw_flagged_multiset": {
+        "0": 34,
+        "1": 2
+      },
+      "same_rows_and_control_clean": {
+        "0": 33,
+        "1": 3
+      }
+    },
+    "STANDARD_DIRECT": {
+      "control_no_possible_known_overlap": {
+        "2": 1,
+        "3": 2
+      },
+      "same_count_and_control_clean": {
+        "0": 1,
+        "1": 2
+      },
+      "same_covered_count": {
+        "0": 1,
+        "1": 2
+      },
+      "same_raw_and_both_clean": {
+        "0": 3
+      },
+      "same_retained_count_multiset": {
+        "0": 3
+      },
+      "same_retained_raw_flagged_multiset": {
+        "0": 3
+      },
+      "same_rows_and_control_clean": {
+        "0": 3
+      }
+    },
+    "all": {
+      "control_no_possible_known_overlap": {
+        "0": 33,
+        "1": 12,
+        "2": 18,
+        "3": 32
+      },
+      "same_count_and_control_clean": {
+        "0": 65,
+        "1": 27,
+        "2": 2,
+        "3": 1
+      },
+      "same_covered_count": {
+        "0": 38,
+        "1": 45,
+        "2": 10,
+        "3": 2
+      },
+      "same_raw_and_both_clean": {
+        "0": 95
+      },
+      "same_retained_count_multiset": {
+        "0": 89,
+        "1": 6
+      },
+      "same_retained_raw_flagged_multiset": {
+        "0": 91,
+        "1": 4
+      },
+      "same_rows_and_control_clean": {
+        "0": 92,
+        "1": 3
+      }
+    }
+  },
+  "routes": 95,
+  "scope": "OBSERVED_FIXED_A_B_PHASE_OPPORTUNITY_COMPARABILITY_NOT_FAP"
+}
