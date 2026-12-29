@@ -1,0 +1,9 @@
+{
+ "scope": "OBSERVED_SAME_ROUTE_NUMERICAL_FRONTIER_MECHANICS_ONLY",
+ "input": "All 140 B route instances, 420 route-model instances of the exact archived observed vector from e80286a. No search/replay/new target.",
+ "per_route_coordinates": ["A raw score within declared A units", "B primary signed z", "B primary minus each of the four controls signed contrast z"],
+ "partition": ["public regression target","B FITS identity","declared A score units","route lane","adaptive pass","B numerical evidence scope","fixed model ID"],
+ "policy": "No weights, thresholds, or calibration. Retain all original records, all equal-score ties, and all unresolved B models. Only compute strict componentwise dominance and verified same-family witness among fully finite routes. A dominated point cannot change the maximum of any coordinatewise nondecreasing function of these six numerical coordinates over the observed finite lane, but may be scientifically distinct or have different later vetting. No actual pruning or decision.",
+ "test": "Count exact finite frontiers and families whose componentwise maxima are not jointly attained by any route. Counterexample proves cross-route stitching unsafe; exhaustive tiny integer mechanism tests, no synthetic observations.",
+ "budget": "One deterministic bounded pass; two byte-identical result runs. No new null law, no real FAP/FPP/NFPP, no production or threshold modification."
+}
