@@ -1,0 +1,131 @@
+{
+  "A_qualifies_and_B_repeat": 0,
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "certified_nulls": 0,
+  "complete_scoped_pairs": 9978,
+  "new_photometry": 0,
+  "plan_sha256": "d6242410e0bfae0a9ef648e0a8979a153a3c06c6be7e99c28a108d8eaa961f15",
+  "protected_access": false,
+  "reference_roster": 10000,
+  "scope": "AUTHORIZED_REFERENCE_REPLAY_ONLY_DESCRIPTIVE_TERMINAL_PRECURSOR_DEPENDENCE",
+  "summary": {
+    "A_qualifies": {
+      "available": 9978,
+      "conditional_uniform_placement_expected_same_detector_positive_pairs": "4239979646339/512881026840",
+      "detectors": 242,
+      "expected_decimal": 8.266984786827994,
+      "missing": 0,
+      "positives": 38,
+      "same_detector_pairs": 296508,
+      "same_detector_positive_pairs": 11,
+      "same_sector_pairs": 2069227,
+      "same_sector_positive_pairs": 51,
+      "sectors": 24
+    },
+    "A_uncensoredSDE": {
+      "available": 9978,
+      "detectors": 242,
+      "missing": 0,
+      "same_detector": {
+        "centered_product_mean": 0.017528996797448865,
+        "symmetric_centered_pair_correlation": 0.021685881482220677,
+        "unordered_pairs": 296508
+      },
+      "same_sector_all": {
+        "centered_product_mean": -0.0019633903093765445,
+        "symmetric_centered_pair_correlation": -0.0024115976986672947,
+        "unordered_pairs": 2069227
+      },
+      "same_sector_different_detector": {
+        "centered_product_mean": -0.005223720184709628,
+        "symmetric_centered_pair_correlation": -0.0064085259742025814,
+        "unordered_pairs": 1772719
+      },
+      "sectors": 24
+    },
+    "B_blindSDE": {
+      "available": 9978,
+      "detectors": 237,
+      "missing": 0,
+      "same_detector": {
+        "centered_product_mean": 0.021657795070204072,
+        "symmetric_centered_pair_correlation": 0.005923464862380586,
+        "unordered_pairs": 300043
+      },
+      "same_sector_all": {
+        "centered_product_mean": -0.008694942642699939,
+        "symmetric_centered_pair_correlation": -0.002410339991689688,
+        "unordered_pairs": 2069227
+      },
+      "same_sector_different_detector": {
+        "centered_product_mean": -0.013842584991711043,
+        "symmetric_centered_pair_correlation": -0.0038461726266206925,
+        "unordered_pairs": 1769184
+      },
+      "sectors": 24
+    },
+    "B_fixedWeightedContrast": {
+      "available": 2770,
+      "detectors": 226,
+      "missing": 7208,
+      "same_detector": {
+        "centered_product_mean": -325.66627607716094,
+        "symmetric_centered_pair_correlation": -0.009072804020352682,
+        "unordered_pairs": 24900
+      },
+      "same_sector_all": {
+        "centered_product_mean": -92.90066755391778,
+        "symmetric_centered_pair_correlation": -0.006345870909892242,
+        "unordered_pairs": 166467
+      },
+      "same_sector_different_detector": {
+        "centered_product_mean": -51.95988578819022,
+        "symmetric_centered_pair_correlation": -0.004766526395721652,
+        "unordered_pairs": 141567
+      },
+      "sectors": 24
+    },
+    "B_repeat": {
+      "available": 9978,
+      "conditional_uniform_placement_expected_same_detector_positive_pairs": "7008/9545",
+      "detectors": 237,
+      "expected_decimal": 0.7342063907805133,
+      "missing": 0,
+      "positives": 9,
+      "same_detector_pairs": 300043,
+      "same_detector_positive_pairs": 0,
+      "same_sector_pairs": 2069227,
+      "same_sector_positive_pairs": 3,
+      "sectors": 24
+    },
+    "numeric_gate": {
+      "available": 9978,
+      "conditional_uniform_placement_expected_same_detector_positive_pairs": "0",
+      "detectors": 242,
+      "expected_decimal": 0.0,
+      "missing": 0,
+      "positives": 0,
+      "same_detector_pairs": 296508,
+      "same_detector_positive_pairs": 0,
+      "same_sector_pairs": 2069227,
+      "same_sector_positive_pairs": 0,
+      "sectors": 24
+    },
+    "numeric_gate_sideB": {
+      "available": 9978,
+      "conditional_uniform_placement_expected_same_detector_positive_pairs": "0",
+      "detectors": 237,
+      "expected_decimal": 0.0,
+      "missing": 0,
+      "positives": 0,
+      "same_detector_pairs": 300043,
+      "same_detector_positive_pairs": 0,
+      "same_sector_pairs": 2069227,
+      "same_sector_positive_pairs": 0,
+      "sectors": 24
+    }
+  },
+  "unscoped_roster": 22
+}
