@@ -1,0 +1,6 @@
+{
+  "scope": "Exact anonymous host equality within already retained official public simulated Kepler INJ1/2/3 outcome and Robovetter tables; no new observation requests, no protected roster joins, no real photometry or target identities in outputs.",
+  "question": "How much do event-row recovery and vetting frequencies differ from source-level counts, especially paired eclipsing-binary injections?",
+  "rules": "Verify six immutable SHA-256 pins, strict group schemas, exact KIC and TCE host consistency. Count per-group distinct simulated host keys, row multiplicity, any documented recovery flag1, any catalogue-associated flag1 or 2, any associated PC and PC associated with flag1; retain ambiguity and mixed dispositions. Do not equate catalogue PC with astrophysical confirmation. Report cross-group source overlap cardinality only, not pooled independent denominators. No inferred flag2 semantics, no FAP, FPP, NFPP, independence, threshold or mission transfer.",
+  "stop": "After exact arithmetic and repeatability checks, no further simulation catalogue analysis unless a concrete calibration blocker is resolved."
+}
