@@ -1,0 +1,689 @@
+{
+  "B_retained_cadences": 3011,
+  "FAP": null,
+  "baseline_status_counts": {
+    "CONTROL_ALERT": 2,
+    "CONTROL_UNCOVERED": 4,
+    "NOT_RECOVERED": 6
+  },
+  "calibrationEligible": false,
+  "diverse_status_counts": {
+    "CONTROL_UNCOVERED": 4,
+    "NOT_RECOVERED": 8
+  },
+  "new_repeated_ranks": [],
+  "plan_sha256": "aa3f6ced00c911c7c477ffc3e817e22faf187bd9844092eec8e5f513bbaa2bbb",
+  "promoted": false,
+  "protected_access": false,
+  "rows": [
+    {
+      "B_controls": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 1,
+      "baseline": true,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.5750458137248398,
+        "epochBtjd": 3947.0593191023036,
+        "periodDays": 13.733577673199145
+      },
+      "grid_rank": 1
+    },
+    {
+      "B_controls": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.564482433295902,
+        "epochBtjd": 3947.228131604922,
+        "periodDays": 13.677239644244812
+      },
+      "grid_rank": 2
+    },
+    {
+      "B_controls": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.553962386078939,
+        "epochBtjd": 3947.3953749324883,
+        "periodDays": 13.62113272575434
+      },
+      "grid_rank": 3
+    },
+    {
+      "B_controls": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.551863560965076,
+        "epochBtjd": 3947.428636180918,
+        "periodDays": 13.60993899181374
+      },
+      "grid_rank": 4
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_ALERT",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.543485494311983,
+        "epochBtjd": 3947.561059118377,
+        "periodDays": 13.565255969663909
+      },
+      "grid_rank": 5
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_ALERT",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.54139527902091,
+        "epochBtjd": 3947.594009737551,
+        "periodDays": 13.554108154778188
+      },
+      "grid_rank": 6
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 3,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.530969940174698,
+        "epochBtjd": 3947.763108972819,
+        "periodDays": 13.498506347598388
+      },
+      "grid_rank": 7
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.5205873682648043,
+        "epochBtjd": 3947.930627682714,
+        "periodDays": 13.443132630745621
+      },
+      "grid_rank": 8
+    },
+    {
+      "B_controls": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.510247387852246,
+        "epochBtjd": 3948.0913463068514,
+        "periodDays": 13.387986068545311
+      },
+      "grid_rank": 9
+    },
+    {
+      "B_controls": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.5081844873614836,
+        "epochBtjd": 3948.1285330115647,
+        "periodDays": 13.376983932594579
+      },
+      "grid_rank": 10
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 3,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.497895386179384,
+        "epochBtjd": 3948.2926144015973,
+        "periodDays": 13.322108726290047
+      },
+      "grid_rank": 11
+    },
+    {
+      "B_controls": [
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": true,
+      "diverse": false,
+      "fixed_A_clock": {
+        "depthPpm": 4685.288994273489,
+        "durationHours": 2.4856041641516127,
+        "epochBtjd": 3948.486433452636,
+        "periodDays": 13.256555542141935
+      },
+      "grid_rank": 12
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 3050.726120790498,
+        "durationHours": 2.4290400219164843,
+        "epochBtjd": 3936.429125396804,
+        "periodDays": 12.954880116887917
+      },
+      "grid_rank": 17
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2925.184691076951,
+        "durationHours": 2.427043856965754,
+        "epochBtjd": 3936.464261948412,
+        "periodDays": 12.944233903817354
+      },
+      "grid_rank": 55
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2186.515106172057,
+        "durationHours": 6.0875959321427064,
+        "epochBtjd": 3936.374097221089,
+        "periodDays": 12.98687132190444
+      },
+      "grid_rank": 56
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 3140.3002829315674,
+        "durationHours": 2.4310378286482233,
+        "epochBtjd": 3936.404060136125,
+        "periodDays": 12.965535086123857
+      },
+      "grid_rank": 57
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2323.6306908835186,
+        "durationHours": 4.8660745570225625,
+        "epochBtjd": 3936.389091087806,
+        "periodDays": 12.976198818726834
+      },
+      "grid_rank": 58
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 1921.809181638028,
+        "durationHours": 7.311123339114477,
+        "epochBtjd": 3936.369232843248,
+        "periodDays": 12.997552602870181
+      },
+      "grid_rank": 73
+    },
+    {
+      "B_controls": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 5067.060614526188,
+        "durationHours": 1.300287897954366,
+        "epochBtjd": 3946.6477063674033,
+        "periodDays": 13.869737578179903
+      },
+      "grid_rank": 74
+    },
+    {
+      "B_controls": [
+        [
+          3,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2557.2840224375564,
+        "durationHours": 2.4250493324468296,
+        "epochBtjd": 3936.499340538277,
+        "periodDays": 12.933596439716425
+      },
+      "grid_rank": 76
+    },
+    {
+      "B_controls": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "NOT_RECOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 4899.977763525573,
+        "durationHours": 1.2225342796024279,
+        "epochBtjd": 3949.1251766860755,
+        "periodDays": 13.040365649092564
+      },
+      "grid_rank": 77
+    },
+    {
+      "B_controls": [
+        [
+          4,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "B_covered": 4,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2319.835324168033,
+        "durationHours": 5.850017126289581,
+        "epochBtjd": 3947.0110312916872,
+        "periodDays": 15.60004567010555
+      },
+      "grid_rank": 79
+    },
+    {
+      "B_controls": [
+        [
+          4,
+          0
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "B_covered": 1,
+      "B_fit_performed": false,
+      "B_status": "CONTROL_UNCOVERED",
+      "B_supported": 0,
+      "baseline": false,
+      "diverse": true,
+      "fixed_A_clock": {
+        "depthPpm": 2479.2023035248803,
+        "durationHours": 4.162626412466542,
+        "epochBtjd": 3948.6205979080914,
+        "periodDays": 14.800449466547708
+      },
+      "grid_rank": 108
+    }
+  ],
+  "scope": "FIXED_B_REPEAT_SCREEN_ONLY_RETROSPECTIVE_DEVELOPMENT_NOT_HUNTER_FINAL_OR_FAP",
+  "sealed_A_sha256": "0c6b0e45eff1ed927bfe59e1f17a90cac1b6350c1000cacfeab8f4e4352cdcd4"
+}
