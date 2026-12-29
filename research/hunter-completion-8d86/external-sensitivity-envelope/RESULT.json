@@ -1,0 +1,63 @@
+{
+  "actual_fap": null,
+  "actual_qualified_nulls": 0,
+  "all_finite_bounds_attained": true,
+  "checked_n_k_c": 2275,
+  "conditional_design_only": [
+    {
+      "exact": "151440000000/3552605457481",
+      "external_sensitivity_lower_required": 0.04262786898587371,
+      "required_null_fraction": 0.043810667
+    },
+    {
+      "exact": "15144/353059",
+      "external_sensitivity_lower_required": 0.04289368065960647,
+      "required_null_fraction": 0.05
+    },
+    {
+      "exact": "2524/55879",
+      "external_sensitivity_lower_required": 0.04516902593102955,
+      "required_null_fraction": 0.1
+    },
+    {
+      "exact": "5048/93973",
+      "external_sensitivity_lower_required": 0.05371755717067669,
+      "required_null_fraction": 0.25
+    },
+    {
+      "exact": "7572/96497",
+      "external_sensitivity_lower_required": 0.07846876068686073,
+      "required_null_fraction": 0.5
+    },
+    {
+      "exact": "15144/104069",
+      "external_sensitivity_lower_required": 0.14551883846294286,
+      "required_null_fraction": 0.75
+    },
+    {
+      "exact": "7572/25357",
+      "external_sensitivity_lower_required": 0.2986157668493907,
+      "required_null_fraction": 0.9
+    },
+    {
+      "exact": "1",
+      "external_sensitivity_lower_required": 1.0,
+      "required_null_fraction": 1.0
+    }
+  ],
+  "integer_tables_checked": 83319,
+  "largest_finite_continuous_gap": "8/9",
+  "plan_sha256": "f5b0cd5f54aad7c251509013b4bd72576a3b8e6bbc22931ce48efacb4725815f",
+  "protectedAccess": false,
+  "protocolChange": false,
+  "published_external_aggregate": {
+    "KOI_hosts": 7572,
+    "all_targets": 185422,
+    "certified_detection_sensitivity_lower": null,
+    "certified_null_prevalence_lower": null,
+    "fraction_decimal": 0.040836578183818535,
+    "no_KOI_hosts": 177850,
+    "observed_fraction": "3786/92711"
+  },
+  "scope": "EXACT_FEASIBILITY_NOT_FAP"
+}

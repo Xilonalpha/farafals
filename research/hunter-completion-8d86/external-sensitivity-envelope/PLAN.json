@@ -1,0 +1,7 @@
+{
+ "scope":"prospective finite-population and probability identity; no applied calibration change",
+ "question":"can a certified lower external-detection sensitivity bound support a conservative null prevalence in an independently externally non-detected mixture, without declaring any individual non-detection a null?",
+ "assumptions":"exact same predeclared persistent-signal domain and target population; externally defined event D; sound lower bound c on P(D|non-null) under that population; d=P(D); no assumption of perfect specificity. No assumption taken as satisfied by the current TESS archive.",
+ "test":"derive exact continuous and finite count bounds; enumerate all 2x2 integer tables up to N=25 and several rational c, show attainable finite bound; calculate required c on the published external no-KOI aggregate only as hypothetical design, not as evidence of actual sensitivity or prevalence",
+ "constraints":"no new data or protected access; no invented probabilities, no current FAP, no threshold change; confidence allocation and null law remain separate requirements; no pooling missions"
+}
