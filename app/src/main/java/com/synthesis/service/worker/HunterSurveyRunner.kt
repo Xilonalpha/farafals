@@ -2503,7 +2503,8 @@ internal class HunterSurveyRunner @Inject constructor(
             suspend fun spatialReview(): JSONObject {
                 state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","STARTED_OUTCOME_UNRESOLVED")
                 return autonomousVetting.review(local, vettingObservations, checkpoints,
-                    residualSearch = pass > 1, beforeStage = ::beforeVettingStage, ensureCurrent = state::checkActive).also {
+                    residualSearch = pass > 1, beforeStage = ::beforeVettingStage, ensureCurrent = state::checkActive,
+                    retainResearchFieldOperands=state.researchCapture!=null).also {
                     val pix=it.optJSONArray("pixels")
                     val field=it.optJSONObject("field")
                     state.analysisTrace.note("SPATIAL_AND_EXTERNAL_VETTING","RETURNED_REVIEW",JSONObject()
@@ -2520,6 +2521,10 @@ internal class HunterSurveyRunner @Inject constructor(
                         .put("fieldStatus",field?.opt("status")?:JSONObject.NULL)
                         .put("fieldCrowdingStatus",field?.opt("crowdingStatus")?:JSONObject.NULL)
                         .put("fieldGaiaRosterSha256",field?.opt("gaiaRosterSha256")?:JSONObject.NULL)
+                        .also { trace -> field?.optJSONObject("gaiaResearchOperands")?.let { operands ->
+                            trace.put("fieldGaiaOperandsStatus",operands.opt("status"))
+                                .put("fieldGaiaOperandsCanonicalSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(operands))
+                        } }
                         .put("fieldCatalogs",field?.optJSONArray("catalogs")?.let{entries->org.json.JSONArray((0 until entries.length()).map{i->
                             val cat=entries.getJSONObject(i)
                             JSONObject().put("catalog",cat.opt("catalog")).put("status",cat.opt("status"))

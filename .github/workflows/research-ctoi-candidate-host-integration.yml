@@ -1,4 +1,4 @@
-name: Research morphology operand custody (no APK)
+name: Research Gaia field operand custody (no APK)
 on:
   push:
     branches: [research-hunter-replay-741a316]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compile-research-candidate-host:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '58c0d3772b54f7856a061fbde6e1e3bdb6ea5ff9' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'f1cf7dec75d7794907acd488c727ff4a19c43475' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,43 +18,41 @@ jobs:
       - name: Verify exact branch scope and immutable inputs
         run: |
           set -euo pipefail
-          BASE=58c0d3772b54f7856a061fbde6e1e3bdb6ea5ff9
+          BASE=f1cf7dec75d7794907acd488c727ff4a19c43475
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           cat > "$RUNNER_TEMP/expected" <<'PATHS'
           .github/workflows/research-ctoi-candidate-host-integration.yml
-          app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-          app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
+          app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
           app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          app/src/test/java/com/synthesis/service/worker/HunterMorphologyOperandsTest.kt
+          app/src/test/java/com/synthesis/service/worker/HunterGaiaFieldOperandsTest.kt
           research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          research/hunter-completion-8d86/terminal-morphology-capture/ARCHIVED_MORPHOLOGY.log
-          research/hunter-completion-8d86/terminal-morphology-capture/INDEPENDENT.json
-          research/hunter-completion-8d86/terminal-morphology-capture/LOCAL_FINAL_TESTS.log
-          research/hunter-completion-8d86/terminal-morphology-capture/PLAN.json
-          research/hunter-completion-8d86/terminal-morphology-capture/REPORT.md
-          research/hunter-completion-8d86/terminal-morphology-capture/ReplayArchivedMorphology.kt
-          research/hunter-completion-8d86/terminal-morphology-capture/extract.py
-          research/hunter-completion-8d86/terminal-morphology-capture/independent_morphology.py
+          research/hunter-completion-8d86/terminal-spatial-capture/INDEPENDENT.json
+          research/hunter-completion-8d86/terminal-spatial-capture/LOCAL_TESTS.log
+          research/hunter-completion-8d86/terminal-spatial-capture/PREPARED.json
+          research/hunter-completion-8d86/terminal-spatial-capture/REPORT.md
+          research/hunter-completion-8d86/terminal-spatial-capture/ReplayArchivedSpatial.kt
+          research/hunter-completion-8d86/terminal-spatial-capture/extract.py
+          research/hunter-completion-8d86/terminal-spatial-capture/independent_spatial.py
+          research/hunter-completion-8d86/terminal-spatial-capture/prepare.py
           PATHS
           sort -o "$RUNNER_TEMP/expected" "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort > "$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
           cat <<'PINS' | sha256sum -c -
-          fa2391093a65550824b86b1a55bab3e6fdffd049cbd78bf0bb0386e7d203b520  app/src/main/java/com/synthesis/engine/xilon/TessFitsLightCurveEngine.kt
-          49d4c74782c8f6e2a279ed03b181fedb0dd514d3ebbf3487614b99d490a55f0f  app/src/main/java/com/synthesis/service/worker/HunterAlternativeCheckpoint.kt
-          0e18646ab225270ae3ca751bccc75c1c41f545feb7d22487f66a6f003becb80a  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
-          656e43693e3813dd1eb19016f60d3dfb0f5ad9dff024acf08f2a1aa2b63c95f4  app/src/test/java/com/synthesis/service/worker/HunterMorphologyOperandsTest.kt
-          4761a247bca7ca01ada495c90f1837cb834d8dd46275c2b9126a91d31380e8ee  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
-          5bda26baa0ea9c5f0092ba87b48244a7b3d603c9df185e6d4edde32e6b56f034  research/hunter-completion-8d86/terminal-morphology-capture/ARCHIVED_MORPHOLOGY.log
-          aa2647b4a6a64083fc3d5c1c8dcbd5f95372d77d5731a38e30b13022d5d58688  research/hunter-completion-8d86/terminal-morphology-capture/INDEPENDENT.json
-          b8f8854666004d45b535c0ba9164ecd5b9bb40a362a01de4f3791c3af4e9bdf8  research/hunter-completion-8d86/terminal-morphology-capture/LOCAL_FINAL_TESTS.log
-          3f7bb6d041f0baca3977cc0cd24f8938ed0fb2eb08e068ea91dddf5e01bbefce  research/hunter-completion-8d86/terminal-morphology-capture/PLAN.json
-          fa37fcb6241aca383d14c4d1dfb10e9d8f0ddce18f933a2c12ee0cf87adb94eb  research/hunter-completion-8d86/terminal-morphology-capture/REPORT.md
-          56607c1cbf956eeff9a3ba094af23a61b65220e27ee442b4d66e171b26c89179  research/hunter-completion-8d86/terminal-morphology-capture/ReplayArchivedMorphology.kt
-          b726520088914754ec9b8e6739ffe40137466c8a073e846af27d4827bfb7a7cf  research/hunter-completion-8d86/terminal-morphology-capture/extract.py
-          78625c53f59eabd4c5bbb59832f89f023953f61d7da1e457ef1d40d67db2bcbd  research/hunter-completion-8d86/terminal-morphology-capture/independent_morphology.py
+          6c5ca38ec2abf3d09b06477a7e9d1dd4bf6159e8f8d22ab68e5a4b587e8e12ed  app/src/main/java/com/synthesis/service/worker/HunterAutonomousVetting.kt
+          0327630250d4a2830a50db0b5fcb635347cd921b551f624d50bfb73d92db2099  app/src/main/java/com/synthesis/service/worker/HunterSurveyRunner.kt
+          eb531312fa377e2d009a90485c7f5408403f582a74e1834827d9de0fcb861b20  app/src/test/java/com/synthesis/service/worker/HunterGaiaFieldOperandsTest.kt
+          4af68cfe3047247f63c5ac946407e74ead77191a3665b7955337cbf7d422dbdf  research/hunter-completion-8d86/ctoi-research-integration/run-compiled-tests.py
+          22aa2736d5856eb887ed0ad2b03731f620095d6f75a889de6917a1f75a8791a8  research/hunter-completion-8d86/terminal-spatial-capture/INDEPENDENT.json
+          1da9b4b788eaae5dfc785e32a0c2215aaf4cd74012d442aa7bba7fb41614be29  research/hunter-completion-8d86/terminal-spatial-capture/LOCAL_TESTS.log
+          f65011f5b62f1fbbb978aa8e296594704cfbc9213f506664cf4364b7bd4e9d63  research/hunter-completion-8d86/terminal-spatial-capture/PREPARED.json
+          88fd733bd49824ecf2ac757d12bcf52f406004dccf67733df138903a985077ae  research/hunter-completion-8d86/terminal-spatial-capture/REPORT.md
+          f2903590390c909335e8574cd41b45d7c0ea151bfc035a3e4fef9babb589ca23  research/hunter-completion-8d86/terminal-spatial-capture/ReplayArchivedSpatial.kt
+          b41dae18d79c6f4c4347e531ecb508f54b1abbd0b031efc0b2164fdf06f2fa7c  research/hunter-completion-8d86/terminal-spatial-capture/extract.py
+          1ee6b47c343adb683e988152fc0c3e8f55457ebbb022a8b1b0194f9beba05c5b  research/hunter-completion-8d86/terminal-spatial-capture/independent_spatial.py
+          8ca581ce5afce8e44e80232c9e0c2c63d4e38a9057f819801bf9ff5bed4b1c2a  research/hunter-completion-8d86/terminal-spatial-capture/prepare.py
           PINS
       - name: Compile real app and unit Kotlin, run focused regression tests
         run: |

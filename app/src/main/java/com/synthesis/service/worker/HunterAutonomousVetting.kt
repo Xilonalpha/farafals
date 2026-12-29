@@ -91,6 +91,16 @@ internal class HunterAutonomousVetting @Inject constructor(
         residualSearch: Boolean,
         beforeStage: () -> Unit,
         ensureCurrent: () -> Unit
+    ): JSONObject = review(fixed,products,checkpoints,residualSearch,beforeStage,ensureCurrent,false)
+
+    suspend fun review(
+        fixed: HunterEphemeris,
+        products: List<HunterVettingProduct>,
+        checkpoints: File,
+        residualSearch: Boolean,
+        beforeStage: () -> Unit,
+        ensureCurrent: () -> Unit,
+        retainResearchFieldOperands:Boolean
     ): JSONObject {
         require(products.isNotEmpty() && products.all { it.product.tic == fixed.tic && digest.matches(it.sha) })
         require(products.map { it.product.sector }.distinct().size == products.size)
@@ -116,7 +126,8 @@ internal class HunterAutonomousVetting @Inject constructor(
                     val dec = star?.dec?.takeIf { it.isFinite() && it in -90.0..90.0 }
                     if (star?.ticId?.toLongOrNull() != fixed.tic || ra == null || dec == null) {
                         JSONObject().put("status","TIC_COORDINATES_UNAVAILABLE")
-                    } else fieldReceipt(ra, dec, fieldVetting.runHunterFieldAudit(fixed.tic.toString(), ra, dec))
+                    } else fieldReceipt(ra, dec, fieldVetting.runHunterFieldAudit(fixed.tic.toString(), ra, dec),
+                        retainResearchFieldOperands)
                 } ?: JSONObject().put("status","TIMEOUT_NOT_A_NEGATIVE_CATALOG_CHECK")
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -125,6 +136,22 @@ internal class HunterAutonomousVetting @Inject constructor(
             }
         }
         ensureCurrent()
+        // The existing checkpoint remains authoritative. Never requery a provider
+        // solely to manufacture raw operands absent in a legacy cached receipt.
+        val returnedField=if(retainResearchFieldOperands)JSONObject(field.toString()).also { f ->
+            val evidence=f.optJSONObject("gaiaResearchOperands")
+            if(evidence!=null) require(validHunterGaiaFieldOperands(evidence)&&
+                f.optString("gaiaResearchOperandsSha256")==HunterTargetOutcomeReceipt.canonicalEvidenceSha256(evidence)&&
+                evidence.opt("rosterSha256")==f.opt("gaiaRosterSha256")&&
+                evidence.opt("targetSourceId")==f.opt("gaiaTargetSourceId")&&
+                evidence.opt("crowdingStatus")==f.opt("crowdingStatus")&&
+                evidence.getJSONArray("rows").length()==f.optInt("gaiaNeighbours")&&
+                gaiaOperandMatchesField(evidence,f)) { "GAIA_RESEARCH_RECEIPT_MISMATCH" }
+            else f.put("gaiaResearchOperands",JSONObject().put("scope","GAIA_G_POSITIONAL_PROXY_NOT_CALIBRATION")
+                .put("status",if(f.optString("status")=="POSITIONAL_SCREENING_ONLY")
+                    "UNAVAILABLE_LEGACY_CHECKPOINT_NO_ROW_OPERANDS" else "UNAVAILABLE_FIELD_NOT_RETURNED")
+                .put("calibrationEligible",false))
+        } else field
         return JSONObject().put("schema","HUNTER_SPATIAL_AND_FIELD_REVIEW_V2")
             .put("status","REVIEW_DIAGNOSTICS_ONLY_NOT_CONFIRMED")
             .put("identitySha256",signal)
@@ -134,7 +161,7 @@ internal class HunterAutonomousVetting @Inject constructor(
             .put("pixelCoverage","SELECTED_SPOC_PRODUCTS_ONLY")
             .put("overlapTreatment",if (residualSearch) "TPF_NOT_MASKED_FOR_EARLIER_SIGNALS_OVERLAP_POSSIBLE"
                 else "ORIGINAL_TPF_NO_COMPONENT_DEBLENDING")
-            .put("pixels",pix).put("field",field)
+            .put("pixels",pix).put("field",returnedField)
             .put("astrometricEpochPropagation","NOT_ESTIMATED")
             .put("fap","UNAVAILABLE_NOT_ESTIMATED")
     }
@@ -164,7 +191,8 @@ internal class HunterAutonomousVetting @Inject constructor(
         return out
     }
 
-    private fun fieldReceipt(ra: Double, dec: Double, report: RealVettingAuditReport): JSONObject =
+    private fun fieldReceipt(ra: Double, dec: Double, report: RealVettingAuditReport,
+        retainResearchFieldOperands:Boolean=false): JSONObject =
         JSONObject().put("status","POSITIONAL_SCREENING_ONLY")
             .put("tic", report.ticId)
             .put("raDeg",ra).put("decDeg",dec)
@@ -195,6 +223,13 @@ internal class HunterAutonomousVetting @Inject constructor(
                     .put("coverage",entry.coverageNote ?: JSONObject.NULL)
                     .put("checkedAtMillis",entry.checkedAtMillis)
             }))
+            .also { row -> if(retainResearchFieldOperands) {
+                val evidence=hunterGaiaFieldOperands(ra,dec,report.neighborsWithin60Arcsec,report.gaiaRosterSha256,
+                    report.targetGaiaSourceId,report.targetGaiaGMag,report.aperture42ContaminationRatio,report.crowdingStatus.name)
+                require(validHunterGaiaFieldOperands(evidence)&&gaiaOperandMatchesField(evidence,row))
+                row.put("gaiaResearchOperands",evidence)
+                    .put("gaiaResearchOperandsSha256",HunterTargetOutcomeReceipt.canonicalEvidenceSha256(evidence))
+            } }
 
     private companion object {
         val digest = Regex("[0-9a-f]{64}")
@@ -246,3 +281,112 @@ internal fun hunterOccultationReviewIdentity(fixed: HunterEphemeris, products: L
             append('|').append(value?.toBits()?.toString(16) ?: "null")
         }
     }.toByteArray(Charsets.UTF_8))
+
+/** Actual parsed Gaia rows and derived proxy operands only. This is not a PRF,
+ * an astrometric association, a TESS-band contamination bound, or a probability. */
+internal fun hunterGaiaFieldOperands(ra:Double,dec:Double,
+    rows:List<com.synthesis.engine.xilon.GaiaNeighborStar>,rosterSha:String?,targetSourceId:String?,
+    targetG:Double?,ratio:Double,crowdingStatus:String):JSONObject {
+    fun raw(v:Double?):Any=v?.toRawBits()?.toString()?:JSONObject.NULL
+    return JSONObject().put("scope","GAIA_G_POSITIONAL_PROXY_NOT_CALIBRATION")
+        .put("status",if(rosterSha==null)"UNAVAILABLE_PROVIDER_NOT_VERIFIED" else "PARSED_ROSTER_OPERANDS_RETURNED")
+        .put("calibrationEligible",false).put("astrometricEpochStatus","NOT_PROPAGATED")
+        .put("raBits",raw(ra)).put("decBits",raw(dec))
+        .put("rosterSha256",rosterSha?:JSONObject.NULL).put("targetSourceId",targetSourceId?:JSONObject.NULL)
+        .put("targetGBits",raw(targetG)).put("crowdingRatioBits",raw(ratio)).put("crowdingStatus",crowdingStatus)
+        .put("rows",JSONArray(rows.map { r ->
+            JSONObject().put("sourceId",r.sourceId).put("release",r.gaiaRelease).put("isTarget",r.isTargetStar)
+                .put("raBits",raw(r.raDeg)).put("decBits",raw(r.decDeg))
+                .put("deltaRaBits",raw(r.deltaRaArcsec)).put("deltaDecBits",raw(r.deltaDecArcsec))
+                .put("separationBits",raw(r.separationArcsec)).put("gMagBits",raw(r.gMag))
+                .put("deltaGBits",raw(r.deltaGMag)).put("fluxRatioBits",raw(r.fluxRatio))
+                .put("ruweBits",raw(r.ruwe)).put("parallaxBits",raw(r.parallaxMas)).put("teffBits",raw(r.teffK))
+        }))
+}
+
+private fun gaiaRaw(o:JSONObject,k:String):Double? {
+    require(o.has(k))
+    if(o.isNull(k))return null
+    val s=o.get(k) as String;val bits=s.toLong();require(bits.toString()==s)
+    return Double.fromBits(bits)
+}
+
+private fun gaiaNullableString(o:JSONObject,k:String):String? {
+    require(o.has(k));return if(o.isNull(k))null else o.get(k) as String
+}
+
+/** Rebuild the exact original descriptive calculation, including unavailable
+ * target magnitude or ambiguous positional identity. No physical exclusions. */
+internal fun validHunterGaiaFieldOperands(e:JSONObject):Boolean {
+    fun eq(a:Double?,b:Double?)=a?.toBits()==b?.toBits()
+    return try {
+        require(e.getString("scope")=="GAIA_G_POSITIONAL_PROXY_NOT_CALIBRATION"&&
+            e.get("calibrationEligible")==false&&e.getString("astrometricEpochStatus")=="NOT_PROPAGATED")
+        val ra=checkNotNull(gaiaRaw(e,"raBits"));val dec=checkNotNull(gaiaRaw(e,"decBits"))
+        require(ra.isFinite()&&ra>=0&&ra<360&&dec.isFinite()&&dec in -90.0..90.0)
+        val roster=gaiaNullableString(e,"rosterSha256")
+        val targetId=gaiaNullableString(e,"targetSourceId")
+        val targetG=gaiaRaw(e,"targetGBits")
+        val ratio=checkNotNull(gaiaRaw(e,"crowdingRatioBits"))
+        val array=e.getJSONArray("rows");val rows=(0 until array.length()).map{array.getJSONObject(it)}
+        if(roster==null)require(rows.isEmpty()&&e.getString("status")=="UNAVAILABLE_PROVIDER_NOT_VERIFIED")
+        else {
+            require(roster.matches(Regex("[0-9a-f]{64}"))&&e.getString("status")=="PARSED_ROSTER_OPERANDS_RETURNED")
+            val digest=com.synthesis.engine.xilon.GaiaRosterDigest()
+            for(r in rows.sortedBy{it.getString("sourceId").toLong()})digest.add(r.getString("sourceId"))
+            require(digest.finish()==roster&&rows.map{it.getString("release")}.distinct().size<=1)
+        }
+        var previous=Double.NEGATIVE_INFINITY
+        val close=mutableListOf<JSONObject>()
+        for(r in rows) {
+            require(r.getString("release") in setOf("DR3","DR4"))
+            val nra=checkNotNull(gaiaRaw(r,"raBits"));val ndec=checkNotNull(gaiaRaw(r,"decBits"))
+            require(nra.isFinite()&&nra>=0&&nra<360&&ndec.isFinite()&&ndec in -90.0..90.0)
+            var dRa=nra-ra;if(dRa>180)dRa-=360.0;if(dRa< -180)dRa+=360.0
+            val dX=dRa*kotlin.math.cos(Math.toRadians(dec))*3600.0;val dY=(ndec-dec)*3600.0
+            val sep=com.synthesis.engine.xilon.gaiaAngularSeparationArcsec(ra,dec,nra,ndec)
+            require(sep.isFinite()&&sep<=60.001&&sep>=previous&&
+                eq(gaiaRaw(r,"deltaRaBits"),dX)&&eq(gaiaRaw(r,"deltaDecBits"),dY)&&eq(gaiaRaw(r,"separationBits"),sep))
+            previous=sep;if(sep<=6)close.add(r)
+            // Mere presence of nullable quantities does not certify their physical value.
+            gaiaRaw(r,"ruweBits");gaiaRaw(r,"parallaxBits");gaiaRaw(r,"teffBits")
+        }
+        val target=close.singleOrNull()
+        require(targetId==target?.getString("sourceId")&&
+            eq(targetG,target?.let{gaiaRaw(it,"gMagBits")?.takeIf{g->g.isFinite()}}))
+        val inside=mutableListOf<Double>()
+        for(r in rows) {
+            val isTarget=targetId!=null&&targetId==r.getString("sourceId")
+            require(r.get("isTarget")==isTarget)
+            val g=checkNotNull(gaiaRaw(r,"gMagBits"))
+            val dG=if(targetG!=null)g-targetG else Double.NaN
+            val flux=when {isTarget->1.0;targetG!=null&&dG.isFinite()->Math.pow(10.0,-0.4*dG);else->Double.NaN}
+            require(eq(gaiaRaw(r,"deltaGBits"),dG)&&eq(gaiaRaw(r,"fluxRatioBits"),flux))
+            if(!isTarget&&checkNotNull(gaiaRaw(r,"separationBits"))<=42)inside.add(flux)
+        }
+        val expected = if(rows.isNotEmpty()&&targetG!=null&&inside.all{it.isFinite()&&it>=0})inside.sum() else Double.NaN
+        require(eq(ratio,expected)&&e.getString("crowdingStatus")==if(expected.isFinite())"WARN" else "UNAVAILABLE")
+        true
+    } catch(_:Exception){false}
+}
+
+internal fun gaiaOperandMatchesField(e:JSONObject,field:JSONObject):Boolean = try {
+    val ra=gaiaRaw(e,"raBits");val dec=gaiaRaw(e,"decBits");val ratio=gaiaRaw(e,"crowdingRatioBits")
+    val rows=e.getJSONArray("rows")
+    require(rows.length()==field.getInt("gaiaNeighbours")&&
+        e.opt("rosterSha256")==field.opt("gaiaRosterSha256")&&e.opt("targetSourceId")==field.opt("gaiaTargetSourceId")&&
+        e.opt("crowdingStatus")==field.opt("crowdingStatus"))
+    val target=(0 until rows.length()).map{rows.getJSONObject(it)}.singleOrNull{it.getBoolean("isTarget")}
+    val ruwe=target?.let{gaiaRaw(it,"ruweBits")}?.takeIf{it.isFinite()&&it>0}
+    require(if(ruwe==null)field.has("ruwe")&&field.isNull("ruwe") else ruwe.toBits()==field.getDouble("ruwe").toBits())
+    require(field.getString("ruweStatus")==when {ruwe==null->"UNAVAILABLE";ruwe>1.4->"WARN";else->"PASS"})
+    val release=(0 until rows.length()).map{rows.getJSONObject(it).getString("release")}.distinct().singleOrNull()
+    require(if(release==null)field.has("gaiaRelease")&&field.isNull("gaiaRelease") else field.getString("gaiaRelease")==release)
+    val stored=field.getJSONArray("gaiaSourceIds")
+    val ids=(0 until rows.length()).map{rows.getJSONObject(it).getString("sourceId")}.sortedBy{it.toLong()}
+    require((0 until stored.length()).map{stored.getString(it)}==ids)
+    require(ra?.toBits()==field.getDouble("raDeg").toBits()&&dec?.toBits()==field.getDouble("decDeg").toBits())
+    require(if(ratio?.isFinite()==true)ratio.toBits()==field.getDouble("crowdingRatio").toBits()
+        else field.has("crowdingRatio")&&field.isNull("crowdingRatio"))
+    true
+} catch(_:Exception){false}
