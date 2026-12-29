@@ -28,7 +28,24 @@ class HunterTerminalTraceClosureTest {
         val c=JSONObject(r.toString());edit(endpoint(c));assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(c))
     }
     @Test fun archivedTerminalTraceRejectsChangedReasonsOrStatus(){
-        val r=fixture();assertTrue(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(r))
+        val r=fixture()
+        val archived=endpoint(r)
+        assertEquals("bbf07348721cb04115a71af59dcd15d4e99a0c26fb8d01f98e16fb61823da00d",
+            archived.getString("selectedProductBindingSha256"))
+        // The archived Android JSON serializer escapes slashes and retains
+        // insertion order. The pinned host org.json does not promise either.
+        // Never silently certify the old product-binding hash on a different
+        // serializer. Re-derive an IN-MEMORY endpoint from the actual trace
+        // using the same runtime as the validator, with no review bytes admitted.
+        val rebound=HunterTargetOutcomeReceipt.terminalFamilyEndpoint(r,
+            r.getJSONObject("analysisLaneTrace"),r.getInt("preHistoryOperationalAlertEligibleCount"),null)
+        assertNotEquals(archived.getString("selectedProductBindingSha256"),rebound.getString("selectedProductBindingSha256"))
+        assertFalse(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(r))
+        assertEquals(archived.getString("status"),rebound.getString("status"))
+        assertEquals(archived.getJSONArray("reasons").toString(),rebound.getJSONArray("reasons").toString())
+        assertEquals(archived.getJSONArray("unresolvedLanes").toString(),rebound.getJSONArray("unresolvedLanes").toString())
+        r.put("terminalFamilyEndpoint",rebound)
+        assertTrue(HunterTargetOutcomeReceipt.validTerminalEndpointForExport(r))
         val e=endpoint(r);assertEquals("UNRESOLVED",e.getString("status"))
         assertTrue(e.getJSONArray("reasons").toString().contains("LINKED_REVIEW_CONTENT_OR_PROVENANCE_UNRESOLVED"))
         reject(r){it.put("status","INCOMPLETE")}

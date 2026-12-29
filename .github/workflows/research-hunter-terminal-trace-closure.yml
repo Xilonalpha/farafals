@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   compiled-raw-custody:
-    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == '3a47192d212ba6bc31884b9a8388de875b45bb11' && github.run_attempt == 1
+    if: github.repository == 'Xilonalpha/farafals' && github.ref == 'refs/heads/research-hunter-replay-741a316' && github.event.before == 'ee1b47629c998f1e0800382d34c162ff7dd22289' && github.run_attempt == 1
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -18,22 +18,20 @@ jobs:
       - name: Pin exact parent and restricted diff
         run: |
           set -euo pipefail
-          BASE=3a47192d212ba6bc31884b9a8388de875b45bb11
+          BASE=ee1b47629c998f1e0800382d34c162ff7dd22289
           test "$(git rev-parse HEAD^)" = "$BASE"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -z "$(git status --porcelain --untracked-files=no)"
           printf '%s\n' \
             .github/workflows/research-hunter-terminal-trace-closure.yml \
-            app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt \
             app/src/test/java/com/synthesis/service/worker/HunterTerminalTraceClosureTest.kt \
-            research/terminal-export-trace-closure/REPORT.md \
-            research/terminal-export-trace-closure/run_compiled_tests.py | sort > "$RUNNER_TEMP/expected"
+            research/terminal-export-trace-closure/REPORT.md | sort > "$RUNNER_TEMP/expected"
           git diff --name-only "$BASE" HEAD | sort >"$RUNNER_TEMP/actual"
           cmp "$RUNNER_TEMP/expected" "$RUNNER_TEMP/actual"
-          test "$(git rev-parse "$BASE:app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt")" = eba202449a0d7b79c4f34a6f71957a7bdd08693a
+          test "$(git rev-parse "$BASE:app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt")" = 7780227dd44d597303ad304f7322e6004d0a19f6
           cat <<'PINS' | sha256sum -c -
           405988d98a9cb6c03ce6ec27f7f767cbe715331ed819b486513db4cc40876a86  app/src/main/java/com/synthesis/service/worker/HunterTargetOutcomeReceipt.kt
-          c8a3e2cf85bad8a31331dbbf08f7e0f2524789b54e4d1d3ca348a376bddc01aa  app/src/test/java/com/synthesis/service/worker/HunterTerminalTraceClosureTest.kt
+          1600f6a7e8325e917a9626b30f52a33d9351d817bedab1f0bc20a598956d6d78  app/src/test/java/com/synthesis/service/worker/HunterTerminalTraceClosureTest.kt
           12c0b6ef55e3a45e6d9581e5b0b7ccce56701c2449223329a2a5608e453ec0c2  app/src/test/resources/hunter/public-prehistory-s97s98.zip
           f96e2347e4093e7fd55ea0bb0ffc6f89e8efd9cf60641a368990edda38be0db7  research/terminal-export-trace-closure/run_compiled_tests.py
           cd38e0a987b5aea297fd8c75b49b57d94b8ec2302a89b048a6b444f0942730bd  research/native-window-status-standalone-v1/run-grid-ledger.py
