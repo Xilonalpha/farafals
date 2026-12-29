@@ -1,0 +1,8 @@
+{
+ "scope": "CONDITIONAL_FINITE_STAMP_PRF_APERTURE_CAPACITY_ONLY",
+ "target": "Previously investigated public TIC 231717326 and exact TIC 231717328 neighbour, S97 only: four official matching archived model nodes retrieved; S98 index timed out and no immediate retry.",
+ "source_functions": "Exact pinned original audits and discrete phase envelope from earlier research; no new PRF model or fit.",
+ "fixed_geometry": "Use previous propagated nominal target+neighbour CCD positions and exact original LC aperture mask. Evaluate both RAWX and RAWX+44 alternatives, shifting mask and source consistently, all 81 interleaved phase planes, bilinear field interpolation.",
+ "fixed_comparison": "Compare estimated target finite-model capture with FLFRCSAP; compare neighbour finite-model capture and illustrative uncertainty box with required capture times intrinsic eclipse from 1533aee. Model normalization is finite 13x13, not certified true total flux. No conclusion of exclusion or probability.",
+ "budget": "4 original models, 2 positions, 2 coordinate alternatives, 81 phase planes each. Stop if unavailable/unverified."
+}

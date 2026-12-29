@@ -1,0 +1,220 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "S98_model_availability": "INDEX_TIMEOUT_NOT_PROCESSED",
+  "alternatives": [
+    {
+      "conditional_required_capture_times_eclipse": 0.43515752523067114,
+      "minimum_intrinsic_eclipse_given_largest_finite_model_capture_nominal": 0.5902076881833783,
+      "minimum_intrinsic_eclipse_given_largest_illustrative_capture": 0.549420326430858,
+      "no_source_exclusion": true,
+      "offset_alternative_rawx": 0,
+      "positions": {
+        "neighbour": {
+          "discrete_samples": 81,
+          "error_box_missing": 0,
+          "illustrative_error_box_max": 0.7920302622539278,
+          "illustrative_error_box_min": 0.21849649547832137,
+          "in_stamp_max": 0.7372955892358134,
+          "in_stamp_min": 0.2552862384050947,
+          "model_receipts": [
+            [
+              "tess2019107181902-prf-4-1-row0001-col0045.fits",
+              "6e853e9a6a0c5da2af0eebdb427a690a92d6c37639b9634222757aeeeecf8103"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0001-col0557.fits",
+              "1926cfef18691610fe771bd243e832bf29533aaf68ed41dfdc49fe1ada2ac8ee"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0045.fits",
+              "14e69794b85a2634239de31686b6c2fd5634d1763587bda9d6d8db49d5efaa00"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0557.fits",
+              "d2be3f28886f1fc9b5f606febe097ae0e16d1d34feb7ab3e1f18d5844edf9e80"
+            ]
+          ],
+          "nominal_xy": [
+            241.03018757767268,
+            364.466713377324
+          ]
+        },
+        "target": {
+          "discrete_samples": 81,
+          "error_box_missing": 0,
+          "illustrative_error_box_max": 0.8478532915977177,
+          "illustrative_error_box_min": 0.42570118327523676,
+          "in_stamp_max": 0.8013915822807299,
+          "in_stamp_min": 0.47518114992244853,
+          "model_receipts": [
+            [
+              "tess2019107181902-prf-4-1-row0001-col0045.fits",
+              "6e853e9a6a0c5da2af0eebdb427a690a92d6c37639b9634222757aeeeecf8103"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0001-col0557.fits",
+              "1926cfef18691610fe771bd243e832bf29533aaf68ed41dfdc49fe1ada2ac8ee"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0045.fits",
+              "14e69794b85a2634239de31686b6c2fd5634d1763587bda9d6d8db49d5efaa00"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0557.fits",
+              "d2be3f28886f1fc9b5f606febe097ae0e16d1d34feb7ab3e1f18d5844edf9e80"
+            ]
+          ],
+          "nominal_xy": [
+            241.38108769441897,
+            365.306834738569
+          ]
+        }
+      },
+      "target_actual_FLFRCSAP": 0.79740655,
+      "target_model_contains_header_nominal": true
+    },
+    {
+      "conditional_required_capture_times_eclipse": 0.43515752523067114,
+      "minimum_intrinsic_eclipse_given_largest_finite_model_capture_nominal": 0.5898351685998071,
+      "minimum_intrinsic_eclipse_given_largest_illustrative_capture": 0.5494293692539592,
+      "no_source_exclusion": true,
+      "offset_alternative_rawx": 44,
+      "positions": {
+        "neighbour": {
+          "discrete_samples": 81,
+          "error_box_missing": 0,
+          "illustrative_error_box_max": 0.7920172265664434,
+          "illustrative_error_box_min": 0.21883056641306306,
+          "in_stamp_max": 0.7377612397437731,
+          "in_stamp_min": 0.2553761898809357,
+          "model_receipts": [
+            [
+              "tess2019107181902-prf-4-1-row0001-col0045.fits",
+              "6e853e9a6a0c5da2af0eebdb427a690a92d6c37639b9634222757aeeeecf8103"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0001-col0557.fits",
+              "1926cfef18691610fe771bd243e832bf29533aaf68ed41dfdc49fe1ada2ac8ee"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0045.fits",
+              "14e69794b85a2634239de31686b6c2fd5634d1763587bda9d6d8db49d5efaa00"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0557.fits",
+              "d2be3f28886f1fc9b5f606febe097ae0e16d1d34feb7ab3e1f18d5844edf9e80"
+            ]
+          ],
+          "nominal_xy": [
+            285.0301875776727,
+            364.466713377324
+          ]
+        },
+        "target": {
+          "discrete_samples": 81,
+          "error_box_missing": 0,
+          "illustrative_error_box_max": 0.8483305901188819,
+          "illustrative_error_box_min": 0.4255082312368465,
+          "in_stamp_max": 0.8021468833376865,
+          "in_stamp_min": 0.4745853878725619,
+          "model_receipts": [
+            [
+              "tess2019107181902-prf-4-1-row0001-col0045.fits",
+              "6e853e9a6a0c5da2af0eebdb427a690a92d6c37639b9634222757aeeeecf8103"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0001-col0557.fits",
+              "1926cfef18691610fe771bd243e832bf29533aaf68ed41dfdc49fe1ada2ac8ee"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0045.fits",
+              "14e69794b85a2634239de31686b6c2fd5634d1763587bda9d6d8db49d5efaa00"
+            ],
+            [
+              "tess2019107181902-prf-4-1-row0513-col0557.fits",
+              "d2be3f28886f1fc9b5f606febe097ae0e16d1d34feb7ab3e1f18d5844edf9e80"
+            ]
+          ],
+          "nominal_xy": [
+            285.38108769441897,
+            365.306834738569
+          ]
+        }
+      },
+      "target_actual_FLFRCSAP": 0.79740655,
+      "target_model_contains_header_nominal": true
+    }
+  ],
+  "coordinate_convention_certified": false,
+  "global_prf_tail_bound": null,
+  "input_sha256": {
+    "APERTURE_GEOMETRY.json": "d3d32281deefeba79a9136b459cf09d1664b4a857cda7e3b58d20ddfc19a4b4e",
+    "LC_CENTROID_RESULT.json": "16319d9495c70fc914a079c201c0e045eab4e95af89f6f0ee47c971743260937",
+    "tic-photometry/RESULT.json": "daac6054d95ccd9d66b3185408ffb396c6b4c09c5666015cd46d7229f471d407"
+  },
+  "models": [
+    {
+      "bytes": 230400,
+      "check_missing": 2,
+      "check_pass": 0,
+      "data_missing": 2,
+      "data_pass": 0,
+      "detector_header_both": false,
+      "filename": "tess2019107181902-prf-4-1-row0001-col0045.fits",
+      "model_planes": 81,
+      "sha256": "6e853e9a6a0c5da2af0eebdb427a690a92d6c37639b9634222757aeeeecf8103",
+      "uncertainty_planes": 81,
+      "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0004/cam4_ccd1/tess2019107181902-prf-4-1-row0001-col0045.fits"
+    },
+    {
+      "bytes": 230400,
+      "check_missing": 2,
+      "check_pass": 0,
+      "data_missing": 2,
+      "data_pass": 0,
+      "detector_header_both": false,
+      "filename": "tess2019107181902-prf-4-1-row0001-col0557.fits",
+      "model_planes": 81,
+      "sha256": "1926cfef18691610fe771bd243e832bf29533aaf68ed41dfdc49fe1ada2ac8ee",
+      "uncertainty_planes": 81,
+      "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0004/cam4_ccd1/tess2019107181902-prf-4-1-row0001-col0557.fits"
+    },
+    {
+      "bytes": 230400,
+      "check_missing": 2,
+      "check_pass": 0,
+      "data_missing": 2,
+      "data_pass": 0,
+      "detector_header_both": false,
+      "filename": "tess2019107181902-prf-4-1-row0513-col0045.fits",
+      "model_planes": 81,
+      "sha256": "14e69794b85a2634239de31686b6c2fd5634d1763587bda9d6d8db49d5efaa00",
+      "uncertainty_planes": 81,
+      "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0004/cam4_ccd1/tess2019107181902-prf-4-1-row0513-col0045.fits"
+    },
+    {
+      "bytes": 230400,
+      "check_missing": 2,
+      "check_pass": 0,
+      "data_missing": 2,
+      "data_pass": 0,
+      "detector_header_both": false,
+      "filename": "tess2019107181902-prf-4-1-row0513-col0557.fits",
+      "model_planes": 81,
+      "sha256": "d2be3f28886f1fc9b5f606febe097ae0e16d1d34feb7ab3e1f18d5844edf9e80",
+      "uncertainty_planes": 81,
+      "url": "https://archive.stsci.edu/missions/tess/models/prf_fitsfiles/start_s0004/cam4_ccd1/tess2019107181902-prf-4-1-row0513-col0557.fits"
+    }
+  ],
+  "plan_sha256": "73dfc23a6f9c815391e9c716aca85e4cea76934c7494b1af7a8228c2b4e5b211",
+  "protected_access": false,
+  "scope": "CONDITIONAL_FINITE_MODEL_STAMP_RESPONSE_NOT_ASTROPHYSICAL_BOUND",
+  "source_sha256": {
+    "integrity_gate.py": "79e0ec2c1e98fcc85b0a2110e639f74259202e80fd8c66b9d53626709fbe2398",
+    "prf_envelope.py": "cf642f6f9894bb064a2ccd4e1db703cc33bdd298a1abd21541935c5064d88c11",
+    "prf_gate.py": "ee007bc6c531e08d4eefcc652cbc2deca5150e67d09c3ab9a7538d88d0453d7e",
+    "prf_recover.py": "a2ae7e634944ca08f4719311df904ca074ee4ad8f54dc4c38bb9d8036fc28934"
+  }
+}
