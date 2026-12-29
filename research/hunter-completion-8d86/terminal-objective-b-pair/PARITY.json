@@ -1,0 +1,17 @@
+{
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "fits": 6,
+  "kotlin_sha256": "3c11982e6e9a68189cc0ea71f1268c55f75a373551ec339096da477447aa6bb8",
+  "max_errors": {
+    "conditional_error": 1.0842021724855044e-18,
+    "contrast": 1.315137235224917e-16,
+    "contrast_error": 8.673617379884035e-19,
+    "depth": 7.92009687000661e-17
+  },
+  "numeric_values": 108,
+  "python_sha256": "4473979d33df1d8f337071069031ee6341cfddba2a66b120e1afb57f8e15e794",
+  "scope": "ORIGINAL_KOTLIN_FIXED_B_PAIR_NUMERICAL_PARITY_NOT_CALIBRATION",
+  "template_counts": 30
+}

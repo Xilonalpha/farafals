@@ -1,0 +1,91 @@
+{
+  "A_only_selection_sha256": "f9ddd098b2cb551ddbab0f569d172a96ec6aed4613ff41a492f0b42a806501ad",
+  "B_protocol": "same fixed reference covariance models and original A/B data products; no ephemeris or noise fit on B; all signed controls retained; compare original archived B fit, no promotion or any changed threshold",
+  "FAP": null,
+  "budget": "two new fixed B clocks x three reference models; preserve only two selected prior B comparison rows; actual Kotlin and separate numerical oracle; no new search/refit",
+  "covariance_models": [
+    [
+      0,
+      0.02
+    ],
+    [
+      0.0004,
+      0.02
+    ],
+    [
+      0.001,
+      0.08
+    ]
+  ],
+  "native_objective_parity_sha256": "58e5ab5e3b6c1fcbcda48f4cf994e4c9dec8504f75dceb71c802186f30b0cd24",
+  "pairs": [
+    {
+      "A_fits_sha256": "61a13ceec87a798672226313b6d3cec7ac5ccde678fe853cc06d91db75eb1ad1",
+      "A_prepared_sha256": "0f32281a0449b9c0e0aa009c0e8a8e03f54b8dd0c86e49a6fecbeee46c548593",
+      "A_t0": 3936.115374393973,
+      "B_fits_sha256": "0c1ce476ab35198f76d8ca942db0062d24d03e47ea69fde45e12893440b01275",
+      "new_clock": [
+        2.3389554096507603,
+        3937.2236372501866,
+        3.289156044821382
+      ],
+      "new_clock_binary64": [
+        "4002b62e40fa04b5",
+        "40aec2728094e770",
+        "400a50310b5f969f"
+      ],
+      "new_depth_relative": 0.005348886026546196,
+      "new_q": 14876.176508700675,
+      "old_clock": [
+        2.3389554096507603,
+        3937.22272359573,
+        3.9469872537856583
+      ],
+      "old_depth_relative": 0.0049272002422473,
+      "old_q": 14848.961253468708,
+      "old_seal_sha256": "c4fa6d63c281a12b004e114c4d02c3514bee0085828880881f476a91c656b3f6",
+      "pass": 1,
+      "rank": 9,
+      "tic": 231717326
+    },
+    {
+      "A_fits_sha256": "df9060a10df871b739cbe85e32664d163b809668199d91b81043fd802467e61a",
+      "A_prepared_sha256": "a787561281527ab2299b9c254d5dda295fea5b44d6a6af5c08cb03a41fd756ec",
+      "A_t0": 3935.9452719652236,
+      "B_fits_sha256": "c2409020fcc0f7b0f392be5223e1da6574a075dd1f3a224f669d1dc5d1883ace",
+      "new_clock": [
+        5.648547525988711,
+        3936.7638700637167,
+        2.1182053222457666
+      ],
+      "new_clock_binary64": [
+        "4016981cd7b817c8",
+        "40aec18719fa1c1d",
+        "4000f215a1ca11d6"
+      ],
+      "new_depth_relative": 0.0019004499594111914,
+      "new_q": 892.5631844956034,
+      "old_clock": [
+        5.648547525988711,
+        3936.759457135962,
+        2.6477566528072085
+      ],
+      "old_depth_relative": 0.0017022258707237892,
+      "old_q": 889.2916716748517,
+      "old_seal_sha256": "7b697119be00e2621b2aa4fe103616aa8efeecc9a322c6cdc9a227ea3bf0df7d",
+      "pass": 1,
+      "rank": 7,
+      "tic": 259377017
+    }
+  ],
+  "phase_order": [
+    0,
+    0.125,
+    0.25,
+    0.5,
+    0.75
+  ],
+  "protected_access": false,
+  "scope": "A_ONLY_FIXED_SECONDARY_OBJECTIVE_B_CONTRAST_DEVELOPMENT_NOT_CALIBRATION",
+  "selection_rule": "exactly all two changed native within-period geometry winners, not selected on B"
+}
