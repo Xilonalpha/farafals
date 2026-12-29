@@ -1,0 +1,120 @@
+{
+  "A_qualifies": {
+    "false": 4,
+    "true": 11
+  },
+  "A_state": {
+    "SIGNIFICANT_TRANSIT": 12,
+    "SINGLE_EVENT_ONLY": 3
+  },
+  "A_veto": {
+    "false": 7,
+    "null": 3,
+    "true": 5
+  },
+  "B_blind_qualifies": {
+    "false": 4,
+    "true": 11
+  },
+  "B_blind_state": {
+    "SIGNIFICANT_TRANSIT": 15
+  },
+  "B_fixed_status": {
+    "CONTROL_ALERT": 7,
+    "NOT_RECOVERED": 2,
+    "PARTIAL": 3,
+    "null": 3
+  },
+  "B_repeat": {
+    "false": 15
+  },
+  "CDPP_1h_both_le_100": 1,
+  "CDPP_1h_ppm": {
+    "A": {
+      "count": 15,
+      "max": 20797.811,
+      "median": 518.531,
+      "min": 85.238
+    },
+    "B": {
+      "count": 15,
+      "max": 22890.219,
+      "median": 486.391,
+      "min": 94.425
+    }
+  },
+  "CDPP_1h_ppm_all_reference": {
+    "A": {
+      "count": 9978,
+      "max": 310334720.0,
+      "median": 381.839,
+      "min": 18.066
+    },
+    "B": {
+      "count": 9978,
+      "max": 22861870.0,
+      "median": 381.485,
+      "min": 19.067
+    }
+  },
+  "FAP": null,
+  "FPP": null,
+  "NFPP": null,
+  "TPS_effective_exact_pair_no_TCE": 4,
+  "TPS_exact_current_product_SHA_match": {
+    "UNVERIFIED": 15
+  },
+  "TPS_historical_both_selected_no_TCE": 10,
+  "TPS_nominal_exact_pair_no_TCE": 0,
+  "TPS_observed_TCE": 0,
+  "certified_nulls": 0,
+  "complete_reference_pairs": 9978,
+  "extreme_A_count": 100,
+  "extreme_B_count": 100,
+  "first_failure": {
+    "A_BELOW_THRESHOLD": 4,
+    "A_ECLIPSE_WARNING": 6,
+    "B_CONTROL_ALERT": 3,
+    "B_NOT_RECOVERED": 1,
+    "B_PARTIAL": 1
+  },
+  "fit_depth_ratio_B_over_A": {
+    "count": 12,
+    "max": 1.1457947984604464,
+    "median": 0.9703114294667274,
+    "min": 0.4709118707179488
+  },
+  "intersection": 15,
+  "new_photometry": 0,
+  "nominal_phase_coverage": {
+    "outside_nominal_combined_half_duration": 6,
+    "unavailable": 2,
+    "within_nominal_combined_half_duration": 4
+  },
+  "nominal_phase_distance_in_combined_half_durations": {
+    "count": 10,
+    "max": 22.700609995985506,
+    "median": 3.478720782595255,
+    "min": 0.06419317810728423
+  },
+  "numeric_gate": {
+    "false": 15
+  },
+  "period_comparison": {
+    "direct": 12,
+    "neither": 3
+  },
+  "period_ratio_B_over_A": {
+    "count": 15,
+    "max": 1.3330866923557332,
+    "median": 0.999917205596764,
+    "min": 0.7202045530562374
+  },
+  "period_source": {
+    "both_fit": 12,
+    "one_or_both_diagnostic": 3
+  },
+  "plan_sha256": "0244d9104965ff8571e0f3a96d377bfc30d05658df0bcd98abdfdbf95a4a751c",
+  "protected_access": false,
+  "scope": "OUTCOME_SELECTED_REFERENCE_EXTREME_PRECURSOR_DIAGNOSTIC_ONLY"
+}
