@@ -1,0 +1,28 @@
+{
+  "scope": "AUTHORIZED_HISTORICAL_REFERENCE_AGGREGATE_ONLY_FIRST_GATE_CONTAINMENT_FEASIBILITY_NOT_FAP",
+  "plan_sha256": "5e347639f911a94cf070c129f81fe3c021bd5502c58de2a9f496a8c60a72dfa9",
+  "prior_parser_sha256": "65ac8136a2ff23575cee4cabbdbe5b90808db9e4b231f874f5ea781812ff1985",
+  "joint_scoped_first_gate_counts": {
+    "A_true_B_true": 0,
+    "A_true_B_false": 38,
+    "A_false_B_true": 9,
+    "A_false_B_false": 9931
+  },
+  "both_true_first_failure": {},
+  "paired_complete": 9978,
+  "reference_enrolled": 10000,
+  "incomplete_unknown": 22,
+  "verified_files": 3344,
+  "verified_A_seals": 836,
+  "exact_product_joins": 19956,
+  "both_true_count": 0,
+  "descriptive_complete_pair_fraction": 0.0,
+  "descriptive_enrolled_fraction_interval": [
+    0.0,
+    0.0022
+  ],
+  "current_full_engine_equivalent": false,
+  "certified_independent_nulls": 0,
+  "actual_fap": null,
+  "protected_access": false
+}

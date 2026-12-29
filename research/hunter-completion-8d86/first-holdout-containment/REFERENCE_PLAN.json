@@ -1,0 +1,11 @@
+{
+  "scope": "AUTHORIZED_HISTORICAL_REFERENCE_AGGREGATE_ONLY_FIRST_GATE_CONTAINMENT_FEASIBILITY_NOT_FAP",
+  "input": "previously verified 9978 scoped A/B pairs from reference 10000",
+  "main_question": "joint count of qualifiesA=true and Brepeat=true, including scoped first failure categories",
+  "no_new_fit": true,
+  "no_new_threshold": true,
+  "missing_22_retained_unknown": true,
+  "no_tic_or_product_names_in_output": true,
+  "no_protected_access": true,
+  "interpretation": "Descriptive old scoped standard outcome rate only; current full motor equivalence and independent null law not proven."
+}
